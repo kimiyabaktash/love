@@ -77,7 +77,7 @@ export default function App() {
       setDriveStatus('در حال همگام‌سازی…')
       const remote = await pullSharedData(token)
       const mergeById = <T extends { id: string }>(localItems: T[], remoteItems: T[] = []) => {
-        const merged = new Map(remoteItems.map((item) => [item.id, item]))
+        const merged = new Map<string, T>(remoteItems.map((item) => [item.id, item] as [string, T]))
         localItems.forEach((item) => merged.set(item.id, item))
         return [...merged.values()]
       }
