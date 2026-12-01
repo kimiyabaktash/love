@@ -72,7 +72,7 @@ export default function App() {
     setData((current) => ({ ...current, memories: [{ id: crypto.randomUUID(), title: memoryTitle.trim(), note: memoryNote.trim(), createdAt: new Date().toISOString() }, ...current.memories] }))
     setMemoryTitle(''); setMemoryNote('')
   }
-  const syncWithDrive = async (showNotice = false, silentReconnect = false) => {
+  const syncWithDrive = async (showNotice = false, silentReconnect = !showNotice) => {
     if (!online) { if (showNotice) setSyncNotice('برای همگام‌سازی، اتصال اینترنت لازم است.'); return }
     if (syncing) { if (showNotice) setSyncNotice('همگام‌سازی در حال انجام است؛ کمی صبر کن.'); return }
     setSyncing(true)
