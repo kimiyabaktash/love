@@ -1,5 +1,7 @@
 # Us | ما دو نفر
 
+**App version:** `1.0.1.0` (four-part version; see [VERSIONING.md](VERSIONING.md)).
+
 A Persian-first installable PWA for couples. Each couple uses **one dedicated shared Google account** on both partners' devices and one private Google Drive space.
 
 ## Important account model
