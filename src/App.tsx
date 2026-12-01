@@ -1,11 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Heart, Home, Smile, Images, Music2, Sparkles, CalendarDays, Wallet, Settings, Plus, Cloud, CloudOff, Send, BookHeart } from 'lucide-react'
 import { openDB } from 'idb'
-
-type Mood = { id: string; owner: string; emoji: string; label: string; note: string; createdAt: string }
-type Dream = { id: string; title: string; done: boolean; createdAt: string }
-type Memory = { id: string; title: string; note: string; createdAt: string }
-type LocalState = { moods: Mood[]; dreams: Dream[]; memories: Memory[] }
+import type { LocalState } from './types'
+import { pullSharedData, pushSharedData, requestDriveAccess } from './google-drive'
 
 const DB_NAME = 'us-couple-local'
 const STORE = 'workspace'
@@ -42,6 +39,10 @@ export default function App() {
   const [memoryNote, setMemoryNote] = useState('')
   const [ready, setReady] = useState(false)
   const [online, setOnline] = useState(navigator.onLine)
+  const [driveToken, setDriveToken] = useState<string | null>(null)
+  const [driveStatus, setDriveStatus] = useState('هنوز متصل نشده')
+  const [driveError, setDriveError] = useState('')
+  const [syncing, setSyncing] = useState(false)
 
   useEffect(() => {
     readLocal().then((value) => { setData(value); setReady(true) }).catch(() => setReady(true))
@@ -67,6 +68,34 @@ export default function App() {
     setData((current) => ({ ...current, memories: [{ id: crypto.randomUUID(), title: memoryTitle.trim(), note: memoryNote.trim(), createdAt: new Date().toISOString() }, ...current.memories] }))
     setMemoryTitle(''); setMemoryNote('')
   }
+  const syncWithDrive = async () => {
+    setSyncing(true)
+    setDriveError('')
+    try {
+      const token = driveToken ?? await requestDriveAccess(import.meta.env.VITE_GOOGLE_CLIENT_ID)
+      setDriveToken(token)
+      setDriveStatus('در حال همگام‌سازی…')
+      const remote = await pullSharedData(token)
+      const mergeById = <T extends { id: string }>(localItems: T[], remoteItems: T[] = []) => {
+        const merged = new Map(remoteItems.map((item) => [item.id, item]))
+        localItems.forEach((item) => merged.set(item.id, item))
+        return [...merged.values()]
+      }
+      const merged: LocalState = remote ? {
+        moods: mergeById(data.moods, remote.moods ?? []),
+        dreams: mergeById(data.dreams, remote.dreams ?? []),
+        memories: mergeById(data.memories, remote.memories ?? []),
+      } : data
+      setData(merged)
+      await pushSharedData(token, merged)
+      setDriveStatus('همگام‌سازی انجام شد')
+    } catch (error) {
+      setDriveError(error instanceof Error ? error.message : 'خطا در اتصال به Google Drive')
+      setDriveStatus('همگام‌سازی ناموفق')
+    } finally {
+      setSyncing(false)
+    }
+  }
   const nav = [
     { id: 'home' as const, label: 'خانه', icon: Home }, { id: 'mood' as const, label: 'حال ما', icon: Smile },
     { id: 'memories' as const, label: 'خاطرات', icon: Images }, { id: 'dreams' as const, label: 'رؤیاها', icon: Sparkles },
@@ -90,12 +119,12 @@ export default function App() {
       <article className="feature-card quote-card"><span>«</span><p>فاصله فقط جای ما را عوض می‌کند، نه جایی را که در دل هم داریم.</p><small>برای روزهای دوری ♡</small></article>
     </div>}
     {section === 'mood' && <section className="content-card"><h3>امروز دلت چه رنگی است؟</h3><p className="muted">یک حال را انتخاب کن؛ اگر خواستی چند کلمه هم برای نفر دیگر بنویس.</p><div className="mood-grid">{moods.map((mood) => <button className="mood-choice" key={mood.label} onClick={() => addMood(mood.emoji, mood.label)}><span>{mood.emoji}</span>{mood.label}</button>)}</div><textarea value={moodNote} onChange={(event) => setMoodNote(event.target.value)} placeholder="اگر دوست داری چیزی هم بگو…"/><h3 className="subheading">آخرین حال‌های ثبت‌شده</h3><div className="entry-list">{data.moods.slice(0, 8).map((mood) => <div className="entry" key={mood.id}><b>{mood.emoji}</b><div><strong>{mood.owner === 'Partner 1' ? 'نفر اول' : 'نفر دوم'} · {mood.label}</strong><small>{mood.note || 'بدون توضیح'} · {new Intl.DateTimeFormat('fa-IR', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(mood.createdAt))}</small></div></div>)}</div></section>}
-    {section === 'memories' && <section className="content-card"><h3>خاطره‌ای برای نگه‌داشتن</h3><p className="muted">فعلاً یادداشت‌ها روی همین دستگاه ذخیره می‌شوند؛ اتصال Drive در مرحله بعد اضافه می‌شود.</p><input value={memoryTitle} onChange={(event) => setMemoryTitle(event.target.value)} placeholder="عنوان خاطره، مثلاً اولین تماس تصویری"/><textarea value={memoryNote} onChange={(event) => setMemoryNote(event.target.value)} placeholder="جزئیات، مکان، تاریخ یا حسی که داشتی…"/><button className="primary-button" onClick={addMemory}><Plus size={17}/> ذخیره خاطره</button><div className="entry-list">{data.memories.map((memory) => <div className="entry" key={memory.id}><span className="icon-bubble"><BookHeart size={17}/></span><div><strong>{memory.title}</strong><small>{memory.note} · {new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium' }).format(new Date(memory.createdAt))}</small></div></div>)}</div></section>}
+    {section === 'memories' && <section className="content-card"><h3>خاطره‌ای برای نگه‌داشتن</h3><p className="muted">یادداشت‌ها ابتدا روی دستگاه ذخیره می‌شوند. برای دیدن آن‌ها در گوشی دیگر، همگام‌سازی Drive را از تنظیمات اجرا کن.</p><input value={memoryTitle} onChange={(event) => setMemoryTitle(event.target.value)} placeholder="عنوان خاطره، مثلاً اولین تماس تصویری"/><textarea value={memoryNote} onChange={(event) => setMemoryNote(event.target.value)} placeholder="جزئیات، مکان، تاریخ یا حسی که داشتی…"/><button className="primary-button" onClick={addMemory}><Plus size={17}/> ذخیره خاطره</button><div className="entry-list">{data.memories.map((memory) => <div className="entry" key={memory.id}><span className="icon-bubble"><BookHeart size={17}/></span><div><strong>{memory.title}</strong><small>{memory.note} · {new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium' }).format(new Date(memory.createdAt))}</small></div></div>)}</div></section>}
     {section === 'dreams' && <section className="content-card"><h3>چه رؤیایی را با هم زندگی کنیم؟</h3><p className="muted">از آرزوهای کوچک تا برنامه‌های بزرگ آینده.</p><div className="inline-form"><input value={dreamTitle} onChange={(event) => setDreamTitle(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') addDream() }} placeholder="مثلاً اولین سفر دونفره"/><button className="primary-button compact" onClick={addDream}><Plus size={17}/> افزودن</button></div><div className="entry-list">{data.dreams.map((dream) => <label className="dream-entry" key={dream.id}><input type="checkbox" checked={dream.done} onChange={() => setData((current) => ({ ...current, dreams: current.dreams.map((item) => item.id === dream.id ? { ...item, done: !item.done } : item) }))}/><span>{dream.title}</span>{dream.done && <small>انجام شد ✨</small>}</label>)}</div></section>}
     {section === 'music' && <section className="content-card"><h3>موسیقیِ ما</h3><p className="muted">آهنگ‌هایی را که به هم تقدیم می‌کنید اینجا جمع می‌کنیم.</p><div className="empty-state"><Music2 size={32}/><strong>پلی‌لیست مشترک به‌زودی</strong><span>در نسخه بعدی، لینک Spotify و Apple Music و توضیح هر آهنگ را اضافه می‌کنیم.</span></div></section>}
     {section === 'dates' && <section className="content-card"><h3>تاریخ‌های مهم ما</h3><div className="empty-state"><CalendarDays size={32}/><strong>تقویم دونفره</strong><span>سالگردها، تولدها، اولین‌ها و روزهای دیدار را در مرحله بعد اضافه می‌کنیم.</span></div></section>}
     {section === 'money' && <section className="content-card"><h3>حساب مشترک ما</h3><div className="empty-state"><Wallet size={32}/><strong>برنامه‌های مالی دونفره</strong><span>دفتر هزینه‌ها و هدف‌های پس‌انداز؛ بدون اتصال به حساب بانکی.</span></div></section>}
-    {section === 'settings' && <section className="content-card"><h3>تنظیمات و حریم خصوصی</h3><div className="setting-row"><span>وضعیت اتصال</span><strong>{online ? 'آنلاین' : 'آفلاین'}</strong></div><div className="setting-row"><span>ذخیره‌سازی</span><strong>محلی روی این دستگاه</strong></div><div className="setting-row"><span>Google Drive</span><strong>هنوز متصل نشده</strong></div><p className="muted">برای اتصال Drive به OAuth Client ID نیاز داریم. هیچ رمز یا کلید محرمانه‌ای نباید در مخزن کد ذخیره شود.</p><button className="soft-button" onClick={() => { const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const anchor = document.createElement('a'); anchor.href = url; anchor.download = 'us-backup.json'; anchor.click(); URL.revokeObjectURL(url) }}>دریافت نسخه پشتیبان <Send size={16}/></button></section>}
+    {section === 'settings' && <section className="content-card"><h3>تنظیمات و حریم خصوصی</h3><div className="setting-row"><span>وضعیت اتصال</span><strong>{online ? 'آنلاین' : 'آفلاین'}</strong></div><div className="setting-row"><span>ذخیره‌سازی</span><strong>محلی روی این دستگاه</strong></div><div className="setting-row"><span>Google Drive مشترک</span><strong>{driveStatus}</strong></div><p className="muted">هر دو دستگاه باید با همان جیمیل اختصاصی این زوج مجوز بدهند. رمز گوگل هرگز در برنامه ذخیره نمی‌شود.</p>{driveError && <p className="error-text">{driveError}</p>}<button className="primary-button" disabled={syncing || !online} onClick={() => void syncWithDrive()}>{syncing ? 'در حال همگام‌سازی…' : driveToken ? 'همگام‌سازی با Drive' : 'اتصال جیمیل مشترک و همگام‌سازی'} <Cloud size={16}/></button><button className="soft-button" onClick={() => { const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const anchor = document.createElement('a'); anchor.href = url; anchor.download = 'us-backup.json'; anchor.click(); URL.revokeObjectURL(url) }}>دریافت نسخه پشتیبان <Send size={16}/></button></section>}
     <nav className="bottom-nav" aria-label="بخش‌های برنامه">{nav.map((item) => { const Icon = item.icon; return <button key={item.id} className={section === item.id ? 'nav-item active' : 'nav-item'} onClick={() => setSection(item.id)}><Icon size={19}/><span>{item.label}</span></button> })}</nav>
     <footer>ساخته‌شده با عشق، برای دنیای دونفره شما <Heart size={12} fill="currentColor"/></footer>
   </main>
