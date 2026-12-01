@@ -12,3 +12,4 @@
 .drive-status-panel{margin:18px 0;padding:15px;border:1px solid #e9e1ef;border-radius:16px;background:#fcfaff}
 .drive-status-title{display:flex;align-items:center;gap:9px;color:#8d72bd;font-size:14px;margin-bottom:5px}
 .status-good{color:#32865b!important}.status-bad{color:#bb5265!important}.status-wait{color:#a27c42!important}
+\n.dream-entry>span{min-width:0;flex:1;overflow-wrap:anywhere}.dream-entry .dream-done{text-decoration:line-through;color:var(--muted)}.dream-delete{flex:0 0 auto;display:grid;place-items:center;width:34px;height:34px;border:1px solid #f1dce5;border-radius:10px;background:#fff5f7;color:#c46d8d}.dream-delete:active{background:#fce6ed;transform:scale(.96)}\n
