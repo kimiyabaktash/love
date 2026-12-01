@@ -88,19 +88,13 @@ export async function pushSharedData(token: string, data: LocalState): Promise<v
     return
   }
   const boundary = 'us-drive-boundary-7MA4YWxk'
+  const crlf = String.fromCharCode(13, 10)
   const metadata = { name: DATA_FILE, mimeType: 'application/json', appProperties: { app: 'us-couple' } }
   const multipart = [
-    `--${boundary}
-Content-Type: application/json; charset=UTF-8
-
-${JSON.stringify(metadata)}`,
-    `--${boundary}
-Content-Type: application/json; charset=UTF-8
-
-${body}`,
+    `--${boundary}${crlf}Content-Type: application/json; charset=UTF-8${crlf}${crlf}${JSON.stringify(metadata)}`,
+    `--${boundary}${crlf}Content-Type: application/json; charset=UTF-8${crlf}${crlf}${body}`,
     `--${boundary}--`,
-  ].join('
-')
+  ].join(crlf)
   await driveRequest(token, `${UPLOAD_API}/files?uploadType=multipart&fields=id,name`, {
     method: 'POST',
     headers: { 'Content-Type': `multipart/related; boundary=${boundary}` },
