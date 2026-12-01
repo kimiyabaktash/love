@@ -29,8 +29,9 @@ A Persian-first installable PWA for couples. Each couple uses **one dedicated sh
 3. Add the final Pages origin to Authorized JavaScript origins (for a project site: `https://kimiyabaktash.github.io`).
 4. Put the Web Client ID in local `.env` as `VITE_GOOGLE_CLIENT_ID=...` for development.
 5. In GitHub repository Settings → Secrets and variables → Actions → Variables, add `VITE_GOOGLE_CLIENT_ID` with the same public Web Client ID for deployment.
-6. Never add a client secret to a browser app. The OAuth client ID is public configuration, not a secret.
-7. Both devices authorize the same couple Gmail account when connecting Drive.
+6. After publishing from a clean public release repository, add the Actions variable `ENABLE_PAGES` with value `true` and set Settings → Pages → Build and deployment → Source to `GitHub Actions`.
+7. Never add a client secret to a browser app. The OAuth client ID is public configuration, not a secret.
+8. Both devices authorize the same couple Gmail account when connecting Drive.
 
 The app requests the narrow `drive.file` scope. Google describes it as allowing access to files created by the app or explicitly opened/shared with the app; it does not grant access to the whole Drive. See [Google Drive scopes](https://developers.google.com/workspace/drive/api/guides/api-specific-auth) and [Google Identity Services token model](https://developers.google.com/identity/oauth2/web/guides/use-token-model).
 
