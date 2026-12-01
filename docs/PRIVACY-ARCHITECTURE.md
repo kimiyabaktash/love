@@ -1,46 +1,41 @@
 # Us privacy and synchronization architecture
 
-## Goal
-The app is installable by anyone, while a couple's data is readable and writable only by the two Google accounts explicitly paired in that couple space.
+## Selected account model: one dedicated shared Gmail per couple
+The two partners intentionally use the same dedicated Google account on both devices. This avoids two separate Drive integrations. Each device runs the same app and obtains its own short-lived Google OAuth access token for that same account.
 
-## Identity and pairing
-- Google OAuth identifies each individual account. The app stores the stable Google subject identifier (sub) as the identity key; email is display/invitation metadata and must be verified.
-- A couple space has a random unguessable ID, creator ID, partner ID, invitation state, and membership version.
-- Creation starts with one member. The creator may invite exactly one verified Google email.
-- The invitee must sign in as that exact account and accept. Invitation links are bearer secrets: make them short-lived, single-use, and store only a hash if a backend is introduced.
-- After acceptance, no third member can join. Re-pairing requires explicit leave/revoke flow.
-- Never treat a client-side profile selector as authentication.
+**Do not use one universal Gmail account for all couples.** Each couple must have its own account and Drive data. Otherwise all couples using the same account could access one another's content.
 
-## Storage and permissions
-- The creator's Google Drive owns a private folder for the couple space.
-- Share that folder with only the invited partner's Google email as writer. Do not enable public or anyone-with-link access.
-- Both users sign in separately and authorize the app. Use Google Picker with the narrow `drive.file` scope where needed.
-- Keep structured records in versioned JSON or a small number of well-defined data files; media files live in dedicated subfolders.
-- Suggested folder layout: `Us/<space-id>/state/`, `photos/`, `videos/`, `backups/`.
-- Never store data in the public app bundle or in the Git repository.
-- Google Drive is file storage, not a transactional database. Implement a sync manifest, monotonically increasing revisions, idempotency keys, and conflict copies. Never assume simultaneous writes are atomic.
-- The creator's Google Drive quota pays for files they own. A free Google account's 15 GB is shared across Drive, Gmail, and Google Photos. The partner's quota is not pooled automatically.
+The app's local Partner 1 / Partner 2 selector is only a label for authorship. It is not authentication. A person who can sign into the shared Gmail can access the shared Drive content and can select either local profile. If stronger individual accountability is needed later, add per-device PIN profiles or separate Google identities; neither is currently implemented.
 
-## Offline-first sync
+## Google Drive authorization
+- Use Google Identity Services browser token model; user initiates consent from a button.
+- Request only `https://www.googleapis.com/auth/drive.file`.
+- The app creates and updates one `us-shared-data.json` file in the shared account's Drive.
+- Both devices must authorize the exact same dedicated Gmail account.
+- Access tokens remain in memory and are not written to localStorage, IndexedDB, Git, or logs.
+- Never embed a client secret in the PWA. The Web OAuth client ID is public configuration.
+- Configure OAuth Authorized JavaScript origins for the deployed website.
+- The Drive API scope `drive.file` is limited to files created by the app or explicitly opened/shared with it; it is not full Drive access.
+
+## Local-first and sync
 - IndexedDB is the local working copy.
-- Each local mutation creates an operation with UUID, actor ID, createdAt, entity type, and base revision.
-- When online and authorized, upload pending operations/media, then fetch newer remote revisions.
-- Retry with backoff; avoid duplicate uploads by operation ID and content hash.
-- Show pending, syncing, synced, and needs-attention states.
-- If both partners edit the same record from the same base revision, preserve both versions and show a conflict-resolution UI.
-- Background sync is best-effort on mobile browsers. Also sync when the app opens, returns to foreground, and on explicit user action.
+- User-created records are stored locally immediately.
+- The Settings screen currently provides a manual Drive sync action.
+- The initial sync merges records by stable ID and uploads the merged JSON file.
+- This first sync implementation is not a transactional database and does not yet provide robust simultaneous-edit conflict resolution, media file upload, automatic background sync, or guaranteed retries.
+- Do not store important photos/videos in this JSON file; media upload needs its own chunked upload and quota handling module.
+- Background sync on iOS/Android browsers is best-effort; the app should sync on open/foreground and when the user taps sync.
 
-## Security controls
-- Validate OAuth issuer, audience, expiry, and verified email.
-- Check couple membership for every operation; do not trust a space ID supplied by the client alone.
-- Do not expose Drive file IDs, invitation tokens, OAuth tokens, or personal content in logs or analytics.
-- No public Drive permissions.
-- Keep access tokens in memory where possible; never commit secrets. Use Authorization Code + PKCE if using a backend-mediated OAuth flow; never embed a client secret in the PWA.
-- Revoke the partner's Drive permission on unlink. Explain that already downloaded copies cannot be remotely recalled.
-- User exports should be explicit and locally generated. Provide account unlink and data deletion instructions.
+## Data and privacy
+- The source repository may be public after a clean release, but it must never contain user data.
+- Drive data remains private to the shared Google account unless explicitly shared by its owner.
+- Do not use public or anyone-with-link Drive permissions.
+- Shared-account access is shared by definition. Both partners should agree on password recovery and 2-step verification.
+- Google Drive's 15 GB quota is shared with Gmail and Google Photos.
+- Local profile selection is not a security boundary.
 
-## Hosting
-GitHub Pages is not the production host for this product. GitHub's documentation says Pages is available on GitHub Free only from public repositories and is not intended for SaaS or sensitive transactions. Keep this source repository private and select a separate host after checking its terms, data handling, and availability from the users' regions.
+## GitHub Pages
+GitHub Free Pages requires a public repository. GitHub Pages sites are publicly accessible, so only static application code and public configuration should be published. The current private repository history includes earlier commits with personal names; do not simply switch this repository to public. Create a separate clean-history public release repository after sanitizing the source, or use a paid GitHub plan that supports Pages from private repositories.
 
-## Current state
-The current application is a local-only prototype. Google OAuth, invitation/acceptance, Drive folder sharing, cloud sync, and cross-device access control remain to be implemented and tested. Do not represent the prototype as a secure shared app yet.
+## Current implementation status
+The React PWA, local IndexedDB persistence, initial Google OAuth token request, and manual JSON Drive sync are implemented. OAuth Client ID configuration and end-to-end testing with the same Gmail on two devices are still required. Automatic sync, media uploads, robust conflict resolution, per-profile PINs, and full feature modules are unfinished. Never claim the product is production-ready until tested.
