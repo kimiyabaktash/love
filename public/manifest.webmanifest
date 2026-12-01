@@ -1,0 +1,14 @@
+{
+  "id": "/love/",
+  "name": "Us | ما دو نفر",
+  "short_name": "Us",
+  "description": "دنیای خصوصی کیمیا و رامین",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "/love/",
+  "scope": "/love/",
+  "display": "standalone",
+  "background_color": "#fbf9ff",
+  "theme_color": "#f8f2ff",
+  "orientation": "portrait"
+}
