@@ -1,6 +1,6 @@
 # Us | ما دو نفر
 
-**App version:** `1.0.1.3` (four-part version; see [VERSIONING.md](VERSIONING.md)).
+**App version:** `1.0.1.4` (four-part version; see [VERSIONING.md](VERSIONING.md)).
 
 A Persian-first installable PWA for couples. Each couple uses **one dedicated shared Google account** on both partners' devices and one private Google Drive space.
 
@@ -50,3 +50,7 @@ npm run build
 - Google Drive's 15 GB free quota is shared with Gmail and Google Photos.
 - A shared Gmail account means both partners have equal account-level access; use a strong unique password and two-factor recovery plan agreed by both partners.
 - Offline data stays on the device until sync succeeds. Back up important data independently.
+
+
+### 1.0.1.4
+- Added long-press (about half a second) on a dream to reveal its delete action. Right-click/context-menu is also supported where available.
