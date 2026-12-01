@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Heart, Home, Smile, Images, Music2, Sparkles, CalendarDays, Wallet, Settings, Plus, Cloud, CloudOff, Send, BookHeart } from 'lucide-react'
 import { openDB } from 'idb'
 import type { LocalState } from './types'
-import { pullSharedData, pushSharedData, requestDriveAccess } from './google-drive'
+import { syncSharedData, requestDriveAccess, type DriveSession } from './google-drive'
 
 const DB_NAME = 'us-couple-local'
 const STORE = 'workspace'
@@ -39,7 +39,9 @@ export default function App() {
   const [memoryNote, setMemoryNote] = useState('')
   const [ready, setReady] = useState(false)
   const [online, setOnline] = useState(navigator.onLine)
-  const [driveToken, setDriveToken] = useState<string | null>(null)
+  const [driveSession, setDriveSession] = useState<DriveSession | null>(null)
+  const [driveEmail, setDriveEmail] = useState('')
+  const [lastSynced, setLastSynced] = useState<string | null>(null)
   const [driveStatus, setDriveStatus] = useState('هنوز متصل نشده')
   const [driveError, setDriveError] = useState('')
   const [syncing, setSyncing] = useState(false)
@@ -69,34 +71,41 @@ export default function App() {
     setMemoryTitle(''); setMemoryNote('')
   }
   const syncWithDrive = async () => {
+    if (!online || syncing) return
     setSyncing(true)
     setDriveError('')
     try {
-      const token = driveToken ?? await requestDriveAccess(import.meta.env.VITE_GOOGLE_CLIENT_ID)
-      setDriveToken(token)
-      setDriveStatus('در حال همگام‌سازی…')
-      const remote = await pullSharedData(token)
-      const mergeById = <T extends { id: string }>(localItems: T[], remoteItems: T[] = []) => {
-        const merged = new Map<string, T>(remoteItems.map((item) => [item.id, item] as [string, T]))
-        localItems.forEach((item) => merged.set(item.id, item))
-        return [...merged.values()]
+      let session = driveSession
+      if (!session || session.expiresAt < Date.now() + 60000) {
+        session = await requestDriveAccess(import.meta.env.VITE_GOOGLE_CLIENT_ID)
+        setDriveSession(session)
+        setDriveEmail(session.email)
       }
-      const merged: LocalState = remote ? {
-        moods: mergeById(data.moods, remote.moods ?? []),
-        dreams: mergeById(data.dreams, remote.dreams ?? []),
-        memories: mergeById(data.memories, remote.memories ?? []),
-      } : data
-      setData(merged)
-      await pushSharedData(token, merged)
+      setDriveStatus('در حال همگام‌سازی اطلاعات…')
+      const merged = await syncSharedData(session.token, data)
+      if (JSON.stringify(merged) !== JSON.stringify(data)) setData(merged)
+      setLastSynced(new Date().toISOString())
       setDriveStatus('همگام‌سازی انجام شد')
     } catch (error) {
-      setDriveToken(null)
-      setDriveError(error instanceof Error ? error.message : 'خطا در اتصال به Google Drive')
-      setDriveStatus('همگام‌سازی ناموفق؛ دوباره متصل شو')
-    } finally {
-      setSyncing(false)
-    }
+      setDriveSession(null)
+      setDriveError(error instanceof Error ? error.message : 'اتصال به Google Drive ناموفق بود')
+      setDriveStatus('نیاز به اتصال دوباره')
+    } finally { setSyncing(false) }
   }
+
+  useEffect(() => {
+    if (!ready || !driveSession || !online || syncing) return
+    const timer = window.setTimeout(() => { void syncWithDrive() }, 1200)
+    return () => window.clearTimeout(timer)
+  }, [data, driveSession, online, ready])
+
+  useEffect(() => {
+    if (!driveSession || !online) return
+    const refresh = () => { void syncWithDrive() }
+    window.addEventListener('focus', refresh)
+    window.addEventListener('online', refresh)
+    return () => { window.removeEventListener('focus', refresh); window.removeEventListener('online', refresh) }
+  }, [driveSession, online])
   const nav = [
     { id: 'home' as const, label: 'خانه', icon: Home }, { id: 'mood' as const, label: 'حال ما', icon: Smile },
     { id: 'memories' as const, label: 'خاطرات', icon: Images }, { id: 'dreams' as const, label: 'رؤیاها', icon: Sparkles },
@@ -108,7 +117,7 @@ export default function App() {
   return <main className="app-shell">
     <header className="topbar">
       <div className="brand"><span className="brand-mark"><Heart size={19} fill="currentColor" /></span><div><strong>Us <span>| ما دو نفر</span></strong><small>دنیای کوچکِ فقط شما</small></div></div>
-      <div className="top-actions"><span className={online ? 'sync-pill' : 'sync-pill offline'}>{online ? <Cloud size={14}/> : <CloudOff size={14}/>} {online ? 'فقط همین دستگاه' : 'حالت آفلاین'}</span><select aria-label="پروفایل آزمایشی؛ ورود امن هنوز فعال نیست" value={profile} onChange={(event) => setProfile(event.target.value)}><option value="Partner 1">نفر اول</option><option value="Partner 2">نفر دوم</option></select></div>
+      <div className="top-actions"><span className={online ? 'sync-pill' : 'sync-pill offline'}>{online ? <Cloud size={14}/> : <CloudOff size={14}/>} {online ? (driveSession ? 'متصل به فضای مشترک' : 'آنلاین · همگام‌سازی خاموش') : 'حالت آفلاین'}</span><select aria-label="پروفایل آزمایشی؛ ورود امن هنوز فعال نیست" value={profile} onChange={(event) => setProfile(event.target.value)}><option value="Partner 1">نفر اول</option><option value="Partner 2">نفر دوم</option></select></div>
     </header>
     <section className="welcome-card"><div className="welcome-glow">♡</div><p className="eyebrow">A LITTLE WORLD FOR TWO</p><h1>هر جا که باشیم،<br/><em>یک دنیای مشترک داریم.</em></h1><p className="welcome-copy">برای لحظه‌هایی که می‌خواهید نگه‌شان دارید؛ برای رؤیاهایی که با هم می‌سازید.</p><div className="distance-line"><span>نفر اول</span><Heart size={15} fill="currentColor"/><span>نفر دوم</span></div></section>
     <div className="section-heading"><div><span className="eyebrow">OUR LITTLE SPACE</span><h2>{nav.find((item) => item.id === section)?.label}</h2></div><span className="today">{new Intl.DateTimeFormat('fa-IR', { dateStyle: 'full' }).format(new Date())}</span></div>
@@ -125,7 +134,7 @@ export default function App() {
     {section === 'music' && <section className="content-card"><h3>موسیقیِ ما</h3><p className="muted">آهنگ‌هایی را که به هم تقدیم می‌کنید اینجا جمع می‌کنیم.</p><div className="empty-state"><Music2 size={32}/><strong>پلی‌لیست مشترک به‌زودی</strong><span>در نسخه بعدی، لینک Spotify و Apple Music و توضیح هر آهنگ را اضافه می‌کنیم.</span></div></section>}
     {section === 'dates' && <section className="content-card"><h3>تاریخ‌های مهم ما</h3><div className="empty-state"><CalendarDays size={32}/><strong>تقویم دونفره</strong><span>سالگردها، تولدها، اولین‌ها و روزهای دیدار را در مرحله بعد اضافه می‌کنیم.</span></div></section>}
     {section === 'money' && <section className="content-card"><h3>حساب مشترک ما</h3><div className="empty-state"><Wallet size={32}/><strong>برنامه‌های مالی دونفره</strong><span>دفتر هزینه‌ها و هدف‌های پس‌انداز؛ بدون اتصال به حساب بانکی.</span></div></section>}
-    {section === 'settings' && <section className="content-card"><h3>تنظیمات و حریم خصوصی</h3><div className="setting-row"><span>وضعیت اتصال</span><strong>{online ? 'آنلاین' : 'آفلاین'}</strong></div><div className="setting-row"><span>ذخیره‌سازی</span><strong>محلی روی این دستگاه</strong></div><div className="setting-row"><span>Google Drive مشترک</span><strong>{driveStatus}</strong></div><p className="muted">هر دو دستگاه باید با همان جیمیل اختصاصی این زوج مجوز بدهند. رمز گوگل هرگز در برنامه ذخیره نمی‌شود.</p>{driveError && <p className="error-text">{driveError}</p>}<button className="primary-button" disabled={syncing || !online} onClick={() => void syncWithDrive()}>{syncing ? 'در حال همگام‌سازی…' : driveToken ? 'همگام‌سازی با Drive' : 'اتصال جیمیل مشترک و همگام‌سازی'} <Cloud size={16}/></button><button className="soft-button" onClick={() => { const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const anchor = document.createElement('a'); anchor.href = url; anchor.download = 'us-backup.json'; anchor.click(); URL.revokeObjectURL(url) }}>دریافت نسخه پشتیبان <Send size={16}/></button></section>}
+    {section === 'settings' && <section className="content-card"><h3>تنظیمات و حریم خصوصی</h3><div className="setting-row"><span>وضعیت اتصال</span><strong>{online ? 'آنلاین' : 'آفلاین'}</strong></div><div className="setting-row"><span>ذخیره‌سازی</span><strong>محلی روی این دستگاه</strong></div><div className="setting-row"><span>حساب گوگل مشترک</span><strong>{driveEmail || driveStatus}</strong></div><div className="setting-row"><span>وضعیت Drive</span><strong>{driveStatus}</strong></div>{lastSynced && <p className="muted">آخرین همگام‌سازی: {new Intl.DateTimeFormat('fa-IR', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(lastSynced))}</p>}<p className="muted">هر دو گوشی باید با همین جیمیل اختصاصی متصل شوند. برنامه فقط به فایل‌های خودش در Drive دسترسی می‌گیرد.</p>{driveError && <p className="error-text">{driveError}</p>}<button className="primary-button" disabled={syncing || !online} onClick={() => void syncWithDrive()}>{syncing ? 'در حال همگام‌سازی…' : driveSession ? 'همگام‌سازی اکنون' : 'اتصال حساب گوگل مشترک'} <Cloud size={16}/></button><button className="soft-button" onClick={() => { const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const anchor = document.createElement('a'); anchor.href = url; anchor.download = 'us-backup.json'; anchor.click(); URL.revokeObjectURL(url) }}>دریافت نسخه پشتیبان <Send size={16}/></button></section>}
     <nav className="bottom-nav" aria-label="بخش‌های برنامه">{nav.map((item) => { const Icon = item.icon; return <button key={item.id} className={section === item.id ? 'nav-item active' : 'nav-item'} onClick={() => setSection(item.id)}><Icon size={19}/><span>{item.label}</span></button> })}</nav>
     <footer>ساخته‌شده با عشق، برای دنیای دونفره شما <Heart size={12} fill="currentColor"/></footer>
   </main>
