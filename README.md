@@ -1,44 +1,60 @@
 # Us | ما دو نفر
 
-A private, offline-first couples PWA for Kimia and Ramin. Designed for Android (Xiaomi) and iPhone.
+A Persian-first, installable couples PWA. Anyone may install the app; each couple gets a separate private space accessible only to its two invited Google accounts.
 
-## Current stage
-This repository contains the initial application scaffold and product/architecture rules. Local-first foundations come first; Google Drive sync is an integration milestone and is not active until OAuth is configured and tested on both devices.
+## Repository and hosting
+- This repository is intentionally **private**.
+- Do not publish personal information, user data, sample memories, photos, videos, credentials, or tokens in Git.
+- GitHub Pages is not the production host. The app is a private-data collaboration product; choose a separate static host and verify its terms, regional availability, and privacy controls before launch.
+- The public app bundle contains only application code and public configuration (for example, an OAuth client ID). It must never contain user records or secrets.
 
-## Stack
-- React + TypeScript + Vite
-- IndexedDB for offline-first data
-- PWA manifest + service worker
-- Google Drive API (planned) for shared photos/videos and backup, using OAuth
-- No paid server required for the initial local-first version
+## Current implementation status
+The current UI is an early local-only prototype. IndexedDB saves data on the current device. Google sign-in, couple invitations, shared cloud storage, and cross-device sync are **not implemented yet**. The profile selector is only a prototype convenience, not authentication or access control.
 
-## Run locally
+## Product architecture
+- React + TypeScript + Vite PWA
+- IndexedDB for offline-first local data
+- Google OAuth sign-in: each partner signs in with their own Google account
+- Couple spaces: one creator invites exactly one partner by Google email; the invitation must be accepted by that account
+- Google Drive API: the creator's Drive owns a private app folder; the invited partner receives editor access to that folder. Media and shared data remain in that folder and are not public.
+- Local sync queue with retry, duplicate prevention, version checks, and conflict preservation
+- No shared Gmail password. Never ask partners to give the app their Google password.
+
+## Data access model
+1. A user signs in with Google and creates a couple space.
+2. They invite one partner email. The invite is bound to that exact Google account.
+3. The partner signs in with their own Google account and accepts the invitation.
+4. The space has exactly two active members. Reject a third member and all access from non-members.
+5. The owner creates a private Drive folder and shares it only with the invited partner. No public or link-wide permissions.
+6. The app checks membership before showing or changing shared data. Drive permissions are an additional enforcement layer, not a substitute for app membership checks.
+7. If a partner leaves, revoke their folder permission and remove their membership. Explain that downloaded/exported copies cannot be remotely erased.
+
+## Google Drive authorization
+- Request the narrow `drive.file` scope and use Google Picker for files/folders the user chooses. Do not request full Drive access.
+- Configure the OAuth consent screen and authorized origins in Google Cloud Console.
+- Never embed OAuth client secrets in the browser app. A public OAuth client ID is not a secret.
+- Do not store Google passwords or access/refresh tokens in Git or plaintext local storage.
+- Google OAuth consent/app verification requirements must be completed before public distribution. See Google's [Drive scope guidance](https://developers.google.com/workspace/drive/api/guides/api-specific-auth).
+- The Drive owner pays the storage quota for files they own; their 15 GB Google account quota is shared with Gmail and Google Photos. The invited partner's free quota is not automatically pooled with the owner's quota.
+
+## Privacy and security requirements
+- Private by default. No public links, public buckets, or unauthenticated database reads.
+- Enforce exactly-two-member access in both app logic and cloud permissions.
+- Keep personal content out of analytics, logs, error reports, and test fixtures.
+- Encrypt sensitive local exports; provide user-controlled export and deletion.
+- Validate media types and size; handle storage quota and upload failures.
+- Offline edits remain local until sync succeeds. Show per-item sync state.
+- Do not silently overwrite concurrent edits; preserve both versions or request resolution.
+- Browser notifications are optional and must not reveal private message content on lock screens by default.
+- Never claim sync or privacy controls are complete until tested with two separate Google accounts on Android and iPhone.
+
+## Development
+
 ```bash
 npm install
 npm run dev
-```
-
-## Build
-```bash
+npm run typecheck
 npm run build
-npm run preview
 ```
 
-## Google Drive integration
-1. Create a dedicated Google account for the app.
-2. Create an OAuth 2.0 Web application client in Google Cloud Console.
-3. Add the deployed origin and local development origin to authorized JavaScript origins.
-4. Set `VITE_GOOGLE_CLIENT_ID` in the deployment environment. Never commit OAuth secrets or access tokens.
-5. Both users sign in to the same dedicated Google account only after agreeing to share that account for this app.
-6. Request the narrow `drive.file` scope; do not request full Drive access.
-
-Google Drive is planned as file storage/sync transport, not a relational database. Offline edits must remain locally available and enter a retry queue. Concurrent edits need version checks and conflict handling.
-
-## Privacy and limitations
-- Do not publish the Drive folder or media files publicly.
-- Do not store Google passwords or long-lived tokens in source code.
-- Browser push notifications on iOS require an installed Home Screen web app and user permission; delivery is not guaranteed while offline.
-- A shared Google account's 15 GB quota is shared with Gmail and Google Photos and is not dedicated app storage.
-- Local data should remain usable if Google services are unavailable. Provide export/import and backup before enabling cloud sync.
-
-See [AGENTS.md](./AGENTS.md) for mandatory project rules.
+See [AGENTS.md](./AGENTS.md) and [docs/PRIVACY-ARCHITECTURE.md](./docs/PRIVACY-ARCHITECTURE.md).
