@@ -18,7 +18,7 @@ async function writeLocal(value: LocalState) {
   const db = await openDB(DB_NAME, 1, {
     upgrade(database) { if (!database.objectStoreNames.contains(STORE)) database.createObjectStore(STORE) },
   })
-  await db.put(value, 'state')
+  await db.put(STORE, value, 'state')
 }
 
 const moods = [
