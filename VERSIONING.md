@@ -38,3 +38,7 @@ For every release, update all of these in the same change:
 4. This file — current release and release notes.
 
 The standard npm `version` field in `package.json` must remain valid three-component SemVer (for this release: `1.0.1`). npm tooling does not accept the four-component product version in that field. The four-component `appVersion` is the product's authoritative release version.
+
+
+## 1.0.1.4
+- In the Dreams section, press and hold a dream for about 550 ms to reveal the delete action; the action still asks for confirmation before deleting.
