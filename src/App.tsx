@@ -96,7 +96,10 @@ export default function App() {
     setData((current) => ({ ...current, dreams: [{ id: crypto.randomUUID(), title: dreamTitle.trim(), done: false, createdAt: new Date().toISOString() }, ...current.dreams] }))
     setDreamTitle('')
   }
-  const deleteDream = (id: string) => {\n    setData((current) => ({ ...current, dreams: current.dreams.filter((dream) => dream.id !== id), deletedDreamIds: [...new Set([...(current.deletedDreamIds ?? []), id])] }))\n  }\n  const addMemory = () => {
+  const deleteDream = (id: string) => {
+    setData((current) => ({ ...current, dreams: current.dreams.filter((dream) => dream.id !== id), deletedDreamIds: [...new Set([...(current.deletedDreamIds ?? []), id])] }))
+  }
+  const addMemory = () => {
     if (!memoryTitle.trim()) return
     setData((current) => ({ ...current, memories: [{ id: crypto.randomUUID(), title: memoryTitle.trim(), note: memoryNote.trim(), createdAt: new Date().toISOString() }, ...current.memories] }))
     setMemoryTitle(''); setMemoryNote('')
