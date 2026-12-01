@@ -46,6 +46,7 @@ export default function App() {
   const [driveStatus, setDriveStatus] = useState('هنوز متصل نشده')
   const [driveError, setDriveError] = useState('')
   const [syncing, setSyncing] = useState(false)
+  const [syncNotice, setSyncNotice] = useState('')
 
   useEffect(() => {
     readLocal().then((value) => { setData(value); setReady(true) }).catch(() => setReady(true))
@@ -71,8 +72,9 @@ export default function App() {
     setData((current) => ({ ...current, memories: [{ id: crypto.randomUUID(), title: memoryTitle.trim(), note: memoryNote.trim(), createdAt: new Date().toISOString() }, ...current.memories] }))
     setMemoryTitle(''); setMemoryNote('')
   }
-  const syncWithDrive = async () => {
-    if (!online || syncing) return
+  const syncWithDrive = async (showNotice = false) => {
+    if (!online) { if (showNotice) setSyncNotice('برای همگام‌سازی، اتصال اینترنت لازم است.'); return }
+    if (syncing) { if (showNotice) setSyncNotice('همگام‌سازی در حال انجام است؛ کمی صبر کن.'); return }
     setSyncing(true)
     setDriveError('')
     try {
@@ -86,11 +88,13 @@ export default function App() {
       const merged = await syncSharedData(session.token, data)
       if (JSON.stringify(merged) !== JSON.stringify(data)) setData(merged)
       setLastSynced(new Date().toISOString())
-      setDriveStatus('همگام‌سازی انجام شد')
+      setDriveStatus('ذخیره و بازیابی از Google Drive تأیید شد')
+      if (showNotice) setSyncNotice('✓ اطلاعات با موفقیت در Google Drive ذخیره شد و اطلاعات موجود نیز بررسی شد.')
     } catch (error) {
       setDriveSession(null)
       setDriveError(error instanceof Error ? error.message : 'اتصال به Google Drive ناموفق بود')
-      setDriveStatus('نیاز به اتصال دوباره')
+      setDriveStatus('ذخیره‌سازی تأیید نشد')
+      if (showNotice) setSyncNotice('ذخیره در Google Drive انجام نشد. جزئیات خطا را در تنظیمات ببین.')
     } finally { setSyncing(false) }
   }
 
@@ -118,8 +122,9 @@ export default function App() {
   return <main className="app-shell">
     <header className="topbar">
       <div className="brand"><span className="brand-mark"><Heart size={19} fill="currentColor" /></span><div><strong>Us <span>| ما دو نفر</span></strong><small>دنیای کوچکِ فقط شما</small></div></div>
-      <div className="top-actions"><span className={online ? 'sync-pill' : 'sync-pill offline'}>{online ? <Cloud size={14}/> : <CloudOff size={14}/>} {online ? (driveSession ? 'متصل به فضای مشترک' : 'آنلاین · همگام‌سازی خاموش') : 'حالت آفلاین'}</span><select aria-label="پروفایل آزمایشی؛ ورود امن هنوز فعال نیست" value={profile} onChange={(event) => setProfile(event.target.value)}><option value="Partner 1">نفر اول</option><option value="Partner 2">نفر دوم</option></select></div>
+      <div className="top-actions"><button type="button" className={online ? 'sync-pill sync-action' : 'sync-pill offline sync-action'} onClick={() => void syncWithDrive(true)} disabled={syncing}>{syncing ? 'در حال ذخیره…' : <>{online ? <Cloud size={14}/> : <CloudOff size={14}/>} {online ? (driveSession ? 'همگام‌سازی' : 'اتصال / همگام‌سازی') : 'حالت آفلاین'}</>}</button><select aria-label="پروفایل آزمایشی؛ ورود امن هنوز فعال نیست" value={profile} onChange={(event) => setProfile(event.target.value)}><option value="Partner 1">نفر اول</option><option value="Partner 2">نفر دوم</option></select></div>
     </header>
+    {syncNotice && <div className={syncNotice.startsWith('✓') ? 'sync-notice success' : 'sync-notice'} role="status"><span>{syncNotice}</span><button type="button" aria-label="بستن پیام" onClick={() => setSyncNotice('')}>×</button></div>}
     <section className="welcome-card"><div className="welcome-glow">♡</div><p className="eyebrow">A LITTLE WORLD FOR TWO</p><h1>هر جا که باشیم،<br/><em>یک دنیای مشترک داریم.</em></h1><p className="welcome-copy">برای لحظه‌هایی که می‌خواهید نگه‌شان دارید؛ برای رؤیاهایی که با هم می‌سازید.</p><div className="distance-line"><span>نفر اول</span><Heart size={15} fill="currentColor"/><span>نفر دوم</span></div></section>
     <div className="section-heading"><div><span className="eyebrow">OUR LITTLE SPACE</span><h2>{nav.find((item) => item.id === section)?.label}</h2></div><span className="today">{new Intl.DateTimeFormat('fa-IR', { dateStyle: 'full' }).format(new Date())}</span></div>
 
@@ -135,7 +140,7 @@ export default function App() {
     {section === 'music' && <section className="content-card"><h3>موسیقیِ ما</h3><p className="muted">آهنگ‌هایی را که به هم تقدیم می‌کنید اینجا جمع می‌کنیم.</p><div className="empty-state"><Music2 size={32}/><strong>پلی‌لیست مشترک به‌زودی</strong><span>در نسخه بعدی، لینک Spotify و Apple Music و توضیح هر آهنگ را اضافه می‌کنیم.</span></div></section>}
     {section === 'dates' && <section className="content-card"><h3>تاریخ‌های مهم ما</h3><div className="empty-state"><CalendarDays size={32}/><strong>تقویم دونفره</strong><span>سالگردها، تولدها، اولین‌ها و روزهای دیدار را در مرحله بعد اضافه می‌کنیم.</span></div></section>}
     {section === 'money' && <section className="content-card"><h3>حساب مشترک ما</h3><div className="empty-state"><Wallet size={32}/><strong>برنامه‌های مالی دونفره</strong><span>دفتر هزینه‌ها و هدف‌های پس‌انداز؛ بدون اتصال به حساب بانکی.</span></div></section>}
-    {section === 'settings' && <section className="content-card"><h3>تنظیمات و حریم خصوصی</h3><label className="oauth-field"><span>شناسه OAuth گوگل (Client ID)</span><input type="text" dir="ltr" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={driveClientId} onChange={(event) => { const value = event.target.value; setDriveClientId(value); localStorage.setItem('us-google-oauth-client-id', value) }} placeholder="xxxxx.apps.googleusercontent.com"/><small>شناسهٔ OAuth را از Google Cloud Console ← APIs & Services ← Credentials کپی کن. همین شناسه را روی هر دو گوشی وارد کن؛ مقدار آن محرمانه نیست.</small></label><div className="setting-row"><span>وضعیت اتصال</span><strong>{online ? 'آنلاین' : 'آفلاین'}</strong></div><div className="setting-row"><span>ذخیره‌سازی</span><strong>محلی روی این دستگاه</strong></div><div className="setting-row"><span>حساب گوگل مشترک</span><strong>{driveEmail || driveStatus}</strong></div><div className="setting-row"><span>وضعیت Drive</span><strong>{driveStatus}</strong></div>{lastSynced && <p className="muted">آخرین همگام‌سازی: {new Intl.DateTimeFormat('fa-IR', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(lastSynced))}</p>}<p className="muted">هر دو گوشی باید با همین جیمیل اختصاصی متصل شوند. برنامه فقط به فایل‌های خودش در Drive دسترسی می‌گیرد.</p>{driveError && <p className="error-text">{driveError}</p>}<button className="primary-button" disabled={syncing || !online} onClick={() => void syncWithDrive()}>{syncing ? 'در حال همگام‌سازی…' : driveSession ? 'همگام‌سازی اکنون' : 'اتصال حساب گوگل مشترک'} <Cloud size={16}/></button><button className="soft-button" onClick={() => { const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const anchor = document.createElement('a'); anchor.href = url; anchor.download = 'us-backup.json'; anchor.click(); URL.revokeObjectURL(url) }}>دریافت نسخه پشتیبان <Send size={16}/></button></section>}
+    {section === 'settings' && <section className="content-card"><h3>تنظیمات و حریم خصوصی</h3><label className="oauth-field"><span>شناسه OAuth گوگل (Client ID)</span><input type="text" dir="ltr" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={driveClientId} onChange={(event) => { const value = event.target.value; setDriveClientId(value); localStorage.setItem('us-google-oauth-client-id', value) }} placeholder="xxxxx.apps.googleusercontent.com"/><small>شناسهٔ OAuth را از Google Cloud Console ← APIs & Services ← Credentials کپی کن. همین شناسه را روی هر دو گوشی وارد کن؛ مقدار آن محرمانه نیست.</small></label><div className="drive-status-panel"><div className="drive-status-title"><Cloud size={18}/><strong>وضعیت کامل اتصال به Google Drive</strong></div><div className="setting-row"><span>اتصال اینترنت</span><strong className={online ? 'status-good' : 'status-bad'}>{online ? '● برقرار' : '● قطع'}</strong></div><div className="setting-row"><span>شناسه OAuth</span><strong className={driveClientId.trim() ? 'status-good' : 'status-bad'}>{driveClientId.trim() ? '● ثبت شده' : '● وارد نشده'}</strong></div><div className="setting-row"><span>مجوز حساب گوگل</span><strong className={driveSession ? 'status-good' : 'status-wait'}>{driveSession ? '● دریافت شده' : '● هنوز متصل نشده'}</strong></div><div className="setting-row"><span>حساب متصل</span><strong dir="ltr">{driveEmail || '—'}</strong></div><div className="setting-row"><span>وضعیت ذخیره‌سازی ابری</span><strong className={lastSynced ? 'status-good' : 'status-wait'}>{lastSynced ? '● ذخیره موفق تأیید شده' : '● هنوز آزمایش نشده'}</strong></div><div className="setting-row"><span>آخرین نتیجه</span><strong>{driveStatus}</strong></div><div className="setting-row"><span>آخرین همگام‌سازی موفق</span><strong>{lastSynced ? new Intl.DateTimeFormat('fa-IR', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(lastSynced)) : '—'}</strong></div></div><p className="muted">هر دو گوشی باید با همین جیمیل اختصاصی متصل شوند. برنامه فقط به فایل‌های خودش در Drive دسترسی می‌گیرد.</p>{driveError && <p className="error-text">{driveError}</p>}<button className="primary-button" disabled={syncing || !online} onClick={() => void syncWithDrive(true)}>{syncing ? 'در حال همگام‌سازی…' : driveSession ? 'همگام‌سازی اکنون' : 'اتصال حساب گوگل مشترک'} <Cloud size={16}/></button><button className="soft-button" onClick={() => { const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const anchor = document.createElement('a'); anchor.href = url; anchor.download = 'us-backup.json'; anchor.click(); URL.revokeObjectURL(url) }}>دریافت نسخه پشتیبان <Send size={16}/></button></section>}
     <nav className="bottom-nav" aria-label="بخش‌های برنامه">{nav.map((item) => { const Icon = item.icon; return <button key={item.id} className={section === item.id ? 'nav-item active' : 'nav-item'} onClick={() => setSection(item.id)}><Icon size={19}/><span>{item.label}</span></button> })}</nav>
     <footer>ساخته‌شده با عشق، برای دنیای دونفره شما <Heart size={12} fill="currentColor"/></footer>
   </main>
