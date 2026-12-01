@@ -1,5 +1,5 @@
-const CACHE = 'us-shell-v1'
-const SHELL = ['/love/', '/love/manifest.webmanifest']
+const CACHE = 'us-shell-v2'
+const SHELL = ['/', '/manifest.webmanifest']
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)))
   self.skipWaiting()
@@ -12,8 +12,10 @@ self.addEventListener('fetch', (event) => {
   const request = event.request
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return
   event.respondWith(fetch(request).then((response) => {
-    const copy = response.clone()
-    caches.open(CACHE).then((cache) => cache.put(request, copy))
+    if (response.ok) {
+      const copy = response.clone()
+      void caches.open(CACHE).then((cache) => cache.put(request, copy))
+    }
     return response
-  }).catch(async () => (await caches.match(request)) || (await caches.match('/love/'))))
+  }).catch(async () => (await caches.match(request)) || (await caches.match('/')))
 })
