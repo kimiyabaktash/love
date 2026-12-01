@@ -42,3 +42,8 @@ The standard npm `version` field in `package.json` must remain valid three-compo
 
 ## 1.0.1.4
 - In the Dreams section, press and hold a dream for about 550 ms to reveal the delete action; the action still asks for confirmation before deleting.
+
+
+## 1.0.1.5 — 2026-12-02
+- Added a Persian/English language selector, with the selected language saved on each device.
+- Replaced generic partner labels with Kimia and Ramin.
