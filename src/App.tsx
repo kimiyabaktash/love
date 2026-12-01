@@ -40,6 +40,7 @@ export default function App() {
   const [ready, setReady] = useState(false)
   const [online, setOnline] = useState(navigator.onLine)
   const [driveToken, setDriveToken] = useState<string | null>(null)
+  const [driveReady, setDriveReady] = useState(false)
   const [driveStatus, setDriveStatus] = useState('هنوز متصل نشده')
   const [driveError, setDriveError] = useState('')
   const [syncing, setSyncing] = useState(false)
@@ -53,6 +54,20 @@ export default function App() {
   }, [])
   useEffect(() => { if (ready) void writeLocal(data) }, [data, ready])
 
+  useEffect(() => {
+    if (!ready || !driveReady || !driveToken || !online) return
+    const timer = window.setTimeout(() => {
+      void pushSharedData(driveToken, data).then(() => {
+        setDriveStatus('همگام‌سازی خودکار انجام شد')
+      }).catch((error: unknown) => {
+        setDriveReady(false)
+        setDriveToken(null)
+        setDriveError(error instanceof Error ? error.message : 'همگام‌سازی خودکار ناموفق بود')
+        setDriveStatus('نیاز به اتصال دوباره')
+      })
+    }, 1200)
+    return () => window.clearTimeout(timer)
+  }, [data, driveReady, driveToken, online, ready])
   const latestMood = useMemo(() => data.moods[0], [data.moods])
   const addMood = (emoji: string, label: string) => {
     setData((current) => ({ ...current, moods: [{ id: crypto.randomUUID(), owner: profile, emoji, label, note: moodNote, createdAt: new Date().toISOString() }, ...current.moods] }))
@@ -88,10 +103,13 @@ export default function App() {
       } : data
       setData(merged)
       await pushSharedData(token, merged)
+      setDriveReady(true)
       setDriveStatus('همگام‌سازی انجام شد')
     } catch (error) {
+      setDriveReady(false)
+      setDriveToken(null)
       setDriveError(error instanceof Error ? error.message : 'خطا در اتصال به Google Drive')
-      setDriveStatus('همگام‌سازی ناموفق')
+      setDriveStatus('همگام‌سازی ناموفق؛ دوباره متصل شو')
     } finally {
       setSyncing(false)
     }
