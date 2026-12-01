@@ -7,7 +7,7 @@ import { syncSharedData, requestDriveAccess, type DriveSession } from './google-
 
 const DB_NAME = 'us-couple-local'
 const STORE = 'workspace'
-const initial: LocalState = { moods: [], dreams: [], memories: [] }
+const initial: LocalState = { moods: [], dreams: [], memories: [], deletedDreamIds: [] }
 
 // navigator.onLine can be inaccurate on some Android browsers and installed PWAs.
 // Confirm reachability against the app's own origin instead of trusting that flag alone.
@@ -96,7 +96,7 @@ export default function App() {
     setData((current) => ({ ...current, dreams: [{ id: crypto.randomUUID(), title: dreamTitle.trim(), done: false, createdAt: new Date().toISOString() }, ...current.dreams] }))
     setDreamTitle('')
   }
-  const deleteDream = (id: string) => {\n    setData((current) => ({ ...current, dreams: current.dreams.filter((dream) => dream.id !== id) }))\n  }\n  const addMemory = () => {
+  const deleteDream = (id: string) => {\n    setData((current) => ({ ...current, dreams: current.dreams.filter((dream) => dream.id !== id), deletedDreamIds: [...new Set([...(current.deletedDreamIds ?? []), id])] }))\n  }\n  const addMemory = () => {
     if (!memoryTitle.trim()) return
     setData((current) => ({ ...current, memories: [{ id: crypto.randomUUID(), title: memoryTitle.trim(), note: memoryNote.trim(), createdAt: new Date().toISOString() }, ...current.memories] }))
     setMemoryTitle(''); setMemoryNote('')
