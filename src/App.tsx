@@ -105,7 +105,7 @@ export default function App() {
     window.addEventListener('focus', refresh)
     window.addEventListener('online', refresh)
     return () => { window.removeEventListener('focus', refresh); window.removeEventListener('online', refresh) }
-  }, [driveSession, online])
+  }, [data, driveSession, online])
   const nav = [
     { id: 'home' as const, label: 'خانه', icon: Home }, { id: 'mood' as const, label: 'حال ما', icon: Smile },
     { id: 'memories' as const, label: 'خاطرات', icon: Images }, { id: 'dreams' as const, label: 'رؤیاها', icon: Sparkles },
