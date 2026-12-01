@@ -22,7 +22,9 @@ declare global {
   }
 }
 
-export function requestDriveAccess(clientId: string): Promise<string> {
+export type DriveSession = { token: string; email: string; expiresAt: number }
+
+export function requestDriveAccess(clientId: string): Promise<DriveSession> {
   return new Promise((resolve, reject) => {
     if (!window.google?.accounts?.oauth2) {
       reject(new Error('کتابخانه ورود گوگل بارگذاری نشده است. اتصال اینترنت را بررسی کنید.'))
@@ -34,13 +36,19 @@ export function requestDriveAccess(clientId: string): Promise<string> {
     }
     const client = window.google.accounts.oauth2.initTokenClient({
       client_id: clientId,
-      scope: DRIVE_SCOPE,
-      callback: (response) => {
+      scope: `openid email profile ${DRIVE_SCOPE}`,
+      callback: async (response) => {
         if (response.error || !response.access_token) {
           reject(new Error(response.error || 'اجازه دسترسی به Google Drive دریافت نشد.'))
           return
         }
-        resolve(response.access_token)
+        try {
+          const identityResponse = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers: { Authorization: `Bearer ${response.access_token}` } })
+          if (!identityResponse.ok) throw new Error('دریافت ایمیل حساب گوگل ناموفق بود.')
+          const identity = await identityResponse.json() as { email?: string; email_verified?: boolean }
+          if (!identity.email || !identity.email_verified) throw new Error('ایمیل حساب گوگل تأیید نشده است.')
+          resolve({ token: response.access_token, email: identity.email, expiresAt: Date.now() + (response.expires_in ?? 3600) * 1000 })
+        } catch (error) { reject(error instanceof Error ? error : new Error('خطا در بررسی حساب گوگل')) }
       },
       error_callback: (error) => reject(new Error(error.message || 'ورود گوگل ناموفق بود.')),
     })
@@ -100,4 +108,24 @@ export async function pushSharedData(token: string, data: LocalState): Promise<v
     headers: { 'Content-Type': `multipart/related; boundary=${boundary}` },
     body: multipart,
   })
+}
+
+
+export async function syncSharedData(token: string, local: LocalState): Promise<LocalState> {
+  // Merge records by stable ID so entries created on either phone are retained.
+  // Local versions win when the same record ID was edited on both devices.
+  const remote = await pullSharedData(token)
+  const merge = <T extends { id: string }>(a: T[], b: T[]) => {
+    const map = new Map<string, T>()
+    b.forEach((item) => map.set(item.id, item))
+    a.forEach((item) => map.set(item.id, item))
+    return [...map.values()]
+  }
+  const combined: LocalState = remote ? {
+    moods: merge(local.moods, remote.moods ?? []),
+    dreams: merge(local.dreams, remote.dreams ?? []),
+    memories: merge(local.memories, remote.memories ?? []),
+  } : local
+  await pushSharedData(token, combined)
+  return combined
 }
