@@ -10,10 +10,9 @@ A Persian-first installable PWA for couples. Each couple uses **one dedicated sh
 - Never store the Google password in the app or repository.
 
 ## Repository and hosting
-- This source repository is currently **private**.
-- GitHub Pages on GitHub Free requires a public repository. The published website is public even when the source repository is private on eligible paid plans.
-- Do not change this repository's visibility until its full commit history has been audited and scrubbed; earlier commits contained personal names and must not become public.
-- A clean public release repository with no personal history is the safer Pages path. Keep all user data out of Git.
+- This repository is public to support GitHub Pages on GitHub Free.
+- The published app's code and static assets are public; never put couple data, credentials, photos, or personal exports in Git.
+- All couple content must stay in IndexedDB on each device and the couple's private shared Google Drive.
 - The app's static code may be public; couple data must remain in the couple's Google Drive and never be bundled into the site.
 
 ## Current implementation status
@@ -27,11 +26,10 @@ A Persian-first installable PWA for couples. Each couple uses **one dedicated sh
 1. In Google Cloud Console, create a project and enable Google Drive API.
 2. Configure OAuth consent screen and create an OAuth 2.0 Client ID of type **Web application**.
 3. Add the final Pages origin to Authorized JavaScript origins (for a project site: `https://kimiyabaktash.github.io`).
-4. Put the Web Client ID in local `.env` as `VITE_GOOGLE_CLIENT_ID=...` for development.
-5. In GitHub repository Settings → Secrets and variables → Actions → Variables, add `VITE_GOOGLE_CLIENT_ID` with the same public Web Client ID for deployment.
-6. After publishing from a clean public release repository, add the Actions variable `ENABLE_PAGES` with value `true` and set Settings → Pages → Build and deployment → Source to `GitHub Actions`.
-7. Never add a client secret to a browser app. The OAuth client ID is public configuration, not a secret.
-8. Both devices authorize the same couple Gmail account when connecting Drive.
+4. In Google Auth Platform → Audience, if the app is in Testing mode, add the dedicated shared Gmail account as a test user.
+5. Open the deployed app → Settings → paste the Web Client ID into **شناسه OAuth گوگل (Client ID)**. The field saves it locally on that device; enter the same ID on the other phone too.
+6. Press **اتصال حساب گوگل مشترک** and choose the dedicated shared Gmail account. Repeat on the second device using that same account.
+7. Never add a client secret to a browser app. The OAuth client ID is public configuration, not a secret. No GitHub Actions secret or variable is required for the in-app field.
 
 The app requests the narrow `drive.file` scope. Google describes it as allowing access to files created by the app or explicitly opened/shared with the app; it does not grant access to the whole Drive. See [Google Drive scopes](https://developers.google.com/workspace/drive/api/guides/api-specific-auth) and [Google Identity Services token model](https://developers.google.com/identity/oauth2/web/guides/use-token-model).
 
