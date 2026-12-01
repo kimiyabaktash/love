@@ -2,7 +2,7 @@
 
 ## Current release
 
-**1.0.1.1** — 2026-12-02\n\n- Added a delete control to every dream, with a confirmation prompt to prevent accidental removal.
+**1.0.1.2** — 2026-12-02\n\n- Added dream deletion with a confirmation prompt.\n- Added deletion markers so a removed dream does not reappear when the two devices synchronize.\n\n- Added a delete control to every dream, with a confirmation prompt to prevent accidental removal.
 
 - Fixed false offline detection on browsers/PWAs by checking reachability against the app origin before syncing.
 - Re-enabled manual Drive sync attempts when the browser's `navigator.onLine` value is inaccurate.
