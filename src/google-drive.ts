@@ -24,7 +24,7 @@ declare global {
 
 export type DriveSession = { token: string; email: string; expiresAt: number }
 
-export function requestDriveAccess(clientId: string): Promise<DriveSession> {
+export function requestDriveAccess(clientId: string, silent = false): Promise<DriveSession> {
   return new Promise((resolve, reject) => {
     if (!window.google?.accounts?.oauth2) {
       reject(new Error('کتابخانه ورود گوگل بارگذاری نشده است. اتصال اینترنت را بررسی کنید.'))
@@ -52,7 +52,9 @@ export function requestDriveAccess(clientId: string): Promise<DriveSession> {
       },
       error_callback: (error) => reject(new Error(error.message || 'ورود گوگل ناموفق بود.')),
     })
-    client.requestAccessToken({ prompt: 'select_account' })
+    // Empty prompt asks Google to reuse an existing consent/session without showing account selection.
+    // This is best-effort only; Google may still require an interactive sign-in.
+    client.requestAccessToken(silent ? { prompt: '' } : { prompt: 'select_account' })
   })
 }
 
