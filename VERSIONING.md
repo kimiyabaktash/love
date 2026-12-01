@@ -1,0 +1,37 @@
+# Application versioning
+
+## Current release
+
+**1.0.1.0** — 2026-12-02
+
+- Fixed false offline detection on browsers/PWAs by checking reachability against the app origin before syncing.
+- Re-enabled manual Drive sync attempts when the browser's `navigator.onLine` value is inaccurate.
+- Established the mandatory four-component version format.
+
+## Permanent version format
+
+The product version **must always contain exactly four numeric components**:
+
+```text
+MAJOR.MINOR.PATCH.BUILD
+```
+
+Example: `1.0.1.0`.
+
+- **MAJOR**: incompatible or major product changes.
+- **MINOR**: backward-compatible feature additions.
+- **PATCH**: backward-compatible fixes.
+- **BUILD**: small release/build increments within the same patch.
+
+When a component is incremented, reset every component to its right to zero. Do not omit components or add text suffixes.
+
+## Files that must stay synchronized
+
+For every release, update all of these in the same change:
+
+1. `src/version.ts` — authoritative `APP_VERSION` used by the app UI.
+2. `package.json` — custom `appVersion` field.
+3. `README.md` — current app version.
+4. This file — current release and release notes.
+
+The standard npm `version` field in `package.json` must remain valid three-component SemVer (for this release: `1.0.1`). npm tooling does not accept the four-component product version in that field. The four-component `appVersion` is the product's authoritative release version.
