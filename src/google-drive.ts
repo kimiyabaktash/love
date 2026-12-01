@@ -49,10 +49,9 @@ export function requestDriveAccess(clientId: string): Promise<string> {
 }
 
 async function driveRequest<T>(token: string, url: string, init: RequestInit = {}): Promise<T> {
-  const response = await fetch(url, {
-    ...init,
-    headers: { Authorization: `Bearer ${token}`, ...(init.headers ?? {}) },
-  })
+  const headers = new Headers(init.headers)
+  headers.set('Authorization', `Bearer ${token}`)
+  const response = await fetch(url, { ...init, headers })
   if (!response.ok) {
     const detail = await response.text()
     throw new Error(`Google Drive (${response.status}): ${detail.slice(0, 240)}`)
