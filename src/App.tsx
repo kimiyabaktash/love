@@ -69,6 +69,8 @@ export default function App() {
   const [syncing, setSyncing] = useState(false)
   const [syncNotice, setSyncNotice] = useState('')
 
+  useEffect(() => { document.documentElement.lang = language; document.documentElement.dir = language === 'fa' ? 'rtl' : 'ltr' }, [language])
+
   useEffect(() => {
     readLocal().then((value) => { setData(value); setReady(true) }).catch(() => setReady(true))
     let active = true
@@ -200,10 +202,10 @@ export default function App() {
   return <main className="app-shell" lang={language} dir={language === 'fa' ? 'rtl' : 'ltr'}>
     <header className="topbar">
       <div className="brand"><span className="brand-mark"><Heart size={19} fill="currentColor" /></span><div><strong>Us <span>| ما دو نفر</span></strong><small>دنیای کوچکِ فقط شما</small></div></div>
-      <div className="top-actions"><select aria-label="Language" value={language} onChange={(event) => changeLanguage(event.target.value as 'fa' | 'en')}><option value="fa">فارسی</option><option value="en">English</option></select><button type="button" className={online ? 'sync-pill sync-action' : 'sync-pill offline sync-action'} onClick={() => void syncWithDrive(true)} disabled={syncing}>{syncing ? 'در حال ذخیره…' : <>{online ? <Cloud size={14}/> : <CloudOff size={14}/>} {online ? (driveSession ? 'همگام‌سازی' : 'اتصال / همگام‌سازی') : 'حالت آفلاین'}</>}</button><select aria-label="پروفایل آزمایشی؛ ورود امن هنوز فعال نیست" value={profile} onChange={(event) => { setProfile(event.target.value); localStorage.setItem('us-profile', event.target.value) }}><option value="Kimia">Kimia</option><option value="Ramin">Ramin</option></select></div>
+      <div className="top-actions"><select aria-label="Language" value={language} onChange={(event) => changeLanguage(event.target.value as 'fa' | 'en')}><option value="fa">فارسی</option><option value="en">English</option></select><button type="button" className={online ? 'sync-pill sync-action' : 'sync-pill offline sync-action'} onClick={() => void syncWithDrive(true)} disabled={syncing}>{syncing ? 'در حال ذخیره…' : <>{online ? <Cloud size={14}/> : <CloudOff size={14}/>} {online ? (driveSession ? 'همگام‌سازی' : 'اتصال / همگام‌سازی') : 'حالت آفلاین'}</>}</button><select aria-label="پروفایل آزمایشی؛ ورود امن هنوز فعال نیست" value={profile} onChange={(event) => { setProfile(event.target.value); localStorage.setItem('us-profile', event.target.value) }}><option value="Kimia">{tr('کیمیا','Kimia')}</option><option value="Ramin">{tr('رامین','Ramin')}</option></select></div>
     </header>
     {syncNotice && <div className={syncNotice.startsWith('✓') ? 'sync-notice success' : 'sync-notice'} role="status"><span>{syncNotice}</span><button type="button" aria-label="بستن پیام" onClick={() => setSyncNotice('')}>×</button></div>}
-    <section className="welcome-card"><div className="welcome-glow">♡</div><p className="eyebrow">A LITTLE WORLD FOR TWO</p><h1>{tr('هر جا که باشیم،','Wherever we are,')}<br/><em>{tr('یک دنیای مشترک داریم.','we share one little world.')}</em></h1><p className="welcome-copy">{tr('برای لحظه‌هایی که می‌خواهید نگه‌شان دارید؛ برای رؤیاهایی که با هم می‌سازید.','For moments worth keeping and dreams we build together.')}</p><div className="distance-line"><span>Kimia</span><Heart size={15} fill="currentColor"/><span>Ramin</span></div></section>
+    <section className="welcome-card"><div className="welcome-glow">♡</div><p className="eyebrow">A LITTLE WORLD FOR TWO</p><h1>{tr('هر جا که باشیم،','Wherever we are,')}<br/><em>{tr('یک دنیای مشترک داریم.','we share one little world.')}</em></h1><p className="welcome-copy">{tr('برای لحظه‌هایی که می‌خواهید نگه‌شان دارید؛ برای رؤیاهایی که با هم می‌سازید.','For moments worth keeping and dreams we build together.')}</p><div className="distance-line"><span>{tr('کیمیا','Kimia')}</span><Heart size={15} fill="currentColor"/><span>{tr('رامین','Ramin')}</span></div></section>
     <div className="section-heading"><div><span className="eyebrow">OUR LITTLE SPACE</span><h2>{nav.find((item) => item.id === section)?.label}</h2></div><span className="today">{new Intl.DateTimeFormat(language === 'fa' ? 'fa-IR' : 'en-CA', { dateStyle: 'full' }).format(new Date())}</span></div>
 
     {section === 'home' && <div className="dashboard-grid">
