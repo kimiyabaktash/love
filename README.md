@@ -1,60 +1,51 @@
 # Us | ما دو نفر
 
-A Persian-first, installable couples PWA. Anyone may install the app; each couple gets a separate private space accessible only to its two invited Google accounts.
+A Persian-first installable PWA for couples. Each couple uses **one dedicated shared Google account** on both partners' devices and one private Google Drive space.
+
+## Important account model
+- Each couple creates or chooses its own dedicated shared Gmail account.
+- Both partners sign into that same Google account on their own devices and grant the app Drive access.
+- Do not use one universal Gmail account for every couple. If multiple couples share one Google account, they can access the same Drive data.
+- The app offers a local profile selector so each device can label entries as Partner 1 or Partner 2. This is not identity verification; anyone with access to the shared Google login can access the shared data.
+- Never store the Google password in the app or repository.
 
 ## Repository and hosting
-- This repository is intentionally **private**.
-- Do not publish personal information, user data, sample memories, photos, videos, credentials, or tokens in Git.
-- GitHub Pages is not the production host. The app is a private-data collaboration product; choose a separate static host and verify its terms, regional availability, and privacy controls before launch.
-- The public app bundle contains only application code and public configuration (for example, an OAuth client ID). It must never contain user records or secrets.
+- This source repository is currently **private**.
+- GitHub Pages on GitHub Free requires a public repository. The published website is public even when the source repository is private on eligible paid plans.
+- Do not change this repository's visibility until its full commit history has been audited and scrubbed; earlier commits contained personal names and must not become public.
+- A clean public release repository with no personal history is the safer Pages path. Keep all user data out of Git.
+- The app's static code may be public; couple data must remain in the couple's Google Drive and never be bundled into the site.
 
 ## Current implementation status
-The current UI is an early local-only prototype. IndexedDB saves data on the current device. Google sign-in, couple invitations, shared cloud storage, and cross-device sync are **not implemented yet**. The profile selector is only a prototype convenience, not authentication or access control.
+- Local-first React + TypeScript + Vite PWA with IndexedDB.
+- Google Identity Services token flow and Google Drive file sync have an initial implementation.
+- Both devices must authorize the same dedicated shared Google account.
+- Drive sync is currently user-triggered from Settings; automatic background sync, media uploads, conflict-safe concurrent edits, and a complete feature set are not finished.
+- The local profile selector is not a secure login or proof of who entered a record.
 
-## Product architecture
-- React + TypeScript + Vite PWA
-- IndexedDB for offline-first local data
-- Google OAuth sign-in: each partner signs in with their own Google account
-- Couple spaces: one creator invites exactly one partner by Google email; the invitation must be accepted by that account
-- Google Drive API: the creator's Drive owns a private app folder; the invited partner receives editor access to that folder. Media and shared data remain in that folder and are not public.
-- Local sync queue with retry, duplicate prevention, version checks, and conflict preservation
-- No shared Gmail password. Never ask partners to give the app their Google password.
+## Google setup
+1. In Google Cloud Console, create a project and enable Google Drive API.
+2. Configure OAuth consent screen and create an OAuth 2.0 Client ID of type **Web application**.
+3. Add the final Pages origin to Authorized JavaScript origins (for a project site: `https://kimiyabaktash.github.io`).
+4. Put the Web Client ID in local `.env` as `VITE_GOOGLE_CLIENT_ID=...` for development.
+5. In GitHub repository Settings → Secrets and variables → Actions → Variables, add `VITE_GOOGLE_CLIENT_ID` with the same public Web Client ID for deployment.
+6. Never add a client secret to a browser app. The OAuth client ID is public configuration, not a secret.
+7. Both devices authorize the same couple Gmail account when connecting Drive.
 
-## Data access model
-1. A user signs in with Google and creates a couple space.
-2. They invite one partner email. The invite is bound to that exact Google account.
-3. The partner signs in with their own Google account and accepts the invitation.
-4. The space has exactly two active members. Reject a third member and all access from non-members.
-5. The owner creates a private Drive folder and shares it only with the invited partner. No public or link-wide permissions.
-6. The app checks membership before showing or changing shared data. Drive permissions are an additional enforcement layer, not a substitute for app membership checks.
-7. If a partner leaves, revoke their folder permission and remove their membership. Explain that downloaded/exported copies cannot be remotely erased.
-
-## Google Drive authorization
-- Request the narrow `drive.file` scope and use Google Picker for files/folders the user chooses. Do not request full Drive access.
-- Configure the OAuth consent screen and authorized origins in Google Cloud Console.
-- Never embed OAuth client secrets in the browser app. A public OAuth client ID is not a secret.
-- Do not store Google passwords or access/refresh tokens in Git or plaintext local storage.
-- Google OAuth consent/app verification requirements must be completed before public distribution. See Google's [Drive scope guidance](https://developers.google.com/workspace/drive/api/guides/api-specific-auth).
-- The Drive owner pays the storage quota for files they own; their 15 GB Google account quota is shared with Gmail and Google Photos. The invited partner's free quota is not automatically pooled with the owner's quota.
-
-## Privacy and security requirements
-- Private by default. No public links, public buckets, or unauthenticated database reads.
-- Enforce exactly-two-member access in both app logic and cloud permissions.
-- Keep personal content out of analytics, logs, error reports, and test fixtures.
-- Encrypt sensitive local exports; provide user-controlled export and deletion.
-- Validate media types and size; handle storage quota and upload failures.
-- Offline edits remain local until sync succeeds. Show per-item sync state.
-- Do not silently overwrite concurrent edits; preserve both versions or request resolution.
-- Browser notifications are optional and must not reveal private message content on lock screens by default.
-- Never claim sync or privacy controls are complete until tested with two separate Google accounts on Android and iPhone.
+The app requests the narrow `drive.file` scope. Google describes it as allowing access to files created by the app or explicitly opened/shared with the app; it does not grant access to the whole Drive. See [Google Drive scopes](https://developers.google.com/workspace/drive/api/guides/api-specific-auth) and [Google Identity Services token model](https://developers.google.com/identity/oauth2/web/guides/use-token-model).
 
 ## Development
-
 ```bash
 npm install
+cp .env.example .env
 npm run dev
 npm run typecheck
 npm run build
 ```
 
-See [AGENTS.md](./AGENTS.md) and [docs/PRIVACY-ARCHITECTURE.md](./docs/PRIVACY-ARCHITECTURE.md).
+## Privacy
+- Never commit Gmail passwords, OAuth secrets, access tokens, photos, videos, journals, moods, expenses, or real user exports.
+- Drive files are private to the shared account unless that account owner explicitly shares them.
+- Google Drive's 15 GB free quota is shared with Gmail and Google Photos.
+- A shared Gmail account means both partners have equal account-level access; use a strong unique password and two-factor recovery plan agreed by both partners.
+- Offline data stays on the device until sync succeeds. Back up important data independently.
