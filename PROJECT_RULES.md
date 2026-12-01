@@ -57,3 +57,9 @@ If a check cannot be run, state that clearly. Never report a passing build based
 - Clearly distinguish implemented, partially implemented, and planned features.
 - Include the exact environment variable names and required OAuth origins.
 - Do not document a feature as complete until it has been tested.
+
+## 9. Four-part application versioning
+- Always use exactly four numeric components for the product version: `MAJOR.MINOR.PATCH.BUILD`, e.g. `1.0.1.0`.
+- The authoritative version lives in `src/version.ts` as `APP_VERSION`; keep `package.json`'s custom `appVersion`, README, and `VERSIONING.md` in sync.
+- Keep the standard npm `version` field valid three-component SemVer (e.g. `1.0.1`) so npm tooling continues to work. Do not put the four-part version in that field.
+- Every release must update the release history in `VERSIONING.md` and the visible app version.
