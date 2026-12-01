@@ -123,11 +123,14 @@ export async function syncSharedData(token: string, local: LocalState): Promise<
     a.forEach((item) => map.set(item.id, item))
     return [...map.values()]
   }
+  const deletedDreamIds = [...new Set([...(local.deletedDreamIds ?? []), ...(remote?.deletedDreamIds ?? [])])]
+  const deletedDreamSet = new Set(deletedDreamIds)
   const combined: LocalState = remote ? {
     moods: merge(local.moods, remote.moods ?? []),
-    dreams: merge(local.dreams, remote.dreams ?? []),
+    dreams: merge(local.dreams, remote.dreams ?? []).filter((dream) => !deletedDreamSet.has(dream.id)),
     memories: merge(local.memories, remote.memories ?? []),
-  } : local
+    deletedDreamIds,
+  } : { ...local, deletedDreamIds }
   await pushSharedData(token, combined)
   return combined
 }
