@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Heart, Home, Smile, Images, Music2, Sparkles, CalendarDays, Wallet, Settings, Plus, Cloud, CloudOff, Send, BookHeart, Trash2, Pencil, X } from 'lucide-react'
 import { openDB } from 'idb'
 import type { LocalState } from './types'
@@ -53,6 +53,8 @@ export default function App() {
   const [memoryTitle, setMemoryTitle] = useState('')
   const [memoryNote, setMemoryNote] = useState('')
   const [editingMemoryId, setEditingMemoryId] = useState<string | null>(null)
+  const [heldDreamId, setHeldDreamId] = useState<string | null>(null)
+  const dreamHoldTimer = useRef<number | null>(null)
   const [ready, setReady] = useState(false)
   const [online, setOnline] = useState(navigator.onLine)
   const [driveSession, setDriveSession] = useState<DriveSession | null>(null)
@@ -97,8 +99,17 @@ export default function App() {
     setData((current) => ({ ...current, dreams: [{ id: crypto.randomUUID(), title: dreamTitle.trim(), done: false, createdAt: new Date().toISOString() }, ...current.dreams] }))
     setDreamTitle('')
   }
+  const startDreamHold = (id: string) => {
+    if (dreamHoldTimer.current !== null) window.clearTimeout(dreamHoldTimer.current)
+    dreamHoldTimer.current = window.setTimeout(() => setHeldDreamId(id), 550)
+  }
+  const clearDreamHold = () => {
+    if (dreamHoldTimer.current !== null) window.clearTimeout(dreamHoldTimer.current)
+    dreamHoldTimer.current = null
+  }
   const deleteDream = (id: string) => {
     setData((current) => ({ ...current, dreams: current.dreams.filter((dream) => dream.id !== id), deletedDreamIds: [...new Set([...(current.deletedDreamIds ?? []), id])] }))
+    setHeldDreamId(null)
   }
   const addMemory = () => {
     if (!memoryTitle.trim()) return
@@ -200,7 +211,7 @@ export default function App() {
     </div>}
     {section === 'mood' && <section className="content-card"><h3>امروز دلت چه رنگی است؟</h3><p className="muted">یک حال را انتخاب کن؛ اگر خواستی چند کلمه هم برای نفر دیگر بنویس.</p><div className="mood-grid">{moods.map((mood) => <button className="mood-choice" key={mood.label} onClick={() => addMood(mood.emoji, mood.label)}><span>{mood.emoji}</span>{mood.label}</button>)}</div><textarea value={moodNote} onChange={(event) => setMoodNote(event.target.value)} placeholder="اگر دوست داری چیزی هم بگو…"/><h3 className="subheading">آخرین حال‌های ثبت‌شده</h3><div className="entry-list">{data.moods.slice(0, 8).map((mood) => <div className="entry" key={mood.id}><b>{mood.emoji}</b><div><strong>{mood.owner === 'Partner 1' ? 'نفر اول' : 'نفر دوم'} · {mood.label}</strong><small>{mood.note || 'بدون توضیح'} · {new Intl.DateTimeFormat('fa-IR', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(mood.createdAt))}</small></div></div>)}</div></section>}
     {section === 'memories' && <section className="content-card"><h3>{editingMemoryId ? 'ویرایش خاطره' : 'خاطره‌ای برای نگه‌داشتن'}</h3><p className="muted">یادداشت‌ها ابتدا روی دستگاه ذخیره می‌شوند. برای دیدن آن‌ها در گوشی دیگر، همگام‌سازی Drive را از تنظیمات اجرا کن.</p><input value={memoryTitle} onChange={(event) => setMemoryTitle(event.target.value)} placeholder="عنوان خاطره، مثلاً اولین تماس تصویری"/><textarea value={memoryNote} onChange={(event) => setMemoryNote(event.target.value)} placeholder="جزئیات، مکان، تاریخ یا حسی که داشتی…"/><div className="memory-form-actions"><button className="primary-button" onClick={addMemory}><Plus size={17}/> {editingMemoryId ? 'ذخیره ویرایش' : 'ذخیره خاطره'}</button>{editingMemoryId && <button type="button" className="memory-cancel" onClick={cancelMemoryEdit}><X size={16}/> انصراف</button>}</div><div className="entry-list">{data.memories.map((memory) => <div className="entry memory-entry" key={memory.id}><span className="icon-bubble"><BookHeart size={17}/></span><div className="memory-copy"><strong>{memory.title}</strong><small>{memory.note} · {new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium' }).format(new Date(memory.createdAt))}</small></div><div className="memory-actions"><button type="button" className="memory-edit" title="ویرایش خاطره" aria-label={`ویرایش خاطره ${memory.title}`} onClick={() => editMemory(memory.id)}><Pencil size={16}/></button><button type="button" className="memory-delete" title="حذف خاطره" aria-label={`حذف خاطره ${memory.title}`} onClick={() => { if (window.confirm(`خاطره «${memory.title}» حذف شود؟`)) deleteMemory(memory.id) }}><Trash2 size={16}/></button></div></div>)}</div></section>}
-    {section === 'dreams' && <section className="content-card"><h3>چه رؤیایی را با هم زندگی کنیم؟</h3><p className="muted">از آرزوهای کوچک تا برنامه‌های بزرگ آینده.</p><div className="inline-form"><input value={dreamTitle} onChange={(event) => setDreamTitle(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') addDream() }} placeholder="مثلاً اولین سفر دونفره"/><button className="primary-button compact" onClick={addDream}><Plus size={17}/> افزودن</button></div><div className="entry-list">{data.dreams.map((dream) => <div className="dream-entry" key={dream.id}><input type="checkbox" aria-label={`علامت‌گذاری «${dream.title}» به‌عنوان انجام‌شده`} checked={dream.done} onChange={() => setData((current) => ({ ...current, dreams: current.dreams.map((item) => item.id === dream.id ? { ...item, done: !item.done } : item) }))}/><span className={dream.done ? "dream-done" : ""}>{dream.title}</span>{dream.done && <small>انجام شد ✨</small>}<button type="button" className="dream-delete" aria-label={`حذف رؤیای ${dream.title}`} title="حذف رؤیا" onClick={() => { if (window.confirm(`رؤیای «${dream.title}» حذف شود؟`)) deleteDream(dream.id) }}><Trash2 size={16}/></button></div>)}</div></section>}
+    {section === 'dreams' && <section className="content-card"><h3>چه رؤیایی را با هم زندگی کنیم؟</h3><p className="muted">از آرزوهای کوچک تا برنامه‌های بزرگ آینده.</p><div className="inline-form"><input value={dreamTitle} onChange={(event) => setDreamTitle(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') addDream() }} placeholder="مثلاً اولین سفر دونفره"/><button className="primary-button compact" onClick={addDream}><Plus size={17}/> افزودن</button></div><div className="entry-list">{data.dreams.map((dream) => <div className={heldDreamId === dream.id ? "dream-entry dream-held" : "dream-entry"} key={dream.id} onPointerDown={() => startDreamHold(dream.id)} onPointerUp={clearDreamHold} onPointerLeave={clearDreamHold} onPointerCancel={clearDreamHold} onContextMenu={(event) => { event.preventDefault(); clearDreamHold(); setHeldDreamId(dream.id) }}><input type="checkbox" aria-label={`علامت‌گذاری «${dream.title}» به‌عنوان انجام‌شده`} checked={dream.done} onChange={() => setData((current) => ({ ...current, dreams: current.dreams.map((item) => item.id === dream.id ? { ...item, done: !item.done } : item) }))}/><span className={dream.done ? "dream-done" : ""}>{dream.title}</span>{dream.done && <small>انجام شد ✨</small>}{heldDreamId === dream.id && <button type="button" className="dream-delete" aria-label={`حذف رؤیای ${dream.title}`} title="حذف رؤیا" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); if (window.confirm(`رؤیای «${dream.title}» حذف شود؟`)) deleteDream(dream.id); else setHeldDreamId(null) }}><Trash2 size={16}/> حذف</button>}</div>)}</div></section>}
     {section === 'music' && <section className="content-card"><h3>موسیقیِ ما</h3><p className="muted">آهنگ‌هایی را که به هم تقدیم می‌کنید اینجا جمع می‌کنیم.</p><div className="empty-state"><Music2 size={32}/><strong>پلی‌لیست مشترک به‌زودی</strong><span>در نسخه بعدی، لینک Spotify و Apple Music و توضیح هر آهنگ را اضافه می‌کنیم.</span></div></section>}
     {section === 'dates' && <section className="content-card"><h3>تاریخ‌های مهم ما</h3><div className="empty-state"><CalendarDays size={32}/><strong>تقویم دونفره</strong><span>سالگردها، تولدها، اولین‌ها و روزهای دیدار را در مرحله بعد اضافه می‌کنیم.</span></div></section>}
     {section === 'money' && <section className="content-card"><h3>حساب مشترک ما</h3><div className="empty-state"><Wallet size={32}/><strong>برنامه‌های مالی دونفره</strong><span>دفتر هزینه‌ها و هدف‌های پس‌انداز؛ بدون اتصال به حساب بانکی.</span></div></section>}
