@@ -41,9 +41,9 @@ export default function App() {
   const [online, setOnline] = useState(navigator.onLine)
   const [driveSession, setDriveSession] = useState<DriveSession | null>(null)
   const [driveClientId, setDriveClientId] = useState(() => localStorage.getItem('us-google-oauth-client-id') || import.meta.env.VITE_GOOGLE_CLIENT_ID || '')
-  const [driveEmail, setDriveEmail] = useState('')
-  const [lastSynced, setLastSynced] = useState<string | null>(null)
-  const [driveStatus, setDriveStatus] = useState('هنوز متصل نشده')
+  const [driveEmail, setDriveEmail] = useState(() => localStorage.getItem('us-drive-email') || '')
+  const [lastSynced, setLastSynced] = useState<string | null>(() => localStorage.getItem('us-drive-last-synced'))
+  const [driveStatus, setDriveStatus] = useState(() => localStorage.getItem('us-drive-connected') === 'true' ? 'در انتظار بازیابی خودکار اتصال…' : 'هنوز متصل نشده')
   const [driveError, setDriveError] = useState('')
   const [syncing, setSyncing] = useState(false)
   const [syncNotice, setSyncNotice] = useState('')
@@ -72,7 +72,7 @@ export default function App() {
     setData((current) => ({ ...current, memories: [{ id: crypto.randomUUID(), title: memoryTitle.trim(), note: memoryNote.trim(), createdAt: new Date().toISOString() }, ...current.memories] }))
     setMemoryTitle(''); setMemoryNote('')
   }
-  const syncWithDrive = async (showNotice = false) => {
+  const syncWithDrive = async (showNotice = false, silentReconnect = false) => {
     if (!online) { if (showNotice) setSyncNotice('برای همگام‌سازی، اتصال اینترنت لازم است.'); return }
     if (syncing) { if (showNotice) setSyncNotice('همگام‌سازی در حال انجام است؛ کمی صبر کن.'); return }
     setSyncing(true)
@@ -80,20 +80,25 @@ export default function App() {
     try {
       let session = driveSession
       if (!session || session.expiresAt < Date.now() + 60000) {
-        session = await requestDriveAccess(driveClientId.trim())
+        session = await requestDriveAccess(driveClientId.trim(), silentReconnect)
         setDriveSession(session)
         setDriveEmail(session.email)
+        localStorage.setItem('us-drive-connected', 'true')
+        localStorage.setItem('us-drive-email', session.email)
       }
       setDriveStatus('در حال همگام‌سازی اطلاعات…')
       const merged = await syncSharedData(session.token, data)
       if (JSON.stringify(merged) !== JSON.stringify(data)) setData(merged)
-      setLastSynced(new Date().toISOString())
+      const syncedAt = new Date().toISOString()
+      setLastSynced(syncedAt)
+      localStorage.setItem('us-drive-last-synced', syncedAt)
       setDriveStatus('ذخیره و بازیابی از Google Drive تأیید شد')
       if (showNotice) setSyncNotice('✓ اطلاعات با موفقیت در Google Drive ذخیره شد و اطلاعات موجود نیز بررسی شد.')
     } catch (error) {
       setDriveSession(null)
-      setDriveError(error instanceof Error ? error.message : 'اتصال به Google Drive ناموفق بود')
-      setDriveStatus('ذخیره‌سازی تأیید نشد')
+      const message = error instanceof Error ? error.message : 'اتصال به Google Drive ناموفق بود'
+      setDriveError(message)
+      setDriveStatus(silentReconnect ? 'بازیابی خودکار ممکن نشد؛ اتصال دستی را یک‌بار انجام بده' : 'ذخیره‌سازی تأیید نشد')
       if (showNotice) setSyncNotice('ذخیره در Google Drive انجام نشد. جزئیات خطا را در تنظیمات ببین.')
     } finally { setSyncing(false) }
   }
@@ -111,6 +116,14 @@ export default function App() {
     window.addEventListener('online', refresh)
     return () => { window.removeEventListener('focus', refresh); window.removeEventListener('online', refresh) }
   }, [data, driveSession, online])
+  useEffect(() => {
+    if (!ready || !online || !driveClientId.trim() || localStorage.getItem('us-drive-connected') !== 'true') return
+    void syncWithDrive(false, true)
+    // Restore the previous Google consent silently after a page refresh.
+    // If Google cannot do this, the user can reconnect manually.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready])
+
   const nav = [
     { id: 'home' as const, label: 'خانه', icon: Home }, { id: 'mood' as const, label: 'حال ما', icon: Smile },
     { id: 'memories' as const, label: 'خاطرات', icon: Images }, { id: 'dreams' as const, label: 'رؤیاها', icon: Sparkles },
