@@ -4,3 +4,11 @@
 
 .error-text{color:#b94d65;background:#fff0f3;border-radius:10px;padding:10px;font-size:12px;line-height:1.8}.primary-button:disabled{opacity:.55;cursor:not-allowed}
 .oauth-field{display:grid;gap:8px;margin:18px 0 12px;padding:14px;border:1px solid #e9e1ef;border-radius:14px;background:#fcfaff}.oauth-field>span{font-size:13px;font-weight:700;color:#5c526c}.oauth-field input{direction:ltr;text-align:left;font-family:ui-monospace,monospace;font-size:12px}.oauth-field small{font-size:11px;line-height:1.9;color:var(--muted)}
+
+.sync-action{border:0;font-family:inherit;cursor:pointer}.sync-action:disabled{opacity:.65;cursor:wait}
+.sync-notice{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-8px 0 16px;padding:13px 15px;border:1px solid #f0d6b8;border-radius:14px;background:#fff8ed;color:#93612e;font-size:12px;line-height:1.9;box-shadow:0 6px 20px #6650800b}
+.sync-notice.success{border-color:#ccebd8;background:#effaf3;color:#28734a}
+.sync-notice button{flex:0 0 auto;border:0;background:transparent;color:inherit;font-size:21px;line-height:1}
+.drive-status-panel{margin:18px 0;padding:15px;border:1px solid #e9e1ef;border-radius:16px;background:#fcfaff}
+.drive-status-title{display:flex;align-items:center;gap:9px;color:#8d72bd;font-size:14px;margin-bottom:5px}
+.status-good{color:#32865b!important}.status-bad{color:#bb5265!important}.status-wait{color:#a27c42!important}
