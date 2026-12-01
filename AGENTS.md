@@ -36,3 +36,9 @@
 - Do not put real personal data in demo fixtures.
 - Run typecheck and build before claiming the project is ready.
 - Document unfinished integrations honestly.
+
+## Versioning (mandatory)
+- The application release version must always use exactly four numeric components: `MAJOR.MINOR.PATCH.BUILD` (for example, `1.0.1.0`). Never use a three-part or two-part app version.
+- For every release, update the canonical `APP_VERSION` in `src/version.ts`, `appVersion` in `package.json`, the version in `README.md`, and `VERSIONING.md` release history together.
+- Keep `package.json`'s standard npm `version` field valid SemVer with three components (for example, `1.0.1`); npm does not accept the four-part app version there. The four-part app version is authoritative for the product.
+- Increment only the component appropriate to the change and reset all components to its right to zero. Keep all four components numeric.
