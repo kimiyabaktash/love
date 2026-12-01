@@ -8,6 +8,20 @@ const DB_NAME = 'us-couple-local'
 const STORE = 'workspace'
 const initial: LocalState = { moods: [], dreams: [], memories: [] }
 
+// navigator.onLine can be inaccurate on some Android browsers and installed PWAs.
+// Confirm reachability against the app's own origin instead of trusting that flag alone.
+async function checkInternet(): Promise<boolean> {
+  try {
+    const response = await fetch(`${import.meta.env.BASE_URL}?connectivity=${Date.now()}`, {
+      method: 'HEAD',
+      cache: 'no-store',
+    })
+    return response.ok
+  } catch {
+    return false
+  }
+}
+
 async function readLocal(): Promise<LocalState> {
   const db = await openDB(DB_NAME, 1, {
     upgrade(database) { if (!database.objectStoreNames.contains(STORE)) database.createObjectStore(STORE) },
@@ -50,10 +64,24 @@ export default function App() {
 
   useEffect(() => {
     readLocal().then((value) => { setData(value); setReady(true) }).catch(() => setReady(true))
-    const update = () => setOnline(navigator.onLine)
+    let active = true
+    const update = async () => {
+      const reachable = await checkInternet()
+      if (active) setOnline(reachable)
+    }
+    void update()
     window.addEventListener('online', update)
     window.addEventListener('offline', update)
-    return () => { window.removeEventListener('online', update); window.removeEventListener('offline', update) }
+    window.addEventListener('focus', update)
+    const onVisibility = () => { if (document.visibilityState === 'visible') void update() }
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => {
+      active = false
+      window.removeEventListener('online', update)
+      window.removeEventListener('offline', update)
+      window.removeEventListener('focus', update)
+      document.removeEventListener('visibilitychange', onVisibility)
+    }
   }, [])
   useEffect(() => { if (ready) void writeLocal(data) }, [data, ready])
 
@@ -73,7 +101,9 @@ export default function App() {
     setMemoryTitle(''); setMemoryNote('')
   }
   const syncWithDrive = async (showNotice = false, silentReconnect = !showNotice) => {
-    if (!online) { if (showNotice) setSyncNotice('برای همگام‌سازی، اتصال اینترنت لازم است.'); return }
+    const reachable = await checkInternet()
+    setOnline(reachable)
+    if (!reachable) { if (showNotice) setSyncNotice('ارتباط با اینترنت برقرار نشد؛ اتصال شبکه را بررسی کن.'); return }
     if (syncing) { if (showNotice) setSyncNotice('همگام‌سازی در حال انجام است؛ کمی صبر کن.'); return }
     setSyncing(true)
     setDriveError('')
@@ -153,7 +183,7 @@ export default function App() {
     {section === 'music' && <section className="content-card"><h3>موسیقیِ ما</h3><p className="muted">آهنگ‌هایی را که به هم تقدیم می‌کنید اینجا جمع می‌کنیم.</p><div className="empty-state"><Music2 size={32}/><strong>پلی‌لیست مشترک به‌زودی</strong><span>در نسخه بعدی، لینک Spotify و Apple Music و توضیح هر آهنگ را اضافه می‌کنیم.</span></div></section>}
     {section === 'dates' && <section className="content-card"><h3>تاریخ‌های مهم ما</h3><div className="empty-state"><CalendarDays size={32}/><strong>تقویم دونفره</strong><span>سالگردها، تولدها، اولین‌ها و روزهای دیدار را در مرحله بعد اضافه می‌کنیم.</span></div></section>}
     {section === 'money' && <section className="content-card"><h3>حساب مشترک ما</h3><div className="empty-state"><Wallet size={32}/><strong>برنامه‌های مالی دونفره</strong><span>دفتر هزینه‌ها و هدف‌های پس‌انداز؛ بدون اتصال به حساب بانکی.</span></div></section>}
-    {section === 'settings' && <section className="content-card"><h3>تنظیمات و حریم خصوصی</h3><label className="oauth-field"><span>شناسه OAuth گوگل (Client ID)</span><input type="text" dir="ltr" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={driveClientId} onChange={(event) => { const value = event.target.value; setDriveClientId(value); localStorage.setItem('us-google-oauth-client-id', value) }} placeholder="xxxxx.apps.googleusercontent.com"/><small>شناسهٔ OAuth را از Google Cloud Console ← APIs & Services ← Credentials کپی کن. همین شناسه را روی هر دو گوشی وارد کن؛ مقدار آن محرمانه نیست.</small></label><div className="drive-status-panel"><div className="drive-status-title"><Cloud size={18}/><strong>وضعیت کامل اتصال به Google Drive</strong></div><div className="setting-row"><span>اتصال اینترنت</span><strong className={online ? 'status-good' : 'status-bad'}>{online ? '● برقرار' : '● قطع'}</strong></div><div className="setting-row"><span>شناسه OAuth</span><strong className={driveClientId.trim() ? 'status-good' : 'status-bad'}>{driveClientId.trim() ? '● ثبت شده' : '● وارد نشده'}</strong></div><div className="setting-row"><span>مجوز حساب گوگل</span><strong className={driveSession ? 'status-good' : 'status-wait'}>{driveSession ? '● دریافت شده' : '● هنوز متصل نشده'}</strong></div><div className="setting-row"><span>حساب متصل</span><strong dir="ltr">{driveEmail || '—'}</strong></div><div className="setting-row"><span>وضعیت ذخیره‌سازی ابری</span><strong className={lastSynced ? 'status-good' : 'status-wait'}>{lastSynced ? '● ذخیره موفق تأیید شده' : '● هنوز آزمایش نشده'}</strong></div><div className="setting-row"><span>آخرین نتیجه</span><strong>{driveStatus}</strong></div><div className="setting-row"><span>آخرین همگام‌سازی موفق</span><strong>{lastSynced ? new Intl.DateTimeFormat('fa-IR', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(lastSynced)) : '—'}</strong></div></div><p className="muted">هر دو گوشی باید با همین جیمیل اختصاصی متصل شوند. برنامه فقط به فایل‌های خودش در Drive دسترسی می‌گیرد.</p>{driveError && <p className="error-text">{driveError}</p>}<button className="primary-button" disabled={syncing || !online} onClick={() => void syncWithDrive(true)}>{syncing ? 'در حال همگام‌سازی…' : driveSession ? 'همگام‌سازی اکنون' : 'اتصال حساب گوگل مشترک'} <Cloud size={16}/></button><button className="soft-button" onClick={() => { const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const anchor = document.createElement('a'); anchor.href = url; anchor.download = 'us-backup.json'; anchor.click(); URL.revokeObjectURL(url) }}>دریافت نسخه پشتیبان <Send size={16}/></button></section>}
+    {section === 'settings' && <section className="content-card"><h3>تنظیمات و حریم خصوصی</h3><label className="oauth-field"><span>شناسه OAuth گوگل (Client ID)</span><input type="text" dir="ltr" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={driveClientId} onChange={(event) => { const value = event.target.value; setDriveClientId(value); localStorage.setItem('us-google-oauth-client-id', value) }} placeholder="xxxxx.apps.googleusercontent.com"/><small>شناسهٔ OAuth را از Google Cloud Console ← APIs & Services ← Credentials کپی کن. همین شناسه را روی هر دو گوشی وارد کن؛ مقدار آن محرمانه نیست.</small></label><div className="drive-status-panel"><div className="drive-status-title"><Cloud size={18}/><strong>وضعیت کامل اتصال به Google Drive</strong></div><div className="setting-row"><span>اتصال اینترنت</span><strong className={online ? 'status-good' : 'status-bad'}>{online ? '● برقرار' : '● قطع'}</strong></div><div className="setting-row"><span>شناسه OAuth</span><strong className={driveClientId.trim() ? 'status-good' : 'status-bad'}>{driveClientId.trim() ? '● ثبت شده' : '● وارد نشده'}</strong></div><div className="setting-row"><span>مجوز حساب گوگل</span><strong className={driveSession ? 'status-good' : 'status-wait'}>{driveSession ? '● دریافت شده' : '● هنوز متصل نشده'}</strong></div><div className="setting-row"><span>حساب متصل</span><strong dir="ltr">{driveEmail || '—'}</strong></div><div className="setting-row"><span>وضعیت ذخیره‌سازی ابری</span><strong className={lastSynced ? 'status-good' : 'status-wait'}>{lastSynced ? '● ذخیره موفق تأیید شده' : '● هنوز آزمایش نشده'}</strong></div><div className="setting-row"><span>آخرین نتیجه</span><strong>{driveStatus}</strong></div><div className="setting-row"><span>آخرین همگام‌سازی موفق</span><strong>{lastSynced ? new Intl.DateTimeFormat('fa-IR', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(lastSynced)) : '—'}</strong></div></div><p className="muted">هر دو گوشی باید با همین جیمیل اختصاصی متصل شوند. برنامه فقط به فایل‌های خودش در Drive دسترسی می‌گیرد.</p>{driveError && <p className="error-text">{driveError}</p>}<button className="primary-button" disabled={syncing} onClick={() => void syncWithDrive(true)}>{syncing ? 'در حال همگام‌سازی…' : driveSession ? 'همگام‌سازی اکنون' : 'اتصال حساب گوگل مشترک'} <Cloud size={16}/></button><button className="soft-button" onClick={() => { const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const anchor = document.createElement('a'); anchor.href = url; anchor.download = 'us-backup.json'; anchor.click(); URL.revokeObjectURL(url) }}>دریافت نسخه پشتیبان <Send size={16}/></button></section>}
     <nav className="bottom-nav" aria-label="بخش‌های برنامه">{nav.map((item) => { const Icon = item.icon; return <button key={item.id} className={section === item.id ? 'nav-item active' : 'nav-item'} onClick={() => setSection(item.id)}><Icon size={19}/><span>{item.label}</span></button> })}</nav>
     <footer>ساخته‌شده با عشق، برای دنیای دونفره شما <Heart size={12} fill="currentColor"/></footer>
   </main>
