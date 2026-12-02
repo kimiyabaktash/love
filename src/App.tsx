@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Heart, Home, Smile, Images, Music2, Sparkles, CalendarDays, Wallet, Settings, HeartPulse, Copy, MessageCircle, Plus, Cloud, CloudOff, Send, BookHeart, Trash2, Pencil, X, ChevronLeft, ChevronRight, FolderPlus, ImagePlus, Gamepad2, Sparkles as SparklesIcon, Trophy, BriefcaseBusiness, Dices, RotateCw } from 'lucide-react'
+import { Heart, Home, Smile, Images, Music2, Sparkles, CalendarDays, Wallet, Settings, HeartPulse, Copy, MessageCircle, Plus, Cloud, CloudOff, Send, BookHeart, Trash2, Pencil, X, ChevronLeft, ChevronRight, FolderPlus, ImagePlus, Gamepad2, Sparkles as SparklesIcon, BriefcaseBusiness, Dices, RotateCw } from 'lucide-react'
 import { openDB } from 'idb'
 import type { LocalState, PeriodCycle, QuizQuestion, WorkEvent } from './types'
 import { APP_VERSION } from './version'
@@ -77,7 +77,6 @@ export default function App() {
   const tr = (fa: string, en: string) => language === 'fa' ? fa : en
   const changeLanguage = (value: 'fa' | 'en') => { setLanguage(value); localStorage.setItem('us-language', value); document.documentElement.lang = value; document.documentElement.dir = value === 'fa' ? 'rtl' : 'ltr' }
   const [data, setData] = useState<LocalState>(initial)
-  const [moodNote, setMoodNote] = useState('')
   const [moodEmoji, setMoodEmoji] = useState<Record<string,string>>({Kimia:'🥰',Ramin:'😊'})
   const [moodLabel, setMoodLabel] = useState<Record<string,string>>({Kimia:'عاشق و خوشحال',Ramin:'خوبم'})
   const [moodNotes, setMoodNotes] = useState<Record<string,string>>({Kimia:'',Ramin:''})
@@ -136,10 +135,6 @@ export default function App() {
   const [musicMoodFilter, setMusicMoodFilter] = useState('all')
   const [funTab, setFunTab] = useState<'wheel'|'quiz'>('wheel')
   const [quizPackId, setQuizPackId] = useState('beginning')
-  const [quizRound, setQuizRound] = useState(0)
-  const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>({})
-  const [quizGuesses, setQuizGuesses] = useState<Record<string, number>>({})
-  const [quizSelected, setQuizSelected] = useState<number | null>(null)
   const [quizCustomText, setQuizCustomText] = useState('')
   const [quizCustomOptions, setQuizCustomOptions] = useState(['', '', '', ''])
   const [quizShowCreator, setQuizShowCreator] = useState(false)
@@ -435,20 +430,6 @@ export default function App() {
   const activeQuizPack = quizPacks.find((pack) => pack.id === quizPackId) ?? quizPacks[0]
   const activeQuizQuestions: QuizQuestion[] = [...activeQuizPack.questions.map((q, index) => ({ id: activeQuizPack.id+'-'+index, packId: activeQuizPack.id, fa:q[0] as string, en:q[1] as string, optionsFa:q[2] as string[], optionsEn:q[3] as string[] })), ...(data.quizCustomQuestions ?? []).filter((q) => q.packId === quizPackId)]
   const quizTotal = activeQuizQuestions.length
-  const quizFinished = quizRound >= quizTotal * 4
-  const quizQuestionIndex = Math.floor(quizRound / 4)
-  const quizStage = quizRound % 4
-  const quizCurrent = activeQuizQuestions[quizQuestionIndex]
-  const quizKey = quizCurrent?.id ?? ''
-  const submitQuizChoice = () => {
-    if (quizSelected === null || !quizCurrent) return
-    const key = quizStage === 0 || quizStage === 2 ? quizKey+'-'+(quizStage === 0 ? 'Kimia' : 'Ramin') : quizKey+'-guess-'+(quizStage === 1 ? 'Ramin' : 'Kimia')
-    if (quizStage === 0 || quizStage === 2) setQuizAnswers((old) => ({ ...old, [key]: quizSelected }))
-    else setQuizGuesses((old) => ({ ...old, [key]: quizSelected }))
-    setQuizSelected(null)
-    setQuizRound((old) => old + 1)
-  }
-  const restartQuiz = () => { setQuizRound(0); setQuizAnswers({}); setQuizGuesses({}); setQuizSelected(null) }
   const addCustomQuizQuestion = () => {
     const options = quizCustomOptions.map((option) => option.trim()).filter(Boolean)
     if (!quizCustomText.trim() || options.length < 2) return
