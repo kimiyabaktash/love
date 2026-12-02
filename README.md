@@ -100,3 +100,7 @@ npm run build
 - Moved the three calendar selectors into the header beside the calendar title.
 - Added distinct sky-blue/green, magenta/purple, and orange/gold visual themes for events, period/PMS, and work calendars.
 - Calendar markers now show only the selected calendar's category; improved date-number contrast.
+
+
+### 1.0.3.0
+- Added a shared couple entertainment area with a spinning lucky wheel, editable surprise/decision items, and a disagreement tracker with status and partner viewpoints.
