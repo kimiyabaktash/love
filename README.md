@@ -56,6 +56,10 @@ npm run build
 - Added a separate period/PMS tracker with manual cycle dates, configurable PMS windows, cycle history, average cycle length, and estimated next-period shading.
 - Added bilingual date details, Umm al-Qura Hijri display, holiday labels, and a gentle message composer for Ramin.
 
+### 1.0.2.0
+- Added a separate period/PMS tracker with manual cycle dates, history, averages, estimated next period/PMS windows, and independent calendar markers.
+- Added Gregorian/Persian/Umm al-Qura Hijri date details, occasion labels, and a gentle message-preparation action for Ramin.
+
 ### 1.0.1.9
 - Added themed memory albums and multiple photos per memory.
 - Added automatic browser-side image resizing and JPEG compression before saving, plus a full-screen photo viewer with previous/next navigation and memory details.
