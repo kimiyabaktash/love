@@ -139,7 +139,6 @@ export default function App() {
   const [disputeTopic, setDisputeTopic] = useState('')
   const [disputeKimia, setDisputeKimia] = useState('')
   const [disputeRamin, setDisputeRamin] = useState('')
-  const [editingWheelId, setEditingWheelId] = useState<string|null>(null)
 
 
   useEffect(() => {
