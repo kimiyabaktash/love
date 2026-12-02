@@ -219,7 +219,8 @@ export default function App() {
   const handleMemoryPhotos = async (files: FileList | null) => {
     if (!files?.length) return
     const chosen = Array.from(files)
-    if (pendingPhotos.length + chosen.length > 10) { setPhotoError('برای هر خاطره حداکثر ۱۰ عکس می‌توانی اضافه کنی.'); return }
+    const existingCount = editingMemoryId ? (data.memories.find((memory) => memory.id === editingMemoryId)?.photos?.length ?? 0) : 0
+    if (existingCount + pendingPhotos.length + chosen.length > 10) { setPhotoError('برای هر خاطره حداکثر ۱۰ عکس می‌توانی اضافه کنی.'); return }
     setCompressingPhotos(true); setPhotoError('')
     try { const compressed = await Promise.all(chosen.map(compressMemoryImage)); setPendingPhotos((current) => [...current, ...compressed]) }
     catch (error) { setPhotoError(error instanceof Error ? error.message : 'فشرده‌سازی عکس انجام نشد.') }
