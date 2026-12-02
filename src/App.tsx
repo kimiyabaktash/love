@@ -659,13 +659,7 @@ export default function App() {
     </section>}
     {section === 'shared' && <section className="content-card shared-hub">
       <button type="button" className="account-back-link" onClick={()=>setSection('money')}><ChevronRight size={16}/> {tr('بازگشت به حساب ما','Back to Our Account')}</button>
-      <div className="fun-hero"><span className="fun-hero-icon">♡</span><div><span className="eyebrow">PLAN · DREAM · REMEMBER</span><h3>{sharedTab==='shopping'?tr('سبد ما · از حساب مشترک','Our list · Shared account'):sharedTab==='trips'?tr('ماجراجویی ما · از حساب مشترک','Our adventures · Shared account'):tr('نامه‌ها و دلنوشته‌های ما','Our letters & little thoughts')}</h3><p>{tr('خریدها، سفرها، تماشاکردنی‌ها و نامه‌هایی برای آینده.','Things to buy, trips to dream of, stories to share and notes for the future.')}</p></div></div>
-      <div className="shared-tabs">
-        <button className={sharedTab==='shopping'?'active':''} onClick={()=>setSharedTab('shopping')}>🛍️ {tr('سبد ما','Our list')}</button>
-        <button className={sharedTab==='trips'?'active':''} onClick={()=>setSharedTab('trips')}>🧳 {tr('ماجراجویی‌ها','Trips')}</button>
-        
-        <button className={sharedTab==='letters'?'active':''} onClick={()=>setSharedTab('letters')}>💌 {tr('نامه‌ها و دلنوشته‌ها','Letters & notes')}</button>
-      </div>
+      <div className="fun-hero"><span className="fun-hero-icon">♡</span><div><span className="eyebrow">LETTERS · NOTES · MEMORIES</span><h3>{sharedTab==='shopping'?tr('سبد ما · از حساب مشترک','Our list · Shared account'):sharedTab==='trips'?tr('ماجراجویی ما · از حساب مشترک','Our adventures · Shared account'):tr('نامه‌ها و دلنوشته‌های ما','Our letters & little thoughts')}</h3><p>{tr('نامه‌ها و دلنوشته‌های مشترک ما، برای نگه‌داشتن حرف‌های قشنگمان.','Our shared letters and little thoughts, kept close for later.')}</p></div></div>
       {sharedTab==='shopping' && <div className="shared-panel">
         <h4>{tr('لیست خرید مشترک · سبد ما','Our shared shopping list')}</h4>
         <div className="shared-form"><input value={shopTitle} onChange={e=>setShopTitle(e.target.value)} placeholder={tr('چه چیزی بخریم؟','What should we buy?')}/><div className="shared-fields">
