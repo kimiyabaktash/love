@@ -1,6 +1,12 @@
+### 1.0.12.0
+- Reorganized Fun for Two into three independent tabs: Couples Quiz, Lucky Wheel, and Disagreements.
+- Centered the wheel and tucked item management into a collapsible editor.
+- Added distinct Kimia/Ramin colors to disagreement entries; the decision action switches to the decision wheel.
+- Compact quiz introduction and clearer active participant styling.
+
 # Us | ما دو نفر
 
-**App version:** `1.0.11.0` (four-part version; see [VERSIONING.md](VERSIONING.md)).
+**App version:** `1.0.12.0` (four-part version; see [VERSIONING.md](VERSIONING.md)).
 
 A bilingual Persian/English installable PWA for couples. Each couple uses **one dedicated shared Google account** on both partners' devices and one private Google Drive space.
 
