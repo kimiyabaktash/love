@@ -6,7 +6,7 @@
 
 # Us | ما دو نفر
 
-**App version:** `1.0.12.0` (four-part version; see [VERSIONING.md](VERSIONING.md)).
+**App version:** `1.0.13.0` (four-part version; see [VERSIONING.md](VERSIONING.md)).
 
 A bilingual Persian/English installable PWA for couples. Each couple uses **one dedicated shared Google account** on both partners' devices and one private Google Drive space.
 
@@ -160,3 +160,10 @@ npm run build
 
 ### 1.0.11.0
 - Removed the shared shopping list and trip planner tabs from the Letters area. Shopping and travel remain accessible from their dedicated shortcuts inside Our Account; the Letters area now contains only letters and notes.
+
+
+### 1.0.13.0
+- Polished the quiz player selector with distinct Kimia/Ramin colors and removed redundant helper copy.
+- Centered the lucky wheel and emphasized the spin action; kept wheel management tucked into its collapsible editor.
+- The disagreement card action now switches to the decision wheel and starts an animated spin.
+- Existing local data receives any missing built-in wheel ideas without replacing custom items.
