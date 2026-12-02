@@ -429,7 +429,6 @@ export default function App() {
   ]
   const activeQuizPack = quizPacks.find((pack) => pack.id === quizPackId) ?? quizPacks[0]
   const activeQuizQuestions: QuizQuestion[] = [...activeQuizPack.questions.map((q, index) => ({ id: activeQuizPack.id+'-'+index, packId: activeQuizPack.id, fa:q[0] as string, en:q[1] as string, optionsFa:q[2] as string[], optionsEn:q[3] as string[] })), ...(data.quizCustomQuestions ?? []).filter((q) => q.packId === quizPackId)]
-  const quizTotal = activeQuizQuestions.length
   const addCustomQuizQuestion = () => {
     const options = quizCustomOptions.map((option) => option.trim()).filter(Boolean)
     if (!quizCustomText.trim() || options.length < 2) return
