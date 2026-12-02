@@ -24,17 +24,24 @@ declare global {
 
 export type DriveSession = { token: string; email: string; expiresAt: number }
 
-export function requestDriveAccess(clientId: string, silent = false): Promise<DriveSession> {
+async function waitForGoogleIdentity(timeoutMs = 15000): Promise<void> {
+  const startedAt = Date.now()
+  while (!window.google?.accounts?.oauth2) {
+    if (Date.now() - startedAt >= timeoutMs) {
+      throw new Error('کتابخانه ورود گوگل بارگذاری نشد. صفحه را باز نگه دار و دوباره تلاش کن.')
+    }
+    await new Promise((resolve) => window.setTimeout(resolve, 100))
+  }
+}
+
+export async function requestDriveAccess(clientId: string, silent = false): Promise<DriveSession> {
+  if (!clientId) throw new Error('شناسه OAuth گوگل هنوز در تنظیمات پروژه وارد نشده است.')
+  // The GIS script is loaded asynchronously. Wait for it before attempting
+  // silent restoration so a fast app startup does not force a manual reconnect.
+  await waitForGoogleIdentity()
+
   return new Promise((resolve, reject) => {
-    if (!window.google?.accounts?.oauth2) {
-      reject(new Error('کتابخانه ورود گوگل بارگذاری نشده است. اتصال اینترنت را بررسی کنید.'))
-      return
-    }
-    if (!clientId) {
-      reject(new Error('شناسه OAuth گوگل هنوز در تنظیمات پروژه وارد نشده است.'))
-      return
-    }
-    const client = window.google.accounts.oauth2.initTokenClient({
+    const client = window.google!.accounts.oauth2.initTokenClient({
       client_id: clientId,
       scope: `openid email profile ${DRIVE_SCOPE}`,
       callback: async (response) => {
@@ -52,8 +59,8 @@ export function requestDriveAccess(clientId: string, silent = false): Promise<Dr
       },
       error_callback: (error) => reject(new Error(error.message || 'ورود گوگل ناموفق بود.')),
     })
-    // Empty prompt asks Google to reuse an existing consent/session without showing account selection.
-    // This is best-effort only; Google may still require an interactive sign-in.
+    // An empty prompt reuses the existing Google session and prior consent.
+    // Google may still ask interactively if the account session/consent expired.
     client.requestAccessToken(silent ? { prompt: '' } : { prompt: 'select_account' })
   })
 }
