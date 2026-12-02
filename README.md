@@ -1,6 +1,6 @@
 # Us | ما دو نفر
 
-**App version:** `1.0.4.0` (four-part version; see [VERSIONING.md](VERSIONING.md)).
+**App version:** `1.0.5.0` (four-part version; see [VERSIONING.md](VERSIONING.md)).
 
 A bilingual Persian/English installable PWA for couples. Each couple uses **one dedicated shared Google account** on both partners' devices and one private Google Drive space.
 
@@ -118,3 +118,11 @@ npm run build
 ### 1.0.4.0
 - Moved Couples Quiz inside the Fun for Two section and replaced phone-passing turns with independent Kimia/Ramin answer submission and side-by-side matching.
 - Rebuilt Our Mood into separate partner check-ins and added relationship check-ins with month/year trend views.
+
+
+### 1.0.5.0
+- Added a shared shopping list with categories, priority, currency-specific totals, filters, and purchased status.
+- Added shared trip planning with packing and experience checklists, estimated budgets, progress, and completed-trip status.
+- Added a shared film/series/book tracker with separate Kimia and Ramin ratings and notes.
+- Added date-locked time-capsule notes and full JSON backup/restore, including local period-cycle records.
+- Renamed the wheel area to “Wheel & Understanding Table”; retained customizable surprise and decision wheel items.
