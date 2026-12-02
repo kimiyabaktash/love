@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Heart, Home, Smile, Images, Music2, Sparkles, CalendarDays, Wallet, Settings, Plus, Cloud, CloudOff, Send, BookHeart, Trash2, Pencil, X } from 'lucide-react'
 import { openDB } from 'idb'
 import type { LocalState } from './types'
+import { APP_VERSION } from './version'
 import { syncSharedData, requestDriveAccess, type DriveSession } from './google-drive'
 
 const localDateKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`
