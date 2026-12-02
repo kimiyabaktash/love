@@ -15,7 +15,7 @@ export type LocalState = { wheelItems?: WheelItem[]; disputes?: Dispute[]; moods
 export type ShoppingItem = { id:string; title:string; category:string; priority:'necessary'|'nice'; price:number; currency:'تومان'|'CAD'|'USD'; note:string; bought:boolean; createdAt:string }
 export type TripTask = { id:string; text:string; done:boolean }
 export type SharedTrip = { id:string; title:string; destination:string; dateRange:string; checklist:TripTask[]; experiences:TripTask[]; budget:number; currency:'تومان'|'CAD'|'USD'; completed:boolean; createdAt:string }
-export type SharedMedia = { id:string; kind:'فیلم'|'سریال'|'کتاب'; title:string; status:'در نوبت'|'در حال دیدن یا خواندن'|'تمام‌شده'; kimiaRating:number; kimiaNote:string; raminRating:number; raminNote:string; createdAt:string }
+export type SharedMedia = { id:string; kind:'فیلم'|'سریال'|'کتاب'; title:string; note?:string; status:'در نوبت'|'در حال تجربه'|'در حال دیدن یا خواندن'|'تمام‌شده'; kimiaRating:number; kimiaNote:string; raminRating:number; raminNote:string; createdAt:string }
 export type TimeCapsule = { id:string; title:string; body:string; unlockDate:string; createdAt:string }
 
 export type LoveLetter = { id:string; title:string; body:string; author:'Kimia'|'Ramin'; date:string; unlockDate?:string; photo?:string; createdAt:string }
