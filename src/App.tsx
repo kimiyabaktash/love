@@ -108,6 +108,10 @@ export default function App() {
   const [selectedCalendarDate, setSelectedCalendarDate] = useState(() => localDateKey(new Date()))
   const [eventTitle, setEventTitle] = useState('')
   const [eventNote, setEventNote] = useState('')
+  const [periodCycles, setPeriodCycles] = useState<PeriodCycle[]>(() => { try { return JSON.parse(localStorage.getItem('us-private-period-cycles') || '[]') as PeriodCycle[] } catch { return [] } })
+  const [periodStartInput, setPeriodStartInput] = useState('')
+  const [periodEndInput, setPeriodEndInput] = useState('')
+  const [pmsDaysInput, setPmsDaysInput] = useState('5')
   const [preparedPeriodMessage, setPreparedPeriodMessage] = useState('')
   const [musicTitle, setMusicTitle] = useState('')
   const [musicArtist, setMusicArtist] = useState('')
@@ -156,6 +160,7 @@ export default function App() {
     }
   }, [])
   useEffect(() => { if (ready) void writeLocal(data) }, [data, ready])
+  useEffect(() => { localStorage.setItem('us-private-period-cycles', JSON.stringify(periodCycles)) }, [periodCycles])
 
   const latestMood = useMemo(() => data.moods[0], [data.moods])
   const monthStart = useMemo(() => getPersianMonthStart(calendarAnchor), [calendarAnchor])
@@ -193,8 +198,8 @@ export default function App() {
   const selectedForecastPeriod = !!forecastStart && !!forecastEnd && dayBetween(selectedCalendarDate, forecastStart, forecastEnd)
   const selectedForecastPms = !!forecastStart && !!latestCycle && dayBetween(selectedCalendarDate, addDateDays(forecastStart, -latestCycle.pmsDays), addDateDays(forecastStart, -1))
   const selectedCyclePhase = selectedIsPeriod || selectedIsPms || selectedForecastPeriod || selectedForecastPms
-  const savePeriodCycle = () => { const pmsDays = Math.min(14, Math.max(0, Number(pmsDaysInput) || 0)); if (!periodStartInput || !periodEndInput || periodEndInput < periodStartInput) return; setPrivateCycleData((current) => ({ ...current, cycles: [...current.cycles.filter((cycle) => cycle.startDate !== periodStartInput), { id: crypto.randomUUID(), startDate: periodStartInput, endDate: periodEndInput, pmsDays, createdAt: new Date().toISOString() }].sort((a,b) => a.startDate.localeCompare(b.startDate)) })); setPeriodStartInput(''); setPeriodEndInput(''); setPreparedPeriodMessage('') }
-  const deletePeriodCycle = (id: string) => setPrivateCycleData((current) => ({ ...current, cycles: current.cycles.filter((cycle) => cycle.id !== id) }))
+  const savePeriodCycle = () => { const pmsDays = Math.min(14, Math.max(0, Number(pmsDaysInput) || 0)); if (!periodStartInput || !periodEndInput || periodEndInput < periodStartInput) return; setPeriodCycles((current) => [...current.filter((cycle) => cycle.startDate !== periodStartInput), { id: crypto.randomUUID(), startDate: periodStartInput, endDate: periodEndInput, pmsDays, createdAt: new Date().toISOString() }].sort((a,b) => a.startDate.localeCompare(b.startDate))); setPeriodStartInput(''); setPeriodEndInput(''); setPreparedPeriodMessage('') }
+  const deletePeriodCycle = (id: string) => setPeriodCycles((current) => current.filter((cycle) => cycle.id !== id))
   const preparePeriodMessage = () => { const message = selectedIsPeriod ? tr('رامین جان، امروز در روزهای پریودم هستم و ممکنه کمی خسته‌تر یا حساس‌تر باشم. اگر با مهربونی و صبوری کنارم باشی خیلی بهم آرامش می‌ده. ❤️', "Ramin, I'm on my period today and may feel a little more tired or sensitive. Your gentleness and patience would mean a lot. ❤️") : selectedIsPms ? tr('رامین جان، امروز در روزهای PMS هستم و ممکنه کمی حساس‌تر یا کم‌انرژی‌تر باشم. کمی محبت و همراهی‌ات امروز خیلی بهم آرامش می‌ده. 💗', "Ramin, I'm in my PMS days and may feel more sensitive or low on energy. A little extra care would mean a lot. 💗") : selectedForecastPeriod ? tr('رامین جان، طبق پیش‌بینی تقویم ممکنه امروز شروع پریودم باشه؛ هنوز قطعی نیست، ولی مهربونی و همراهی‌ات برام دلگرم‌کننده‌ست. 💗', "Ramin, my tracker estimates my period may start around today; it isn't confirmed, but your kindness would mean a lot. 💗") : tr('رامین جان، طبق پیش‌بینی ممکنه امروز در بازه PMS باشم. اگر کمی بیشتر هوام رو داشته باشی خوشحال می‌شم. 🌷', "Ramin, my tracker estimates I may be in the days before my period. A little extra care would mean a lot. 🌷"); setPreparedPeriodMessage(message); if (navigator.clipboard?.writeText) void navigator.clipboard.writeText(message).catch(() => undefined) }
   const musicMoods = ['عاشقانه', 'دلتنگی', 'آرامش', 'خاطره‌انگیز', 'امید', 'شادی', 'سفر', 'سایر']
   const visibleMusic = (data.music ?? []).filter((track) => (musicMoodFilter === 'all' || track.mood === musicMoodFilter) && `${track.title} ${track.artist} ${track.memory}`.toLocaleLowerCase().includes(musicSearch.trim().toLocaleLowerCase())).sort((a,b) => b.createdAt.localeCompare(a.createdAt))
