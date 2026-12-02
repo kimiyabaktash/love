@@ -1,6 +1,6 @@
 # Us | ما دو نفر
 
-**App version:** `1.0.8.0` (four-part version; see [VERSIONING.md](VERSIONING.md)).
+**App version:** `1.0.9.0` (four-part version; see [VERSIONING.md](VERSIONING.md)).
 
 A bilingual Persian/English installable PWA for couples. Each couple uses **one dedicated shared Google account** on both partners' devices and one private Google Drive space.
 
@@ -137,3 +137,10 @@ npm run build
 - Combined music, films, series, and books into one shared-taste page with four switchable tabs; the bottom navigation no longer has separate entries for these categories.
 - Added a short shared note and the “In progress” status to media entries while preserving older saved statuses and individual Kimia/Ramin ratings and notes.
 - Kept the scrapbook vinyl music cards text-only, with no audio upload, and retained the letters/time-capsule collection in its own tab.
+
+
+### 1.0.9.0
+- Added a shared expense ledger under “Our Account” with manual entries, dates, currencies, notes, and source labels.
+- Shopping purchases can be transferred to the ledger explicitly or when marking an item as bought; duplicate transfers are prevented by source identity.
+- Trip tasks now support individual costs and one-time transfer to the ledger; trip budgets can also be added as a clearly labeled trip-level entry.
+- Deleting a ledger entry does not delete the original shopping or trip item.
