@@ -112,12 +112,7 @@ export default function App() {
   const [periodEndInput, setPeriodEndInput] = useState('')
   const [pmsDaysInput, setPmsDaysInput] = useState('5')
   const [preparedPeriodMessage, setPreparedPeriodMessage] = useState('')
-  const [privateCycleData, setPrivateCycleData] = useState<{ cycles: PeriodCycle[]; pmsDays: number }>(() => { try { const saved = localStorage.getItem('us-private-cycle-data'); return saved ? JSON.parse(saved) : { cycles: [], pmsDays: 5 } } catch { return { cycles: [], pmsDays: 5 } } })
-  const [periodCycles, setPeriodCycles] = useState<PeriodCycle[]>(() => { try { return JSON.parse(localStorage.getItem('us-private-period-cycles') || '[]') as PeriodCycle[] } catch { return [] } })
-  const [periodStartInput, setPeriodStartInput] = useState('')
-  const [periodEndInput, setPeriodEndInput] = useState('')
-  const [pmsDaysInput, setPmsDaysInput] = useState(5)
-  const [periodMessage, setPeriodMessage] = useState('')
+  const [privateCycleData, setPrivateCycleData] = useState<{ cycles: PeriodCycle[] }>(() => { try { const saved = JSON.parse(localStorage.getItem('us-private-cycle-data') || '{}') as { cycles?: Array<PeriodCycle & { pmsDays?: number }>; pmsDays?: number }; return { cycles: (saved.cycles ?? []).map((cycle) => ({ ...cycle, pmsDays: cycle.pmsDays ?? saved.pmsDays ?? 5 })) } } catch { return { cycles: [] } } })
   const [musicTitle, setMusicTitle] = useState('')
   const [musicArtist, setMusicArtist] = useState('')
   const [musicMood, setMusicMood] = useState('عاشقانه')
@@ -165,9 +160,8 @@ export default function App() {
     }
   }, [])
   useEffect(() => { if (ready) void writeLocal(data) }, [data, ready])
-  useEffect(() => { if (ready) setPmsDaysInput(String(privateCycleData.pmsDays ?? 5)) }, [ready, privateCycleData.pmsDays])
   useEffect(() => { localStorage.setItem('us-private-cycle-data', JSON.stringify(privateCycleData)) }, [privateCycleData])
-  useEffect(() => { localStorage.setItem('us-private-period-cycles', JSON.stringify(periodCycles)) }, [periodCycles])
+  useEffect(() => { localStorage.setItem('us-private-cycle-data', JSON.stringify(privateCycleData)) }, [privateCycleData])
 
   const latestMood = useMemo(() => data.moods[0], [data.moods])
   const monthStart = useMemo(() => getPersianMonthStart(calendarAnchor), [calendarAnchor])
@@ -192,7 +186,7 @@ export default function App() {
     const en: Record<string,string> = {'نوروز':'Nowruz','تعطیلات نوروز':'Nowruz holidays','روز طبیعت':'Nature Day','روز بزرگداشت سعدی':'Saadi Day','روز بزرگداشت فردوسی':'Ferdowsi Day','روز ملی خلیج فارس':'Persian Gulf National Day','روز بزرگداشت حافظ':'Hafez Day','شب یلدا':'Yalda Night','پیروزی انقلاب اسلامی':'Islamic Revolution Day','روز ملی شدن صنعت نفت':'Oil Nationalization Day','آغاز سال نو میلادی':'New Year’s Day','روز ولنتاین':'Valentine’s Day','روز جهانی زنان':'International Women’s Day','روز جهانی شادی':'International Day of Happiness','روز زمین':'Earth Day','روز جهانی کارگر':'International Workers’ Day','روز جهانی محیط زیست':'World Environment Day','روز جهانی موسیقی':'World Music Day','روز جهانی صلح':'International Day of Peace','هالووین':'Halloween','روز جهانی کودک':'World Children’s Day','کریسمس':'Christmas','شب سال نو میلادی':'New Year’s Eve','آغاز سال قمری':'Islamic New Year','عاشورا':'Ashura','میلاد پیامبر (روایت مشهور)':'Mawlid','آغاز ماه رجب':'Start of Rajab','مبعث':'Isra and Mi’raj','نیمه شعبان':'Mid-Sha’ban','آغاز ماه رمضان':'Start of Ramadan','عید فطر':'Eid al-Fitr','عید قربان':'Eid al-Adha','عید غدیر':'Eid al-Ghadir'}
     return language === 'fa' ? labels : labels.map(label => en[label] ?? label)
   })()
-  const sortedPeriodCycles = [...periodCycles].sort((a,b) => a.startDate.localeCompare(b.startDate))
+  const sortedPeriodCycles = [...privateCycleData.cycles].sort((a,b) => a.startDate.localeCompare(b.startDate))
   const cycleIntervals = sortedPeriodCycles.slice(1).map((cycle,index) => dayNumber(cycle.startDate) - dayNumber(sortedPeriodCycles[index].startDate)).filter((n) => n >= 15 && n <= 60)
   const averageCycleLength = cycleIntervals.length ? Math.round(cycleIntervals.reduce((sum,n) => sum+n,0) / cycleIntervals.length) : null
   const bleedLengths = sortedPeriodCycles.map((cycle) => dayNumber(cycle.endDate) - dayNumber(cycle.startDate) + 1).filter((n) => n > 0 && n <= 15)
@@ -205,8 +199,8 @@ export default function App() {
   const selectedForecastPeriod = !!forecastStart && !!forecastEnd && dayBetween(selectedCalendarDate, forecastStart, forecastEnd)
   const selectedForecastPms = !!forecastStart && !!latestCycle && dayBetween(selectedCalendarDate, addDateDays(forecastStart, -latestCycle.pmsDays), addDateDays(forecastStart, -1))
   const selectedCyclePhase = selectedIsPeriod || selectedIsPms || selectedForecastPeriod || selectedForecastPms
-  const savePeriodCycle = () => { const pmsDays = Math.min(14, Math.max(0, Number(pmsDaysInput) || 0)); if (!periodStartInput || !periodEndInput || periodEndInput < periodStartInput) return; setPeriodCycles((current) => [...current.filter((cycle) => cycle.startDate !== periodStartInput), { id: crypto.randomUUID(), startDate: periodStartInput, endDate: periodEndInput, pmsDays, createdAt: new Date().toISOString() }].sort((a,b) => a.startDate.localeCompare(b.startDate))); setPeriodStartInput(''); setPeriodEndInput(''); setPreparedPeriodMessage('') }
-  const deletePeriodCycle = (id: string) => setPeriodCycles((current) => current.filter((cycle) => cycle.id !== id))
+  const savePeriodCycle = () => { const pmsDays = Math.min(14, Math.max(0, Number(pmsDaysInput) || 0)); if (!periodStartInput || !periodEndInput || periodEndInput < periodStartInput) return; setPrivateCycleData((current) => ({ ...current, cycles: [...current.cycles.filter((cycle) => cycle.startDate !== periodStartInput), { id: crypto.randomUUID(), startDate: periodStartInput, endDate: periodEndInput, pmsDays, createdAt: new Date().toISOString() }].sort((a,b) => a.startDate.localeCompare(b.startDate)) })); setPeriodStartInput(''); setPeriodEndInput(''); setPreparedPeriodMessage('') }
+  const deletePeriodCycle = (id: string) => setPrivateCycleData((current) => ({ ...current, cycles: current.cycles.filter((cycle) => cycle.id !== id) }))
   const preparePeriodMessage = () => { const message = selectedIsPeriod ? tr('رامین جان، امروز در روزهای پریودم هستم و ممکنه کمی خسته‌تر یا حساس‌تر باشم. اگر با مهربونی و صبوری کنارم باشی خیلی بهم آرامش می‌ده. ❤️', "Ramin, I'm on my period today and may feel a little more tired or sensitive. Your gentleness and patience would mean a lot. ❤️") : selectedIsPms ? tr('رامین جان، امروز در روزهای PMS هستم و ممکنه کمی حساس‌تر یا کم‌انرژی‌تر باشم. کمی محبت و همراهی‌ات امروز خیلی بهم آرامش می‌ده. 💗', "Ramin, I'm in my PMS days and may feel more sensitive or low on energy. A little extra care would mean a lot. 💗") : selectedForecastPeriod ? tr('رامین جان، طبق پیش‌بینی تقویم ممکنه امروز شروع پریودم باشه؛ هنوز قطعی نیست، ولی مهربونی و همراهی‌ات برام دلگرم‌کننده‌ست. 💗', "Ramin, my tracker estimates my period may start around today; it isn't confirmed, but your kindness would mean a lot. 💗") : tr('رامین جان، طبق پیش‌بینی ممکنه امروز در بازه PMS باشم. اگر کمی بیشتر هوام رو داشته باشی خوشحال می‌شم. 🌷', "Ramin, my tracker estimates I may be in the days before my period. A little extra care would mean a lot. 🌷"); setPreparedPeriodMessage(message); if (navigator.clipboard?.writeText) void navigator.clipboard.writeText(message).catch(() => undefined) }
   const musicMoods =  const musicMoods = ['عاشقانه', 'دلتنگی', 'آرامش', 'خاطره‌انگیز', 'امید', 'شادی', 'سفر', 'سایر']
   const visibleMusic = (data.music ?? []).filter((track) => (musicMoodFilter === 'all' || track.mood === musicMoodFilter) && `${track.title} ${track.artist} ${track.memory}`.toLocaleLowerCase().includes(musicSearch.trim().toLocaleLowerCase())).sort((a,b) => b.createdAt.localeCompare(a.createdAt))
@@ -226,9 +220,6 @@ export default function App() {
     setEventNote('')
   }
   const deleteCalendarEvent = (id: string) => setData((current) => ({ ...current, events: (current.events ?? []).filter((event) => event.id !== id), deletedEventIds: [...new Set([...(current.deletedEventIds ?? []), id])] }))
-  const addPeriodCycle = () => { if (!periodStartInput || !periodEndInput || periodEndInput < periodStartInput) return; const cycle={id:crypto.randomUUID(),startDate:periodStartInput,endDate:periodEndInput,pmsDays:Math.min(14,Math.max(1,Number(pmsDaysInput)||5)),createdAt:new Date().toISOString()}; setPrivateCycleData(current=>({...current,cycles:[...current.cycles.filter(item=>item.startDate!==cycle.startDate),cycle].sort((a,b)=>a.startDate.localeCompare(b.startDate)),pmsDays:Math.min(14,Math.max(1,Number(pmsDaysInput)||5))})); setPeriodStartInput('');setPeriodEndInput('');setPreparedPeriodMessage('') }
-  const deletePeriodCycle = (id: string) => setPrivateCycleData(current=>({...current,cycles:current.cycles.filter(cycle=>cycle.id!==id)}))
-  const preparePeriodMessage = () => { const isPeriod=!!(selectedDayCycle||selectedDayPredictedPeriod); const message=language==='fa'?(isPeriod?'رامین جان، امروز احتمالاً روزهای پریودمه. شاید کمی بیشتر به استراحت و آرامش نیاز داشته باشم؛ ممنونم که با مهربونی کنارمی. دوستت دارم 💗':'رامین جان، امروز ممکنه در روزهای قبل از پریود باشم و کمی حساس‌تر یا کم‌انرژی‌تر از معمول باشم. اگر آرام‌تر و مهربان‌تر کنارم باشی خیلی بهم کمک می‌کنی. ممنونم که حواست بهم هست 💜'):(isPeriod?'My love, I may be on my period today and could use a little extra rest and gentleness. Thank you for being here with me. Love you 💗':'My love, I may be in the days before my period and feel a little more sensitive or low on energy. A little extra patience and kindness would mean a lot. Thank you for caring 💜'); setPreparedPeriodMessage(message); if(navigator.clipboard?.writeText) void navigator.clipboard.writeText(message).catch(()=>undefined) }
   const moveCalendarMonth = (direction: number) => {
     const next = new Date(monthStart)
     next.setDate(next.getDate() + (direction > 0 ? 40 : -1))
