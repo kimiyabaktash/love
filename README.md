@@ -109,3 +109,7 @@ npm run build
 ### 1.0.3.1
 - Redesigned the shared music journal as an editorial scrapbook with decorative vinyl records and non-functional player-strip artwork; no audio files or playback engine are used.
 - Kept song entries text-only with title, artist, mood, registration date, shared memory, and an optional external link; expanded search to include mood.
+
+
+### 1.0.3.2
+- Force-check the service worker script on page load and bump the shell cache to v3 so installed app clients pick up the latest deployed wheel and music scrapbook assets.
