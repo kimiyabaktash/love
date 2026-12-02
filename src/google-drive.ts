@@ -129,6 +129,8 @@ export async function syncSharedData(token: string, local: LocalState): Promise<
   const deletedMemorySet = new Set(deletedMemoryIds)
   const deletedEventIds = [...new Set([...(local.deletedEventIds ?? []), ...(remote?.deletedEventIds ?? [])])]
   const deletedEventSet = new Set(deletedEventIds)
+  const deletedCycleIds = [...new Set([...(local.deletedCycleIds ?? []), ...(remote?.deletedCycleIds ?? [])])]
+  const deletedCycleSet = new Set(deletedCycleIds)
   const deletedMusicIds = [...new Set([...(local.deletedMusicIds ?? []), ...(remote?.deletedMusicIds ?? [])])]
   const deletedMusicSet = new Set(deletedMusicIds)
   const combined: LocalState = remote ? {
@@ -142,7 +144,8 @@ export async function syncSharedData(token: string, local: LocalState): Promise<
     deletedDreamIds,
     deletedMemoryIds,
     deletedEventIds,
-  } : { ...local, deletedDreamIds, deletedMemoryIds, deletedEventIds, deletedMusicIds }
+    deletedCycleIds,
+  } : { ...local, deletedDreamIds, deletedMemoryIds, deletedEventIds, deletedCycleIds, deletedMusicIds }
   await pushSharedData(token, combined)
   return combined
 }
