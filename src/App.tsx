@@ -22,18 +22,6 @@ const addDateDays = (key: string, days: number) => { const date = dateFromKey(ke
 const dayNumber = (key: string) => { const [year, month, day] = key.split('-').map(Number); return Math.floor(Date.UTC(year, month - 1, day) / 86400000) }
 const dayBetween = (key: string, start: string, end: string) => dayNumber(key) >= dayNumber(start) && dayNumber(key) <= dayNumber(end)
 const dateLabel = (key: string, locale: string) => new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(dateFromKey(key))
-const holidayLabels = (date: Date) => {
-  const p = calendarParts(date, 'persian'), g = calendarParts(date, 'gregory'), h = calendarParts(date, 'islamic-umalqura')
-  const labels: string[] = []
-  const solar: Record<string,string> = { '1-1':'نوروز','1-2':'تعطیل نوروز','1-3':'تعطیل نوروز','1-4':'تعطیل نوروز','1-13':'روز طبیعت','3-14':'رحلت امام خمینی','3-15':'قیام ۱۵ خرداد','9-30':'شب یلدا','11-22':'پیروزی انقلاب اسلامی','12-29':'روز ملی شدن صنعت نفت' }
-  const world: Record<string,string> = { '1-1':'آغاز سال میلادی','2-14':'روز عشق','3-8':'روز جهانی زنان','3-20':'روز جهانی شادی','4-1':'روز دروغ آوریل','4-22':'روز زمین','5-1':'روز جهانی کارگر','6-5':'روز جهانی محیط زیست','9-21':'روز جهانی صلح','10-31':'هالووین','11-20':'روز جهانی کودک','12-25':'کریسمس','12-31':'شب سال نو میلادی' }
-  const s = solar[p.month+'-'+p.day], w = world[g.month+'-'+g.day]
-  if (s) labels.push('☀️ ' + s)
-  if (w) labels.push('🌍 ' + w)
-  const lunar: Record<string,string> = { '1-1':'آغاز سال قمری','1-10':'عاشورا','3-12':'میلاد پیامبر (روایت مشهور)','7-27':'مبعث','9-1':'آغاز ماه رمضان','10-1':'عید فطر','12-10':'عید قربان','12-18':'عید غدیر' }
-  const l = lunar[h.month+'-'+h.day]; if (l) labels.push('🌙 ' + l)
-  return labels
-}
 const DB_NAME = 'us-couple-local'
 const STORE = 'workspace'
 const initial: LocalState = { moods: [], dreams: [], memories: [], music: [], deletedDreamIds: [] }
@@ -178,7 +166,7 @@ export default function App() {
   const hijriParts = calendarParts(selectedDateObj, 'islamic-umalqura')
   const selectedOccasions = (() => {
     const p = calendarParts(selectedDateObj, 'persian'), g = calendarParts(selectedDateObj, 'gregory'), h = hijriParts
-    const solar: Record<string,string> = { '1-1':'نوروز','1-2':'تعطیلات نوروز','1-3':'تعطیلات نوروز','1-4':'تعطیلات نوروز','1-13':'روز طبیعت','2-1':'روز بزرگداشت سعدی','2-25':'روز بزرگداشت فردوسی','3-10':'روز ملی خلیج فارس','7-20':'روز بزرگداشت حافظ','9-30':'شب یلدا','11-22':'پیروزی انقلاب اسلامی','12-29':'روز ملی شدن صنعت نفت' }
+    const solar: Record<string,string> = { '1-1':'نوروز','1-2':'تعطیلات نوروز','1-3':'تعطیلات نوروز','1-4':'تعطیلات نوروز','1-13':'روز طبیعت','2-1':'روز بزرگداشت سعدی','2-25':'روز بزرگداشت فردوسی','2-10':'روز ملی خلیج فارس','7-20':'روز بزرگداشت حافظ','9-30':'شب یلدا','11-22':'پیروزی انقلاب اسلامی','12-29':'روز ملی شدن صنعت نفت' }
     const global: Record<string,string> = { '1-1':'آغاز سال نو میلادی','2-14':'روز ولنتاین','3-8':'روز جهانی زنان','3-20':'روز جهانی شادی','4-22':'روز زمین','5-1':'روز جهانی کارگر','6-5':'روز جهانی محیط زیست','6-21':'روز جهانی موسیقی','9-21':'روز جهانی صلح','10-31':'هالووین','11-20':'روز جهانی کودک','12-25':'کریسمس','12-31':'شب سال نو میلادی' }
     const lunar: Record<string,string> = { '1-1':'آغاز سال قمری','1-10':'عاشورا','3-12':'میلاد پیامبر (روایت مشهور)','7-1':'آغاز ماه رجب','7-27':'مبعث','8-15':'نیمه شعبان','9-1':'آغاز ماه رمضان','10-1':'عید فطر','12-10':'عید قربان','12-18':'عید غدیر' }
     const labels = [solar[p.month+'-'+p.day], global[g.month+'-'+g.day], lunar[h.month+'-'+h.day]].filter(Boolean) as string[]
