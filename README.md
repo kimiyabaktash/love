@@ -52,6 +52,10 @@ npm run build
 - Offline data stays on the device until sync succeeds. Back up important data independently.
 
 
+### 1.0.2.2
+- Silent Google token requests now explicitly use `prompt: none` and the remembered connected email as `login_hint`, suppressing the account chooser when Google can silently authorize the existing session.
+- If Google cannot silently authorize (for example, no active Google session or browser restrictions), the app reports the need for a one-time manual reconnect instead of opening the account chooser on every refresh.
+
 ### 1.0.2.1
 - Fixed refresh-time reconnection by waiting for Google Identity Services to finish loading before attempting silent restoration of the existing Google session and consent.
 - Kept access tokens in memory rather than persisting short-lived credentials in browser storage.
