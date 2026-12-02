@@ -1,6 +1,6 @@
 # Us | ما دو نفر
 
-**App version:** `1.0.1.8` (four-part version; see [VERSIONING.md](VERSIONING.md)).
+**App version:** `1.0.1.9` (four-part version; see [VERSIONING.md](VERSIONING.md)).
 
 A bilingual Persian/English installable PWA for couples. Each couple uses **one dedicated shared Google account** on both partners' devices and one private Google Drive space.
 
@@ -51,6 +51,10 @@ npm run build
 - A shared Gmail account means both partners have equal account-level access; use a strong unique password and two-factor recovery plan agreed by both partners.
 - Offline data stays on the device until sync succeeds. Back up important data independently.
 
+
+### 1.0.1.9
+- Added themed memory albums and multiple photos per memory.
+- Added automatic browser-side image resizing and JPEG compression before saving, plus a full-screen photo viewer with previous/next navigation and memory details.
 
 ### 1.0.1.8
 - Replaced the music placeholder with a text-only shared song journal: title, artist/composer, mood, registration date, shared memory, and optional external URL. No audio upload or playback storage.
