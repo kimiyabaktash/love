@@ -2,4 +2,5 @@ export type Mood = { id: string; owner: string; emoji: string; label: string; no
 export type Dream = { id: string; title: string; done: boolean; createdAt: string }
 export type Memory = { id: string; title: string; note: string; createdAt: string }
 export type CalendarEvent = { id: string; title: string; note: string; date: string; createdAt: string }
-export type LocalState = { moods: Mood[]; dreams: Dream[]; memories: Memory[]; events?: CalendarEvent[]; deletedEventIds?: string[]; deletedDreamIds?: string[]; deletedMemoryIds?: string[] }
+export type MusicTrack = { id: string; title: string; artist: string; mood: string; createdAt: string; memory: string; link?: string }
+export type LocalState = { moods: Mood[]; dreams: Dream[]; memories: Memory[]; events?: CalendarEvent[]; music?: MusicTrack[]; deletedMusicIds?: string[]; deletedEventIds?: string[]; deletedDreamIds?: string[]; deletedMemoryIds?: string[] }
