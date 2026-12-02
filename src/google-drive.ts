@@ -36,15 +36,15 @@ async function waitForGoogleIdentity(timeoutMs = 15000): Promise<void> {
 
 let accessRequestInFlight: Promise<DriveSession> | null = null
 
-export function requestDriveAccess(clientId: string, silent = false): Promise<DriveSession> {
+export function requestDriveAccess(clientId: string, silent = false, loginHint = ''): Promise<DriveSession> {
   if (accessRequestInFlight) return accessRequestInFlight
-  const request = requestDriveAccessOnce(clientId, silent)
+  const request = requestDriveAccessOnce(clientId, silent, loginHint)
   accessRequestInFlight = request
   void request.finally(() => { if (accessRequestInFlight === request) accessRequestInFlight = null }).catch(() => undefined)
   return request
 }
 
-async function requestDriveAccessOnce(clientId: string, silent: boolean): Promise<DriveSession> {
+async function requestDriveAccessOnce(clientId: string, silent: boolean, loginHint: string): Promise<DriveSession> {
   if (!clientId) throw new Error('شناسه OAuth گوگل هنوز در تنظیمات پروژه وارد نشده است.')
   // The GIS script is loaded asynchronously. Wait for it before attempting
   // silent restoration so a fast app startup does not force a manual reconnect.
@@ -71,7 +71,9 @@ async function requestDriveAccessOnce(clientId: string, silent: boolean): Promis
     })
     // `none` forbids account-picker UI during restoration. If Google cannot
     // restore silently, the request fails and the user can reconnect manually.
-    client.requestAccessToken(silent ? { prompt: 'none' } : { prompt: 'select_account' })
+    client.requestAccessToken(silent
+      ? { prompt: 'none', ...(loginHint ? { login_hint: loginHint } : {}) }
+      : { prompt: 'select_account' })
   })
 }
 
