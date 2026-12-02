@@ -2,10 +2,10 @@
 
 ## Current release
 
-**1.0.2.1** — 2026-12-02
+**1.0.2.2** — 2026-12-02
 
-- Fixed refresh-time Google Drive reconnection by waiting for the asynchronously loaded Google Identity Services library before silently restoring the previously authorized session.
-- Access tokens remain memory-only; the app requests a fresh token silently from the existing Google session instead of storing short-lived credentials in local storage.
+- Automatic Google Drive restoration now uses `prompt: none`, so it cannot display the account picker during silent reconnect.
+- OAuth token requests are deduplicated to prevent duplicate prompts from overlapping startup effects.
 
 **Previous release: 1.0.2.0** — 2026-12-02
 
