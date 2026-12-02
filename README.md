@@ -1,6 +1,6 @@
 # Us | ما دو نفر
 
-**App version:** `1.0.1.9` (four-part version; see [VERSIONING.md](VERSIONING.md)).
+**App version:** `1.0.2.0` (four-part version; see [VERSIONING.md](VERSIONING.md)).
 
 A bilingual Persian/English installable PWA for couples. Each couple uses **one dedicated shared Google account** on both partners' devices and one private Google Drive space.
 
@@ -51,6 +51,10 @@ npm run build
 - A shared Gmail account means both partners have equal account-level access; use a strong unique password and two-factor recovery plan agreed by both partners.
 - Offline data stays on the device until sync succeeds. Back up important data independently.
 
+
+### 1.0.2.0
+- Added a separate period/PMS tracker with manual cycle dates, configurable PMS windows, cycle history, average cycle length, and estimated next-period shading.
+- Added bilingual date details, Umm al-Qura Hijri display, holiday labels, and a gentle message composer for Ramin.
 
 ### 1.0.1.9
 - Added themed memory albums and multiple photos per memory.
