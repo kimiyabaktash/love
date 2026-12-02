@@ -331,13 +331,9 @@ export default function App() {
     window.addEventListener('online', refresh)
     return () => { window.removeEventListener('focus', refresh); window.removeEventListener('online', refresh) }
   }, [data, driveSession, online])
-  useEffect(() => {
-    if (!ready || !online || !driveClientId.trim() || localStorage.getItem('us-drive-connected') !== 'true') return
-    void syncWithDrive(false, true)
-    // Restore the previous Google consent silently after a page refresh.
-    // If Google cannot do this, the user can reconnect manually.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready])
+  // Google OAuth is intentionally user-initiated. Starting token restoration on
+  // page load can open Google's interstitial/custom tab on mobile browsers.
+  // After a refresh, local data remains available; tap Sync to reconnect Drive.
 
   const nav = [
     { id: 'home' as const, label: tr('خانه','Home'), icon: Home }, { id: 'mood' as const, label: tr('حال ما','Our Mood'), icon: Smile },
