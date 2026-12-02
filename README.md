@@ -1,6 +1,6 @@
 # Us | ما دو نفر
 
-**App version:** `1.0.10.0` (four-part version; see [VERSIONING.md](VERSIONING.md)).
+**App version:** `1.0.11.0` (four-part version; see [VERSIONING.md](VERSIONING.md)).
 
 A bilingual Persian/English installable PWA for couples. Each couple uses **one dedicated shared Google account** on both partners' devices and one private Google Drive space.
 
@@ -150,3 +150,7 @@ npm run build
 - Added direct account-hub shortcuts for the shared shopping list and trip planner, keeping those workflows reachable from the shared account while reducing top-level navigation clutter.
 - Dreams remain in the Dreams collection and can be converted once into a linked travel and budget plan without removing the original dream.
 - Dream conversion creates a starter packing checklist; trip plans retain packing progress, cost estimates, and one-time expense transfer safeguards.
+
+
+### 1.0.11.0
+- Removed the shared shopping list and trip planner tabs from the Letters area. Shopping and travel remain accessible from their dedicated shortcuts inside Our Account; the Letters area now contains only letters and notes.
