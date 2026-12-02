@@ -4,6 +4,7 @@ import { openDB } from 'idb'
 import type { LocalState } from './types'
 import { syncSharedData, requestDriveAccess, type DriveSession } from './google-drive'
 
+const localDateKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`
 const persianDate = (date: Date, options: Intl.DateTimeFormatOptions = {}) => new Intl.DateTimeFormat('fa-IR-u-ca-persian', options).format(date)
 const calendarParts = (date: Date, calendar: string) => {
   const parts = new Intl.DateTimeFormat('en-US-u-ca-' + calendar, { year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(date)
@@ -79,7 +80,7 @@ export default function App() {
   const [syncing, setSyncing] = useState(false)
   const [syncNotice, setSyncNotice] = useState('')
   const [calendarAnchor, setCalendarAnchor] = useState(() => new Date())
-  const [selectedCalendarDate, setSelectedCalendarDate] = useState(() => new Date().toISOString().slice(0, 10))
+  const [selectedCalendarDate, setSelectedCalendarDate] = useState(() => localDateKey(new Date()))
   const [eventTitle, setEventTitle] = useState('')
   const [eventNote, setEventNote] = useState('')
 
@@ -126,12 +127,12 @@ export default function App() {
     setEventTitle('')
     setEventNote('')
   }
-  const deleteCalendarEvent = (id: string) => setData((current) => ({ ...current, events: (current.events ?? []).filter((event) => event.id !== id) }))
+  const deleteCalendarEvent = (id: string) => setData((current) => ({ ...current, events: (current.events ?? []).filter((event) => event.id !== id), deletedEventIds: [...new Set([...(current.deletedEventIds ?? []), id])] }))
   const moveCalendarMonth = (direction: number) => {
     const next = new Date(monthStart)
     next.setDate(next.getDate() + (direction > 0 ? 40 : -1))
     setCalendarAnchor(next)
-    setSelectedCalendarDate(next.toISOString().slice(0, 10))
+    setSelectedCalendarDate(localDateKey(next))
   }
   const addMood = (emoji: string, label: string) => {
     setData((current) => ({ ...current, moods: [{ id: crypto.randomUUID(), owner: profile, emoji, label, note: moodNote, createdAt: new Date().toISOString() }, ...current.moods] }))
@@ -262,7 +263,7 @@ export default function App() {
       <div className="calendar-grid">
         {Array.from({ length: monthCells.offset }, (_, index) => <span className="calendar-blank" key={'blank-'+index}/>)}
         {monthCells.days.map((day) => {
-          const iso = day.toISOString().slice(0, 10)
+          const iso = localDateKey(day)
           const hasEvents = (data.events ?? []).some((event) => event.date === iso)
           const selected = iso === selectedCalendarDate
           return <button type="button" key={iso} className={selected ? 'calendar-day selected' : 'calendar-day'} onClick={() => setSelectedCalendarDate(iso)} aria-label={new Intl.DateTimeFormat('fa-IR', { dateStyle: 'full' }).format(day)}>
