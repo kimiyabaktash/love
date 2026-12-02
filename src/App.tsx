@@ -164,6 +164,7 @@ export default function App() {
     }
   }, [])
   useEffect(() => { if (ready) void writeLocal(data) }, [data, ready])
+  useEffect(() => { if (ready) setPmsDaysInput(String(data.pmsDays ?? 5)) }, [ready, data.pmsDays])
   useEffect(() => { localStorage.setItem('us-private-period-cycles', JSON.stringify(periodCycles)) }, [periodCycles])
 
   const latestMood = useMemo(() => data.moods[0], [data.moods])
@@ -248,7 +249,7 @@ export default function App() {
   const deleteCalendarEvent = (id: string) => setData((current) => ({ ...current, events: (current.events ?? []).filter((event) => event.id !== id), deletedEventIds: [...new Set([...(current.deletedEventIds ?? []), id])] }))
   const addPeriodCycle = () => { if (!periodStartInput || !periodEndInput || periodEndInput < periodStartInput) return; const cycle={id:crypto.randomUUID(),startDate:periodStartInput,endDate:periodEndInput,pmsDays:Math.min(14,Math.max(1,Number(pmsDaysInput)||5)),createdAt:new Date().toISOString()}; setData(current=>({...current,cycles:[...(current.cycles??[]).filter(item=>item.startDate!==cycle.startDate),cycle].sort((a,b)=>a.startDate.localeCompare(b.startDate)),pmsDays:Math.min(14,Math.max(1,Number(pmsDaysInput)||5))})); setPeriodStartInput('');setPeriodEndInput('');setPreparedPeriodMessage('') }
   const deletePeriodCycle = (id: string) => setData(current=>({...current,cycles:(current.cycles??[]).filter(cycle=>cycle.id!==id),deletedCycleIds:[...new Set([...(current.deletedCycleIds??[]),id])]}))
-  const preparePeriodMessage = () => { const message=selectedDayCycle||selectedDayPredictedPeriod?'رامین جان، امروز احتمالاً روزهای پریودمه. شاید کمی بیشتر به استراحت و آرامش نیاز داشته باشم؛ ممنونم که با مهربونی کنارمی. دوستت دارم 💗':'رامین جان، امروز ممکنه در روزهای قبل از پریود باشم و کمی حساس‌تر یا کم‌انرژی‌تر از معمول باشم. اگر آرام‌تر و مهربان‌تر کنارم باشی خیلی بهم کمک می‌کنی. ممنونم که حواست بهم هست 💜'; setPreparedPeriodMessage(message); if(navigator.clipboard?.writeText) void navigator.clipboard.writeText(message).catch(()=>undefined) }
+  const preparePeriodMessage = () => { const isPeriod=!!(selectedDayCycle||selectedDayPredictedPeriod); const message=language==='fa'?(isPeriod?'رامین جان، امروز احتمالاً روزهای پریودمه. شاید کمی بیشتر به استراحت و آرامش نیاز داشته باشم؛ ممنونم که با مهربونی کنارمی. دوستت دارم 💗':'رامین جان، امروز ممکنه در روزهای قبل از پریود باشم و کمی حساس‌تر یا کم‌انرژی‌تر از معمول باشم. اگر آرام‌تر و مهربان‌تر کنارم باشی خیلی بهم کمک می‌کنی. ممنونم که حواست بهم هست 💜'):(isPeriod?'My love, I may be on my period today and could use a little extra rest and gentleness. Thank you for being here with me. Love you 💗':'My love, I may be in the days before my period and feel a little more sensitive or low on energy. A little extra patience and kindness would mean a lot. Thank you for caring 💜'); setPreparedPeriodMessage(message); if(navigator.clipboard?.writeText) void navigator.clipboard.writeText(message).catch(()=>undefined) }
   const moveCalendarMonth = (direction: number) => {
     const next = new Date(monthStart)
     next.setDate(next.getDate() + (direction > 0 ? 40 : -1))
