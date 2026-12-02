@@ -32,6 +32,18 @@ const initial: LocalState = { moods: [], dreams: [], memories: [], music: [], de
   { id: 'decision-1', category: 'decision', text: 'این بار کیمیا انتخاب کند' },
   { id: 'decision-2', category: 'decision', text: 'این بار رامین انتخاب کند' },
   { id: 'decision-3', category: 'decision', text: 'نوبتی انتخاب کنید؛ هر نفر یک پیشنهاد' },
+  { id: 'surprise-5', category: 'surprise', text: 'قرار مجازی با خوراکی موردعلاقه‌هامون 🍿' },
+  { id: 'surprise-6', category: 'surprise', text: 'هرکدوم یک خاطره خنده‌دار تعریف کنیم 😂' },
+  { id: 'surprise-7', category: 'surprise', text: 'یک عکس بامزه همین الان بفرست 📸' },
+  { id: 'surprise-8', category: 'surprise', text: 'ده دقیقه فقط از آرزوهامون حرف بزنیم ✨' },
+  { id: 'surprise-9', category: 'surprise', text: 'برای هم اسم مستعار تازه بسازیم 💞' },
+  { id: 'surprise-10', category: 'surprise', text: 'یک آهنگ انتخاب کنیم و هم‌زمان گوش بدیم 🎧' },
+  { id: 'decision-5', category: 'decision', text: 'هر دو یک گزینه سوم پیشنهاد بدهید 🌱' },
+  { id: 'decision-6', category: 'decision', text: 'با شیر یا خط شروع کنید؛ بعد باهم تأیید کنید 🪙' },
+  { id: 'decision-7', category: 'decision', text: 'اولویت مهم‌تر را انتخاب کنید، نه برنده را 🤝' },
+  { id: 'decision-8', category: 'decision', text: 'هر نفر یک امتیاز بدهد؛ امتیازها را مقایسه کنید ⭐' },
+  { id: 'decision-9', category: 'decision', text: 'یک استراحت کوتاه و بعد تصمیم دوباره ☕' },
+  { id: 'decision-10', category: 'decision', text: 'این بار راه‌حل ترکیبی را امتحان کنید 💡' },
   { id: 'decision-4', category: 'decision', text: 'هر کدام یک دلیل بگویید و باهم تصمیم بگیرید' },
 ] }
 
