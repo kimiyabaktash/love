@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Heart, Home, Smile, Images, Music2, Sparkles, CalendarDays, Wallet, Settings, Plus, Cloud, CloudOff, Send, BookHeart, Trash2, Pencil, X, ChevronLeft, ChevronRight, FolderPlus, ImagePlus } from 'lucide-react'
+import { Heart, Home, Smile, Images, Music2, Sparkles, CalendarDays, Wallet, Settings, HeartPulse, Copy, MessageCircleHeart, Plus, Cloud, CloudOff, Send, BookHeart, Trash2, Pencil, X, ChevronLeft, ChevronRight, FolderPlus, ImagePlus } from 'lucide-react'
 import { openDB } from 'idb'
 import type { LocalState } from './types'
 import { APP_VERSION } from './version'
@@ -16,6 +16,23 @@ const getPersianMonthStart = (anchor: Date) => {
   const month = calendarParts(date, 'persian').month
   while (calendarParts(new Date(date.getFullYear(), date.getMonth(), date.getDate() - 1), 'persian').month === month) date.setDate(date.getDate() - 1)
   return date
+}
+const dateFromKey = (key: string) => new Date(key + 'T12:00:00')
+const addDateDays = (key: string, days: number) => { const date = dateFromKey(key); date.setDate(date.getDate() + days); return localDateKey(date) }
+const dayNumber = (key: string) => { const [year, month, day] = key.split('-').map(Number); return Math.floor(Date.UTC(year, month - 1, day) / 86400000) }
+const dayBetween = (key: string, start: string, end: string) => dayNumber(key) >= dayNumber(start) && dayNumber(key) <= dayNumber(end)
+const dateLabel = (key: string, locale: string) => new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(dateFromKey(key))
+const holidayLabels = (date: Date) => {
+  const p = calendarParts(date, 'persian'), g = calendarParts(date, 'gregory'), h = calendarParts(date, 'islamic-umalqura')
+  const labels: string[] = []
+  const solar: Record<string,string> = { '1-1':'نوروز','1-2':'تعطیل نوروز','1-3':'تعطیل نوروز','1-4':'تعطیل نوروز','1-13':'روز طبیعت','3-14':'رحلت امام خمینی','3-15':'قیام ۱۵ خرداد','9-30':'شب یلدا','11-22':'پیروزی انقلاب اسلامی','12-29':'روز ملی شدن صنعت نفت' }
+  const world: Record<string,string> = { '1-1':'آغاز سال میلادی','2-14':'روز عشق','3-8':'روز جهانی زنان','3-20':'روز جهانی شادی','4-1':'روز دروغ آوریل','4-22':'روز زمین','5-1':'روز جهانی کارگر','6-5':'روز جهانی محیط زیست','9-21':'روز جهانی صلح','10-31':'هالووین','11-20':'روز جهانی کودک','12-25':'کریسمس','12-31':'شب سال نو میلادی' }
+  const s = solar[p.month+'-'+p.day], w = world[g.month+'-'+g.day]
+  if (s) labels.push('☀️ ' + s)
+  if (w) labels.push('🌍 ' + w)
+  const lunar: Record<string,string> = { '1-1':'آغاز سال قمری','1-10':'عاشورا','3-12':'میلاد پیامبر (روایت مشهور)','7-27':'مبعث','9-1':'آغاز ماه رمضان','10-1':'عید فطر','12-10':'عید قربان','12-18':'عید غدیر' }
+  const l = lunar[h.month+'-'+h.day]; if (l) labels.push('🌙 ' + l)
+  return labels
 }
 const DB_NAME = 'us-couple-local'
 const STORE = 'workspace'
@@ -91,6 +108,10 @@ export default function App() {
   const [selectedCalendarDate, setSelectedCalendarDate] = useState(() => localDateKey(new Date()))
   const [eventTitle, setEventTitle] = useState('')
   const [eventNote, setEventNote] = useState('')
+  const [periodStartInput, setPeriodStartInput] = useState('')
+  const [periodEndInput, setPeriodEndInput] = useState('')
+  const [pmsDaysInput, setPmsDaysInput] = useState(5)
+  const [periodMessage, setPeriodMessage] = useState('')
   const [musicTitle, setMusicTitle] = useState('')
   const [musicArtist, setMusicArtist] = useState('')
   const [musicMood, setMusicMood] = useState('عاشقانه')
@@ -151,6 +172,32 @@ export default function App() {
     return { days, offset: (monthStart.getDay() + 1) % 7 }
   }, [monthStart])
   const selectedEvents = (data.events ?? []).filter((event) => event.date === selectedCalendarDate).sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+  const periodCycles = [...(data.periodCycles ?? [])].sort((a,b) => a.startDate.localeCompare(b.startDate))
+  const cycleIntervals = periodCycles.slice(1).map((cycle,index) => dayNumber(cycle.startDate) - dayNumber(periodCycles[index].startDate)).filter((n) => n >= 15 && n <= 60)
+  const averageCycleLength = cycleIntervals.length ? Math.round(cycleIntervals.reduce((sum,n) => sum+n,0) / cycleIntervals.length) : null
+  const bleedLengths = periodCycles.map((cycle) => dayNumber(cycle.endDate) - dayNumber(cycle.startDate) + 1).filter((n) => n > 0 && n <= 15)
+  const averageBleedLength = bleedLengths.length ? Math.round(bleedLengths.reduce((sum,n) => sum+n,0) / bleedLengths.length) : 5
+  const latestCycle = periodCycles[periodCycles.length - 1]
+  const forecastStart = latestCycle ? addDateDays(latestCycle.startDate, averageCycleLength ?? 28) : null
+  const forecastEnd = forecastStart ? addDateDays(forecastStart, averageBleedLength - 1) : null
+  const selectedDateObject = dateFromKey(selectedCalendarDate)
+  const selectedIsPeriod = periodCycles.some((cycle) => dayBetween(selectedCalendarDate, cycle.startDate, cycle.endDate)) || (!!forecastStart && !!forecastEnd && dayBetween(selectedCalendarDate, forecastStart, forecastEnd))
+  const selectedIsPms = periodCycles.some((cycle) => dayBetween(selectedCalendarDate, addDateDays(cycle.startDate, -cycle.pmsDays), addDateDays(cycle.startDate, -1))) || (!!forecastStart && !!latestCycle && dayBetween(selectedCalendarDate, addDateDays(forecastStart, -(latestCycle.pmsDays || 5)), addDateDays(forecastStart, -1)))
+  const selectedHolidays = holidayLabels(selectedDateObject)
+  const savePeriodCycle = () => {
+    if (!periodStartInput || !periodEndInput || periodEndInput < periodStartInput || pmsDaysInput < 0 || pmsDaysInput > 14) return
+    setData((current) => ({ ...current, periodCycles: [...(current.periodCycles ?? []), { id: crypto.randomUUID(), startDate: periodStartInput, endDate: periodEndInput, pmsDays: pmsDaysInput, createdAt: new Date().toISOString() }].sort((a,b) => a.startDate.localeCompare(b.startDate)) }))
+    setPeriodStartInput(''); setPeriodEndInput(''); setPeriodMessage('')
+  }
+  const deletePeriodCycle = (id: string) => setData((current) => ({ ...current, periodCycles: (current.periodCycles ?? []).filter((cycle) => cycle.id !== id), deletedPeriodCycleIds: [...new Set([...(current.deletedPeriodCycleIds ?? []), id])] }))
+  const preparePeriodMessage = () => {
+    const message = selectedIsPeriod
+      ? tr('رامین جان، امروز توی روزهای پریودم هستم و ممکنه کمی خسته‌تر یا حساس‌تر باشم. اگر مهربون‌تر و صبورتر کنارم باشی خیلی بهم آرامش می‌ده. ❤️', "Ramin, I'm on my period today and may feel a little more tired or sensitive. Your extra gentleness and patience would mean a lot to me. ❤️")
+      : selectedIsPms
+        ? tr('رامین جان، امروز توی روزهای نزدیک به پریودم هستم و ممکنه کمی حساس یا کم‌انرژی باشم. کمی محبت و همراهی‌ات امروز خیلی خوشحالم می‌کنه. 💗', "Ramin, I'm in the days before my period and may feel a little more sensitive or low on energy. A little extra care and closeness would mean so much today. 💗")
+        : tr('رامین جان، خواستم حال امروزم رو باهات در میون بذارم؛ دوست دارم با مهربونی کنار هم باشیم. 💜', "Ramin, I wanted to share how I'm feeling today. I'd love us to be gentle and close with each other. 💜")
+    setPeriodMessage(message)
+  }
   const musicMoods = ['عاشقانه', 'دلتنگی', 'آرامش', 'خاطره‌انگیز', 'امید', 'شادی', 'سفر', 'سایر']
   const visibleMusic = (data.music ?? []).filter((track) => (musicMoodFilter === 'all' || track.mood === musicMoodFilter) && `${track.title} ${track.artist} ${track.memory}`.toLocaleLowerCase().includes(musicSearch.trim().toLocaleLowerCase())).sort((a,b) => b.createdAt.localeCompare(a.createdAt))
   const addMusicTrack = () => {
@@ -365,21 +412,40 @@ export default function App() {
     </section>}
     {section === 'dates' && <section className="content-card calendar-card">
       <div className="calendar-head"><div><h3>{tr('تقویم دونفرهٔ ما','Our shared calendar')}</h3><p className="muted">{tr('هر تاریخ را در سه تقویم ببینید و رویدادهای مشترک ثبت کنید.','See every date in three calendars and add shared events.')}</p></div><div className="calendar-month-nav"><button type="button" aria-label="ماه قبل" onClick={() => moveCalendarMonth(-1)}>‹</button><strong>{persianDate(monthStart, { month: 'long', year: 'numeric' })}</strong><button type="button" aria-label="ماه بعد" onClick={() => moveCalendarMonth(1)}>›</button></div></div>
+      <section className="cycle-tracker" aria-label={tr('ثبت سیکل قاعدگی و PMS','Period and PMS tracker')}>
+        <div className="cycle-heading"><div><span className="cycle-icon"><HeartPulse size={20}/></span><div><h3>{tr('ردیاب سیکل و PMS','Cycle & PMS tracker')}</h3><p>{tr('کاملاً جدا از رویدادهای تقویم روزمره','Separate from everyday calendar events')}</p></div></div><span className="cycle-soft-label">{tr('خصوصی و شخصی','Personal')}</span></div>
+        <div className="cycle-status-grid">
+          <div className="cycle-status-card"><small>{tr('وضعیت این روز','Selected day status')}</small><strong>{selectedIsPeriod ? tr('🌸 روزهای پریود','🌸 Period days') : selectedIsPms ? tr('🌷 روزهای PMS','🌷 PMS days') : tr('💜 خارج از بازه ثبت‌شده','💜 Outside tracked days')}</strong><span>{selectedIsPeriod ? tr('با خودت مهربان‌تر باش؛ استراحت و مراقبت حق توست.','Be gentle with yourself; rest and care matter.') : selectedIsPms ? tr('ممکن است انرژی یا حوصله‌ات تغییر کند؛ آرام پیش برو.','Your energy or mood may shift; take it gently.') : tr('برای این روز بازه‌ای ثبت نشده است.','No tracked phase for this date.')}</span></div>
+          <div className="cycle-status-card"><small>{tr('میانگین فاصله سیکل‌ها','Average cycle length')}</small><strong>{averageCycleLength ? averageCycleLength + ' ' + tr('روز','days') : tr('در حال محاسبه','Calculating')}</strong><span>{tr('برای محاسبه دقیق‌تر دست‌کم دو شروع دوره لازم است.','At least two period start dates are needed for a personal average.')}</span></div>
+          <div className="cycle-status-card"><small>{tr('پیش‌بینی دوره بعدی','Next period estimate')}</small><strong>{forecastStart ? dateLabel(forecastStart, language === 'fa' ? 'fa-IR' : 'en-CA') : tr('پس از ثبت سیکل','After tracking')}</strong><span>{forecastStart && forecastEnd ? dateLabel(forecastStart, language === 'fa' ? 'fa-IR' : 'en-CA') + ' – ' + dateLabel(forecastEnd, language === 'fa' ? 'fa-IR' : 'en-CA') : tr('پیش‌بینی با ثبت چند دوره فعال می‌شود.','Forecast appears after tracking a few cycles.')}</span></div>
+        </div>
+        {(selectedIsPeriod || selectedIsPms) && <div className="cycle-gentle-message"><span>{selectedIsPeriod ? '🌸' : '🌷'}</span><p>{selectedIsPeriod ? tr('امروز در بازه پریود ثبت‌شده هستی. لازم نیست از خودت بیشتر از توانت انتظار داشته باشی.','Today is within your tracked period. You do not need to expect more from yourself than you can give.') : tr('امروز در بازه PMS ثبت‌شده هستی. کمی مراقبت و مهربانی با خودت می‌تواند کمک‌کننده باشد.','Today is within your tracked PMS window. A little extra care and kindness may help.')}</p><button type="button" onClick={preparePeriodMessage}><MessageCircleHeart size={16}/>{tr('آماده کردن پیام برای رامین','Prepare a message for Ramin')}</button></div>}
+        {periodMessage && <div className="period-message-preview"><p>{periodMessage}</p><button type="button" onClick={() => void navigator.clipboard?.writeText(periodMessage)}><Copy size={15}/>{tr('کپی پیام','Copy message')}</button></div>}
+        <div className="cycle-entry"><h4>{tr('ثبت دستی یک دوره','Add a period manually')}</h4><div className="cycle-date-fields"><label>{tr('تاریخ شروع','Start date')}<input type="date" value={periodStartInput} onChange={(e) => setPeriodStartInput(e.target.value)}/></label><label>{tr('تاریخ پایان','End date')}<input type="date" min={periodStartInput || undefined} value={periodEndInput} onChange={(e) => setPeriodEndInput(e.target.value)}/></label><label>{tr('مدت PMS پیش از شروع','PMS days before start')}<input type="number" min="0" max="14" value={pmsDaysInput} onChange={(e) => setPmsDaysInput(Math.max(0, Math.min(14, Number(e.target.value))))}/></label></div><button type="button" className="primary-button" disabled={!periodStartInput || !periodEndInput || periodEndInput < periodStartInput} onClick={savePeriodCycle}><Plus size={16}/>{tr('ذخیره دوره در تاریخچه','Save period to history')}</button><p className="cycle-note">{tr('پیش‌فرض PMS پنج روز است؛ می‌توانی برای هر دوره جداگانه آن را تغییر بدهی. پیش‌بینی‌ها تقریبی‌اند و جایگزین ارزیابی پزشکی نیستند.','PMS defaults to five days and can be adjusted for each cycle. Predictions are estimates, not medical advice.')}</p></div>
+        <div className="cycle-history"><h4>{tr('تاریخچه دوره‌ها','Period history')} <span>{periodCycles.length}</span></h4>{periodCycles.length ? [...periodCycles].reverse().map((cycle) => <article key={cycle.id}><div><strong>{dateLabel(cycle.startDate, language === 'fa' ? 'fa-IR' : 'en-CA')} – {dateLabel(cycle.endDate, language === 'fa' ? 'fa-IR' : 'en-CA')}</strong><small>{tr('PMS:','PMS:')} {cycle.pmsDays} {tr('روز','days')}</small></div><button type="button" aria-label={tr('حذف دوره','Delete period')} onClick={() => { if (window.confirm(tr('این دوره از تاریخچه حذف شود؟','Remove this period from history?'))) deletePeriodCycle(cycle.id) }}><Trash2 size={15}/></button></article>) : <p className="muted">{tr('هنوز دوره‌ای ثبت نشده است.','No periods recorded yet.')}</p>}</div>
+        <div className="cycle-legend"><span><i className="legend-period"/> {tr('پریود ثبت‌شده','Recorded period')}</span><span><i className="legend-pms"/> PMS</span><span><i className="legend-forecast"/> {tr('پیش‌بینی تقریبی','Approximate forecast')}</span></div>
+      </section>
       <div className="calendar-weekdays">{['ش','ی','د','س','چ','پ','ج'].map((day, index) => <span key={index}>{day}</span>)}</div>
       <div className="calendar-grid">
         {Array.from({ length: monthCells.offset }, (_, index) => <span className="calendar-blank" key={'blank-'+index}/>)}
         {monthCells.days.map((day) => {
           const iso = localDateKey(day)
           const hasEvents = (data.events ?? []).some((event) => event.date === iso)
+          const periodCycle = periodCycles.find((cycle) => dayBetween(iso, cycle.startDate, cycle.endDate))
+          const pmsCycle = periodCycles.find((cycle) => dayBetween(iso, addDateDays(cycle.startDate, -cycle.pmsDays), addDateDays(cycle.startDate, -1)))
+          const forecastPeriod = !!forecastStart && !!forecastEnd && dayBetween(iso, forecastStart, forecastEnd)
+          const forecastPms = !!forecastStart && !!latestCycle && dayBetween(iso, addDateDays(forecastStart, -(latestCycle.pmsDays || 5)), addDateDays(forecastStart, -1))
+          const dayClasses = ['calendar-day', selected ? 'selected' : '', periodCycle || forecastPeriod ? 'cycle-period-day' : '', pmsCycle || forecastPms ? 'cycle-pms-day' : '', forecastPeriod || forecastPms ? 'cycle-forecast-day' : ''].filter(Boolean).join(' ')
           const selected = iso === selectedCalendarDate
-          return <button type="button" key={iso} className={selected ? 'calendar-day selected' : 'calendar-day'} onClick={() => setSelectedCalendarDate(iso)} aria-label={new Intl.DateTimeFormat('fa-IR', { dateStyle: 'full' }).format(day)}>
-            <strong>{persianDate(day, { day: 'numeric' })}</strong><span>{new Intl.DateTimeFormat('en-US-u-ca-gregory', { day: 'numeric' }).format(day)}</span><small>{new Intl.DateTimeFormat('en-US-u-ca-islamic-umalqura', { day: 'numeric' }).format(day)}</small>{hasEvents && <i/>}
+          return <button type="button" key={iso} className={dayClasses} onClick={() => setSelectedCalendarDate(iso)} aria-label={new Intl.DateTimeFormat('fa-IR', { dateStyle: 'full' }).format(day)}>
+            <strong>{persianDate(day, { day: 'numeric' })}</strong><span>{new Intl.DateTimeFormat('en-US-u-ca-gregory', { day: 'numeric' }).format(day)}</span><small>{new Intl.DateTimeFormat('fa-IR-u-ca-islamic-umalqura', { day: 'numeric' }).format(day)}</small>{(periodCycle || forecastPeriod) && <em className="cycle-day-marker">♥</em>}{(pmsCycle || forecastPms) && <em className="pms-day-marker">✿</em>}{hasEvents && <i/>}
           </button>
         })}
       </div>
       <div className="calendar-selected-date">
         <strong>{persianDate(new Date(selectedCalendarDate + 'T12:00:00'), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</strong>
-        <div><span>{new Intl.DateTimeFormat('en-CA-u-ca-gregory', { dateStyle: 'full' }).format(new Date(selectedCalendarDate + 'T12:00:00'))}</span><span>{new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { dateStyle: 'full' }).format(new Date(selectedCalendarDate + 'T12:00:00'))}</span></div>
+        <div><span>☀️ {new Intl.DateTimeFormat('en-CA-u-ca-gregory', { dateStyle: 'full' }).format(dateFromKey(selectedCalendarDate))}</span><span>🌙 {new Intl.DateTimeFormat('fa-IR-u-ca-islamic-umalqura', { dateStyle: 'full' }).format(dateFromKey(selectedCalendarDate))}</span></div>
+       {selectedHolidays.length > 0 && <div className="calendar-holidays">{selectedHolidays.map((holiday) => <span key={holiday}>{holiday}</span>)}</div>}
       </div>
       <div className="calendar-event-form"><h4>{tr('ثبت رویداد برای این روز','Add an event for this day')}</h4><input value={eventTitle} onChange={(event) => setEventTitle(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') addCalendarEvent() }} placeholder={tr('عنوان رویداد؛ مثلاً تولد یا سالگرد','Event title, e.g. birthday or anniversary')}/><textarea value={eventNote} onChange={(event) => setEventNote(event.target.value)} placeholder={tr('توضیحات (اختیاری)','Notes (optional)')}/><button type="button" className="primary-button" onClick={addCalendarEvent} disabled={!eventTitle.trim()}><Plus size={16}/>{tr('ثبت رویداد','Save event')}</button></div>
       <div className="calendar-events"><h4>{tr('رویدادهای این روز','Events on this day')} <span>{selectedEvents.length}</span></h4>{selectedEvents.length ? selectedEvents.map((event) => <article className="calendar-event" key={event.id}><span className="event-dot">♡</span><div><strong>{event.title}</strong>{event.note && <small>{event.note}</small>}</div><button type="button" onClick={() => { if (window.confirm(tr('این رویداد حذف شود؟','Delete this event?'))) deleteCalendarEvent(event.id) }} aria-label={tr('حذف رویداد','Delete event')}><Trash2 size={16}/></button></article>) : <p className="muted">{tr('برای این روز هنوز رویدادی ثبت نشده.','No events saved for this day yet.')}</p>}</div>
