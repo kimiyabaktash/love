@@ -139,13 +139,15 @@ export async function syncSharedData(token: string, local: LocalState): Promise<
     memories: merge(local.memories, remote.memories ?? []).filter((memory) => !deletedMemorySet.has(memory.id)),
     albums: merge(local.albums ?? [], remote.albums ?? []),
     events: merge(local.events ?? [], remote.events ?? []).filter((event) => !deletedEventSet.has(event.id)),
+    cycles: merge(local.cycles ?? [], remote.cycles ?? []).filter((cycle) => !deletedCycleSet.has(cycle.id)),
+    pmsDays: local.pmsDays ?? remote.pmsDays ?? 5,
     music: merge(local.music ?? [], remote.music ?? []).filter((track) => !deletedMusicSet.has(track.id)),
     deletedMusicIds,
     deletedDreamIds,
     deletedMemoryIds,
     deletedEventIds,
     deletedCycleIds,
-  } : { ...local, deletedDreamIds, deletedMemoryIds, deletedEventIds, deletedCycleIds, deletedMusicIds }
+  } : { ...local, cycles: local.cycles ?? [], pmsDays: local.pmsDays ?? 5, deletedDreamIds, deletedMemoryIds, deletedEventIds, deletedCycleIds, deletedMusicIds }
   await pushSharedData(token, combined)
   return combined
 }
