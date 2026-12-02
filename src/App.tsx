@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Heart, Home, Smile, Images, Music2, Sparkles, CalendarDays, Wallet, Settings, HeartPulse, Copy, MessageCircle, Plus, Cloud, CloudOff, Send, BookHeart, Trash2, Pencil, X, ChevronLeft, ChevronRight, FolderPlus, ImagePlus } from 'lucide-react'
+import { Heart, Home, Smile, Images, Music2, Sparkles, CalendarDays, Wallet, Settings, HeartPulse, Copy, MessageCircle, Plus, Cloud, CloudOff, Send, BookHeart, Trash2, Pencil, X, ChevronLeft, ChevronRight, FolderPlus, ImagePlus, Gamepad2, Sparkles as SparklesIcon, CheckCircle2, Trophy } from 'lucide-react'
 import { openDB } from 'idb'
-import type { LocalState, PeriodCycle } from './types'
+import type { LocalState, PeriodCycle, QuizQuestion } from './types'
 import { APP_VERSION } from './version'
 import { syncSharedData, requestDriveAccess, type DriveSession } from './google-drive'
 
@@ -59,7 +59,7 @@ const moods = [
   { emoji: '😴', label: 'خسته‌ام', en: "I'm tired" }, { emoji: '😤', label: 'کلافه‌ام', en: 'Frustrated' },
   { emoji: '🤗', label: 'به آغوش نیاز دارم', en: 'I need a hug' }, { emoji: '🌱', label: 'در حال بهتر شدنم', en: 'Getting better' },
 ]
-type Section = 'home' | 'mood' | 'memories' | 'dreams' | 'music' | 'dates' | 'money' | 'settings'
+type Section = 'home' | 'mood' | 'memories' | 'quiz' | 'dreams' | 'music' | 'dates' | 'money' | 'settings'
 
 export default function App() {
   const [section, setSection] = useState<Section>('home')
@@ -109,6 +109,15 @@ export default function App() {
   const [musicLink, setMusicLink] = useState('')
   const [musicSearch, setMusicSearch] = useState('')
   const [musicMoodFilter, setMusicMoodFilter] = useState('all')
+  const [quizPackId, setQuizPackId] = useState('beginning')
+  const [quizRound, setQuizRound] = useState(0)
+  const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>({})
+  const [quizGuesses, setQuizGuesses] = useState<Record<string, number>>({})
+  const [quizSelected, setQuizSelected] = useState<number | null>(null)
+  const [quizCustomText, setQuizCustomText] = useState('')
+  const [quizCustomOptions, setQuizCustomOptions] = useState(['', '', '', ''])
+  const [quizShowCreator, setQuizShowCreator] = useState(false)
+
 
   useEffect(() => {
     if (!lightbox) return
@@ -336,9 +345,76 @@ export default function App() {
   // page load can open Google's interstitial/custom tab on mobile browsers.
   // After a refresh, local data remains available; tap Sync to reconnect Drive.
 
+
+  const quizPacks = [
+    { id:'beginning', fa:'شروع رابطه ما', en:'Our beginning', icon:'💌', questions:[
+      ['اولین چیزی که از دیدن هم به یادت مانده چیست؟','What do you remember first about seeing each other?',['لبخند و نگاه','حرف‌های اول','حال‌وهوای جمع','جزئیات ظاهری'],['Smile and eyes','First words','The atmosphere','A little detail']],
+      ['برای اولین قرار دونفره کدام را انتخاب می‌کرد؟','What would they choose for a first date?',['کافه دنج','قدم‌زدن طولانی','شام آرام','یک برنامه غیرمنتظره'],['A cozy café','A long walk','A quiet dinner','A surprise plan']],
+      ['کدام پیام بیشتر دلش را گرم می‌کند؟','Which message warms their heart most?',['دلم برات تنگ شده','بهت افتخار می‌کنم','مراقب خودت باش','یه خبر خوب دارم'],['I miss you','I’m proud of you','Take care','I have good news']],
+      ['کدام لحظه را دوست دارد دوباره تجربه کند؟','Which moment would they relive?',['اولین گفت‌وگو','اولین هدیه','اولین سفر','یک خنده طولانی'],['First conversation','First gift','First trip','A long laugh']],
+      ['در شروع رابطه بیشتر چه چیزی جذبش کرد؟','What drew them in most at first?',['مهربانی','شوخ‌طبعی','فهمیده‌شدن','صداقت'],['Kindness','Humor','Feeling understood','Honesty']],
+      ['اگر داستان آشنایی‌مان فیلم بود، چه سبکی می‌شد؟','If our story were a film, what genre?',['کمدی رمانتیک','درام لطیف','ماجراجویی','فیلم هنری'],['Rom-com','Gentle drama','Adventure','Indie film']],
+      ['کدام یادگاری را نگه می‌دارد؟','Which keepsake would they keep?',['اولین عکس','یک یادداشت','بلیط یا رسید','هدیه کوچک'],['First photo','A note','A ticket or receipt','A small gift']],
+      ['وقتی خجالت می‌کشد چه واکنشی دارد؟','What do they do when shy?',['لبخند می‌زند','شوخی می‌کند','کم‌حرف می‌شود','موضوع را عوض می‌کند'],['Smiles','Makes a joke','Gets quiet','Changes the subject']],
+      ['کدام تعریف بیشتر خوشحالش می‌کند؟','Which compliment makes them happiest?',['زیبایی و جذابیت','هوش و توانایی','قلب مهربان','تلاش و پشتکار'],['Looks and charm','Intelligence','Kind heart','Effort and persistence']],
+      ['اسم رمز رابطه‌مان چه حال‌وهوایی دارد؟','What vibe fits our private couple nickname?',['بامزه','شاعرانه','رازآلود','خیلی ساده و خودمانی'],['Funny','Poetic','Mysterious','Simple and familiar']]
+    ]},
+    { id:'vibes', fa:'سلیقه و حال‌وهوای ما', en:'Our tastes & vibes', icon:'🌷', questions:[
+      ['برای یک عصر آزاد کدام را انتخاب می‌کند؟','How would they spend a free evening?',['فیلم و خوراکی','موسیقی و گپ','بیرون‌گردی','استراحت در خانه'],['Movie and snacks','Music and chatting','Going out','Resting at home']],
+      ['کدام هدیه بیشتر ذوق‌زده‌اش می‌کند؟','Which gift would delight them most?',['چیزی کاربردی','یادگاری شخصی','تجربه دونفره','چیزی دست‌ساز'],['Something useful','A personal keepsake','A shared experience','Something handmade']],
+      ['در سفر بیشتر دنبال چیست؟','What do they seek on a trip?',['غذاهای تازه','منظره و طبیعت','کشف شهر','آرامش و استراحت'],['New food','Scenery and nature','Exploring a city','Peace and rest']],
+      ['وقتی خسته است چه چیزی حالش را بهتر می‌کند؟','What helps when they are tired?',['کمی سکوت','آغوش و محبت','یک خوراکی خوشمزه','حرف زدن'],['Some quiet','A hug and affection','A tasty treat','Talking']],
+      ['کدام فضای خانه را بیشتر دوست دارد؟','Which home atmosphere do they prefer?',['روشن و مینیمال','گرم و پر از رنگ','مرتب و کاربردی','دنج با نور ملایم'],['Bright and minimal','Warm and colorful','Tidy and practical','Cozy with soft light']],
+      ['برای انتخاب موسیقی چه چیزی مهم‌تر است؟','What matters most in music?',['ملودی','کلام و شعر','ریتم','حسی که منتقل می‌کند'],['Melody','Lyrics','Rhythm','The feeling it gives']],
+      ['اگر یک مهارت تازه یاد بگیرد چه می‌کند؟','What would they do with a new skill?',['همان روز امتحانش می‌کند','اول تحقیق می‌کند','با هم تمرین می‌کند','آرام‌آرام پیش می‌رود'],['Try it right away','Research first','Practice together','Take it slowly']],
+      ['کدام خوراکی برای خوشحال‌کردنش بهتر است؟','Which treat cheers them up?',['شیرینی','غذای محبوبش','نوشیدنی گرم','میوه و خوراکی سبک'],['Something sweet','Favorite meal','A warm drink','Fruit or a light snack']],
+      ['در عکس دونفره چه ژستی را ترجیح می‌دهد؟','What pose do they like in couple photos?',['خنده طبیعی','بغل صمیمی','ژست هنری','عکس بی‌خبر'],['Natural laughter','A close hug','An artsy pose','A candid shot']],
+      ['روز ایده‌آل دونفره برایش چطور تمام می‌شود؟','How should a perfect day together end?',['گفت‌وگوی طولانی','تماشای فیلم','قدم‌زدن شبانه','آرامش کنار هم'],['A long talk','Watching a film','A night walk','Quiet time together']]
+    ]},
+    { id:'distance', fa:'روزهای دوری', en:'Days apart', icon:'🌙', questions:[
+      ['در روز شلوغ چه پیامی بیشتر خوشحالش می‌کند؟','What message brightens a busy day?',['فقط یک قلب','یک ویس کوتاه','یک عکس از روزت','چند خط محبت‌آمیز'],['Just a heart','A short voice note','A photo from your day','A few loving lines']],
+      ['تماس دونفره را چطور دوست دارد؟','What kind of call do they enjoy?',['کوتاه و پرانرژی','طولانی و خودمانی','هم‌زمان کارهای خودمان','تماس تصویری'],['Short and upbeat','Long and relaxed','Doing our own things together','Video call']],
+      ['وقتی دلتنگ است چه چیزی کمکش می‌کند؟','What helps when they miss you?',['دیدن عکس‌ها','شنیدن صدایت','برنامه‌ریزی دیدار بعدی','یادآوری خاطره‌ها'],['Looking at photos','Hearing your voice','Planning the next visit','Remembering moments']],
+      ['کدام سورپرایز از راه دور را دوست دارد؟','Which long-distance surprise would they love?',['غذای سفارش‌داده‌شده','نامه یا کارت','هدیه کوچک','قرار آنلاین فیلم'],['Delivered food','A letter or card','A small gift','An online movie date']],
+      ['اگر اختلاف ساعت اذیت کند چه می‌کند؟','What would they do about a time difference?',['برنامه ثابت می‌چیند','پیام‌های زمان‌بندی‌شده','تماس کوتاه هر وقت شد','آخر هفته جبران می‌کند'],['Set a routine','Scheduled messages','Short calls when possible','Make up on weekends']],
+      ['کدام چیز حس نزدیکی می‌دهد؟','What creates a sense of closeness?',['عکس‌های روزمره','برنامه مشترک','حرف از آینده','کار کوچک هم‌زمان'],['Everyday photos','A shared plan','Talking about the future','A small activity together']],
+      ['بعد از یک روز سخت چه انتظاری دارد؟','What do they need after a hard day?',['شنیده‌شدن','راه‌حل و کمک','حواس‌پرتی شیرین','استراحت و زمان'],['To be heard','Solutions and help','A sweet distraction','Rest and time']],
+      ['برای دیدار بعدی اول چه چیزی را آماده می‌کند؟','What do they prepare first for the next visit?',['لیست جاها','هدیه و یادگاری','برنامه غذاها','فقط شمارش معکوس'],['A list of places','A gift or keepsake','A food list','Just the countdown']],
+      ['کدام نشانه کوچک عشق از دور اثرگذارتر است؟','Which small sign of love matters most from afar?',['پیگیری حال','یادآوری جزئیات','وقت گذاشتن','حمایت از هدف‌ها'],['Checking in','Remembering details','Making time','Supporting goals']],
+      ['وقتی بالاخره همدیگر را می‌بینید چه می‌کند؟','What do they do when you finally meet?',['محکم بغل می‌کند','اول لبخند و نگاه','حرف‌های نگفته را می‌گوید','برای بیرون رفتن آماده است'],['A big hug','A smile and a look','Says everything unsaid','Ready to go out']]
+    ]}
+  ]
+  const activeQuizPack = quizPacks.find((pack) => pack.id === quizPackId) ?? quizPacks[0]
+  const activeQuizQuestions: QuizQuestion[] = [...activeQuizPack.questions.map((q, index) => ({ id: activeQuizPack.id+'-'+index, packId: activeQuizPack.id, fa:q[0] as string, en:q[1] as string, optionsFa:q[2] as string[], optionsEn:q[3] as string[] })), ...(data.quizCustomQuestions ?? []).filter((q) => q.packId === quizPackId)]
+  const quizTotal = activeQuizQuestions.length
+  const quizFinished = quizRound >= quizTotal * 4
+  const quizQuestionIndex = Math.floor(quizRound / 4)
+  const quizStage = quizRound % 4
+  const quizCurrent = activeQuizQuestions[quizQuestionIndex]
+  const quizParticipants = ['Kimia','Ramin'] as const
+  const quizActor = quizStage === 0 ? 'Kimia' : quizStage === 1 ? 'Ramin' : quizStage === 2 ? 'Ramin' : 'Kimia'
+  const quizTarget = quizStage === 1 ? 'Kimia' : quizStage === 3 ? 'Ramin' : null
+  const quizKey = quizCurrent?.id ?? ''
+  const submitQuizChoice = () => {
+    if (quizSelected === null || !quizCurrent) return
+    const key = quizStage === 0 || quizStage === 2 ? quizKey+'-'+(quizStage === 0 ? 'Kimia' : 'Ramin') : quizKey+'-guess-'+(quizStage === 1 ? 'Ramin' : 'Kimia')
+    if (quizStage === 0 || quizStage === 2) setQuizAnswers((old) => ({ ...old, [key]: quizSelected }))
+    else setQuizGuesses((old) => ({ ...old, [key]: quizSelected }))
+    setQuizSelected(null)
+    setQuizRound((old) => old + 1)
+  }
+  const restartQuiz = () => { setQuizRound(0); setQuizAnswers({}); setQuizGuesses({}); setQuizSelected(null) }
+  const addCustomQuizQuestion = () => {
+    const options = quizCustomOptions.map((option) => option.trim()).filter(Boolean)
+    if (!quizCustomText.trim() || options.length < 2) return
+    const item: QuizQuestion = { id:crypto.randomUUID(), packId:'custom', fa:quizCustomText.trim(), en:quizCustomText.trim(), optionsFa:options, optionsEn:options }
+    setData((old) => ({ ...old, quizCustomQuestions:[...(old.quizCustomQuestions ?? []),item] }))
+    setQuizCustomText(''); setQuizCustomOptions(['','','','']); setQuizShowCreator(false); setQuizPackId('custom')
+  }
+
   const nav = [
     { id: 'home' as const, label: tr('خانه','Home'), icon: Home }, { id: 'mood' as const, label: tr('حال ما','Our Mood'), icon: Smile },
-    { id: 'memories' as const, label: tr('خاطرات','Memories'), icon: Images }, { id: 'dreams' as const, label: tr('رؤیاها','Dreams'), icon: Sparkles },
+    { id: 'memories' as const, label: tr('خاطرات','Memories'), icon: Images }, { id: 'quiz' as const, label: tr('کوییِز ما','Couples Quiz'), icon: Gamepad2 }, { id: 'dreams' as const, label: tr('رؤیاها','Dreams'), icon: Sparkles },
     { id: 'music' as const, label: tr('موسیقی','Music'), icon: Music2 }, { id: 'dates' as const, label: tr('تقویم','Calendar'), icon: CalendarDays },
     { id: 'money' as const, label: tr('حساب ما','Our Finances'), icon: Wallet }, { id: 'settings' as const, label: tr('تنظیمات','Settings'), icon: Settings },
   ]
@@ -360,6 +436,29 @@ export default function App() {
       <article className="feature-card quote-card"><span>«</span><p>فاصله فقط جای ما را عوض می‌کند، نه جایی را که در دل هم داریم.</p><small>{tr('برای روزهای دوری ♡','For the days apart ♡')}</small></article>
     </div>}
     {section === 'mood' && <section className="content-card"><h3>{tr('امروز دلت چه رنگی است؟','How is your heart today?')}</h3><p className="muted">{tr('یک حال را انتخاب کن؛ اگر خواستی چند کلمه هم برای نفر دیگر بنویس.','Choose a mood, and leave a few words for the other person if you like.')}</p><div className="mood-grid">{moods.map((mood) => <button className="mood-choice" key={mood.label} onClick={() => addMood(mood.emoji, mood.label)}><span>{mood.emoji}</span>{language === 'fa' ? mood.label : mood.en}</button>)}</div><textarea value={moodNote} onChange={(event) => setMoodNote(event.target.value)} placeholder={tr('اگر دوست داری چیزی هم بگو…','Add a note if you like…')}/><h3 className="subheading">{tr('آخرین حال‌های ثبت‌شده','Recent check-ins')}</h3><div className="entry-list">{data.moods.slice(0, 8).map((mood) => <div className="entry" key={mood.id}><b>{mood.emoji}</b><div><strong>{mood.owner === 'Partner 1' || mood.owner === 'Kimia' ? tr('کیمیا','Kimia') : tr('رامین','Ramin')} · {language === 'fa' ? mood.label : (moods.find((item) => item.label === mood.label)?.en ?? mood.label)}</strong><small>{mood.note || 'بدون توضیح'} · {new Intl.DateTimeFormat('fa-IR', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(mood.createdAt))}</small></div></div>)}</div></section>}
+
+    {section === 'quiz' && <section className="content-card couples-quiz">
+      <div className="quiz-hero"><div className="quiz-hero-icon"><Gamepad2 size={25}/></div><span className="eyebrow">A LITTLE GAME FOR TWO</span><h3>{tr('کوییِز ما','Couples Quiz')}</h3><p>{tr('ببینیم چقدر از دنیای هم خبر داریم! اول جواب خودتان را ثبت کنید، بعد حدس بزنید طرف مقابل چه انتخابی کرده.','How well do you know each other? Answer privately, then guess your partner’s choice.')}</p><div className="quiz-postmark">♡ K + R · LOVE MAIL ♡</div></div>
+      <div className="quiz-pack-grid">
+        {quizPacks.map((pack) => <button type="button" key={pack.id} className={'quiz-pack '+(quizPackId===pack.id?'active':'')} onClick={()=>{setQuizPackId(pack.id);restartQuiz()}}><span>{pack.icon}</span><strong>{language==='fa'?pack.fa:pack.en}</strong><small>{pack.questions.length} {tr('پرسش','questions')}</small></button>)}
+        <button type="button" className={'quiz-pack '+(quizPackId==='custom'?'active':'')} onClick={()=>{setQuizPackId('custom');restartQuiz()}}><span>✎</span><strong>{tr('سوال‌های خودمان','Our questions')}</strong><small>{(data.quizCustomQuestions??[]).length} {tr('پرسش','questions')}</small></button>
+      </div>
+      <div className="quiz-custom-toggle"><button type="button" className="soft-button" onClick={()=>setQuizShowCreator((v)=>!v)}><Plus size={16}/>{tr('ساخت سوال دلخواه','Create a custom question')}</button></div>
+      {quizShowCreator && <div className="quiz-custom-form"><label>{tr('متن سوال','Question')}<input value={quizCustomText} onChange={(e)=>setQuizCustomText(e.target.value)} placeholder={tr('مثلاً قرار ایده‌آل من چیست؟','e.g. What is my ideal date?')}/></label><div className="quiz-custom-options">{quizCustomOptions.map((option,index)=><input key={index} value={option} onChange={(e)=>setQuizCustomOptions((old)=>old.map((v,i)=>i===index?e.target.value:v))} placeholder={tr('گزینه','Option')+' '+(index+1)}/>)}</div><button type="button" className="primary-button" disabled={!quizCustomText.trim()||quizCustomOptions.filter(x=>x.trim()).length<2} onClick={addCustomQuizQuestion}>{tr('ذخیره سوال','Save question')}</button></div>}
+      {quizPackId==='custom' && (data.quizCustomQuestions??[]).length===0 ? <div className="quiz-empty"><SparklesIcon size={28}/><strong>{tr('هنوز سوال شخصی نساخته‌اید','No custom questions yet')}</strong><span>{tr('یک سوال با دو تا چهار گزینه بسازید تا بازی را شروع کنید.','Create a question with two to four options to start.')}</span></div> : <div className="quiz-play-card">
+        <div className="quiz-play-top"><span>{activeQuizPack.icon ?? '💌'} {language==='fa'?(activeQuizPack.fa??'سوال‌های خودمان'):(activeQuizPack.en??'Our questions')}</span><small>{quizFinished?tr('پایان بازی','Game complete'):tr('پرسش','Question')+' '+(quizQuestionIndex+1)+' / '+quizTotal}</small></div>
+        {!quizFinished && quizCurrent && <>
+          <div className="quiz-progress"><i style={{width:((quizRound+1)/(quizTotal*4)*100)+'%'}}/></div>
+          <div className="quiz-turn-label">{quizStage===0?tr('نوبت کیمیا · جواب خودت را انتخاب کن','Kimia · choose your own answer'):quizStage===1?tr('نوبت رامین · حدس بزن کیمیا چه گفته','Ramin · guess Kimia’s answer'):quizStage===2?tr('نوبت رامین · جواب خودت را انتخاب کن','Ramin · choose your own answer'):tr('نوبت کیمیا · حدس بزن رامین چه گفته','Kimia · guess Ramin’s answer')}</div>
+          <h4>{language==='fa'?quizCurrent.fa:quizCurrent.en}</h4>
+          <div className="quiz-options">{(language==='fa'?quizCurrent.optionsFa:quizCurrent.optionsEn).map((option,index)=><button type="button" key={index} className={quizSelected===index?'selected':''} onClick={()=>setQuizSelected(index)}><span>{String.fromCharCode(65+index)}</span>{option}</button>)}</div>
+          <button type="button" className="primary-button quiz-next" disabled={quizSelected===null} onClick={submitQuizChoice}>{tr('ثبت انتخاب و ادامه','Save choice & continue')} <ChevronLeft size={16}/></button>
+          <p className="quiz-pass-note">{tr('گوشی را به نفر بعد بدهید؛ جواب قبلی را لو ندهید!','Pass the phone and keep the previous answer secret!')}</p>
+        </>}
+        {quizFinished && (()=>{let kimiaScore=0,raminScore=0;activeQuizQuestions.forEach((q)=>{if(quizGuesses[q.id+'-guess-Kimia']===quizAnswers[q.id+'-Kimia'])raminScore++;if(quizGuesses[q.id+'-guess-Ramin']===quizAnswers[q.id+'-Ramin'])kimiaScore++});const total=quizTotal;const score=kimiaScore+raminScore;return <div className="quiz-results"><Trophy size={34}/><h4>{tr('نتیجهٔ بازی شما','Your game results')}</h4><div className="quiz-score-grid"><div><strong>{kimiaScore} / {total}</strong><span>{tr('حدس‌های کیمیا درباره رامین','Kimia guessed Ramin')}</span></div><div><strong>{raminScore} / {total}</strong><span>{tr('حدس‌های رامین درباره کیمیا','Ramin guessed Kimia')}</span></div></div><p>{score===total*2?tr('وای! انگار ذهن همدیگر را می‌خوانید! 💞','Wow! You can read each other’s minds! 💞'):score>=total*1.5?tr('چه زوج هماهنگی! جزئیات هم را خوب می‌شناسید. 🌷','What a lovely match! You know each other well. 🌷'):score>=total?tr('کلی چیز از هم می‌دانید؛ چند راز شیرین هم برای کشف مانده! 💌','You know a lot, with a few sweet mysteries left! 💌'):tr('این تازه بهانه‌ای برای کشف بیشتر همدیگر است؛ دور بعدی نزدیک است! 💜','A lovely excuse to discover more about each other. Rematch? 💜')}</p><button type="button" className="primary-button" onClick={restartQuiz}>{tr('یک دور دیگر','Play again')} <SparklesIcon size={16}/></button></div>})()}
+      </div>}
+    </section>}
+
     {section === 'memories' && <section className="content-card memory-library">
       <div className="memory-library-heading"><div><h3>{tr('آلبوم خاطرات ما','Our memory albums')}</h3><p className="muted">{tr('لحظه‌ها را کنار هم بچینید؛ هر آلبوم یک تکه از داستان شماست.','Collect your moments; each album is a little chapter of your story.')}</p></div><span className="memory-heart">♡</span></div>
       <div className="album-create"><input value={albumTitle} onChange={(event) => setAlbumTitle(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') createMemoryAlbum() }} placeholder={tr('نام یک آلبوم تازه؛ مثلاً سفرها','New album name, e.g. Our trips')}/><button type="button" className="soft-button" onClick={createMemoryAlbum} disabled={!albumTitle.trim()}><FolderPlus size={16}/>{tr('ساخت آلبوم','Create album')}</button></div>
