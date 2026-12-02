@@ -1,6 +1,6 @@
 # Us | ما دو نفر
 
-**App version:** `1.0.5.0` (four-part version; see [VERSIONING.md](VERSIONING.md)).
+**App version:** `1.0.7.0` (four-part version; see [VERSIONING.md](VERSIONING.md)).
 
 A bilingual Persian/English installable PWA for couples. Each couple uses **one dedicated shared Google account** on both partners' devices and one private Google Drive space.
 
@@ -126,3 +126,8 @@ npm run build
 - Added a shared film/series/book tracker with separate Kimia and Ramin ratings and notes.
 - Added date-locked time-capsule notes and full JSON backup/restore, including local period-cycle records.
 - Renamed the wheel area to “Wheel & Understanding Table”; retained customizable surprise and decision wheel items.
+
+
+### 1.0.7.0
+- Added “Our Letters & Little Thoughts” with separate future and past collections, author colors, typed notes, and compressed letter-photo uploads with full-screen viewing.
+- Moved the existing time capsule into the letters area; legacy capsules remain visible and date-locked entries become readable in the past collection after their unlock date.
