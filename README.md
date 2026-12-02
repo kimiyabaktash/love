@@ -1,6 +1,6 @@
 # Us | ما دو نفر
 
-**App version:** `1.0.2.3` (four-part version; see [VERSIONING.md](VERSIONING.md)).
+**App version:** `1.0.2.4` (four-part version; see [VERSIONING.md](VERSIONING.md)).
 
 A bilingual Persian/English installable PWA for couples. Each couple uses **one dedicated shared Google account** on both partners' devices and one private Google Drive space.
 
@@ -19,7 +19,7 @@ A bilingual Persian/English installable PWA for couples. Each couple uses **one 
 
 ## Current implementation status
 - Local-first React + TypeScript + Vite PWA with IndexedDB.
-- Google Identity Services token flow waits for the asynchronous Google library before attempting silent session restoration after refresh. Access tokens remain in memory and are reacquired silently using the existing Google session and consent; Google may require sign-in again if the account session or consent expires.
+- Google Identity Services token flow is started only after the user taps Connect/Sync. The app does not open Google's OAuth page during refresh. Access tokens remain in memory, so after a full page refresh the user must tap Sync to reconnect Drive; local data remains available.
 - Both devices must authorize the same dedicated shared Google account.
 - Drive sync is currently user-triggered from Settings; automatic background sync, conflict-safe concurrent edits, and a complete feature set are not finished. Memory photos are compressed in the browser and included in the shared data file. Menstrual-cycle records stay in device-local storage and are not sent to the shared Drive.
 - The local profile selector is not a secure login or proof of who entered a record.
@@ -52,9 +52,9 @@ npm run build
 - Offline data stays on the device until sync succeeds. Back up important data independently.
 
 
-### 1.0.2.3
-- Silent Google token restoration uses `prompt: none` plus the remembered connected Gmail as `login_hint`, so the account chooser is skipped when Google can authorize the existing session.
-- If Google cannot silently authorize due to browser/account restrictions, restoration fails quietly and manual connection remains available.
+### 1.0.2.4
+- Removed automatic Google OAuth restoration on page load because mobile browsers could open Google's interstitial/custom tab even for a silent token request.
+- Google Drive connection is now user-initiated from the Connect/Sync button. Local app data remains available after refresh; Drive sync resumes when the user taps the button.
 
 
 ### 1.0.2.0
