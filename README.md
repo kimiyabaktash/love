@@ -1,6 +1,6 @@
 # Us | ما دو نفر
 
-**App version:** `1.0.2.2` (four-part version; see [VERSIONING.md](VERSIONING.md)).
+**App version:** `1.0.2.3` (four-part version; see [VERSIONING.md](VERSIONING.md)).
 
 A bilingual Persian/English installable PWA for couples. Each couple uses **one dedicated shared Google account** on both partners' devices and one private Google Drive space.
 
@@ -52,17 +52,10 @@ npm run build
 - Offline data stays on the device until sync succeeds. Back up important data independently.
 
 
-### 1.0.2.2
-- Silent Google token requests now explicitly use `prompt: none` and the remembered connected email as `login_hint`, suppressing the account chooser when Google can silently authorize the existing session.
-- If Google cannot silently authorize (for example, no active Google session or browser restrictions), the app reports the need for a one-time manual reconnect instead of opening the account chooser on every refresh.
+### 1.0.2.3
+- Silent Google token restoration uses `prompt: none` plus the remembered connected Gmail as `login_hint`, so the account chooser is skipped when Google can authorize the existing session.
+- If Google cannot silently authorize due to browser/account restrictions, restoration fails quietly and manual connection remains available.
 
-### 1.0.2.1
-- Fixed refresh-time reconnection by waiting for Google Identity Services to finish loading before attempting silent restoration of the existing Google session and consent.
-- Kept access tokens in memory rather than persisting short-lived credentials in browser storage.
-
-### 1.0.2.2
-- Changed automatic Google Drive session restoration to use `prompt: none`, preventing the account picker from appearing during silent reconnect.
-- Deduplicated overlapping OAuth token requests, including duplicate startup effects.
 
 ### 1.0.2.0
 - Added a separate period/PMS tracker with manual period start/end dates, adjustable PMS duration per period, saved history, average cycle length, and faint estimated next-period/PMS windows.
