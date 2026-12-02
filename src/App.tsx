@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Heart, Home, Smile, Images, Music2, Sparkles, CalendarDays, Wallet, Settings, HeartPulse, Copy, MessageCircle, Plus, Cloud, CloudOff, Send, BookHeart, Trash2, Pencil, X, ChevronLeft, ChevronRight, FolderPlus, ImagePlus, Gamepad2, Sparkles as SparklesIcon, Trophy, BriefcaseBusiness } from 'lucide-react'
+import { Heart, Home, Smile, Images, Music2, Sparkles, CalendarDays, Wallet, Settings, HeartPulse, Copy, MessageCircle, Plus, Cloud, CloudOff, Send, BookHeart, Trash2, Pencil, X, ChevronLeft, ChevronRight, FolderPlus, ImagePlus, Gamepad2, Sparkles as SparklesIcon, Trophy, BriefcaseBusiness, Dices, RotateCw } from 'lucide-react'
 import { openDB } from 'idb'
 import type { LocalState, PeriodCycle, QuizQuestion, WorkEvent } from './types'
 import { APP_VERSION } from './version'
@@ -59,7 +59,7 @@ const moods = [
   { emoji: '😴', label: 'خسته‌ام', en: "I'm tired" }, { emoji: '😤', label: 'کلافه‌ام', en: 'Frustrated' },
   { emoji: '🤗', label: 'به آغوش نیاز دارم', en: 'I need a hug' }, { emoji: '🌱', label: 'در حال بهتر شدنم', en: 'Getting better' },
 ]
-type Section = 'home' | 'mood' | 'memories' | 'quiz' | 'dreams' | 'music' | 'dates' | 'money' | 'settings'
+type Section = 'home' | 'mood' | 'memories' | 'quiz' | 'fun' | 'dreams' | 'music' | 'dates' | 'money' | 'settings'
 
 export default function App() {
   const [section, setSection] = useState<Section>('home')
@@ -122,6 +122,15 @@ export default function App() {
   const [quizCustomText, setQuizCustomText] = useState('')
   const [quizCustomOptions, setQuizCustomOptions] = useState(['', '', '', ''])
   const [quizShowCreator, setQuizShowCreator] = useState(false)
+  const [wheelCategory, setWheelCategory] = useState<'surprise'|'decision'>('surprise')
+  const [wheelSpinning, setWheelSpinning] = useState(false)
+  const [wheelRotation, setWheelRotation] = useState(0)
+  const [wheelResult, setWheelResult] = useState('')
+  const [wheelNewItem, setWheelNewItem] = useState('')
+  const [disputeTopic, setDisputeTopic] = useState('')
+  const [disputeKimia, setDisputeKimia] = useState('')
+  const [disputeRamin, setDisputeRamin] = useState('')
+  const [editingWheelId, setEditingWheelId] = useState<string|null>(null)
 
 
   useEffect(() => {
@@ -419,7 +428,7 @@ export default function App() {
 
   const nav = [
     { id: 'home' as const, label: tr('خانه','Home'), icon: Home }, { id: 'mood' as const, label: tr('حال ما','Our Mood'), icon: Smile },
-    { id: 'memories' as const, label: tr('خاطرات','Memories'), icon: Images }, { id: 'quiz' as const, label: tr('کوییِز ما','Couples Quiz'), icon: Gamepad2 }, { id: 'dreams' as const, label: tr('رؤیاها','Dreams'), icon: Sparkles },
+    { id: 'memories' as const, label: tr('خاطرات','Memories'), icon: Images }, { id: 'quiz' as const, label: tr('کوییِز ما','Couples Quiz'), icon: Gamepad2 }, { id: 'fun' as const, label: tr('سرگرمی دونفره','Fun for two'), icon: Dices }, { id: 'dreams' as const, label: tr('رؤیاها','Dreams'), icon: Sparkles },
     { id: 'music' as const, label: tr('موسیقی','Music'), icon: Music2 }, { id: 'dates' as const, label: tr('تقویم','Calendar'), icon: CalendarDays },
     { id: 'money' as const, label: tr('حساب ما','Our Finances'), icon: Wallet }, { id: 'settings' as const, label: tr('تنظیمات','Settings'), icon: Settings },
   ]
@@ -442,6 +451,22 @@ export default function App() {
     </div>}
     {section === 'mood' && <section className="content-card"><h3>{tr('امروز دلت چه رنگی است؟','How is your heart today?')}</h3><p className="muted">{tr('یک حال را انتخاب کن؛ اگر خواستی چند کلمه هم برای نفر دیگر بنویس.','Choose a mood, and leave a few words for the other person if you like.')}</p><div className="mood-grid">{moods.map((mood) => <button className="mood-choice" key={mood.label} onClick={() => addMood(mood.emoji, mood.label)}><span>{mood.emoji}</span>{language === 'fa' ? mood.label : mood.en}</button>)}</div><textarea value={moodNote} onChange={(event) => setMoodNote(event.target.value)} placeholder={tr('اگر دوست داری چیزی هم بگو…','Add a note if you like…')}/><h3 className="subheading">{tr('آخرین حال‌های ثبت‌شده','Recent check-ins')}</h3><div className="entry-list">{data.moods.slice(0, 8).map((mood) => <div className="entry" key={mood.id}><b>{mood.emoji}</b><div><strong>{mood.owner === 'Partner 1' || mood.owner === 'Kimia' ? tr('کیمیا','Kimia') : tr('رامین','Ramin')} · {language === 'fa' ? mood.label : (moods.find((item) => item.label === mood.label)?.en ?? mood.label)}</strong><small>{mood.note || 'بدون توضیح'} · {new Intl.DateTimeFormat('fa-IR', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(mood.createdAt))}</small></div></div>)}</div></section>}
 
+    {section === 'fun' && <section className="content-card couple-fun">
+      <div className="fun-hero"><span className="fun-hero-icon"><Dices size={27}/></span><div><span className="eyebrow">PLAY · TALK · UNDERSTAND</span><h3>{tr('بازیِ ما دو نفر','Our little fun corner')}</h3><p>{tr('گاهی یک چرخش کوچک، راهی برای خندیدن و نزدیک‌تر شدن است.','A little spin can make room for laughter and connection.')}</p></div></div>
+      <section className="wheel-section">
+        <div className="fun-section-title"><div><h4>{tr('گردونه شانس چرخشی','Spin the wheel')}</h4><p>{tr('یک انتخاب تصادفی؛ بدون بحث و با کمی شیطنت!','A random pick, no debate, just a little fun!')}</p></div><Dices size={22}/></div>
+        <div className="wheel-category-tabs"><button className={wheelCategory==='surprise'?'active':''} onClick={()=>{setWheelCategory('surprise');setWheelResult('')}}>{tr('بامزه و سوپرایز','Fun & surprise')}</button><button className={wheelCategory==='decision'?'active':''} onClick={()=>{setWheelCategory('decision');setWheelResult('')}}>{tr('حل اختلاف و تصمیم‌گیری','Resolve & decide')}</button></div>
+        <div className="wheel-stage"><div className="wheel-pointer">▼</div><div className={wheelSpinning?'lucky-wheel spinning':'lucky-wheel'} style={{transform:`rotate(${wheelRotation}deg)`}}><span>♡</span></div></div>
+        <button className="primary-button wheel-spin-button" disabled={wheelSpinning||(data.wheelItems??[]).filter(x=>x.category===wheelCategory).length===0} onClick={()=>{const items=(data.wheelItems??[]).filter(x=>x.category===wheelCategory);if(!items.length)return;setWheelSpinning(true);setWheelResult('');const index=Math.floor(Math.random()*items.length);setWheelRotation(v=>v+1440+Math.floor(Math.random()*360)+index*360/items.length);window.setTimeout(()=>{setWheelResult(items[index].text);setWheelSpinning(false)},2200)}}><RotateCw size={17}/>{wheelSpinning?tr('در حال چرخش…','Spinning…'):tr('بچرخون ببینیم چی می‌شه!','Spin it!')}</button>
+        {wheelResult&&<div className="wheel-result"><span>🎉</span><strong>{wheelResult}</strong><small>{tr('حکم گردونه صادر شد؛ با لبخند اجراش کنید!','The wheel has spoken—make it a happy one!')}</small></div>}
+        <div className="wheel-item-editor"><h5>{tr('آیتم‌های گردونه','Wheel items')}</h5><div className="wheel-add-row"><input value={wheelNewItem} onChange={e=>setWheelNewItem(e.target.value)} placeholder={tr('آیتم دلخواه‌تان…','Add your own item…')}/><button className="soft-button" disabled={!wheelNewItem.trim()} onClick={()=>{setData(old=>({...old,wheelItems:[...(old.wheelItems??[]),{id:crypto.randomUUID(),category:wheelCategory,text:wheelNewItem.trim()}]}));setWheelNewItem('')}}><Plus size={15}/>{tr('افزودن','Add')}</button></div>
+        <div className="wheel-items-list">{(data.wheelItems??[]).filter(x=>x.category===wheelCategory).map(item=><div key={item.id}><span>{item.text}</span><button aria-label={tr('ویرایش','Edit')} onClick={()=>{const value=window.prompt(tr('متن جدید آیتم','Edit item'),item.text);if(value?.trim())setData(old=>({...old,wheelItems:(old.wheelItems??[]).map(x=>x.id===item.id?{...x,text:value.trim()}:x)}))}}><Pencil size={14}/></button><button aria-label={tr('حذف','Delete')} onClick={()=>setData(old=>({...old,wheelItems:(old.wheelItems??[]).filter(x=>x.id!==item.id)}))}><Trash2 size={14}/></button></div>)}</div></div>
+      </section>
+      <section className="dispute-section"><div className="fun-section-title"><div><h4>{tr('اختلاف‌نظر، با مهربانی','Disagree, kindly')}</h4><p>{tr('قرار نیست همیشه هم‌نظر باشیم؛ مهم این است چطور به هم گوش می‌دهیم.','We don’t have to agree on everything; listening matters.')}</p></div><Heart size={22}/></div>
+        <div className="dispute-form"><label>{tr('موضوع اختلاف یا تصمیم','Topic')}<input value={disputeTopic} onChange={e=>setDisputeTopic(e.target.value)} placeholder={tr('مثلاً امشب چه فیلمی ببینیم؟','e.g. Which movie tonight?')}/></label><div className="dispute-opinions"><label>{tr('نظر کیمیا','Kimia’s view')}<textarea value={disputeKimia} onChange={e=>setDisputeKimia(e.target.value)} placeholder={tr('من ترجیح می‌دهم…','I would prefer…')}/></label><label>{tr('نظر رامین','Ramin’s view')}<textarea value={disputeRamin} onChange={e=>setDisputeRamin(e.target.value)} placeholder={tr('من ترجیح می‌دهم…','I would prefer…')}/></label></div><button className="primary-button" disabled={!disputeTopic.trim()} onClick={()=>{setData(old=>({...old,disputes:[{id:crypto.randomUUID(),topic:disputeTopic.trim(),kimia:disputeKimia,ramin:disputeRamin,status:'talking',createdAt:new Date().toISOString()},...(old.disputes??[])]}));setDisputeTopic('');setDisputeKimia('');setDisputeRamin('')}}><Plus size={16}/>{tr('ثبت موضوع','Save topic')}</button></div>
+        <div className="dispute-list">{(data.disputes??[]).map(item=><article className="dispute-card" key={item.id}><div className="dispute-card-head"><strong>{item.topic}</strong><select value={item.status} onChange={e=>setData(old=>({...old,disputes:(old.disputes??[]).map(x=>x.id===item.id?{...x,status:e.target.value as 'solved'|'talking'|'turns'}:x)}))}><option value="talking">{tr('در حال گفتگو','In discussion')}</option><option value="turns">{tr('نوبت‌به‌نوبت','Taking turns')}</option><option value="solved">{tr('حل‌شده','Resolved')}</option></select></div><div className="dispute-opinions"><p><b>{tr('کیمیا:','Kimia:')}</b> {item.kimia||'—'}</p><p><b>{tr('رامین:','Ramin:')}</b> {item.ramin||'—'}</p></div><button className="soft-button" onClick={()=>{setWheelCategory('decision');setWheelResult('');const items=(data.wheelItems??[]).filter(x=>x.category==='decision');if(!items.length)return;const chosen=items[Math.floor(Math.random()*items.length)];setWheelResult(chosen.text);setWheelRotation(v=>v+1440+Math.floor(Math.random()*360));setWheelSpinning(true);window.setTimeout(()=>setWheelSpinning(false),2200)}}><Dices size={16}/>{tr('چرخاندن گردونه برای تصمیم‌گیری','Spin to help decide')}</button><button className="dispute-delete" onClick={()=>setData(old=>({...old,disputes:(old.disputes??[]).filter(x=>x.id!==item.id)}))}><Trash2 size={14}/>{tr('حذف موضوع','Delete')}</button></article>)}</div>
+      </section>
+    </section>}
     {section === 'quiz' && <section className="content-card couples-quiz">
       <div className="quiz-hero"><div className="quiz-hero-icon"><Gamepad2 size={25}/></div><span className="eyebrow">A LITTLE GAME FOR TWO</span><h3>{tr('کوییِز ما','Couples Quiz')}</h3><p>{tr('ببینیم چقدر از دنیای هم خبر داریم! اول جواب خودتان را ثبت کنید، بعد حدس بزنید طرف مقابل چه انتخابی کرده.','How well do you know each other? Answer privately, then guess your partner’s choice.')}</p><div className="quiz-postmark">♡ K + R · LOVE MAIL ♡</div></div>
       <div className="quiz-pack-grid">
