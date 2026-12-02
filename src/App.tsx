@@ -2,9 +2,19 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Heart, Home, Smile, Images, Music2, Sparkles, CalendarDays, Wallet, Settings, Plus, Cloud, CloudOff, Send, BookHeart, Trash2, Pencil, X } from 'lucide-react'
 import { openDB } from 'idb'
 import type { LocalState } from './types'
-import { APP_VERSION } from './version'
 import { syncSharedData, requestDriveAccess, type DriveSession } from './google-drive'
 
+const persianDate = (date: Date, options: Intl.DateTimeFormatOptions = {}) => new Intl.DateTimeFormat('fa-IR-u-ca-persian', options).format(date)
+const calendarParts = (date: Date, calendar: string) => {
+  const parts = new Intl.DateTimeFormat('en-US-u-ca-' + calendar, { year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(date)
+  return { year: Number(parts.find((part) => part.type === 'year')?.value), month: Number(parts.find((part) => part.type === 'month')?.value), day: Number(parts.find((part) => part.type === 'day')?.value) }
+}
+const getPersianMonthStart = (anchor: Date) => {
+  const date = new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate())
+  const month = calendarParts(date, 'persian').month
+  while (calendarParts(new Date(date.getFullYear(), date.getMonth(), date.getDate() - 1), 'persian').month === month) date.setDate(date.getDate() - 1)
+  return date
+}
 const DB_NAME = 'us-couple-local'
 const STORE = 'workspace'
 const initial: LocalState = { moods: [], dreams: [], memories: [], deletedDreamIds: [] }
@@ -68,6 +78,10 @@ export default function App() {
   const [driveError, setDriveError] = useState('')
   const [syncing, setSyncing] = useState(false)
   const [syncNotice, setSyncNotice] = useState('')
+  const [calendarAnchor, setCalendarAnchor] = useState(() => new Date())
+  const [selectedCalendarDate, setSelectedCalendarDate] = useState(() => new Date().toISOString().slice(0, 10))
+  const [eventTitle, setEventTitle] = useState('')
+  const [eventNote, setEventNote] = useState('')
 
   useEffect(() => { document.documentElement.lang = language; document.documentElement.dir = language === 'fa' ? 'rtl' : 'ltr' }, [language])
 
@@ -95,6 +109,30 @@ export default function App() {
   useEffect(() => { if (ready) void writeLocal(data) }, [data, ready])
 
   const latestMood = useMemo(() => data.moods[0], [data.moods])
+  const monthStart = useMemo(() => getPersianMonthStart(calendarAnchor), [calendarAnchor])
+  const monthCells = useMemo(() => {
+    const days: Date[] = []
+    const cursor = new Date(monthStart)
+    while (calendarParts(cursor, 'persian').month === calendarParts(monthStart, 'persian').month) {
+      days.push(new Date(cursor))
+      cursor.setDate(cursor.getDate() + 1)
+    }
+    return { days, offset: (monthStart.getDay() + 1) % 7 }
+  }, [monthStart])
+  const selectedEvents = (data.events ?? []).filter((event) => event.date === selectedCalendarDate).sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+  const addCalendarEvent = () => {
+    if (!eventTitle.trim()) return
+    setData((current) => ({ ...current, events: [...(current.events ?? []), { id: crypto.randomUUID(), title: eventTitle.trim(), note: eventNote.trim(), date: selectedCalendarDate, createdAt: new Date().toISOString() }] }))
+    setEventTitle('')
+    setEventNote('')
+  }
+  const deleteCalendarEvent = (id: string) => setData((current) => ({ ...current, events: (current.events ?? []).filter((event) => event.id !== id) }))
+  const moveCalendarMonth = (direction: number) => {
+    const next = new Date(monthStart)
+    next.setDate(next.getDate() + (direction > 0 ? 40 : -1))
+    setCalendarAnchor(next)
+    setSelectedCalendarDate(next.toISOString().slice(0, 10))
+  }
   const addMood = (emoji: string, label: string) => {
     setData((current) => ({ ...current, moods: [{ id: crypto.randomUUID(), owner: profile, emoji, label, note: moodNote, createdAt: new Date().toISOString() }, ...current.moods] }))
     setMoodNote('')
@@ -218,10 +256,31 @@ export default function App() {
     {section === 'memories' && <section className="content-card"><h3>{editingMemoryId ? 'ویرایش خاطره' : 'خاطره‌ای برای نگه‌داشتن'}</h3><p className="muted">یادداشت‌ها ابتدا روی دستگاه ذخیره می‌شوند. برای دیدن آن‌ها در گوشی دیگر، همگام‌سازی Drive را از تنظیمات اجرا کن.</p><input value={memoryTitle} onChange={(event) => setMemoryTitle(event.target.value)} placeholder={tr('عنوان خاطره، مثلاً اولین تماس تصویری','Memory title, e.g. our first video call')}/><textarea value={memoryNote} onChange={(event) => setMemoryNote(event.target.value)} placeholder={tr('جزئیات، مکان، تاریخ یا حسی که داشتی…','Details, place, date or how it felt…')}/><div className="memory-form-actions"><button className="primary-button" onClick={addMemory}><Plus size={17}/> {editingMemoryId ? 'ذخیره ویرایش' : 'ذخیره خاطره'}</button>{editingMemoryId && <button type="button" className="memory-cancel" onClick={cancelMemoryEdit}><X size={16}/> انصراف</button>}</div><div className="entry-list">{data.memories.map((memory) => <div className="entry memory-entry" key={memory.id}><span className="icon-bubble"><BookHeart size={17}/></span><div className="memory-copy"><strong>{memory.title}</strong><small>{memory.note} · {new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium' }).format(new Date(memory.createdAt))}</small></div><div className="memory-actions"><button type="button" className="memory-edit" title="ویرایش خاطره" aria-label={`ویرایش خاطره ${memory.title}`} onClick={() => editMemory(memory.id)}><Pencil size={16}/></button><button type="button" className="memory-delete" title="حذف خاطره" aria-label={`حذف خاطره ${memory.title}`} onClick={() => { if (window.confirm(`خاطره «${memory.title}» حذف شود؟`)) deleteMemory(memory.id) }}><Trash2 size={16}/></button></div></div>)}</div></section>}
     {section === 'dreams' && <section className="content-card"><h3>{tr('چه رؤیایی را با هم زندگی کنیم؟','What dream shall we make real together?')}</h3><p className="muted">{tr('از آرزوهای کوچک تا برنامه‌های بزرگ آینده.','From little wishes to big plans for the future.')}</p><div className="inline-form"><input value={dreamTitle} onChange={(event) => setDreamTitle(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') addDream() }} placeholder={tr('مثلاً اولین سفر دونفره','e.g. Our first trip together')}/><button className="primary-button compact" onClick={addDream}><Plus size={17}/> افزودن</button></div><div className="entry-list">{data.dreams.map((dream) => <div className={heldDreamId === dream.id ? "dream-entry dream-held" : "dream-entry"} key={dream.id} onPointerDown={() => startDreamHold(dream.id)} onPointerUp={clearDreamHold} onPointerLeave={clearDreamHold} onPointerCancel={clearDreamHold} onContextMenu={(event) => { event.preventDefault(); clearDreamHold(); setHeldDreamId(dream.id) }}><input type="checkbox" aria-label={`علامت‌گذاری «${dream.title}» به‌عنوان انجام‌شده`} checked={dream.done} onChange={() => setData((current) => ({ ...current, dreams: current.dreams.map((item) => item.id === dream.id ? { ...item, done: !item.done } : item) }))}/><span className={dream.done ? "dream-done" : ""}>{dream.title}</span>{dream.done && <small>{tr('انجام شد ✨','Done ✨')}</small>}{heldDreamId === dream.id && <button type="button" className="dream-delete" aria-label={`حذف رؤیای ${dream.title}`} title="حذف رؤیا" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); if (window.confirm(`رؤیای «${dream.title}» حذف شود؟`)) deleteDream(dream.id); else setHeldDreamId(null) }}><Trash2 size={16}/> حذف</button>}</div>)}</div></section>}
     {section === 'music' && <section className="content-card"><h3>{tr('موسیقیِ ما','Our music')}</h3><p className="muted">{tr('آهنگ‌هایی را که به هم تقدیم می‌کنید اینجا جمع می‌کنیم.','Collect the songs you dedicate to each other here.')}</p><div className="empty-state"><Music2 size={32}/><strong>{tr('پلی‌لیست مشترک به‌زودی','Shared playlist coming soon')}</strong><span>در نسخه بعدی، لینک Spotify و Apple Music و توضیح هر آهنگ را اضافه می‌کنیم.</span></div></section>}
-    {section === 'dates' && <section className="content-card"><h3>{tr('تاریخ‌های مهم ما','Our important dates')}</h3><div className="empty-state"><CalendarDays size={32}/><strong>{tr('تقویم دونفره','Our shared calendar')}</strong><span>سالگردها، تولدها، اولین‌ها و روزهای دیدار را در مرحله بعد اضافه می‌کنیم.</span></div></section>}
+    {section === 'dates' && <section className="content-card calendar-card">
+      <div className="calendar-head"><div><h3>{tr('تقویم دونفرهٔ ما','Our shared calendar')}</h3><p className="muted">{tr('هر تاریخ را در سه تقویم ببینید و رویدادهای مشترک ثبت کنید.','See every date in three calendars and add shared events.')}</p></div><div className="calendar-month-nav"><button type="button" aria-label="ماه قبل" onClick={() => moveCalendarMonth(-1)}>‹</button><strong>{persianDate(monthStart, { month: 'long', year: 'numeric' })}</strong><button type="button" aria-label="ماه بعد" onClick={() => moveCalendarMonth(1)}>›</button></div></div>
+      <div className="calendar-weekdays">{['ش','ی','د','س','چ','پ','ج'].map((day, index) => <span key={index}>{day}</span>)}</div>
+      <div className="calendar-grid">
+        {Array.from({ length: monthCells.offset }, (_, index) => <span className="calendar-blank" key={'blank-'+index}/>)}
+        {monthCells.days.map((day) => {
+          const iso = day.toISOString().slice(0, 10)
+          const hasEvents = (data.events ?? []).some((event) => event.date === iso)
+          const selected = iso === selectedCalendarDate
+          return <button type="button" key={iso} className={selected ? 'calendar-day selected' : 'calendar-day'} onClick={() => setSelectedCalendarDate(iso)} aria-label={new Intl.DateTimeFormat('fa-IR', { dateStyle: 'full' }).format(day)}>
+            <strong>{persianDate(day, { day: 'numeric' })}</strong><span>{new Intl.DateTimeFormat('en-US-u-ca-gregory', { day: 'numeric' }).format(day)}</span><small>{new Intl.DateTimeFormat('en-US-u-ca-islamic-umalqura', { day: 'numeric' }).format(day)}</small>{hasEvents && <i/>}
+          </button>
+        })}
+      </div>
+      <div className="calendar-selected-date">
+        <strong>{persianDate(new Date(selectedCalendarDate + 'T12:00:00'), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</strong>
+        <div><span>{new Intl.DateTimeFormat('en-CA-u-ca-gregory', { dateStyle: 'full' }).format(new Date(selectedCalendarDate + 'T12:00:00'))}</span><span>{new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { dateStyle: 'full' }).format(new Date(selectedCalendarDate + 'T12:00:00'))}</span></div>
+      </div>
+      <div className="calendar-event-form"><h4>{tr('ثبت رویداد برای این روز','Add an event for this day')}</h4><input value={eventTitle} onChange={(event) => setEventTitle(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') addCalendarEvent() }} placeholder={tr('عنوان رویداد؛ مثلاً تولد یا سالگرد','Event title, e.g. birthday or anniversary')}/><textarea value={eventNote} onChange={(event) => setEventNote(event.target.value)} placeholder={tr('توضیحات (اختیاری)','Notes (optional)')}/><button type="button" className="primary-button" onClick={addCalendarEvent} disabled={!eventTitle.trim()}><Plus size={16}/>{tr('ثبت رویداد','Save event')}</button></div>
+      <div className="calendar-events"><h4>{tr('رویدادهای این روز','Events on this day')} <span>{selectedEvents.length}</span></h4>{selectedEvents.length ? selectedEvents.map((event) => <article className="calendar-event" key={event.id}><span className="event-dot">♡</span><div><strong>{event.title}</strong>{event.note && <small>{event.note}</small>}</div><button type="button" onClick={() => { if (window.confirm(tr('این رویداد حذف شود؟','Delete this event?'))) deleteCalendarEvent(event.id) }} aria-label={tr('حذف رویداد','Delete event')}><Trash2 size={16}/></button></article>) : <p className="muted">{tr('برای این روز هنوز رویدادی ثبت نشده.','No events saved for this day yet.')}</p>}</div>
+      <div className="calendar-all-events"><h4>{tr('همهٔ رویدادها','All events')}</h4>{(data.events ?? []).length ? [...(data.events ?? [])].sort((a,b) => a.date.localeCompare(b.date)).map((event) => <button type="button" key={event.id} onClick={() => { setSelectedCalendarDate(event.date); setCalendarAnchor(new Date(event.date + 'T12:00:00')) }}><strong>{event.title}</strong><span>{persianDate(new Date(event.date + 'T12:00:00'), { dateStyle: 'medium' })}</span></button>) : <p className="muted">{tr('رویدادی ثبت نشده است.','No events yet.')}</p>}</div>
+    </section>}
     {section === 'money' && <section className="content-card"><h3>{tr('حساب مشترک ما','Our shared finances')}</h3><div className="empty-state"><Wallet size={32}/><strong>{tr('برنامه‌های مالی دونفره','Our shared financial plans')}</strong><span>دفتر هزینه‌ها و هدف‌های پس‌انداز؛ بدون اتصال به حساب بانکی.</span></div></section>}
     {section === 'settings' && <section className="content-card"><h3>{tr('تنظیمات و حریم خصوصی','Settings & privacy')}</h3><label className="oauth-field"><span>شناسه OAuth گوگل (Client ID)</span><input type="text" dir="ltr" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={driveClientId} onChange={(event) => { const value = event.target.value; setDriveClientId(value); localStorage.setItem('us-google-oauth-client-id', value) }} placeholder="xxxxx.apps.googleusercontent.com"/><small>شناسهٔ OAuth را از Google Cloud Console ← APIs & Services ← Credentials کپی کن. همین شناسه را روی هر دو گوشی وارد کن؛ مقدار آن محرمانه نیست.</small></label><div className="drive-status-panel"><div className="drive-status-title"><Cloud size={18}/><strong>{tr('وضعیت کامل اتصال به Google Drive','Google Drive connection status')}</strong></div><div className="setting-row"><span>{tr('اتصال اینترنت','Internet connection')}</span><strong className={online ? 'status-good' : 'status-bad'}>{online ? '● برقرار' : '● قطع'}</strong></div><div className="setting-row"><span>{tr('شناسه OAuth','OAuth ID')}</span><strong className={driveClientId.trim() ? 'status-good' : 'status-bad'}>{driveClientId.trim() ? '● ثبت شده' : '● وارد نشده'}</strong></div><div className="setting-row"><span>{tr('مجوز حساب گوگل','Google account permission')}</span><strong className={driveSession ? 'status-good' : 'status-wait'}>{driveSession ? '● دریافت شده' : '● هنوز متصل نشده'}</strong></div><div className="setting-row"><span>{tr('حساب متصل','Connected account')}</span><strong dir="ltr">{driveEmail || '—'}</strong></div><div className="setting-row"><span>{tr('وضعیت ذخیره‌سازی ابری','Cloud storage status')}</span><strong className={lastSynced ? 'status-good' : 'status-wait'}>{lastSynced ? '● ذخیره موفق تأیید شده' : '● هنوز آزمایش نشده'}</strong></div><div className="setting-row"><span>{tr('آخرین نتیجه','Last result')}</span><strong>{driveStatus}</strong></div><div className="setting-row"><span>{tr('آخرین همگام‌سازی موفق','Last successful sync')}</span><strong>{lastSynced ? new Intl.DateTimeFormat('fa-IR', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(lastSynced)) : '—'}</strong></div></div><p className="muted">هر دو گوشی باید با همین جیمیل اختصاصی متصل شوند. برنامه فقط به فایل‌های خودش در Drive دسترسی می‌گیرد.</p>{driveError && <p className="error-text">{driveError}</p>}<button className="primary-button" disabled={syncing} onClick={() => void syncWithDrive(true)}>{syncing ? 'در حال همگام‌سازی…' : driveSession ? 'همگام‌سازی اکنون' : 'اتصال حساب گوگل مشترک'} <Cloud size={16}/></button><button className="soft-button" onClick={() => { const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const anchor = document.createElement('a'); anchor.href = url; anchor.download = 'us-backup.json'; anchor.click(); URL.revokeObjectURL(url) }}>دریافت نسخه پشتیبان <Send size={16}/></button></section>}
     <nav className="bottom-nav" aria-label="بخش‌های برنامه">{nav.map((item) => { const Icon = item.icon; return <button key={item.id} className={section === item.id ? 'nav-item active' : 'nav-item'} onClick={() => setSection(item.id)}><Icon size={19}/><span>{item.label}</span></button> })}</nav>
-    <footer>نسخه {APP_VERSION} · ساخته‌شده با عشق، برای دنیای دونفره شما <Heart size={12} fill="currentColor"/></footer>
+    {section === 'settings' && <footer>نسخه {APP_VERSION} · ساخته‌شده با عشق، برای دنیای دونفره شما <Heart size={12} fill="currentColor"/> · قدرت گرفته از ایلیا</footer>}
   </main>
 }
