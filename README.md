@@ -58,7 +58,7 @@ npm run build
 
 ### 1.0.2.0
 - Added a separate period/PMS tracker with manual cycle dates, history, averages, estimated next period/PMS windows, and independent calendar markers.
-- Added Gregorian/Persian/Umm al-Qura Hijri date details, occasion labels, and a gentle message-preparation action for Ramin.
+- Added Gregorian/Persian/Umm al-Qura Hijri date details, occasion labels, and a gentle message-preparation action for Ramin. Period history is kept locally on the device and is not included in shared Google Drive sync.
 
 ### 1.0.1.9
 - Added themed memory albums and multiple photos per memory.
