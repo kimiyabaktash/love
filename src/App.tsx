@@ -206,7 +206,9 @@ export default function App() {
   const selectedDateObject = dateFromKey(selectedCalendarDate)
   const selectedIsPeriod = sortedPeriodCycles.some((cycle) => dayBetween(selectedCalendarDate, cycle.startDate, cycle.endDate))
   const selectedForecastPeriod = !!forecastStart && !!forecastEnd && dayBetween(selectedCalendarDate, forecastStart, forecastEnd)
-  const selectedIsPms = periodCycles.some((cycle) => dayBetween(selectedCalendarDate, addDateDays(cycle.startDate, -cycle.pmsDays), addDateDays(cycle.startDate, -1))) || (!!forecastStart && !!latestCycle && dayBetween(selectedCalendarDate, addDateDays(forecastStart, -(latestCycle.pmsDays || 5)), addDateDays(forecastStart, -1)))
+  const selectedIsPms = sortedPeriodCycles.some((cycle) => dayBetween(selectedCalendarDate, addDateDays(cycle.startDate, -cycle.pmsDays), addDateDays(cycle.startDate, -1)))
+  const selectedForecastPms = !!forecastStart && !!latestCycle && dayBetween(selectedCalendarDate, addDateDays(forecastStart, -(latestCycle.pmsDays || 5)), addDateDays(forecastStart, -1))
+  const selectedCyclePhase = selectedIsPeriod || selectedIsPms || selectedForecastPeriod || selectedForecastPms
   const selectedHolidays = holidayLabels(selectedDateObject)
   const savePeriodCycle = () => {
     if (!periodStartInput || !periodEndInput || periodEndInput < periodStartInput || pmsDaysInput < 0 || pmsDaysInput > 14) return
