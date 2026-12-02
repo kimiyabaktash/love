@@ -313,7 +313,7 @@ export default function App() {
       setDriveSession(null)
       const message = error instanceof Error ? error.message : 'اتصال به Google Drive ناموفق بود'
       setDriveError(message)
-      setDriveStatus(silentReconnect ? 'بازیابی خودکار ممکن نشد؛ اتصال دستی را یک‌بار انجام بده' : 'ذخیره‌سازی تأیید نشد')
+      setDriveStatus(silentReconnect ? 'اتصال قبلی ثبت شده؛ بازیابی خودکار ناموفق بود. در صورت انقضای نشست گوگل، اتصال دستی لازم است.' : 'ذخیره‌سازی تأیید نشد')
       if (showNotice) setSyncNotice('ذخیره در Google Drive انجام نشد. جزئیات خطا را در تنظیمات ببین.')
     } finally { setSyncing(false) }
   }
