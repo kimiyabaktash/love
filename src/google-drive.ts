@@ -135,6 +135,7 @@ export async function syncSharedData(token: string, local: LocalState): Promise<
     moods: merge(local.moods, remote.moods ?? []),
     dreams: merge(local.dreams, remote.dreams ?? []).filter((dream) => !deletedDreamSet.has(dream.id)),
     memories: merge(local.memories, remote.memories ?? []).filter((memory) => !deletedMemorySet.has(memory.id)),
+    albums: merge(local.albums ?? [], remote.albums ?? []),
     events: merge(local.events ?? [], remote.events ?? []).filter((event) => !deletedEventSet.has(event.id)),
     music: merge(local.music ?? [], remote.music ?? []).filter((track) => !deletedMusicSet.has(track.id)),
     deletedMusicIds,
