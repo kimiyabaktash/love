@@ -16,7 +16,7 @@
 - Added in-browser image resizing and JPEG compression before saving, plus a full-screen viewer with photo navigation, date, and memory text.
 
 ## 1.0.2.0 — 2026-12-02
-- Added separate cycle and PMS tracking, manual period start/end dates, editable PMS days, history, average cycle duration, and approximate forecast indicators.
+- Added separate cycle and PMS tracking, manual period start/end dates, editable PMS days, history, average cycle duration, and approximate forecast indicators. Cycle history is kept only on the current device and is excluded from shared Drive sync.
 - Added period/PMS day status, a gentle message composer for Ramin, dual-calendar date display, Umm al-Qura Hijri dates, and common solar/Gregorian/Hijri occasion labels.
 
 ## Permanent version format
