@@ -1,4 +1,5 @@
 export type Mood = { id: string; owner: string; emoji: string; label: string; note: string; createdAt: string }
+export type RelationshipLog = { id: string; feeling: string; gratitude: string; plan: string; createdAt: string }
 export type Dream = { id: string; title: string; done: boolean; createdAt: string }
 export type QuizQuestion = { id: string; packId: string; fa: string; en: string; optionsFa: string[]; optionsEn: string[] }
 export type MemoryAlbum = { id: string; title: string; createdAt: string }
@@ -9,4 +10,4 @@ export type PeriodCycle = { id: string; startDate: string; endDate: string; pmsD
 export type MusicTrack = { id: string; title: string; artist: string; mood: string; createdAt: string; memory: string; link?: string }
 export type WheelItem = { id: string; category: 'surprise' | 'decision'; text: string }
 export type Dispute = { id: string; topic: string; kimia: string; ramin: string; status: 'solved' | 'talking' | 'turns'; createdAt: string }
-export type LocalState = { wheelItems?: WheelItem[]; disputes?: Dispute[]; moods: Mood[]; dreams: Dream[]; memories: Memory[]; albums?: MemoryAlbum[]; events?: CalendarEvent[]; music?: MusicTrack[]; deletedMusicIds?: string[]; deletedEventIds?: string[]; deletedDreamIds?: string[]; deletedMemoryIds?: string[]; quizCustomQuestions?: QuizQuestion[]; workEvents?: WorkEvent[] }
+export type LocalState = { wheelItems?: WheelItem[]; disputes?: Dispute[]; moods: Mood[]; dreams: Dream[]; memories: Memory[]; albums?: MemoryAlbum[]; events?: CalendarEvent[]; music?: MusicTrack[]; deletedMusicIds?: string[]; deletedEventIds?: string[]; deletedDreamIds?: string[]; deletedMemoryIds?: string[]; quizCustomQuestions?: QuizQuestion[]; quizResponses?: Record<string, Record<string, Partial<Record<'Kimia'|'Ramin', number>>>>; relationshipLogs?: RelationshipLog[]; workEvents?: WorkEvent[] }
