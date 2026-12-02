@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Heart, Home, Smile, Images, Music2, Sparkles, CalendarDays, Wallet, Settings, HeartPulse, Copy, MessageCircleHeart, Plus, Cloud, CloudOff, Send, BookHeart, Trash2, Pencil, X, ChevronLeft, ChevronRight, FolderPlus, ImagePlus } from 'lucide-react'
 import { openDB } from 'idb'
-import type { LocalState } from './types'
+import type { LocalState, PeriodCycle } from './types'
 import { APP_VERSION } from './version'
 import { syncSharedData, requestDriveAccess, type DriveSession } from './google-drive'
 
@@ -108,6 +108,7 @@ export default function App() {
   const [selectedCalendarDate, setSelectedCalendarDate] = useState(() => localDateKey(new Date()))
   const [eventTitle, setEventTitle] = useState('')
   const [eventNote, setEventNote] = useState('')
+  const [periodCycles, setPeriodCycles] = useState<PeriodCycle[]>(() => { try { return JSON.parse(localStorage.getItem('us-private-period-cycles') || '[]') as PeriodCycle[] } catch { return [] } })
   const [periodStartInput, setPeriodStartInput] = useState('')
   const [periodEndInput, setPeriodEndInput] = useState('')
   const [pmsDaysInput, setPmsDaysInput] = useState(5)
@@ -159,6 +160,7 @@ export default function App() {
     }
   }, [])
   useEffect(() => { if (ready) void writeLocal(data) }, [data, ready])
+  useEffect(() => { localStorage.setItem('us-private-period-cycles', JSON.stringify(periodCycles)) }, [periodCycles])
 
   const latestMood = useMemo(() => data.moods[0], [data.moods])
   const monthStart = useMemo(() => getPersianMonthStart(calendarAnchor), [calendarAnchor])
@@ -172,30 +174,35 @@ export default function App() {
     return { days, offset: (monthStart.getDay() + 1) % 7 }
   }, [monthStart])
   const selectedEvents = (data.events ?? []).filter((event) => event.date === selectedCalendarDate).sort((a, b) => a.createdAt.localeCompare(b.createdAt))
-  const periodCycles = [...(data.periodCycles ?? [])].sort((a,b) => a.startDate.localeCompare(b.startDate))
-  const cycleIntervals = periodCycles.slice(1).map((cycle,index) => dayNumber(cycle.startDate) - dayNumber(periodCycles[index].startDate)).filter((n) => n >= 15 && n <= 60)
+  const sortedPeriodCycles = [...periodCycles].sort((a,b) => a.startDate.localeCompare(b.startDate))
+  const cycleIntervals = sortedPeriodCycles.slice(1).map((cycle,index) => dayNumber(cycle.startDate) - dayNumber(sortedPeriodCycles[index].startDate)).filter((n) => n >= 15 && n <= 60)
   const averageCycleLength = cycleIntervals.length ? Math.round(cycleIntervals.reduce((sum,n) => sum+n,0) / cycleIntervals.length) : null
-  const bleedLengths = periodCycles.map((cycle) => dayNumber(cycle.endDate) - dayNumber(cycle.startDate) + 1).filter((n) => n > 0 && n <= 15)
+  const bleedLengths = sortedPeriodCycles.map((cycle) => dayNumber(cycle.endDate) - dayNumber(cycle.startDate) + 1).filter((n) => n > 0 && n <= 15)
   const averageBleedLength = bleedLengths.length ? Math.round(bleedLengths.reduce((sum,n) => sum+n,0) / bleedLengths.length) : 5
-  const latestCycle = periodCycles[periodCycles.length - 1]
+  const latestCycle = sortedPeriodCycles[sortedPeriodCycles.length - 1]
   const forecastStart = latestCycle ? addDateDays(latestCycle.startDate, averageCycleLength ?? 28) : null
   const forecastEnd = forecastStart ? addDateDays(forecastStart, averageBleedLength - 1) : null
   const selectedDateObject = dateFromKey(selectedCalendarDate)
-  const selectedIsPeriod = periodCycles.some((cycle) => dayBetween(selectedCalendarDate, cycle.startDate, cycle.endDate)) || (!!forecastStart && !!forecastEnd && dayBetween(selectedCalendarDate, forecastStart, forecastEnd))
+  const selectedIsPeriod = sortedPeriodCycles.some((cycle) => dayBetween(selectedCalendarDate, cycle.startDate, cycle.endDate))
+  const selectedForecastPeriod = !!forecastStart && !!forecastEnd && dayBetween(selectedCalendarDate, forecastStart, forecastEnd)
   const selectedIsPms = periodCycles.some((cycle) => dayBetween(selectedCalendarDate, addDateDays(cycle.startDate, -cycle.pmsDays), addDateDays(cycle.startDate, -1))) || (!!forecastStart && !!latestCycle && dayBetween(selectedCalendarDate, addDateDays(forecastStart, -(latestCycle.pmsDays || 5)), addDateDays(forecastStart, -1)))
   const selectedHolidays = holidayLabels(selectedDateObject)
   const savePeriodCycle = () => {
     if (!periodStartInput || !periodEndInput || periodEndInput < periodStartInput || pmsDaysInput < 0 || pmsDaysInput > 14) return
-    setData((current) => ({ ...current, periodCycles: [...(current.periodCycles ?? []), { id: crypto.randomUUID(), startDate: periodStartInput, endDate: periodEndInput, pmsDays: pmsDaysInput, createdAt: new Date().toISOString() }].sort((a,b) => a.startDate.localeCompare(b.startDate)) }))
+    setPeriodCycles((current) => [...current, { id: crypto.randomUUID(), startDate: periodStartInput, endDate: periodEndInput, pmsDays: pmsDaysInput, createdAt: new Date().toISOString() }].sort((a,b) => a.startDate.localeCompare(b.startDate)))
     setPeriodStartInput(''); setPeriodEndInput(''); setPeriodMessage('')
   }
-  const deletePeriodCycle = (id: string) => setData((current) => ({ ...current, periodCycles: (current.periodCycles ?? []).filter((cycle) => cycle.id !== id), deletedPeriodCycleIds: [...new Set([...(current.deletedPeriodCycleIds ?? []), id])] }))
+  const deletePeriodCycle = (id: string) => setPeriodCycles((current) => current.filter((cycle) => cycle.id !== id))
   const preparePeriodMessage = () => {
     const message = selectedIsPeriod
       ? tr('رامین جان، امروز توی روزهای پریودم هستم و ممکنه کمی خسته‌تر یا حساس‌تر باشم. اگر مهربون‌تر و صبورتر کنارم باشی خیلی بهم آرامش می‌ده. ❤️', "Ramin, I'm on my period today and may feel a little more tired or sensitive. Your extra gentleness and patience would mean a lot to me. ❤️")
       : selectedIsPms
         ? tr('رامین جان، امروز توی روزهای نزدیک به پریودم هستم و ممکنه کمی حساس یا کم‌انرژی باشم. کمی محبت و همراهی‌ات امروز خیلی خوشحالم می‌کنه. 💗', "Ramin, I'm in the days before my period and may feel a little more sensitive or low on energy. A little extra care and closeness would mean so much today. 💗")
-        : tr('رامین جان، خواستم حال امروزم رو باهات در میون بذارم؛ دوست دارم با مهربونی کنار هم باشیم. 💜', "Ramin, I wanted to share how I'm feeling today. I'd love us to be gentle and close with each other. 💜")
+        : selectedForecastPeriod
+          ? tr('رامین جان، طبق پیش‌بینی تقویم ممکنه امروز شروع دوره‌ام باشه؛ هنوز قطعی نیست، ولی کمی همراهی و مهربونی‌ات برام دلگرم‌کننده‌ست. 💗', "Ramin, my tracker estimates my period may start around today; it isn't confirmed, but your kindness and support would mean a lot. 💗")
+          : selectedForecastPms
+            ? tr('رامین جان، طبق پیش‌بینی تقویم ممکنه امروز در بازه پیش از پریود باشم. اگر کمی بیشتر هوام رو داشته باشی خوشحال می‌شم. 🌷', "Ramin, my tracker estimates I may be in the days before my period. A little extra care would mean a lot. 🌷")
+            : tr('رامین جان، خواستم حال امروزم رو باهات در میون بذارم؛ دوست دارم با مهربونی کنار هم باشیم. 💜', "Ramin, I wanted to share how I'm feeling today. I'd love us to be gentle and close with each other. 💜")
     setPeriodMessage(message)
   }
   const musicMoods = ['عاشقانه', 'دلتنگی', 'آرامش', 'خاطره‌انگیز', 'امید', 'شادی', 'سفر', 'سایر']
@@ -413,13 +420,13 @@ export default function App() {
     {section === 'dates' && <section className="content-card calendar-card">
       <div className="calendar-head"><div><h3>{tr('تقویم دونفرهٔ ما','Our shared calendar')}</h3><p className="muted">{tr('هر تاریخ را در سه تقویم ببینید و رویدادهای مشترک ثبت کنید.','See every date in three calendars and add shared events.')}</p></div><div className="calendar-month-nav"><button type="button" aria-label="ماه قبل" onClick={() => moveCalendarMonth(-1)}>‹</button><strong>{persianDate(monthStart, { month: 'long', year: 'numeric' })}</strong><button type="button" aria-label="ماه بعد" onClick={() => moveCalendarMonth(1)}>›</button></div></div>
       <section className="cycle-tracker" aria-label={tr('ثبت سیکل قاعدگی و PMS','Period and PMS tracker')}>
-        <div className="cycle-heading"><div><span className="cycle-icon"><HeartPulse size={20}/></span><div><h3>{tr('ردیاب سیکل و PMS','Cycle & PMS tracker')}</h3><p>{tr('کاملاً جدا از رویدادهای تقویم روزمره','Separate from everyday calendar events')}</p></div></div><span className="cycle-soft-label">{tr('خصوصی و شخصی','Personal')}</span></div>
+        <div className="cycle-heading"><div><span className="cycle-icon"><HeartPulse size={20}/></span><div><h3>{tr('ردیاب سیکل و PMS','Cycle & PMS tracker')}</h3><p>{tr('کاملاً جدا از رویدادهای تقویم روزمره','Separate from everyday calendar events')}</p></div></div><span className="cycle-soft-label">{tr('فقط روی همین دستگاه','This device only')}</span></div>
         <div className="cycle-status-grid">
-          <div className="cycle-status-card"><small>{tr('وضعیت این روز','Selected day status')}</small><strong>{selectedIsPeriod ? tr('🌸 روزهای پریود','🌸 Period days') : selectedIsPms ? tr('🌷 روزهای PMS','🌷 PMS days') : tr('💜 خارج از بازه ثبت‌شده','💜 Outside tracked days')}</strong><span>{selectedIsPeriod ? tr('با خودت مهربان‌تر باش؛ استراحت و مراقبت حق توست.','Be gentle with yourself; rest and care matter.') : selectedIsPms ? tr('ممکن است انرژی یا حوصله‌ات تغییر کند؛ آرام پیش برو.','Your energy or mood may shift; take it gently.') : tr('برای این روز بازه‌ای ثبت نشده است.','No tracked phase for this date.')}</span></div>
+          <div className="cycle-status-card"><small>{tr('وضعیت این روز','Selected day status')}</small><strong>{selectedIsPeriod ? tr('🌸 روزهای پریود','🌸 Period days') : selectedIsPms ? tr('🌷 روزهای PMS','🌷 PMS days') : selectedForecastPeriod ? tr('🌸 احتمال شروع پریود','🌸 Period expected') : selectedForecastPms ? tr('🌷 احتمال PMS','🌷 PMS expected') : tr('💜 خارج از بازه ثبت‌شده','💜 Outside tracked days')}</strong><span>{selectedIsPeriod ? tr('با خودت مهربان‌تر باش؛ استراحت و مراقبت حق توست.','Be gentle with yourself; rest and care matter.') : selectedIsPms ? tr('ممکن است انرژی یا حوصله‌ات تغییر کند؛ آرام پیش برو.','Your energy or mood may shift; take it gently.') : tr('برای این روز بازه‌ای ثبت نشده است.','No tracked phase for this date.')}</span></div>
           <div className="cycle-status-card"><small>{tr('میانگین فاصله سیکل‌ها','Average cycle length')}</small><strong>{averageCycleLength ? averageCycleLength + ' ' + tr('روز','days') : tr('در حال محاسبه','Calculating')}</strong><span>{tr('برای محاسبه دقیق‌تر دست‌کم دو شروع دوره لازم است.','At least two period start dates are needed for a personal average.')}</span></div>
           <div className="cycle-status-card"><small>{tr('پیش‌بینی دوره بعدی','Next period estimate')}</small><strong>{forecastStart ? dateLabel(forecastStart, language === 'fa' ? 'fa-IR' : 'en-CA') : tr('پس از ثبت سیکل','After tracking')}</strong><span>{forecastStart && forecastEnd ? dateLabel(forecastStart, language === 'fa' ? 'fa-IR' : 'en-CA') + ' – ' + dateLabel(forecastEnd, language === 'fa' ? 'fa-IR' : 'en-CA') : tr('پیش‌بینی با ثبت چند دوره فعال می‌شود.','Forecast appears after tracking a few cycles.')}</span></div>
         </div>
-        {(selectedIsPeriod || selectedIsPms) && <div className="cycle-gentle-message"><span>{selectedIsPeriod ? '🌸' : '🌷'}</span><p>{selectedIsPeriod ? tr('امروز در بازه پریود ثبت‌شده هستی. لازم نیست از خودت بیشتر از توانت انتظار داشته باشی.','Today is within your tracked period. You do not need to expect more from yourself than you can give.') : tr('امروز در بازه PMS ثبت‌شده هستی. کمی مراقبت و مهربانی با خودت می‌تواند کمک‌کننده باشد.','Today is within your tracked PMS window. A little extra care and kindness may help.')}</p><button type="button" onClick={preparePeriodMessage}><MessageCircleHeart size={16}/>{tr('آماده کردن پیام برای رامین','Prepare a message for Ramin')}</button></div>}
+        {selectedCyclePhase && <div className="cycle-gentle-message"><span>{selectedIsPeriod ? '🌸' : '🌷'}</span><p>{selectedIsPeriod ? tr('امروز در بازه پریود ثبت‌شده هستی. لازم نیست از خودت بیشتر از توانت انتظار داشته باشی.','Today is within your tracked period. You do not need to expect more from yourself than you can give.') : selectedIsPms ? tr('امروز در بازه PMS ثبت‌شده هستی. کمی مراقبت و مهربانی با خودت می‌تواند کمک‌کننده باشد.','Today is within your tracked PMS window. A little extra care and kindness may help.') : tr('این فقط پیش‌بینی بر اساس میانگین سیکل است و ممکن است با زمان واقعی تفاوت داشته باشد.','This is only an estimate based on your average cycle and may differ from the actual timing.')}</p><button type="button" onClick={preparePeriodMessage}><MessageCircleHeart size={16}/>{tr('آماده کردن پیام برای رامین','Prepare a message for Ramin')}</button></div>}
         {periodMessage && <div className="period-message-preview"><p>{periodMessage}</p><button type="button" onClick={() => void navigator.clipboard?.writeText(periodMessage)}><Copy size={15}/>{tr('کپی پیام','Copy message')}</button></div>}
         <div className="cycle-entry"><h4>{tr('ثبت دستی یک دوره','Add a period manually')}</h4><div className="cycle-date-fields"><label>{tr('تاریخ شروع','Start date')}<input type="date" value={periodStartInput} onChange={(e) => setPeriodStartInput(e.target.value)}/></label><label>{tr('تاریخ پایان','End date')}<input type="date" min={periodStartInput || undefined} value={periodEndInput} onChange={(e) => setPeriodEndInput(e.target.value)}/></label><label>{tr('مدت PMS پیش از شروع','PMS days before start')}<input type="number" min="0" max="14" value={pmsDaysInput} onChange={(e) => setPmsDaysInput(Math.max(0, Math.min(14, Number(e.target.value))))}/></label></div><button type="button" className="primary-button" disabled={!periodStartInput || !periodEndInput || periodEndInput < periodStartInput} onClick={savePeriodCycle}><Plus size={16}/>{tr('ذخیره دوره در تاریخچه','Save period to history')}</button><p className="cycle-note">{tr('پیش‌فرض PMS پنج روز است؛ می‌توانی برای هر دوره جداگانه آن را تغییر بدهی. پیش‌بینی‌ها تقریبی‌اند و جایگزین ارزیابی پزشکی نیستند.','PMS defaults to five days and can be adjusted for each cycle. Predictions are estimates, not medical advice.')}</p></div>
         <div className="cycle-history"><h4>{tr('تاریخچه دوره‌ها','Period history')} <span>{periodCycles.length}</span></h4>{periodCycles.length ? [...periodCycles].reverse().map((cycle) => <article key={cycle.id}><div><strong>{dateLabel(cycle.startDate, language === 'fa' ? 'fa-IR' : 'en-CA')} – {dateLabel(cycle.endDate, language === 'fa' ? 'fa-IR' : 'en-CA')}</strong><small>{tr('PMS:','PMS:')} {cycle.pmsDays} {tr('روز','days')}</small></div><button type="button" aria-label={tr('حذف دوره','Delete period')} onClick={() => { if (window.confirm(tr('این دوره از تاریخچه حذف شود؟','Remove this period from history?'))) deletePeriodCycle(cycle.id) }}><Trash2 size={15}/></button></article>) : <p className="muted">{tr('هنوز دوره‌ای ثبت نشده است.','No periods recorded yet.')}</p>}</div>
