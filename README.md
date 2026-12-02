@@ -1,6 +1,6 @@
 # Us | ما دو نفر
 
-**App version:** `1.0.2.0` (four-part version; see [VERSIONING.md](VERSIONING.md)).
+**App version:** `1.0.2.1` (four-part version; see [VERSIONING.md](VERSIONING.md)).
 
 A bilingual Persian/English installable PWA for couples. Each couple uses **one dedicated shared Google account** on both partners' devices and one private Google Drive space.
 
@@ -19,7 +19,7 @@ A bilingual Persian/English installable PWA for couples. Each couple uses **one 
 
 ## Current implementation status
 - Local-first React + TypeScript + Vite PWA with IndexedDB.
-- Google Identity Services token flow and Google Drive file sync have an initial implementation.
+- Google Identity Services token flow waits for the asynchronous Google library before attempting silent session restoration after refresh. Access tokens remain in memory and are reacquired silently using the existing Google session and consent; Google may require sign-in again if the account session or consent expires.
 - Both devices must authorize the same dedicated shared Google account.
 - Drive sync is currently user-triggered from Settings; automatic background sync, conflict-safe concurrent edits, and a complete feature set are not finished. Memory photos are compressed in the browser and included in the shared data file. Menstrual-cycle records stay in device-local storage and are not sent to the shared Drive.
 - The local profile selector is not a secure login or proof of who entered a record.
@@ -51,6 +51,10 @@ npm run build
 - A shared Gmail account means both partners have equal account-level access; use a strong unique password and two-factor recovery plan agreed by both partners.
 - Offline data stays on the device until sync succeeds. Back up important data independently.
 
+
+### 1.0.2.1
+- Fixed refresh-time reconnection by waiting for Google Identity Services to finish loading before attempting silent restoration of the existing Google session and consent.
+- Kept access tokens in memory rather than persisting short-lived credentials in browser storage.
 
 ### 1.0.2.0
 - Added a separate period/PMS tracker with manual period start/end dates, adjustable PMS duration per period, saved history, average cycle length, and faint estimated next-period/PMS windows.
