@@ -295,7 +295,7 @@ export default function App() {
     try {
       let session = driveSession
       if (!session || session.expiresAt < Date.now() + 60000) {
-        session = await requestDriveAccess(driveClientId.trim(), silentReconnect)
+        session = await requestDriveAccess(driveClientId.trim(), silentReconnect, driveEmail)
         setDriveSession(session)
         setDriveEmail(session.email)
         localStorage.setItem('us-drive-connected', 'true')
