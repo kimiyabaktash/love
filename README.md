@@ -1,6 +1,6 @@
 # Us | ما دو نفر
 
-**App version:** `1.0.2.5` (four-part version; see [VERSIONING.md](VERSIONING.md)).
+**App version:** `1.0.2.6` (four-part version; see [VERSIONING.md](VERSIONING.md)).
 
 A bilingual Persian/English installable PWA for couples. Each couple uses **one dedicated shared Google account** on both partners' devices and one private Google Drive space.
 
@@ -79,3 +79,8 @@ npm run build
 ### 1.0.2.5
 - Redesigned the Memories area as a mobile-friendly scrapbook with paper cards, washi-tape accents, polaroid-style photo frames, ruled journal notes, album tags, and film-strip thumbnails.
 - Kept themed albums, multi-photo memories, automatic image compression, and the full-screen swipe-style photo viewer.
+
+
+### 1.0.2.6
+- Added Couples Quiz with three bilingual question packs, pass-the-phone answer/guess turns, mutual scoring, playful result messages, and custom questions.
+- Custom quiz questions are stored in the shared app data and follow the existing local/Drive sync model.
