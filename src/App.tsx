@@ -504,27 +504,27 @@ export default function App() {
     </section>}
 
     {section === 'dates' && <section className="content-card calendar-card">
-      <div className="calendar-head"><div><h3>{tr('تقویم دونفرهٔ ما','Our shared calendar')}</h3><p className="muted">{tr('رویدادها، چرخه بدن و برنامه‌های کاری در سه فضای جداگانه.','Events, cycle tracking and work plans in three separate spaces.')}</p></div><div className="calendar-month-nav"><button type="button" aria-label="ماه قبل" onClick={() => moveCalendarMonth(-1)}>‹</button><strong>{persianDate(monthStart,{month:'long',year:'numeric'})}</strong><button type="button" aria-label="ماه بعد" onClick={() => moveCalendarMonth(1)}>›</button></div></div>
+      <div className={`calendar-head calendar-head-${calendarTab}`}><div className="calendar-title-row"><div><h3>{tr('تقویم دونفرهٔ ما','Our shared calendar')}</h3><p className="muted">{calendarTab==='events'?tr('تقویم رویداد دونفره','Couple events calendar'):calendarTab==='period'?tr('تقویم پریود و PMS','Period & PMS calendar'):tr('تقویم کار و جلسه','Work & meetings calendar')}</p></div><div className="calendar-month-nav"><button type="button" aria-label="ماه قبل" onClick={() => moveCalendarMonth(-1)}>‹</button><strong>{persianDate(monthStart,{month:'long',year:'numeric'})}</strong><button type="button" aria-label="ماه بعد" onClick={() => moveCalendarMonth(1)}>›</button></div></div>
+      <div className="calendar-tabs calendar-tabs-top" role="tablist" aria-label={tr('انتخاب تقویم','Choose calendar')}>
+        <button type="button" role="tab" aria-selected={calendarTab==='events'} className={calendarTab==='events'?'active':''} onClick={()=>setCalendarTab('events')}><CalendarDays size={17}/><span>{tr('تقویم رویداد دونفره','Couple events')}</span></button>
+        <button type="button" role="tab" aria-selected={calendarTab==='period'} className={calendarTab==='period'?'active':''} onClick={()=>setCalendarTab('period')}><HeartPulse size={17}/><span>{tr('تقویم پریود و PMS','Period & PMS')}</span></button>
+        <button type="button" role="tab" aria-selected={calendarTab==='work'} className={calendarTab==='work'?'active':''} onClick={()=>setCalendarTab('work')}><BriefcaseBusiness size={17}/><span>{tr('تقویم کار و جلسه','Work & meetings')}</span></button>
+      </div></div>
       <div className="calendar-weekdays">{(language==='fa'?['ش','ی','د','س','چ','پ','ج']:['S','M','T','W','T','F','S']).map((day,index)=><span key={index}>{day}</span>)}</div>
       <div className="calendar-grid">
         {Array.from({ length: monthCells.offset }, (_, index) => <span className="calendar-blank" key={'blank-'+index}/>)}
         {monthCells.days.map((day) => {
-          const iso=localDateKey(day), selected=iso===selectedCalendarDate, hasEvents=(data.events??[]).some((event)=>event.date===iso), hasWork=(data.workEvents??[]).some((event)=>event.date===iso)
-          const isPeriod=sortedPeriodCycles.some((cycle)=>dayBetween(iso,cycle.startDate,cycle.endDate))
-          const isPms=!isPeriod&&sortedPeriodCycles.some((cycle)=>dayBetween(iso,addDateDays(cycle.startDate,-cycle.pmsDays),addDateDays(cycle.startDate,-1)))
-          const isForecast=!isPeriod&&!!forecastStart&&!!forecastEnd&&dayBetween(iso,forecastStart,forecastEnd)
-          const isForecastPms=!isPeriod&&!isPms&&!!forecastStart&&!!latestCycle&&dayBetween(iso,addDateDays(forecastStart,-latestCycle.pmsDays),addDateDays(forecastStart,-1))
+          const iso=localDateKey(day), selected=iso===selectedCalendarDate, hasEvents=calendarTab==='events'&&(data.events??[]).some((event)=>event.date===iso), hasWork=calendarTab==='work'&&(data.workEvents??[]).some((event)=>event.date===iso)
+          const isPeriod=calendarTab==='period'&&sortedPeriodCycles.some((cycle)=>dayBetween(iso,cycle.startDate,cycle.endDate))
+          const isPms=calendarTab==='period'&&!isPeriod&&sortedPeriodCycles.some((cycle)=>dayBetween(iso,addDateDays(cycle.startDate,-cycle.pmsDays),addDateDays(cycle.startDate,-1)))
+          const isForecast=calendarTab==='period'&&!isPeriod&&!!forecastStart&&!!forecastEnd&&dayBetween(iso,forecastStart,forecastEnd)
+          const isForecastPms=calendarTab==='period'&&!isPeriod&&!isPms&&!!forecastStart&&!!latestCycle&&dayBetween(iso,addDateDays(forecastStart,-latestCycle.pmsDays),addDateDays(forecastStart,-1))
           const classes=['calendar-day',selected?'selected':'',isPeriod?'cycle-period-day':'',isPms?'cycle-pms-day':'',isForecast||isForecastPms?'cycle-forecast-day':''].filter(Boolean).join(' ')
           return <button type="button" key={iso} className={classes} onClick={()=>setSelectedCalendarDate(iso)} aria-label={new Intl.DateTimeFormat('fa-IR',{dateStyle:'full'}).format(day)}><strong>{persianDate(day,{day:'numeric'})}</strong><span>{new Intl.DateTimeFormat('en-US-u-ca-gregory',{day:'numeric'}).format(day)}</span><small>{new Intl.DateTimeFormat('fa-IR-u-ca-islamic-umalqura',{day:'numeric'}).format(day)}</small><span className="calendar-day-dots">{(isPeriod||isForecast)&&<i className="dot-period"/>}{(isPms||isForecastPms)&&<i className="dot-pms"/>}{hasEvents&&<i className="dot-event"/>}{hasWork&&<i className="dot-work"/>}</span></button>
         })}
       </div>
       <div className="calendar-legend"><span><i className="dot-event"/> {tr('رویداد','Event')}</span><span><i className="dot-work"/> {tr('کار/جلسه','Work')}</span><span><i className="dot-period"/> {tr('پریود','Period')}</span><span><i className="dot-pms"/> PMS</span></div>
       <div className="calendar-selected-date"><strong>{persianDate(selectedDateObj,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</strong><div><span>{new Intl.DateTimeFormat('en-CA-u-ca-gregory',{dateStyle:'full'}).format(selectedDateObj)}</span><span>{new Intl.DateTimeFormat('fa-IR-u-ca-islamic-umalqura',{dateStyle:'full'}).format(selectedDateObj)}</span></div></div>
-      <div className="calendar-tabs" role="tablist" aria-label={tr('بخش‌های تقویم','Calendar sections')}>
-        <button type="button" role="tab" aria-selected={calendarTab==='events'} className={calendarTab==='events'?'active':''} onClick={()=>setCalendarTab('events')}><CalendarDays size={16}/>{tr('رویداد دونفره','Couple events')}</button>
-        <button type="button" role="tab" aria-selected={calendarTab==='period'} className={calendarTab==='period'?'active':''} onClick={()=>setCalendarTab('period')}><HeartPulse size={16}/>{tr('پریود و PMS','Period & PMS')}</button>
-        <button type="button" role="tab" aria-selected={calendarTab==='work'} className={calendarTab==='work'?'active':''} onClick={()=>setCalendarTab('work')}><BriefcaseBusiness size={16}/>{tr('کار و جلسه','Work & meetings')}</button>
-      </div>
       {calendarTab==='events' && <div className="calendar-tab-panel" role="tabpanel">
         <div className="calendar-occasions"><b>{tr('مناسبت‌های این روز','Occasions on this day')}</b>{selectedOccasions.length?selectedOccasions.map((occasion,index)=><span key={index}>✧ {occasion}</span>):<small>{tr('مناسبتی در فهرست داخلی برای این روز ثبت نشده.','No occasion listed for this date.')}</small>}</div>
         <div className="calendar-event-form"><h4>{tr('ثبت رویداد تازه','Add an event')}</h4><input value={eventTitle} onChange={event=>setEventTitle(event.target.value)} onKeyDown={event=>{if(event.key==='Enter')addCalendarEvent()}} placeholder={tr('عنوان؛ تولد، سالگرد، قرار دونفره…','Title: birthday, anniversary, date…')}/><textarea value={eventNote} onChange={event=>setEventNote(event.target.value)} placeholder={tr('توضیحات کوتاه (اختیاری)','Short note (optional)')}/><button type="button" className="primary-button" onClick={addCalendarEvent} disabled={!eventTitle.trim()}><Plus size={16}/>{tr('ثبت رویداد','Save event')}</button></div>
