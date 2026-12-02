@@ -19,6 +19,10 @@
 - Added separate cycle and PMS tracking, manual period start/end dates, editable PMS days, history, average cycle duration, and approximate forecast indicators. Cycle history is kept only on the current device and is excluded from shared Drive sync.
 - Added period/PMS day status, a gentle message composer for Ramin, dual-calendar date display, Umm al-Qura Hijri dates, and common solar/Gregorian/Hijri occasion labels.
 
+## 1.0.2.0 — 2026-12-02
+- Added separate menstrual cycle and PMS tracking, period history, average cycle/period lengths, forecast windows and independent calendar markers.
+- Added Gregorian/Persian/Umm al-Qura Hijri selected-date display, common occasion labels and a gentle prepared message for Ramin.
+
 ## Permanent version format
 
 The product version **must always contain exactly four numeric components**:
