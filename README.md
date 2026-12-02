@@ -21,7 +21,7 @@ A bilingual Persian/English installable PWA for couples. Each couple uses **one 
 - Local-first React + TypeScript + Vite PWA with IndexedDB.
 - Google Identity Services token flow and Google Drive file sync have an initial implementation.
 - Both devices must authorize the same dedicated shared Google account.
-- Drive sync is currently user-triggered from Settings; automatic background sync, media uploads, conflict-safe concurrent edits, and a complete feature set are not finished.
+- Drive sync is currently user-triggered from Settings; automatic background sync, conflict-safe concurrent edits, and a complete feature set are not finished. Memory photos are compressed in the browser and included in the shared data file.
 - The local profile selector is not a secure login or proof of who entered a record.
 
 ## Google setup
