@@ -2,7 +2,12 @@
 
 ## Current release
 
-**1.0.2.0** — 2026-12-02
+**1.0.2.1** — 2026-12-02
+
+- Fixed refresh-time Google Drive reconnection by waiting for the asynchronously loaded Google Identity Services library before silently restoring the previously authorized session.
+- Access tokens remain memory-only; the app requests a fresh token silently from the existing Google session instead of storing short-lived credentials in local storage.
+
+**Previous release: 1.0.2.0** — 2026-12-02
 
 - Added separate period/PMS tracking, manual start/end dates, configurable PMS duration, cycle history, average cycle length, and estimated next-period/PMS windows.
 - Added Persian/Gregorian/Umm al-Qura Hijri date display, common calendar occasions, and a gentle message composer for Ramin.
