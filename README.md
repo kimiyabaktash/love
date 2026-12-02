@@ -1,6 +1,6 @@
 # Us | ما دو نفر
 
-**App version:** `1.0.2.6` (four-part version; see [VERSIONING.md](VERSIONING.md)).
+**App version:** `1.0.2.7` (four-part version; see [VERSIONING.md](VERSIONING.md)).
 
 A bilingual Persian/English installable PWA for couples. Each couple uses **one dedicated shared Google account** on both partners' devices and one private Google Drive space.
 
@@ -84,3 +84,9 @@ npm run build
 ### 1.0.2.6
 - Added Couples Quiz with three bilingual question packs, pass-the-phone answer/guess turns, mutual scoring, playful result messages, and custom questions.
 - Custom quiz questions are stored in the shared app data and follow the existing local/Drive sync model.
+
+
+### 1.0.2.7
+- Reworked the calendar into three switchable tabs: shared events, private period/PMS tracking, and shared work/meeting schedules.
+- Added work entries with owner, date, start/end time, and notes; work markers appear on calendar days.
+- Changed the mobile bottom navigation to a visible two-row layout so Couples Quiz is not hidden in horizontal overflow.
