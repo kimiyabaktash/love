@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Heart, Home, Smile, Images, Music2, Sparkles, CalendarDays, Wallet, Settings, HeartPulse, Copy, MessageCircle, Plus, Cloud, CloudOff, Send, BookHeart, Trash2, Pencil, X, ChevronLeft, ChevronRight, FolderPlus, ImagePlus, Gamepad2, Sparkles as SparklesIcon, CheckCircle2, Trophy } from 'lucide-react'
+import { Heart, Home, Smile, Images, Music2, Sparkles, CalendarDays, Wallet, Settings, HeartPulse, Copy, MessageCircle, Plus, Cloud, CloudOff, Send, BookHeart, Trash2, Pencil, X, ChevronLeft, ChevronRight, FolderPlus, ImagePlus, Gamepad2, Sparkles as SparklesIcon, Trophy } from 'lucide-react'
 import { openDB } from 'idb'
 import type { LocalState, PeriodCycle, QuizQuestion } from './types'
 import { APP_VERSION } from './version'
@@ -391,9 +391,6 @@ export default function App() {
   const quizQuestionIndex = Math.floor(quizRound / 4)
   const quizStage = quizRound % 4
   const quizCurrent = activeQuizQuestions[quizQuestionIndex]
-  const quizParticipants = ['Kimia','Ramin'] as const
-  const quizActor = quizStage === 0 ? 'Kimia' : quizStage === 1 ? 'Ramin' : quizStage === 2 ? 'Ramin' : 'Kimia'
-  const quizTarget = quizStage === 1 ? 'Kimia' : quizStage === 3 ? 'Ramin' : null
   const quizKey = quizCurrent?.id ?? ''
   const submitQuizChoice = () => {
     if (quizSelected === null || !quizCurrent) return
