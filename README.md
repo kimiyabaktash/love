@@ -1,6 +1,6 @@
 # Us | ما دو نفر
 
-**App version:** `1.0.2.1` (four-part version; see [VERSIONING.md](VERSIONING.md)).
+**App version:** `1.0.2.2` (four-part version; see [VERSIONING.md](VERSIONING.md)).
 
 A bilingual Persian/English installable PWA for couples. Each couple uses **one dedicated shared Google account** on both partners' devices and one private Google Drive space.
 
@@ -55,6 +55,10 @@ npm run build
 ### 1.0.2.1
 - Fixed refresh-time reconnection by waiting for Google Identity Services to finish loading before attempting silent restoration of the existing Google session and consent.
 - Kept access tokens in memory rather than persisting short-lived credentials in browser storage.
+
+### 1.0.2.2
+- Changed automatic Google Drive session restoration to use `prompt: none`, preventing the account picker from appearing during silent reconnect.
+- Deduplicated overlapping OAuth token requests, including duplicate startup effects.
 
 ### 1.0.2.0
 - Added a separate period/PMS tracker with manual period start/end dates, adjustable PMS duration per period, saved history, average cycle length, and faint estimated next-period/PMS windows.
