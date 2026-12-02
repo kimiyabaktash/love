@@ -94,3 +94,9 @@ npm run build
 
 ### 1.0.2.8
 - Finalized the calendar tab layout, work schedule entries, and a two-row mobile navigation that keeps all sections, including Couples Quiz, visible.
+
+
+### 1.0.2.9
+- Moved the three calendar selectors into the header beside the calendar title.
+- Added distinct sky-blue/green, magenta/purple, and orange/gold visual themes for events, period/PMS, and work calendars.
+- Calendar markers now show only the selected calendar's category; improved date-number contrast.
