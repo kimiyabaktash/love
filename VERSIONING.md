@@ -2,7 +2,7 @@
 
 ## Current release
 
-**1.0.1.9** — 2026-12-02
+**1.0.2.0** — 2026-12-02
 
 - Added edit and delete controls for memories.
 - Memory deletions are retained as sync markers so removed memories do not reappear on the other device.\n\n- Added dream deletion with a confirmation prompt.\n- Added deletion markers so a removed dream does not reappear when the two devices synchronize.\n\n- Added a delete control to every dream, with a confirmation prompt to prevent accidental removal.
@@ -14,6 +14,10 @@
 ## 1.0.1.9 — 2026-12-02
 - Upgraded Memories to themed albums; each memory can contain up to 10 photos.
 - Added in-browser image resizing and JPEG compression before saving, plus a full-screen viewer with photo navigation, date, and memory text.
+
+## 1.0.2.0 — 2026-12-02
+- Added separate cycle and PMS tracking, manual period start/end dates, editable PMS days, history, average cycle duration, and approximate forecast indicators.
+- Added period/PMS day status, a gentle message composer for Ramin, dual-calendar date display, Umm al-Qura Hijri dates, and common solar/Gregorian/Hijri occasion labels.
 
 ## Permanent version format
 
