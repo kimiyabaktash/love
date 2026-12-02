@@ -1,6 +1,6 @@
 # Us | ما دو نفر
 
-**App version:** `1.0.2.8` (four-part version; see [VERSIONING.md](VERSIONING.md)).
+**App version:** `1.0.3.1` (four-part version; see [VERSIONING.md](VERSIONING.md)).
 
 A bilingual Persian/English installable PWA for couples. Each couple uses **one dedicated shared Google account** on both partners' devices and one private Google Drive space.
 
@@ -104,3 +104,8 @@ npm run build
 
 ### 1.0.3.0
 - Added a shared couple entertainment area with a spinning lucky wheel, editable surprise/decision items, and a disagreement tracker with status and partner viewpoints.
+
+
+### 1.0.3.1
+- Redesigned the shared music journal as an editorial scrapbook with decorative vinyl records and non-functional player-strip artwork; no audio files or playback engine are used.
+- Kept song entries text-only with title, artist, mood, registration date, shared memory, and an optional external link; expanded search to include mood.
