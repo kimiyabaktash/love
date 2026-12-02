@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Heart, Home, Smile, Images, Music2, Sparkles, CalendarDays, Wallet, Settings, Plus, Cloud, CloudOff, Send, BookHeart, Trash2, Pencil, X } from 'lucide-react'
+import { Heart, Home, Smile, Images, Music2, Sparkles, CalendarDays, Wallet, Settings, Plus, Cloud, CloudOff, Send, BookHeart, Trash2, Pencil, X, ChevronLeft, ChevronRight, FolderPlus, ImagePlus } from 'lucide-react'
 import { openDB } from 'idb'
 import type { LocalState } from './types'
 import { APP_VERSION } from './version'
@@ -67,6 +67,13 @@ export default function App() {
   const [dreamTitle, setDreamTitle] = useState('')
   const [memoryTitle, setMemoryTitle] = useState('')
   const [memoryNote, setMemoryNote] = useState('')
+  const [memoryAlbumId, setMemoryAlbumId] = useState('')
+  const [albumTitle, setAlbumTitle] = useState('')
+  const [activeAlbumId, setActiveAlbumId] = useState('all')
+  const [pendingPhotos, setPendingPhotos] = useState<string[]>([])
+  const [compressingPhotos, setCompressingPhotos] = useState(false)
+  const [photoError, setPhotoError] = useState('')
+  const [lightbox, setLightbox] = useState<{ memoryId: string; index: number } | null>(null)
   const [editingMemoryId, setEditingMemoryId] = useState<string | null>(null)
   const [heldDreamId, setHeldDreamId] = useState<string | null>(null)
   const dreamHoldTimer = useRef<number | null>(null)
@@ -92,6 +99,21 @@ export default function App() {
   const [musicSearch, setMusicSearch] = useState('')
   const [musicMoodFilter, setMusicMoodFilter] = useState('all')
 
+  useEffect(() => {
+    if (!lightbox) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setLightbox(null)
+      if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') setLightbox((current) => {
+        if (!current) return current
+        const count = data.memories.find((item) => item.id === current.memoryId)?.photos?.length ?? 0
+        if (!count) return null
+        const delta = event.key === 'ArrowRight' ? -1 : 1
+        return { ...current, index: (current.index + delta + count) % count }
+      })
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [lightbox, data.memories])
   useEffect(() => { document.documentElement.lang = language; document.documentElement.dir = language === 'fa' ? 'rtl' : 'ltr' }, [language])
 
   useEffect(() => {
@@ -174,23 +196,52 @@ export default function App() {
     setData((current) => ({ ...current, dreams: current.dreams.filter((dream) => dream.id !== id), deletedDreamIds: [...new Set([...(current.deletedDreamIds ?? []), id])] }))
     setHeldDreamId(null)
   }
+  const createMemoryAlbum = () => {
+    if (!albumTitle.trim()) return
+    const album = { id: crypto.randomUUID(), title: albumTitle.trim(), createdAt: new Date().toISOString() }
+    setData((current) => ({ ...current, albums: [...(current.albums ?? []), album] }))
+    setMemoryAlbumId(album.id); setActiveAlbumId(album.id); setAlbumTitle('')
+  }
+  const compressMemoryImage = async (file: File): Promise<string> => {
+    if (!file.type.startsWith('image/')) throw new Error('فقط فایل تصویری انتخاب کن.')
+    const bitmap = await createImageBitmap(file)
+    const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height))
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale)); canvas.height = Math.max(1, Math.round(bitmap.height * scale))
+    const context = canvas.getContext('2d')
+    if (!context) { bitmap.close(); throw new Error('فشرده‌سازی تصویر در این مرورگر ممکن نشد.') }
+    context.fillStyle = '#fff'; context.fillRect(0, 0, canvas.width, canvas.height); context.drawImage(bitmap, 0, 0, canvas.width, canvas.height); bitmap.close()
+    let blob: Blob = await new Promise((resolve, reject) => canvas.toBlob((value) => value ? resolve(value) : reject(new Error('تبدیل تصویر ناموفق بود.')), 'image/jpeg', 0.76))
+    if (blob.size > 450 * 1024) blob = await new Promise((resolve, reject) => canvas.toBlob((value) => value ? resolve(value) : reject(new Error('فشرده‌سازی تصویر ناموفق بود.')), 'image/jpeg', 0.58))
+    if (blob.size > 900 * 1024) throw new Error('حجم عکس پس از فشرده‌سازی هنوز زیاد است؛ لطفاً عکس کوچک‌تری انتخاب کن.')
+    return await new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result)); reader.onerror = () => reject(new Error('خواندن تصویر ناموفق بود.')); reader.readAsDataURL(blob) })
+  }
+  const handleMemoryPhotos = async (files: FileList | null) => {
+    if (!files?.length) return
+    const chosen = Array.from(files)
+    if (pendingPhotos.length + chosen.length > 10) { setPhotoError('برای هر خاطره حداکثر ۱۰ عکس می‌توانی اضافه کنی.'); return }
+    setCompressingPhotos(true); setPhotoError('')
+    try { const compressed = await Promise.all(chosen.map(compressMemoryImage)); setPendingPhotos((current) => [...current, ...compressed]) }
+    catch (error) { setPhotoError(error instanceof Error ? error.message : 'فشرده‌سازی عکس انجام نشد.') }
+    finally { setCompressingPhotos(false) }
+  }
   const addMemory = () => {
     if (!memoryTitle.trim()) return
     if (editingMemoryId) {
-      setData((current) => ({ ...current, memories: current.memories.map((memory) => memory.id === editingMemoryId ? { ...memory, title: memoryTitle.trim(), note: memoryNote.trim() } : memory) }))
+      setData((current) => ({ ...current, memories: current.memories.map((memory) => memory.id === editingMemoryId ? { ...memory, title: memoryTitle.trim(), note: memoryNote.trim(), albumId: memoryAlbumId || memory.albumId, photos: [...(memory.photos ?? []), ...pendingPhotos] } : memory) }))
       setEditingMemoryId(null)
     } else {
-      setData((current) => ({ ...current, memories: [{ id: crypto.randomUUID(), title: memoryTitle.trim(), note: memoryNote.trim(), createdAt: new Date().toISOString() }, ...current.memories] }))
+      setData((current) => ({ ...current, memories: [{ id: crypto.randomUUID(), title: memoryTitle.trim(), note: memoryNote.trim(), createdAt: new Date().toISOString(), albumId: memoryAlbumId || undefined, photos: pendingPhotos }, ...current.memories] }))
     }
-    setMemoryTitle(''); setMemoryNote('')
+    setMemoryTitle(''); setMemoryNote(''); setPendingPhotos([]); setMemoryAlbumId(''); setPhotoError('')
   }
   const editMemory = (id: string) => {
     const memory = data.memories.find((item) => item.id === id)
     if (!memory) return
-    setMemoryTitle(memory.title); setMemoryNote(memory.note); setEditingMemoryId(id)
+    setMemoryTitle(memory.title); setMemoryNote(memory.note); setMemoryAlbumId(memory.albumId ?? ''); setPendingPhotos([]); setEditingMemoryId(id)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
-  const cancelMemoryEdit = () => { setEditingMemoryId(null); setMemoryTitle(''); setMemoryNote('') }
+  const cancelMemoryEdit = () => { setEditingMemoryId(null); setMemoryTitle(''); setMemoryNote(''); setMemoryAlbumId(''); setPendingPhotos([]); setPhotoError('') }
   const deleteMemory = (id: string) => {
     setData((current) => ({ ...current, memories: current.memories.filter((memory) => memory.id !== id), deletedMemoryIds: [...new Set([...(current.deletedMemoryIds ?? []), id])] }))
     if (editingMemoryId === id) cancelMemoryEdit()
@@ -273,7 +324,28 @@ export default function App() {
       <article className="feature-card quote-card"><span>«</span><p>فاصله فقط جای ما را عوض می‌کند، نه جایی را که در دل هم داریم.</p><small>{tr('برای روزهای دوری ♡','For the days apart ♡')}</small></article>
     </div>}
     {section === 'mood' && <section className="content-card"><h3>{tr('امروز دلت چه رنگی است؟','How is your heart today?')}</h3><p className="muted">{tr('یک حال را انتخاب کن؛ اگر خواستی چند کلمه هم برای نفر دیگر بنویس.','Choose a mood, and leave a few words for the other person if you like.')}</p><div className="mood-grid">{moods.map((mood) => <button className="mood-choice" key={mood.label} onClick={() => addMood(mood.emoji, mood.label)}><span>{mood.emoji}</span>{language === 'fa' ? mood.label : mood.en}</button>)}</div><textarea value={moodNote} onChange={(event) => setMoodNote(event.target.value)} placeholder={tr('اگر دوست داری چیزی هم بگو…','Add a note if you like…')}/><h3 className="subheading">{tr('آخرین حال‌های ثبت‌شده','Recent check-ins')}</h3><div className="entry-list">{data.moods.slice(0, 8).map((mood) => <div className="entry" key={mood.id}><b>{mood.emoji}</b><div><strong>{mood.owner === 'Partner 1' || mood.owner === 'Kimia' ? tr('کیمیا','Kimia') : tr('رامین','Ramin')} · {language === 'fa' ? mood.label : (moods.find((item) => item.label === mood.label)?.en ?? mood.label)}</strong><small>{mood.note || 'بدون توضیح'} · {new Intl.DateTimeFormat('fa-IR', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(mood.createdAt))}</small></div></div>)}</div></section>}
-    {section === 'memories' && <section className="content-card"><h3>{editingMemoryId ? 'ویرایش خاطره' : 'خاطره‌ای برای نگه‌داشتن'}</h3><p className="muted">یادداشت‌ها ابتدا روی دستگاه ذخیره می‌شوند. برای دیدن آن‌ها در گوشی دیگر، همگام‌سازی Drive را از تنظیمات اجرا کن.</p><input value={memoryTitle} onChange={(event) => setMemoryTitle(event.target.value)} placeholder={tr('عنوان خاطره، مثلاً اولین تماس تصویری','Memory title, e.g. our first video call')}/><textarea value={memoryNote} onChange={(event) => setMemoryNote(event.target.value)} placeholder={tr('جزئیات، مکان، تاریخ یا حسی که داشتی…','Details, place, date or how it felt…')}/><div className="memory-form-actions"><button className="primary-button" onClick={addMemory}><Plus size={17}/> {editingMemoryId ? 'ذخیره ویرایش' : 'ذخیره خاطره'}</button>{editingMemoryId && <button type="button" className="memory-cancel" onClick={cancelMemoryEdit}><X size={16}/> انصراف</button>}</div><div className="entry-list">{data.memories.map((memory) => <div className="entry memory-entry" key={memory.id}><span className="icon-bubble"><BookHeart size={17}/></span><div className="memory-copy"><strong>{memory.title}</strong><small>{memory.note} · {new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium' }).format(new Date(memory.createdAt))}</small></div><div className="memory-actions"><button type="button" className="memory-edit" title="ویرایش خاطره" aria-label={`ویرایش خاطره ${memory.title}`} onClick={() => editMemory(memory.id)}><Pencil size={16}/></button><button type="button" className="memory-delete" title="حذف خاطره" aria-label={`حذف خاطره ${memory.title}`} onClick={() => { if (window.confirm(`خاطره «${memory.title}» حذف شود؟`)) deleteMemory(memory.id) }}><Trash2 size={16}/></button></div></div>)}</div></section>}
+    {section === 'memories' && <section className="content-card memory-library">
+      <div className="memory-library-heading"><div><h3>{tr('آلبوم خاطرات ما','Our memory albums')}</h3><p className="muted">{tr('لحظه‌ها را کنار هم بچینید؛ هر آلبوم یک تکه از داستان شماست.','Collect your moments; each album is a little chapter of your story.')}</p></div><span className="memory-heart">♡</span></div>
+      <div className="album-create"><input value={albumTitle} onChange={(event) => setAlbumTitle(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') createMemoryAlbum() }} placeholder={tr('نام یک آلبوم تازه؛ مثلاً سفرها','New album name, e.g. Our trips')}/><button type="button" className="soft-button" onClick={createMemoryAlbum} disabled={!albumTitle.trim()}><FolderPlus size={16}/>{tr('ساخت آلبوم','Create album')}</button></div>
+      <div className="album-tabs"><button type="button" className={activeAlbumId === 'all' ? 'album-tab active' : 'album-tab'} onClick={() => setActiveAlbumId('all')}>{tr('همه خاطرات','All memories')} <span>{data.memories.length}</span></button>{(data.albums ?? []).map((album) => <button type="button" key={album.id} className={activeAlbumId === album.id ? 'album-tab active' : 'album-tab'} onClick={() => setActiveAlbumId(album.id)}>{album.title}<span>{data.memories.filter((memory) => memory.albumId === album.id).length}</span></button>)}</div>
+      <div className="memory-form"><h4>{editingMemoryId ? tr('ویرایش خاطره','Edit memory') : tr('ثبت یک خاطره تازه','Add a new memory')}</h4>
+        <input value={memoryTitle} onChange={(event) => setMemoryTitle(event.target.value)} placeholder={tr('عنوان خاطره، مثلاً اولین تماس تصویری','Memory title, e.g. our first video call')}/>
+        <textarea value={memoryNote} onChange={(event) => setMemoryNote(event.target.value)} placeholder={tr('جزئیات، مکان، تاریخ یا حسی که داشتی…','Details, place, date or how it felt…')}/>
+        <label className="memory-album-select">{tr('آلبوم','Album')}<select value={memoryAlbumId} onChange={(event) => setMemoryAlbumId(event.target.value)}><option value="">{tr('بدون آلبوم','No album')}</option>{(data.albums ?? []).map((album) => <option key={album.id} value={album.id}>{album.title}</option>)}</select></label>
+        <label className="photo-picker"><ImagePlus size={18}/><span>{tr('افزودن عکس‌ها','Add photos')}</span><small>{tr('عکس‌ها قبل از ذخیره خودکار فشرده می‌شوند · حداکثر ۱۰ عکس','Photos are automatically compressed before saving · up to 10')}</small><input type="file" accept="image/*" multiple onChange={(event) => { void handleMemoryPhotos(event.target.files); event.currentTarget.value = '' }}/></label>
+        {compressingPhotos && <p className="photo-status">{tr('در حال بهینه‌سازی عکس‌ها…','Optimizing photos…')}</p>}{photoError && <p className="photo-error" role="alert">{photoError}</p>}
+        {pendingPhotos.length > 0 && <div className="pending-photo-grid">{pendingPhotos.map((photo, index) => <div key={index}><img src={photo} alt="پیش‌نمایش عکس"/><button type="button" aria-label="حذف عکس انتخاب‌شده" onClick={() => setPendingPhotos((current) => current.filter((_, i) => i !== index))}><X size={14}/></button></div>)}</div>}
+        <div className="memory-form-actions"><button className="primary-button" onClick={addMemory} disabled={compressingPhotos || !memoryTitle.trim()}><Plus size={17}/>{editingMemoryId ? tr('ذخیره ویرایش','Save changes') : tr('ذخیره خاطره','Save memory')}</button>{editingMemoryId && <button type="button" className="memory-cancel" onClick={cancelMemoryEdit}><X size={16}/>{tr('انصراف','Cancel')}</button>}</div>
+      </div>
+      <div className="memory-album-grid">{(activeAlbumId === 'all' ? data.memories : data.memories.filter((memory) => memory.albumId === activeAlbumId)).map((memory) => { const album = (data.albums ?? []).find((item) => item.id === memory.albumId); const photos = memory.photos ?? []; return <article className="memory-album-card" key={memory.id}>
+        <div className="memory-photo-cover">{photos[0] ? <button type="button" onClick={() => setLightbox({ memoryId: memory.id, index: 0 })} aria-label={tr('باز کردن عکس','Open photo')}><img src={photos[0]} alt={memory.title}/></button> : <div className="memory-no-photo"><BookHeart size={28}/><span>{tr('یک لحظه برای همیشه','A moment to keep')}</span></div>}{photos.length > 1 && <span className="photo-count"><Images size={13}/>{photos.length}</span>}</div>
+        <div className="memory-card-copy"><small>{album?.title ?? tr('خاطرهٔ آزاد','Unsorted memory')}</small><h4>{memory.title}</h4><p>{memory.note}</p><time>{new Intl.DateTimeFormat(language === 'fa' ? 'fa-IR' : 'en-CA', { dateStyle: 'medium' }).format(new Date(memory.createdAt))}</time></div>
+        {photos.length > 1 && <div className="memory-thumbnails">{photos.slice(1, 5).map((photo, index) => <button type="button" key={index} onClick={() => setLightbox({ memoryId: memory.id, index: index + 1 })}><img src={photo} alt={tr('عکس خاطره','Memory photo')}/></button>)}{photos.length > 5 && <span>+{photos.length - 5}</span>}</div>}
+        <div className="memory-actions"><button type="button" className="memory-edit" title={tr('ویرایش خاطره','Edit memory')} onClick={() => editMemory(memory.id)}><Pencil size={16}/></button><button type="button" className="memory-delete" title={tr('حذف خاطره','Delete memory')} onClick={() => { if (window.confirm(tr('این خاطره حذف شود؟','Delete this memory?'))) deleteMemory(memory.id) }}><Trash2 size={16}/></button></div>
+      </article>})}</div>
+      {(activeAlbumId === 'all' ? data.memories : data.memories.filter((memory) => memory.albumId === activeAlbumId)).length === 0 && <div className="music-empty"><BookHeart size={28}/><strong>{tr('هنوز خاطره‌ای در این آلبوم نیست','No memories in this album yet')}</strong><span>{tr('اولین لحظه‌تان را ثبت کنید.','Save your first moment here.')}</span></div>}
+      {lightbox && (() => { const memory = data.memories.find((item) => item.id === lightbox.memoryId); const photos = memory?.photos ?? []; const photo = photos[lightbox.index]; return memory && photo ? <div className="memory-lightbox" role="dialog" aria-modal="true" aria-label={tr('نمایش عکس خاطره','Memory photo viewer')} onClick={() => setLightbox(null)}><button type="button" className="lightbox-close" aria-label={tr('بستن','Close')} onClick={() => setLightbox(null)}><X size={24}/></button>{photos.length > 1 && <button type="button" className="lightbox-prev" aria-label={tr('عکس قبلی','Previous photo')} onClick={(event) => { event.stopPropagation(); setLightbox({ memoryId: memory.id, index: (lightbox.index - 1 + photos.length) % photos.length }) }}><ChevronRight size={28}/></button>}<div className="lightbox-content" onClick={(event) => event.stopPropagation()}><img src={photo} alt={memory.title}/><div className="lightbox-caption"><span>{lightbox.index + 1} / {photos.length}</span><h3>{memory.title}</h3><time>{new Intl.DateTimeFormat(language === 'fa' ? 'fa-IR' : 'en-CA', { dateStyle: 'full' }).format(new Date(memory.createdAt))}</time><p>{memory.note}</p></div></div>{photos.length > 1 && <button type="button" className="lightbox-next" aria-label={tr('عکس بعدی','Next photo')} onClick={(event) => { event.stopPropagation(); setLightbox({ memoryId: memory.id, index: (lightbox.index + 1) % photos.length }) }}><ChevronLeft size={28}/></button>}</div> : null })()}
+    </section>}
     {section === 'dreams' && <section className="content-card"><h3>{tr('چه رؤیایی را با هم زندگی کنیم؟','What dream shall we make real together?')}</h3><p className="muted">{tr('از آرزوهای کوچک تا برنامه‌های بزرگ آینده.','From little wishes to big plans for the future.')}</p><div className="inline-form"><input value={dreamTitle} onChange={(event) => setDreamTitle(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') addDream() }} placeholder={tr('مثلاً اولین سفر دونفره','e.g. Our first trip together')}/><button className="primary-button compact" onClick={addDream}><Plus size={17}/> افزودن</button></div><div className="entry-list">{data.dreams.map((dream) => <div className={heldDreamId === dream.id ? "dream-entry dream-held" : "dream-entry"} key={dream.id} onPointerDown={() => startDreamHold(dream.id)} onPointerUp={clearDreamHold} onPointerLeave={clearDreamHold} onPointerCancel={clearDreamHold} onContextMenu={(event) => { event.preventDefault(); clearDreamHold(); setHeldDreamId(dream.id) }}><input type="checkbox" aria-label={`علامت‌گذاری «${dream.title}» به‌عنوان انجام‌شده`} checked={dream.done} onChange={() => setData((current) => ({ ...current, dreams: current.dreams.map((item) => item.id === dream.id ? { ...item, done: !item.done } : item) }))}/><span className={dream.done ? "dream-done" : ""}>{dream.title}</span>{dream.done && <small>{tr('انجام شد ✨','Done ✨')}</small>}{heldDreamId === dream.id && <button type="button" className="dream-delete" aria-label={`حذف رؤیای ${dream.title}`} title="حذف رؤیا" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); if (window.confirm(`رؤیای «${dream.title}» حذف شود؟`)) deleteDream(dream.id); else setHeldDreamId(null) }}><Trash2 size={16}/> حذف</button>}</div>)}</div></section>}
     {section === 'music' && <section className="content-card music-library">
       <div className="music-intro"><span className="music-icon"><Music2 size={22}/></span><div><h3>{tr('موسیقیِ ما','Our music')}</h3><p className="muted">{tr('آهنگ‌هایی که بخشی از داستان دونفرهٔ ما شده‌اند.','Songs that became part of our story.')}</p></div></div>
