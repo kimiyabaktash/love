@@ -34,7 +34,17 @@ async function waitForGoogleIdentity(timeoutMs = 15000): Promise<void> {
   }
 }
 
-export async function requestDriveAccess(clientId: string, silent = false): Promise<DriveSession> {
+let accessRequestInFlight: Promise<DriveSession> | null = null
+
+export function requestDriveAccess(clientId: string, silent = false): Promise<DriveSession> {
+  if (accessRequestInFlight) return accessRequestInFlight
+  const request = requestDriveAccessOnce(clientId, silent)
+  accessRequestInFlight = request
+  void request.finally(() => { if (accessRequestInFlight === request) accessRequestInFlight = null }).catch(() => undefined)
+  return request
+}
+
+async function requestDriveAccessOnce(clientId: string, silent: boolean): Promise<DriveSession> {
   if (!clientId) throw new Error('شناسه OAuth گوگل هنوز در تنظیمات پروژه وارد نشده است.')
   // The GIS script is loaded asynchronously. Wait for it before attempting
   // silent restoration so a fast app startup does not force a manual reconnect.
@@ -59,9 +69,9 @@ export async function requestDriveAccess(clientId: string, silent = false): Prom
       },
       error_callback: (error) => reject(new Error(error.message || 'ورود گوگل ناموفق بود.')),
     })
-    // An empty prompt reuses the existing Google session and prior consent.
-    // Google may still ask interactively if the account session/consent expired.
-    client.requestAccessToken(silent ? { prompt: '' } : { prompt: 'select_account' })
+    // `none` forbids account-picker UI during restoration. If Google cannot
+    // restore silently, the request fails and the user can reconnect manually.
+    client.requestAccessToken(silent ? { prompt: 'none' } : { prompt: 'select_account' })
   })
 }
 
