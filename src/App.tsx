@@ -24,7 +24,16 @@ const dayBetween = (key: string, start: string, end: string) => dayNumber(key) >
 const dateLabel = (key: string, locale: string) => new Intl.DateTimeFormat(locale === 'fa-IR' ? 'fa-IR-u-ca-persian' : 'en-CA-u-ca-gregory', { dateStyle: 'medium' }).format(dateFromKey(key))
 const DB_NAME = 'us-couple-local'
 const STORE = 'workspace'
-const initial: LocalState = { moods: [], dreams: [], memories: [], music: [], deletedDreamIds: [] }
+const initial: LocalState = { moods: [], dreams: [], memories: [], music: [], deletedDreamIds: [], wheelItems: [
+  { id: 'surprise-1', category: 'surprise', text: 'برام یه ویس عاشقانه بفرست 💌' },
+  { id: 'surprise-2', category: 'surprise', text: 'انتخاب فیلم با من 🎬' },
+  { id: 'surprise-3', category: 'surprise', text: 'یه سورپرایز کوچولو برام بگیر 🎁' },
+  { id: 'surprise-4', category: 'surprise', text: 'یه آهنگ برای هم بفرستید 🎵' },
+  { id: 'decision-1', category: 'decision', text: 'این بار کیمیا انتخاب کند' },
+  { id: 'decision-2', category: 'decision', text: 'این بار رامین انتخاب کند' },
+  { id: 'decision-3', category: 'decision', text: 'نوبتی انتخاب کنید؛ هر نفر یک پیشنهاد' },
+  { id: 'decision-4', category: 'decision', text: 'هر کدام یک دلیل بگویید و باهم تصمیم بگیرید' },
+] }
 
 // navigator.onLine can be inaccurate on some Android browsers and installed PWAs.
 // Confirm reachability against the app's own origin instead of trusting that flag alone.
