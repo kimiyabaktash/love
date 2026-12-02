@@ -2,7 +2,7 @@
 
 ## Current release
 
-**1.0.1.3** — 2026-12-02
+**1.0.1.9** — 2026-12-02
 
 - Added edit and delete controls for memories.
 - Memory deletions are retained as sync markers so removed memories do not reappear on the other device.\n\n- Added dream deletion with a confirmation prompt.\n- Added deletion markers so a removed dream does not reappear when the two devices synchronize.\n\n- Added a delete control to every dream, with a confirmation prompt to prevent accidental removal.
@@ -10,6 +10,10 @@
 - Fixed false offline detection on browsers/PWAs by checking reachability against the app origin before syncing.
 - Re-enabled manual Drive sync attempts when the browser's `navigator.onLine` value is inaccurate.
 - Established the mandatory four-component version format.
+
+## 1.0.1.9 — 2026-12-02
+- Upgraded Memories to themed albums; each memory can contain up to 10 photos.
+- Added in-browser image resizing and JPEG compression before saving, plus a full-screen viewer with photo navigation, date, and memory text.
 
 ## Permanent version format
 
