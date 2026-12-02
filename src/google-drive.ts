@@ -130,8 +130,6 @@ export async function syncSharedData(token: string, local: LocalState): Promise<
   const deletedEventIds = [...new Set([...(local.deletedEventIds ?? []), ...(remote?.deletedEventIds ?? [])])]
   const deletedEventSet = new Set(deletedEventIds)
   const deletedMusicIds = [...new Set([...(local.deletedMusicIds ?? []), ...(remote?.deletedMusicIds ?? [])])]
-  const deletedPeriodCycleIds = [...new Set([...(local.deletedPeriodCycleIds ?? []), ...(remote?.deletedPeriodCycleIds ?? [])])]
-  const deletedPeriodCycleSet = new Set(deletedPeriodCycleIds)
   const deletedMusicSet = new Set(deletedMusicIds)
   const combined: LocalState = remote ? {
     moods: merge(local.moods, remote.moods ?? []),
@@ -139,14 +137,12 @@ export async function syncSharedData(token: string, local: LocalState): Promise<
     memories: merge(local.memories, remote.memories ?? []).filter((memory) => !deletedMemorySet.has(memory.id)),
     albums: merge(local.albums ?? [], remote.albums ?? []),
     events: merge(local.events ?? [], remote.events ?? []).filter((event) => !deletedEventSet.has(event.id)),
-    periodCycles: merge(local.periodCycles ?? [], remote.periodCycles ?? []).filter((cycle) => !deletedPeriodCycleSet.has(cycle.id)),
-    deletedPeriodCycleIds,
     music: merge(local.music ?? [], remote.music ?? []).filter((track) => !deletedMusicSet.has(track.id)),
     deletedMusicIds,
     deletedDreamIds,
     deletedMemoryIds,
     deletedEventIds,
-  } : { ...local, deletedDreamIds, deletedMemoryIds, deletedEventIds, deletedMusicIds, deletedPeriodCycleIds }
+  } : { ...local, deletedDreamIds, deletedMemoryIds, deletedEventIds, deletedMusicIds }
   await pushSharedData(token, combined)
   return combined
 }
