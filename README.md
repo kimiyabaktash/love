@@ -1,6 +1,6 @@
 # Us | ما دو نفر
 
-**App version:** `1.0.7.0` (four-part version; see [VERSIONING.md](VERSIONING.md)).
+**App version:** `1.0.8.0` (four-part version; see [VERSIONING.md](VERSIONING.md)).
 
 A bilingual Persian/English installable PWA for couples. Each couple uses **one dedicated shared Google account** on both partners' devices and one private Google Drive space.
 
@@ -131,3 +131,9 @@ npm run build
 ### 1.0.7.0
 - Added “Our Letters & Little Thoughts” with separate future and past collections, author colors, typed notes, and compressed letter-photo uploads with full-screen viewing.
 - Moved the existing time capsule into the letters area; legacy capsules remain visible and date-locked entries become readable in the past collection after their unlock date.
+
+
+### 1.0.8.0
+- Combined music, films, series, and books into one shared-taste page with four switchable tabs; the bottom navigation no longer has separate entries for these categories.
+- Added a short shared note and the “In progress” status to media entries while preserving older saved statuses and individual Kimia/Ramin ratings and notes.
+- Kept the scrapbook vinyl music cards text-only, with no audio upload, and retained the letters/time-capsule collection in its own tab.
