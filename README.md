@@ -1,6 +1,6 @@
 # Us | ما دو نفر
 
-**App version:** `1.0.1.6` (four-part version; see [VERSIONING.md](VERSIONING.md)).
+**App version:** `1.0.1.7` (four-part version; see [VERSIONING.md](VERSIONING.md)).
 
 A bilingual Persian/English installable PWA for couples. Each couple uses **one dedicated shared Google account** on both partners' devices and one private Google Drive space.
 
@@ -52,6 +52,7 @@ npm run build
 - Offline data stays on the device until sync succeeds. Back up important data independently.
 
 
-### 1.0.1.6
+### 1.0.1.7
 - Added a three-calendar shared calendar (Persian, Gregorian, and Hijri) with date selection, event creation, event lists, and event deletion.
+- Calendar events now merge and deletion tombstones sync across both devices.
 - Moved the version footer into Settings only and added the credit «قدرت گرفته از ایلیا».
