@@ -105,6 +105,16 @@ const moods = [
   { emoji: '😴', label: 'خسته‌ام', en: "I'm tired" }, { emoji: '😤', label: 'کلافه‌ام', en: 'Frustrated' },
   { emoji: '🤗', label: 'به آغوش نیاز دارم', en: 'I need a hug' }, { emoji: '🌱', label: 'در حال بهتر شدنم', en: 'Getting better' },
 ]
+
+const dailyPoems = [
+  { source: 'حافظ', fa: 'دوش وقت سحر از غصه نجاتم دادند\nو اندر آن ظلمت شب آب حیاتم دادند', en: 'At dawn, they freed my heart from sorrow\nand gave me the water of life in the dark of night.', reflectionFa: 'گاهی حتی در دورترین شب‌ها، یک دلگرمی کوچک راه را روشن می‌کند؛ همین که هوای دل هم را داشته باشید، خودش یک اتفاق قشنگ است.', reflectionEn: 'Even the longest night can soften with a little kindness. Looking after each other is its own kind of light.' },
+  { source: 'حافظ', fa: 'درخت دوستی بنشان که کام دل به بار آرد\nنهال دشمنی برکن که رنج بی‌شمار آرد', en: 'Plant the tree of friendship, and it will bear the fruit of joy;\nuproot resentment, for it brings endless sorrow.', reflectionFa: 'رابطه با توجه‌های کوچک جان می‌گیرد؛ با شنیدن، مهربانی و دوباره کنار هم ایستادن.', reflectionEn: 'A relationship grows through small acts of care, listening, and choosing to stand beside each other again.' },
+  { source: 'سعدی', fa: 'به جهان خرم از آنم که جهان خرم از اوست\nعاشقم بر همه عالم که همه عالم از اوست', en: 'The world is joyful to me because it holds the one I love;\nI cherish all the world, for all the world is from that source.', reflectionFa: 'چه خوب است که شادیِ یک نفر، در دل دیگری هم چراغی روشن کند؛ سهم شما از امروز، همین روشنایی‌های کوچک باشد.', reflectionEn: 'May one person’s joy light a little lamp in the other’s heart. Let today be made of those small bright moments.' },
+  { source: 'مولانا', fa: 'از محبت تلخ‌ها شیرین شود\nاز محبت مس‌ها زرین شود', en: 'Through love, bitter things become sweet;\nthrough love, copper turns to gold.', reflectionFa: 'قرار نیست همه روزها آسان باشند؛ گاهی همین لحن نرم و محبت است که روز سخت را قابل‌تحمل‌تر می‌کند.', reflectionEn: 'Not every day has to be easy. Sometimes a gentle voice and a little affection make a hard day softer.' },
+  { source: 'حافظ', fa: 'یوسف گمگشته بازآید به کنعان غم مخور\nکلبه احزان شود روزی گلستان غم مخور', en: 'The lost Joseph will return to Canaan; do not grieve.\nThe house of sorrow will one day bloom; do not grieve.', reflectionFa: 'برای روزهای دوری و انتظار، امید را آرام و مهربان نگه دارید؛ هر قدم کوچک، شما را به روزهای روشن نزدیک‌تر می‌کند.', reflectionEn: 'For days of distance and waiting, keep hope gentle. Every small step can bring brighter days closer.' },
+  { source: 'سعدی', fa: 'من آن مرغ سخندانم که در خاکم رود صورت\nهنوز آواز می‌آید به معنی از گلستانم', en: 'Though the shape may rest beneath the earth,\nthe song of meaning still rises from my garden.', reflectionFa: 'حرف‌های قشنگ و خاطره‌های مشترک می‌مانند؛ آن‌ها را بنویسید تا روزی دوباره به دلتان برگردند.', reflectionEn: 'Beautiful words and shared memories stay with us. Write them down, so they can find their way back to your hearts.' }
+]
+
 type Section = 'home' | 'mood' | 'memories' | 'fun' | 'dreams' | 'music' | 'dates' | 'money' | 'shared' | 'settings'
 
 export default function App() {
@@ -119,6 +129,17 @@ export default function App() {
   const [moodEmoji, setMoodEmoji] = useState<Record<string,string>>({Kimia:'🥰',Ramin:'😊'})
   const [moodLabel, setMoodLabel] = useState<Record<string,string>>({Kimia:'عاشق و خوشحال',Ramin:'خوبم'})
   const [moodNotes, setMoodNotes] = useState<Record<string,string>>({Kimia:'',Ramin:''})
+  const [quoteIndex, setQuoteIndex] = useState(() => {
+    const today = localDateKey(new Date())
+    const savedDate = localStorage.getItem('us-daily-poem-date')
+    const savedIndex = Number(localStorage.getItem('us-daily-poem-index'))
+    if (savedDate === today && Number.isInteger(savedIndex) && savedIndex >= 0 && savedIndex < dailyPoems.length) return savedIndex
+    const index = Math.floor((new Date(today + 'T12:00:00').getTime() / 86400000) % dailyPoems.length)
+    localStorage.setItem('us-daily-poem-date', today)
+    localStorage.setItem('us-daily-poem-index', String(index))
+    return index
+  })
+  const [includePersonalNotes, setIncludePersonalNotes] = useState(() => localStorage.getItem('us-home-personal-notes') === 'true')
   const [relationshipFeeling, setRelationshipFeeling] = useState('نزدیک و امیدوار')
   const [relationshipGratitude, setRelationshipGratitude] = useState('')
   const [relationshipPlan, setRelationshipPlan] = useState('')
@@ -521,15 +542,53 @@ export default function App() {
       <div className="top-actions"><button type="button" className={online ? 'sync-pill sync-action' : 'sync-pill offline sync-action'} onClick={() => void syncWithDrive(true)} disabled={syncing}>{syncing ? 'در حال ذخیره…' : <>{online ? <Cloud size={14}/> : <CloudOff size={14}/>} {online ? (driveSession ? 'همگام‌سازی' : 'اتصال / همگام‌سازی') : 'حالت آفلاین'}</>}</button><span className={'profile-indicator '+(profile==='Kimia'?'profile-kimia':'profile-ramin')}><Heart size={13} fill="currentColor"/> {profile==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin')}</span></div>
     </header>
     {syncNotice && <div className={syncNotice.startsWith('✓') ? 'sync-notice success' : 'sync-notice'} role="status"><span>{syncNotice}</span><button type="button" aria-label="بستن پیام" onClick={() => setSyncNotice('')}>×</button></div>}
-    {section === 'home' && <section className="welcome-card"><div className="welcome-glow">♡</div><p className="eyebrow">A LITTLE WORLD FOR TWO</p><h1>{tr('هر جا که باشیم،','Wherever we are,')}<br/><em>{tr('یک دنیای مشترک داریم.','we share one little world.')}</em></h1><p className="welcome-copy">{tr('برای لحظه‌هایی که می‌خواهید نگه‌شان دارید؛ برای رؤیاهایی که با هم می‌سازید.','For moments worth keeping and dreams we build together.')}</p><div className="distance-line"><span>{tr('کیمیا','Kimia')}</span><Heart size={15} fill="currentColor"/><span>{tr('رامین','Ramin')}</span></div></section>}
-    <div className="section-heading"><div><span className="eyebrow">OUR LITTLE SPACE</span><h2>{nav.find((item) => item.id === section)?.label}</h2></div><span className="today">{new Intl.DateTimeFormat(language === 'fa' ? 'fa-IR' : 'en-CA', { dateStyle: 'full' }).format(new Date())}</span></div>
-
-    {section === 'home' && <div className="dashboard-grid">
-      <article className="feature-card mood-card"><div className="card-title"><span className="icon-bubble"><Smile size={18}/></span><span>{tr('حال امروز ما','Our mood today')}</span></div><div className="mood-summary">{latestMood ? <><b>{latestMood.emoji}</b><span>{latestMood.owner === 'Partner 1' || latestMood.owner === 'Kimia' ? tr('کیمیا','Kimia') : tr('رامین','Ramin')}: {latestMood.label}</span></> : <><b>💗</b><span>{tr('هنوز حال امروزتان ثبت نشده','You haven’t checked in today yet')}</span></>}</div><button className="soft-button" onClick={() => setSection('mood')}>ثبت حال امروز <Plus size={16}/></button></article>
-      <article className="feature-card"><div className="card-title"><span className="icon-bubble blue"><BookHeart size={18}/></span><span>{tr('آخرین خاطره','Latest memory')}</span></div><h3>{data.memories[0]?.title ?? 'یک خاطره تازه بسازید'}</h3><p>{data.memories[0]?.note ?? 'لحظه‌های کوچک، بعدها بزرگ‌ترین یادگاری‌ها می‌شوند.'}</p><button className="text-button" onClick={() => setSection('memories')}>{tr('رفتن به آلبوم‌ها ←','Open memories →')}</button></article>
-      <article className="feature-card"><div className="card-title"><span className="icon-bubble lilac"><Sparkles size={18}/></span><span>{tr('رؤیاهای مشترک','Our dreams')}</span></div><div className="big-number">{data.dreams.length}</div><p>{tr('رؤیا ثبت‌شده','dreams saved')}</p><button className="text-button" onClick={() => setSection('dreams')}>{tr('دیدن رؤیاها ←','See dreams →')}</button></article>
-      <article className="feature-card quote-card"><span>«</span><p>فاصله فقط جای ما را عوض می‌کند، نه جایی را که در دل هم داریم.</p><small>{tr('برای روزهای دوری ♡','For the days apart ♡')}</small></article>
-    </div>}
+    {section === 'home' && <>
+      <section className="welcome-card">
+        <div className="welcome-glow">♡</div><p className="eyebrow">A LITTLE WORLD FOR TWO</p>
+        <h1>{tr('هر جا که باشیم،','Wherever we are,')}<br/><em>{tr('یک دنیای مشترک داریم.','we share one little world.')}</em></h1>
+        <p className="welcome-copy">{tr('برای لحظه‌هایی که می‌خواهید نگه‌شان دارید؛ برای رؤیاهایی که با هم می‌سازید.','For moments worth keeping and dreams we build together.')}</p>
+        <div className="distance-line"><span>{tr('کیمیا','Kimia')}</span><Heart size={15} fill="currentColor"/><span>{tr('رامین','Ramin')}</span></div>
+        <p className="welcome-time">{(() => { const hour = new Date().getHours(); return hour < 11 ? tr('صبحِ قشنگتون بخیر ☀️','A lovely morning to you ☀️') : hour < 17 ? tr('روزتون پر از اتفاق‌های خوب 🌷','Wishing you a day full of lovely things 🌷') : hour < 21 ? tr('عصرِ آرومی کنار هم داشته باشید 🌆','Wishing you a peaceful evening 🌆') : tr('شبِ آرومی داشته باشید؛ دلتون گرمِ هم 💜','Have a peaceful night, with warm hearts 💜') })()}</p>
+      </section>
+      <div className="section-heading"><div><span className="eyebrow">OUR LITTLE SPACE</span><h2>{nav.find((item) => item.id === section)?.label}</h2></div><span className="today">{new Intl.DateTimeFormat(language === 'fa' ? 'fa-IR' : 'en-CA', { dateStyle: 'full' }).format(new Date())}</span></div>
+      <div className="dashboard-grid home-dashboard">
+        <article className="feature-card mood-card home-mood-card">
+          <div className="card-title"><span className="icon-bubble"><Smile size={18}/></span><span>{tr('حال امروز ما','Our mood today')}</span></div>
+          <div className="home-two-moods">{(['Kimia','Ramin'] as const).map(owner => {
+            const todayMood = data.moods.find(item => item.owner === owner && localDateKey(new Date(item.createdAt)) === localDateKey(new Date()))
+            const moodLine: Record<string,string> = { 'عاشق و خوشحال':'امروز دلتون روشنه؛ این حال قشنگ رو با هم قسمت کنید.','خوبم':'همین خوبِ ساده هم غنیمته؛ قدر لحظه‌های آروم رو بدونید.','دلم توجه می‌خواهد':'گاهی یک پیام کوچک، تمام چیزی‌ست که دل می‌خواهد.','دلتنگم':'دلتنگی یعنی جایی در دل هم خانه دارید.','خسته‌ام':'امروز با خودتون مهربون‌تر باشید؛ لازم نیست همیشه پرانرژی باشید.','کلافه‌ام':'کمی مکث، کمی نفس؛ بعد دوباره با مهربانی کنار هم.','به آغوش نیاز دارم':'یک آغوش، حتی از دور، می‌تونه پناهِ دل باشه.','در حال بهتر شدنم':'قدم‌های کوچیک هم شما رو به روزهای روشن می‌رسونن.' }
+            return <div className={'home-person-mood '+(owner==='Kimia'?'home-kimia':'home-ramin')} key={owner}>
+              <div className="home-person-line"><b>{owner==='Kimia'?'💗 کیمیا':'💙 رامین'}</b>{todayMood ? <><span>{todayMood.emoji} {language==='fa'?todayMood.label:(moods.find(m=>m.label===todayMood.label)?.en??todayMood.label)}</span><small>{moodLine[todayMood.label] ?? tr('حال امروزتون شنیدنیه؛ با هم مهربون بمونید.','Every feeling deserves a little kindness.')}</small></> : <span className="home-mood-empty">{tr('هنوز حالِ امروزش را ننوشته…','Hasn’t shared today’s mood yet…')}</span>}</div>
+            </div>
+          })}</div>
+          <button className="soft-button" onClick={() => setSection('mood')}>{tr('رفتن به حالِ ما','Visit our mood')} <Plus size={15}/></button>
+        </article>
+        <button type="button" className="feature-card home-memory-card" onClick={() => { const memory=data.memories[0]; setSection('memories'); if(memory?.albumId) setActiveAlbumId(memory.albumId); if(memory?.photos?.length) setLightbox({memoryId:memory.id,index:0}) }}>
+          <div className="card-title"><span className="icon-bubble blue"><BookHeart size={18}/></span><span>{tr('آخرین خاطره','Latest memory')}</span></div>
+          <h3>{data.memories[0]?.title ?? tr('جای یک خاطره تازه خالی‌ست','A new memory is waiting')}</h3>
+          <p>{data.memories[0]?.note || tr('هر لحظه‌ای که کنار هم می‌سازید، روزی به قشنگ‌ترین یادگاری تبدیل می‌شود.','Every moment you make together can become a beautiful keepsake.')}</p>
+          <small className="home-memory-link">{tr('برای دوباره دیدنش لمس کن ←','Tap to revisit this memory →')}</small>
+        </button>
+        <article className="feature-card home-dream-card"><div className="card-title"><span className="icon-bubble lilac"><Sparkles size={18}/></span><span>{tr('رؤیاهای مشترک','Our dreams')}</span></div>
+          <div className="home-dream-count"><strong>{data.dreams.length}</strong><span>{tr('رؤیا','dreams')}</span></div>
+          <p>{data.dreams.length ? tr(data.dreams.length+' آرزوی قشنگ که قرار است قدم‌به‌قدم با هم زندگی کنیم.','Lovely dreams waiting for you to bring them to life, one step at a time.') : tr('هنوز صفحه‌تان از آرزوهای تازه خالی‌ست؛ اولین رؤیا را بنویسید.','There is room for a first shared dream.')}</p>
+          <button className="text-button" onClick={() => setSection('dreams')}>{tr('قدم زدن میان رؤیاها ←','Explore our dreams →')}</button>
+        </article>
+        <article className="feature-card home-poem-card">
+          <div className="home-poem-heading"><div><span className="home-poem-kicker">A LITTLE VERSE FOR US</span><h3>{tr('فال حافظ و شعرِ امروز ما','Today’s poem for us')}</h3></div><span className="home-poem-flower">✿</span></div>
+          <div className="home-poem-meta">{tr('از دفتر شعر','A verse from')} · {dailyPoems[quoteIndex].source}</div>
+          <blockquote className="home-poem-text">{language==='fa'?dailyPoems[quoteIndex].fa:dailyPoems[quoteIndex].en}</blockquote>
+          <p className="home-poem-reflection">{language==='fa'?dailyPoems[quoteIndex].reflectionFa:dailyPoems[quoteIndex].reflectionEn}</p>
+          {includePersonalNotes && (data.letters??[]).some(item=>item.body.trim() && (!item.unlockDate || item.unlockDate<=localDateKey(new Date()))) && (()=>{const notes=(data.letters??[]).filter(item=>item.body.trim()&&(!item.unlockDate||item.unlockDate<=localDateKey(new Date())));const note=notes[quoteIndex%notes.length];return <div className="home-personal-note"><small>{tr('یک تکه از دلنوشته‌های خودمان','A little note from our own words')}</small><strong>{note.title}</strong><p>{note.body}</p><span>♡ {note.author==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin')}</span></div>})()}
+          <div className="home-poem-actions"><button type="button" className="home-poem-copy" onClick={()=>void navigator.clipboard?.writeText((language==='fa'?dailyPoems[quoteIndex].fa:dailyPoems[quoteIndex].en)+'\n\n'+(language==='fa'?dailyPoems[quoteIndex].reflectionFa:dailyPoems[quoteIndex].reflectionEn))}><Copy size={14}/>{tr('کپی شعر','Copy poem')}</button>
+            <button type="button" className="home-poem-save" onClick={()=>{const poem=dailyPoems[quoteIndex];const body=(language==='fa'?poem.fa:poem.en)+'\n\n'+(language==='fa'?poem.reflectionFa:poem.reflectionEn);setData(old=>({...old,letters:[{id:crypto.randomUUID(),title:tr('فال امروز · '+poem.source,'Today’s verse · '+poem.source),body,author:profile==='Ramin'?'Ramin':'Kimia',date:localDateKey(new Date()),createdAt:new Date().toISOString()},...(old.letters??[])]}));setSharedTab('letters');setLetterTab('past');setSection('shared')}}><BookHeart size={14}/>{tr('ذخیره در دلنوشته‌ها','Save to letters')}</button>
+          </div>
+          <div className="home-poem-bottom"><button type="button" className="home-poem-refresh" onClick={()=>{const next=(quoteIndex+1+Math.floor(Math.random()*(dailyPoems.length-1)))%dailyPoems.length;setQuoteIndex(next);localStorage.setItem('us-daily-poem-date',localDateKey(new Date()));localStorage.setItem('us-daily-poem-index',String(next))}}><Sparkles size={14}/>{tr('فالِ تازه ✨','A fresh verse ✨')}</button>
+            <label className="home-personal-toggle"><input type="checkbox" checked={includePersonalNotes} onChange={event=>{setIncludePersonalNotes(event.target.checked);localStorage.setItem('us-home-personal-notes',String(event.target.checked))}}/><span>{tr('دلنوشته‌های خودمان هم گاهی بیایند','Include our own notes sometimes')}</span></label>
+          </div>
+        </article>
+      </div>
+    </>}
     {section === 'mood' && <section className="content-card mood-dashboard">
       <div className="mood-dashboard-heading"><div><h3>{tr('حال امروز خودمون','How we feel today')}</h3><p className="muted">{tr('دو حال مستقل، در دو سوی دنیا؛ هر کدام هر وقت خواست حالش را ثبت می‌کند.','Two independent check-ins across two time zones. Each person can update whenever they like.')}</p></div><span>♡</span></div>
       <div className="personal-mood-grid">
