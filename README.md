@@ -187,6 +187,10 @@ npm run build
 - Completed dreams move into a separate achievement section, retain a completion date, and can be restored without strikethrough styling.
 
 
+### 1.0.19.0
+- Rebuilt the lucky wheel as live SVG slices with each current item labeled directly on its own segment.
+- Added a vivid high-contrast rotating color palette; adding, editing, or deleting wheel items immediately recalculates segment angles, colors, and labels.
+
 ### 1.0.18.0
 - Consolidated dream actions into a three-dot menu on each dream card.
 - Completed dreams now use a distinct soft lilac/pink background and stronger text color.
