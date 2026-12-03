@@ -1,5 +1,9 @@
 # Application versioning
 
+## 1.0.26.0
+- تغییر عنوان کوچک انگلیسی بنر از «A LITTLE WORLD FOR TWO» به «A LITTLE WORLD FOR KIMIA & RAMIN».
+
+
 ## 1.0.25.0
 - نمایش شعر و تفسیر فال جاری در بنر بالای خانه؛ هماهنگی خودکار با دکمهٔ «فال تازه».
 
