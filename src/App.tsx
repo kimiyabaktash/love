@@ -542,15 +542,14 @@ export default function App() {
     </header>
     {syncNotice && <div className={syncNotice.startsWith('✓') ? 'sync-notice success' : 'sync-notice'} role="status"><span>{syncNotice}</span><button type="button" aria-label="بستن پیام" onClick={() => setSyncNotice('')}>×</button></div>}
     {section === 'home' && <>
-      <section className="welcome-card home-welcome-banner">
-        <div className="home-welcome-copy">
-          <span className="home-welcome-kicker">{tr('خانهٔ کوچکِ ما','OUR LITTLE WORLD')}</span>
-          <h2>{tr('هر جا که باشیم،','Wherever we are,')}</h2>
-          <h2>{tr('یک دنیای مشترک داریم.','we share one little world.')}</h2>
-          <strong>{tr('کیمیا ♥ رامین','Kimia ♥ Ramin')}</strong>
-        </div>
-        <p>{tr('«دوست داشتن، یعنی در شلوغیِ دنیا، پناهِ آرامِ هم بودن.»','“Love is finding a quiet home in each other, wherever life takes us.”')}</p>
-      </section>
+      <section className="welcome-card home-welcome-banner home-hafiz-banner">
+          <div className="home-welcome-copy">
+            <span className="home-welcome-kicker">{tr('غزلی از حافظ','A GHAZAL BY HAFEZ')}</span>
+            <h2 className="home-hafiz-verse">{tr('الا یا ایها الساقی ادر کاسا و ناولها\nکه عشق آسان نمود اول ولی افتاد مشکل‌ها','O cupbearer, pass the cup and offer it to me;\nLove seemed easy at first, but soon brought its trials.')}</h2>
+            <strong>{tr('کیمیا ♥ رامین','Kimia ♥ Ramin')}</strong>
+          </div>
+          <p>{tr('از حافظ؛ برای لحظه‌هایی که شعر، حرفِ دلِ ما را می‌زند.','Hafez, for the moments when poetry speaks what is in our hearts.')}</p>
+        </section>
       <section className="welcome-card home-hero-poem">
         <div className="home-poem-heading">
           <div><span className="home-poem-kicker">{tr('یک مکثِ شاعرانه برای امروز','A LITTLE PAUSE FOR TODAY')}</span><h3>{tr('فال حافظ و شعر امروز','Today’s poem')}</h3></div>
