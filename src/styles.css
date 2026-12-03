@@ -196,8 +196,8 @@
 .wheel-category-tabs button.active{background:#853fb0;border-color:#853fb0;color:white}
 .wheel-stage{position:relative;display:grid;place-items:center;padding:12px}
 .wheel-pointer{position:absolute;z-index:2;top:0;color:#e05b8f;font-size:26px;text-shadow:0 2px 3px #fff}
-.lucky-wheel{width:min(65vw,230px);aspect-ratio:1;border:8px solid white;border-radius:50%;background:conic-gradient(#f6a8c9 0 45deg,#a68be7 45deg 90deg,#ffcb79 90deg 135deg,#83cde1 135deg 180deg,#f6a8c9 180deg 225deg,#a68be7 225deg 270deg,#ffcb79 270deg 315deg,#83cde1 315deg);box-shadow:0 5px 22px #76508b30;display:grid;place-items:center;transition:transform 2.2s cubic-bezier(.12,.72,.15,1)}
-.lucky-wheel span{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:white;color:#d34f91;font-size:25px;box-shadow:0 2px 8px #4a2d5a30}
+.lucky-wheel{width:min(76vw,270px);aspect-ratio:1;border:7px solid #fff;border-radius:50%;overflow:hidden;box-shadow:0 7px 26px #54316b35;transition:transform 2.2s cubic-bezier(.12,.72,.15,1);background:#f1eafa;flex:none}
+.lucky-wheel svg{display:block;width:100%;height:100%;border-radius:50%}
 .wheel-spin-button{display:flex;justify-content:center;gap:8px;width:100%;background:#8744ad!important}
 .wheel-result{display:grid;justify-items:center;gap:5px;margin:14px 0;padding:16px;border-radius:16px;background:linear-gradient(120deg,#fff0f6,#f2eaff);color:#773b89;text-align:center}.wheel-result>span{font-size:25px}.wheel-result strong{font-size:18px}.wheel-result small{color:#8e7198}
 .wheel-item-editor{margin-top:18px;padding-top:15px;border-top:1px dashed #e5d7eb}.wheel-item-editor h5{margin:0 0 10px;color:#654678}
@@ -365,3 +365,10 @@
 .dream-completed .dream-text{color:#806494;font-weight:600}
 .dream-completed .dream-achieved{background:#e7d9f2;color:#76558f}
 .dream-completed .dream-icon-action{background:#f8f2fc;border-color:#e5d9ef}
+
+/* Dynamic, labeled lucky wheel */
+.wheel-tab-panel .lucky-wheel{width:min(76vw,270px);max-width:100%;aspect-ratio:1}
+.wheel-tab-panel .lucky-wheel svg{overflow:visible}
+.wheel-tab-panel .wheel-pointer{top:-1px;filter:drop-shadow(0 2px 2px #4a285b30)}
+.wheel-tab-panel .wheel-stage{padding-top:18px}
+@media(max-width:560px){.wheel-tab-panel .lucky-wheel{width:min(78vw,250px)}}
