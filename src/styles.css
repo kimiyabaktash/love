@@ -354,3 +354,14 @@
 .dream-edit-inline{display:flex;align-items:center;gap:5px;flex:1;min-width:180px}.dream-edit-inline input{flex:1;min-width:0;border:1px solid #e7dced;border-radius:9px;padding:8px;background:#fff;font:inherit;color:#5e506e}.dream-edit-inline button{width:31px;height:31px;border:0;border-radius:9px;background:#f1eafa;color:#8b6aac;display:grid;place-items:center}
 .dream-empty{padding:15px;border:1px dashed #e7dced;border-radius:13px;text-align:center;font-size:12px}
 @media(max-width:560px){.dream-entry{gap:8px;padding:11px 9px}.dream-text{font-size:13px}.dream-actions{gap:3px}.dream-icon-action{width:29px;height:29px}.dream-completed time{margin-inline-start:25px}}
+
+/* Dream overflow menu and achieved-state color */
+.dream-menu-wrap{position:relative}
+.dream-menu-trigger{background:#f4effa;border-color:#e8def1;color:#80639e}
+.dream-action-menu{position:absolute;z-index:30;inset-inline-end:0;top:calc(100% + 6px);min-width:190px;padding:6px;background:#fff;border:1px solid #e9dff0;border-radius:13px;box-shadow:0 10px 28px rgba(91,67,117,.14);display:flex;flex-direction:column;gap:3px}
+.dream-action-menu button{display:flex;align-items:center;gap:9px;width:100%;padding:9px 10px;border:0;border-radius:9px;background:transparent;color:#655472;text-align:start;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
+.dream-action-menu button:hover{background:#f7f1fb}.dream-action-menu button:disabled{opacity:.45;cursor:default}.dream-action-menu .delete-action{color:#bd718b}
+.dream-completed{background:linear-gradient(105deg,#f0e9f8 0%,#f8eef5 100%);border-color:#dfd0eb;box-shadow:inset 3px 0 0 #a88ac8}
+.dream-completed .dream-text{color:#806494;font-weight:600}
+.dream-completed .dream-achieved{background:#e7d9f2;color:#76558f}
+.dream-completed .dream-icon-action{background:#f8f2fc;border-color:#e5d9ef}
