@@ -684,3 +684,34 @@
   .home-fortune-actions{gap:7px}
   .home-fortune-actions button{font-size:10px;padding:8px 7px}
 }
+
+
+/* 1.0.30.0 — focused letters page refinement */
+.shared-hub{padding-bottom:calc(132px + env(safe-area-inset-bottom))}
+.shared-hub>.account-back-link{margin:0 0 12px;padding:8px 11px;min-height:34px}
+.letters-hero{margin-bottom:14px}
+.letters-hero .eyebrow{display:inline-block;margin-bottom:5px;color:#9b79ad;font-size:10px;font-weight:800;letter-spacing:0}
+.letters-hero h3{margin:0 0 5px}
+.letters-hero p{max-width:560px}
+.letters-panel{padding:4px 0 20px}
+.letters-tabs{gap:9px;margin:14px 0 16px;padding:5px;background:#f3edf8;border:1px solid #ece3f2}
+.letters-tabs button{min-height:44px;border:1px solid transparent;background:#fff9fd;color:#88758f;opacity:.82;transition:background .18s ease,color .18s ease,box-shadow .18s ease,opacity .18s ease}
+.letters-tabs button.active{background:linear-gradient(120deg,#fff,#f9edf8);border-color:#dfcde9;color:#79508f;box-shadow:0 3px 10px #62407816;opacity:1;font-weight:800}
+.letter-compose{gap:14px;padding:17px}
+.letter-compose h5{margin-bottom:1px}
+.letter-compose input:not([type=file]),.letter-compose textarea{box-sizing:border-box;min-width:0;font:inherit;font-size:13px}
+.letter-compose textarea{min-height:138px;resize:vertical}
+.letter-date-label small{font-size:11px;line-height:1.8;color:#9b8aa2}
+.letter-photo-picker{min-height:44px}
+.letter-author-note{margin-top:1px}
+.letter-compose>.primary-button{width:100%;min-height:46px;margin-top:1px}
+.letter-collection{padding-bottom:8px}
+@media(max-width:600px){
+  .shared-hub{padding-bottom:calc(145px + env(safe-area-inset-bottom))}
+  .letters-hero{gap:11px;padding:15px}
+  .letters-tabs button{padding:11px 6px;font-size:12px}
+  .letter-compose{gap:13px;padding:14px}
+  .letter-compose textarea{min-height:145px}
+  .letter-photo-picker{width:100%;box-sizing:border-box}
+  .letter-photo-picker input{width:100%;max-width:100%}
+}
