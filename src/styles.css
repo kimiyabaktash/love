@@ -445,3 +445,56 @@
 .home-hero-poem .home-poem-copy{background:#ffffffb8}
 .home-hero-poem .home-poem-flower{background:#ffffffa8}
 @media(max-width:560px){.home-hero-poem{padding:17px 15px!important;gap:9px}.home-hero-poem .home-poem-heading h3{font-size:16px}}
+
+
+/* Home refresh 1.0.22.0 — quiet, balanced white and lilac surfaces */
+.home-welcome-banner{display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden;padding:24px 26px!important;border:1px solid #e9def4!important;border-radius:23px!important;background:radial-gradient(circle at 90% 0%,rgba(255,255,255,.9),transparent 34%),linear-gradient(125deg,#f5efff 0%,#eee7fa 56%,#faf2fa 100%)!important;color:#655078!important;box-shadow:0 8px 24px rgba(113,87,143,.07)}
+.home-welcome-copy{position:relative;z-index:1}
+.home-welcome-kicker{display:block;margin-bottom:9px;color:#a18ab7;font-size:9px;letter-spacing:.13em;font-weight:800}
+.home-welcome-copy h2{margin:0;color:#654d7d;font-size:clamp(17px,3vw,22px);line-height:1.65;font-weight:800}
+.home-welcome-copy strong{display:inline-block;margin-top:8px;color:#9878b5;font-size:12px;font-weight:800}
+.home-welcome-banner>p{margin:0;padding-top:10px;border-top:1px solid rgba(177,151,199,.24);color:#887797;font-size:12px;line-height:1.9}
+.home-hero-poem{gap:13px;padding:19px 22px!important;border:1px solid #eee7f4!important;border-radius:21px!important;background:#fff!important;box-shadow:0 7px 22px rgba(102,78,127,.055)!important;color:#655477!important}
+.home-hero-poem .home-poem-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.home-hero-poem .home-poem-heading h3{margin:3px 0 0;color:#655078;font-size:16px}
+.home-hero-poem .home-poem-kicker{color:#a08bb5;font-size:9px}
+.home-hero-poem .home-poem-meta{margin-top:1px;color:#a18eaf;font-size:10px}
+.home-hero-poem .home-poem-text{margin:0;padding:8px 14px;border-inline-start:2px solid #d6c5e7;color:#574667;font-size:16px;line-height:2.05;white-space:pre-line}
+.home-hero-poem .home-poem-reflection{margin:0;color:#887a94;font-size:11px;line-height:1.95}
+.home-personal-toggle-inline{flex:0 0 auto;max-width:none!important;white-space:nowrap;padding:5px 8px;border-radius:999px;background:#f8f4fb;color:#8d79a0;font-size:10px}
+.home-personal-toggle-inline input{width:13px;height:13px}
+.home-poem-actions-clean{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:2px}
+.home-poem-actions-clean button{min-height:34px;padding:7px 11px;border-radius:11px;font-size:10px}
+.home-poem-actions-clean .home-poem-refresh{order:0;background:#9275b1;color:#fff;padding-inline:15px}
+.home-poem-actions-clean .home-poem-copy{order:1;background:#faf7fc;border-color:#eee6f4;color:#806b94}
+.home-poem-actions-clean .home-poem-save{order:2;background:#f5effa;border-color:#e9def2;color:#82699b}
+.home-hero-poem .home-poem-bottom{display:none}
+.home-hero-poem .home-personal-note{border:0;background:#faf7fc;padding:10px 12px}
+.home-dashboard{gap:13px}
+.home-dashboard .feature-card{border:1px solid #eee8f3;border-radius:19px;box-shadow:0 5px 18px rgba(102,78,127,.045);padding:17px;gap:12px;background:#fff}
+.home-mood-card{display:flex;flex-direction:column}
+.home-two-moods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:10px}
+.home-person-mood{height:100%;min-width:0;box-sizing:border-box;padding:12px;border-radius:14px;border:1px solid #f0e8f2}
+.home-person-line{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:6px;min-width:0;height:100%}
+.home-person-line>b{font-size:12px;line-height:1.5}
+.home-person-line>span{font-size:11px;line-height:1.65;overflow-wrap:anywhere;word-break:normal}
+.home-person-line>small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.9em;font-size:10px;line-height:1.55;overflow-wrap:anywhere}
+.home-mood-empty{display:block;min-height:2.9em;line-height:1.6}
+.home-mood-card>.soft-button{margin-top:2px}
+.home-memory-card,.home-dream-card{min-width:0;box-sizing:border-box}
+.home-dashboard .card-title{gap:9px;color:#675577;font-size:13px}
+@media(max-width:560px){
+ .home-welcome-banner{padding:19px 17px!important;gap:9px}
+ .home-welcome-copy h2{font-size:17px}
+ .home-welcome-banner>p{font-size:11px}
+ .home-hero-poem{padding:16px 14px!important;gap:11px}
+ .home-hero-poem .home-poem-heading h3{font-size:14px}
+ .home-hero-poem .home-poem-text{font-size:14px;line-height:1.95;padding-inline:10px}
+ .home-hero-poem .home-poem-reflection{font-size:10px}
+ .home-poem-actions-clean{gap:6px}
+ .home-poem-actions-clean button{padding:7px 9px;font-size:9px}
+ .home-two-moods{gap:7px}
+ .home-person-mood{padding:9px}
+ .home-person-line>span{font-size:10px}
+ .home-person-line>small{font-size:9px}
+}
