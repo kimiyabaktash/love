@@ -340,3 +340,17 @@
 .language-settings-row select{min-width:120px;padding:9px 13px;border:1px solid #e5d9ef;border-radius:12px;background:#fff;color:#665477;font:inherit;outline:none}
 .language-settings-row select:focus{border-color:#bca6d8;box-shadow:0 0 0 3px rgba(188,166,216,.16)}
 @media(max-width:560px){.language-settings-row{align-items:flex-start}.language-settings-row select{width:100%}}
+
+/* 1.0.17.0 — cleaner dream cards and achievement archive */
+.dreams-redesign{background:linear-gradient(180deg,#fff 0%,#fcfaff 100%)}
+.dream-group{margin-top:24px}.dream-group h4{display:flex;align-items:center;gap:9px;margin:0 0 11px;color:#685779;font-size:14px}.dream-group h4 span{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:#f0e9f8;color:#9276b1;font-size:11px}
+.dream-entry{display:flex;align-items:center;gap:11px;flex-wrap:wrap;padding:13px 12px;border:1px solid #eee7f5;border-radius:15px;background:rgba(255,255,255,.92);margin:8px 0;min-width:0}
+.dream-entry>input[type=checkbox]{accent-color:#9b7bc1;width:17px;height:17px;flex:0 0 auto}
+.dream-text{flex:1;min-width:90px;color:#5e506e;font-size:14px;line-height:1.8;overflow-wrap:anywhere}
+.dream-actions{display:flex;align-items:center;gap:5px;margin-inline-start:auto}
+.dream-icon-action{width:32px;height:32px;display:grid;place-items:center;border:1px solid #eee6f4;border-radius:10px;background:#faf7fd;color:#9079aa;cursor:pointer}
+.dream-icon-action:disabled{opacity:.4;cursor:default}.dream-delete-icon{color:#c27b91;background:#fff7fa}
+.dream-completed{background:#fbf9fd;border-color:#eee8f4}.dream-achieved{padding:4px 9px;border-radius:99px;background:#f2eafa;color:#8b6aac;font-size:11px;white-space:nowrap}.dream-completed time{color:#9889a7;font-size:11px;white-space:nowrap}
+.dream-edit-inline{display:flex;align-items:center;gap:5px;flex:1;min-width:180px}.dream-edit-inline input{flex:1;min-width:0;border:1px solid #e7dced;border-radius:9px;padding:8px;background:#fff;font:inherit;color:#5e506e}.dream-edit-inline button{width:31px;height:31px;border:0;border-radius:9px;background:#f1eafa;color:#8b6aac;display:grid;place-items:center}
+.dream-empty{padding:15px;border:1px dashed #e7dced;border-radius:13px;text-align:center;font-size:12px}
+@media(max-width:560px){.dream-entry{gap:8px;padding:11px 9px}.dream-text{font-size:13px}.dream-actions{gap:3px}.dream-icon-action{width:29px;height:29px}.dream-completed time{margin-inline-start:25px}}
