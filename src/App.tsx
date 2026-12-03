@@ -278,7 +278,6 @@ export default function App() {
   useEffect(() => { if (ready) void writeLocal(data) }, [data, ready])
   useEffect(() => { localStorage.setItem('us-private-period-cycles', JSON.stringify(periodCycles)) }, [periodCycles])
 
-  const latestMood = useMemo(() => data.moods[0], [data.moods])
   const monthStart = useMemo(() => getPersianMonthStart(calendarAnchor), [calendarAnchor])
   const monthCells = useMemo(() => {
     const days: Date[] = []
