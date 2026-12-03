@@ -544,11 +544,11 @@ export default function App() {
     {section === 'home' && <>
       <section className="welcome-card home-welcome-banner home-hafiz-banner">
           <div className="home-welcome-copy">
-            <span className="home-welcome-kicker">{tr('غزلی از حافظ','A GHAZAL BY HAFEZ')}</span>
-            <h2 className="home-hafiz-verse">{tr('الا یا ایها الساقی ادر کاسا و ناولها\nکه عشق آسان نمود اول ولی افتاد مشکل‌ها','O cupbearer, pass the cup and offer it to me;\nLove seemed easy at first, but soon brought its trials.')}</h2>
+            <span className="home-welcome-kicker">{tr('A LITTLE WORLD FOR TWO','A LITTLE WORLD FOR TWO')}</span>
+            <h2 className="home-hafiz-verse">{language==='fa'?dailyPoems[quoteIndex].fa:dailyPoems[quoteIndex].en}</h2>
             <strong>{tr('کیمیا ♥ رامین','Kimia ♥ Ramin')}</strong>
           </div>
-          <p>{tr('از حافظ؛ برای لحظه‌هایی که شعر، حرفِ دلِ ما را می‌زند.','Hafez, for the moments when poetry speaks what is in our hearts.')}</p>
+          <p className="home-hafiz-reflection">{language==='fa'?dailyPoems[quoteIndex].reflectionFa:dailyPoems[quoteIndex].reflectionEn}</p>
         </section>
       <section className="welcome-card home-hero-poem">
         <div className="home-poem-heading">
