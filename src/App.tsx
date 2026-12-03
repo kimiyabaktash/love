@@ -22,6 +22,26 @@ const addDateDays = (key: string, days: number) => { const date = dateFromKey(ke
 const dayNumber = (key: string) => { const [year, month, day] = key.split('-').map(Number); return Math.floor(Date.UTC(year, month - 1, day) / 86400000) }
 const dayBetween = (key: string, start: string, end: string) => dayNumber(key) >= dayNumber(start) && dayNumber(key) <= dayNumber(end)
 const dateLabel = (key: string, locale: string) => new Intl.DateTimeFormat(locale === 'fa-IR' ? 'fa-IR-u-ca-persian' : 'en-CA-u-ca-gregory', { dateStyle: 'medium' }).format(dateFromKey(key))
+const wheelPalette = [
+  { fill: '#6D28D9', text: '#FFFFFF' }, { fill: '#FF6B6B', text: '#32112B' },
+  { fill: '#0F9D9A', text: '#FFFFFF' }, { fill: '#F5B323', text: '#302044' },
+  { fill: '#C026D3', text: '#FFFFFF' }, { fill: '#10A66A', text: '#082E25' },
+  { fill: '#2563EB', text: '#FFFFFF' }, { fill: '#F97316', text: '#32112B' },
+]
+const wheelPoint = (cx: number, cy: number, radius: number, angle: number) => { const radians = angle * Math.PI / 180; return { x: cx + radius * Math.cos(radians), y: cy + radius * Math.sin(radians) } }
+const WheelGraphic = ({ items, spinning, rotation }: { items: { id: string; text: string }[]; spinning: boolean; rotation: number }) => {
+  const count = items.length, cx = 120, cy = 120, radius = 112
+  return <div className={spinning ? 'lucky-wheel spinning' : 'lucky-wheel'} style={{ transform: 'rotate(' + rotation + 'deg)' }}><svg viewBox="0 0 240 240" role="img" aria-label="Lucky wheel">
+    {count ? items.map((item, index) => {
+      const step = 360 / count, start = -90 + index * step, end = start + step, mid = start + step / 2
+      const p1 = wheelPoint(cx, cy, radius, start), p2 = wheelPoint(cx, cy, radius, end), lp = wheelPoint(cx, cy, Math.min(75, radius * .67), mid)
+      const max = count > 9 ? 11 : 17, short = item.text.length > max ? item.text.slice(0, max - 1).trimEnd() + '…' : item.text
+      const flip = mid > 90 && mid < 270, labelRotation = mid + (flip ? 180 : 0), color = wheelPalette[index % wheelPalette.length]
+      return <g key={item.id}><path d={'M ' + cx + ' ' + cy + ' L ' + p1.x + ' ' + p1.y + ' A ' + radius + ' ' + radius + ' 0 ' + (step > 180 ? 1 : 0) + ' 1 ' + p2.x + ' ' + p2.y + ' Z'} fill={color.fill} stroke="#FFFFFF" strokeWidth="1.8"/><text x={lp.x} y={lp.y} transform={'rotate(' + labelRotation + ' ' + lp.x + ' ' + lp.y + ')'} textAnchor="middle" dominantBaseline="middle" fill={color.text} fontSize={count > 9 ? 7.5 : count > 6 ? 8.5 : 10} fontWeight="800" paintOrder="stroke" stroke="rgba(25,12,45,.22)" strokeWidth=".7">{short}</text></g>
+    }) : <circle cx={cx} cy={cy} r={radius} fill="#eee7f7"/>}
+    <circle cx={cx} cy={cy} r="18" fill="#FFFFFF" stroke="#E9DDF4" strokeWidth="2"/><text x={cx} y={cy+1} textAnchor="middle" dominantBaseline="middle" fill="#D34F91" fontSize="19" fontWeight="800">♡</text>
+  </svg></div>
+}
 const DB_NAME = 'us-couple-local'
 const STORE = 'workspace'
 const initial: LocalState = { moods: [], dreams: [], memories: [], music: [], deletedDreamIds: [], wheelItems: [
@@ -544,7 +564,7 @@ export default function App() {
 <button type="button" role="tab" aria-selected={funTab==='dispute'} className={funTab==='dispute'?'active dispute-tab':''} onClick={()=>setFunTab('dispute')}><Heart size={17}/>{tr('اختلاف‌نظر','Disagreements')}</button></div>
 {funTab==='wheel' && <section className="wheel-section wheel-tab-panel">
 <div className="wheel-category-tabs"><button className={wheelCategory==='surprise'?'active':''} onClick={()=>{setWheelCategory('surprise');setWheelResult('')}}>{tr('بامزه و سوپرایز','Fun & surprise')}</button><button className={wheelCategory==='decision'?'active':''} onClick={()=>{setWheelCategory('decision');setWheelResult('')}}>{tr('تصمیم‌گیری','Decision')}</button></div>
-<div className="wheel-stage"><div className="wheel-pointer">▼</div><div className={wheelSpinning?'lucky-wheel spinning':'lucky-wheel'} style={{transform:`rotate(${wheelRotation}deg)`}}><span>♡</span></div></div>
+<div className="wheel-stage"><div className="wheel-pointer">▼</div><WheelGraphic items={(data.wheelItems??[]).filter(x=>x.category===wheelCategory)} spinning={wheelSpinning} rotation={wheelRotation}/></div>
 <button className="primary-button wheel-spin-button" disabled={wheelSpinning||(data.wheelItems??[]).filter(x=>x.category===wheelCategory).length===0} onClick={()=>{const items=(data.wheelItems??[]).filter(x=>x.category===wheelCategory);if(!items.length)return;setWheelSpinning(true);setWheelResult('');const index=Math.floor(Math.random()*items.length);setWheelRotation(v=>v+1440+Math.floor(Math.random()*360)+index*360/items.length);window.setTimeout(()=>{setWheelResult(items[index].text);setWheelSpinning(false)},2200)}}><RotateCw size={17}/>{wheelSpinning?tr('در حال چرخش…','Spinning…'):tr('بچرخون ببینیم چی می‌شه!','Spin it!')}</button>
 {wheelResult&&<div className="wheel-result"><span>🎉</span><strong>{wheelResult}</strong><small>{tr('حکم گردونه صادر شد؛ با لبخند اجراش کنید!','The wheel has spoken—make it a happy one!')}</small></div>}
 <details className="wheel-item-details"><summary><span>{tr('مدیریت آیتم‌های گردونه','Manage wheel items')}</span><small>{(data.wheelItems??[]).filter(x=>x.category===wheelCategory).length} {tr('آیتم','items')} · {tr('افزودن، ویرایش و حذف','Add, edit & remove')}</small></summary>
