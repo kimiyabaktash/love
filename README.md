@@ -185,3 +185,8 @@ npm run build
 ### 1.0.17.0
 - Redesigned Dreams with compact icon actions for trip conversion, inline editing, and deletion.
 - Completed dreams move into a separate achievement section, retain a completion date, and can be restored without strikethrough styling.
+
+
+### 1.0.18.0
+- Consolidated dream actions into a three-dot menu on each dream card.
+- Completed dreams now use a distinct soft lilac/pink background and stronger text color.
