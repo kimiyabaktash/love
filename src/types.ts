@@ -1,6 +1,6 @@
 export type Mood = { id: string; owner: string; emoji: string; label: string; note: string; createdAt: string }
 export type RelationshipLog = { id: string; feeling: string; gratitude: string; plan: string; createdAt: string }
-export type Dream = { id: string; title: string; done: boolean; createdAt: string }
+export type Dream = { id: string; title: string; done: boolean; createdAt: string; doneAt?: string }
 export type QuizQuestion = { id: string; packId: string; fa: string; en: string; optionsFa: string[]; optionsEn: string[] }
 export type MemoryAlbum = { id: string; title: string; createdAt: string }
 export type Memory = { id: string; title: string; note: string; author?: 'Kimia' | 'Ramin'; createdAt: string; albumId?: string; photos?: string[] }
