@@ -757,7 +757,7 @@ export default function App() {
       </div>}
     </section>}
     {section === 'shared' && <section className="content-card shared-hub">
-      <button type="button" className="account-back-link" onClick={()=>setSection('money')}><ChevronRight size={16}/> {tr('بازگشت به حساب ما','Back to Our Account')}</button>
+      {sharedTab!=='letters' &&       <button type="button" className="account-back-link" onClick={()=>setSection('money')}><ChevronRight size={16}/> {tr('بازگشت به حساب ما','Back to Our Account')}</button>}
       <div className={'fun-hero '+(sharedTab==='letters'?'letters-hero':'')}><span className="fun-hero-icon">♡</span><div><span className="eyebrow">{sharedTab==='letters'?tr('کپسول زمان دونفره','Our time capsule'):'LETTERS · NOTES · MEMORIES'}</span><h3>{sharedTab==='shopping'?tr('سبد ما · از حساب مشترک','Our list · Shared account'):sharedTab==='trips'?tr('ماجراجویی ما · از حساب مشترک','Our adventures · Shared account'):tr('نامه‌ها و دلنوشته‌های ما','Our letters & little thoughts')}</h3><p>{sharedTab==='letters'?tr('نامه‌هایی برای آینده و یادگاری‌هایی از گذشته؛ هر کدام در زمان خودش.','Letters for the future and keepsakes from the past, each waiting for its moment.'):tr('نامه‌ها و دلنوشته‌های مشترک ما، برای نگه‌داشتن حرف‌های قشنگمان.','Our shared letters and little thoughts, kept close for later.')}</p></div></div>
       {sharedTab==='shopping' && <div className="shared-panel">
         <h4>{tr('لیست خرید مشترک · سبد ما','Our shared shopping list')}</h4>
