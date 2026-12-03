@@ -542,12 +542,18 @@ export default function App() {
     </header>
     {syncNotice && <div className={syncNotice.startsWith('✓') ? 'sync-notice success' : 'sync-notice'} role="status"><span>{syncNotice}</span><button type="button" aria-label="بستن پیام" onClick={() => setSyncNotice('')}>×</button></div>}
     {section === 'home' && <>
-      <section className="welcome-card">
-        <div className="welcome-glow">♡</div><p className="eyebrow">A LITTLE WORLD FOR TWO</p>
-        <h1>{tr('هر جا که باشیم،','Wherever we are,')}<br/><em>{tr('یک دنیای مشترک داریم.','we share one little world.')}</em></h1>
-        <p className="welcome-copy">{tr('برای لحظه‌هایی که می‌خواهید نگه‌شان دارید؛ برای رؤیاهایی که با هم می‌سازید.','For moments worth keeping and dreams we build together.')}</p>
-        <div className="distance-line"><span>{tr('کیمیا','Kimia')}</span><Heart size={15} fill="currentColor"/><span>{tr('رامین','Ramin')}</span></div>
-        <p className="welcome-time">{(() => { const hour = new Date().getHours(); return hour < 11 ? tr('صبحِ قشنگتون بخیر ☀️','A lovely morning to you ☀️') : hour < 17 ? tr('روزتون پر از اتفاق‌های خوب 🌷','Wishing you a day full of lovely things 🌷') : hour < 21 ? tr('عصرِ آرومی کنار هم داشته باشید 🌆','Wishing you a peaceful evening 🌆') : tr('شبِ آرومی داشته باشید؛ دلتون گرمِ هم 💜','Have a peaceful night, with warm hearts 💜') })()}</p>
+      <section className="welcome-card home-hero-poem">
+        <div className="home-poem-heading"><div><span className="home-poem-kicker">{tr('یک فالِ کوچک برای دنیای دونفره‌مان','A LITTLE VERSE FOR OUR WORLD')}</span><h3>{tr('فال حافظ و شعرِ امروز ما','Today’s poem for us')}</h3></div><span className="home-poem-flower">✿</span></div>
+        <div className="home-poem-meta">{tr('از دفتر شعر','A verse from')} · {dailyPoems[quoteIndex].source}</div>
+        <blockquote className="home-poem-text">{language==='fa'?dailyPoems[quoteIndex].fa:dailyPoems[quoteIndex].en}</blockquote>
+        <p className="home-poem-reflection">{language==='fa'?dailyPoems[quoteIndex].reflectionFa:dailyPoems[quoteIndex].reflectionEn}</p>
+        {includePersonalNotes && (data.letters??[]).some(item=>item.body.trim() && (!item.unlockDate || item.unlockDate<=localDateKey(new Date()))) && (()=>{const notes=(data.letters??[]).filter(item=>item.body.trim()&&(!item.unlockDate||item.unlockDate<=localDateKey(new Date())));const note=notes[quoteIndex%notes.length];return <div className="home-personal-note"><small>{tr('یک تکه از دلنوشته‌های خودمان','A little note from our own words')}</small><strong>{note.title}</strong><p>{note.body}</p><span>♡ {note.author==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin')}</span></div>})()}
+        <div className="home-poem-actions"><button type="button" className="home-poem-copy" onClick={()=>void navigator.clipboard?.writeText((language==='fa'?dailyPoems[quoteIndex].fa:dailyPoems[quoteIndex].en)+'\n\n'+(language==='fa'?dailyPoems[quoteIndex].reflectionFa:dailyPoems[quoteIndex].reflectionEn))}><Copy size={14}/>{tr('کپی شعر','Copy poem')}</button>
+          <button type="button" className="home-poem-save" onClick={()=>{const poem=dailyPoems[quoteIndex];const body=(language==='fa'?poem.fa:poem.en)+'\n\n'+(language==='fa'?poem.reflectionFa:poem.reflectionEn);setData(old=>({...old,letters:[{id:crypto.randomUUID(),title:tr('فال امروز · '+poem.source,'Today’s verse · '+poem.source),body,author:profile==='Ramin'?'Ramin':'Kimia',date:localDateKey(new Date()),createdAt:new Date().toISOString()},...(old.letters??[])]}));setSharedTab('letters');setLetterTab('past');setSection('shared')}}><BookHeart size={14}/>{tr('ذخیره در دلنوشته‌ها','Save to letters')}</button>
+        </div>
+        <div className="home-poem-bottom"><button type="button" className="home-poem-refresh" onClick={()=>{const next=(quoteIndex+1+Math.floor(Math.random()*(dailyPoems.length-1)))%dailyPoems.length;setQuoteIndex(next);localStorage.setItem('us-daily-poem-date',localDateKey(new Date()));localStorage.setItem('us-daily-poem-index',String(next))}}><Sparkles size={14}/>{tr('فالِ تازه ✨','A fresh verse ✨')}</button>
+          <label className="home-personal-toggle"><input type="checkbox" checked={includePersonalNotes} onChange={event=>{setIncludePersonalNotes(event.target.checked);localStorage.setItem('us-home-personal-notes',String(event.target.checked))}}/><span>{tr('دلنوشته‌های خودمان هم گاهی بیایند','Include our own notes sometimes')}</span></label>
+        </div>
       </section>
       <div className="section-heading"><div><span className="eyebrow">OUR LITTLE SPACE</span><h2>{nav.find((item) => item.id === section)?.label}</h2></div><span className="today">{new Intl.DateTimeFormat(language === 'fa' ? 'fa-IR' : 'en-CA', { dateStyle: 'full' }).format(new Date())}</span></div>
       <div className="dashboard-grid home-dashboard">
@@ -572,19 +578,6 @@ export default function App() {
           <div className="home-dream-count"><strong>{data.dreams.length}</strong><span>{tr('رؤیا','dreams')}</span></div>
           <p>{data.dreams.length ? tr(data.dreams.length+' آرزوی قشنگ که قرار است قدم‌به‌قدم با هم زندگی کنیم.','Lovely dreams waiting for you to bring them to life, one step at a time.') : tr('هنوز صفحه‌تان از آرزوهای تازه خالی‌ست؛ اولین رؤیا را بنویسید.','There is room for a first shared dream.')}</p>
           <button className="text-button" onClick={() => setSection('dreams')}>{tr('قدم زدن میان رؤیاها ←','Explore our dreams →')}</button>
-        </article>
-        <article className="feature-card home-poem-card">
-          <div className="home-poem-heading"><div><span className="home-poem-kicker">A LITTLE VERSE FOR US</span><h3>{tr('فال حافظ و شعرِ امروز ما','Today’s poem for us')}</h3></div><span className="home-poem-flower">✿</span></div>
-          <div className="home-poem-meta">{tr('از دفتر شعر','A verse from')} · {dailyPoems[quoteIndex].source}</div>
-          <blockquote className="home-poem-text">{language==='fa'?dailyPoems[quoteIndex].fa:dailyPoems[quoteIndex].en}</blockquote>
-          <p className="home-poem-reflection">{language==='fa'?dailyPoems[quoteIndex].reflectionFa:dailyPoems[quoteIndex].reflectionEn}</p>
-          {includePersonalNotes && (data.letters??[]).some(item=>item.body.trim() && (!item.unlockDate || item.unlockDate<=localDateKey(new Date()))) && (()=>{const notes=(data.letters??[]).filter(item=>item.body.trim()&&(!item.unlockDate||item.unlockDate<=localDateKey(new Date())));const note=notes[quoteIndex%notes.length];return <div className="home-personal-note"><small>{tr('یک تکه از دلنوشته‌های خودمان','A little note from our own words')}</small><strong>{note.title}</strong><p>{note.body}</p><span>♡ {note.author==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin')}</span></div>})()}
-          <div className="home-poem-actions"><button type="button" className="home-poem-copy" onClick={()=>void navigator.clipboard?.writeText((language==='fa'?dailyPoems[quoteIndex].fa:dailyPoems[quoteIndex].en)+'\n\n'+(language==='fa'?dailyPoems[quoteIndex].reflectionFa:dailyPoems[quoteIndex].reflectionEn))}><Copy size={14}/>{tr('کپی شعر','Copy poem')}</button>
-            <button type="button" className="home-poem-save" onClick={()=>{const poem=dailyPoems[quoteIndex];const body=(language==='fa'?poem.fa:poem.en)+'\n\n'+(language==='fa'?poem.reflectionFa:poem.reflectionEn);setData(old=>({...old,letters:[{id:crypto.randomUUID(),title:tr('فال امروز · '+poem.source,'Today’s verse · '+poem.source),body,author:profile==='Ramin'?'Ramin':'Kimia',date:localDateKey(new Date()),createdAt:new Date().toISOString()},...(old.letters??[])]}));setSharedTab('letters');setLetterTab('past');setSection('shared')}}><BookHeart size={14}/>{tr('ذخیره در دلنوشته‌ها','Save to letters')}</button>
-          </div>
-          <div className="home-poem-bottom"><button type="button" className="home-poem-refresh" onClick={()=>{const next=(quoteIndex+1+Math.floor(Math.random()*(dailyPoems.length-1)))%dailyPoems.length;setQuoteIndex(next);localStorage.setItem('us-daily-poem-date',localDateKey(new Date()));localStorage.setItem('us-daily-poem-index',String(next))}}><Sparkles size={14}/>{tr('فالِ تازه ✨','A fresh verse ✨')}</button>
-            <label className="home-personal-toggle"><input type="checkbox" checked={includePersonalNotes} onChange={event=>{setIncludePersonalNotes(event.target.checked);localStorage.setItem('us-home-personal-notes',String(event.target.checked))}}/><span>{tr('دلنوشته‌های خودمان هم گاهی بیایند','Include our own notes sometimes')}</span></label>
-          </div>
         </article>
       </div>
     </>}
