@@ -313,3 +313,26 @@
 .dispute-card .kimia-opinion{background:#fff2f7;border:1px solid #f4dce8;border-radius:11px;padding:9px 11px}
 .dispute-card .ramin-opinion{background:#eff6ff;border:1px solid #dce9f8;border-radius:11px;padding:9px 11px}
 @media(max-width:560px){.quiz-role-picker{gap:6px}.quiz-role-picker button{padding:8px 13px}.wheel-tab-panel .wheel-stage{max-width:310px}}
+
+
+/* 1.0.15.0 — local identity selection */
+.profile-indicator{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap;border:1px solid transparent}
+.profile-kimia{color:#b65b8b;background:#fff0f7;border-color:#f2d5e4}
+.profile-ramin{color:#5489bd;background:#edf5ff;border-color:#d8e8f8}
+.profile-welcome-overlay{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(52,39,68,.34);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.profile-welcome-modal{width:min(100%,430px);padding:30px 24px 26px;border:1px solid rgba(255,255,255,.78);border-radius:27px;background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(247,241,255,.94));box-shadow:0 24px 80px rgba(65,43,91,.2);text-align:center;color:#59496d}
+.profile-welcome-heart{width:54px;height:54px;margin:0 auto 12px;display:grid;place-items:center;border-radius:19px;background:#f1e8ff;color:#a78bcf}
+.profile-welcome-modal .eyebrow{font-size:10px;letter-spacing:1.4px;color:#a08bb9;margin:0 0 8px}
+.profile-welcome-modal h2{font-size:21px;line-height:1.7;margin:0 0 8px;color:#59466f}
+.profile-welcome-modal>p:not(.eyebrow){font-size:13px;line-height:1.9;color:#8a7d99;margin:0 auto 22px;max-width:320px}
+.profile-choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.profile-choice{min-height:112px;border:1px solid transparent;border-radius:19px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;font-family:inherit;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.profile-choice:active{transform:scale(.97)}
+.profile-choice span{font-size:25px}
+.profile-choice strong{font-size:13px}
+.kimia-choice{background:linear-gradient(145deg,#fff1f7,#ffe7f1);border-color:#f5d5e4;color:#b65b8b}
+.ramin-choice{background:linear-gradient(145deg,#eff7ff,#e5f0ff);border-color:#d7e7f8;color:#5489bd}
+.profile-settings-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 15px;margin:14px 0 20px;border-radius:16px;background:#faf7fd;border:1px solid #eee6f5}
+.profile-settings-row>div{display:flex;flex-direction:column;gap:4px}.profile-settings-row small{font-size:12px;color:#8c7d9e}
+.memory-author-tag{display:inline-flex;margin:5px 0 0;padding:3px 8px;border-radius:99px;font-size:10px;font-weight:800}
+@media(max-width:560px){.profile-welcome-modal{padding:25px 18px 20px}.profile-choice-grid{gap:9px}.profile-choice{min-height:102px}.profile-settings-row{align-items:flex-start;flex-direction:column}.top-actions{gap:6px}.profile-indicator{padding:6px 8px;font-size:11px}}
