@@ -614,3 +614,78 @@
     margin-top:8px;font-size:clamp(18px,5vw,24px);line-height:1.95;
   }
 }
+
+
+/* 1.0.27.0 — combine the Hafez poem and interpretation in the pastel hero card */
+.home-fortune-card{
+  position:relative;
+  isolation:isolate;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:0;
+  overflow:hidden;
+  padding:25px 28px!important;
+  border:1px solid rgba(255,255,255,.28)!important;
+  border-radius:24px!important;
+  color:#fff!important;
+  background:radial-gradient(circle at 92% 7%,rgba(255,255,255,.22),transparent 32%),linear-gradient(118deg,#9b72cf 0%,#bd8bce 52%,#e9a8c8 100%)!important;
+  box-shadow:0 12px 30px rgba(105,58,151,.18),inset 0 1px 0 rgba(255,255,255,.2)!important;
+}
+.home-fortune-watermark{
+  position:absolute;z-index:-1;top:8px;right:18px;
+  color:rgba(255,255,255,.095);pointer-events:none;transform:rotate(12deg);
+}
+.home-fortune-kicker{
+  color:rgba(255,255,255,.82);font-size:9px;font-weight:800;
+  letter-spacing:1.7px;text-align:start;
+}
+.home-fortune-heading{
+  margin-top:8px;color:#fff;font-size:19px;font-weight:850;text-align:start;
+}
+.home-fortune-poem{
+  margin-top:13px;color:#fff;font-size:clamp(18px,3.8vw,25px);
+  font-weight:780;line-height:2.05;white-space:pre-line;text-align:start;
+  text-shadow:0 1px 10px rgba(55,25,78,.12);
+}
+.home-fortune-divider{
+  width:100%;height:1px;margin:17px 0 13px;
+  background:rgba(255,255,255,.34);
+}
+.home-fortune-reflection-label{
+  color:rgba(255,255,255,.9);font-size:12px;font-weight:850;text-align:start;
+}
+.home-fortune-reflection{
+  margin:7px 0 0;color:rgba(255,255,255,.96)!important;
+  font-size:12px;line-height:2.05;text-align:start;
+}
+.home-fortune-signature{
+  margin-top:14px;color:#fff;font-size:13px;font-weight:800;
+  text-align:end;letter-spacing:.1px;
+}
+.home-fortune-actions{
+  display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:17px;
+}
+.home-fortune-actions button{
+  min-width:0;min-height:40px;padding:8px 11px;border-radius:13px;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  font-size:11px;font-weight:800;white-space:nowrap;
+  border:1px solid rgba(255,255,255,.52);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+.home-fortune-refresh{
+  color:#76519a;background:rgba(255,255,255,.94);
+  box-shadow:0 4px 12px rgba(75,38,108,.12);
+}
+.home-fortune-save{
+  color:#fff;background:rgba(255,255,255,.14);
+  border-color:rgba(255,255,255,.62)!important;
+}
+.home-fortune-actions button:active{transform:translateY(1px)}
+@media(max-width:560px){
+  .home-fortune-card{padding:21px 18px!important}
+  .home-fortune-poem{font-size:clamp(17px,5vw,22px);line-height:1.95}
+  .home-fortune-reflection{font-size:11px}
+  .home-fortune-actions{gap:7px}
+  .home-fortune-actions button{font-size:10px;padding:8px 7px}
+}
