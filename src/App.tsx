@@ -139,7 +139,6 @@ export default function App() {
     localStorage.setItem('us-daily-poem-index', String(index))
     return index
   })
-  const [includePersonalNotes, setIncludePersonalNotes] = useState(() => localStorage.getItem('us-home-personal-notes') === 'true')
   const [relationshipFeeling, setRelationshipFeeling] = useState('نزدیک و امیدوار')
   const [relationshipGratitude, setRelationshipGratitude] = useState('')
   const [relationshipPlan, setRelationshipPlan] = useState('')
