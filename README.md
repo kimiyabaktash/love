@@ -1,4 +1,4 @@
-### 1.0.20.0
+### 1.0.21.0
 - Updated the lucky wheel to generate a unique bright, cheerful hue for every slice based on the current item count, avoiding repeated colors as items are added or removed.
 
 ### 1.0.14.0
@@ -197,3 +197,10 @@ npm run build
 ### 1.0.18.0
 - Consolidated dream actions into a three-dot menu on each dream card.
 - Completed dreams now use a distinct soft lilac/pink background and stronger text color.
+
+
+## آخرین به‌روزرسانی رابط خانه — 1.0.21.0
+- کارت شاعرانهٔ «فال حافظ و شعر امروز ما» با شعر روزانه، تفسیر کوتاه، کپی و ذخیره در دلنوشته‌ها.
+- نمایش جداگانهٔ حال امروز کیمیا و رامین و پیام لطیف برای حال ثبت‌نشده.
+- کارت‌های رؤیا و آخرین خاطره با متن گرم‌تر و دسترسی مستقیم.
+- پیام خوشامد متناسب با ساعت روز و چیدمان فشرده‌تر کارت‌ها.
