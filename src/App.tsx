@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Heart, Home, Smile, Images, Music2, Sparkles, CalendarDays, Wallet, Settings, HeartPulse, Copy, MessageCircle, Plus, Cloud, CloudOff, Send, BookHeart, Trash2, Pencil, X, ChevronLeft, ChevronRight, FolderPlus, ImagePlus, Gamepad2, Sparkles as SparklesIcon, BriefcaseBusiness, Dices, RotateCw, MoreVertical } from 'lucide-react'
+import { Heart, Home, Smile, Images, Music2, Sparkles, Check, CalendarDays, Wallet, Settings, HeartPulse, Copy, MessageCircle, Plus, Cloud, CloudOff, Send, BookHeart, Trash2, Pencil, X, ChevronLeft, ChevronRight, FolderPlus, ImagePlus, Gamepad2, Sparkles as SparklesIcon, BriefcaseBusiness, Dices, RotateCw, MoreVertical } from 'lucide-react'
 import { openDB } from 'idb'
 import type { LocalState, PeriodCycle, QuizQuestion, WorkEvent } from './types'
 import { APP_VERSION } from './version'
@@ -139,6 +139,7 @@ export default function App() {
     localStorage.setItem('us-daily-poem-index', String(index))
     return index
   })
+  const [savedFortunes, setSavedFortunes] = useState<number[]>([])
   const [relationshipFeeling, setRelationshipFeeling] = useState('نزدیک و امیدوار')
   const [relationshipGratitude, setRelationshipGratitude] = useState('')
   const [relationshipPlan, setRelationshipPlan] = useState('')
@@ -543,16 +544,19 @@ export default function App() {
     {section === 'home' && <>
       <section className="welcome-card home-welcome-banner home-hafiz-banner home-fortune-card">
         <Heart className="home-fortune-watermark" size={150} fill="currentColor" aria-hidden="true"/>
-        <div className="home-fortune-kicker">FAL-E HAFEZ FOR TWO</div>
-        <div className="home-fortune-heading">{tr('فال حافظ','Hafez Fortune')}</div>
-        <div className="home-fortune-poem" dir={language==='fa'?'rtl':'ltr'}>{language==='fa'?dailyPoems[quoteIndex].fa:dailyPoems[quoteIndex].en}</div>
-        <div className="home-fortune-divider"/>
-        <div className="home-fortune-reflection-label">{tr('تفسیر فال حافظ','A little interpretation')}</div>
-        <p className="home-fortune-reflection" dir={language==='fa'?'rtl':'ltr'}>{language==='fa'?dailyPoems[quoteIndex].reflectionFa:dailyPoems[quoteIndex].reflectionEn}</p>
-        <div className="home-fortune-signature">{tr('کیمیا ♥ رامین','Kimia ♥ Ramin')}</div>
+        <div className="home-fortune-topline">
+          <div className="home-fortune-heading">{tr('فال حافظ','Hafez Fortune')}</div>
+          <div className="home-fortune-signature">{tr('کیمیا ♥ رامین','Kimia ♥ Ramin')}</div>
+        </div>
+        <div className="home-fortune-content" key={quoteIndex}>
+          <div className="home-fortune-poem" dir={language==='fa'?'rtl':'ltr'}>{language==='fa'?dailyPoems[quoteIndex].fa:dailyPoems[quoteIndex].en}</div>
+          <div className="home-fortune-divider"/>
+          <div className="home-fortune-reflection-label">{tr('تفسیر فال','Fortune interpretation')}</div>
+          <p className="home-fortune-reflection" dir={language==='fa'?'rtl':'ltr'}>{language==='fa'?dailyPoems[quoteIndex].reflectionFa:dailyPoems[quoteIndex].reflectionEn}</p>
+        </div>
         <div className="home-fortune-actions">
           <button type="button" className="home-fortune-refresh" onClick={()=>{const next=(quoteIndex+1+Math.floor(Math.random()*(dailyPoems.length-1)))%dailyPoems.length;setQuoteIndex(next);localStorage.setItem('us-daily-poem-date',localDateKey(new Date()));localStorage.setItem('us-daily-poem-index',String(next))}}><Sparkles size={15}/>{tr('فال جدید','New fortune')}</button>
-          <button type="button" className="home-fortune-save" onClick={()=>{const poem=dailyPoems[quoteIndex];const body=(language==='fa'?poem.fa:poem.en)+'\n\n'+tr('تفسیر فال حافظ','Hafez fortune interpretation')+'\n'+(language==='fa'?poem.reflectionFa:poem.reflectionEn);setData(old=>({...old,letters:[{id:crypto.randomUUID(),title:tr('فال حافظ · '+poem.source,'Hafez fortune · '+poem.source),body,author:profile==='Ramin'?'Ramin':'Kimia',date:localDateKey(new Date()),createdAt:new Date().toISOString()},...(old.letters??[])]}));setSharedTab('letters');setLetterTab('past');setSection('shared')}}><BookHeart size={15}/>{tr('انتقال به دلنوشته','Save to letters')}</button>
+          <button type="button" className="home-fortune-save" onClick={()=>{if(savedFortunes.includes(quoteIndex))return;const poem=dailyPoems[quoteIndex];const body=(language==='fa'?poem.fa:poem.en)+'\n\n'+tr('تفسیر فال حافظ','Hafez fortune interpretation')+'\n'+(language==='fa'?poem.reflectionFa:poem.reflectionEn);setData(old=>({...old,letters:[{id:crypto.randomUUID(),title:tr('فال حافظ · '+poem.source,'Hafez fortune · '+poem.source),body,author:profile==='Ramin'?'Ramin':'Kimia',date:localDateKey(new Date()),createdAt:new Date().toISOString()},...(old.letters??[])]}));setSavedFortunes(old=>[...old,quoteIndex])}}>{savedFortunes.includes(quoteIndex)?<><Check size={15}/>{tr('منتقل شد','Saved')}</>:<><BookHeart size={15}/>{tr('انتقال به دلنوشته','Save to letters')}</>}</button>
         </div>
       </section>
       <div className="section-heading"><div><span className="eyebrow">OUR LITTLE SPACE</span><h2>{nav.find((item) => item.id === section)?.label}</h2></div><span className="today">{new Intl.DateTimeFormat(language === 'fa' ? 'fa-IR' : 'en-CA', { dateStyle: 'full' }).format(new Date())}</span></div>
