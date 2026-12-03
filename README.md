@@ -176,3 +176,7 @@ npm run build
 - Replaced the header profile dropdown with a persistent localStorage identity badge and first-visit welcome selector for Kimia or Ramin.
 - Added a settings action to switch the current local user and tied personal mood check-ins to the selected identity.
 - New memories and letters are attributed to the selected user; older memories remain compatible without an author label.
+
+
+### 1.0.16.0
+- Moved the Persian/English language selector from the top header into Settings.
