@@ -115,7 +115,7 @@
 .bottom-nav{flex-wrap:wrap;justify-content:center;overflow:visible;max-height:none}
 .nav-item{flex:1 1 10%;min-width:0}
 @media(max-width:650px){.app-shell{padding-bottom:155px}.bottom-nav{width:calc(100% - 18px);bottom:7px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:6px}.nav-item{min-width:0;padding:5px 1px;font-size:9px}.nav-item svg{width:18px;height:18px}.nav-item span{font-size:9px;white-space:nowrap}}
-.calendar-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:17px 0 13px;padding:5px;border:1px solid #eee4f1;border-radius:15px;background:#faf6fc}
+.calendar-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:15px 0 12px;padding:5px;border:1px solid #eee4f1;border-radius:15px;background:#faf6fc}
 .calendar-tabs button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;padding:10px 5px;border:0;border-radius:11px;background:transparent;color:#94819f;font-size:11px}
 .calendar-tabs button.active{background:#fff;box-shadow:0 3px 10px #73548214;color:#8b69a7;font-weight:700}
 .calendar-tab-panel{padding-top:2px}.calendar-legend{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0;color:#9b8ba3;font-size:10px}.calendar-legend span{display:flex;align-items:center;gap:5px}
@@ -636,16 +636,13 @@
   position:absolute;z-index:-1;top:8px;right:18px;
   color:rgba(255,255,255,.095);pointer-events:none;transform:rotate(12deg);
 }
-.home-fortune-kicker{
-  color:rgba(255,255,255,.82);font-size:9px;font-weight:800;
-  letter-spacing:1.7px;text-align:start;
-}
-.home-fortune-heading{
-  margin-top:8px;color:#fff;font-size:19px;font-weight:850;text-align:start;
-}
+.home-fortune-topline{display:flex;align-items:center;justify-content:space-between;gap:14px;direction:rtl;min-height:28px}
+.home-fortune-heading{margin:0;color:#fff;font-size:19px;font-weight:850;text-align:start}
+.home-fortune-content{animation:homeFortuneFade .38s ease both;min-width:0}
+@keyframes homeFortuneFade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 .home-fortune-poem{
-  margin-top:13px;color:#fff;font-size:clamp(18px,3.8vw,25px);
-  font-weight:780;line-height:2.05;white-space:pre-line;text-align:start;
+  margin-top:15px;max-height:220px;overflow-y:auto;padding-inline:2px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.3) transparent;color:#fff;font-size:clamp(18px,3.8vw,25px);
+  font-weight:760;line-height:2;white-space:pre-line;text-align:justify;text-align-last:center;
   text-shadow:0 1px 10px rgba(55,25,78,.12);
 }
 .home-fortune-divider{
@@ -656,15 +653,12 @@
   color:rgba(255,255,255,.9);font-size:12px;font-weight:850;text-align:start;
 }
 .home-fortune-reflection{
-  margin:7px 0 0;color:rgba(255,255,255,.96)!important;
-  font-size:12px;line-height:2.05;text-align:start;
+  margin:7px 0 0;color:#fff!important;
+  font-size:12px;line-height:1.95;text-align:justify;text-align-last:start;
 }
-.home-fortune-signature{
-  margin-top:14px;color:#fff;font-size:13px;font-weight:800;
-  text-align:end;letter-spacing:.1px;
-}
-.home-fortune-actions{
-  display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:17px;
+.home-fortune-signature{margin:0;color:rgba(255,255,255,.78);font-size:12px;font-weight:650;text-align:left;letter-spacing:.1px;white-space:nowrap}
+ .home-fortune-actions{
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px;
 }
 .home-fortune-actions button{
   min-width:0;min-height:40px;padding:8px 11px;border-radius:13px;
@@ -684,7 +678,8 @@
 .home-fortune-actions button:active{transform:translateY(1px)}
 @media(max-width:560px){
   .home-fortune-card{padding:21px 18px!important}
-  .home-fortune-poem{font-size:clamp(17px,5vw,22px);line-height:1.95}
+  .home-fortune-topline{gap:8px}.home-fortune-heading{font-size:18px}.home-fortune-signature{font-size:10px}
+  .home-fortune-poem{font-size:clamp(17px,5vw,22px);line-height:1.9;max-height:190px}
   .home-fortune-reflection{font-size:11px}
   .home-fortune-actions{gap:7px}
   .home-fortune-actions button{font-size:10px;padding:8px 7px}
