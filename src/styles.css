@@ -431,3 +431,17 @@
  .home-personal-toggle{max-width:58%;align-items:flex-start}
 }
 @media(min-width:720px){.home-poem-card{padding:22px 24px!important}.home-poem-text{font-size:19px}}
+
+
+/* Put the daily poem in the former welcome-banner position */
+.home-hero-poem{display:flex;flex-direction:column;align-items:stretch;gap:11px;text-align:start;padding:22px 24px!important;border:1px solid #e5d8f2!important;border-radius:24px!important;background:radial-gradient(circle at 92% 8%,rgba(255,255,255,.88),transparent 34%),linear-gradient(135deg,#f4edff 0%,#eee6fb 48%,#f9eff8 100%)!important;color:#654d7e!important;box-shadow:0 12px 32px rgba(126,94,158,.10)}
+.home-hero-poem .home-poem-heading{width:100%}
+.home-hero-poem .home-poem-heading h3{font-size:19px;color:#654d7e;margin:5px 0 0}
+.home-hero-poem .home-poem-kicker{color:#9b83b5}
+.home-hero-poem .home-poem-meta{color:#927ca8}
+.home-hero-poem .home-poem-text{color:#59466e;border-inline-start-color:#b79bd5}
+.home-hero-poem .home-poem-reflection{color:#756582}
+.home-hero-poem .home-poem-bottom{border-top-color:#dfd2ed}
+.home-hero-poem .home-poem-copy{background:#ffffffb8}
+.home-hero-poem .home-poem-flower{background:#ffffffa8}
+@media(max-width:560px){.home-hero-poem{padding:17px 15px!important;gap:9px}.home-hero-poem .home-poem-heading h3{font-size:16px}}
