@@ -1,3 +1,6 @@
+### 1.0.20.0
+- Updated the lucky wheel to generate a unique bright, cheerful hue for every slice based on the current item count, avoiding repeated colors as items are added or removed.
+
 ### 1.0.14.0
 - Fixed the Letters navigation so opening Letters always resets the shared area to the letters panel instead of leaving the previous shopping or trip panel selected.
 
