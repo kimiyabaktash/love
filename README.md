@@ -1,4 +1,4 @@
-### 1.0.21.0
+### 1.0.22.0
 - Updated the lucky wheel to generate a unique bright, cheerful hue for every slice based on the current item count, avoiding repeated colors as items are added or removed.
 
 ### 1.0.14.0
@@ -12,7 +12,7 @@
 
 # Us | ما دو نفر
 
-**App version:** `1.0.14.0` (four-part version; see [VERSIONING.md](VERSIONING.md)).
+**App version:** `1.0.22.0` (four-part version; see [VERSIONING.md](VERSIONING.md)).
 
 A bilingual Persian/English installable PWA for couples. Each couple uses **one dedicated shared Google account** on both partners' devices and one private Google Drive space.
 
@@ -204,3 +204,9 @@ npm run build
 - نمایش جداگانهٔ حال امروز کیمیا و رامین و پیام لطیف برای حال ثبت‌نشده.
 - کارت‌های رؤیا و آخرین خاطره با متن گرم‌تر و دسترسی مستقیم.
 - پیام خوشامد متناسب با ساعت روز و چیدمان فشرده‌تر کارت‌ها.
+
+
+## آخرین به‌روزرسانی رابط خانه — 1.0.22.0
+- بازگرداندن بنر خوش‌آمدگویی یاسی با امضای «کیمیا ♥ رامین» و جملهٔ روز.
+- ساده‌سازی کارت فال حافظ، انتقال سوییچ دلنوشته‌ها کنار عنوان و مرتب‌سازی اکشن‌ها.
+- هم‌ترازسازی کارت‌های حال امروز و محدودکردن متن توضیحی برای جلوگیری از بیرون‌زدگی.
