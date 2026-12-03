@@ -498,3 +498,95 @@
  .home-person-line>span{font-size:10px}
  .home-person-line>small{font-size:9px}
 }
+
+
+/* 1.0.23.0 — vivid welcome banner, stronger poem contrast and aligned actions */
+.home-welcome-banner{
+  border:1px solid rgba(255,255,255,.3)!important;
+  background:
+    radial-gradient(circle at 92% 8%,rgba(255,255,255,.22),transparent 31%),
+    radial-gradient(circle at 5% 100%,rgba(225,190,255,.2),transparent 38%),
+    linear-gradient(118deg,#6736a0 0%,#8750bb 48%,#b45ba9 100%)!important;
+  color:#fff!important;
+  box-shadow:0 12px 30px rgba(105,58,151,.23),inset 0 1px 0 rgba(255,255,255,.18)!important;
+}
+.home-welcome-kicker{color:rgba(255,255,255,.78)!important}
+.home-welcome-copy h2{color:#fff!important;text-shadow:0 1px 12px rgba(46,20,75,.13)}
+.home-welcome-copy strong{color:#fff!important;font-size:13px;text-shadow:0 1px 8px rgba(46,20,75,.12)}
+.home-welcome-banner>p{border-top-color:rgba(255,255,255,.27)!important;color:rgba(255,255,255,.94)!important}
+.home-hero-poem{
+  background:#fff!important;
+  border:1px solid #e9e1f0!important;
+  box-shadow:0 7px 22px rgba(76,48,103,.075)!important;
+}
+.home-hero-poem .home-poem-heading h3{color:#382746!important;font-weight:850}
+.home-hero-poem .home-poem-kicker{color:#8a6ca6!important}
+.home-hero-poem .home-poem-meta{color:#776887!important}
+.home-hero-poem .home-poem-text{
+  color:#352440!important;
+  border-inline-start-color:#9870bd!important;
+  font-weight:800;
+}
+.home-hero-poem .home-poem-reflection{color:#62586b!important}
+.home-hero-poem .home-personal-note{background:#faf8fc!important;border:1px solid #eee6f4!important}
+.home-hero-poem .home-personal-note small{color:#775b94!important}
+.home-hero-poem .home-personal-note strong{color:#453450!important}
+.home-hero-poem .home-personal-note p{color:#62586b!important}
+.home-personal-toggle-inline{
+  gap:6px!important;
+  padding:4px 8px!important;
+  border:1px solid #e9e0f1!important;
+  background:#faf8fc!important;
+  color:#655174!important;
+  font-size:10px!important;
+  line-height:1.35!important;
+}
+.home-personal-toggle-inline input{
+  width:13px!important;height:13px!important;margin:0!important;
+  accent-color:#8653b1;
+}
+.home-poem-actions-clean{
+  display:grid!important;
+  grid-template-columns:minmax(0,1.25fr) minmax(66px,.62fr) minmax(0,1.42fr);
+  align-items:stretch!important;
+  gap:8px!important;
+  width:100%;
+}
+.home-poem-actions-clean button{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:6px!important;
+  min-width:0!important;
+  min-height:40px!important;
+  height:40px!important;
+  padding:7px 10px!important;
+  border-radius:12px!important;
+  white-space:nowrap;
+  line-height:1.2!important;
+  font-size:11px!important;
+  font-weight:800!important;
+}
+.home-poem-actions-clean .home-poem-refresh{
+  background:linear-gradient(135deg,#7544a6,#9664bd)!important;
+  border:1px solid #7544a6!important;
+  color:#fff!important;
+  box-shadow:0 4px 10px rgba(117,68,166,.18);
+}
+.home-poem-actions-clean .home-poem-copy,
+.home-poem-actions-clean .home-poem-save{
+  background:#fff!important;
+  border:1px solid #d9c9e8!important;
+  color:#71518e!important;
+}
+.home-poem-actions-clean button:active{transform:translateY(1px)}
+@media(max-width:560px){
+  .home-welcome-banner{background:radial-gradient(circle at 92% 8%,rgba(255,255,255,.2),transparent 31%),linear-gradient(118deg,#6736a0 0%,#8750bb 48%,#b45ba9 100%)!important}
+  .home-poem-actions-clean{grid-template-columns:minmax(0,1.2fr) minmax(58px,.58fr) minmax(0,1.35fr);gap:5px!important}
+  .home-poem-actions-clean button{height:39px!important;min-height:39px!important;padding:6px 5px!important;font-size:9px!important;gap:4px!important}
+  .home-personal-toggle-inline{padding:4px 6px!important;font-size:9px!important}
+}
+@media(max-width:370px){
+  .home-poem-actions-clean{grid-template-columns:1.15fr .58fr 1.3fr}
+  .home-poem-actions-clean button{font-size:8px!important}
+}
