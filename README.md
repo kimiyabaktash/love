@@ -180,3 +180,8 @@ npm run build
 
 ### 1.0.16.0
 - Moved the Persian/English language selector from the top header into Settings.
+
+
+### 1.0.17.0
+- Redesigned Dreams with compact icon actions for trip conversion, inline editing, and deletion.
+- Completed dreams move into a separate achievement section, retain a completion date, and can be restored without strikethrough styling.
