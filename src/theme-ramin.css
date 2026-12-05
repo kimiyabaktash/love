@@ -1767,3 +1767,27 @@ html.theme-ramin .sync-log-list li.empty:not([class*=kimia]):not([class*=kimia] 
     background: #f9fbfd;
     color: #7c889a
 }
+
+/* Hafez is a shared ritual: identical card styling for both profiles. */
+html.theme-ramin .home-fortune-card:not([class*=kimia]):not([class*=kimia] *){
+ background:radial-gradient(circle at 92% 7%,rgba(255,255,255,.22),transparent 32%),linear-gradient(118deg,#9b72cf 0%,#bd8bce 52%,#e9a8c8 100%)!important;
+ box-shadow:0 12px 30px rgba(105,58,151,.18),inset 0 1px 0 rgba(255,255,255,.2)!important;
+}
+html.theme-ramin .home-fortune-refresh:not([class*=kimia]):not([class*=kimia] *){color:#76519a!important}
+html.theme-ramin .home-fortune-save:not([class*=kimia]):not([class*=kimia] *){color:#fff!important}
+
+/* Couple entertainment: playful lavender palette, no beige/yellow tint. */
+.couple-fun{background:linear-gradient(145deg,#FBF8FF,#F1EAF9)!important}
+.couple-fun .fun-hero{background:linear-gradient(115deg,#9875C4 0%,#B69AD9 55%,#D7B9E8 100%)!important;box-shadow:0 12px 28px #9875C42B}
+.couple-fun .fun-hero h3,.couple-fun .fun-hero p,.couple-fun .fun-hero .eyebrow{color:#fff!important}
+.couple-fun .fun-hero-icon{background:#fff;color:#865EAD;box-shadow:0 5px 16px #49305B24}
+.couple-fun .wheel-section,.couple-fun .dispute-section{background:#fff;border-color:#E3D6F0}
+.couple-fun .fun-section-title{color:#895EAF}
+.couple-fun .fun-section-title h4{color:#493957}
+.couple-fun .wheel-category-tabs button{background:#F5F0FA;border-color:#E3D6F0;color:#705487}
+.couple-fun .wheel-category-tabs button.active{background:#8965B3;border-color:#8965B3;color:#fff}
+.couple-fun .fun-main-tabs .quiz-tab.active{color:#A34D9B;background:#F8EFFE;border-color:#EAD8F5}
+.couple-fun .fun-main-tabs .wheel-tab.active{color:#7952A5;background:#F0E8F8;border-color:#DCC9ED}
+.couple-fun .fun-main-tabs .dispute-tab.active{color:#C04468;background:#FCECF2;border-color:#F2D1DE}
+.couple-fun .wheel-item-details{background:#FBF9FE;border-color:#E6DDF0}
+.couple-fun .wheel-spin-button{background:linear-gradient(110deg,#8965B3,#B18BD2);color:#fff}
