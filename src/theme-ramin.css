@@ -1858,3 +1858,113 @@ html.theme-ramin body .home-fortune-card button { text-shadow:none !important; }
 .couple-fun .dispute-section :is(textarea,input,select)::placeholder { color:#8B7B99 !important;opacity:1 !important; }
 .couple-fun .dispute-section button { color:#60427F !important; }
 .couple-fun .dispute-section button:is(.active,[aria-selected="true"],[aria-pressed="true"],.selected) { background:#704C98 !important;color:#fff !important;border-color:#704C98 !important; }
+
+
+/* 1.0.51.0 — Ramin's personal profile: richer teal, ocean blue and mint identity. */
+html.theme-ramin {
+  color:#24464B !important;
+  background:#F4FBFA !important;
+  --pink:#69B58D;
+  --purple:#398F9D;
+  --blue:#65AFC2;
+  --ink:#24464B;
+  --muted:#64858A;
+}
+html.theme-ramin body {
+  color:#24464B !important;
+  background:
+    radial-gradient(circle at 8% 0%,#DDF3EC 0,transparent 30rem),
+    radial-gradient(circle at 100% 18%,#DCEFF7 0,transparent 28rem),
+    #F4FBFA !important;
+}
+html.theme-ramin .brand-mark:not([class*=kimia]) {
+  background:linear-gradient(135deg,#246D78 0%,#398F9D 52%,#69B58D 100%) !important;
+  box-shadow:0 8px 22px #398F9D40 !important;
+}
+html.theme-ramin .brand strong span:not([class*=kimia]),
+html.theme-ramin .section-heading .eyebrow:not([class*=kimia]) {color:#398F9D !important}
+html.theme-ramin .welcome-card:not(.home-fortune-card):not([class*=kimia]) {
+  background:linear-gradient(118deg,#246D78 0%,#398F9D 54%,#69B58D 100%) !important;
+  box-shadow:0 18px 42px #398F9D38 !important;
+}
+html.theme-ramin .feature-card:not([class*=kimia]),
+html.theme-ramin .content-card:not([class*=kimia]) {
+  background:linear-gradient(145deg,#FFFFFF 0%,#F0F9F7 100%) !important;
+  border-color:#CFE7E2 !important;
+  box-shadow:0 9px 25px #286E7812 !important;
+}
+html.theme-ramin .icon-bubble:not([class*=kimia]),
+html.theme-ramin .icon-bubble.blue:not([class*=kimia]),
+html.theme-ramin .icon-bubble.lilac:not([class*=kimia]) {
+  background:#DDF2ED !important;color:#287E83 !important;
+}
+html.theme-ramin .primary-button:not([class*=kimia]) {
+  background:linear-gradient(110deg,#287E88,#398F9D 55%,#69B58D) !important;
+  color:#fff !important;
+  box-shadow:0 6px 16px #398F9D30 !important;
+}
+html.theme-ramin .soft-button:not([class*=kimia]) {
+  background:#E2F3EF !important;color:#286E75 !important;border:1px solid #C3E4DB !important;
+}
+html.theme-ramin .text-button:not([class*=kimia]),
+html.theme-ramin .big-number:not([class*=kimia]) {color:#287E88 !important}
+html.theme-ramin .nav-item.active:not([class*=kimia]) {
+  background:linear-gradient(135deg,#DDF2ED,#E5F2FA) !important;
+  color:#247783 !important;
+}
+html.theme-ramin .bottom-nav:not([class*=kimia]) {
+  border-color:#CDE5E0 !important;
+  box-shadow:0 10px 32px #286E781C !important;
+}
+html.theme-ramin :is(input,textarea,select):not([class*=kimia]) {
+  border-color:#C9E2DE !important;color:#24464B !important;
+}
+html.theme-ramin :is(input,textarea,select):not([class*=kimia]):focus {
+  border-color:#398F9D !important;
+  box-shadow:0 0 0 3px #398F9D20 !important;
+}
+html.theme-ramin .calendar-month-nav:not([class*=kimia]),
+html.theme-ramin .calendar-selected-date:not([class*=kimia]) {
+  background:linear-gradient(110deg,#E5F4F0,#E8F3F9) !important;
+}
+html.theme-ramin .calendar-month-nav strong:not([class*=kimia]),
+html.theme-ramin .calendar-selected-date>strong:not([class*=kimia]) {color:#286F79 !important}
+html.theme-ramin .calendar-day.selected:not([class*=kimia]) {
+  background:#DDF1EC !important;border-color:#65B5A4 !important;
+  box-shadow:0 3px 12px #398F9D25 !important;
+}
+html.theme-ramin .calendar-day.selected strong:not([class*=kimia]) {color:#246D78 !important}
+html.theme-ramin .event-dot:not([class*=kimia]) {
+  background:#DDF2ED !important;color:#287E88 !important;
+}
+html.theme-ramin .profile-indicator.profile-ramin {
+  background:#DDF2ED !important;color:#246D78 !important;
+  border:1px solid #B8DFD4 !important;
+}
+html.theme-ramin .home-dashboard .home-ramin {
+  background:linear-gradient(135deg,#E0F4EE,#E7F4F9) !important;
+  border:1px solid #BFE2D8 !important;
+  border-radius:14px !important;
+  box-shadow:inset 4px 0 0 #398F9D !important;
+}
+html.theme-ramin .home-dashboard .home-ramin :is(b,span,small) {color:#286F79 !important}
+html.theme-ramin .personal-mood-card.ramin {
+  background:linear-gradient(145deg,#E5F6F0,#E7F3FA) !important;
+  border:1.5px solid #A9D9CC !important;
+  box-shadow:0 12px 28px #398F9D1C !important;
+}
+html.theme-ramin .personal-mood-card.ramin .person-dot {background:#398F9D !important}
+html.theme-ramin .personal-mood-card.ramin .primary-button {
+  background:linear-gradient(110deg,#287E88,#69B58D) !important;
+}
+html.theme-ramin .personal-mood-card.ramin .mood-emoji-picker button.selected {
+  background:#D5EFE7 !important;border-color:#398F9D !important;
+}
+html.theme-ramin .personal-mood-card.ramin textarea:focus {
+  border-color:#398F9D !important;box-shadow:0 0 0 3px #398F9D20 !important;
+}
+html.theme-ramin .mood-history-row.ramin {
+  background:#E7F5F1 !important;border-color:#C4E5DC !important;
+}
+html.theme-ramin .mood-history-row.ramin :is(b,small) {color:#286F79 !important}
+
