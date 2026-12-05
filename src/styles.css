@@ -759,3 +759,30 @@ body{
 .nav-item.active{background:#FCEAF4;color:#D52C91}
 input:focus,textarea:focus{border-color:#C78AC0}
 html,body{transition:background-color .22s ease,color .22s ease}
+
+/* Mood update controls follow the owner card, not the viewer's active profile. */
+.personal-mood-card.kimia .person-dot{background:#D83E91}
+.personal-mood-card.ramin .person-dot{background:#63A9A0}
+.personal-mood-card.kimia .primary-button{background:linear-gradient(110deg,#D83E91,#A94BC0);color:#fff}
+.personal-mood-card.ramin .primary-button{background:linear-gradient(110deg,#398F9D,#69B58D);color:#fff}
+.personal-mood-card.kimia .mood-emoji-picker button.selected{border-color:#D83E91;background:#FCEAF4;box-shadow:0 0 0 2px #D83E9120}
+.personal-mood-card.ramin .mood-emoji-picker button.selected{border-color:#63A9A0;background:#EAF7F3;box-shadow:0 0 0 2px #63A9A020}
+.personal-mood-card.kimia .mood-note-label:focus-within{color:#B5367D}
+.personal-mood-card.kimia textarea:focus{border-color:#D83E91;box-shadow:0 0 0 3px #D83E9118}
+.personal-mood-card.ramin textarea:focus{border-color:#63A9A0;box-shadow:0 0 0 3px #63A9A018}
+
+/* Couple entertainment: playful lavender palette, no beige/yellow tint. */
+.couple-fun{background:linear-gradient(145deg,#FBF8FF,#F1EAF9)!important}
+.couple-fun .fun-hero{background:linear-gradient(115deg,#9875C4 0%,#B69AD9 55%,#D7B9E8 100%)!important;box-shadow:0 12px 28px #9875C42B}
+.couple-fun .fun-hero h3,.couple-fun .fun-hero p,.couple-fun .fun-hero .eyebrow{color:#fff!important}
+.couple-fun .fun-hero-icon{background:#fff;color:#865EAD;box-shadow:0 5px 16px #49305B24}
+.couple-fun .wheel-section,.couple-fun .dispute-section{background:#fff;border-color:#E3D6F0}
+.couple-fun .fun-section-title{color:#895EAF}
+.couple-fun .fun-section-title h4{color:#493957}
+.couple-fun .wheel-category-tabs button{background:#F5F0FA;border-color:#E3D6F0;color:#705487}
+.couple-fun .wheel-category-tabs button.active{background:#8965B3;border-color:#8965B3;color:#fff}
+.couple-fun .fun-main-tabs .quiz-tab.active{color:#A34D9B;background:#F8EFFE;border-color:#EAD8F5}
+.couple-fun .fun-main-tabs .wheel-tab.active{color:#7952A5;background:#F0E8F8;border-color:#DCC9ED}
+.couple-fun .fun-main-tabs .dispute-tab.active{color:#C04468;background:#FCECF2;border-color:#F2D1DE}
+.couple-fun .wheel-item-details{background:#FBF9FE;border-color:#E6DDF0}
+.couple-fun .wheel-spin-button{background:linear-gradient(110deg,#8965B3,#B18BD2);color:#fff}
