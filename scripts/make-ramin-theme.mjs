@@ -103,3 +103,68 @@ console.log('rules:', out.nodes.length)
 
 /* 1.0.55.0 final palette, appended deterministically on each build. */
 fs.appendFileSync(new URL('../src/theme-ramin.css', import.meta.url), "/* 1.0.55.0 full Ramin sky-blue/cyan coverage */\nhtml.theme-ramin{--pink:#78C7FF;--purple:#83D8E8;--blue:#78C7FF;--ink:#29445F;--muted:#6D8298;color:#29445F!important;background:#F4FAFF!important}\nhtml.theme-ramin body{color:#29445F!important;background:radial-gradient(circle at 8% 0%,#DFF2FF 0,transparent 30rem),radial-gradient(circle at 100% 18%,#DDF8FA 0,transparent 28rem),#F4FAFF!important}\nhtml.theme-ramin .app-shell{color:#29445F!important}\nhtml.theme-ramin .brand-mark{background:linear-gradient(135deg,#438FCB,#78C7FF 55%,#83D8E8)!important}\nhtml.theme-ramin .brand strong span,html.theme-ramin .section-heading .eyebrow,html.theme-ramin .setting-row strong{color:#398DBB!important}\nhtml.theme-ramin .welcome-card:not(.home-fortune-card){background:linear-gradient(118deg,#438FCB,#65B7EC 54%,#83D8E8)!important}\nhtml.theme-ramin .app-shell :is(.feature-card,.content-card,.calendar-card,.music-form,.memory-form,.drive-status-panel,.oauth-field,.account-manual-form,.account-ledger-summary,.relationship-card,.fun-panel,.letter-compose,.letters-panel,.memory-album-card,.music-track,.dream-entry,.entry,.calendar-event,.account-expense-card,.profile-settings-row){background-color:#FFF!important;border-color:#D0E6F5!important}\nhtml.theme-ramin .app-shell :is(.entry,.dream-entry,.calendar-event,.account-expense-card,.music-track,.memory-album-card,.fun-panel,.letter-compose,.letters-panel){background-color:#F3F9FE!important;border-color:#D7EAF6!important}\nhtml.theme-ramin .app-shell :is(h1,h2,h3,h4,h5,h6,strong,b){color:#29445F}\nhtml.theme-ramin .app-shell :is(p,.muted,small,time,label,.today,.empty-state span,.calendar-weekdays,.calendar-day span,.calendar-day small,.music-count,.music-artist,.music-memory,.memory-track-bottom time){color:#6D8298}\nhtml.theme-ramin .app-shell :is(input,textarea,select){color:#29445F!important;background:#FFF!important;border-color:#CDE3F1!important}\nhtml.theme-ramin .app-shell :is(input,textarea,select)::placeholder{color:#8199AD!important;opacity:1}\nhtml.theme-ramin .app-shell :is(input,textarea,select):focus{border-color:#65B7EC!important;box-shadow:0 0 0 3px #65B7EC22!important}\nhtml.theme-ramin .primary-button,html.theme-ramin .app-shell .primary-button{background:linear-gradient(110deg,#438FCB,#65B7EC 58%,#68C9D8)!important;color:#FFF!important}\nhtml.theme-ramin .soft-button,html.theme-ramin .app-shell .soft-button{background:#E6F4FC!important;color:#286E9B!important;border:1px solid #C9E4F5!important}\nhtml.theme-ramin .text-button,html.theme-ramin .big-number{color:#398FC5!important}\nhtml.theme-ramin .nav-item.active{background:linear-gradient(135deg,#E2F3FF,#E1F7F8)!important;color:#287FAE!important}\nhtml.theme-ramin .bottom-nav,html.theme-ramin .top-actions select{background:#FFF!important;border-color:#D0E6F5!important}\nhtml.theme-ramin .icon-bubble,html.theme-ramin .icon-bubble.blue,html.theme-ramin .icon-bubble.lilac{background:#E2F3FF!important;color:#398FC5!important}\nhtml.theme-ramin :is(.calendar-month-nav,.calendar-selected-date,.calendar-range,.calendar-tab.active,.album-tab.active,.music-tab.active,.memory-tab.active){background:linear-gradient(110deg,#E6F4FC,#E2F7F8)!important;border-color:#B9DDF2!important;color:#286F9B!important}\nhtml.theme-ramin .calendar-day.selected{background:#E2F3FF!important;border-color:#79BFE8!important}\nhtml.theme-ramin .calendar-day.selected strong,html.theme-ramin .calendar-month-nav strong,html.theme-ramin .calendar-selected-date>strong{color:#287FAE!important}\nhtml.theme-ramin .event-dot{background:#E2F3FF!important;color:#398FC5!important}\nhtml.theme-ramin .home-fortune-card{background:linear-gradient(118deg,#FF91C8,#D5AAF5 52%,#78C7FF)!important;color:#FFF!important}\nhtml.theme-ramin .home-fortune-card :is(h1,h2,h3,h4,p,span,small,strong,div){color:#FFF!important}\nhtml.theme-ramin .home-person-mood.home-ramin,html.theme-ramin .personal-mood-card.ramin{background:linear-gradient(145deg,#EAF6FF,#E3F7F8)!important;border:1px solid #B8DFF0!important}\nhtml.theme-ramin .home-person-mood.home-ramin :is(b,span),html.theme-ramin .personal-mood-card.ramin :is(strong,b,.mood-note-label){color:#286F9B!important}\nhtml.theme-ramin .personal-mood-card.ramin .person-dot{background:#4A9FDF!important}\nhtml.theme-ramin .personal-mood-card.ramin .primary-button{background:linear-gradient(110deg,#438FCB,#65B7EC 55%,#68C9D8)!important}\nhtml.theme-ramin .home-person-mood.home-kimia,html.theme-ramin .personal-mood-card.kimia{background:linear-gradient(145deg,#FFF1F7,#FBE4F0)!important;border-color:#EFC0D8!important}\nhtml.theme-ramin .home-person-mood.home-kimia :is(b,span),html.theme-ramin .personal-mood-card.kimia :is(strong,b,.mood-note-label){color:#A83270!important}\nhtml.theme-ramin .personal-mood-card.kimia .person-dot{background:#D83E91!important}\nhtml.theme-ramin .mood-history-row.ramin{background:#EAF6FC!important;border-color:#CBE6F2!important}\nhtml.theme-ramin .mood-history-row.ramin b{color:#286F9B!important}\nhtml.theme-ramin .mood-history-row.kimia{background:#FFF4F9!important;border-color:#F0D3E2!important}\nhtml.theme-ramin .mood-history-row.kimia b{color:#A83270!important}\nhtml.theme-ramin .dispute-section .kimia-opinion{background:#FCEAF4!important;border-color:#EFC0D8!important;color:#963D72!important}\nhtml.theme-ramin .dispute-section .ramin-opinion{background:#EAF6FB!important;border-color:#B8D9E5!important;color:#245F70!important}\nhtml.theme-ramin .relationship-card{background:linear-gradient(145deg,#F1F8FE,#EAF4FC)!important;border-color:#C9E2F1!important}\nhtml.theme-ramin .relationship-card :is(input,textarea,select){background:#FFF!important;color:#29445F!important;border-color:#CDE3F1!important}\nhtml.theme-ramin .relationship-card .relationship-range{background:#E2F3FF!important}\nhtml.theme-ramin .relationship-card .relationship-range button.active{background:#438FCB!important;color:#FFF!important}\nhtml.theme-ramin .app-shell :is(.quiz-pack.active,.quiz-options button.selected,.album-tab.active,.wheel-category-tabs button.active){background:#DFF0FC!important;border-color:#70B8E6!important;color:#286F9B!important}\nhtml.theme-ramin .app-shell :is(.progress-fill,.progress-bar>span,.meter-fill,.relationship-chart button i){background:linear-gradient(90deg,#438FCB,#78C7FF,#83D8E8)!important}\n")
+
+
+/* 1.0.57.0 — Ramin's exact shared pink-to-blue gradient palette, with consistent page headers and dividers. */
+fs.appendFileSync(new URL('../src/theme-ramin.css', import.meta.url), String.raw`
+html.theme-ramin {
+  --pink:#FF91C8; --purple:#D5AAF5; --blue:#78C7FF;
+  --ink:#403957; --muted:#756D86;
+}
+html.theme-ramin body {
+  color:#403957 !important;
+  background:linear-gradient(135deg,#ffb6d9 0%,#f5b9e9 25%,#d9bafa 50%,#a9d9ff 75%,#83caff 100%) fixed !important;
+}
+html.theme-ramin .app-shell { color:#403957 !important; }
+html.theme-ramin .app-shell :is(h1,h2,h3,h4,h5,h6) { color:#403957; }
+html.theme-ramin .brand-mark,
+html.theme-ramin .app-shell .primary-button,
+html.theme-ramin .app-shell .welcome-card:not(.home-fortune-card),
+html.theme-ramin .app-shell .fun-hero {
+  background:linear-gradient(90deg,#ff91c8 0%,#f6a9df 25%,#d5aaf5 50%,#a8bafa 75%,#78c7ff 100%) !important;
+}
+html.theme-ramin .section-heading {
+  position:relative;
+  padding:12px 15px 13px;
+  border:1px solid #DCC9F0 !important;
+  border-radius:17px;
+  background:linear-gradient(100deg,#FFF0F7 0%,#F7EDFC 48%,#EAF6FF 100%) !important;
+  box-shadow:0 5px 16px #A78BC51A !important;
+}
+html.theme-ramin .section-heading h2,
+html.theme-ramin .section-heading .eyebrow { color:#594B70 !important; }
+html.theme-ramin .section-heading .today { color:#756D86 !important; }
+html.theme-ramin .app-shell :is(.calendar-head,.cycle-section-heading,.fun-section-title,.shared-panel>h4,.music-form h4,.calendar-event-form h4,.calendar-events h4,.calendar-all-events h4) {
+  background:linear-gradient(100deg,#FFF0F7 0%,#F7EDFC 48%,#EAF6FF 100%) !important;
+  border-color:#DCC9F0 !important;
+  color:#594B70 !important;
+}
+html.theme-ramin .app-shell :is(.calendar-head h3,.cycle-section-heading h3,.fun-section-title h4,.shared-panel>h4,.calendar-event-form h4,.calendar-events h4,.calendar-all-events h4) {
+  color:#594B70 !important;
+}
+html.theme-ramin .app-shell :is(.eyebrow,.cycle-eyebrow,.letters-hero .eyebrow) { color:#9673B6 !important; }
+html.theme-ramin .app-shell :is(hr,.setting-row,.calendar-all-events>button,.music-track-bottom,.mood-history-row,.relationship-chart,.cycle-history-item,.calendar-daily-events,.calendar-selected-date .calendar-occasions,.trip-task-row,.letter-card-footer,.fun-section-title,.dispute-tab-panel .fun-section-title) {
+  border-color:#D9C7EC !important;
+}
+html.theme-ramin .app-shell :is(.calendar-selected-date,.calendar-tabs-top,.cycle-tracker,.cycle-entry-form,.shared-form,.backup-tools,.music-form,.letter-compose,.account-manual-form) {
+  border-color:#D9C7EC !important;
+}
+html.theme-ramin .app-shell :is(.calendar-selected-date,.calendar-tabs-top,.cycle-tracker,.shared-form,.backup-tools) {
+  background:linear-gradient(120deg,#FFF5FA 0%,#F7F0FC 52%,#EEF8FF 100%) !important;
+}
+html.theme-ramin .app-shell :is(.calendar-month-nav,.calendar-selected-date,.calendar-tabs-top,.calendar-tab.active,.shared-tabs button.active,.letters-tabs button.active) {
+  border-color:#CDB7E7 !important;
+}
+html.theme-ramin .app-shell :is(.calendar-day.selected,.nav-item.active,.icon-bubble,.soft-button,.event-dot) {
+  background:linear-gradient(120deg,#FCEAF4,#F0E9FC 55%,#E5F4FF) !important;
+  border-color:#D5C0EA !important;
+  color:#66517F !important;
+}
+html.theme-ramin .app-shell :is(input,textarea,select):focus {
+  border-color:#B58BD8 !important;
+  box-shadow:0 0 0 3px #D5AAF533 !important;
+}
+html.theme-ramin .home-fortune-card {
+  background:linear-gradient(90deg,#ff91c8 0%,#f6a9df 25%,#d5aaf5 50%,#a8bafa 75%,#78c7ff 100%) !important;
+}
+`);

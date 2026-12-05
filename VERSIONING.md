@@ -146,3 +146,4 @@ The standard npm `version` field in `package.json` must remain valid three-compo
 
 ## 1.0.56.0
 - Separate daily Hafez fortunes and saved-state tracking by active profile (Kimia / Ramin).
+\n\n## 1.0.57.0\n- Ramin theme now uses the exact supplied pink-to-blue gradient palette; page headings and separators share consistent soft gradient and lavender-blue borders.\n
