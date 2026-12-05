@@ -1,3 +1,7 @@
+### 1.0.61.0
+- Made the Hafez fortune card identical on Kimia and Ramin profiles.
+- Updated Ramin's persistent top header icon to a blue-dominant blue/lavender/pink gradient.
+
 ### 1.0.56.0
 - Audited every personal and shared section; standardized Ramin's profile on sky blue/cyan, preserved Kimia's pink/magenta identity, and unified shared pages in the pink-lavender-blue palette.
 - Refined cards, forms, navigation, calendar, music, memories, dreams, finance, settings, mood cards, relationship tools and games for consistent surfaces and readable contrast.
