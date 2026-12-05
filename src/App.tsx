@@ -288,10 +288,15 @@ export default function App() {
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [lightbox, data.memories])
+  const sharedPage = section === 'mood' || section === 'memories' || section === 'fun' || section === 'dreams' || section === 'music' || section === 'money' || section === 'shared' || (section === 'dates' && calendarTab !== 'period')
+  const activeTheme = sharedPage ? 'theme-shared' : profile === 'Ramin' ? 'theme-ramin' : 'theme-kimia'
   useEffect(() => {
-    document.documentElement.classList.toggle('theme-ramin', profile === 'Ramin')
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', profile === 'Ramin' ? '#f2f8ff' : '#f8f2ff')
-  }, [profile])
+    const root = document.documentElement
+    root.classList.remove('theme-kimia', 'theme-ramin', 'theme-shared')
+    root.classList.add(activeTheme)
+    const themeColor = activeTheme === 'theme-ramin' ? '#F3FBFC' : activeTheme === 'theme-shared' ? '#FFF6F0' : '#FFF7FC'
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColor)
+  }, [activeTheme])
   useEffect(() => { document.documentElement.lang = language; document.documentElement.dir = language === 'fa' ? 'rtl' : 'ltr' }, [language])
 
   useEffect(() => {
