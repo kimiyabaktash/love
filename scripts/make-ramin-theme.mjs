@@ -6,7 +6,7 @@ import fs from 'node:fs'
 import postcss from 'postcss'
 
 const src = fs.readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8')
-const KEEP = /kimia|cycle|period/i
+const KEEP = /kimia|cycle|period|quote-card/i
 
 function hexToRgb(hex) {
   let h = hex.slice(1)
@@ -34,7 +34,7 @@ function shift(r, g, b) {
   const inRange = h >= 235 || h <= 15
   if (!inRange) return null
   const hh = h <= 15 ? h + 360 : h // 235..375
-  const nh = 222 - ((hh - 235) / 140) * 24
+  const nh = 215 - ((hh - 235) / 140) * 60
   return hslToRgb(nh, Math.min(1, s * 1.05), l)
 }
 const toHex = (n) => n.toString(16).padStart(2, '0')
