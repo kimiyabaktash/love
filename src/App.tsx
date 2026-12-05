@@ -270,6 +270,10 @@ export default function App() {
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [lightbox, data.memories])
+  useEffect(() => {
+    document.documentElement.classList.toggle('theme-ramin', profile === 'Ramin')
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', profile === 'Ramin' ? '#f2f8ff' : '#f8f2ff')
+  }, [profile])
   useEffect(() => { document.documentElement.lang = language; document.documentElement.dir = language === 'fa' ? 'rtl' : 'ltr' }, [language])
 
   useEffect(() => {
