@@ -8,8 +8,8 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#fbf9ff",
-  "theme_color": "#f8f2ff",
+  "background_color": "#FFF7FC",
+  "theme_color": "#FFF7FC",
   "orientation": "portrait",
   "icons": [
     { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
