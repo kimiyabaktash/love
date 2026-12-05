@@ -309,8 +309,9 @@ export default function App() {
   const activeTheme = sharedPage ? 'theme-shared' : profile === 'Ramin' ? 'theme-ramin' : 'theme-kimia'
   useEffect(() => {
     const root = document.documentElement
-    root.classList.remove('theme-kimia', 'theme-ramin', 'theme-shared')
+    root.classList.remove('theme-kimia', 'theme-ramin', 'theme-shared', 'profile-kimia', 'profile-ramin')
     root.classList.add(activeTheme)
+    root.classList.add(profile === 'Ramin' ? 'profile-ramin' : 'profile-kimia')
     const themeColor = activeTheme === 'theme-ramin' ? '#F4FAFF' : activeTheme === 'theme-shared' ? '#F8F5FF' : '#FFF7FC'
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColor)
   }, [activeTheme])
