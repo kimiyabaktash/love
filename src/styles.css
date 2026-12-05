@@ -786,3 +786,30 @@ html,body{transition:background-color .22s ease,color .22s ease}
 .couple-fun .fun-main-tabs .dispute-tab.active{color:#C04468;background:#FCECF2;border-color:#F2D1DE}
 .couple-fun .wheel-item-details{background:#FBF9FE;border-color:#E6DDF0}
 .couple-fun .wheel-spin-button{background:linear-gradient(110deg,#8965B3,#B18BD2);color:#fff}
+
+
+/* 1.0.48.0 — shared dispute area: lavender only, clear selected states and readable text. */
+.couple-fun .dispute-form{background:linear-gradient(145deg,#F8F3FC,#F1EAF8)!important;border:1px solid #DCCBEA!important}
+.couple-fun .dispute-form label,.couple-fun .dispute-opinions label{color:#59436D!important}
+.couple-fun .dispute-editors .kimia-opinion{background:#FCEAF4!important;border-color:#E9BBD5!important;color:#963D72!important}
+.couple-fun .dispute-editors .ramin-opinion{background:#F0EAF8!important;border-color:#D7C5E9!important;color:#674B88!important}
+.couple-fun .dispute-editors textarea{background:#fff!important;color:#40334D!important;border:1px solid #D8C6E7!important}
+.couple-fun .dispute-editors textarea::placeholder{color:#8B7B99!important;opacity:1}
+.couple-fun .dispute-card{background:#fff!important;border-color:#DCCBEA!important;color:#40334D!important}
+.couple-fun .dispute-card-head,.couple-fun .dispute-card-head strong{color:#493957!important}
+.couple-fun .dispute-card .kimia-opinion{background:#FCEAF4!important;border:1px solid #E9BBD5!important;color:#963D72!important;border-radius:11px;padding:9px 11px}
+.couple-fun .dispute-card .ramin-opinion{background:#F0EAF8!important;border:1px solid #D7C5E9!important;color:#674B88!important;border-radius:11px;padding:9px 11px}
+.couple-fun .dispute-card select{background:#F4EFF9!important;color:#493957!important;border:1px solid #CDB9E0!important}
+.couple-fun .dispute-card-actions .soft-button{background:#EDE3F7!important;color:#60427F!important;border:1px solid #D4C1E7!important}
+.couple-fun .dispute-delete{color:#A43D62!important}
+.couple-fun .fun-main-tabs button{color:#62536F!important}
+.couple-fun .fun-main-tabs button.active{font-weight:800!important;box-shadow:0 0 0 2px #A985CE33,0 4px 12px #49305B18!important}
+.couple-fun .fun-main-tabs .quiz-tab.active{background:#EDE3F7!important;color:#593779!important;border-color:#BFA5D9!important}
+.couple-fun .fun-main-tabs .wheel-tab.active{background:#E7DDF4!important;color:#553477!important;border-color:#B69AD5!important}
+.couple-fun .fun-main-tabs .dispute-tab.active{background:#F8E5EF!important;color:#8F315C!important;border-color:#DFAAC5!important}
+.couple-fun .wheel-category-tabs button.active{background:#704C98!important;border-color:#704C98!important;color:#fff!important}
+.couple-fun .quiz-pack.active,.couple-fun .quiz-options button.selected{background:#EEE5F7!important;border:1px solid #A985CE!important;color:#49345F!important;box-shadow:0 0 0 2px #A985CE35!important}
+.couple-fun .quiz-role-picker button.kimia-active,.couple-fun .quiz-role-picker button.ramin-active{background:#704C98!important;border-color:#704C98!important;color:#fff!important;box-shadow:0 0 0 2px #A985CE35!important}
+.couple-fun .quiz-save-answer,.couple-fun .quiz-compare-button{background:#704C98!important;color:#fff!important}
+.couple-fun :is(button,input,textarea,select):focus-visible{outline:3px solid #9876BE!important;outline-offset:2px}
+.couple-fun button:disabled{opacity:.58}
