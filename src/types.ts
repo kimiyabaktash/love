@@ -10,7 +10,12 @@ export type PeriodCycle = { id: string; startDate: string; endDate: string; pmsD
 export type MusicTrack = { id: string; title: string; artist: string; mood: string; createdAt: string; memory: string; link?: string }
 export type WheelItem = { id: string; category: 'surprise' | 'decision'; text: string }
 export type Dispute = { id: string; topic: string; kimia: string; ramin: string; status: 'solved' | 'talking' | 'turns'; createdAt: string }
-export type LocalState = { wheelItems?: WheelItem[]; disputes?: Dispute[]; moods: Mood[]; dreams: Dream[]; memories: Memory[]; albums?: MemoryAlbum[]; events?: CalendarEvent[]; music?: MusicTrack[]; deletedMusicIds?: string[]; deletedEventIds?: string[]; deletedDreamIds?: string[]; deletedMemoryIds?: string[]; quizCustomQuestions?: QuizQuestion[]; quizResponses?: Record<string, Record<string, Partial<Record<'Kimia'|'Ramin', number>>>>; relationshipLogs?: RelationshipLog[]; workEvents?: WorkEvent[]; accountExpenses?: SharedExpense[]; shoppingItems?: ShoppingItem[]; trips?: SharedTrip[]; sharedMedia?: SharedMedia[]; timeCapsules?: TimeCapsule[]; letters?: LoveLetter[] }
+export type LocalState = { wheelItems?: WheelItem[]; disputes?: Dispute[]; moods: Mood[]; dreams: Dream[]; memories: Memory[]; albums?: MemoryAlbum[]; events?: CalendarEvent[]; music?: MusicTrack[]; deletedMusicIds?: string[]; deletedEventIds?: string[]; deletedDreamIds?: string[]; deletedMemoryIds?: string[]; quizCustomQuestions?: QuizQuestion[]; quizResponses?: Record<string, Record<string, Partial<Record<'Kimia'|'Ramin', number>>>>; relationshipLogs?: RelationshipLog[]; workEvents?: WorkEvent[]; accountExpenses?: SharedExpense[]; shoppingItems?: ShoppingItem[]; trips?: SharedTrip[]; sharedMedia?: SharedMedia[]; timeCapsules?: TimeCapsule[]; letters?: LoveLetter[]; syncMeta?: SyncMeta; lastSyncedAt?: string }
+
+// Sync bookkeeping stored inside the shared state. Times are epoch ms.
+// modified: section → record id → last edit; deleted: section → record id → delete time;
+// fields: top-level non-record field → last edit.
+export type SyncMeta = { modified?: Record<string, Record<string, number>>; deleted?: Record<string, Record<string, number>>; fields?: Record<string, number> }
 
 export type SharedExpense = { id:string; title:string; amount:number; currency:'تومان'|'CAD'|'USD'; date:string; note?:string; sourceType:'shopping'|'trip'|'trip-task'|'manual'; sourceId:string; sourceLabel:string; createdAt:string }
 export type ShoppingItem = { id:string; title:string; category:string; priority:'necessary'|'nice'; price:number; currency:'تومان'|'CAD'|'USD'; note:string; bought:boolean; createdAt:string }
