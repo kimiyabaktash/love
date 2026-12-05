@@ -70,15 +70,27 @@ const initial: LocalState = { moods: [], dreams: [], memories: [], music: [], de
 // navigator.onLine can be inaccurate on some Android browsers and installed PWAs.
 // Confirm reachability against the app's own origin instead of trusting that flag alone.
 async function checkInternet(): Promise<boolean> {
-  try {
-    const response = await fetch(`${import.meta.env.BASE_URL}?connectivity=${Date.now()}`, {
-      method: 'HEAD',
-      cache: 'no-store',
-    })
-    return response.ok
-  } catch {
-    return false
+  // Right after the phone wakes up or the PWA returns to the foreground the
+  // network is often not ready yet, so retry a few times before reporting offline.
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const response = await fetch(`${import.meta.env.BASE_URL}?connectivity=${Date.now()}`, { method: 'HEAD', cache: 'no-store', signal: AbortSignal.timeout(6000) })
+      if (response.ok) return true
+    } catch { /* retry */ }
+    await new Promise((resolve) => window.setTimeout(resolve, 1200))
   }
+  return false
+}
+
+function hashState(value: unknown): string {
+  const text = JSON.stringify(value)
+  let hash = 5381
+  for (let i = 0; i < text.length; i++) hash = ((hash << 5) + hash + text.charCodeAt(i)) | 0
+  return `${text.length}:${hash}`
+}
+
+function SyncArrowsIcon({ size = 16 }: { size?: number }) {
+  return <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width={size} height={size} fill="currentColor" aria-hidden="true"><path d="M7.85,21.13q-2.6-1.2-4.23-3.63T2,12.02q0-0.65 0.06-1.27T2.28,9.52L1.13,10.2l-1-1.72L4.9,5.72l2.75,4.75l-1.75,1L4.55,9.13Q4.28,9.8 4.14,10.52T4,12.02q0,2.43 1.33,4.41t3.52,2.94l-1,1.75ZM15.5,9V7h2.73q-1.15-1.43-2.78-2.21T12,4Q10.63,4 9.4,4.42T7.15,5.63l-1-1.75Q7.4,3 8.88,2.5T12,2q1.98,0 3.78,0.74T19,4.88V3.5h2V9H15.5ZM14.85,24l-4.78-2.75l2.75-4.75l1.72,1l-1.43,2.45q2.95-0.43 4.91-2.68Q20,15.03 20,12q0-0.28-0.01-0.51T19.93,11h2.03q0.02,0.25 0.04,0.49Q22,11.73 22,12q0,3.38-2.01,6.04t-5.24,3.59l1.1,0.65l-1,1.73Z"/></svg>
 }
 
 async function readLocal(): Promise<LocalState> {
@@ -169,6 +181,7 @@ export default function App() {
   const [online, setOnline] = useState(navigator.onLine)
   const [driveUrl, setDriveUrl] = useState(() => localStorage.getItem('us-drive-script-url') || '')
   const [driveKey, setDriveKey] = useState(() => localStorage.getItem('us-drive-script-key') || '')
+  const [syncedHash, setSyncedHash] = useState(() => localStorage.getItem('us-drive-synced-hash') || '')
   const [driveConnected, setDriveConnected] = useState(() => localStorage.getItem('us-drive-connected') === 'true')
   const driveSession = Boolean(driveUrl.trim() && driveKey.trim() && driveConnected)
   const [lastSynced, setLastSynced] = useState<string | null>(() => localStorage.getItem('us-drive-last-synced'))
@@ -438,6 +451,7 @@ export default function App() {
     setData((current) => ({ ...current, memories: current.memories.filter((memory) => memory.id !== id), deletedMemoryIds: [...new Set([...(current.deletedMemoryIds ?? []), id])] }))
     if (editingMemoryId === id) cancelMemoryEdit()
   }
+  const needsSync = !driveSession || Boolean(driveError) || hashState(data) !== syncedHash
   const syncWithDrive = async (showNotice = false) => {
     const reachable = await checkInternet()
     setOnline(reachable)
@@ -450,6 +464,9 @@ export default function App() {
       const merged = await syncSharedData({ url: driveUrl, key: driveKey }, data)
       localStorage.setItem('us-drive-connected', 'true')
       setDriveConnected(true)
+      const newHash = hashState(merged)
+      setSyncedHash(newHash)
+      localStorage.setItem('us-drive-synced-hash', newHash)
       if (JSON.stringify(merged) !== JSON.stringify(data)) setData(merged)
       const syncedAt = new Date().toISOString()
       setLastSynced(syncedAt)
@@ -460,7 +477,7 @@ export default function App() {
       localStorage.removeItem('us-drive-connected')
       setDriveConnected(false)
       const message = error instanceof Error ? error.message : 'اتصال به Google Drive ناموفق بود'
-      setDriveError(message)
+      if (showNotice) setDriveError(message)
       setDriveStatus('ذخیره‌سازی تأیید نشد')
       if (showNotice) setSyncNotice('ذخیره در Google Drive انجام نشد. جزئیات خطا را در تنظیمات ببین.')
     } finally { setSyncing(false) }
@@ -540,7 +557,7 @@ export default function App() {
   return <main className="app-shell" lang={language} dir={language === 'fa' ? 'rtl' : 'ltr'}>
     <header className="topbar">
       <div className="brand"><span className="brand-mark"><Heart size={19} fill="currentColor" /></span><div><strong>Us <span>| ما دو نفر</span></strong><small>دنیای کوچکِ فقط شما</small></div></div>
-      <div className="top-actions"><button type="button" className={online ? 'sync-pill sync-action' : 'sync-pill offline sync-action'} onClick={() => void syncWithDrive(true)} disabled={syncing}>{syncing ? 'در حال ذخیره…' : <>{online ? <Cloud size={14}/> : <CloudOff size={14}/>} {online ? (driveSession ? 'همگام‌سازی' : 'اتصال / همگام‌سازی') : 'حالت آفلاین'}</>}</button><span className={'profile-indicator '+(profile==='Kimia'?'profile-kimia':'profile-ramin')}><Heart size={13} fill="currentColor"/> {profile==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin')}</span></div>
+      <div className="top-actions"><button type="button" className={'sync-pill sync-action '+(!online?'sync-offline':syncing?'sync-busy':needsSync?'sync-pending':'sync-ok')} onClick={() => void syncWithDrive(true)} disabled={syncing} title={!online?tr('اتصال قطع است','Offline'):syncing?tr('در حال همگام‌سازی…','Syncing…'):needsSync?tr('نیاز به همگام‌سازی','Needs sync'):tr('همه چیز به‌روز است','Up to date')}>{!online ? <CloudOff size={16}/> : syncing ? <span className="sync-spin"><SyncArrowsIcon/></span> : needsSync ? <SyncArrowsIcon/> : <Cloud size={16}/>}<span className="sync-label">{!online ? tr('آفلاین','Offline') : syncing ? tr('در حال ذخیره…','Saving…') : needsSync ? tr('همگام‌سازی','Sync') : tr('به‌روز','Up to date')}</span></button><span className={'profile-indicator '+(profile==='Kimia'?'profile-kimia':'profile-ramin')}><Heart size={13} fill="currentColor"/> {profile==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin')}</span></div>
     </header>
     {syncNotice && <div className={syncNotice.startsWith('✓') ? 'sync-notice success' : 'sync-notice'} role="status"><span>{syncNotice}</span><button type="button" aria-label="بستن پیام" onClick={() => setSyncNotice('')}>×</button></div>}
     {section === 'home' && <>
