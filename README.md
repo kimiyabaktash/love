@@ -1,4 +1,8 @@
-### 1.0.23.0
+### 1.0.42.0
+- Added automatic three-theme switching: Kimia Pink Violet Bloom, Ramin Ocean Garden, and the warm shared theme.
+- Shared pages now use a dedicated coral/orange/pink/gold palette; the Hafez card keeps the shared look on both personal home screens.
+- Added a build-time generator for the shared theme and synchronized the app release version.
+
 - Restored a vivid purple/lilac gradient welcome banner with crisp white text.
 - Increased contrast on the daily poem card and aligned its three actions as equal-height buttons.
 
@@ -13,7 +17,7 @@
 
 # Us | ما دو نفر
 
-**App version:** `1.0.23.0` (four-part version; see [VERSIONING.md](VERSIONING.md)).
+**App version:** `1.0.42.0` (four-part version; see [VERSIONING.md](VERSIONING.md)).
 
 A bilingual Persian/English installable PWA for couples. Each couple uses **one dedicated shared Google account** on both partners' devices and one private Google Drive space.
 
