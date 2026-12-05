@@ -1106,3 +1106,47 @@ html.theme-kimia .dispute-section .kimia-opinion{background:#FCEAF4!important;bo
 html.theme-kimia .dispute-section .ramin-opinion{background:#EAF6FB!important;border-color:#B8D9E5!important;color:#245F70!important}
 html.theme-kimia,html.theme-kimia body,html.theme-kimia body *{transition:background-color .24s ease,color .24s ease,border-color .24s ease,box-shadow .24s ease}
 @media(prefers-reduced-motion:reduce){html.theme-kimia,html.theme-kimia body,html.theme-kimia body *{transition:none!important}}
+
+
+/* 1.0.60.0 — prevent horizontal overflow in the couple entertainment area on narrow screens. */
+.couple-fun{
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  overflow-x:clip;
+}
+.couple-fun,
+.couple-fun *{
+  box-sizing:border-box;
+  min-width:0;
+}
+.couple-fun > *,
+.couple-fun :is(.fun-hero,.fun-main-tabs,.wheel-section,.dispute-section,.couples-quiz,.quiz-pack-grid,.quiz-question,.quiz-options,.dispute-form,.dispute-editors,.wheel-item-editor){
+  max-width:100%;
+}
+.couple-fun .fun-hero{
+  flex-wrap:wrap;
+}
+.couple-fun .fun-hero > div{
+  flex:1 1 180px;
+  overflow-wrap:anywhere;
+}
+.couple-fun .fun-main-tabs button{
+  flex-wrap:wrap;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  line-height:1.5;
+  text-align:center;
+}
+.couple-fun :is(input,textarea,select,button){
+  max-width:100%;
+}
+@media(max-width:420px){
+  .couple-fun{padding:14px!important;gap:16px!important}
+  .couple-fun .fun-main-tabs{gap:4px;padding:5px}
+  .couple-fun .fun-main-tabs button{padding:9px 3px;font-size:10px;gap:4px}
+  .couple-fun .wheel-section,.couple-fun .dispute-section{padding:12px}
+  .couple-fun .wheel-stage{padding:8px 0}
+  .couple-fun .wheel-add-row{flex-wrap:wrap}
+  .couple-fun .wheel-add-row input{flex:1 1 150px}
+}
