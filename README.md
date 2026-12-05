@@ -1,5 +1,7 @@
-### 1.0.45.0
-- Removed dusty pink from the shared Lavender Love theme; shifted soft blush backgrounds to pale lavender while keeping raspberry red for romantic accents.
+### 1.0.46.0
+- Reworked shared-theme generation so personal pink/purple accents converge into lavender instead of blue.
+- Applied consistent lavender surfaces and clearer dark text across shared sections, with raspberry reserved for romantic details.
+- Added gentle theme transitions and refreshed the service-worker cache.
 
 ### 1.0.44.0
 - Removed dusty pink from the shared Lavender Love theme; replaced the dusty-pink accent with a soft lavender tone while keeping raspberry red for romantic highlights.
@@ -26,7 +28,7 @@
 
 # Us | ما دو نفر
 
-**App version:** `1.0.42.0` (four-part version; see [VERSIONING.md](VERSIONING.md)).
+**App version:** `1.0.46.0` (four-part version; see [VERSIONING.md](VERSIONING.md)).
 
 A bilingual Persian/English installable PWA for couples. Each couple uses **one dedicated shared Google account** on both partners' devices and one private Google Drive space.
 
