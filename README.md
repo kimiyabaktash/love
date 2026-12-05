@@ -1,3 +1,6 @@
+### 1.0.44.0
+- Removed dusty pink from the shared Lavender Love theme; replaced the dusty-pink accent with a soft lavender tone while keeping raspberry red for romantic highlights.
+
 ### 1.0.43.0
 - Updated shared pages to Lavender Love: lilac/lavender with dusty pink and raspberry-red romantic accents; removed gold, cream and beige from the shared palette.
 
