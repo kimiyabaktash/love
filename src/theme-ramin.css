@@ -2009,3 +2009,20 @@ html.theme-ramin .couple-fun .dispute-tab-panel .ramin-opinion :is(b,span,p,smal
 html.theme-ramin .couple-fun .dispute-tab-panel .ramin-opinion textarea{background:#fff!important;color:#29445F!important;border-color:#B8D9EA!important}
 html.theme-ramin,html.theme-ramin body,html.theme-ramin body *{transition:background-color .24s ease,color .24s ease,border-color .24s ease,box-shadow .24s ease}
 @media(prefers-reduced-motion:reduce){html.theme-ramin,html.theme-ramin body,html.theme-ramin body *{transition:none!important}}
+
+
+/* 1.0.61.0 — Ramin header mark: blue dominant with lavender and pink accents. */
+html.profile-ramin .topbar .brand .brand-mark {
+  background:linear-gradient(112deg,#438FCB 0%,#65B7EC 48%,#B99AEF 78%,#F05AA8 100%) !important;
+  box-shadow:0 7px 20px #438FCB40 !important;
+}
+/* Hafez is a shared feature: keep Ramin's card identical to Kimia's. */
+html.theme-ramin body .home-fortune-card {
+  background:radial-gradient(circle at 92% 7%,rgba(255,255,255,.22),transparent 32%),linear-gradient(118deg,#9b72cf 0%,#bd8bce 52%,#e9a8c8 100%) !important;
+  border:1px solid rgba(255,255,255,.28) !important;
+  box-shadow:0 12px 30px rgba(105,58,151,.18),inset 0 1px 0 rgba(255,255,255,.2) !important;
+  color:#fff !important;
+}
+html.theme-ramin body .home-fortune-card :is(h1,h2,h3,h4,p,span,small,strong,div) {color:#fff !important}
+html.theme-ramin body .home-fortune-card .home-fortune-refresh {color:#76519a !important;background:#fff !important;border:1px solid rgba(255,255,255,.8) !important}
+html.theme-ramin body .home-fortune-card .home-fortune-save {color:#fff !important;background:rgba(255,255,255,.18) !important;border:1px solid rgba(255,255,255,.65) !important}
