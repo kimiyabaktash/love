@@ -1075,3 +1075,34 @@ html,body{transition:background-color .22s ease,color .22s ease}
 }
 .couple-fun .dispute-tab-panel .dispute-card .ramin-opinion b,
 .couple-fun .dispute-tab-panel .dispute-card .ramin-opinion :is(span,p,small) { color:#245F70 !important; }
+
+
+/* 1.0.54.0 — Kimia Pink Bloom. */
+html.theme-kimia{--pink:#FF91C8;--purple:#D5AAF5;--blue:#A9C9FA;--ink:#493957;--muted:#88778F;color:#493957;background:#FFF7FC}
+html.theme-kimia body{color:#493957;background:radial-gradient(circle at 8% 0%,#FFE4F1 0,transparent 29rem),radial-gradient(circle at 100% 18%,#F0E7FF 0,transparent 27rem),#FFF7FC}
+html.theme-kimia .brand-mark{background:linear-gradient(135deg,#F05AA8,#D56BC5 52%,#B99AEF);box-shadow:0 7px 20px #D56BC540}
+html.theme-kimia .brand strong span,html.theme-kimia .section-heading .eyebrow,html.theme-kimia .setting-row strong{color:#B04D91}
+html.theme-kimia .welcome-card:not(.home-fortune-card){background:linear-gradient(115deg,#D83E91,#B65CC4 52%,#9D82DC);box-shadow:0 18px 45px #C45CA844}
+html.theme-kimia .feature-card,html.theme-kimia .content-card{border-color:#F0D8E8;box-shadow:0 8px 24px #A64E800D}
+html.theme-kimia .icon-bubble{background:#FFE8F3;color:#D83E91}html.theme-kimia .icon-bubble.blue{background:#EAF3FF;color:#659BD5}html.theme-kimia .icon-bubble.lilac{background:#F0E8FF;color:#9874CE}
+html.theme-kimia .primary-button{background:linear-gradient(110deg,#D83E91,#B65CC4 58%,#9277D0);color:#fff}
+html.theme-kimia .soft-button{background:#FCEAF4;color:#A83270;border:1px solid #F2CFE1}
+html.theme-kimia .text-button,html.theme-kimia .big-number{color:#B04D91}
+html.theme-kimia .nav-item.active{background:#FBE8F3;color:#A83270}html.theme-kimia .bottom-nav{border-color:#F0D8E8}
+html.theme-kimia :is(input,textarea,select):focus{border-color:#D96BA8;box-shadow:0 0 0 3px #D83E911A}
+html.theme-kimia .calendar-month-nav,html.theme-kimia .calendar-selected-date{background:linear-gradient(110deg,#FBEAF4,#F0E9FC)}
+html.theme-kimia .calendar-day.selected{background:#FBEAF4;border-color:#D99BC3}html.theme-kimia .calendar-day.selected strong{color:#A83270}
+html.theme-kimia .event-dot{background:#FFE8F3;color:#C43B83}
+html.theme-kimia .home-fortune-card{background:radial-gradient(circle at 92% 7%,rgba(255,255,255,.22),transparent 32%),linear-gradient(118deg,#FF91C8,#D5AAF5 52%,#78C7FF)!important;color:#fff!important;box-shadow:0 12px 30px rgba(105,58,151,.18),inset 0 1px 0 rgba(255,255,255,.2)!important}
+html.theme-kimia .home-fortune-card :is(h1,h2,h3,h4,p,span,small,strong){color:#fff!important}
+html.theme-kimia .home-fortune-card .home-fortune-refresh{color:#76519A!important;background:#fff!important}
+html.theme-kimia .home-fortune-card .home-fortune-save{color:#fff!important;background:rgba(255,255,255,.16)!important}
+html.theme-kimia .personal-mood-card.kimia{background:linear-gradient(145deg,#FFF1F7,#FBE4F0)!important;border:1.5px solid #EFC0D8!important;box-shadow:0 10px 26px #D83E9118!important}
+html.theme-kimia .personal-mood-card.kimia .person-dot{background:#D83E91!important}
+html.theme-kimia .personal-mood-card.kimia .primary-button{background:linear-gradient(110deg,#D83E91,#A94BC0)!important;color:#fff!important}
+html.theme-kimia .personal-mood-card.ramin{background:linear-gradient(145deg,#EAF6FB,#E4F2F7)!important;border-color:#B8D9E5!important}
+html.theme-kimia .personal-mood-card.ramin .person-dot{background:#55AEEB!important}
+html.theme-kimia .dispute-section .kimia-opinion{background:#FCEAF4!important;border-color:#EFC0D8!important;color:#963D72!important}
+html.theme-kimia .dispute-section .ramin-opinion{background:#EAF6FB!important;border-color:#B8D9E5!important;color:#245F70!important}
+html.theme-kimia,html.theme-kimia body,html.theme-kimia body *{transition:background-color .24s ease,color .24s ease,border-color .24s ease,box-shadow .24s ease}
+@media(prefers-reduced-motion:reduce){html.theme-kimia,html.theme-kimia body,html.theme-kimia body *{transition:none!important}}

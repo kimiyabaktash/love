@@ -1,5 +1,10 @@
 # Application versioning
 
+## 1.0.54.0
+- تم جدید مشترک صورتی، یاسی و آبی آسمانی؛ تم شخصی کیمیا با صورتی/سرخابی و تم رامین با آبی آسمانی/فیروزه‌ای روشن.
+- یکپارچه‌سازی رنگ‌ها در بنرها، کارت‌ها، دکمه‌ها، حال امروز و بخش اختلاف‌نظر؛ افزایش خوانایی متن‌ها و یکسان ماندن کارت فال حافظ در هر دو پروفایل.
+
+
 ## 1.0.45.0
 - حذف صورتی چرک از تم مشترک؛ انتقال پس‌زمینه‌های صورتی ملایم به یاسی روشن و حفظ قرمز تمشکی برای جزئیات عاشقانه.
 
@@ -71,7 +76,7 @@
 
 ## Current release
 
-**1.0.2.3** — 2026-12-02
+**1.0.54.0** — 2026-12-06
 
 - Automatic Google Drive restoration now uses `prompt: none`, so it cannot display the account picker during silent reconnect.
 - OAuth token requests are deduplicated to prevent duplicate prompts from overlapping startup effects.

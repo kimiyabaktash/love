@@ -1968,3 +1968,44 @@ html.theme-ramin .mood-history-row.ramin {
 }
 html.theme-ramin .mood-history-row.ramin :is(b,small) {color:#286F79 !important}
 
+
+
+/* 1.0.54.0 — Ramin sky-blue and cyan personal identity. */
+html.theme-ramin{--pink:#78C7FF;--purple:#83D8E8;--blue:#78C7FF;--ink:#29445F;--muted:#6D8298;color:#29445F!important;background:#F4FAFF!important}
+html.theme-ramin body{color:#29445F!important;background:radial-gradient(circle at 8% 0%,#DFF2FF 0,transparent 30rem),radial-gradient(circle at 100% 18%,#DDF8FA 0,transparent 28rem),#F4FAFF!important}
+html.theme-ramin .brand-mark:not([class*=kimia]){background:linear-gradient(135deg,#4A9FDF,#78C7FF 55%,#83D8E8)!important;box-shadow:0 8px 22px #58AEEB40!important}
+html.theme-ramin .brand strong span:not([class*=kimia]),html.theme-ramin .section-heading .eyebrow:not([class*=kimia]){color:#398DBB!important}
+html.theme-ramin .welcome-card:not(.home-fortune-card):not([class*=kimia]){background:linear-gradient(118deg,#438FCB,#65B7EC 54%,#83D8E8)!important;box-shadow:0 18px 42px #58AEEB38!important}
+html.theme-ramin .feature-card:not([class*=kimia]),html.theme-ramin .content-card:not([class*=kimia]){background:linear-gradient(145deg,#fff,#F0F8FF)!important;border-color:#D0E6F5!important;box-shadow:0 9px 25px #286E7810!important}
+html.theme-ramin .icon-bubble:not([class*=kimia]),html.theme-ramin .icon-bubble.blue:not([class*=kimia]),html.theme-ramin .icon-bubble.lilac:not([class*=kimia]){background:#E2F3FF!important;color:#398FC5!important}
+html.theme-ramin .primary-button:not([class*=kimia]){background:linear-gradient(110deg,#438FCB,#65B7EC 58%,#68C9D8)!important;color:#fff!important;box-shadow:0 6px 16px #58AEEB30!important}
+html.theme-ramin .soft-button:not([class*=kimia]){background:#E6F4FC!important;color:#286E9B!important;border:1px solid #C9E4F5!important}
+html.theme-ramin .text-button:not([class*=kimia]),html.theme-ramin .big-number:not([class*=kimia]){color:#398FC5!important}
+html.theme-ramin .nav-item.active:not([class*=kimia]){background:linear-gradient(135deg,#E2F3FF,#E1F7F8)!important;color:#287FAE!important}
+html.theme-ramin .bottom-nav:not([class*=kimia]){border-color:#D0E6F5!important;box-shadow:0 10px 32px #286E7818!important}
+html.theme-ramin :is(input,textarea,select):not([class*=kimia]){border-color:#CDE3F1!important;color:#29445F!important}
+html.theme-ramin :is(input,textarea,select):not([class*=kimia]):focus{border-color:#65B7EC!important;box-shadow:0 0 0 3px #65B7EC22!important}
+html.theme-ramin .calendar-month-nav:not([class*=kimia]),html.theme-ramin .calendar-selected-date:not([class*=kimia]){background:linear-gradient(110deg,#E6F4FC,#E2F7F8)!important}
+html.theme-ramin .calendar-month-nav strong:not([class*=kimia]),html.theme-ramin .calendar-selected-date>strong:not([class*=kimia]){color:#286F9B!important}
+html.theme-ramin .calendar-day.selected:not([class*=kimia]){background:#E2F3FF!important;border-color:#79BFE8!important;box-shadow:0 3px 12px #58AEEB25!important}
+html.theme-ramin .calendar-day.selected strong:not([class*=kimia]){color:#287FAE!important}
+html.theme-ramin .event-dot:not([class*=kimia]){background:#E2F3FF!important;color:#398FC5!important}
+html.theme-ramin .profile-indicator.profile-ramin{background:#E2F3FF!important;color:#287FAE!important;border:1px solid #B9DDF2!important}
+html.theme-ramin .home-dashboard .home-ramin{background:linear-gradient(135deg,#E2F3FF,#E1F7F8)!important;border:1px solid #C4E4F2!important;border-radius:14px!important;box-shadow:inset 4px 0 0 #65B7EC!important}
+html.theme-ramin .home-dashboard .home-ramin :is(b,span,small){color:#286F9B!important}
+html.theme-ramin .personal-mood-card.ramin{background:linear-gradient(145deg,#EAF6FF,#E3F7F8)!important;border:1.5px solid #B8DFF0!important;box-shadow:0 12px 28px #58AEEB1C!important}
+html.theme-ramin .personal-mood-card.ramin .person-dot{background:#4A9FDF!important}
+html.theme-ramin .personal-mood-card.ramin .primary-button{background:linear-gradient(110deg,#438FCB,#65B7EC 55%,#68C9D8)!important}
+html.theme-ramin .personal-mood-card.ramin .mood-emoji-picker button.selected{background:#DDF1FC!important;border-color:#65B7EC!important}
+html.theme-ramin .personal-mood-card.ramin textarea:focus{border-color:#65B7EC!important;box-shadow:0 0 0 3px #65B7EC22!important}
+html.theme-ramin .mood-history-row.ramin{background:#EAF6FC!important;border-color:#CBE6F2!important}
+html.theme-ramin .mood-history-row.ramin :is(b,small){color:#286F9B!important}
+html.theme-ramin .home-fortune-card{background:radial-gradient(circle at 92% 7%,rgba(255,255,255,.22),transparent 32%),linear-gradient(118deg,#FF91C8,#D5AAF5 52%,#78C7FF)!important;box-shadow:0 12px 30px rgba(105,58,151,.18),inset 0 1px 0 rgba(255,255,255,.2)!important;color:#fff!important}
+html.theme-ramin .home-fortune-card :is(h1,h2,h3,h4,p,span,small,strong,div){color:#fff!important}
+html.theme-ramin .home-fortune-card .home-fortune-refresh{color:#76519A!important;background:#fff!important;border:1px solid rgba(255,255,255,.8)!important}
+html.theme-ramin .home-fortune-card .home-fortune-save{color:#fff!important;background:rgba(255,255,255,.18)!important;border:1px solid rgba(255,255,255,.65)!important}
+html.theme-ramin .couple-fun .dispute-tab-panel .dispute-editors .ramin-opinion,html.theme-ramin .couple-fun .dispute-tab-panel .dispute-card .ramin-opinion{background:linear-gradient(145deg,#EAF6FB,#E3F3FA 58%,#E4F7F8)!important;border:1px solid #A9D4E8!important;color:#245F70!important}
+html.theme-ramin .couple-fun .dispute-tab-panel .ramin-opinion :is(b,span,p,small,strong){color:#245F70!important}
+html.theme-ramin .couple-fun .dispute-tab-panel .ramin-opinion textarea{background:#fff!important;color:#29445F!important;border-color:#B8D9EA!important}
+html.theme-ramin,html.theme-ramin body,html.theme-ramin body *{transition:background-color .24s ease,color .24s ease,border-color .24s ease,box-shadow .24s ease}
+@media(prefers-reduced-motion:reduce){html.theme-ramin,html.theme-ramin body,html.theme-ramin body *{transition:none!important}}

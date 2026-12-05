@@ -1,3 +1,7 @@
+### 1.0.54.0
+- Updated the app to a unified pink–lavender–sky-blue shared identity, with Kimia's pink/magenta palette and Ramin's sky-blue/cyan palette across banners, cards, navigation, moods and disagreement views.
+- Improved text contrast and kept the Hafez card visually identical on both profiles.
+
 ### 1.0.46.0
 - Reworked shared-theme generation so personal pink/purple accents converge into lavender instead of blue.
 - Applied consistent lavender surfaces and clearer dark text across shared sections, with raspberry reserved for romantic details.
@@ -28,7 +32,7 @@
 
 # Us | ما دو نفر
 
-**App version:** `1.0.46.0` (four-part version; see [VERSIONING.md](VERSIONING.md)).
+**App version:** `1.0.54.0` (four-part version; see [VERSIONING.md](VERSIONING.md)).
 
 A bilingual Persian/English installable PWA for couples. Each couple uses **one dedicated shared Google account** on both partners' devices and one private Google Drive space.
 

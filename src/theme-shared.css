@@ -107,3 +107,33 @@ html.theme-shared,html.theme-shared body,html.theme-shared body *{transition:bac
 .couple-fun .quiz-save-answer,.couple-fun .quiz-compare-button{background:#704C98!important;color:#fff!important}
 .couple-fun :is(button,input,textarea,select):focus-visible{outline:3px solid #9876BE!important;outline-offset:2px}
 .couple-fun button:disabled{opacity:.58}
+
+
+/* 1.0.54.0 — Shared Duo identity: Pink × Lavender × Sky Blue. */
+html.theme-shared{--ink:#403957;--muted:#786F8D;--shared-accent:#9874C9;--shared-accent-strong:#7652A7;--shared-surface:#fff;--shared-surface-soft:#F4EFFB;--shared-border:#E2D8F0;--shared-romantic:#D93662;color:#403957;background:#F8F5FF}
+html.theme-shared body{color:#403957;background:radial-gradient(circle at 8% 0%,#FFE7F3 0,transparent 29rem),radial-gradient(circle at 100% 18%,#E8E7FF 0,transparent 28rem),radial-gradient(circle at 75% 100%,#E5F5FF 0,transparent 25rem),#F8F5FF}
+html.theme-shared .brand-mark{background:linear-gradient(135deg,#FF91C8,#D5AAF5 52%,#78C7FF);box-shadow:0 7px 20px #B89AD940}
+html.theme-shared .brand strong span,html.theme-shared .section-heading .eyebrow,html.theme-shared .setting-row strong{color:#8966B5}
+html.theme-shared .welcome-card{background:linear-gradient(115deg,#E879B5,#B99AE7 52%,#70BDEB);box-shadow:0 18px 45px #A78BCB38}
+html.theme-shared .feature-card,html.theme-shared .content-card,html.theme-shared .calendar-card{background:#fff;border-color:#E4DCEF}
+html.theme-shared .icon-bubble{background:#FCEAF4;color:#C94C91}html.theme-shared .icon-bubble.blue{background:#EAF4FF;color:#4D9DD3}html.theme-shared .icon-bubble.lilac{background:#F0E9FC;color:#8E6ABF}
+html.theme-shared .primary-button{background:linear-gradient(110deg,#D86BAA,#A77FD0 55%,#5DAFDF);color:#fff}
+html.theme-shared .soft-button{background:#F1EAF9;color:#7652A7;border:1px solid #E0D4EF}
+html.theme-shared .text-button,html.theme-shared .big-number,html.theme-shared .calendar-month-nav strong,html.theme-shared .calendar-selected-date>strong{color:#7652A7}
+html.theme-shared .nav-item.active{background:linear-gradient(120deg,#FCEAF4,#F0E9FC 55%,#E8F5FF);color:#7652A7}
+html.theme-shared .bottom-nav{border-color:#E2D8F0}
+html.theme-shared .calendar-month-nav,html.theme-shared .calendar-selected-date{background:linear-gradient(110deg,#FCEAF4,#F0E9FC 55%,#E8F5FF)}
+html.theme-shared .calendar-day.selected{background:#F0E9FC;border-color:#B99AE7;box-shadow:0 3px 10px #A78BCB22}
+html.theme-shared .calendar-day.selected strong{color:#7652A7}
+html.theme-shared .event-dot{background:#FCEAF4;color:#D93662}
+html.theme-shared .home-fortune-card{background:radial-gradient(circle at 92% 7%,rgba(255,255,255,.22),transparent 32%),linear-gradient(118deg,#FF91C8,#D5AAF5 52%,#78C7FF)!important;color:#fff!important;box-shadow:0 12px 30px rgba(105,58,151,.18),inset 0 1px 0 rgba(255,255,255,.2)!important}
+html.theme-shared .home-fortune-card :is(h1,h2,h3,h4,p,span,small,strong){color:#fff!important}
+html.theme-shared .app-shell :is(input,textarea,select){color:#403957;background:#fff;border-color:#DED5E9}
+html.theme-shared .app-shell :is(input,textarea,select)::placeholder{color:#9589A0;opacity:1}
+html.theme-shared .app-shell :is(input,textarea,select):focus{border-color:#9876BE;box-shadow:0 0 0 3px #A985CE22}
+html.theme-shared .app-shell :is(h1,h2,h3,h4,h5,h6,strong,b){color:#493957}
+html.theme-shared .app-shell :is(p,.muted,small,time,label,.today,.empty-state span){color:#786F8D}
+html.theme-shared .app-shell :is(.entry,.dream-entry,.calendar-event,.music-track,.memory-album-card,.fun-panel,.letter-compose,.letters-panel){background:#F8F6FC;border-color:#E7DFF1}
+html.theme-shared .app-shell :is(.romantic-accent,.love-accent,.memory-heart){color:#D93662}
+html.theme-shared,html.theme-shared body,html.theme-shared body *{transition:background-color .24s ease,color .24s ease,border-color .24s ease,box-shadow .24s ease}
+@media(prefers-reduced-motion:reduce){html.theme-shared,html.theme-shared body,html.theme-shared body *{transition:none!important}}

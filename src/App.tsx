@@ -294,7 +294,7 @@ export default function App() {
     const root = document.documentElement
     root.classList.remove('theme-kimia', 'theme-ramin', 'theme-shared')
     root.classList.add(activeTheme)
-    const themeColor = activeTheme === 'theme-ramin' ? '#F3FBFC' : activeTheme === 'theme-shared' ? '#F8F4FC' : '#FFF7FC'
+    const themeColor = activeTheme === 'theme-ramin' ? '#F4FAFF' : activeTheme === 'theme-shared' ? '#F8F5FF' : '#FFF7FC'
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColor)
   }, [activeTheme])
   useEffect(() => { document.documentElement.lang = language; document.documentElement.dir = language === 'fa' ? 'rtl' : 'ltr' }, [language])
