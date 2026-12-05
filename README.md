@@ -1,4 +1,4 @@
-### 1.0.55.0
+### 1.0.56.0
 - Audited every personal and shared section; standardized Ramin's profile on sky blue/cyan, preserved Kimia's pink/magenta identity, and unified shared pages in the pink-lavender-blue palette.
 - Refined cards, forms, navigation, calendar, music, memories, dreams, finance, settings, mood cards, relationship tools and games for consistent surfaces and readable contrast.
 
@@ -36,7 +36,7 @@
 
 # Us | ما دو نفر
 
-**App version:** `1.0.55.0` (four-part version; see [VERSIONING.md](VERSIONING.md)).
+**App version:** `1.0.56.0` (four-part version; see [VERSIONING.md](VERSIONING.md)).
 
 A bilingual Persian/English installable PWA for couples. Each couple uses **one dedicated shared Google account** on both partners' devices and one private Google Drive space.
 
@@ -248,3 +248,7 @@ npm run build
 
 ## 1.0.26.0 — امضای انگلیسی بنر
 - تغییر عبارت بالای بنر به «A LITTLE WORLD FOR KIMIA & RAMIN».
+
+
+### 1.0.56.0
+- Separate daily Hafez fortunes for Kimia and Ramin, each with independent per-profile storage and refresh history.

@@ -165,12 +165,14 @@ export default function App() {
   const [moodNotes, setMoodNotes] = useState<Record<string,string>>({Kimia:'',Ramin:''})
   const [quoteIndex, setQuoteIndex] = useState(() => {
     const today = localDateKey(new Date())
-    const savedDate = localStorage.getItem('us-daily-poem-date')
-    const savedIndex = Number(localStorage.getItem('us-daily-poem-index'))
+    const profileKey = profile.toLowerCase()
+    const savedDate = localStorage.getItem(`us-daily-poem-date-${profileKey}`)
+    const savedIndex = Number(localStorage.getItem(`us-daily-poem-index-${profileKey}`))
     if (savedDate === today && Number.isInteger(savedIndex) && savedIndex >= 0 && savedIndex < dailyPoems.length) return savedIndex
-    const index = Math.floor((new Date(today + 'T12:00:00').getTime() / 86400000) % dailyPoems.length)
-    localStorage.setItem('us-daily-poem-date', today)
-    localStorage.setItem('us-daily-poem-index', String(index))
+    const dayNumber = Math.floor(new Date(today + 'T12:00:00').getTime() / 86400000)
+    const index = (dayNumber + (profile === 'Ramin' ? 2 : 0)) % dailyPoems.length
+    localStorage.setItem(`us-daily-poem-date-${profileKey}`, today)
+    localStorage.setItem(`us-daily-poem-index-${profileKey}`, String(index))
     return index
   })
   const [savedFortunes, setSavedFortunes] = useState<number[]>([])
@@ -658,8 +660,8 @@ export default function App() {
           <p className="home-fortune-reflection" dir={language==='fa'?'rtl':'ltr'}>{language==='fa'?dailyPoems[quoteIndex].reflectionFa:dailyPoems[quoteIndex].reflectionEn}</p>
         </div>
         <div className="home-fortune-actions">
-          <button type="button" className="home-fortune-refresh" onClick={()=>{const next=(quoteIndex+1+Math.floor(Math.random()*(dailyPoems.length-1)))%dailyPoems.length;setQuoteIndex(next);localStorage.setItem('us-daily-poem-date',localDateKey(new Date()));localStorage.setItem('us-daily-poem-index',String(next))}}><Sparkles size={15}/>{tr('فال جدید','New fortune')}</button>
-          <button type="button" className="home-fortune-save" onClick={()=>{if(savedFortunes.includes(quoteIndex))return;const poem=dailyPoems[quoteIndex];const body=(language==='fa'?poem.fa:poem.en)+'\n\n'+tr('تفسیر فال حافظ','Hafez fortune interpretation')+'\n'+(language==='fa'?poem.reflectionFa:poem.reflectionEn);setData(old=>({...old,letters:[{id:crypto.randomUUID(),title:tr('فال حافظ · '+poem.source,'Hafez fortune · '+poem.source),body,author:profile==='Ramin'?'Ramin':'Kimia',date:localDateKey(new Date()),createdAt:new Date().toISOString()},...(old.letters??[])]}));setSavedFortunes(old=>[...old,quoteIndex])}}>{savedFortunes.includes(quoteIndex)?<><Check size={15}/>{tr('منتقل شد','Saved')}</>:<><BookHeart size={15}/>{tr('انتقال به دلنوشته','Save to letters')}</>}</button>
+          <button type="button" className="home-fortune-refresh" onClick={()=>{const next=(quoteIndex+1+Math.floor(Math.random()*(dailyPoems.length-1)))%dailyPoems.length;setQuoteIndex(next);localStorage.setItem('us-daily-poem-date-'+profile.toLowerCase(),localDateKey(new Date()));localStorage.setItem('us-daily-poem-index-'+profile.toLowerCase(),String(next))}}><Sparkles size={15}/>{tr('فال جدید','New fortune')}</button>
+          <button type="button" className="home-fortune-save" onClick={()=>{const savedKey=quoteIndex+(profile==='Ramin'?dailyPoems.length:0);if(savedFortunes.includes(savedKey))return;const poem=dailyPoems[quoteIndex];const body=(language==='fa'?poem.fa:poem.en)+'\n\n'+tr('تفسیر فال حافظ','Hafez fortune interpretation')+'\n'+(language==='fa'?poem.reflectionFa:poem.reflectionEn);setData(old=>({...old,letters:[{id:crypto.randomUUID(),title:tr('فال حافظ · '+poem.source,'Hafez fortune · '+poem.source),body,author:profile==='Ramin'?'Ramin':'Kimia',date:localDateKey(new Date()),createdAt:new Date().toISOString()},...(old.letters??[])]}));setSavedFortunes(old=>[...old,savedKey])}}>{savedFortunes.includes(quoteIndex+(profile==='Ramin'?dailyPoems.length:0))?<><Check size={15}/>{tr('منتقل شد','Saved')}</>:<><BookHeart size={15}/>{tr('انتقال به دلنوشته','Save to letters')}</>}</button>
         </div>
       </section>
       <div className="section-heading"><div><span className="eyebrow">OUR LITTLE SPACE</span><h2>{nav.find((item) => item.id === section)?.label}</h2></div><span className="today">{new Intl.DateTimeFormat(language === 'fa' ? 'fa-IR' : 'en-CA', { dateStyle: 'full' }).format(new Date())}</span></div>
