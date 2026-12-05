@@ -17,13 +17,21 @@ export type DriveConfig = { url: string; key: string }
 async function callScript<T>(config: DriveConfig, payload: Record<string, unknown>): Promise<T> {
   if (!config.url.trim() || !config.key.trim()) throw new Error('آدرس اسکریپت و کلید مخفی را در تنظیمات وارد کن.')
   // text/plain avoids a CORS preflight, which Apps Script does not answer.
-  const response = await fetch(config.url.trim(), {
+  let response: Response
+  try {
+    response = await fetch(config.url.trim(), {
     method: 'POST',
+    signal: AbortSignal.timeout(45000),
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify({ ...payload, key: config.key.trim(), deviceId: getDeviceId(), profile: localStorage.getItem('us-profile') || '' }),
-  })
-  if (!response.ok) throw new Error(`Google Drive (${response.status})`)
-  const result = await response.json() as { ok: boolean; error?: string; data?: T }
+    })
+  } catch (error) {
+    if (error instanceof DOMException && (error.name === 'TimeoutError' || error.name === 'AbortError')) throw new Error('پاسخی از اسکریپت گوگل نیامد (بیش از ۴۵ ثانیه). اینترنت یا اسکریپت را بررسی کن.')
+    throw new Error('ارسال درخواست به اسکریپت گوگل ممکن نشد. آدرس اسکریپت یا اینترنت را بررسی کن.')
+  }
+  if (!response.ok) throw new Error(`اسکریپت گوگل خطا داد (کد ${response.status}). مطمئن شو Web App با دسترسی Anyone منتشر شده است.`)
+  let result: { ok: boolean; error?: string; data?: T }
+  try { result = await response.json() } catch { throw new Error('پاسخ اسکریپت قابل خواندن نبود؛ احتمالاً آدرس اسکریپت اشتباه است یا دسترسی Anyone نیست.') }
   if (!result.ok) {
     if (result.error === 'unauthorized') throw new Error('کلید مخفی اشتباه است.')
     if (result.error === 'device_limit') throw new Error('ظرفیت این فضای مشترک پر است؛ فقط دو گوشی می‌توانند وصل شوند. اگر گوشی عوض شده، صاحب اسکریپت باید resetDevices را اجرا کند.')
@@ -66,7 +74,7 @@ function readKnownIds(): Record<string, Record<string, string>> {
   } catch { return {} }
 }
 
-export async function syncSharedData(config: DriveConfig, local: LocalState): Promise<LocalState> {
+export async function syncSharedData(config: DriveConfig, local: LocalState, upload = true): Promise<LocalState> {
   // Every array of records with stable IDs is merged generically, so new
   // sections are synced automatically. A record that existed at the last
   // successful sync but is now missing on one side counts as deleted.
@@ -118,6 +126,9 @@ export async function syncSharedData(config: DriveConfig, local: LocalState): Pr
   delete combined.lastSyncedAt
 
   const result = combined as unknown as LocalState
+  // Download-only refresh: merge without uploading and without moving the
+  // "last synced" baseline, so local-only records are not mistaken for deletions.
+  if (!upload) return result
   await pushSharedData(config, result)
   localStorage.setItem(KNOWN_IDS_KEY, JSON.stringify(nextKnown))
   return result

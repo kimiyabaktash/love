@@ -1744,3 +1744,26 @@ html.theme-ramin .sync-pill.sync-pending:not([class*=kimia]):not([class*=kimia] 
     background: #edf3ff;
     color: #6186c6
 }
+html.theme-ramin .sync-pill.upload-now:not([class*=kimia]):not([class*=kimia] *) {
+    background: #eff5ff;
+    color: #6186c6
+}
+html.theme-ramin .sync-log-status div:not([class*=kimia]):not([class*=kimia] *) {
+    background: #f9fbfd
+}
+html.theme-ramin .sync-log-status span:not([class*=kimia]):not([class*=kimia] *) {
+    color: #7c889a
+}
+html.theme-ramin .sync-log-list li.fail:not([class*=kimia]):not([class*=kimia] *) {
+    background: #eef8fd
+}
+html.theme-ramin .sync-log-list li.fail b:not([class*=kimia]):not([class*=kimia] *) {
+    color: #3499d4
+}
+html.theme-ramin .sync-log-list small:not([class*=kimia]):not([class*=kimia] *) {
+    color: #626e81
+}
+html.theme-ramin .sync-log-list li.empty:not([class*=kimia]):not([class*=kimia] *) {
+    background: #f9fbfd;
+    color: #7c889a
+}

@@ -83,6 +83,9 @@ async function checkInternet(): Promise<boolean> {
   return false
 }
 
+const UPLOAD_INTERVAL = 7 * 60 * 1000
+const DOWNLOAD_INTERVAL = 5 * 60 * 1000
+
 function hashState(value: unknown): string {
   const text = JSON.stringify(value)
   let hash = 5381
@@ -463,54 +466,82 @@ export default function App() {
   const latestData = useRef(data)
   latestData.current = data
   const needsSync = !driveSession || Boolean(driveError) || hashState(data) !== syncedHash
-  const syncWithDrive = async (showNotice = false): Promise<boolean> => {
-    const reachable = await checkInternet()
-    setOnline(reachable)
-    if (!reachable) { if (showNotice) setSyncNotice('ارتباط با اینترنت برقرار نشد؛ اتصال شبکه را بررسی کن.'); setDriveError('ارتباط با اینترنت برقرار نشد.'); return false }
+  type SyncLog = { at: string; kind: 'upload' | 'download'; ok: boolean; message: string }
+  const [syncLogs, setSyncLogs] = useState<SyncLog[]>(() => { try { return JSON.parse(localStorage.getItem('us-sync-logs') || '[]') } catch { return [] } })
+  const [showSyncLog, setShowSyncLog] = useState(false)
+  const [autoUpload, setAutoUpload] = useState(() => localStorage.getItem('us-auto-upload') !== 'false')
+  const [syncKind, setSyncKind] = useState<'upload' | 'download' | null>(null)
+  const [nextUploadAt, setNextUploadAt] = useState(() => Date.now() + UPLOAD_INTERVAL)
+  const [clock, setClock] = useState(Date.now())
+  const addSyncLog = (entry: Omit<SyncLog, 'at'>) => setSyncLogs((current) => { const next = [{ ...entry, at: new Date().toISOString() }, ...current].slice(0, 50); localStorage.setItem('us-sync-logs', JSON.stringify(next)); return next })
+
+  // upload = pull + merge + push; download = pull + merge only (no upload).
+  const syncWithDrive = async (showNotice = false, kind: 'upload' | 'download' = 'upload'): Promise<boolean> => {
+    const label = kind === 'upload' ? 'آپلود' : 'به‌روزرسانی'
     if (syncLock.current) { if (showNotice) setSyncNotice('همگام‌سازی در حال انجام است؛ کمی صبر کن.'); return false }
+    if (!driveUrl.trim() || !driveKey.trim()) {
+      const message = 'آدرس اسکریپت و کلید مخفی وارد نشده است؛ از تنظیمات وارد کن.'
+      setDriveError(message); addSyncLog({ kind, ok: false, message }); if (showNotice) setSyncNotice(`${label} انجام نشد: ${message}`); return false
+    }
     syncLock.current = true
-    setSyncing(true)
+    setSyncing(true); setSyncKind(kind)
     setDriveError('')
     try {
-      setDriveStatus('در حال همگام‌سازی اطلاعات…')
+      setDriveStatus(kind === 'upload' ? 'در حال آپلود اطلاعات…' : 'در حال دریافت اطلاعات جدید…')
+      const reachable = await checkInternet()
+      setOnline(reachable)
+      if (!reachable) throw new Error('ارتباط با اینترنت برقرار نشد.')
       // Sync the latest local state, then re-apply anything typed while the
       // request was in flight so nothing entered during sync is lost.
       const snapshot = latestData.current
-      const merged = await syncSharedData({ url: driveUrl, key: driveKey }, snapshot)
+      const merged = await syncSharedData({ url: driveUrl, key: driveKey }, snapshot, kind === 'upload')
       localStorage.setItem('us-drive-connected', 'true')
       setDriveConnected(true)
-      const newHash = hashState(merged)
-      setSyncedHash(newHash)
-      localStorage.setItem('us-drive-synced-hash', newHash)
+      if (kind === 'upload') {
+        const newHash = hashState(merged)
+        setSyncedHash(newHash)
+        localStorage.setItem('us-drive-synced-hash', newHash)
+        setNextUploadAt(Date.now() + UPLOAD_INTERVAL)
+      }
+      const changedLocally = hashState(merged) !== hashState(snapshot)
       setData((current) => current === snapshot ? merged : rebaseLocalChanges(snapshot, current, merged))
       const syncedAt = new Date().toISOString()
       setLastSynced(syncedAt)
       localStorage.setItem('us-drive-last-synced', syncedAt)
-      setDriveStatus('ذخیره و بازیابی از Google Drive تأیید شد')
-      if (showNotice) setSyncNotice('✓ اطلاعات با موفقیت در Google Drive ذخیره شد و اطلاعات موجود نیز بررسی شد.')
+      const message = kind === 'upload' ? (changedLocally ? 'اطلاعات آپلود شد و تغییرات گوشی دیگر هم دریافت شد.' : 'اطلاعات با موفقیت در Google Drive آپلود شد.') : (changedLocally ? 'اطلاعات جدید از Google Drive دریافت شد.' : 'اطلاعات به‌روز است؛ تغییر جدیدی نبود.')
+      setDriveStatus(message)
+      addSyncLog({ kind, ok: true, message })
+      if (showNotice) setSyncNotice('✓ ' + message)
       return true
     } catch (error) {
       const message = error instanceof Error ? error.message : 'اتصال به Google Drive ناموفق بود'
-      if (showNotice) setDriveError(message)
-      setDriveStatus('ذخیره‌سازی تأیید نشد')
-      if (showNotice) setSyncNotice('ذخیره در Google Drive انجام نشد. جزئیات خطا را در تنظیمات ببین.')
+      setDriveError(message)
+      setDriveStatus(`${label} انجام نشد`)
+      addSyncLog({ kind, ok: false, message })
+      if (showNotice) setSyncNotice(`${label} انجام نشد: ${message}`)
       return false
-    } finally { syncLock.current = false; setSyncing(false) }
+    } finally { syncLock.current = false; setSyncing(false); setSyncKind(null) }
   }
+  const syncRef = useRef(syncWithDrive)
+  syncRef.current = syncWithDrive
 
+  // Countdown clock for the header + automatic upload every 7 minutes.
+  useEffect(() => { const timer = window.setInterval(() => setClock(Date.now()), 1000); return () => window.clearInterval(timer) }, [])
   useEffect(() => {
-    if (!ready || !driveSession || !online || syncing) return
-    const timer = window.setTimeout(() => { void syncWithDrive() }, 1200)
-    return () => window.clearTimeout(timer)
-  }, [data, driveSession, online, ready, syncing])
-
+    if (!ready || !driveSession || !autoUpload || clock < nextUploadAt) return
+    setNextUploadAt(Date.now() + UPLOAD_INTERVAL)
+    if (online) void syncRef.current(false, 'upload')
+  }, [clock, ready, driveSession, autoUpload, nextUploadAt, online])
+  // Download changes from the other phone every 5 minutes and when the app returns to the foreground.
   useEffect(() => {
-    if (!driveSession || !online) return
-    const refresh = () => { void syncWithDrive() }
-    window.addEventListener('focus', refresh)
-    window.addEventListener('online', refresh)
-    return () => { window.removeEventListener('focus', refresh); window.removeEventListener('online', refresh) }
-  }, [data, driveSession, online])
+    if (!ready || !driveSession) return
+    const download = () => { if (document.visibilityState === 'visible') void syncRef.current(false, 'download') }
+    const timer = window.setInterval(download, DOWNLOAD_INTERVAL)
+    window.addEventListener('focus', download)
+    window.addEventListener('online', download)
+    download()
+    return () => { window.clearInterval(timer); window.removeEventListener('focus', download); window.removeEventListener('online', download) }
+  }, [ready, driveSession])
 
 
   const quizPacks = [
@@ -572,7 +603,7 @@ export default function App() {
   return <main className="app-shell" lang={language} dir={language === 'fa' ? 'rtl' : 'ltr'}>
     <header className="topbar">
       <div className="brand"><span className="brand-mark"><Heart size={19} fill="currentColor" /></span><div><strong>Us <span>| ما دو نفر</span></strong><small>دنیای کوچکِ فقط شما</small></div></div>
-      <div className="top-actions"><button type="button" className={'sync-pill sync-action '+(!online?'sync-offline':syncing?'sync-busy':needsSync?'sync-pending':'sync-ok')} onClick={() => void syncWithDrive(true)} disabled={syncing} title={!online?tr('اتصال قطع است','Offline'):syncing?tr('در حال همگام‌سازی…','Syncing…'):needsSync?tr('نیاز به همگام‌سازی','Needs sync'):tr('همه چیز به‌روز است','Up to date')}>{!online ? <CloudOff size={16}/> : syncing ? <span className="sync-spin"><SyncArrowsIcon/></span> : needsSync ? <SyncArrowsIcon/> : <Cloud size={16}/>}<span className="sync-label">{!online ? tr('آفلاین','Offline') : syncing ? tr('در حال ذخیره…','Saving…') : needsSync ? tr('همگام‌سازی','Sync') : tr('به‌روز','Up to date')}</span></button><span className={'profile-indicator '+(profile==='Kimia'?'profile-kimia':'profile-ramin')}><Heart size={13} fill="currentColor"/> {profile==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin')}</span></div>
+      <div className="top-actions"><button type="button" className={'sync-pill sync-action '+(!online?'sync-offline':syncing?'sync-busy':driveError?'sync-offline':needsSync?'sync-pending':'sync-ok')} onClick={() => setShowSyncLog(true)} title={tr('وضعیت و گزارش همگام‌سازی','Sync status & log')}>{!online ? <CloudOff size={16}/> : syncing ? <span className="sync-spin"><SyncArrowsIcon/></span> : driveError ? <CloudOff size={16}/> : needsSync ? <SyncArrowsIcon/> : <Cloud size={16}/>}<span className="sync-label">{!online ? tr('آفلاین','Offline') : syncing ? (syncKind==='download'?tr('دریافت…','Updating…'):tr('آپلود…','Uploading…')) : driveError ? tr('خطا','Error') : needsSync ? tr('ذخیره‌نشده','Unsaved') : tr('به‌روز','Up to date')}</span></button><button type="button" className="sync-pill upload-now" disabled={syncing} onClick={() => void syncWithDrive(true, 'upload')} title={tr('آپلود دستی همین الان','Upload now')}><Send size={14}/><span>{autoUpload && driveSession ? (()=>{const left=Math.max(0,Math.ceil((nextUploadAt-clock)/1000));return `${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`})() : tr('آپلود','Upload')}</span></button><span className={'profile-indicator '+(profile==='Kimia'?'profile-kimia':'profile-ramin')}><Heart size={13} fill="currentColor"/> {profile==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin')}</span></div>
     </header>
     {syncNotice && <div className={syncNotice.startsWith('✓') ? 'sync-notice success' : 'sync-notice'} role="status"><span>{syncNotice}</span><button type="button" aria-label="بستن پیام" onClick={() => setSyncNotice('')}>×</button></div>}
     {section === 'home' && <>
@@ -844,6 +875,7 @@ export default function App() {
     {section === 'settings' && <section className="content-card"><h3>{tr('تنظیمات و حریم خصوصی','Settings & privacy')}</h3><div className="profile-settings-row"><div><strong>{tr('کاربر فعلی','Current user')}</strong><small>{profile==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin')}</small></div><button type="button" className="soft-button" onClick={()=>setShowProfileModal(true)}>{tr('تغییر کاربر فعلی','Change current user')}</button></div><div className="profile-settings-row language-settings-row"><div><strong>{tr('زبان برنامه','App language')}</strong><small>{tr('زبان نمایش منوها و بخش‌های اپ را انتخاب کن.','Choose the display language for the app.')}</small></div><select aria-label={tr('زبان برنامه','App language')} value={language} onChange={(event)=>changeLanguage(event.target.value as 'fa'|'en')}><option value="fa">فارسی</option><option value="en">English</option></select></div><div className="backup-tools"><h4>پشتیبان‌گیری و بازیابی کامل اطلاعات</h4><p className="muted">فایل پشتیبان شامل اطلاعات اپ و تاریخچه چرخه شخصی همین دستگاه است. آن را در جای امن نگه دارید.</p><button className="soft-button" onClick={()=>{const blob=createBackupZip({format:'us-couple-backup',version:APP_VERSION,createdAt:new Date().toISOString(),data,periodCycles});const url=URL.createObjectURL(blob);const anchor=document.createElement('a');anchor.href=url;anchor.download=`us-backup-${localDateKey(new Date())}.zip`;anchor.click();window.setTimeout(()=>URL.revokeObjectURL(url),2000);setBackupNotice('✓ فایل ZIP پشتیبان شامل همهٔ متن‌ها، عکس‌ها و اطلاعات ساخته شد.')}}>دریافت پشتیبان کامل (ZIP) <Send size={16}/></button><label className="restore-file">بازیابی از فایل پشتیبان<input type="file" accept=".zip,application/zip,application/json,.json" onChange={async e=>{const input=e.currentTarget;const file=e.target.files?.[0];if(!file)return;try{const parsed=await readBackupFile(file) as {data?:LocalState;periodCycles?:PeriodCycle[]}&LocalState;const payload=parsed.data??parsed;if(!payload||!Array.isArray(payload.moods)||!Array.isArray(payload.memories))throw new Error('invalid');if(!window.confirm('با بازیابی، اطلاعات فعلی این دستگاه با اطلاعات فایل جایگزین می‌شود. ادامه می‌دهید؟'))return;setData({...initial,...payload});if(Array.isArray(parsed.periodCycles))setPeriodCycles(parsed.periodCycles);setBackupNotice('اطلاعات از فایل پشتیبان بازیابی شد. برای اشتراک با دستگاه دیگر، همگام‌سازی Google Drive را انجام دهید.')}catch{setBackupNotice('فایل انتخاب‌شده معتبر نیست یا ساختار پشتیبان را ندارد.')}input.value=''}}/></label>{backupNotice&&<p className="muted" role="status">{backupNotice}</p>}</div><label className="oauth-field"><span>آدرس اسکریپت گوگل (Web App URL)</span><input type="url" dir="ltr" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={driveUrl} onChange={(event) => { const value = event.target.value; setDriveUrl(value); localStorage.setItem('us-drive-script-url', value) }} placeholder="https://script.google.com/macros/s/.../exec"/></label><label className="oauth-field"><span>کلید مخفی</span><input type="password" dir="ltr" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={driveKey} onChange={(event) => { const value = event.target.value; setDriveKey(value); localStorage.setItem('us-drive-script-key', value) }}/><small>یک بار اسکریپت را با جیمیل مشترک در script.google.com منتشر کن (راهنما: docs/apps-script/README.md) و همین آدرس و کلید را روی هر دو گوشی وارد کن.</small></label><div className="drive-status-panel"><div className="drive-status-title"><Cloud size={18}/><strong>{tr('وضعیت کامل اتصال به Google Drive','Google Drive connection status')}</strong></div><div className="setting-row"><span>{tr('اتصال اینترنت','Internet connection')}</span><strong className={online ? 'status-good' : 'status-bad'}>{online ? '● برقرار' : '● قطع'}</strong></div><div className="setting-row"><span>{tr('آدرس و کلید اسکریپت','Script URL & key')}</span><strong className={driveUrl.trim() && driveKey.trim() ? 'status-good' : 'status-bad'}>{driveUrl.trim() && driveKey.trim() ? '● ثبت شده' : '● وارد نشده'}</strong></div><div className="setting-row"><span>{tr('وضعیت ذخیره‌سازی ابری','Cloud storage status')}</span><strong className={lastSynced ? 'status-good' : 'status-wait'}>{lastSynced ? '● ذخیره موفق تأیید شده' : '● هنوز آزمایش نشده'}</strong></div><div className="setting-row"><span>{tr('آخرین نتیجه','Last result')}</span><strong>{driveStatus}</strong></div><div className="setting-row"><span>{tr('آخرین همگام‌سازی موفق','Last successful sync')}</span><strong>{lastSynced ? new Intl.DateTimeFormat('fa-IR', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(lastSynced)) : '—'}</strong></div></div><p className="muted">نیازی به ورود به گوگل روی گوشی نیست؛ اطلاعات در Drive همان جیمیلی ذخیره می‌شود که اسکریپت را منتشر کرده است.</p>{driveError && <p className="error-text">{driveError}</p>}<button className="primary-button" disabled={syncing} onClick={() => void syncWithDrive(true)}>{syncing ? 'در حال همگام‌سازی…' : driveSession ? 'همگام‌سازی اکنون' : 'اتصال و همگام‌سازی'} <Cloud size={16}/></button><button className="soft-button" onClick={() => { const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const anchor = document.createElement('a'); anchor.href = url; anchor.download = 'us-backup.json'; anchor.click(); URL.revokeObjectURL(url) }}>دریافت نسخه پشتیبان <Send size={16}/></button></section>}
     <nav className="bottom-nav" aria-label="بخش‌های برنامه">{nav.map((item) => { const Icon = item.icon; return <button key={item.id} className={section === item.id ? 'nav-item active' : 'nav-item'} onClick={() => { if (item.id === 'shared') setSharedTab('letters'); setSection(item.id) }}><Icon size={19}/><span>{item.label}</span></button> })}</nav>
     {section === 'settings' && <footer>نسخه {APP_VERSION} · ساخته‌شده با عشق، برای دنیای دونفره شما <Heart size={12} fill="currentColor"/> · قدرت گرفته از ایلیا</footer>}
+      {showSyncLog && <div className="profile-welcome-overlay" role="presentation" onClick={() => setShowSyncLog(false)}><section className="profile-welcome-modal sync-log-modal" role="dialog" aria-modal="true" aria-label={tr('گزارش همگام‌سازی','Sync log')} onClick={(e) => e.stopPropagation()}><h2>{tr('همگام‌سازی با Google Drive','Google Drive sync')}</h2><div className="sync-log-status"><div><span>{tr('وضعیت','Status')}</span><strong>{driveStatus}</strong></div><div><span>{tr('آخرین همگام‌سازی موفق','Last success')}</span><strong>{lastSynced ? new Intl.DateTimeFormat('fa-IR', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(lastSynced)) : '—'}</strong></div><div><span>{tr('تغییرات ذخیره‌نشده','Unsaved changes')}</span><strong>{needsSync ? tr('دارد','Yes') : tr('ندارد','No')}</strong></div></div>{driveError && <p className="error-text" role="alert">{driveError}</p>}<label className="auto-upload-toggle"><input type="checkbox" checked={autoUpload} onChange={(e) => { setAutoUpload(e.target.checked); localStorage.setItem('us-auto-upload', String(e.target.checked)); setNextUploadAt(Date.now() + UPLOAD_INTERVAL) }}/>{tr('آپلود خودکار هر ۷ دقیقه (دریافت خودکار هر ۵ دقیقه)','Auto upload every 7 min (auto download every 5 min)')}</label><div className="onboarding-actions"><button type="button" className="primary-button" disabled={syncing} onClick={() => void syncWithDrive(true, 'upload')}>{syncing && syncKind==='upload' ? <span className="sync-spin"><SyncArrowsIcon/></span> : <Send size={16}/>}{tr('آپلود همین الان','Upload now')}</button><button type="button" className="soft-button" disabled={syncing} onClick={() => void syncWithDrive(true, 'download')}>{syncing && syncKind==='download' ? <span className="sync-spin"><SyncArrowsIcon/></span> : <Cloud size={16}/>}{tr('دریافت اطلاعات جدید','Download updates')}</button></div><h4>{tr('گزارش‌ها','Log')}</h4><ul className="sync-log-list">{syncLogs.length ? syncLogs.map((log, i) => <li key={i} className={log.ok ? 'ok' : 'fail'}><b>{log.ok ? '✓' : '✕'}</b><div><strong>{log.kind === 'upload' ? tr('آپلود','Upload') : tr('دریافت','Download')} · {new Intl.DateTimeFormat('fa-IR', { timeStyle: 'short', dateStyle: 'short' }).format(new Date(log.at))}</strong><small>{log.message}</small></div></li>) : <li className="empty">{tr('هنوز گزارشی ثبت نشده است.','No entries yet.')}</li>}</ul><div className="onboarding-actions"><button type="button" className="text-button" onClick={() => { setSyncLogs([]); localStorage.removeItem('us-sync-logs') }}>{tr('پاک کردن گزارش‌ها','Clear log')}</button><button type="button" className="soft-button" onClick={() => setShowSyncLog(false)}>{tr('بستن','Close')}</button></div></section></div>}
       {onboardingStep === 'drive' && <div className="profile-welcome-overlay" role="presentation"><section className="profile-welcome-modal onboarding-drive" role="dialog" aria-modal="true" aria-labelledby="onboarding-drive-title"><div className="profile-welcome-heart"><Cloud size={25}/></div><p className="eyebrow">{tr('مرحله ۲ از ۲','STEP 2 OF 2')}</p><h2 id="onboarding-drive-title">{tr('اتصال به Google Drive','Connect Google Drive')}</h2><p>{tr('آدرس اسکریپت و کلید مخفی را وارد کن تا اطلاعات بین دو گوشی همگام شود. (راهنما: docs/apps-script/README.md)','Enter the script URL and secret key to sync between both phones.')}</p><label className="oauth-field"><span>{tr('آدرس اسکریپت (Web App URL)','Script URL')}</span><input type="url" dir="ltr" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={driveUrl} onChange={(event) => { const value = event.target.value; setDriveUrl(value); localStorage.setItem('us-drive-script-url', value) }} placeholder="https://script.google.com/macros/s/.../exec"/></label><label className="oauth-field"><span>{tr('کلید مخفی','Secret key')}</span><input type="password" dir="ltr" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={driveKey} onChange={(event) => { const value = event.target.value; setDriveKey(value); localStorage.setItem('us-drive-script-key', value) }}/></label>{onboardingError && <p className="error-text" role="alert">{onboardingError}</p>}<div className="onboarding-actions"><button type="button" className="primary-button" disabled={syncing || !driveUrl.trim() || !driveKey.trim()} onClick={async () => { setOnboardingError(''); const ok = await syncWithDrive(false); if (ok) finishOnboarding(); else setOnboardingError(tr('اتصال برقرار نشد. اینترنت، آدرس اسکریپت و کلید مخفی را بررسی کن؛ یا فعلاً رد کن و بعداً از تنظیمات وصل شو.','Connection failed. Check internet, URL and key, or skip and connect later in Settings.')) }}>{syncing ? <><span className="sync-spin"><SyncArrowsIcon/></span>{tr('در حال اتصال…','Connecting…')}</> : <><Cloud size={16}/>{tr('اتصال و ورود','Connect & continue')}</>}</button><button type="button" className="soft-button" disabled={syncing} onClick={() => finishOnboarding(tr('⚠️ Google Drive وصل نیست؛ اطلاعات فقط روی همین گوشی ذخیره می‌شود و به گوشی دیگر نمی‌رسد. از تنظیمات وصل شو یا نسخهٔ پشتیبان دستی بگیر.','⚠️ Google Drive is not connected; data stays on this phone only. Connect in Settings or use manual backup.'))}>{tr('رد کردن و ورود به اپ','Skip and open the app')}</button></div></section></div>}
       {(showProfileModal || onboardingStep === 'profile') && <div className="profile-welcome-overlay" role="presentation"><section className="profile-welcome-modal" role="dialog" aria-modal="true" aria-labelledby="profile-welcome-title"><div className="profile-welcome-heart"><Heart size={25} fill="currentColor"/></div><p className="eyebrow">A LITTLE WORLD FOR KIMIA & RAMIN</p><h2 id="profile-welcome-title">{tr('خوش اومدی! کدوم یکی از ما دوتا هستی؟','Welcome! Which one of us are you?')}</h2><p>{tr('برای اینکه یادداشت‌ها و حال‌وهوات به اسم خودت ثبت بشه، خودت رو انتخاب کن.','Choose yourself so your notes and check-ins are saved under your name.')}</p><div className="profile-choice-grid"><button type="button" className="profile-choice kimia-choice" onClick={()=>chooseProfile('Kimia')}><span>💗</span><strong>{tr('من کیمیا هستم','I’m Kimia')}</strong></button><button type="button" className="profile-choice ramin-choice" onClick={()=>chooseProfile('Ramin')}><span>💙</span><strong>{tr('من رامین هستم','I’m Ramin')}</strong></button></div></section></div>}{letterViewer && <div className="letter-viewer" role="dialog" aria-modal="true" aria-label="Letter photo" onClick={()=>setLetterViewer(null)}><button type="button" aria-label="Close" onClick={()=>setLetterViewer(null)}>×</button><img src={letterViewer} alt="Letter full size" onClick={e=>e.stopPropagation()}/></div>}
 </main>
