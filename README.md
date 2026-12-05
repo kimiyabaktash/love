@@ -1,3 +1,6 @@
+### 1.0.62.0
+- Version increment.
+
 ### 1.0.61.0
 - Made the Hafez fortune card identical on Kimia and Ramin profiles.
 - Updated Ramin's persistent top header icon to a blue-dominant blue/lavender/pink gradient.
