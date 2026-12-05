@@ -1053,3 +1053,25 @@ html,body{transition:background-color .22s ease,color .22s ease}
 .relationship-card .relationship-detail{background:#fff!important;color:#59416F!important;border:1px solid #E5D9EF!important}
 .relationship-card .relationship-detail :is(small,p){color:#78668A!important}
 
+
+
+/* 1.0.53.0 — Ramin's dispute opinion uses his blue-teal personal identity. */
+.couple-fun .dispute-tab-panel .dispute-editors .ramin-opinion {
+  background:linear-gradient(145deg,#EAF6FB 0%,#E3F3F4 58%,#E4F2EF 100%) !important;
+  border-color:#A9D4DA !important;
+  color:#245F70 !important;
+}
+.couple-fun .dispute-tab-panel .dispute-editors .ramin-opinion > span,
+.couple-fun .dispute-tab-panel .dispute-editors .ramin-opinion strong { color:#245F70 !important; }
+.couple-fun .dispute-tab-panel .dispute-editors .ramin-opinion textarea {
+  background:#FFFFFF !important;color:#24464B !important;border-color:#B8D9DE !important;
+}
+.couple-fun .dispute-tab-panel .dispute-editors .ramin-opinion textarea:focus {
+  border-color:#398F9D !important;box-shadow:0 0 0 3px #398F9D20 !important;
+}
+.couple-fun .dispute-tab-panel .dispute-card .ramin-opinion {
+  background:linear-gradient(145deg,#EAF6FB 0%,#E3F3F4 58%,#E4F2EF 100%) !important;
+  border:1px solid #A9D4DA !important;color:#245F70 !important;
+}
+.couple-fun .dispute-tab-panel .dispute-card .ramin-opinion b,
+.couple-fun .dispute-tab-panel .dispute-card .ramin-opinion :is(span,p,small) { color:#245F70 !important; }
