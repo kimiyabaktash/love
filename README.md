@@ -1,3 +1,6 @@
+### 1.0.43.0
+- Updated shared pages to Lavender Love: lilac/lavender with dusty pink and raspberry-red romantic accents; removed gold, cream and beige from the shared palette.
+
 ### 1.0.42.0
 - Added automatic three-theme switching: Kimia Pink Violet Bloom, Ramin Ocean Garden, and the warm shared theme.
 - Shared pages now use a dedicated coral/orange/pink/gold palette; the Hafez card keeps the shared look on both personal home screens.
