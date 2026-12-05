@@ -1,5 +1,5 @@
 // Generates src/theme-ramin.css from src/styles.css: every pink/purple colour is
-// shifted to the blue range, scoped under html.theme-ramin. Rules that belong
+// shifted to the light blue/green range, scoped under html.theme-ramin. Rules that belong
 // to Kimia (kimia / cycle / period selectors) are left untouched so they stay pink.
 // Run: node scripts/make-ramin-theme.mjs
 import fs from 'node:fs'
@@ -27,7 +27,7 @@ function hslToRgb(h, s, l) {
   const f = (n) => Math.round(255 * (l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1))))
   return [f(0), f(8), f(4)]
 }
-// pink/magenta/purple/lavender (hue 235..360 and 0..15) → blue 198..222
+// pink/magenta/purple/lavender (hue 235..360 and 0..15) → blue/green 155..215
 function shift(r, g, b) {
   const [h, s, l] = rgbToHsl(r, g, b)
   if (s < 0.06) return null
