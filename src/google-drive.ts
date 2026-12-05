@@ -5,6 +5,13 @@ import type { LocalState } from './types'
 // Google Cloud Console setup is needed; the script URL + secret key are entered
 // once in Settings on each device.
 
+// Stable random ID for this phone, used by the script to allow at most two devices.
+export function getDeviceId(): string {
+  let id = localStorage.getItem('us-device-id')
+  if (!id) { id = crypto.randomUUID(); localStorage.setItem('us-device-id', id) }
+  return id
+}
+
 export type DriveConfig = { url: string; key: string }
 
 async function callScript<T>(config: DriveConfig, payload: Record<string, unknown>): Promise<T> {
@@ -13,11 +20,15 @@ async function callScript<T>(config: DriveConfig, payload: Record<string, unknow
   const response = await fetch(config.url.trim(), {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ ...payload, key: config.key.trim() }),
+    body: JSON.stringify({ ...payload, key: config.key.trim(), deviceId: getDeviceId(), profile: localStorage.getItem('us-profile') || '' }),
   })
   if (!response.ok) throw new Error(`Google Drive (${response.status})`)
   const result = await response.json() as { ok: boolean; error?: string; data?: T }
-  if (!result.ok) throw new Error(result.error === 'unauthorized' ? 'کلید مخفی اشتباه است.' : `خطای اسکریپت: ${result.error ?? 'نامشخص'}`)
+  if (!result.ok) {
+    if (result.error === 'unauthorized') throw new Error('کلید مخفی اشتباه است.')
+    if (result.error === 'device_limit') throw new Error('ظرفیت این فضای مشترک پر است؛ فقط دو گوشی می‌توانند وصل شوند. اگر گوشی عوض شده، صاحب اسکریپت باید resetDevices را اجرا کند.')
+    throw new Error(`خطای اسکریپت: ${result.error ?? 'نامشخص'}`)
+  }
   return result.data as T
 }
 
@@ -38,8 +49,21 @@ function isKeyedArray(value: unknown): value is Keyed[] {
   return Array.isArray(value) && value.every((item) => item && typeof item === 'object' && typeof (item as Keyed).id === 'string')
 }
 
-function readKnownIds(): Record<string, string[]> {
-  try { return JSON.parse(localStorage.getItem(KNOWN_IDS_KEY) || '{}') } catch { return {} }
+function itemHash(item: unknown): string {
+  const text = JSON.stringify(item)
+  let hash = 5381
+  for (let i = 0; i < text.length; i++) hash = ((hash << 5) + hash + text.charCodeAt(i)) | 0
+  return `${text.length}:${hash}`
+}
+
+// id → hash of the record as it was at the last successful sync.
+function readKnownIds(): Record<string, Record<string, string>> {
+  try {
+    const raw = JSON.parse(localStorage.getItem(KNOWN_IDS_KEY) || '{}') as Record<string, string[] | Record<string, string>>
+    const out: Record<string, Record<string, string>> = {}
+    for (const [key, value] of Object.entries(raw)) out[key] = Array.isArray(value) ? Object.fromEntries(value.map((id) => [id, ''])) : value
+    return out
+  } catch { return {} }
 }
 
 export async function syncSharedData(config: DriveConfig, local: LocalState): Promise<LocalState> {
@@ -52,7 +76,7 @@ export async function syncSharedData(config: DriveConfig, local: LocalState): Pr
   const localRec = local as unknown as Record<string, unknown>
   const remoteRec = (remote ?? {}) as Record<string, unknown>
   const combined: Record<string, unknown> = { ...remoteRec, ...localRec }
-  const nextKnown: Record<string, string[]> = {}
+  const nextKnown: Record<string, Record<string, string>> = {}
 
   for (const key of new Set([...Object.keys(localRec), ...Object.keys(remoteRec)])) {
     const a = localRec[key]
@@ -63,16 +87,22 @@ export async function syncSharedData(config: DriveConfig, local: LocalState): Pr
     const legacyKey = (LEGACY_TOMBSTONES as Record<string, string>)[key]
     const legacy = legacyKey ? [...((localRec[legacyKey] as string[]) ?? []), ...((remoteRec[legacyKey] as string[]) ?? [])] : []
     const deleted = new Set<string>(legacy)
-    const before = new Set(known[key] ?? [])
+    const knownHashes = known[key] ?? {}
+    const before = new Set(Object.keys(knownHashes))
     const localIds = new Set(localItems.map((item) => item.id))
     const remoteIds = new Set(remoteItems.map((item) => item.id))
     before.forEach((id) => { if (!localIds.has(id) || (remote && !remoteIds.has(id))) deleted.add(id) })
     const map = new Map<string, Keyed>()
     remoteItems.forEach((item) => map.set(item.id, item))
-    localItems.forEach((item) => map.set(item.id, item))
+    // A local record overrides the remote one only if it was changed on this
+    // device since the last sync; otherwise edits from the other phone win.
+    localItems.forEach((item) => {
+      const unchangedLocally = knownHashes[item.id] !== undefined && knownHashes[item.id] === itemHash(item)
+      if (!(unchangedLocally && map.has(item.id))) map.set(item.id, item)
+    })
     const merged = [...map.values()].filter((item) => !deleted.has(item.id))
     combined[key] = merged
-    nextKnown[key] = merged.map((item) => item.id)
+    nextKnown[key] = Object.fromEntries(merged.map((item) => [item.id, itemHash(item)]))
     if (legacyKey) combined[legacyKey] = [...new Set(legacy)]
   }
 
@@ -91,4 +121,26 @@ export async function syncSharedData(config: DriveConfig, local: LocalState): Pr
   await pushSharedData(config, result)
   localStorage.setItem(KNOWN_IDS_KEY, JSON.stringify(nextKnown))
   return result
+}
+
+// Re-apply edits made locally while a sync request was in flight on top of the
+// merged result: records added/edited since `snapshot` win, records deleted
+// since `snapshot` stay deleted.
+export function rebaseLocalChanges(snapshot: LocalState, current: LocalState, merged: LocalState): LocalState {
+  const snap = snapshot as unknown as Record<string, unknown>
+  const cur = current as unknown as Record<string, unknown>
+  const result: Record<string, unknown> = { ...(merged as unknown as Record<string, unknown>) }
+  for (const key of Object.keys(cur)) {
+    if (cur[key] === snap[key]) continue
+    const before = snap[key]
+    const now = cur[key]
+    if (!Array.isArray(now) || !isKeyedArray(now) || !isKeyedArray(before ?? []) || !isKeyedArray(result[key] ?? [])) { result[key] = now; continue }
+    const beforeMap = new Map(((before ?? []) as Keyed[]).map((item) => [item.id, item]))
+    const nowIds = new Set(now.map((item) => item.id))
+    const map = new Map(((result[key] ?? []) as Keyed[]).map((item) => [item.id, item]))
+    beforeMap.forEach((_, id) => { if (!nowIds.has(id)) map.delete(id) })
+    now.forEach((item) => { if (beforeMap.get(item.id) !== item) map.set(item.id, item) })
+    result[key] = [...map.values()]
+  }
+  return result as unknown as LocalState
 }

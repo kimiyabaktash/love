@@ -715,4 +715,5 @@
   .letter-photo-picker{width:100%;box-sizing:border-box}
   .letter-photo-picker input{width:100%;max-width:100%}
 }
-.sync-pill.sync-ok{background:#e9f7ef;color:#2f9a5f}.sync-pill.sync-offline{background:#fdecee;color:#d0384d}.sync-pill.sync-pending,.sync-pill.sync-busy{background:#f1edff;color:#7f63c4}.sync-pill.sync-busy:disabled{opacity:1}.sync-spin{display:inline-flex;animation:sync-rotate 1s linear infinite}@keyframes sync-rotate{to{transform:rotate(-360deg)}}@media(max-width:650px){.sync-pill .sync-label{display:none}}
+.sync-pill.sync-ok{background:#e9f7ef;color:#2f9a5f}.sync-pill.sync-offline{background:#fdecee;color:#d0384d}.sync-pill.sync-pending,.sync-pill.sync-busy{background:#f1edff;color:#7f63c4}.sync-pill.sync-busy:disabled{opacity:1}.sync-spin{display:inline-flex;animation:sync-rotate 1s linear infinite}@keyframes sync-rotate{to{transform:rotate(360deg)}}@media(max-width:650px){.sync-pill .sync-label{display:none}}
+.onboarding-drive .oauth-field{text-align:start;margin-bottom:10px}.onboarding-actions{display:grid;gap:9px;margin-top:14px}.onboarding-actions .primary-button,.onboarding-actions .soft-button{width:100%;padding:12px}.manual-backup-text{min-height:70px;font-size:11px;margin:8px 0}
