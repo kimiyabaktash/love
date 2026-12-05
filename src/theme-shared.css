@@ -8,11 +8,11 @@ html.theme-shared .nav-item.active{background:#FCEBE5;color:#D95E9D}
 html.theme-shared .quote-card{background:linear-gradient(130deg,#FFF0E8,#FCEAF2)}
 
 /* Lavender Love — shared pages: lilac-led, romantic accents; no gold, cream or beige. */
-html.theme-shared{color:#58466D;background:#F8F4FC;--pink:#DDA9C5;--purple:#A985CE;--ink:#58466D;--muted:#9384A2}
+html.theme-shared{color:#58466D;background:#F8F4FC;--pink:#D9C7F0;--purple:#A985CE;--ink:#58466D;--muted:#9384A2}
 html.theme-shared body{color:#58466D;background:radial-gradient(circle at 10% 0%,#EEE5F8 0,transparent 29rem),radial-gradient(circle at 100% 20%,#F9EAF2 0,transparent 27rem),#F8F4FC}
-html.theme-shared .brand-mark{background:linear-gradient(135deg,#A985CE,#DDA9C5);box-shadow:0 7px 20px #A985CE40}
+html.theme-shared .brand-mark{background:linear-gradient(135deg,#A985CE,#D9C7F0);box-shadow:0 7px 20px #A985CE40}
 html.theme-shared .brand strong span,html.theme-shared .section-heading .eyebrow{color:#9872C5}
-html.theme-shared .welcome-card{background:linear-gradient(115deg,#A985CE 0%,#C5A4E0 52%,#DDA9C5 100%);box-shadow:0 18px 45px #A985CE35}
+html.theme-shared .welcome-card{background:linear-gradient(115deg,#A985CE 0%,#C5A4E0 52%,#D9C7F0 100%);box-shadow:0 18px 45px #A985CE35}
 html.theme-shared .icon-bubble{background:#EDE3F7;color:#9872C5}
 html.theme-shared .icon-bubble.lilac{background:#E8DDF5;color:#9872C5}
 html.theme-shared .soft-button{background:#F0E8F8;color:#8060A5}
