@@ -741,10 +741,10 @@ body{
 .soft-button{background:#FCEBF4;color:#A33D78}
 .primary-button{background:linear-gradient(110deg,#D52C91,#EB78B5)}
 .big-number{color:#A77BD5}
-.quote-card{background:linear-gradient(130deg,#FFF0F7,#F4ECFC)}
-.quote-card>span{color:#C7A1E6}
-.quote-card p{color:#7045A5}
-.quote-card small{color:#A77BD5}
+.quote-card{background:linear-gradient(130deg,#FFF2E8,#FFF0F7)}
+.quote-card>span{color:#F0C66D}
+.quote-card p{color:#B64C5D}
+.quote-card small{color:#D95E9D}
 .calendar-month-nav{background:#F7ECF5}
 .calendar-month-nav strong{color:#7045A5}
 .calendar-day.selected{background:#F9EAF4;border-color:#D98ABD;box-shadow:0 3px 10px #D52C9122}
