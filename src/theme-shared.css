@@ -34,3 +34,33 @@ html.theme-shared .nav-item.active{background:#EDE3F7;color:#8060A5}
 html.theme-shared input:focus,html.theme-shared textarea:focus{border-color:#A985CE}
 html.theme-shared .memory-heart{color:#C93659}
 html.theme-shared .romantic-accent,html.theme-shared .love-accent{color:#C93659}
+
+
+/* 1.0.46.0 — complete shared Lavender Love layer */
+html.theme-shared {
+  --ink:#40334D; --muted:#746781; --shared-accent:#8763AD;
+  --shared-accent-strong:#704C98; --shared-surface:#FFFFFF;
+  --shared-surface-soft:#F4EFF9; --shared-border:#E4D9EF;
+  --shared-romantic:#C93659;
+}
+html.theme-shared body,html.theme-shared .app-shell{color:#40334D}
+html.theme-shared .app-shell :is(h1,h2,h3,h4,h5,h6,strong,b){color:#493957}
+html.theme-shared .app-shell :is(p,.muted,small,time,label,.today,.empty-state span,.calendar-weekdays,.calendar-day span,.calendar-day small,.music-count,.music-artist,.music-memory,.music-track-bottom time,.memory-card-copy p,.memory-card-copy time,.letter-date-label small){color:#746781}
+html.theme-shared .app-shell :is(.content-card,.feature-card,.music-form,.memory-form,.calendar-card,.drive-status-panel,.oauth-field,.account-manual-form,.account-ledger-summary){background-color:#fff;border-color:#E4D9EF}
+html.theme-shared .app-shell :is(.entry,.dream-entry,.calendar-event,.account-expense-card,.music-track,.memory-album-card,.fun-panel,.letter-compose,.letters-panel,.sync-log-status div){background-color:#F8F5FC;border-color:#E7DDF0}
+html.theme-shared .app-shell :is(input,textarea,select){color:#40334D;background-color:#fff;border-color:#DED2EA}
+html.theme-shared .app-shell :is(input,textarea,select)::placeholder{color:#9589A0;opacity:1}
+html.theme-shared .app-shell :is(input,textarea,select):focus{border-color:#9876BE;box-shadow:0 0 0 3px #A985CE22}
+html.theme-shared .app-shell :is(.soft-button,.text-button,.calendar-month-nav button,.calendar-event button,.calendar-all-events>button){color:#76539E}
+html.theme-shared .app-shell .soft-button{background:#F0E8F8}
+html.theme-shared .app-shell .primary-button{color:#fff;background:linear-gradient(110deg,#8660AD,#B18BD2)}
+html.theme-shared .app-shell :is(.section-heading .eyebrow,.brand strong span,.setting-row strong,.drive-status-title,.calendar-month-nav strong,.calendar-selected-date>strong){color:#76539E}
+html.theme-shared .app-shell :is(.bottom-nav,.top-actions select){background-color:#fff;border-color:#E4D9EF}
+html.theme-shared .app-shell .nav-item{color:#81768C}
+html.theme-shared .app-shell .nav-item.active{color:#704C98;background:#EEE5F7}
+html.theme-shared .app-shell .fun-hero{background:linear-gradient(120deg,#9270B8,#B99BD7 58%,#D8C8EA);color:#fff}
+html.theme-shared .app-shell .fun-hero :is(h3,p,.eyebrow,.fun-hero-icon){color:#fff}
+html.theme-shared .app-shell :is(.memory-heart,.romantic-accent,.love-accent,.event-dot){color:#C93659}
+html.theme-shared .app-shell .event-dot{background:#F9EAF0}
+html.theme-shared,html.theme-shared body,html.theme-shared body *{transition:background-color .24s ease,color .24s ease,border-color .24s ease,box-shadow .24s ease}
+@media(prefers-reduced-motion:reduce){html.theme-shared,html.theme-shared body,html.theme-shared body *{transition:none!important}}
