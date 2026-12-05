@@ -175,6 +175,21 @@ export default function App() {
     localStorage.setItem(`us-daily-poem-index-${profileKey}`, String(index))
     return index
   })
+  useEffect(() => {
+    const today = localDateKey(new Date())
+    const profileKey = profile.toLowerCase()
+    const savedDate = localStorage.getItem(`us-daily-poem-date-${profileKey}`)
+    const savedIndex = Number(localStorage.getItem(`us-daily-poem-index-${profileKey}`))
+    if (savedDate === today && Number.isInteger(savedIndex) && savedIndex >= 0 && savedIndex < dailyPoems.length) {
+      setQuoteIndex(savedIndex)
+      return
+    }
+    const dayNumber = Math.floor(new Date(today + 'T12:00:00').getTime() / 86400000)
+    const index = (dayNumber + (profile === 'Ramin' ? 2 : 0)) % dailyPoems.length
+    localStorage.setItem(`us-daily-poem-date-${profileKey}`, today)
+    localStorage.setItem(`us-daily-poem-index-${profileKey}`, String(index))
+    setQuoteIndex(index)
+  }, [profile])
   const [savedFortunes, setSavedFortunes] = useState<number[]>([])
   const [relationshipFeeling, setRelationshipFeeling] = useState('نزدیک و امیدوار')
   const [relationshipGratitude, setRelationshipGratitude] = useState('')
