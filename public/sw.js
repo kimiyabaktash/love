@@ -1,4 +1,4 @@
-const CACHE = 'us-shell-v24';
+const CACHE = 'us-shell-v25';
 const BASE = '/love/';
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll([BASE, BASE + 'manifest.webmanifest', BASE + 'favicon.svg', BASE + 'icon.svg'])));
