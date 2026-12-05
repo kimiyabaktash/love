@@ -1,3 +1,6 @@
+### 1.0.45.0
+- Removed dusty pink from the shared Lavender Love theme; shifted soft blush backgrounds to pale lavender while keeping raspberry red for romantic accents.
+
 ### 1.0.44.0
 - Removed dusty pink from the shared Lavender Love theme; replaced the dusty-pink accent with a soft lavender tone while keeping raspberry red for romantic highlights.
 
