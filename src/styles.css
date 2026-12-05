@@ -813,3 +813,14 @@ html,body{transition:background-color .22s ease,color .22s ease}
 .couple-fun .quiz-save-answer,.couple-fun .quiz-compare-button{background:#704C98!important;color:#fff!important}
 .couple-fun :is(button,input,textarea,select):focus-visible{outline:3px solid #9876BE!important;outline-offset:2px}
 .couple-fun button:disabled{opacity:.58}
+
+
+/* 1.0.49.0 — readable selected controls and cool lavender dispute palette. */
+.couple-fun .dispute-section :is(.dispute-form,.dispute-card){background-color:#fff!important;color:#40334D!important;border-color:#DCCBEA!important}
+.couple-fun .dispute-form{background:linear-gradient(145deg,#F8F3FC,#F1EAF8)!important}
+.couple-fun .dispute-section :is(h1,h2,h3,h4,p,strong,label,span,small){color:#493957!important}
+.couple-fun .dispute-section .kimia-opinion{background:#FCEAF4!important;color:#963D72!important;border-color:#E9BBD5!important}
+.couple-fun .dispute-section .ramin-opinion{background:#F0EAF8!important;color:#674B88!important;border-color:#D7C5E9!important}
+.couple-fun .dispute-section :is(textarea,input,select){background:#fff!important;color:#40334D!important;border:1px solid #CDB9E0!important}
+.couple-fun .dispute-section :is(textarea,input,select)::placeholder{color:#8B7B99!important;opacity:1!important}
+.couple-fun .dispute-section button:is(.active,[aria-selected="true"],[aria-pressed="true"],.selected){background:#704C98!important;color:#fff!important;border-color:#704C98!important}
