@@ -1,5 +1,9 @@
 # Application versioning
 
+## 1.0.36.0
+- جایگزینی OAuth گوگل با اسکریپت Google Apps Script؛ اتصال به Drive فقط با آدرس اسکریپت و کلید مخفی، بدون Google Cloud Console.
+
+
 ## 1.0.26.0
 - تغییر عنوان کوچک انگلیسی بنر از «A LITTLE WORLD FOR TWO» به «A LITTLE WORLD FOR KIMIA & RAMIN».
 
