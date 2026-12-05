@@ -5,11 +5,11 @@ html.theme-shared .brand-mark{background:linear-gradient(135deg,#E94D5A,#F17B55)
 html.theme-shared .welcome-card{background:linear-gradient(115deg,#E94D5A 0%,#F17B55 53%,#D95E9D 100%)}
 html.theme-shared .primary-button{background:linear-gradient(110deg,#E94D5A,#F17B55)}
 html.theme-shared .nav-item.active{background:#FCEBE5;color:#D95E9D}
-html.theme-shared .quote-card{background:linear-gradient(130deg,#FFF0E8,#FCEAF2)}
+html.theme-shared .quote-card{background:linear-gradient(130deg,#FFF0E8,#F3EAF9)}
 
 /* Lavender Love — shared pages: lilac-led, romantic accents; no gold, cream or beige. */
 html.theme-shared{color:#58466D;background:#F8F4FC;--pink:#D9C7F0;--purple:#A985CE;--ink:#58466D;--muted:#9384A2}
-html.theme-shared body{color:#58466D;background:radial-gradient(circle at 10% 0%,#EEE5F8 0,transparent 29rem),radial-gradient(circle at 100% 20%,#F9EAF2 0,transparent 27rem),#F8F4FC}
+html.theme-shared body{color:#58466D;background:radial-gradient(circle at 10% 0%,#EEE5F8 0,transparent 29rem),radial-gradient(circle at 100% 20%,#F1EAF9 0,transparent 27rem),#F8F4FC}
 html.theme-shared .brand-mark{background:linear-gradient(135deg,#A985CE,#D9C7F0);box-shadow:0 7px 20px #A985CE40}
 html.theme-shared .brand strong span,html.theme-shared .section-heading .eyebrow{color:#9872C5}
 html.theme-shared .welcome-card{background:linear-gradient(115deg,#A985CE 0%,#C5A4E0 52%,#D9C7F0 100%);box-shadow:0 18px 45px #A985CE35}
@@ -18,17 +18,17 @@ html.theme-shared .icon-bubble.lilac{background:#E8DDF5;color:#9872C5}
 html.theme-shared .soft-button{background:#F0E8F8;color:#8060A5}
 html.theme-shared .primary-button{background:linear-gradient(110deg,#9872C5,#B895D9)}
 html.theme-shared .big-number,html.theme-shared .calendar-month-nav strong,html.theme-shared .calendar-selected-date>strong{color:#8060A5}
-html.theme-shared .quote-card{background:linear-gradient(130deg,#F0E8F8,#FCEAF2)}
+html.theme-shared .quote-card{background:linear-gradient(130deg,#F0E8F8,#F3EAF9)}
 html.theme-shared .quote-card>span{color:#A985CE}
 html.theme-shared .quote-card p{color:#654B80}
 html.theme-shared .quote-card small{color:#9872C5}
 html.theme-shared .calendar-month-nav{background:#EEE5F7}
 html.theme-shared .calendar-day.selected{background:#EEE5F7;border-color:#B895D9;box-shadow:0 3px 10px #A985CE22}
 html.theme-shared .calendar-day.selected strong{color:#8060A5}
-html.theme-shared .calendar-selected-date{background:linear-gradient(110deg,#EEE5F7,#FCEAF2)}
-html.theme-shared .event-dot{background:#FCEAF2;color:#C93659}
+html.theme-shared .calendar-selected-date{background:linear-gradient(110deg,#EEE5F7,#F3EAF9)}
+html.theme-shared .event-dot{background:#F3EAF9;color:#C93659}
 html.theme-shared .calendar-events h4 span{background:#EEE5F7;color:#9872C5}
-html.theme-shared .music-icon{background:linear-gradient(135deg,#EEE5F7,#FCEAF2);color:#9872C5}
+html.theme-shared .music-icon{background:linear-gradient(135deg,#EEE5F7,#F3EAF9);color:#9872C5}
 html.theme-shared .album-tab.active{border-color:#CDB5E7;background:#F0E8F8;color:#8060A5}
 html.theme-shared .nav-item.active{background:#EDE3F7;color:#8060A5}
 html.theme-shared input:focus,html.theme-shared textarea:focus{border-color:#A985CE}
