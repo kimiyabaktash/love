@@ -719,3 +719,43 @@
 .onboarding-drive .oauth-field{text-align:start;margin-bottom:10px}.onboarding-actions{display:grid;gap:9px;margin-top:14px}.onboarding-actions .primary-button,.onboarding-actions .soft-button{width:100%;padding:12px}.manual-backup-text{min-height:70px;font-size:11px;margin:8px 0}
 .sync-pill.upload-now{background:#f4efff;color:#7f63c4;border:0;font-family:inherit;cursor:pointer;font-variant-numeric:tabular-nums}.sync-pill.upload-now:disabled{opacity:.6}.sync-pill.upload-now span{font-size:11px}@media(max-width:650px){.sync-pill.upload-now{font-size:11px;padding:7px 9px}}
 .sync-log-modal{max-height:88vh;overflow:auto;text-align:start}.sync-log-modal h2{text-align:center}.sync-log-modal h4{margin:16px 0 8px;font-size:13px}.sync-log-status{display:grid;gap:6px;font-size:12px}.sync-log-status div{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;background:#fbf9fd;border-radius:10px}.sync-log-status span{color:#8a7d99}.auto-upload-toggle{display:flex;align-items:center;gap:8px;font-size:12px;margin:12px 0 4px}.sync-log-list{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:260px;overflow:auto}.sync-log-list li{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:10px;background:#f2fbf6;font-size:11px}.sync-log-list li.fail{background:#fdeef0}.sync-log-list li b{font-size:13px}.sync-log-list li.ok b{color:#2f9a5f}.sync-log-list li.fail b{color:#d0384d}.sync-log-list strong,.sync-log-list small{display:block}.sync-log-list small{color:#6f6380;margin-top:2px;line-height:1.7}.sync-log-list li.empty{background:#fbf9fd;color:#8a7d99}
+
+
+/* Kimia — Pink Violet Bloom: canonical personal palette */
+:root{
+  color:#50364B;background:#FFF7FC;
+  --pink:#EB78B5;--purple:#A77BD5;--blue:#8BBCE9;
+  --ink:#50364B;--muted:#927D91;
+}
+body{
+  color:var(--ink);
+  background:radial-gradient(circle at 10% 0%,#FCEAF4 0,transparent 28rem),radial-gradient(circle at 100% 20%,#F1E8FA 0,transparent 26rem),#FFF7FC;
+}
+.brand-mark{background:linear-gradient(135deg,#D52C91,#A77BD5);box-shadow:0 7px 20px #D52C9140}
+.brand strong span{color:#A77BD5}
+.welcome-card{background:linear-gradient(115deg,#7045A5 0%,#D52C91 53%,#EB78B5 100%);box-shadow:0 18px 45px #D52C9138}
+.section-heading .eyebrow{color:#A77BD5}
+.icon-bubble{background:#FCE8F3;color:#D52C91}
+.icon-bubble.blue{background:#EAF5FC;color:#6399CF}
+.icon-bubble.lilac{background:#F1E8FA;color:#A77BD5}
+.soft-button{background:#FCEBF4;color:#A33D78}
+.primary-button{background:linear-gradient(110deg,#D52C91,#EB78B5)}
+.big-number{color:#A77BD5}
+.quote-card{background:linear-gradient(130deg,#FFF0F7,#F4ECFC)}
+.quote-card>span{color:#C7A1E6}
+.quote-card p{color:#7045A5}
+.quote-card small{color:#A77BD5}
+.calendar-month-nav{background:#F7ECF5}
+.calendar-month-nav strong{color:#7045A5}
+.calendar-day.selected{background:#F9EAF4;border-color:#D98ABD;box-shadow:0 3px 10px #D52C9122}
+.calendar-day.selected strong{color:#A33D78}
+.calendar-selected-date{background:linear-gradient(110deg,#F5EAF8,#FFF0F7)}
+.calendar-selected-date>strong{color:#7045A5}
+.event-dot{background:#FCE8F3;color:#D52C91}
+.calendar-events h4 span{background:#F4EAF7;color:#A77BD5}
+.music-icon{background:linear-gradient(135deg,#F7E9FA,#FCEAF2);color:#A77BD5}
+.memory-heart{color:#D98EAE}
+.album-tab.active{border-color:#DDA6C8;background:#FCEEF6;color:#A33D78}
+.nav-item.active{background:#FCEAF4;color:#D52C91}
+input:focus,textarea:focus{border-color:#C78AC0}
+html,body{transition:background-color .22s ease,color .22s ease}
