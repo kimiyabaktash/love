@@ -294,3 +294,5 @@ html.theme-ramin .home-dashboard .home-kimia {
   box-shadow:inset 4px 0 0 #EC4899,0 5px 14px rgba(236,72,153,.08) !important;
 }
 `);
+
+fs.appendFileSync(new URL('../src/theme-ramin.css', import.meta.url), "\n/* Keep the main Home and brand headings charcoal for clean contrast. */\nhtml.theme-ramin .topbar .brand strong,\nhtml.theme-ramin .topbar .brand strong span { color:#1E293B !important; }\n");
