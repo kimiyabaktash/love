@@ -318,7 +318,7 @@ export default function App() {
     root.classList.add(profile === 'Ramin' ? 'profile-ramin' : 'profile-kimia')
     const themeColor = activeTheme === 'theme-ramin' ? '#F4FAFF' : activeTheme === 'theme-shared' ? '#F8F5FF' : '#FFF7FC'
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColor)
-  }, [activeTheme])
+  }, [activeTheme, profile])
   useEffect(() => { document.documentElement.lang = language; document.documentElement.dir = language === 'fa' ? 'rtl' : 'ltr' }, [language])
 
   useEffect(() => {
@@ -659,7 +659,7 @@ export default function App() {
   ]
   if (!ready) return <main className="loading">{tr('داریم دنیای دونفره‌تان را آماده می‌کنیم… ♡','Preparing your little world… ♡')}</main>
 
-  return <main className="app-shell" lang={language} dir={language === 'fa' ? 'rtl' : 'ltr'}>
+  return <main className={'app-shell '+(section==='home'?'home-view':'')} lang={language} dir={language === 'fa' ? 'rtl' : 'ltr'}>
     <header className="topbar">
       <div className="brand"><span className="brand-mark"><Heart size={19} fill="currentColor" /></span><div><strong>Us <span>| ما دو نفر</span></strong><small>دنیای کوچکِ فقط شما</small></div></div>
       <div className="top-actions"><button type="button" className={'sync-pill sync-action '+(!online?'sync-offline':syncing?'sync-busy':driveError?'sync-offline':needsSync?'sync-pending':'sync-ok')} onClick={() => setShowSyncLog(true)} title={tr('وضعیت و گزارش همگام‌سازی','Sync status & log')}>{!online ? <CloudOff size={16}/> : syncing ? <span className="sync-spin"><SyncArrowsIcon/></span> : driveError ? <CloudOff size={16}/> : needsSync ? <SyncArrowsIcon/> : <Cloud size={16}/>}<span className="sync-label">{!online ? tr('آفلاین','Offline') : syncing ? (syncKind==='download'?tr('دریافت…','Updating…'):tr('آپلود…','Uploading…')) : driveError ? tr('خطا','Error') : needsSync ? tr('ذخیره‌نشده','Unsaved') : tr('به‌روز','Up to date')}</span></button><button type="button" className="sync-pill upload-now" disabled={syncing} onClick={() => void syncWithDrive(true, 'upload')} title={tr('آپلود دستی همین الان','Upload now')}><Send size={14}/><span>{autoUpload && driveSession ? (()=>{const left=Math.max(0,Math.ceil((nextUploadAt-clock)/1000));return `${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`})() : tr('آپلود','Upload')}</span></button><span className={'profile-indicator '+(profile==='Kimia'?'profile-kimia':'profile-ramin')}><Heart size={13} fill="currentColor"/> {profile==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin')}</span></div>
