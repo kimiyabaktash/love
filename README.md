@@ -1,3 +1,6 @@
+### 1.0.65.0
+- Fixed Ramin theme visibility across development and production by checking in final CSS overrides as well as generating them at build time; corrected profile-class updates, explicit Home layout scoping, navigation clearance, and mood-picker grid styling.
+
 ### 1.0.64.0
 - Expanded both users' mood check-in choices to 16 labeled emotions, added a balanced four-column picker, and refined Ramin's royal-blue mood theme while preserving Kimia's pink identity.
 
