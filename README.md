@@ -1,3 +1,6 @@
+### 1.0.64.0
+- Expanded both users' mood check-in choices to 16 labeled emotions, added a balanced four-column picker, and refined Ramin's royal-blue mood theme while preserving Kimia's pink identity.
+
 ### 1.0.63.0
 - Redesigned Ramin's Home page with a clean, borderless heading, safe bottom spacing, a sky-blue/royal-blue/indigo Hafez card, glass and white actions, and coordinated royal-blue accents.
 
