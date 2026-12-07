@@ -279,13 +279,13 @@ html.theme-ramin .nav-item.active {
 html.theme-ramin .nav-item.active svg {
   color:#2563EB !important;
 }
-html.theme-ramin .app-shell .soft-button {
+html.theme-ramin .home-mood-card .soft-button {
   background:#2563EB !important;
   color:#FFFFFF !important;
   border:1px solid #2563EB !important;
   box-shadow:0 6px 16px rgba(37,99,235,.2) !important;
 }
-html.theme-ramin .app-shell .soft-button svg {
+html.theme-ramin .home-mood-card .soft-button svg {
   color:#FFFFFF !important;
 }
 html.theme-ramin .home-dashboard .home-kimia {
