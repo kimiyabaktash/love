@@ -131,6 +131,10 @@ const moods = [
   { emoji: '🥺', label: 'دلم توجه می‌خواهد', en: 'I need attention' }, { emoji: '😔', label: 'دلتنگم', en: 'I miss you' },
   { emoji: '😴', label: 'خسته‌ام', en: "I'm tired" }, { emoji: '😤', label: 'کلافه‌ام', en: 'Frustrated' },
   { emoji: '🤗', label: 'به آغوش نیاز دارم', en: 'I need a hug' }, { emoji: '🌱', label: 'در حال بهتر شدنم', en: 'Getting better' },
+  { emoji: '🤍', label: 'دلتنگ', en: 'Longing' }, { emoji: '⚡', label: 'پرانرژی', en: 'Energetic' },
+  { emoji: '💻', label: 'مشغول', en: 'Busy' }, { emoji: '🍃', label: 'آروم', en: 'Calm' },
+  { emoji: '🔋', label: 'خسته', en: 'Tired' }, { emoji: '✨', label: 'ذوق‌زده', en: 'Excited' },
+  { emoji: '💬', label: 'حرف بزنیم', en: "Let's talk" }, { emoji: '😢', label: 'غمگین', en: 'Sad' },
 ]
 
 const dailyPoems = [
@@ -305,7 +309,7 @@ export default function App() {
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [lightbox, data.memories])
-  const sharedPage = section === 'mood' || section === 'memories' || section === 'fun' || section === 'dreams' || section === 'music' || section === 'money' || section === 'shared' || (section === 'dates' && calendarTab !== 'period')
+  const sharedPage = section === 'memories' || section === 'fun' || section === 'dreams' || section === 'music' || section === 'money' || section === 'shared' || (section === 'dates' && calendarTab !== 'period')
   const activeTheme = sharedPage ? 'theme-shared' : profile === 'Ramin' ? 'theme-ramin' : 'theme-kimia'
   useEffect(() => {
     const root = document.documentElement
@@ -712,7 +716,7 @@ export default function App() {
         {([profile] as const).map((owner)=>{const latest=data.moods.find((m)=>m.owner===owner);const color=owner==='Kimia'?'kimia':'ramin';return <article className={'personal-mood-card '+color} key={owner}>
           <div className="personal-mood-head"><span className="person-dot"/><strong>{owner==='Kimia'?tr('حال کیمیا','Kimia’s mood'):tr('حال رامین','Ramin’s mood')}</strong><small>{latest?new Intl.DateTimeFormat(language==='fa'?'fa-IR':'en-CA',{dateStyle:'medium',timeStyle:'short'}).format(new Date(latest.createdAt)):tr('هنوز ثبت نشده','Not checked in yet')}</small></div>
           <div className="mood-current">{latest?<><span>{latest.emoji}</span><div><b>{language==='fa'?latest.label:(moods.find((m)=>m.label===latest.label)?.en??latest.label)}</b><small>{latest.note||tr('بدون یادداشت','No note')}</small></div></>:<span className="muted">{tr('اولین حال امروز را ثبت کن','Add the first check-in')}</span>}</div>
-          <div className="mood-emoji-picker">{moods.map((m)=> <button type="button" className={moodEmoji[owner]===m.emoji?'selected':''} key={m.emoji} onClick={()=>{setMoodEmoji((old)=>({...old,[owner]:m.emoji}));setMoodLabel((old)=>({...old,[owner]:m.label}))}} title={language==='fa'?m.label:m.en}>{m.emoji}</button>)}</div>
+          <div className="mood-emoji-picker">{moods.map((m)=> <button type="button" className={moodEmoji[owner]===m.emoji?'selected':''} key={m.emoji} aria-pressed={moodEmoji[owner]===m.emoji} onClick={()=>{setMoodEmoji((old)=>({...old,[owner]:m.emoji}));setMoodLabel((old)=>({...old,[owner]:m.label}))}} title={language==='fa'?m.label:m.en}><span className="mood-emoji">{m.emoji}</span><small>{language==='fa'?m.label:m.en}</small></button>)}</div>
           <label className="mood-note-label">{tr('یادداشت کوتاه','Short note')}<textarea value={moodNotes[owner]||''} onChange={(e)=>setMoodNotes((old)=>({...old,[owner]:e.target.value}))} placeholder={tr('امروز چه خبر است؟ انرژی، دلتنگی، کار…','How is today going? Energy, missing you, work…')}/></label>
           <button type="button" className="primary-button" onClick={()=>addMood(owner,moodEmoji[owner]||'😊',moodLabel[owner]||'خوبم')}>{latest?tr('به‌روزرسانی حال','Update mood'):tr('ثبت حال من','Save my mood')}</button>
         </article>})}
