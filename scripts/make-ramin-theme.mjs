@@ -296,3 +296,38 @@ html.theme-ramin .home-dashboard .home-kimia {
 `);
 
 fs.appendFileSync(new URL('../src/theme-ramin.css', import.meta.url), "\n/* Keep the main Home and brand headings charcoal for clean contrast. */\nhtml.theme-ramin .topbar .brand strong,\nhtml.theme-ramin .topbar .brand strong span { color:#1E293B !important; }\n");
+
+
+/* 1.0.64.0 — Ramin's mood page uses his own royal-blue theme. */
+fs.appendFileSync(new URL('../src/theme-ramin.css', import.meta.url), String.raw`
+html.theme-ramin body{
+  background:linear-gradient(180deg,#F0F9FF 0%,#F5F3FF 100%) fixed !important;
+}
+html.theme-ramin .mood-dashboard-heading>span{color:#2563EB!important}
+html.theme-ramin .personal-mood-card.ramin{
+  background:rgba(255,255,255,.92)!important;
+  border:1.5px solid #BFDBFE!important;
+  box-shadow:0 10px 26px rgba(37,99,235,.09)!important;
+}
+html.theme-ramin .personal-mood-card.ramin .person-dot{
+  background:#2563EB!important;
+  box-shadow:0 0 0 4px rgba(37,99,235,.12)!important;
+}
+html.theme-ramin .personal-mood-card.ramin .personal-mood-head strong,
+html.theme-ramin .personal-mood-card.ramin .mood-current b,
+html.theme-ramin .personal-mood-card.ramin .mood-note-label{color:#1E40AF!important}
+html.theme-ramin .personal-mood-card.ramin .mood-emoji-picker button.selected{
+  border:1.5px solid #2563EB!important;
+  background:#EFF6FF!important;
+  box-shadow:0 0 0 3px rgba(37,99,235,.12)!important;
+}
+html.theme-ramin .personal-mood-card.ramin .primary-button{
+  background:linear-gradient(135deg,#38BDF8 0%,#2563EB 60%,#4F46E5 100%)!important;
+  color:#FFFFFF!important;
+  box-shadow:0 8px 20px rgba(37,99,235,.22)!important;
+}
+html.theme-ramin .personal-mood-card.ramin textarea:focus{
+  border-color:#2563EB!important;
+  box-shadow:0 0 0 3px rgba(37,99,235,.12)!important;
+}
+`);
