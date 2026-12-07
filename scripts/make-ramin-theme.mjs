@@ -178,3 +178,119 @@ fs.appendFileSync(new URL('../src/theme-ramin.css', import.meta.url), "\n\n/* 1.
 
 // 1.0.61.0 — Ramin's header mark uses blue-first blue/lavender/pink; Hafez stays shared.
 fs.appendFileSync(new URL('../src/theme-ramin.css', import.meta.url), "\\n\\n/* 1.0.61.0 — Ramin header mark: blue dominant with lavender and pink accents. */\\nhtml.profile-ramin .topbar .brand .brand-mark {\\n  background:linear-gradient(112deg,#438FCB 0%,#65B7EC 48%,#B99AEF 78%,#F05AA8 100%) !important;\\n  box-shadow:0 7px 20px #438FCB40 !important;\\n}\\n/* Hafez is a shared feature: keep Ramin's card identical to Kimia's. */\\nhtml.theme-ramin body .home-fortune-card {\\n  background:radial-gradient(circle at 92% 7%,rgba(255,255,255,.22),transparent 32%),linear-gradient(118deg,#9b72cf 0%,#bd8bce 52%,#e9a8c8 100%) !important;\\n  border:1px solid rgba(255,255,255,.28) !important;\\n  box-shadow:0 12px 30px rgba(105,58,151,.18),inset 0 1px 0 rgba(255,255,255,.2) !important;\\n  color:#fff !important;\\n}\\nhtml.theme-ramin body .home-fortune-card :is(h1,h2,h3,h4,p,span,small,strong,div) {color:#fff !important}\\nhtml.theme-ramin body .home-fortune-card .home-fortune-refresh {color:#76519a !important;background:#fff !important;border:1px solid rgba(255,255,255,.8) !important}\\nhtml.theme-ramin body .home-fortune-card .home-fortune-save {color:#fff !important;background:rgba(255,255,255,.18) !important;border:1px solid rgba(255,255,255,.65) !important}\\n");
+
+
+/* 1.0.63.0 — Ramin Home refined to match Kimia's clean layout, with a royal-blue/indigo identity. */
+fs.appendFileSync(new URL('../src/theme-ramin.css', import.meta.url), String.raw`
+html.theme-ramin body {
+  background:linear-gradient(180deg,#F0F9FF 0%,#F5F3FF 100%) fixed !important;
+}
+html.theme-ramin .app-shell:has(.home-dashboard) {
+  padding-bottom:calc(164px + env(safe-area-inset-bottom)) !important;
+}
+html.theme-ramin .home-page-heading {
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:flex-start !important;
+  justify-content:flex-start !important;
+  gap:0 !important;
+  padding:0 !important;
+  margin:29px 2px 15px !important;
+  border:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+}
+html.theme-ramin .home-page-heading h2 {
+  margin:0 !important;
+  color:#1E293B !important;
+}
+html.theme-ramin .home-page-heading .today {
+  display:block !important;
+  margin-top:5px !important;
+  color:#64748B !important;
+}
+html.theme-ramin .app-shell :is(.section-heading h2,.home-dashboard .card-title span:last-child) {
+  color:#1E293B;
+}
+html.theme-ramin .app-shell :is(.today,.section-heading .today,.home-dashboard .muted) {
+  color:#64748B !important;
+}
+html.theme-ramin .topbar .brand .brand-mark {
+  background:#DBEAFE !important;
+  color:#2563EB !important;
+  border:1px solid #93C5FD !important;
+  box-shadow:0 7px 20px rgba(37,99,235,.14) !important;
+}
+html.profile-ramin .topbar .profile-indicator.profile-ramin {
+  background:#DBEAFE !important;
+  color:#2563EB !important;
+  border:1px solid #93C5FD !important;
+}
+html.theme-ramin .home-fortune-card {
+  background:linear-gradient(112deg,#38BDF8 0%,#3B82F6 52%,#6366F1 100%) !important;
+  border:1px solid rgba(255,255,255,.24) !important;
+  border-radius:24px !important;
+  box-shadow:0 12px 28px rgba(59,130,246,.25) !important;
+  color:#FFFFFF !important;
+}
+html.theme-ramin .home-fortune-card .home-fortune-watermark {
+  color:rgba(255,255,255,.12) !important;
+  opacity:1 !important;
+}
+html.theme-ramin .home-fortune-card :is(h1,h2,h3,h4,p,span,small,strong,div) {
+  color:#FFFFFF !important;
+}
+html.theme-ramin .home-fortune-card .home-fortune-refresh {
+  background:#FFFFFF !important;
+  color:#2563EB !important;
+  border:1px solid #FFFFFF !important;
+  box-shadow:0 4px 12px rgba(30,64,175,.12) !important;
+}
+html.theme-ramin .home-fortune-card .home-fortune-refresh svg {
+  color:#2563EB !important;
+}
+html.theme-ramin .home-fortune-card .home-fortune-save {
+  background:rgba(255,255,255,.22) !important;
+  color:#FFFFFF !important;
+  border:1px solid rgba(255,255,255,.45) !important;
+  backdrop-filter:blur(10px) !important;
+}
+html.theme-ramin .home-fortune-card .home-fortune-save svg {
+  color:#FFFFFF !important;
+}
+html.theme-ramin .home-dashboard .home-ramin {
+  background:#EFF6FF !important;
+  border:1px solid #BFDBFE !important;
+  border-radius:14px !important;
+  box-shadow:inset 4px 0 0 #2563EB !important;
+}
+html.theme-ramin .home-dashboard .home-ramin .home-person-line :is(b,span) {
+  color:#2563EB !important;
+}
+html.theme-ramin .home-dashboard .home-ramin .home-person-line small {
+  color:#64748B !important;
+}
+html.theme-ramin .nav-item.active {
+  background:#DBEAFE !important;
+  border:1px solid #93C5FD !important;
+  color:#2563EB !important;
+}
+html.theme-ramin .nav-item.active svg {
+  color:#2563EB !important;
+}
+html.theme-ramin .app-shell .soft-button {
+  background:#2563EB !important;
+  color:#FFFFFF !important;
+  border:1px solid #2563EB !important;
+  box-shadow:0 6px 16px rgba(37,99,235,.2) !important;
+}
+html.theme-ramin .app-shell .soft-button svg {
+  color:#FFFFFF !important;
+}
+html.theme-ramin .home-dashboard .home-kimia {
+  background:#FDF2F8 !important;
+  border-color:#EC4899 !important;
+  box-shadow:inset 4px 0 0 #EC4899,0 5px 14px rgba(236,72,153,.08) !important;
+}
+`);
