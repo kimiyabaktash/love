@@ -87,7 +87,7 @@
 
 ## Current release
 
-**1.0.55.0** — 2026-12-06
+**1.0.63.0** — 2026-12-07
 
 - Automatic Google Drive restoration now uses `prompt: none`, so it cannot display the account picker during silent reconnect.
 - OAuth token requests are deduplicated to prevent duplicate prompts from overlapping startup effects.
