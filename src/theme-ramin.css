@@ -2026,3 +2026,90 @@ html.theme-ramin body .home-fortune-card {
 html.theme-ramin body .home-fortune-card :is(h1,h2,h3,h4,p,span,small,strong,div) {color:#fff !important}
 html.theme-ramin body .home-fortune-card .home-fortune-refresh {color:#76519a !important;background:#fff !important;border:1px solid rgba(255,255,255,.8) !important}
 html.theme-ramin body .home-fortune-card .home-fortune-save {color:#fff !important;background:rgba(255,255,255,.18) !important;border:1px solid rgba(255,255,255,.65) !important}
+
+
+/* 1.0.65.0 — final Ramin theme layer. This is also checked into the active CSS
+   entry point so dev, preview and production builds render the same palette. */
+html.theme-ramin{
+  --pink:#2563EB!important;--purple:#4F46E5!important;--blue:#38BDF8!important;
+  --ink:#1E293B!important;--muted:#64748B!important;color:#1E293B!important;
+  background:#F0F9FF!important;
+}
+html.theme-ramin body{
+  color:#1E293B!important;
+  background:linear-gradient(180deg,#F0F9FF 0%,#F5F3FF 100%) fixed!important;
+}
+html.theme-ramin .app-shell.home-view{
+  padding-bottom:calc(180px + env(safe-area-inset-bottom))!important;
+}
+@media(max-width:650px){
+  html.theme-ramin .app-shell.home-view{padding-bottom:calc(220px + env(safe-area-inset-bottom))!important}
+}
+html.theme-ramin .app-shell.home-view .home-page-heading{
+  display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;
+  gap:0!important;padding:0!important;margin:29px 2px 15px!important;
+  border:0!important;outline:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+}
+html.theme-ramin .app-shell.home-view .home-page-heading h2{margin:0!important;color:#1E293B!important}
+html.theme-ramin .app-shell.home-view .home-page-heading .today{display:block!important;margin-top:5px!important;color:#64748B!important}
+html.theme-ramin .app-shell.home-view :is(.section-heading h2,.home-dashboard .card-title span:last-child){color:#1E293B!important}
+html.theme-ramin .topbar .brand .brand-mark,
+html.profile-ramin .topbar .profile-indicator.profile-ramin{
+  background:#DBEAFE!important;color:#2563EB!important;border:1px solid #93C5FD!important;
+  box-shadow:0 7px 20px rgba(37,99,235,.14)!important;
+}
+html.theme-ramin .home-fortune-card{
+  background:linear-gradient(112deg,#38BDF8 0%,#3B82F6 52%,#6366F1 100%)!important;
+  border:1px solid rgba(255,255,255,.3)!important;border-radius:24px!important;
+  box-shadow:0 12px 30px rgba(37,99,235,.24)!important;color:#FFFFFF!important;
+}
+html.theme-ramin body .home-fortune-card :is(h1,h2,h3,h4,p,span,small,strong,div){color:#FFFFFF!important}
+html.theme-ramin .home-fortune-card .home-fortune-watermark{color:rgba(255,255,255,.14)!important}
+html.theme-ramin .home-fortune-card .home-fortune-divider{background:rgba(255,255,255,.48)!important;border-color:rgba(255,255,255,.48)!important}
+html.theme-ramin .home-fortune-card .home-fortune-refresh{
+  background:#FFFFFF!important;color:#2563EB!important;border:1px solid #FFFFFF!important;
+  box-shadow:0 4px 12px rgba(30,64,175,.12)!important;
+}
+html.theme-ramin .home-fortune-card .home-fortune-refresh svg{color:#2563EB!important}
+html.theme-ramin .home-fortune-card .home-fortune-save{
+  background:rgba(255,255,255,.20)!important;color:#FFFFFF!important;border:1px solid rgba(255,255,255,.58)!important;
+  backdrop-filter:blur(10px)!important;
+}
+html.theme-ramin .home-fortune-card .home-fortune-save svg{color:#FFFFFF!important}
+html.theme-ramin .app-shell :is(.nav-item.active,.calendar-tab.active,.shared-tabs button.active,.letters-tabs button.active){
+  background:#DBEAFE!important;border:1px solid #93C5FD!important;color:#2563EB!important;
+}
+html.theme-ramin .app-shell :is(.nav-item.active,.calendar-tab.active,.shared-tabs button.active,.letters-tabs button.active) svg{color:#2563EB!important}
+html.theme-ramin .app-shell .home-dashboard .home-ramin{
+  background:#EFF6FF!important;border:1px solid #BFDBFE!important;border-radius:14px!important;
+  box-shadow:inset 4px 0 0 #2563EB!important;
+}
+html.theme-ramin .app-shell .home-dashboard .home-ramin .home-person-line :is(b,span){color:#2563EB!important}
+html.theme-ramin .app-shell .home-dashboard .home-ramin .home-person-line small{color:#64748B!important}
+html.theme-ramin body .mood-dashboard-heading>span{color:#2563EB!important}
+html.theme-ramin body .personal-mood-card.ramin{
+  background:linear-gradient(145deg,#FFFFFF 0%,#EFF6FF 100%)!important;
+  border:1.5px solid #BFDBFE!important;border-radius:20px!important;
+  box-shadow:0 10px 26px rgba(37,99,235,.10)!important;
+}
+html.theme-ramin body .personal-mood-card.ramin .person-dot{
+  background:#2563EB!important;box-shadow:0 0 0 4px rgba(37,99,235,.12)!important;
+}
+html.theme-ramin body .personal-mood-card.ramin .personal-mood-head strong,
+html.theme-ramin body .personal-mood-card.ramin .mood-current b,
+html.theme-ramin body .personal-mood-card.ramin .mood-note-label{color:#1E40AF!important}
+html.theme-ramin body .personal-mood-card.ramin .mood-emoji-picker button.selected{
+  border:1.5px solid #2563EB!important;background:#DBEAFE!important;color:#1D4ED8!important;
+  box-shadow:0 0 0 3px rgba(37,99,235,.13)!important;outline:0!important;
+}
+html.theme-ramin body .personal-mood-card.ramin .primary-button{
+  background:linear-gradient(135deg,#38BDF8 0%,#2563EB 60%,#4F46E5 100%)!important;
+  color:#FFFFFF!important;border:0!important;box-shadow:0 8px 20px rgba(37,99,235,.23)!important;
+}
+html.theme-ramin body .personal-mood-card.ramin textarea:focus{
+  border-color:#2563EB!important;box-shadow:0 0 0 3px rgba(37,99,235,.13)!important;
+}
+html.theme-ramin body .mood-history-row.ramin{
+  background:#EFF6FF!important;border-color:#BFDBFE!important;
+}
+html.theme-ramin body .mood-history-row.ramin :is(b,small){color:#1E40AF!important}
