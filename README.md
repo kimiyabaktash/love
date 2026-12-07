@@ -1,5 +1,5 @@
-### 1.0.62.0
-- Version increment.
+### 1.0.63.0
+- Redesigned Ramin's Home page with a clean, borderless heading, safe bottom spacing, a sky-blue/royal-blue/indigo Hafez card, glass and white actions, and coordinated royal-blue accents.
 
 ### 1.0.61.0
 - Made the Hafez fortune card identical on Kimia and Ramin profiles.
