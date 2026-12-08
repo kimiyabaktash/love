@@ -79,3 +79,13 @@
 .calendar-head-work .calendar-month-nav strong{color:#88430b!important}
 .calendar-head-work .calendar-month-nav button{background:#fff!important;color:#b75b08!important}
 .calendar-month-nav strong small{color:#493b52!important}
+
+/* Selected cycle days must win over the pale phase-fill rules above. */
+.calendar-card:has(.calendar-head-period) .calendar-day.cycle-period.selected,
+.calendar-card:has(.calendar-head-period) .calendar-day.cycle-period-day.selected,
+.calendar-card:has(.calendar-head-period) .calendar-day.cycle-pms.selected,
+.calendar-card:has(.calendar-head-period) .calendar-day.cycle-pms-day.selected{
+  background:linear-gradient(145deg,#c51d60,#e33d79)!important;
+  border-color:#c51d60!important;color:#fff!important;
+}
+.calendar-card:has(.calendar-head-period) .calendar-day:is(.cycle-period,.cycle-period-day,.cycle-pms,.cycle-pms-day).selected :is(strong,span,small,i,em,b){color:#fff!important}
