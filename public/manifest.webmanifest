@@ -13,8 +13,8 @@
   "orientation": "portrait",
   "icons": [
     {
-      "src": "./infinite-love-icon.webp",
-      "sizes": "256x256",
+      "src": "./infinite-love-exact.webp",
+      "sizes": "512x512",
       "type": "image/webp",
       "purpose": "any"
     }

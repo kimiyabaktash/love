@@ -1,7 +1,7 @@
-const CACHE = 'us-shell-v62';
+const CACHE = 'us-shell-v63';
 const BASE = '/love/';
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll([BASE, BASE + 'manifest.webmanifest', BASE + 'infinite-love-icon.webp'])));
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll([BASE, BASE + 'manifest.webmanifest', BASE + 'infinite-love-exact.webp'])));
   self.skipWaiting();
 });
 self.addEventListener('activate', (event) => {
