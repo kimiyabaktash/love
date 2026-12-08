@@ -1797,3 +1797,10 @@ html:not(.profile-ramin) .calendar-tabs-top button[aria-selected="true"] span,
 html:not(.profile-ramin) .calendar-tabs-top button[aria-selected="true"] svg{
   color:#fff!important;
 }
+
+/* 1.0.91.0 — distinct header heart for each profile */
+.topbar .profile-indicator .profile-heart{
+  display:inline-flex;align-items:center;justify-content:center;
+  font-family:"Apple Color Emoji","Segoe UI Emoji",sans-serif;
+  font-size:15px;line-height:1;vertical-align:-1px;
+}
