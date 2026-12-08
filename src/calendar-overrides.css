@@ -174,3 +174,20 @@
   .calendar-card .calendar-date-references>span{gap:6px!important}
   .calendar-card .calendar-date-references>span>b{font-size:8px!important}
 }
+
+
+/* Explicit orange selected state for the Work & Meetings tab, independent
+   of the active user's generated personal theme. */
+.calendar-card:has(.calendar-head-work) .calendar-tabs-top button.active,
+.calendar-card:has(.calendar-head-work) .calendar-tabs-top button[aria-selected="true"]{
+  background:linear-gradient(115deg,#df710d,#f39424)!important;
+  background-color:#df710d!important;
+  border-color:#df710d!important;
+  color:#fff!important;
+  box-shadow:0 4px 14px rgba(223,113,13,.30)!important;
+}
+.calendar-card:has(.calendar-head-work) .calendar-tabs-top button.active :is(span,svg,path),
+.calendar-card:has(.calendar-head-work) .calendar-tabs-top button[aria-selected="true"] :is(span,svg,path){
+  color:#fff!important;
+  stroke:currentColor!important;
+}
