@@ -525,7 +525,7 @@ export default function App() {
   }
   const addMood = (owner: 'Kimia'|'Ramin', emoji: string, label: string) => {
     const createdAt = new Date().toISOString()
-    const entry: MoodEntry = { id: crypto.randomUUID(), owner, creator: owner, userId: owner, emoji, label, note: moodNotes[owner] || '', createdAt }
+    const entry = { id: crypto.randomUUID(), owner, creator: owner, userId: owner, emoji, label, note: moodNotes[owner] || '', createdAt }
     // Optimistically prepend the entry to React state: the current mood,
     // today's status, and the history all update in the same render.
     setData((current) => ({ ...current, moods: [entry, ...current.moods] }))
