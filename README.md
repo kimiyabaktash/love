@@ -1,4 +1,8 @@
-### 1.0.71.0
+### 1.0.72.0
+- یکدست‌سازی فهرست حالات: حذف گزینهٔ تکراری خستگی، افزودن «در فکر تو»، «مشتاق دیدار»، «شکرگزار» و «استرسی / مضطرب» و به‌روزرسانی امتیازدهی این حالت‌ها.
+- طراحی استیکرهای هم‌اندازه با پس‌زمینهٔ هماهنگ در انتخاب‌گر، حال فعلی و تاریخچه؛ رنگ‌بندی صورتی/یاسی کیمیا و آبی/فیروزه‌ای رامین.
+
+### 1.0.72.0
 - حذف گزینهٔ تکراری دلتنگی از انتخاب سریع حال؛ گزینه‌های «نیازمند همراهی» و «حرف بزنیم» برای بیان نیاز به ارتباط و حمایت باقی می‌مانند.
 - همسان‌سازی نسخهٔ جاری README با نسخهٔ واقعی برنامه.
 
@@ -75,7 +79,7 @@
 
 # Us | ما دو نفر
 
-**App version:** `1.0.71.0` (four-part version; see [VERSIONING.md](VERSIONING.md)).
+**App version:** `1.0.72.0` (four-part version; see [VERSIONING.md](VERSIONING.md)).
 
 A bilingual Persian/English installable PWA for couples. Each couple uses **one dedicated shared Google account** on both partners' devices and one private Google Drive space.
 
