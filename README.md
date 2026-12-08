@@ -1,3 +1,8 @@
+### 1.0.66.0
+- بازطراحی تقویم با جابه‌جایی آزاد بین نمای شمسی و میلادی، جهت و ترتیب درست روزهای هفته، نمایش هم‌زمان تاریخ معادل در هر خانه، و عنوان ماه همراه بازهٔ تقویم مقابل.
+- جمع‌وجور کردن فیلترهای تقویم به چیپ‌های افقی با کنتراست سفید روی آبی تیره؛ حذف تاریخ قمری از خانه‌ها و نگه‌داشتن آن در جزئیات روز.
+- ذخیرهٔ زمان رویدادهای روزانه و جلسات به‌صورت UTC همراه با منطقهٔ زمانی دستگاه؛ نمایش زمان محلی برای رکوردهای جدید و سازگاری با داده‌های قدیمی.
+
 ### 1.0.65.0
 - Fixed Ramin theme visibility across development and production by checking in final CSS overrides as well as generating them at build time; corrected profile-class updates, explicit Home layout scoping, navigation clearance, and mood-picker grid styling.
 
