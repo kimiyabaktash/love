@@ -89,3 +89,88 @@
   border-color:#c51d60!important;color:#fff!important;
 }
 .calendar-card:has(.calendar-head-period) .calendar-day:is(.cycle-period,.cycle-period-day,.cycle-pms,.cycle-pms-day).selected :is(strong,span,small,i,em,b){color:#fff!important}
+
+
+/* Compact, stable selected-date panel — 1.0.94.0.
+   Fixed three-line hierarchy prevents wrapping and height jumps on date changes. */
+.calendar-card .calendar-selected-date{
+  box-sizing:border-box!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  gap:5px!important;
+  min-height:0!important;
+  height:auto!important;
+  margin-top:10px!important;
+  padding:9px 12px!important;
+  border-radius:13px!important;
+  line-height:1.4!important;
+  overflow:hidden!important;
+}
+.calendar-card .calendar-selected-date>strong{
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0!important;
+  font-size:clamp(14px,3.8vw,18px)!important;
+  line-height:1.5!important;
+  font-weight:800!important;
+  color:#382b43!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  direction:auto!important;
+  text-align:start!important;
+  unicode-bidi:plaintext!important;
+}
+.calendar-card .calendar-date-references{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  align-items:center!important;
+  gap:3px!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0!important;
+  font-size:10px!important;
+  line-height:1.45!important;
+  color:#403447!important;
+}
+.calendar-card .calendar-date-references>span{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:baseline!important;
+  justify-content:flex-start!important;
+  gap:7px!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  color:#403447!important;
+  direction:rtl!important;
+  unicode-bidi:plaintext!important;
+}
+.calendar-card .calendar-date-references>span>b{
+  display:inline-block!important;
+  flex:0 0 auto!important;
+  margin:0!important;
+  padding:0!important;
+  color:#574365!important;
+  font-size:9px!important;
+  line-height:1.45!important;
+  font-weight:800!important;
+  white-space:nowrap!important;
+}
+.calendar-card .calendar-date-references>span{
+  text-overflow:ellipsis!important;
+}
+@media(max-width:500px){
+  .calendar-card .calendar-selected-date{gap:4px!important;padding:8px 10px!important;margin-top:9px!important}
+  .calendar-card .calendar-selected-date>strong{font-size:clamp(13px,4vw,16px)!important}
+  .calendar-card .calendar-date-references{font-size:9px!important;gap:2px!important}
+  .calendar-card .calendar-date-references>span{gap:6px!important}
+  .calendar-card .calendar-date-references>span>b{font-size:8px!important}
+}
