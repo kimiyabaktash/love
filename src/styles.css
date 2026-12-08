@@ -1769,3 +1769,31 @@ html.profile-ramin .personal-mood-card.ramin .mood-saved-feedback{
   .calendar-tabs-top{gap:3px!important}
   .calendar-tabs-top button{font-size:8px!important;padding-inline:2px!important}
 }
+
+
+/* 1.0.90.0 — restore Kimia calendar color and warmth without changing date readability */
+html:not(.profile-ramin) .calendar-card>.calendar-head{
+  background:linear-gradient(125deg,#FFF3DF 0%,#FFF0F5 54%,#F4EEFF 100%)!important;
+  border-color:#F0D9E4!important;
+  box-shadow:0 5px 16px rgba(192,137,157,.09)!important;
+}
+html:not(.profile-ramin) .calendar-mode-switch button.active,
+html:not(.profile-ramin) .calendar-mode-switch button[aria-pressed="true"]{
+  color:#fff!important;
+  background:linear-gradient(135deg,#8658C5 0%,#A66AC8 52%,#C66FAD 100%)!important;
+  border-color:#9360BE!important;
+  box-shadow:0 3px 10px rgba(145,91,185,.25)!important;
+}
+html:not(.profile-ramin) .calendar-tabs-top button.active,
+html:not(.profile-ramin) .calendar-tabs-top button[aria-selected="true"]{
+  color:#fff!important;
+  background:linear-gradient(130deg,#8658C5 0%,#A56AC7 55%,#C56EAA 100%)!important;
+  border-color:#9460BE!important;
+  box-shadow:0 4px 12px rgba(145,91,185,.24)!important;
+}
+html:not(.profile-ramin) .calendar-tabs-top button.active span,
+html:not(.profile-ramin) .calendar-tabs-top button.active svg,
+html:not(.profile-ramin) .calendar-tabs-top button[aria-selected="true"] span,
+html:not(.profile-ramin) .calendar-tabs-top button[aria-selected="true"] svg{
+  color:#fff!important;
+}
