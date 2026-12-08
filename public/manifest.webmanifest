@@ -1,19 +1,25 @@
 {
-  "id": "./",
-  "name": "Infinite Love | عشق بی‌کران",
+  "id": "/love/",
+  "name": "عشق بی‌کران",
   "short_name": "عشق بی‌کران",
   "description": "فضای خصوصی دونفره برای نامه‌ها، خاطره‌ها و لحظه‌های مشترک",
   "lang": "fa",
   "dir": "rtl",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "/love/",
+  "scope": "/love/",
   "display": "standalone",
   "background_color": "#F8F4FC",
   "theme_color": "#F7EAF8",
   "orientation": "portrait",
   "icons": [
     {
-      "src": "./infinite-love-exact.webp",
+      "src": "/love/infinite-love-exact.webp",
+      "sizes": "192x192",
+      "type": "image/webp",
+      "purpose": "any"
+    },
+    {
+      "src": "/love/infinite-love-exact.webp",
       "sizes": "512x512",
       "type": "image/webp",
       "purpose": "any"
