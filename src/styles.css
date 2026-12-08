@@ -1903,3 +1903,15 @@ html:not(.profile-ramin) .calendar-tabs-top button[aria-selected="true"] svg{
 .calendar-card:has(.calendar-head-work) .work-event-item strong,
 .calendar-card:has(.calendar-head-work) .work-event-item small{color:#49351f!important}
 .calendar-card:has(.calendar-head-work) .calendar-legend .dot-work{background:#df7410!important}
+
+
+/* Keep the controls inside each calendar on the same category accent. */
+.calendar-card:has(.calendar-head-events) .calendar-tab-panel{--calendar-accent:#7041b5;--calendar-soft:#f0e7ff;--calendar-ink:#4d287f}
+.calendar-card:has(.calendar-head-period) .calendar-tab-panel{--calendar-accent:#c51f63;--calendar-soft:#fff0f5;--calendar-ink:#92234f}
+.calendar-card:has(.calendar-head-work) .calendar-tab-panel{--calendar-accent:#df7410;--calendar-soft:#fff0d6;--calendar-ink:#88430b}
+.calendar-card:has(.calendar-head-events) .event-dot{background:#eee4ff!important;color:#60368f!important}
+.calendar-card:has(.calendar-head-period) .event-dot{background:#ffe0eb!important;color:#a51e56!important}
+.calendar-card:has(.calendar-head-work) .event-dot{background:#ffebc7!important;color:#a64e06!important}
+.calendar-head-events .calendar-mode-switch button.active{background:#7041b5!important;color:#fff!important}
+.calendar-head-period .calendar-mode-switch button.active{background:#c51f63!important;color:#fff!important}
+.calendar-head-work .calendar-mode-switch button.active{background:#df7410!important;color:#fff!important}
