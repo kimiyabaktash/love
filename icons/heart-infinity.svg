@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffc3a8"/><stop offset=".34" stop-color="#f28bd2"/><stop offset=".67" stop-color="#b98cf2"/><stop offset="1" stop-color="#72c9f7"/></linearGradient>
+ <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".9"/><stop offset=".22" stop-color="#ffd9ef" stop-opacity=".55"/><stop offset=".5" stop-color="#b8b4ff" stop-opacity=".72"/><stop offset=".78" stop-color="#9eeaff" stop-opacity=".68"/><stop offset="1" stop-color="#fff" stop-opacity=".9"/></linearGradient>
+ <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".95"/><stop offset=".5" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity=".8"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8"/></filter>
+</defs>
+<rect width="512" height="512" fill="url(#bg)"/>
+<path d="M256 282 C220 251 105 200 105 132 C105 74 181 53 256 139 C331 53 407 74 407 132 C407 200 292 251 256 282 C217 310 68 357 68 411 C68 470 151 480 205 442 C224 429 241 413 256 397 C271 413 288 429 307 442 C361 480 444 470 444 411 C444 357 295 310 256 282" fill="none" stroke="#6f4eaa" stroke-opacity=".25" stroke-width="48" stroke-linecap="round" stroke-linejoin="round" filter="url(#shadow)"/>
+<path d="M256 275 C220 244 105 193 105 125 C105 67 181 46 256 132 C331 46 407 67 407 125 C407 193 292 244 256 275 C217 303 68 350 68 404 C68 463 151 473 205 435 C224 422 241 406 256 390 C271 406 288 422 307 435 C361 473 444 463 444 404 C444 350 295 303 256 275" fill="none" stroke="url(#glass)" stroke-width="39" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M256 275 C220 244 105 193 105 125 C105 67 181 46 256 132 C331 46 407 67 407 125 C407 193 292 244 256 275 C217 303 68 350 68 404 C68 463 151 473 205 435 C224 422 241 406 256 390 C271 406 288 422 307 435 C361 473 444 463 444 404 C444 350 295 303 256 275" fill="none" stroke="url(#shine)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>
+<path d="M124 119 C127 83 171 67 208 90 M388 119 C385 83 341 67 304 90 M89 391 C90 435 143 455 187 427 M423 391 C422 435 369 455 325 427" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="5" stroke-linecap="round"/>
+</svg>
