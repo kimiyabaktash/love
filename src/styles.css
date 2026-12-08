@@ -1804,3 +1804,102 @@ html:not(.profile-ramin) .calendar-tabs-top button[aria-selected="true"] svg{
   font-family:"Apple Color Emoji","Segoe UI Emoji",sans-serif;
   font-size:15px;line-height:1;vertical-align:-1px;
 }
+
+
+/* Calendar palette refresh — v1.0.92.0: vivid category colours with explicit contrast. */
+.calendar-head-events{
+  background:linear-gradient(118deg,#eee4ff 0%,#e5d7ff 52%,#f6e8ff 100%)!important;
+  border-color:#b99ae9!important;
+}
+.calendar-head-events h3{color:#4d287f!important}
+.calendar-head-events p{color:#654394!important}
+.calendar-head-events .calendar-month-nav{background:#e5d7fa!important}
+.calendar-head-events .calendar-month-nav strong{color:#4d287f!important}
+.calendar-head-events .calendar-month-nav button{color:#6736a4!important;background:#fff!important}
+.calendar-head-period{
+  background:linear-gradient(118deg,#ffe0eb 0%,#ffd9e3 52%,#ffe8df 100%)!important;
+  border-color:#ed9ab9!important;
+}
+.calendar-head-period h3{color:#92234f!important}
+.calendar-head-period p{color:#a33a62!important}
+.calendar-head-period .calendar-month-nav{background:#fbd3e1!important}
+.calendar-head-period .calendar-month-nav strong{color:#92234f!important}
+.calendar-head-period .calendar-month-nav button{color:#b32161!important;background:#fff!important}
+.calendar-head-work{
+  background:linear-gradient(118deg,#ffedcf 0%,#ffe2b5 52%,#fff0d7 100%)!important;
+  border-color:#efb45e!important;
+}
+.calendar-head-work h3{color:#88430b!important}
+.calendar-head-work p{color:#99500e!important}
+.calendar-head-work .calendar-month-nav{background:#ffe0ad!important}
+.calendar-head-work .calendar-month-nav strong{color:#88430b!important}
+.calendar-head-work .calendar-month-nav button{color:#b75b08!important;background:#fff!important}
+
+.calendar-card:has(.calendar-head-events) .calendar-tabs-top{background:#f2eaff!important;border-color:#b99ae9!important}
+.calendar-card:has(.calendar-head-events) .calendar-tabs-top button{color:#60368f!important}
+.calendar-card:has(.calendar-head-events) .calendar-tabs-top button.active{background:#7041b5!important;color:#fff!important;box-shadow:0 4px 13px #7041b54a!important}
+.calendar-card:has(.calendar-head-period) .calendar-tabs-top{background:#ffedf3!important;border-color:#ed9ab9!important}
+.calendar-card:has(.calendar-head-period) .calendar-tabs-top button{color:#a02d5c!important}
+.calendar-card:has(.calendar-head-period) .calendar-tabs-top button.active{background:#c51f63!important;color:#fff!important;box-shadow:0 4px 13px #c51f6345!important}
+.calendar-card:has(.calendar-head-work) .calendar-tabs-top{background:#fff3df!important;border-color:#efb45e!important}
+.calendar-card:has(.calendar-head-work) .calendar-tabs-top button{color:#98500e!important}
+.calendar-card:has(.calendar-head-work) .calendar-tabs-top button.active{background:#df7410!important;color:#fff!important;box-shadow:0 4px 13px #df741045!important}
+
+/* Light calendar cells always use dark, readable labels and secondary dates. */
+.calendar-weekdays{color:#51445f!important;font-weight:800!important}
+.calendar-day{background:#fff!important;color:#352b43!important;border-color:#e7deed!important}
+.calendar-day strong{color:#35243f!important}
+.calendar-day>span:not(.calendar-day-dots){color:#39485a!important}
+.calendar-day small{color:#4c4057!important}
+.calendar-legend{color:#40354b!important;font-weight:700!important}
+.calendar-legend span{color:#40354b!important}
+.calendar-card:has(.calendar-head-events) .dot-event{background:#7041b5!important}
+.calendar-card:has(.calendar-head-period) .dot-period{background:#d92368!important}
+.calendar-card:has(.calendar-head-period) .dot-pms{background:#ed6b75!important}
+.calendar-card:has(.calendar-head-work) .dot-work{background:#df7410!important}
+
+/* Selected days are saturated; every date label and icon switches to white. */
+.calendar-card:has(.calendar-head-events) .calendar-day.selected{background:#7041b5!important;border-color:#5b3298!important;box-shadow:0 5px 16px #7041b54d!important;color:#fff!important}
+.calendar-card:has(.calendar-head-period) .calendar-day.selected{background:#c51f63!important;border-color:#a91952!important;box-shadow:0 5px 16px #c51f634d!important;color:#fff!important}
+.calendar-card:has(.calendar-head-work) .calendar-day.selected{background:#df7410!important;border-color:#bb5e08!important;box-shadow:0 5px 16px #df74104d!important;color:#fff!important}
+.calendar-card .calendar-day.selected strong,
+.calendar-card .calendar-day.selected>span:not(.calendar-day-dots),
+.calendar-card .calendar-day.selected small{color:#fff!important}
+.calendar-card .calendar-day.selected .calendar-day-dots i{box-shadow:0 0 0 1px #fff,0 0 5px #fff9!important}
+
+/* Period and PMS dates remain distinct but warm, with dark labels on pale fills. */
+.calendar-card:has(.calendar-head-period) .calendar-day.cycle-period-day{background:#ffe5ee!important;border-color:#ef9db9!important}
+.calendar-card:has(.calendar-head-period) .calendar-day.cycle-period-day strong{color:#92234f!important}
+.calendar-card:has(.calendar-head-period) .calendar-day.cycle-pms-day{background:#fff0e9!important;border-color:#f1b5a4!important}
+.calendar-card:has(.calendar-head-period) .calendar-day.cycle-pms-day strong{color:#963f38!important}
+.calendar-card:has(.calendar-head-period) .calendar-day.cycle-period-day.selected,
+.calendar-card:has(.calendar-head-period) .calendar-day.cycle-pms-day.selected{background:#c51f63!important}
+.calendar-card:has(.calendar-head-period) .cycle-status-card{border-color:#efabc2!important;background:#fff5f8!important}
+.calendar-card:has(.calendar-head-period) .cycle-status-card strong{color:#a51e56!important}
+.calendar-card:has(.calendar-head-period) .cycle-icon{background:#ffdfeb!important;color:#b91d5e!important}
+.calendar-card:has(.calendar-head-period) .cycle-legend,
+.calendar-card:has(.calendar-head-period) .cycle-legend span{color:#493744!important}
+.calendar-card:has(.calendar-head-period) .legend-period{background:#d92368!important}
+.calendar-card:has(.calendar-head-period) .legend-pms{background:#ed6b75!important}
+
+/* Selected-date panel and supporting labels keep dark text on soft category tints. */
+.calendar-card:has(.calendar-head-events) .calendar-selected-date{background:linear-gradient(115deg,#f3edff,#faf5ff)!important}
+.calendar-card:has(.calendar-head-period) .calendar-selected-date{background:linear-gradient(115deg,#fff0f5,#fff5ef)!important}
+.calendar-card:has(.calendar-head-work) .calendar-selected-date{background:linear-gradient(115deg,#fff4e3,#fff8ed)!important}
+.calendar-selected-date>strong{color:#382944!important}
+.calendar-selected-date .calendar-date-references,
+.calendar-selected-date .calendar-date-references span,
+.calendar-selected-date .calendar-date-references b{color:#40354b!important}
+.calendar-card:has(.calendar-head-events) .calendar-occasions{background:#f7f1ff!important;border-color:#d7c4f2!important}
+.calendar-card:has(.calendar-head-events) .calendar-occasions b{color:#4d287f!important}
+.calendar-card:has(.calendar-head-events) .calendar-occasions span{background:#e9dcff!important;color:#4d287f!important}
+.calendar-card:has(.calendar-head-work) .work-event-form{border-color:#efc17e!important;background:linear-gradient(130deg,#fff9ef,#ffefd7)!important}
+.calendar-card:has(.calendar-head-work) .work-event-form h4,
+.calendar-card:has(.calendar-head-work) .work-events-list h4{color:#87440d!important}
+.calendar-card:has(.calendar-head-work) .work-event-form label{color:#78400f!important}
+.calendar-card:has(.calendar-head-work) .work-event-form input,
+.calendar-card:has(.calendar-head-work) .work-event-form select{color:#382b20!important}
+.calendar-card:has(.calendar-head-work) .work-event-icon{background:#ffebc7!important;color:#a64e06!important}
+.calendar-card:has(.calendar-head-work) .work-event-item strong,
+.calendar-card:has(.calendar-head-work) .work-event-item small{color:#49351f!important}
+.calendar-card:has(.calendar-head-work) .calendar-legend .dot-work{background:#df7410!important}
