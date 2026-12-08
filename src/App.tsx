@@ -1022,9 +1022,13 @@ export default function App() {
       <div className="calendar-selected-date">
         <strong>{calendarTab==='work'&&workOwner==='Ramin'?new Intl.DateTimeFormat('en-US-u-ca-gregory',{dateStyle:'full',timeZone:'America/Regina'}).format(selectedDateObj):persianDate(selectedDateObj,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</strong>
         <div className="calendar-date-references">
-          <span><b>{tr('شمسی','Solar Hijri')}</b>{persianDate(selectedDateObj,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</span>
-          <span><b>{tr('قمری','Lunar')}</b>{new Intl.DateTimeFormat('fa-IR-u-ca-islamic-umalqura',{dateStyle:'full'}).format(selectedDateObj)}</span>
-          <span><b>{tr('میلادی','Gregorian')}</b>{new Intl.DateTimeFormat('en-US-u-ca-gregory',{dateStyle:'full',timeZone:calendarTab==='work'&&workOwner==='Ramin'?'America/Regina':'Asia/Tehran'}).format(selectedDateObj)}</span>
+          {calendarTab==='work'&&workOwner==='Ramin'?<>
+            <span><b>{tr('شمسی','Solar Hijri')}</b>{persianDate(selectedDateObj,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</span>
+            <span><b>{tr('قمری','Lunar')}</b>{new Intl.DateTimeFormat('fa-IR-u-ca-islamic-umalqura',{dateStyle:'full'}).format(selectedDateObj)}</span>
+          </>:<>
+            <span><b>{tr('قمری','Lunar')}</b>{new Intl.DateTimeFormat('fa-IR-u-ca-islamic-umalqura',{dateStyle:'full'}).format(selectedDateObj)}</span>
+            <span><b>{tr('میلادی','Gregorian')}</b>{new Intl.DateTimeFormat('en-US-u-ca-gregory',{dateStyle:'full',timeZone:calendarTab==='work'&&workOwner==='Kimia'?'Asia/Tehran':'Asia/Tehran'}).format(selectedDateObj)}</span>
+          </>}
         </div>
       </div>
       {calendarTab==='events' && <div className="calendar-tab-panel" role="tabpanel">
