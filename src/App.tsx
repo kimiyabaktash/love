@@ -405,10 +405,12 @@ export default function App() {
     const root = document.documentElement
     root.classList.remove('theme-kimia', 'theme-ramin', 'theme-shared', 'profile-kimia', 'profile-ramin')
     root.classList.add(activeTheme)
-    root.classList.add(profile === 'Ramin' ? 'profile-ramin' : 'profile-kimia')
+    // The calendar is a shared surface: do not attach either personal profile class
+    // while it is mounted, so profile-scoped theme rules cannot leak into its UI.
+    if (section !== 'dates') root.classList.add(profile === 'Ramin' ? 'profile-ramin' : 'profile-kimia')
     const themeColor = activeTheme === 'theme-ramin' ? '#F4FAFF' : activeTheme === 'theme-shared' ? '#F8F5FF' : '#FFF7FC'
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColor)
-  }, [activeTheme, profile])
+  }, [activeTheme, profile, section])
   useEffect(() => { document.documentElement.lang = language; document.documentElement.dir = language === 'fa' ? 'rtl' : 'ltr' }, [language])
 
   useEffect(() => {
