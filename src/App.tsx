@@ -16,9 +16,17 @@ const calendarParts = (date: Date, calendar: string) => {
 const getPersianMonthStart = (anchor: Date) => {
   const date = new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate())
   const month = calendarParts(date, 'persian').month
-  while (calendarParts(new Date(date.getFullYear(), date.getMonth(), date.getDate() - 1), 'persian').month === month) date.setDate(date.getDate() - 1)
+  const year = calendarParts(date, 'persian').year
+  while (calendarParts(new Date(date.getFullYear(), date.getMonth(), date.getDate() - 1), 'persian').month === month && calendarParts(new Date(date.getFullYear(), date.getMonth(), date.getDate() - 1), 'persian').year === year) date.setDate(date.getDate() - 1)
   return date
 }
+const localDateTimeToUtc = (dateKey: string, time: string) => {
+  const [year, month, day] = dateKey.split('-').map(Number)
+  const [hour, minute] = time.split(':').map(Number)
+  return new Date(year, month - 1, day, hour, minute, 0, 0).toISOString()
+}
+const eventLocalDate = (event: { date: string; startAt?: string }) => event.startAt ? localDateKey(new Date(event.startAt)) : event.date
+const formatLocalTime = (instant: string | undefined, fallback: string) => instant ? new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }).format(new Date(instant)) : fallback
 const dateFromKey = (key: string) => new Date(key + 'T12:00:00')
 const addDateDays = (key: string, days: number) => { const date = dateFromKey(key); date.setDate(date.getDate() + days); return localDateKey(date) }
 const dayNumber = (key: string) => { const [year, month, day] = key.split('-').map(Number); return Math.floor(Date.UTC(year, month - 1, day) / 86400000) }
@@ -234,6 +242,14 @@ export default function App() {
   const [syncNotice, setSyncNotice] = useState('')
   const [calendarAnchor, setCalendarAnchor] = useState(() => new Date())
   const [calendarTab, setCalendarTab] = useState<'events' | 'period' | 'work'>('events')
+  const [calendarMode, setCalendarMode] = useState<'persian' | 'gregorian'>(() => {
+    const saved = localStorage.getItem(`us-calendar-mode-${profile.toLowerCase()}`)
+    return saved === 'persian' || saved === 'gregorian' ? saved : profile === 'Kimia' ? 'persian' : 'gregorian'
+  })
+  const changeCalendarMode = (mode: 'persian' | 'gregorian') => {
+    setCalendarMode(mode)
+    localStorage.setItem(`us-calendar-mode-${profile.toLowerCase()}`, mode)
+  }
   const [workOwner, setWorkOwner] = useState<'Kimia' | 'Ramin'>('Kimia')
   const [workStart, setWorkStart] = useState('09:00')
   const [workEnd, setWorkEnd] = useState('10:00')
@@ -358,18 +374,26 @@ export default function App() {
   }, [data, ready])
   useEffect(() => { localStorage.setItem('us-private-period-cycles', JSON.stringify(periodCycles)) }, [periodCycles])
 
-  const monthStart = useMemo(() => getPersianMonthStart(calendarAnchor), [calendarAnchor])
+  useEffect(() => {
+    const saved = localStorage.getItem(`us-calendar-mode-${profile.toLowerCase()}`)
+    setCalendarMode(saved === 'persian' || saved === 'gregorian' ? saved : profile === 'Kimia' ? 'persian' : 'gregorian')
+  }, [profile])
+  const monthStart = useMemo(() => calendarMode === 'persian' ? getPersianMonthStart(calendarAnchor) : new Date(calendarAnchor.getFullYear(), calendarAnchor.getMonth(), 1), [calendarAnchor, calendarMode])
   const monthCells = useMemo(() => {
     const days: Date[] = []
     const cursor = new Date(monthStart)
-    while (calendarParts(cursor, 'persian').month === calendarParts(monthStart, 'persian').month) {
+    const calendar = calendarMode === 'persian' ? 'persian' : 'gregory'
+    const first = calendarParts(monthStart, calendar)
+    while (true) {
+      const current = calendarParts(cursor, calendar)
+      if (current.month !== first.month || current.year !== first.year) break
       days.push(new Date(cursor))
       cursor.setDate(cursor.getDate() + 1)
     }
-    return { days, offset: (monthStart.getDay() + 1) % 7 }
-  }, [monthStart])
-  const selectedEvents = (data.events ?? []).filter((event) => event.date === selectedCalendarDate).sort((a, b) => a.createdAt.localeCompare(b.createdAt))
-  const selectedWorkEvents = (data.workEvents ?? []).filter((event) => event.date === selectedCalendarDate).sort((a,b) => a.startTime.localeCompare(b.startTime))
+    return { days, offset: calendarMode === 'persian' ? (monthStart.getDay() + 1) % 7 : (monthStart.getDay() + 6) % 7 }
+  }, [monthStart, calendarMode])
+  const selectedEvents = (data.events ?? []).filter((event) => eventLocalDate(event) === selectedCalendarDate).sort((a, b) => (a.startAt ?? a.createdAt).localeCompare(b.startAt ?? b.createdAt))
+  const selectedWorkEvents = (data.workEvents ?? []).filter((event) => eventLocalDate(event) === selectedCalendarDate).sort((a,b) => (a.startAt ?? `${a.date}T${a.startTime}`).localeCompare(b.startAt ?? `${b.date}T${b.startTime}`))
   const selectedDateObj = dateFromKey(selectedCalendarDate)
   const hijriParts = calendarParts(selectedDateObj, 'islamic-umalqura')
   const selectedOccasions = (() => {
@@ -419,12 +443,13 @@ export default function App() {
   const deleteMusicTrack = (id: string) => setData((current) => ({ ...current, music: (current.music ?? []).filter((track) => track.id !== id), deletedMusicIds: [...new Set([...(current.deletedMusicIds ?? []), id])] }))
   const addCalendarEvent = () => {
     if (!eventTitle.trim()) return
-    setData((current) => ({ ...current, events: [...(current.events ?? []), { id: crypto.randomUUID(), title: eventTitle.trim(), note: eventNote.trim(), date: selectedCalendarDate, createdAt: new Date().toISOString() }] }))
+    const startAt = localDateTimeToUtc(selectedCalendarDate, '12:00')
+    setData((current) => ({ ...current, events: [...(current.events ?? []), { id: crypto.randomUUID(), title: eventTitle.trim(), note: eventNote.trim(), date: selectedCalendarDate, startAt, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, createdAt: new Date().toISOString() }] }))
     setEventTitle('')
     setEventNote('')
   }
   const deleteCalendarEvent = (id: string) => setData((current) => ({ ...current, events: (current.events ?? []).filter((event) => event.id !== id), deletedEventIds: [...new Set([...(current.deletedEventIds ?? []), id])] }))
-  const addWorkEvent = () => { if (!workNote.trim() || workEnd <= workStart) return; const item: WorkEvent = { id: crypto.randomUUID(), date: selectedCalendarDate, owner: workOwner, startTime: workStart, endTime: workEnd, note: workNote.trim(), createdAt: new Date().toISOString() }; setData((current) => ({ ...current, workEvents: [...(current.workEvents ?? []), item] })); setWorkNote('') }
+  const addWorkEvent = () => { if (!workNote.trim() || workEnd <= workStart) return; const item: WorkEvent = { id: crypto.randomUUID(), date: selectedCalendarDate, owner: workOwner, startTime: workStart, endTime: workEnd, startAt: localDateTimeToUtc(selectedCalendarDate, workStart), endAt: localDateTimeToUtc(selectedCalendarDate, workEnd), timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, note: workNote.trim(), createdAt: new Date().toISOString() }; setData((current) => ({ ...current, workEvents: [...(current.workEvents ?? []), item] })); setWorkNote('') }
   const deleteWorkEvent = (id: string) => setData((current) => ({ ...current, workEvents: (current.workEvents ?? []).filter((event) => event.id !== id) }))
   const moveCalendarMonth = (direction: number) => {
     const next = new Date(monthStart)
@@ -835,23 +860,23 @@ export default function App() {
     </div>}
     </section>}
     {section === 'dates' && <section className="content-card calendar-card">
-      <div className={`calendar-head calendar-head-${calendarTab}`}><div className="calendar-title-row"><div><h3>{tr('تقویم دونفرهٔ ما','Our shared calendar')}</h3><p className="muted">{calendarTab==='events'?tr('تقویم رویداد دونفره','Couple events calendar'):calendarTab==='period'?tr('تقویم پریود و PMS','Period & PMS calendar'):tr('تقویم کار و جلسه','Work & meetings calendar')}</p></div><div className="calendar-month-nav"><button type="button" aria-label="ماه قبل" onClick={() => moveCalendarMonth(-1)}>‹</button><strong>{persianDate(monthStart,{month:'long',year:'numeric'})}</strong><button type="button" aria-label="ماه بعد" onClick={() => moveCalendarMonth(1)}>›</button></div></div>
+      <div className={`calendar-head calendar-head-${calendarTab}`}><div className="calendar-title-row"><div><h3>{tr('تقویم دونفرهٔ ما','Our shared calendar')}</h3><p className="muted">{calendarTab==='events'?tr('تقویم رویداد دونفره','Couple events calendar'):calendarTab==='period'?tr('تقویم پریود و PMS','Period & PMS calendar'):tr('تقویم کار و جلسه','Work & meetings calendar')}</p><div className="calendar-mode-switch" role="group" aria-label={tr('مبنای تقویم','Calendar system')}><button type="button" className={calendarMode==='persian'?'active':''} aria-pressed={calendarMode==='persian'} onClick={()=>changeCalendarMode('persian')}>شمسی</button><button type="button" className={calendarMode==='gregorian'?'active':''} aria-pressed={calendarMode==='gregorian'} onClick={()=>changeCalendarMode('gregorian')}>میلادی</button></div></div><div className="calendar-month-nav"><button type="button" aria-label={tr('ماه قبل','Previous month')} onClick={() => moveCalendarMonth(-1)}>‹</button><strong><span className="calendar-month-primary">{calendarMode==='persian'?persianDate(monthStart,{month:'long',year:'numeric'}):new Intl.DateTimeFormat(language==='fa'?'fa-IR':'en-US',{month:'long',year:'numeric'}).format(monthStart)}</span><small>{calendarMode==='persian'?new Intl.DateTimeFormat('en-US',{month:'short',year:'numeric'}).format(monthStart)+' – '+new Intl.DateTimeFormat('en-US',{month:'short',year:'numeric'}).format(monthCells.days[monthCells.days.length-1]):persianDate(monthStart,{month:'long'})+' – '+persianDate(monthCells.days[monthCells.days.length-1],{month:'long',year:'numeric'})}</small></strong><button type="button" aria-label={tr('ماه بعد','Next month')} onClick={() => moveCalendarMonth(1)}>›</button></div></div>
       <div className="calendar-tabs calendar-tabs-top" role="tablist" aria-label={tr('انتخاب تقویم','Choose calendar')}>
         <button type="button" role="tab" aria-selected={calendarTab==='events'} className={calendarTab==='events'?'active':''} onClick={()=>setCalendarTab('events')}><CalendarDays size={17}/><span>{tr('تقویم رویداد دونفره','Couple events')}</span></button>
         <button type="button" role="tab" aria-selected={calendarTab==='period'} className={calendarTab==='period'?'active':''} onClick={()=>setCalendarTab('period')}><HeartPulse size={17}/><span>{tr('تقویم پریود و PMS','Period & PMS')}</span></button>
         <button type="button" role="tab" aria-selected={calendarTab==='work'} className={calendarTab==='work'?'active':''} onClick={()=>setCalendarTab('work')}><BriefcaseBusiness size={17}/><span>{tr('تقویم کار و جلسه','Work & meetings')}</span></button>
       </div></div>
-      <div className="calendar-weekdays">{(language==='fa'?['ش','ی','د','س','چ','پ','ج']:['S','M','T','W','T','F','S']).map((day,index)=><span key={index}>{day}</span>)}</div>
-      <div className="calendar-grid">
+      <div className="calendar-weekdays" dir={calendarMode==='persian'?'rtl':'ltr'}>{(calendarMode==='persian'?['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه']:['Mon','Tue','Wed','Thu','Fri','Sat','Sun']).map((day,index)=><span key={index}>{calendarMode==='persian'?day.slice(0,1):day}</span>)}</div>
+      <div className="calendar-grid" dir={calendarMode==='persian'?'rtl':'ltr'}>
         {Array.from({ length: monthCells.offset }, (_, index) => <span className="calendar-blank" key={'blank-'+index}/>)}
         {monthCells.days.map((day) => {
-          const iso=localDateKey(day), selected=iso===selectedCalendarDate, hasEvents=calendarTab==='events'&&(data.events??[]).some((event)=>event.date===iso), hasWork=calendarTab==='work'&&(data.workEvents??[]).some((event)=>event.date===iso)
+          const iso=localDateKey(day), selected=iso===selectedCalendarDate, hasEvents=calendarTab==='events'&&(data.events??[]).some((event)=>eventLocalDate(event)===iso), hasWork=calendarTab==='work'&&(data.workEvents??[]).some((event)=>eventLocalDate(event)===iso)
           const isPeriod=calendarTab==='period'&&sortedPeriodCycles.some((cycle)=>dayBetween(iso,cycle.startDate,cycle.endDate))
           const isPms=calendarTab==='period'&&!isPeriod&&sortedPeriodCycles.some((cycle)=>dayBetween(iso,addDateDays(cycle.startDate,-cycle.pmsDays),addDateDays(cycle.startDate,-1)))
           const isForecast=calendarTab==='period'&&!isPeriod&&!!forecastStart&&!!forecastEnd&&dayBetween(iso,forecastStart,forecastEnd)
           const isForecastPms=calendarTab==='period'&&!isPeriod&&!isPms&&!!forecastStart&&!!latestCycle&&dayBetween(iso,addDateDays(forecastStart,-latestCycle.pmsDays),addDateDays(forecastStart,-1))
           const classes=['calendar-day',selected?'selected':'',isPeriod?'cycle-period-day':'',isPms?'cycle-pms-day':'',isForecast||isForecastPms?'cycle-forecast-day':''].filter(Boolean).join(' ')
-          return <button type="button" key={iso} className={classes} onClick={()=>setSelectedCalendarDate(iso)} aria-label={new Intl.DateTimeFormat('fa-IR',{dateStyle:'full'}).format(day)}><strong>{persianDate(day,{day:'numeric'})}</strong><span>{new Intl.DateTimeFormat('en-US-u-ca-gregory',{day:'numeric'}).format(day)}</span><small>{new Intl.DateTimeFormat('fa-IR-u-ca-islamic-umalqura',{day:'numeric'}).format(day)}</small><span className="calendar-day-dots">{(isPeriod||isForecast)&&<i className="dot-period"/>}{(isPms||isForecastPms)&&<i className="dot-pms"/>}{hasEvents&&<i className="dot-event"/>}{hasWork&&<i className="dot-work"/>}</span></button>
+          return <button type="button" key={iso} className={classes} onClick={()=>setSelectedCalendarDate(iso)} aria-label={new Intl.DateTimeFormat('fa-IR',{dateStyle:'full'}).format(day)}><strong>{calendarMode==='persian'?persianDate(day,{day:'numeric'}):new Intl.DateTimeFormat(language==='fa'?'fa-IR':'en-US',{day:'numeric'}).format(day)}</strong><span className="calendar-secondary-date">{calendarMode==='persian'?new Intl.DateTimeFormat('en-US-u-ca-gregory',{day:'numeric'}).format(day):persianDate(day,{day:'numeric'})}</span><span className="calendar-day-dots">{(isPeriod||isForecast)&&<i className="dot-period"/>}{(isPms||isForecastPms)&&<i className="dot-pms"/>}{hasEvents&&<i className="dot-event"/>}{hasWork&&<i className="dot-work"/>}</span></button>
         })}
       </div>
       <div className="calendar-legend"><span><i className="dot-event"/> {tr('رویداد','Event')}</span><span><i className="dot-work"/> {tr('کار/جلسه','Work')}</span><span><i className="dot-period"/> {tr('پریود','Period')}</span><span><i className="dot-pms"/> PMS</span></div>
@@ -860,7 +885,7 @@ export default function App() {
         <div className="calendar-occasions"><b>{tr('مناسبت‌های این روز','Occasions on this day')}</b>{selectedOccasions.length?selectedOccasions.map((occasion,index)=><span key={index}>✧ {occasion}</span>):<small>{tr('مناسبتی در فهرست داخلی برای این روز ثبت نشده.','No occasion listed for this date.')}</small>}</div>
         <div className="calendar-event-form"><h4>{tr('ثبت رویداد تازه','Add an event')}</h4><input value={eventTitle} onChange={event=>setEventTitle(event.target.value)} onKeyDown={event=>{if(event.key==='Enter')addCalendarEvent()}} placeholder={tr('عنوان؛ تولد، سالگرد، قرار دونفره…','Title: birthday, anniversary, date…')}/><textarea value={eventNote} onChange={event=>setEventNote(event.target.value)} placeholder={tr('توضیحات کوتاه (اختیاری)','Short note (optional)')}/><button type="button" className="primary-button" onClick={addCalendarEvent} disabled={!eventTitle.trim()}><Plus size={16}/>{tr('ثبت رویداد','Save event')}</button></div>
         <div className="calendar-events"><h4>{tr('رویدادهای این روز','Events on this day')} <span>{selectedEvents.length}</span></h4>{selectedEvents.length?selectedEvents.map(event=><article className="calendar-event" key={event.id}><span className="event-dot">♡</span><div><strong>{event.title}</strong>{event.note&&<small>{event.note}</small>}</div><button type="button" onClick={()=>{if(window.confirm(tr('این رویداد حذف شود؟','Delete this event?')))deleteCalendarEvent(event.id)}} aria-label={tr('حذف رویداد','Delete event')}><Trash2 size={16}/></button></article>):<p className="muted">{tr('برای این روز هنوز رویدادی ثبت نشده.','No events saved for this day yet.')}</p>}</div>
-        <div className="calendar-all-events"><h4>{tr('همهٔ رویدادها','All events')}</h4>{(data.events??[]).length?[...(data.events??[])].sort((a,b)=>a.date.localeCompare(b.date)).map(event=><button type="button" key={event.id} onClick={()=>{setSelectedCalendarDate(event.date);setCalendarAnchor(dateFromKey(event.date))}}><strong>{event.title}</strong><span>{persianDate(dateFromKey(event.date),{dateStyle:'medium'})}</span></button>):<p className="muted">{tr('رویدادی ثبت نشده است.','No events yet.')}</p>}</div>
+        <div className="calendar-all-events"><h4>{tr('همهٔ رویدادها','All events')}</h4>{(data.events??[]).length?[...(data.events??[])].sort((a,b)=>a.date.localeCompare(b.date)).map(event=><button type="button" key={event.id} onClick={()=>{const day=eventLocalDate(event);setSelectedCalendarDate(day);setCalendarAnchor(dateFromKey(day))}}><strong>{event.title}</strong><span>{persianDate(dateFromKey(eventLocalDate(event)),{dateStyle:'medium'})}</span></button>):<p className="muted">{tr('رویدادی ثبت نشده است.','No events yet.')}</p>}</div>
       </div>}
       {calendarTab==='period' && <div className="calendar-tab-panel" role="tabpanel">
         <section className="cycle-tracker" aria-label={tr('ردیاب قاعدگی و PMS','Period and PMS tracker')}>
@@ -881,8 +906,8 @@ export default function App() {
       </div>}
       {calendarTab==='work' && <div className="calendar-tab-panel" role="tabpanel">
         <div className="work-event-form"><h4>{tr('ثبت کار یا جلسه','Add work or meeting')}</h4><label>{tr('برای چه کسی؟','For whom?')}<select value={workOwner} onChange={event=>setWorkOwner(event.target.value as 'Kimia'|'Ramin')}><option value="Kimia">{tr('کیمیا','Kimia')}</option><option value="Ramin">{tr('رامین','Ramin')}</option></select></label><div className="work-time-fields"><label>{tr('ساعت شروع','Start')}<input type="time" value={workStart} onChange={event=>setWorkStart(event.target.value)}/></label><label>{tr('ساعت پایان','End')}<input type="time" value={workEnd} onChange={event=>setWorkEnd(event.target.value)}/></label></div><label>{tr('توضیح کوتاه','Short note')}<input value={workNote} onChange={event=>setWorkNote(event.target.value)} onKeyDown={event=>{if(event.key==='Enter')addWorkEvent()}} placeholder={tr('مثلاً جلسه، شیفت کاری، کلاس…','e.g. meeting, work shift, class…')}/></label><button type="button" className="primary-button" disabled={!workNote.trim()||workEnd<=workStart} onClick={addWorkEvent}><Plus size={16}/>{tr('ثبت برنامه','Save schedule')}</button></div>
-        <div className="work-events-list"><h4>{tr('برنامه‌های این روز','Schedules for this day')} <span>{selectedWorkEvents.length}</span></h4>{selectedWorkEvents.length?selectedWorkEvents.map(item=><article className="work-event-item" key={item.id}><span className="work-event-icon"><BriefcaseBusiness size={17}/></span><div><strong>{item.owner==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin')} · {item.note}</strong><small>{item.startTime} – {item.endTime}</small></div><button type="button" onClick={()=>{if(window.confirm(tr('این برنامه حذف شود؟','Delete this schedule?')))deleteWorkEvent(item.id)}} aria-label={tr('حذف برنامه','Delete schedule')}><Trash2 size={16}/></button></article>):<p className="muted">{tr('برای این روز برنامه کاری ثبت نشده است.','No work or meetings saved for this day.')}</p>}</div>
-        <div className="calendar-all-events"><h4>{tr('برنامه‌های ثبت‌شده','All schedules')}</h4>{(data.workEvents??[]).length?[...(data.workEvents??[])].sort((a,b)=>a.date.localeCompare(b.date)||a.startTime.localeCompare(b.startTime)).map(item=><button type="button" key={item.id} onClick={()=>{setSelectedCalendarDate(item.date);setCalendarAnchor(dateFromKey(item.date))}}><strong>{item.owner==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin')} · {item.note}</strong><span>{persianDate(dateFromKey(item.date),{dateStyle:'medium'})} · {item.startTime}</span></button>):<p className="muted">{tr('برنامه‌ای ثبت نشده است.','No schedules yet.')}</p>}</div>
+        <div className="work-events-list"><h4>{tr('برنامه‌های این روز','Schedules for this day')} <span>{selectedWorkEvents.length}</span></h4>{selectedWorkEvents.length?selectedWorkEvents.map(item=><article className="work-event-item" key={item.id}><span className="work-event-icon"><BriefcaseBusiness size={17}/></span><div><strong>{item.owner==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin')} · {item.note}</strong><small>{formatLocalTime(item.startAt,item.startTime)} – {formatLocalTime(item.endAt,item.endTime)}</small></div><button type="button" onClick={()=>{if(window.confirm(tr('این برنامه حذف شود؟','Delete this schedule?')))deleteWorkEvent(item.id)}} aria-label={tr('حذف برنامه','Delete schedule')}><Trash2 size={16}/></button></article>):<p className="muted">{tr('برای این روز برنامه کاری ثبت نشده است.','No work or meetings saved for this day.')}</p>}</div>
+        <div className="calendar-all-events"><h4>{tr('برنامه‌های ثبت‌شده','All schedules')}</h4>{(data.workEvents??[]).length?[...(data.workEvents??[])].sort((a,b)=>a.date.localeCompare(b.date)||a.startTime.localeCompare(b.startTime)).map(item=><button type="button" key={item.id} onClick={()=>{const day=eventLocalDate(item);setSelectedCalendarDate(day);setCalendarAnchor(dateFromKey(day))}}><strong>{item.owner==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin')} · {item.note}</strong><span>{persianDate(dateFromKey(eventLocalDate(item)),{dateStyle:'medium'})} · {formatLocalTime(item.startAt,item.startTime)}</span></button>):<p className="muted">{tr('برنامه‌ای ثبت نشده است.','No schedules yet.')}</p>}</div>
       </div>}
     </section>}
     {section === 'shared' && <section className="content-card shared-hub">
