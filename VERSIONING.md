@@ -102,10 +102,12 @@
 
 ## Current release
 
-**1.0.63.0** — 2026-12-07
+**1.0.66.0** — 2026-12-08
 
-- Automatic Google Drive restoration now uses `prompt: none`, so it cannot display the account picker during silent reconnect.
-- OAuth token requests are deduplicated to prevent duplicate prompts from overlapping startup effects.
+- Dual Persian/Gregorian calendar views now default by active profile, with correct RTL/LTR weekday order, dual date numerals, and cross-calendar month ranges.
+- Compact calendar filter chips use high-contrast selected styling; Hijri dates appear only in selected-day details.
+- New all-day events and timed work sessions store UTC instants plus the creating device's time zone; local display converts them for each device while legacy records remain readable.
+- Automatic Google Drive restoration uses `prompt: none`, and OAuth token requests are deduplicated to prevent overlapping account prompts.
 
 **Previous release: 1.0.2.0** — 2026-12-02
 
