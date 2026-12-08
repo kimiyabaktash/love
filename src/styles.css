@@ -1284,3 +1284,18 @@ html.theme-kimia .personal-mood-card.kimia .mood-emoji-picker button.selected{
 .mood-partner-history .mood-owner-tag.kimia{background:#FCEAF4;color:#A83270;}
 .mood-partner-history .mood-owner-tag.ramin{background:#E7F3F8;color:#286F86;}
 .mood-partner-history .mood-history-row>div{gap:4px;}
+
+
+/* 1.0.74.0 — work schedule time-zone clarity and quick entry. */
+.work-event-form .work-time-human{display:block;margin-top:-2px;color:#805b27;font-size:10px;font-weight:750;text-align:center;}
+.work-event-form .work-timezone-note{display:block;padding:8px 10px;border-radius:10px;background:#fff4dc;color:#805018;font-size:10px;line-height:1.7;}
+.work-event-form .work-timezone-note b{color:#633b08;}
+.work-quick-chips{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 -2px;}
+.work-quick-chips button{border:1px solid #d9b16f;border-radius:999px;padding:7px 11px;background:#fffaf0;color:#75440d;font:inherit;font-size:10px;font-weight:750;}
+.work-quick-chips button:focus-visible{outline:2px solid #9b5b0c;outline-offset:2px;}
+.work-event-form .work-save-button:not(:disabled){background:#98500a!important;border-color:#98500a!important;color:#fff!important;box-shadow:0 3px 10px #98500a38;}
+.work-event-form .work-save-button:disabled{background:#d8d1c8!important;border-color:#c8bfb3!important;color:#fff!important;opacity:1;}
+.work-event-item .work-counterpart-time{color:#87612c;font-weight:700;}
+.work-event-item .work-event-zone{color:#95816a;font-size:9px;}
+.work-event-item>div{display:grid;gap:3px;}
+@media(max-width:420px){.work-quick-chips{gap:5px}.work-quick-chips button{padding:6px 9px;font-size:9px}}
