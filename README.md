@@ -1,3 +1,7 @@
+### 1.0.76.0
+- اصلاح فید فعالیت‌های اخیر برای مرتب‌سازی همهٔ حال‌های طرف مقابل پیش از محدودکردن فهرست؛ تازه‌ترین ثبت‌ها پس از همگام‌سازی نیز از قلم نمی‌افتند.
+- بازبینی و تثبیت قابلیت‌های تقویم دوگانه، تبدیل زمان UTC، فرم برنامه‌ها، سه نمای حال و کنترل امن تاریخچه.
+
 ### 1.0.75.0
 - تکمیل بازهٔ معادل میلادی/شمسی زیر عنوان ماه با نمایش روز، ماه و سال ابتدا و انتهای بازه؛ عنوان ماه میلادی نیز با زبان رابط هماهنگ شد.
 - بازبینی تقویم دونفره، تب‌های حال، تاریخچهٔ شخصی/فقط‌خواندنی طرف مقابل، فعالیت‌های اخیر و فرم زمان‌بندی؛ قابلیت‌های قبلی حفظ شدند.
@@ -91,7 +95,7 @@
 
 # Us | ما دو نفر
 
-**App version:** `1.0.75.0` (four-part version; see [VERSIONING.md](VERSIONING.md)).
+**App version:** `1.0.76.0` (four-part version; see [VERSIONING.md](VERSIONING.md)).
 
 A bilingual Persian/English installable PWA for couples. Each couple uses **one dedicated shared Google account** on both partners' devices and one private Google Drive space.
 
