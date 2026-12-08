@@ -1261,3 +1261,16 @@ html.theme-kimia .personal-mood-card.kimia .mood-emoji-picker button.selected{
 .mood-tab-panel .personal-mood-grid{grid-template-columns:minmax(0,1fr)}
 .mood-tab-panel .personal-mood-card{max-width:none}
 @media(max-width:420px){.home-relationship-summary{padding:13px}.home-relationship-people{gap:7px}.home-relationship-person{padding:9px}.mood-main-tabs{gap:4px}.mood-main-tabs button{font-size:11px;padding:10px 2px}}
+
+
+/* 1.0.72.0 — consistent, high-contrast mood stickers across picker, current mood and history. */
+.mood-emoji-picker button .mood-sticker,.mood-current .mood-sticker,.mood-history-row .mood-sticker{display:inline-flex;align-items:center;justify-content:center;flex:none;width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#F7EAF3,#EDEBFA);border:1px solid #E9D9EB;box-shadow:inset 0 1px 0 #ffffffb8;font-family:system-ui,sans-serif;font-size:21px;line-height:1;}
+.mood-emoji-picker button .mood-sticker{width:40px;height:40px;border-radius:13px;font-size:22px;}
+.mood-current .mood-sticker-current{width:48px;height:48px;border-radius:15px;font-size:26px;}
+.mood-history-row .mood-sticker-history{width:34px;height:34px;border-radius:11px;font-size:19px;}
+.personal-mood-card.kimia .mood-sticker{background:linear-gradient(145deg,#FCE7F3,#F2E9FF);border-color:#F3C9DF;}
+.personal-mood-card.ramin .mood-sticker{background:linear-gradient(145deg,#E4F4F7,#E5EDFF);border-color:#C8E3EA;}
+.mood-emoji-picker button.selected .mood-sticker{box-shadow:0 0 0 2px currentColor,0 2px 7px #60406018;}
+.mood-history-row.kimia .mood-sticker-history{background:linear-gradient(145deg,#FCE7F3,#F2E9FF);border-color:#F3C9DF;}
+.mood-history-row.ramin .mood-sticker-history{background:linear-gradient(145deg,#E4F4F7,#E5EDFF);border-color:#C8E3EA;}
+@media(max-width:380px){.mood-emoji-picker button .mood-sticker{width:36px;height:36px;font-size:20px}.mood-current .mood-sticker-current{width:44px;height:44px}}
