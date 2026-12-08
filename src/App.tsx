@@ -38,6 +38,35 @@ const moodPeriodRange = (view: 'day'|'week'|'month'|'year', offset = 0) => {
  if(view==='month'){const start=new Date(now.getFullYear(),now.getMonth()+offset,1);return {start,end:new Date(start.getFullYear(),start.getMonth()+1,1)}}
  const start=new Date(now.getFullYear()+offset,0,1);return {start,end:new Date(start.getFullYear()+1,0,1)}
 }
+
+type MoodTrendPoint = { label: string; kimia: number | null; ramin: number | null }
+const buildMoodTrend = (records: LocalState['moods'], view: 'day'|'week'|'month'|'year'): MoodTrendPoint[] => {
+ const now=new Date()
+ const buckets:{key:string;label:string}[]=[]
+ if(view==='day'){for(let hour=0;hour<24;hour++)buckets.push({key:'h:'+hour,label:String(hour).padStart(2,'0')})}
+ else if(view==='week'){const start=new Date(now.getFullYear(),now.getMonth(),now.getDate()-((now.getDay()+6)%7));for(let i=0;i<7;i++){const d=new Date(start);d.setDate(d.getDate()+i);buckets.push({key:'d:'+localDateKey(d),label:new Intl.DateTimeFormat('fa-IR',{weekday:'short'}).format(d)})}}
+ else if(view==='month'){const days=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();for(let i=1;i<=days;i++)buckets.push({key:'d:'+localDateKey(new Date(now.getFullYear(),now.getMonth(),i)),label:String(i)})}
+ else {for(let i=0;i<12;i++)buckets.push({key:'m:'+i,label:new Intl.DateTimeFormat('fa-IR',{month:'short'}).format(new Date(now.getFullYear(),i,1))})}
+ return buckets.map(bucket=>{const scores={Kimia:[] as number[],Ramin:[] as number[]};records.forEach(item=>{const d=new Date(item.createdAt);if(!Number.isFinite(d.getTime()))return;const key=view==='day'?'h:'+d.getHours():view==='year'?'m:'+d.getMonth():'d:'+localDateKey(d);if(key===bucket.key)scores[item.owner].push((moodScore(item.label)-1)*25)});const avg=(values:number[])=>values.length?Math.round(values.reduce((a,b)=>a+b,0)/values.length):null;return {label:bucket.label,kimia:avg(scores.Kimia),ramin:avg(scores.Ramin)}})
+}
+function MoodTrendChart({ records, view, language }: { records: LocalState['moods']; view: 'day'|'week'|'month'|'year'; language: 'fa'|'en' }) {
+ const points=buildMoodTrend(records,view);const x=(i:number)=>points.length<2?160:18+i*(284/(points.length-1));const y=(score:number)=>126-score*1.02
+ const pathFor=(key:'kimia'|'ramin')=>{let path='';let open=false;points.forEach((point,i)=>{const value=point[key];if(value===null){open=false;return}path+=(open?' L ':' M ')+x(i)+' '+y(value);open=true});return path}
+ const hasAny=points.some(p=>p.kimia!==null||p.ramin!==null)
+ if(!hasAny)return <div className="mood-trend-empty">{language==='fa'?'برای رسم نمودار هنوز داده‌ای در این بازه ثبت نشده است.':'No check-ins are available to chart in this period yet.'}</div>
+ const labels=points.length>14?points.filter((_,i)=>i===0||i===points.length-1||i%(Math.ceil(points.length/7))===0):points
+ return <div className="mood-trend-wrap">
+  <div className="mood-trend-legend"><span><i className="kimia-line"/> {language==='fa'?'کیمیا':'Kimia'}</span><span><i className="ramin-line"/> {language==='fa'?'رامین':'Ramin'}</span><small>{language==='fa'?'مقیاس حال: ۰ تا ۱۰۰':'Mood scale: 0–100'}</small></div>
+  <svg className="mood-trend-svg" viewBox="0 0 320 150" role="img" aria-label={language==='fa'?'نمودار روند حال کیمیا و رامین':'Kimia and Ramin mood trend chart'}>
+   {[24,49,75,100,126].map((yy,i)=><g key={yy}><line x1="18" x2="302" y1={yy} y2={yy} stroke="#d9d0e2" strokeDasharray="3 4"/><text x="13" y={yy+3} textAnchor="end" fontSize="8" fill="#8d8298">{100-i*25}</text></g>)}
+   <path d={pathFor('kimia')} fill="none" stroke="#D83E91" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+   <path d={pathFor('ramin')} fill="none" stroke="#398F9D" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+   {points.map((p,i)=><g key={p.label+'-'+i}>{p.kimia!==null&&<circle cx={x(i)} cy={y(p.kimia)} r="3.1" fill="#D83E91" stroke="#fff" strokeWidth="1.3"/>}{p.ramin!==null&&<circle cx={x(i)} cy={y(p.ramin)} r="3.1" fill="#398F9D" stroke="#fff" strokeWidth="1.3"/>}</g>)}
+  </svg>
+  <div className="mood-trend-axis">{labels.map(p=><span key={p.label}>{p.label}</span>)}</div>
+ </div>
+}
+
 const summarizeMoodRange = (records: LocalState['moods'], range: {start:Date;end:Date}) => {
  const latestByDay=new Map<string,LocalState['moods'][number]>()
  records.forEach(item=>{const instant=new Date(item.createdAt);if(!Number.isFinite(instant.getTime())||instant<range.start||instant>=range.end)return;const key=item.owner+':'+localDateKey(instant);const prev=latestByDay.get(key);if(!prev||prev.createdAt<item.createdAt)latestByDay.set(key,item)})
@@ -229,6 +258,7 @@ export default function App() {
   const [savedFortunes, setSavedFortunes] = useState<number[]>([])
   const [relationshipView, setRelationshipView] = useState<'day'|'week'|'month'|'year'>('day')
   const [selectedMoodIds, setSelectedMoodIds] = useState<string[]>([])
+  const [showAllMoodHistory, setShowAllMoodHistory] = useState(false)
   const [quizRole, setQuizRole] = useState<'Kimia'|'Ramin'>('Kimia')
   const [quizOption, setQuizOption] = useState<Record<string,number>>({})
   const [quizCompared, setQuizCompared] = useState(false)
@@ -777,40 +807,42 @@ export default function App() {
       </div>
     </>}
     {section === 'mood' && <section className="content-card mood-dashboard">
-      <div className="mood-dashboard-heading"><div><h3>{tr('حال امروز خودمون','How we feel today')}</h3><p className="muted">{tr('دو حال مستقل، در دو سوی دنیا؛ هر کدام هر وقت خواست حالش را ثبت می‌کند.','Two independent check-ins across two time zones. Each person can update whenever they like.')}</p></div><span>♡</span></div>
-      <div className="personal-mood-grid">
-        {([profile] as const).map(owner=>{const latest=data.moods.filter(m=>m.owner===owner).sort((a,b)=>b.createdAt.localeCompare(a.createdAt))[0];const color=owner==='Kimia'?'kimia':'ramin';return <article className={'personal-mood-card '+color} key={owner}>
-          <div className="personal-mood-head"><span className="person-dot"/><strong>{owner==='Kimia'?tr('حال کیمیا','Kimia’s mood'):tr('حال رامین','Ramin’s mood')}</strong><small>{latest?new Intl.DateTimeFormat(language==='fa'?'fa-IR':'en-CA',{dateStyle:'medium',timeStyle:'short'}).format(new Date(latest.createdAt)):tr('هنوز ثبت نشده','Not checked in yet')}</small></div>
-          <div className="mood-current">{latest?<><span>{latest.emoji}</span><div><b>{language==='fa'?latest.label:(moods.find(m=>m.label===latest.label)?.en??latest.label)}</b><small>{latest.note||tr('بدون یادداشت','No note')}</small></div></>:<span className="muted">{tr('اولین حال امروز را ثبت کن','Add the first check-in')}</span>}</div>
-          <div className="mood-emoji-picker">{moods.map(m=><button type="button" className={moodEmoji[owner]===m.emoji?'selected':''} key={m.emoji} aria-pressed={moodEmoji[owner]===m.emoji} onClick={()=>{setMoodEmoji(old=>({...old,[owner]:m.emoji}));setMoodLabel(old=>({...old,[owner]:m.label}))}} title={language==='fa'?m.label:m.en}><span className="mood-emoji">{m.emoji}</span><small>{language==='fa'?m.label:m.en}</small></button>)}</div>
+      <div className="mood-dashboard-heading"><div><h3>{tr('حال امروز خودمون','How we feel today')}</h3><p className="muted">{tr('اول حال خودت را ثبت کن و آخرین حال طرف مقابل را ببین.','Check in first, then see your partner’s latest mood.')}</p></div><span>♡</span></div>
+      <div className="personal-mood-grid mood-top-grid">
+        {([profile,profile==='Kimia'?'Ramin':'Kimia'] as const).map(owner=>{const own=owner===profile;const latest=data.moods.filter(m=>m.owner===owner).sort((a,b)=>b.createdAt.localeCompare(a.createdAt))[0];const todayKey=localDateKey(new Date());const checkedToday=data.moods.some(m=>m.owner===owner&&localDateKey(new Date(m.createdAt))===todayKey);const color=owner==='Kimia'?'kimia':'ramin';return <article className={'personal-mood-card '+color+(own?' mood-own-card':' mood-partner-card')} key={owner}>
+          <div className="personal-mood-head"><span className="person-dot"/><strong>{owner==='Kimia'?tr('حال کیمیا','Kimia’s mood'):tr('حال رامین','Ramin’s mood')}</strong><small>{latest?new Intl.DateTimeFormat(language==='fa'?'fa-IR':'en-CA',{dateStyle:'medium',timeStyle:'short'}).format(new Date(latest.createdAt)):tr('هنوز ثبت نشده','No check-in yet')}</small></div>
+          <div className="mood-current">{latest?<><span>{latest.emoji}</span><div><b>{language==='fa'?latest.label:(moods.find(m=>m.label===latest.label)?.en??latest.label)}</b><small>{latest.note||tr('بدون یادداشت','No note')}</small></div></>:<span className="muted">{own?tr('هنوز حالی ثبت نکرده‌ای.','You have not checked in yet.'):tr('هنوز حال امروز ثبت نشده است.','No mood has been shared yet.')}</span>}</div>
+          {own?<><div className="mood-emoji-picker">{moods.map(m=><button type="button" className={moodEmoji[owner]===m.emoji?'selected':''} key={m.emoji} aria-pressed={moodEmoji[owner]===m.emoji} onClick={()=>{setMoodEmoji(old=>({...old,[owner]:m.emoji}));setMoodLabel(old=>({...old,[owner]:m.label}))}} title={language==='fa'?m.label:m.en}><span className="mood-emoji">{m.emoji}</span><small>{language==='fa'?m.label:m.en}</small></button>)}</div>
           <label className="mood-note-label">{tr('یادداشت کوتاه','Short note')}<textarea value={moodNotes[owner]||''} onChange={e=>setMoodNotes(old=>({...old,[owner]:e.target.value}))} placeholder={tr('امروز چه خبر است؟ انرژی، دلتنگی، کار…','How is today going? Energy, missing you, work…')}/></label>
-          <button type="button" className="primary-button" onClick={()=>addMood(owner,moodEmoji[owner]||'😊',moodLabel[owner]||'خوبم')}>{tr('ثبت حال من','Save my mood')}</button>
+          <button type="button" className="primary-button mood-today-cta" onClick={()=>addMood(owner,moodEmoji[owner]||'😊',moodLabel[owner]||'خوبم')}>{!checkedToday?<><Plus size={16}/>{tr('ثبت حال امروز','Check in today')}</>:<><Plus size={16}/>{tr('ثبت حال جدید','Add another check-in')}</>}</button>
+          {!checkedToday&&<small className="mood-empty-hint">{tr('هنوز برای امروز ثبت نکرده‌ای.','No entry for today yet.')}</small>}</>:<div className="partner-mood-status">{checkedToday?<span className="partner-checked-today">● {tr('امروز ثبت کرده','Checked in today')}</span>:<span>{tr('هنوز برای امروز ثبت نکرده','No check-in today')}</span>}</div>}
         </article>})}
       </div>
-      <div className="mood-history">
-        <div className="mood-history-toolbar"><div><h4>{tr('تاریخچه حال‌های ما','Our mood history')}</h4><small>{tr('می‌توانی فقط تاریخچه شخصی خودت را مدیریت کنی.','You can manage only your own personal history.')}</small></div><div className="mood-history-actions">
-          <button type="button" className="soft-button" disabled={!selectedMoodIds.some(id=>data.moods.some(m=>m.id===id&&m.owner===profile))} onClick={deleteSelectedMoods}>{tr('حذف انتخاب‌شده‌ها','Delete selected')}</button>
-          <button type="button" className="text-button mood-clear-all" disabled={!data.moods.some(m=>m.owner===profile)} onClick={deleteOwnMoodHistory}>{tr('حذف همه','Delete all')}</button>
-        </div></div>
-        {data.moods.slice().sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).map(m=><div id={'activity-mood-'+m.id} className={'mood-history-row '+(m.owner==='Kimia'?'kimia':'ramin')} key={m.id}>
-          {m.owner===profile?<input className="mood-history-select" type="checkbox" aria-label={tr('انتخاب برای حذف','Select for deletion')} checked={selectedMoodIds.includes(m.id)} onChange={e=>setSelectedMoodIds(current=>e.target.checked?[...current,m.id]:current.filter(id=>id!==m.id))}/>:<span className="mood-history-spacer"/>}
-          <span>{m.emoji}</span><div><b>{m.owner==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin')} · {language==='fa'?m.label:(moods.find(x=>x.label===m.label)?.en??m.label)}</b><small>{m.note||'—'} · {new Intl.DateTimeFormat(language==='fa'?'fa-IR':'en-CA',{dateStyle:'medium',timeStyle:'short'}).format(new Date(m.createdAt))}</small></div>
-          {m.owner===profile&&<button type="button" className="icon-delete mood-history-delete" aria-label={tr('حذف این حال','Delete this mood')} onClick={()=>deleteMood(m.id)}><Trash2 size={15}/></button>}
-        </div>)}
-        {data.moods.length===0&&<p className="muted">{tr('هنوز حالی ثبت نشده است.','No mood entries yet.')}</p>}
-      </div>
       <section className="relationship-card relationship-engine">
-        <div className="relationship-heading"><div><h3>{tr('حال رابطه ما','Our relationship mood')}</h3><p>{tr('محاسبه خودکار از ثبت‌های واقعی حال هر دوی شما','Automatically calculated from both partners’ mood check-ins')}</p></div><Heart size={23}/></div>
+        <div className="relationship-heading"><div><h3>{tr('حال رابطه ما','Our relationship mood')}</h3><p>{tr('از روند حال هر دوی شما؛ بدون ثبت دستی و جداگانه','Based on both of your mood check-ins')}</p></div><Heart size={23}/></div>
         <div className="relationship-range relationship-period-tabs" role="tablist" aria-label={tr('بازه محاسبه','Calculation period')}>
           {([{id:'day',fa:'روزانه',en:'Day'},{id:'week',fa:'هفتگی',en:'Week'},{id:'month',fa:'ماهانه',en:'Month'},{id:'year',fa:'سالانه',en:'Year'}] as const).map(item=><button type="button" role="tab" aria-selected={relationshipView===item.id} className={relationshipView===item.id?'active':''} key={item.id} onClick={()=>setRelationshipView(item.id)}>{tr(item.fa,item.en)}</button>)}
         </div>
         {(()=>{const range=moodPeriodRange(relationshipView);const prior=moodPeriodRange(relationshipView,-1);const current=summarizeMoodRange(data.moods,range);const previous=summarizeMoodRange(data.moods,prior);const labels:Record<string,string>={day:tr('امروز','Today'),week:tr('این هفته','This week'),month:tr('این ماه','This month'),year:tr('امسال','This year')};const people=current.map((p,i)=>({...p,delta:p.score===null||previous[i].score===null?null:p.score-previous[i].score}));const both=people.every(p=>p.score!==null);const joint=both?Math.round(people.reduce((sum,p)=>sum+(p.score??0),0)/2):null;const word=(score:number|null)=>score===null?tr('بدون داده','No data'):score>=80?tr('بسیار خوب','Very good'):score>=60?tr('خوب','Good'):score>=40?tr('متوسط','Mixed'):score>=20?tr('نیازمند مراقبت','Needs care'):tr('دوره دشوار','Difficult');const trend=(delta:number|null)=>delta===null?tr('داده کافی برای مقایسه نیست','Not enough data to compare'):delta>5?tr('رو به بهتر شدن','Improving'):delta< -5?tr('کمی دشوارتر از قبل','More difficult than before'):tr('تقریباً ثابت','Mostly steady');return <div className="relationship-period-summary">
-          <div className="relationship-period-top"><span>{labels[relationshipView]}</span><small>{tr('میانگین هر روز محاسبه شده است؛ ثبت‌های تکراری یک روز وزن اضافه نمی‌گیرند.','Daily averages are used, so multiple check-ins on one day do not add extra weight.')}</small></div>
+          <div className="relationship-period-top"><span>{labels[relationshipView]}</span><small>{tr('میانگین روزانه؛ ثبت‌های متعدد یک روز وزن اضافه نمی‌گیرند.','Daily averages; multiple entries in one day do not add extra weight.')}</small></div>
           <div className="relationship-joint-score">{joint===null?<><strong>—</strong><span>{tr('امتیاز مشترک هنوز قابل محاسبه نیست','A shared score is not available yet')}</span></>:<><strong>{joint}<small>/۱۰۰</small></strong><span>{tr('امتیاز مشترک','Shared score')} · {word(joint)}</span></>}</div>
           <div className="relationship-person-summaries">{people.map(p=><article className={'relationship-person-summary '+(p.owner==='Kimia'?'kimia':'ramin')} key={p.owner}><div className="relationship-person-name"><b>{p.owner==='Kimia'?'💗 کیمیا':'💙 رامین'}</b><strong>{p.score===null?'—':p.score+'/100'}</strong></div><div className="relationship-score-track"><i style={{width:(p.score??0)+'%'}}/></div><div className="relationship-person-meta"><span>{word(p.score)}</span><span>{p.days} {tr('روز دارای ثبت','days checked in')}</span></div><small className="relationship-trend">{trend(p.delta)}{p.delta===null?'':' · '+(p.delta>0?'+':'')+p.delta}</small></article>)}</div>
-          {!both&&<p className="relationship-data-note">{people.every(p=>p.score===null)?tr('در این بازه هنوز هیچ ثبت حالی وجود ندارد؛ با ثبت حال توسط هر دو نفر، خلاصه مشترک و امتیاز نمایش داده می‌شود.','There are no check-ins in this period. A shared summary appears once both partners have checked in.'):tr('اطلاعات این بازه کامل نیست؛ امتیاز مشترک تا زمان ثبت حال هر دو نفر نمایش داده نمی‌شود.','This period has incomplete data. The shared score stays hidden until both partners have checked in.')}</p>}
+          <div className="relationship-trend-panel"><div className="relationship-trend-title"><b>{tr('روند تغییرات حال','Mood trend')}</b><small>{relationshipView==='day'?tr('در طول امروز','Across today'):relationshipView==='week'?tr('روزهای هفته','Days of the week'):relationshipView==='month'?tr('روزهای ماه','Days of the month'):tr('ماه‌های سال','Months of the year')}</small></div><MoodTrendChart records={data.moods} view={relationshipView} language={language}/></div>
+          {!both&&<p className="relationship-data-note">{people.every(p=>p.score===null)?tr('در این بازه هنوز هیچ ثبت حالی وجود ندارد؛ با ثبت حال توسط هر دو نفر، امتیاز مشترک نمایش داده می‌شود.','There are no check-ins in this period. A shared score appears once both partners have checked in.'):tr('اطلاعات این بازه کامل نیست؛ امتیاز مشترک تا زمان ثبت حال هر دو نفر نمایش داده نمی‌شود.','This period has incomplete data. The shared score stays hidden until both partners have checked in.')}</p>}
         </div>})()}
       </section>
+      <div className="mood-history mood-history-compact">
+        <div className="mood-history-toolbar"><div><h4>{tr('تاریخچه حال‌ها','Mood history')}</h4><small>{data.moods.length} {tr('ثبت','entries')} · {tr('حذف فقط برای تاریخچه شخصی شما فعال است.','You can delete only your own entries.')}</small></div><div className="mood-history-actions">
+          <button type="button" className="soft-button" disabled={!selectedMoodIds.some(id=>data.moods.some(m=>m.id===id&&m.owner===profile))} onClick={deleteSelectedMoods}>{tr('حذف انتخاب‌شده‌ها','Delete selected')}</button>
+          <button type="button" className="text-button mood-clear-all" disabled={!data.moods.some(m=>m.owner===profile)} onClick={deleteOwnMoodHistory}>{tr('حذف همه','Delete all')}</button>
+        </div></div>
+        {data.moods.length===0?<p className="muted">{tr('هنوز حالی ثبت نشده است.','No mood entries yet.')}</p>:<>{data.moods.slice().sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).slice(0,showAllMoodHistory?data.moods.length:4).map(m=><div id={'activity-mood-'+m.id} className={'mood-history-row '+(m.owner==='Kimia'?'kimia':'ramin')} key={m.id}>
+          {m.owner===profile?<input className="mood-history-select" type="checkbox" aria-label={tr('انتخاب برای حذف','Select for deletion')} checked={selectedMoodIds.includes(m.id)} onChange={e=>setSelectedMoodIds(current=>e.target.checked?[...current,m.id]:current.filter(id=>id!==m.id))}/>:<span className="mood-history-spacer"/>}
+          <span>{m.emoji}</span><div><b>{m.owner==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin')} · {language==='fa'?m.label:(moods.find(x=>x.label===m.label)?.en??m.label)}</b><small>{m.note||'—'} · {new Intl.DateTimeFormat(language==='fa'?'fa-IR':'en-CA',{dateStyle:'medium',timeStyle:'short'}).format(new Date(m.createdAt))}</small></div>
+          {m.owner===profile&&<button type="button" className="icon-delete mood-history-delete" aria-label={tr('حذف این حال','Delete this mood')} onClick={()=>deleteMood(m.id)}><Trash2 size={15}/></button>}
+        </div>)}
+        {data.moods.length>4&&<button type="button" className="mood-history-toggle" onClick={()=>setShowAllMoodHistory(v=>!v)}>{showAllMoodHistory?tr('نمایش کمتر','Show less'):tr('مشاهده همه','View all')} <span>{showAllMoodHistory?'⌃':'⌄'}</span></button>}</>}
+      </div>
     </section>}
 
     {section === 'fun' && <section className="content-card couple-fun">
