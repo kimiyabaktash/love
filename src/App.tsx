@@ -181,7 +181,7 @@ function writeLocal(value: LocalState): Promise<void> {
 
 const moods = [
   { emoji: '🥰', label: 'عاشق و خوشحال', en: 'In love & happy' }, { emoji: '😊', label: 'خوبم', en: "I'm good" },
-  { emoji: '🥺', label: 'دلم توجه می‌خواهد', en: 'I need attention' }, { emoji: '😔', label: 'دلم برایت تنگ شده', en: 'Missing you' },
+
   { emoji: '😴', label: 'خسته‌ام', en: "I'm tired" }, { emoji: '😤', label: 'کلافه‌ام', en: 'Frustrated' },
   { emoji: '🤗', label: 'به آغوش نیاز دارم', en: 'I need a hug' }, { emoji: '🌱', label: 'در حال بهتر شدنم', en: 'Getting better' },
   { emoji: '🫶', label: 'نیازمند همراهی', en: 'Need some support' }, { emoji: '⚡', label: 'پرانرژی', en: 'Energetic' },
