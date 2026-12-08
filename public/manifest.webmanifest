@@ -8,23 +8,13 @@
   "start_url": "/love/",
   "scope": "/love/",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
   "background_color": "#F8F4FC",
   "theme_color": "#F7EAF8",
   "orientation": "portrait",
   "prefer_related_applications": false,
   "icons": [
-    {
-      "src": "/love/icons/heart-infinity.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    },
-    {
-      "src": "/love/infinite-love-exact.webp",
-      "sizes": "512x512",
-      "type": "image/webp",
-      "purpose": "any"
-    }
+    {"src": "/love/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/love/infinite-love-exact.webp", "sizes": "512x512", "type": "image/webp", "purpose": "any"},
+    {"src": "/love/icons/heart-infinity.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
   ]
 }

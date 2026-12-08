@@ -1,12 +1,12 @@
-const CACHE = 'us-shell-v65';
+const CACHE = 'us-shell-v66';
 const BASE = '/love/';
 const SHELL = [
   BASE,
   BASE + 'manifest.webmanifest',
+  BASE + 'icons/icon-192.png',
   BASE + 'infinite-love-exact.webp',
   BASE + 'icons/heart-infinity.svg',
 ];
-
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
@@ -21,7 +21,6 @@ self.addEventListener('install', (event) => {
     await self.skipWaiting();
   })());
 });
-
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
@@ -29,7 +28,6 @@ self.addEventListener('activate', (event) => {
     await self.clients.claim();
   })());
 });
-
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.origin !== self.location.origin || !url.pathname.startsWith(BASE)) return;
