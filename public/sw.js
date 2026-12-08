@@ -1,4 +1,4 @@
-const CACHE = 'us-shell-v63';
+const CACHE = 'us-shell-v64';
 const BASE = '/love/';
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll([BASE, BASE + 'manifest.webmanifest', BASE + 'infinite-love-exact.webp'])));
