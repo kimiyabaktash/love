@@ -1,17 +1,22 @@
 {
   "id": "./",
-  "name": "Us | ما دو نفر",
-  "short_name": "Us",
-  "description": "فضای خصوصی دونفره برای خاطره‌ها و رؤیاهای مشترک",
+  "name": "Infinite Love | عشق بی‌کران",
+  "short_name": "عشق بی‌کران",
+  "description": "فضای خصوصی دونفره برای نامه‌ها، خاطره‌ها و لحظه‌های مشترک",
   "lang": "fa",
   "dir": "rtl",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#F8F4FC",
-  "theme_color": "#FFF7FC",
+  "theme_color": "#F7EAF8",
   "orientation": "portrait",
   "icons": [
-    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
   ]
 }
