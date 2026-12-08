@@ -35,7 +35,7 @@ const formatTimeZoneName = (timeZone: string, language: 'fa'|'en') => {
 const dateFromKey = (key: string) => new Date(key + 'T12:00:00')
 const relativeActivityTime = (instant: string, language: 'fa'|'en') => { const minutes=Math.max(0,Math.floor((Date.now()-new Date(instant).getTime())/60000)); if(minutes<1)return language==='fa'?'همین حالا':'Just now'; if(minutes<60)return language==='fa'?`${minutes} دقیقه پیش`:`${minutes} min ago`; const hours=Math.floor(minutes/60); if(hours<24)return language==='fa'?`${hours} ساعت پیش`:`${hours} hr ago`; const days=Math.floor(hours/24); if(days===1)return language==='fa'?'دیروز':'Yesterday'; if(days<7)return language==='fa'?`${days} روز پیش`:`${days} days ago`; return new Intl.DateTimeFormat(language==='fa'?'fa-IR':'en-CA',{dateStyle:'medium'}).format(new Date(instant)) }
 
-const moodScore = (label: string) => ({ 'عاشق و خوشحال':5, 'خوبم':4, 'دلم توجه می‌خواهد':2, 'دلم برایت تنگ شده':3, 'خسته‌ام':2, 'خسته':2, 'کلافه‌ام':1, 'به آغوش نیاز دارم':2, 'در حال بهتر شدنم':3, 'نیازمند همراهی':2, 'پرانرژی':5, 'مشغول':3, 'آروم':4, 'ذوق‌زده':5, 'حرف بزنیم':3, 'غمگین':1, 'در فکر تو':4, 'مشتاق دیدار':4, 'شکرگزار':5, 'استرسی / مضطرب':1 } as Record<string,number>)[label] ?? 3
+const moodScore = (label: string) => ({ 'عاشق و خوشحال':5, 'در فکر تو':4, 'نیاز به آغوش / توجه':2, 'بیا حرف بزنیم':3, 'پرانرژی / ذوق‌زده':5, 'خوب و سرحال':4, 'آرام / شکرگزار':5, 'در حال بهتر شدن':3, 'مشغول / درگیر کار':3, 'خواب‌آلود':2, 'دلتنگ':3, 'عصبانی':1, 'ناراحت / غمگین':1, 'خسته / بی‌حال':2, 'کلافه / استرسی':1, 'بیمار':2 } as Record<string,number>)[label] ?? 3
 const moodPeriodRange = (view: 'day'|'week'|'month'|'year', offset = 0) => {
  const now=new Date()
  if(view==='day'){const start=new Date(now.getFullYear(),now.getMonth(),now.getDate()+offset);return {start,end:new Date(start.getFullYear(),start.getMonth(),start.getDate()+1)}}
@@ -185,19 +185,21 @@ function writeLocal(value: LocalState): Promise<void> {
 }
 
 const moods: { emoji: string; label: string; en: string }[] = [
-  { emoji:'🥰', label:'عاشق و خوشحال', en:'In love & happy' },
-  { emoji:'⚡', label:'پرانرژی / ذوق‌زده', en:'Energetic / excited' },
-  { emoji:'🌿', label:'آرام / شکرگزار', en:'Calm / grateful' },
+  { emoji:'😍', label:'عاشق و خوشحال', en:'In love & happy' },
+  { emoji:'😘', label:'در فکر تو', en:'Thinking of you' },
+  { emoji:'❤️', label:'نیاز به آغوش / توجه', en:'Need a hug / attention' },
+  { emoji:'🫂', label:'بیا حرف بزنیم', en:"Let's talk" },
+  { emoji:'😄', label:'پرانرژی / ذوق‌زده', en:'Energetic / excited' },
+  { emoji:'😊', label:'خوب و سرحال', en:'Feeling good' },
+  { emoji:'😌', label:'آرام / شکرگزار', en:'Calm / grateful' },
   { emoji:'🌱', label:'در حال بهتر شدن', en:'Getting better' },
-  { emoji:'💭', label:'در فکر تو', en:'Thinking of you' },
-  { emoji:'🤗', label:'نیاز به آغوش / توجه', en:'Need a hug / attention' },
-  { emoji:'💬', label:'حرف بزنیم', en:"Let's talk" },
   { emoji:'💻', label:'مشغول / درگیر کار', en:'Busy / working' },
   { emoji:'😴', label:'خواب‌آلود', en:'Sleepy' },
+  { emoji:'💔', label:'دلتنگ', en:'Missing you' },
   { emoji:'😠', label:'عصبانی', en:'Angry' },
   { emoji:'😢', label:'ناراحت / غمگین', en:'Sad / upset' },
-  { emoji:'😮‍💨', label:'خسته / بی‌حال', en:'Tired / low energy' },
-  { emoji:'😵‍💫', label:'کلافه / استرسی', en:'Overwhelmed / stressed' },
+  { emoji:'🪫', label:'خسته / بی‌حال', en:'Tired / low energy' },
+  { emoji:'🤯', label:'کلافه / استرسی', en:'Overwhelmed / stressed' },
   { emoji:'🤒', label:'بیمار', en:'Unwell' },
 ]
 
