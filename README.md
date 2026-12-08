@@ -1,3 +1,7 @@
+### 1.0.71.0
+- حذف گزینهٔ تکراری دلتنگی از انتخاب سریع حال؛ گزینه‌های «نیازمند همراهی» و «حرف بزنیم» برای بیان نیاز به ارتباط و حمایت باقی می‌مانند.
+- همسان‌سازی نسخهٔ جاری README با نسخهٔ واقعی برنامه.
+
 ### 1.0.70.0
 - افزودن کارت خلاصه و جمع‌وجور «حال رابطه» به خانه با آخرین حال هر دو نفر و مسیر مستقیم به جزئیات و نمودار.
 - بازطراحی بخش «حال ما» به سه تب «حال من»، «حال رامین/کیمیا» و «حال رابطه ما»؛ تاریخچه هر فرد در تب مربوط به خودش نمایش داده می‌شود.
@@ -71,7 +75,7 @@
 
 # Us | ما دو نفر
 
-**App version:** `1.0.69.0` (four-part version; see [VERSIONING.md](VERSIONING.md)).
+**App version:** `1.0.71.0` (four-part version; see [VERSIONING.md](VERSIONING.md)).
 
 A bilingual Persian/English installable PWA for couples. Each couple uses **one dedicated shared Google account** on both partners' devices and one private Google Drive space.
 
