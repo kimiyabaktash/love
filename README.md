@@ -1,3 +1,7 @@
+### 1.0.77.0
+- بازطراحی انتخاب حال شخصی با ۱۴ گزینهٔ غیرتکراری در چهار دسته؛ دسته‌بندی فارسی/انگلیسی و استیکرهای یک‌دست.
+- حذف کادر دور گزینه‌ها و استفاده از پس‌زمینه و هالهٔ نرم هماهنگ با تم اختصاصی هر کاربر.
+
 ### 1.0.76.0
 - اصلاح فید فعالیت‌های اخیر برای مرتب‌سازی همهٔ حال‌های طرف مقابل پیش از محدودکردن فهرست؛ تازه‌ترین ثبت‌ها پس از همگام‌سازی نیز از قلم نمی‌افتند.
 - بازبینی و تثبیت قابلیت‌های تقویم دوگانه، تبدیل زمان UTC، فرم برنامه‌ها، سه نمای حال و کنترل امن تاریخچه.
@@ -95,7 +99,7 @@
 
 # Us | ما دو نفر
 
-**App version:** `1.0.76.0` (four-part version; see [VERSIONING.md](VERSIONING.md)).
+**App version:** `1.0.77.0` (four-part version; see [VERSIONING.md](VERSIONING.md)).
 
 A bilingual Persian/English installable PWA for couples. Each couple uses **one dedicated shared Google account** on both partners' devices and one private Google Drive space.
 
