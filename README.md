@@ -360,3 +360,8 @@ npm run build
 ### 1.0.56.0
 - Separate daily Hafez fortunes for Kimia and Ramin, each with independent per-profile storage and refresh history.
 \n\n### 1.0.57.0\n- Updated Ramin's theme to the exact pink-lavender-blue gradient palette and standardized page headers and divider lines across sections.\n
+
+### 1.0.90.0 — بازگرداندن رنگ‌های زندهٔ تقویم کیمیا
+- بازگشت گرادیان بنفش/یاسی/رز با متن سفید خوانا برای سوئیچ تقویم و تب فعال.
+- گرم‌تر شدن کادر بالایی تقویم با هالهٔ کرم، رز و یاسی.
+- حفظ وضوح تاریخ‌ها، چیدمان RTL و رنگ روز انتخاب‌شده؛ بدون تغییر تم رامین.
