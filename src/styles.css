@@ -1367,3 +1367,41 @@ html.theme-kimia .personal-mood-card.ramin .mood-category-grid button.selected{
   .mood-category-grid button .mood-sticker{font-size:19px!important}
   .mood-category-grid button small{font-size:8px!important}
 }
+
+
+/* v1.0.81.0 — one continuous, balanced four-column mood grid */
+.mood-category-grid{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  grid-auto-flow:row;align-items:stretch;gap:7px!important;margin:15px 0 18px;
+}
+.mood-category-grid button{
+  min-width:0!important;min-height:76px!important;padding:7px 3px!important;
+  display:flex!important;flex-direction:column;align-items:center;justify-content:center;
+  gap:5px!important;border:1px solid transparent!important;border-radius:15px!important;
+  outline:0!important;background:rgba(255,255,255,.38)!important;
+  box-shadow:none!important;color:var(--ink,#51465f);
+  transition:background .18s ease,box-shadow .18s ease,transform .18s ease;
+}
+.mood-category-grid button:hover{background:rgba(255,255,255,.72)!important;box-shadow:0 2px 9px rgba(75,55,95,.055)!important}
+.mood-category-grid button.selected{transform:translateY(-1px);border-color:transparent!important;outline:0!important}
+.personal-mood-card.kimia .mood-category-grid button.selected,
+html.theme-kimia .personal-mood-card.kimia .mood-category-grid button.selected{
+  background:linear-gradient(145deg,#FCE7F3,#F2EAFE)!important;color:#9F356F!important;
+  box-shadow:0 3px 11px rgba(216,62,145,.12),inset 0 0 0 1px rgba(216,62,145,.07)!important;
+}
+.personal-mood-card.ramin .mood-category-grid button.selected,
+html.theme-kimia .personal-mood-card.ramin .mood-category-grid button.selected{
+  background:linear-gradient(145deg,#E5F2FF,#EEF0FF)!important;color:#356D9D!important;
+  box-shadow:0 3px 11px rgba(66,137,194,.12),inset 0 0 0 1px rgba(66,137,194,.07)!important;
+}
+.mood-category-grid button .mood-sticker{
+  display:grid!important;place-items:center;width:34px!important;height:34px!important;
+  border:0!important;border-radius:10px!important;background:transparent!important;
+  box-shadow:none!important;font-size:23px!important;line-height:1!important;
+}
+.mood-category-grid button small{
+  display:block!important;max-width:100%;font-size:clamp(8px,2.35vw,10px)!important;
+  line-height:1.4!important;font-weight:600;text-align:center;overflow-wrap:anywhere;
+}
+@media(max-width:620px){.mood-category-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important}.mood-category-grid button{min-height:70px!important;padding:5px 2px!important;border-radius:13px!important}.mood-category-grid button .mood-sticker{width:30px!important;height:30px!important;font-size:21px!important}.mood-category-grid button small{font-size:8.5px!important}}
+@media(max-width:380px){.mood-category-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important}.mood-category-grid button{min-height:66px!important;padding:4px 1px!important}.mood-category-grid button .mood-sticker{font-size:19px!important}.mood-category-grid button small{font-size:8px!important}}
