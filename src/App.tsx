@@ -29,6 +29,21 @@ const eventLocalDate = (event: { date: string; startAt?: string }) => event.star
 const formatLocalTime = (instant: string | undefined, fallback: string) => instant ? new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }).format(new Date(instant)) : fallback
 const dateFromKey = (key: string) => new Date(key + 'T12:00:00')
 const relativeActivityTime = (instant: string, language: 'fa'|'en') => { const minutes=Math.max(0,Math.floor((Date.now()-new Date(instant).getTime())/60000)); if(minutes<1)return language==='fa'?'همین حالا':'Just now'; if(minutes<60)return language==='fa'?`${minutes} دقیقه پیش`:`${minutes} min ago`; const hours=Math.floor(minutes/60); if(hours<24)return language==='fa'?`${hours} ساعت پیش`:`${hours} hr ago`; const days=Math.floor(hours/24); if(days===1)return language==='fa'?'دیروز':'Yesterday'; if(days<7)return language==='fa'?`${days} روز پیش`:`${days} days ago`; return new Intl.DateTimeFormat(language==='fa'?'fa-IR':'en-CA',{dateStyle:'medium'}).format(new Date(instant)) }
+
+const moodScore = (label: string) => ({ 'عاشق و خوشحال':5, 'خوبم':4, 'دلم توجه می‌خواهد':2, 'دلتنگم':3, 'خسته‌ام':2, 'کلافه‌ام':1, 'به آغوش نیاز دارم':2, 'در حال بهتر شدنم':3, 'دلتنگ':3, 'پرانرژی':5, 'مشغول':3, 'آروم':4, 'خسته':2, 'ذوق‌زده':5, 'حرف بزنیم':3, 'غمگین':1 } as Record<string,number>)[label] ?? 3
+const moodPeriodRange = (view: 'day'|'week'|'month'|'year', offset = 0) => {
+ const now=new Date()
+ if(view==='day'){const start=new Date(now.getFullYear(),now.getMonth(),now.getDate()+offset);return {start,end:new Date(start.getFullYear(),start.getMonth(),start.getDate()+1)}}
+ if(view==='week'){const back=(now.getDay()+6)%7;const start=new Date(now.getFullYear(),now.getMonth(),now.getDate()-back+offset*7);return {start,end:new Date(start.getFullYear(),start.getMonth(),start.getDate()+7)}}
+ if(view==='month'){const start=new Date(now.getFullYear(),now.getMonth()+offset,1);return {start,end:new Date(start.getFullYear(),start.getMonth()+1,1)}}
+ const start=new Date(now.getFullYear()+offset,0,1);return {start,end:new Date(start.getFullYear()+1,0,1)}
+}
+const summarizeMoodRange = (records: LocalState['moods'], range: {start:Date;end:Date}) => {
+ const latestByDay=new Map<string,LocalState['moods'][number]>()
+ records.forEach(item=>{const instant=new Date(item.createdAt);if(!Number.isFinite(instant.getTime())||instant<range.start||instant>=range.end)return;const key=item.owner+':'+localDateKey(instant);const prev=latestByDay.get(key);if(!prev||prev.createdAt<item.createdAt)latestByDay.set(key,item)})
+ return (['Kimia','Ramin'] as const).map(owner=>{const entries=[...latestByDay.values()].filter(item=>item.owner===owner);const average=entries.length?entries.reduce((sum,item)=>sum+moodScore(item.label),0)/entries.length:null;return {owner,days:entries.length,score:average===null?null:Math.round((average-1)*25)}})
+}
+
 const addDateDays = (key: string, days: number) => { const date = dateFromKey(key); date.setDate(date.getDate() + days); return localDateKey(date) }
 const dayNumber = (key: string) => { const [year, month, day] = key.split('-').map(Number); return Math.floor(Date.UTC(year, month - 1, day) / 86400000) }
 const dayBetween = (key: string, start: string, end: string) => dayNumber(key) >= dayNumber(start) && dayNumber(key) <= dayNumber(end)
@@ -212,11 +227,8 @@ export default function App() {
     setQuoteIndex(index)
   }, [profile])
   const [savedFortunes, setSavedFortunes] = useState<number[]>([])
-  const [relationshipFeeling, setRelationshipFeeling] = useState('نزدیک و امیدوار')
-  const [relationshipGratitude, setRelationshipGratitude] = useState('')
-  const [relationshipPlan, setRelationshipPlan] = useState('')
-  const [relationshipView, setRelationshipView] = useState<'month'|'year'>('month')
-  const [selectedRelationshipLog, setSelectedRelationshipLog] = useState<string|null>(null)
+  const [relationshipView, setRelationshipView] = useState<'day'|'week'|'month'|'year'>('day')
+  const [selectedMoodIds, setSelectedMoodIds] = useState<string[]>([])
   const [quizRole, setQuizRole] = useState<'Kimia'|'Ramin'>('Kimia')
   const [quizOption, setQuizOption] = useState<Record<string,number>>({})
   const [quizCompared, setQuizCompared] = useState(false)
@@ -470,11 +482,9 @@ export default function App() {
     setData((current) => ({ ...current, moods: [{ id: crypto.randomUUID(), owner, emoji, label, note: moodNotes[owner] || '', createdAt: new Date().toISOString() }, ...current.moods] }))
     setMoodNotes((old) => ({ ...old, [owner]: '' }))
   }
-  const saveRelationshipLog = () => {
-    const item = { id: crypto.randomUUID(), feeling: relationshipFeeling, gratitude: relationshipGratitude.trim(), plan: relationshipPlan.trim(), createdAt: new Date().toISOString() }
-    setData((old) => ({ ...old, relationshipLogs: [item, ...(old.relationshipLogs ?? []).filter((entry) => entry.createdAt.slice(0,10) !== item.createdAt.slice(0,10))] }))
-    setSelectedRelationshipLog(item.id)
-  }
+  const deleteMood = (id: string) => { setData((current) => ({ ...current, moods: current.moods.filter((item) => item.id !== id) })); setSelectedMoodIds((current) => current.filter((item) => item !== id)) }
+  const deleteSelectedMoods = () => { const ids = new Set(selectedMoodIds); setData((current) => ({ ...current, moods: current.moods.filter((item) => item.owner !== profile || !ids.has(item.id)) })); setSelectedMoodIds([]) }
+  const deleteOwnMoodHistory = () => { const count = data.moods.filter((item) => item.owner === profile).length; if (!count || !window.confirm(tr('تمام تاریخچه حال شخصی شما ('+count+' مورد) برای همیشه حذف شود؟ این کار قابل بازگشت نیست.','Permanently delete all '+count+' of your personal mood entries? This cannot be undone.'))) return; setData((current) => ({ ...current, moods: current.moods.filter((item) => item.owner !== profile) })); setSelectedMoodIds([]) }
   const addDream = () => {
     if (!dreamTitle.trim()) return
     setData((current) => ({ ...current, dreams: [{ id: crypto.randomUUID(), title: dreamTitle.trim(), done: false, author: profile, createdAt: new Date().toISOString() }, ...current.dreams] }))
@@ -769,26 +779,37 @@ export default function App() {
     {section === 'mood' && <section className="content-card mood-dashboard">
       <div className="mood-dashboard-heading"><div><h3>{tr('حال امروز خودمون','How we feel today')}</h3><p className="muted">{tr('دو حال مستقل، در دو سوی دنیا؛ هر کدام هر وقت خواست حالش را ثبت می‌کند.','Two independent check-ins across two time zones. Each person can update whenever they like.')}</p></div><span>♡</span></div>
       <div className="personal-mood-grid">
-        {([profile] as const).map((owner)=>{const latest=data.moods.find((m)=>m.owner===owner);const color=owner==='Kimia'?'kimia':'ramin';return <article className={'personal-mood-card '+color} key={owner}>
+        {([profile] as const).map(owner=>{const latest=data.moods.filter(m=>m.owner===owner).sort((a,b)=>b.createdAt.localeCompare(a.createdAt))[0];const color=owner==='Kimia'?'kimia':'ramin';return <article className={'personal-mood-card '+color} key={owner}>
           <div className="personal-mood-head"><span className="person-dot"/><strong>{owner==='Kimia'?tr('حال کیمیا','Kimia’s mood'):tr('حال رامین','Ramin’s mood')}</strong><small>{latest?new Intl.DateTimeFormat(language==='fa'?'fa-IR':'en-CA',{dateStyle:'medium',timeStyle:'short'}).format(new Date(latest.createdAt)):tr('هنوز ثبت نشده','Not checked in yet')}</small></div>
-          <div className="mood-current">{latest?<><span>{latest.emoji}</span><div><b>{language==='fa'?latest.label:(moods.find((m)=>m.label===latest.label)?.en??latest.label)}</b><small>{latest.note||tr('بدون یادداشت','No note')}</small></div></>:<span className="muted">{tr('اولین حال امروز را ثبت کن','Add the first check-in')}</span>}</div>
-          <div className="mood-emoji-picker">{moods.map((m)=> <button type="button" className={moodEmoji[owner]===m.emoji?'selected':''} key={m.emoji} aria-pressed={moodEmoji[owner]===m.emoji} onClick={()=>{setMoodEmoji((old)=>({...old,[owner]:m.emoji}));setMoodLabel((old)=>({...old,[owner]:m.label}))}} title={language==='fa'?m.label:m.en}><span className="mood-emoji">{m.emoji}</span><small>{language==='fa'?m.label:m.en}</small></button>)}</div>
-          <label className="mood-note-label">{tr('یادداشت کوتاه','Short note')}<textarea value={moodNotes[owner]||''} onChange={(e)=>setMoodNotes((old)=>({...old,[owner]:e.target.value}))} placeholder={tr('امروز چه خبر است؟ انرژی، دلتنگی، کار…','How is today going? Energy, missing you, work…')}/></label>
-          <button type="button" className="primary-button" onClick={()=>addMood(owner,moodEmoji[owner]||'😊',moodLabel[owner]||'خوبم')}>{latest?tr('به‌روزرسانی حال','Update mood'):tr('ثبت حال من','Save my mood')}</button>
+          <div className="mood-current">{latest?<><span>{latest.emoji}</span><div><b>{language==='fa'?latest.label:(moods.find(m=>m.label===latest.label)?.en??latest.label)}</b><small>{latest.note||tr('بدون یادداشت','No note')}</small></div></>:<span className="muted">{tr('اولین حال امروز را ثبت کن','Add the first check-in')}</span>}</div>
+          <div className="mood-emoji-picker">{moods.map(m=><button type="button" className={moodEmoji[owner]===m.emoji?'selected':''} key={m.emoji} aria-pressed={moodEmoji[owner]===m.emoji} onClick={()=>{setMoodEmoji(old=>({...old,[owner]:m.emoji}));setMoodLabel(old=>({...old,[owner]:m.label}))}} title={language==='fa'?m.label:m.en}><span className="mood-emoji">{m.emoji}</span><small>{language==='fa'?m.label:m.en}</small></button>)}</div>
+          <label className="mood-note-label">{tr('یادداشت کوتاه','Short note')}<textarea value={moodNotes[owner]||''} onChange={e=>setMoodNotes(old=>({...old,[owner]:e.target.value}))} placeholder={tr('امروز چه خبر است؟ انرژی، دلتنگی، کار…','How is today going? Energy, missing you, work…')}/></label>
+          <button type="button" className="primary-button" onClick={()=>addMood(owner,moodEmoji[owner]||'😊',moodLabel[owner]||'خوبم')}>{tr('ثبت حال من','Save my mood')}</button>
         </article>})}
       </div>
-      <div className="mood-history"><h4>{tr('تاریخچه حال‌های ما','Our mood history')}</h4>{data.moods.slice(0,12).map((m)=><div id={'activity-mood-'+m.id} className={'mood-history-row '+(m.owner==='Kimia'?'kimia':'ramin')} key={m.id}><span>{m.emoji}</span><div><b>{m.owner==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin')} · {language==='fa'?m.label:(moods.find((x)=>x.label===m.label)?.en??m.label)}</b><small>{m.note||'—'} · {new Intl.DateTimeFormat(language==='fa'?'fa-IR':'en-CA',{dateStyle:'medium',timeStyle:'short'}).format(new Date(m.createdAt))}</small></div></div>)}</div>
-      <section className="relationship-card">
-        <div className="relationship-heading"><div><h3>{tr('حال رابطه ما','How our relationship feels')}</h3><p>{tr('یک مکث کوچک برای دیدن حالِ «ما»','A small pause to notice how “us” feels')}</p></div><Heart size={23}/></div>
-        <div className="relationship-form">
-          <label>{tr('حس کلی این روزهای رابطه','Our relationship lately')}<select value={relationshipFeeling} onChange={(e)=>setRelationshipFeeling(e.target.value)}>{['نزدیک و امیدوار','دلتنگ اما همراه','آرام و امن','پر از گفت‌وگو','نیازمند توجه','در حال ترمیم','شاد و پرانرژی'].map((x)=><option key={x}>{x}</option>)}</select></label>
-          <label>{tr('یک قدردانی کوچک','A little appreciation')}<textarea value={relationshipGratitude} onChange={(e)=>setRelationshipGratitude(e.target.value)} placeholder={tr('امروز بابت چه چیزی از هم ممنونیم؟','What are we grateful for today?')}/></label>
-          <label>{tr('یک قرار یا کار کوچک مشترک','One small shared plan')}<input value={relationshipPlan} onChange={(e)=>setRelationshipPlan(e.target.value)} placeholder={tr('مثلاً جمعه یک فیلم را هم‌زمان ببینیم','e.g. Watch a movie together on Friday')}/></label>
-          <button className="primary-button" type="button" onClick={saveRelationshipLog}>{tr('ثبت حال رابطه','Save relationship check-in')}</button>
+      <div className="mood-history">
+        <div className="mood-history-toolbar"><div><h4>{tr('تاریخچه حال‌های ما','Our mood history')}</h4><small>{tr('می‌توانی فقط تاریخچه شخصی خودت را مدیریت کنی.','You can manage only your own personal history.')}</small></div><div className="mood-history-actions">
+          <button type="button" className="soft-button" disabled={!selectedMoodIds.some(id=>data.moods.some(m=>m.id===id&&m.owner===profile))} onClick={deleteSelectedMoods}>{tr('حذف انتخاب‌شده‌ها','Delete selected')}</button>
+          <button type="button" className="text-button mood-clear-all" disabled={!data.moods.some(m=>m.owner===profile)} onClick={deleteOwnMoodHistory}>{tr('حذف همه','Delete all')}</button>
+        </div></div>
+        {data.moods.slice().sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).map(m=><div id={'activity-mood-'+m.id} className={'mood-history-row '+(m.owner==='Kimia'?'kimia':'ramin')} key={m.id}>
+          {m.owner===profile?<input className="mood-history-select" type="checkbox" aria-label={tr('انتخاب برای حذف','Select for deletion')} checked={selectedMoodIds.includes(m.id)} onChange={e=>setSelectedMoodIds(current=>e.target.checked?[...current,m.id]:current.filter(id=>id!==m.id))}/>:<span className="mood-history-spacer"/>}
+          <span>{m.emoji}</span><div><b>{m.owner==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin')} · {language==='fa'?m.label:(moods.find(x=>x.label===m.label)?.en??m.label)}</b><small>{m.note||'—'} · {new Intl.DateTimeFormat(language==='fa'?'fa-IR':'en-CA',{dateStyle:'medium',timeStyle:'short'}).format(new Date(m.createdAt))}</small></div>
+          {m.owner===profile&&<button type="button" className="icon-delete mood-history-delete" aria-label={tr('حذف این حال','Delete this mood')} onClick={()=>deleteMood(m.id)}><Trash2 size={15}/></button>}
+        </div>)}
+        {data.moods.length===0&&<p className="muted">{tr('هنوز حالی ثبت نشده است.','No mood entries yet.')}</p>}
+      </div>
+      <section className="relationship-card relationship-engine">
+        <div className="relationship-heading"><div><h3>{tr('حال رابطه ما','Our relationship mood')}</h3><p>{tr('محاسبه خودکار از ثبت‌های واقعی حال هر دوی شما','Automatically calculated from both partners’ mood check-ins')}</p></div><Heart size={23}/></div>
+        <div className="relationship-range relationship-period-tabs" role="tablist" aria-label={tr('بازه محاسبه','Calculation period')}>
+          {([{id:'day',fa:'روزانه',en:'Day'},{id:'week',fa:'هفتگی',en:'Week'},{id:'month',fa:'ماهانه',en:'Month'},{id:'year',fa:'سالانه',en:'Year'}] as const).map(item=><button type="button" role="tab" aria-selected={relationshipView===item.id} className={relationshipView===item.id?'active':''} key={item.id} onClick={()=>setRelationshipView(item.id)}>{tr(item.fa,item.en)}</button>)}
         </div>
-        <div className="relationship-chart-head"><h4>{tr('روند حال رابطه','Relationship mood trend')}</h4><div className="relationship-range"><button className={relationshipView==='month'?'active':''} onClick={()=>setRelationshipView('month')}>{tr('ماه','Month')}</button><button className={relationshipView==='year'?'active':''} onClick={()=>setRelationshipView('year')}>{tr('سال','Year')}</button></div></div>
-        {(()=>{const logs=(data.relationshipLogs??[]).slice().sort((a,b)=>a.createdAt.localeCompare(b.createdAt));const now=new Date();const shown=logs.filter((x)=>{const d=new Date(x.createdAt);return relationshipView==='month'?d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth():d.getFullYear()===now.getFullYear()});const points=shown.slice(-(relationshipView==='month'?31:12));return <><div className="relationship-chart">{points.length?points.map((item,index)=><button type="button" key={item.id} className={selectedRelationshipLog===item.id?'active':''} onClick={()=>setSelectedRelationshipLog(item.id)} title={item.feeling}><i style={{height:(35+(index%5)*11)+'px'}}/><small>{new Intl.DateTimeFormat(language==='fa'?'fa-IR':'en-CA',{month:relationshipView==='month'?'numeric':'short',day:relationshipView==='month'?'numeric':undefined}).format(new Date(item.createdAt))}</small></button>):<p className="muted">{tr('با ثبت حال رابطه، روند اینجا شکل می‌گیرد.','Save relationship check-ins to build your trend.')}</p>}</div>
-          {selectedRelationshipLog&&logs.find((x)=>x.id===selectedRelationshipLog)&&(()=>{const item=logs.find((x)=>x.id===selectedRelationshipLog)!;return <div className="relationship-detail"><b>{item.feeling}</b><small>{new Intl.DateTimeFormat(language==='fa'?'fa-IR':'en-CA',{dateStyle:'full',timeStyle:'short'}).format(new Date(item.createdAt))}</small><p>{tr('قدردانی:','Gratitude:')} {item.gratitude||'—'}</p><p>{tr('قرار مشترک:','Shared plan:')} {item.plan||'—'}</p></div>})()}</>})()}
+        {(()=>{const range=moodPeriodRange(relationshipView);const prior=moodPeriodRange(relationshipView,-1);const current=summarizeMoodRange(data.moods,range);const previous=summarizeMoodRange(data.moods,prior);const labels:Record<string,string>={day:tr('امروز','Today'),week:tr('این هفته','This week'),month:tr('این ماه','This month'),year:tr('امسال','This year')};const people=current.map((p,i)=>({...p,delta:p.score===null||previous[i].score===null?null:p.score-previous[i].score}));const both=people.every(p=>p.score!==null);const joint=both?Math.round(people.reduce((sum,p)=>sum+(p.score??0),0)/2):null;const word=(score:number|null)=>score===null?tr('بدون داده','No data'):score>=80?tr('بسیار خوب','Very good'):score>=60?tr('خوب','Good'):score>=40?tr('متوسط','Mixed'):score>=20?tr('نیازمند مراقبت','Needs care'):tr('دوره دشوار','Difficult');const trend=(delta:number|null)=>delta===null?tr('داده کافی برای مقایسه نیست','Not enough data to compare'):delta>5?tr('رو به بهتر شدن','Improving'):delta< -5?tr('کمی دشوارتر از قبل','More difficult than before'):tr('تقریباً ثابت','Mostly steady');return <div className="relationship-period-summary">
+          <div className="relationship-period-top"><span>{labels[relationshipView]}</span><small>{tr('میانگین هر روز محاسبه شده است؛ ثبت‌های تکراری یک روز وزن اضافه نمی‌گیرند.','Daily averages are used, so multiple check-ins on one day do not add extra weight.')}</small></div>
+          <div className="relationship-joint-score">{joint===null?<><strong>—</strong><span>{tr('امتیاز مشترک هنوز قابل محاسبه نیست','A shared score is not available yet')}</span></>:<><strong>{joint}<small>/۱۰۰</small></strong><span>{tr('امتیاز مشترک','Shared score')} · {word(joint)}</span></>}</div>
+          <div className="relationship-person-summaries">{people.map(p=><article className={'relationship-person-summary '+(p.owner==='Kimia'?'kimia':'ramin')} key={p.owner}><div className="relationship-person-name"><b>{p.owner==='Kimia'?'💗 کیمیا':'💙 رامین'}</b><strong>{p.score===null?'—':p.score+'/100'}</strong></div><div className="relationship-score-track"><i style={{width:(p.score??0)+'%'}}/></div><div className="relationship-person-meta"><span>{word(p.score)}</span><span>{p.days} {tr('روز دارای ثبت','days checked in')}</span></div><small className="relationship-trend">{trend(p.delta)}{p.delta===null?'':' · '+(p.delta>0?'+':'')+p.delta}</small></article>)}</div>
+          {!both&&<p className="relationship-data-note">{people.every(p=>p.score===null)?tr('در این بازه هنوز هیچ ثبت حالی وجود ندارد؛ با ثبت حال توسط هر دو نفر، خلاصه مشترک و امتیاز نمایش داده می‌شود.','There are no check-ins in this period. A shared summary appears once both partners have checked in.'):tr('اطلاعات این بازه کامل نیست؛ امتیاز مشترک تا زمان ثبت حال هر دو نفر نمایش داده نمی‌شود.','This period has incomplete data. The shared score stays hidden until both partners have checked in.')}</p>}
+        </div>})()}
       </section>
     </section>}
 
