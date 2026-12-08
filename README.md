@@ -1,4 +1,7 @@
-### 1.0.83.0
+### 1.0.84.0
+- انتقال تاریخ انتخاب‌شده و پنل جزئیات/فرم به بالای شبکهٔ ماه با حفظ امکان انتخاب روز از جدول.
+- تعیین تقویم و منطقهٔ زمانی ثبت بر اساس فرد انتخاب‌شده: کیمیا با تاریخ شمسی و Asia/Tehran، رامین با تاریخ میلادی و America/Regina؛ تبدیل زمان محلی به UTC بر پایهٔ منطقهٔ زمانی انتخاب‌شده.
+- نمایش ساعت برنامه در منطقهٔ زمانی صاحب برنامه و ساعت معادل طرف مقابل.
 - تثبیت دقیق ۱۶ حالت شخصی با ایموجی‌ها و ترتیب درخواستی در شبکهٔ چهارستونهٔ ۴×۴.
 - حذف حاشیه و کادر انتخاب زمخت؛ نمایش انتخاب با هالهٔ رنگی ملایم هماهنگ با تم کیمیا و رامین.
 - اصلاح حالت پیش‌فرض کیمیا و افزودن بازخورد ثبت؛ حال فعلی و تاریخچه با به‌روزرسانی فوری React و بدون رفرش نمایش داده می‌شوند.
@@ -119,7 +122,7 @@
 
 # Us | ما دو نفر
 
-**App version:** `1.0.82.0` (four-part version; see [VERSIONING.md](VERSIONING.md)).
+**App version:** `1.0.84.0` (four-part version; see [VERSIONING.md](VERSIONING.md)).
 
 A bilingual Persian/English installable PWA for couples. Each couple uses **one dedicated shared Google account** on both partners' devices and one private Google Drive space.
 
