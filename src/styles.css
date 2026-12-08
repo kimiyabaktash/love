@@ -1299,3 +1299,18 @@ html.theme-kimia .personal-mood-card.kimia .mood-emoji-picker button.selected{
 .work-event-item .work-event-zone{color:#95816a;font-size:9px;}
 .work-event-item>div{display:grid;gap:3px;}
 @media(max-width:420px){.work-quick-chips{gap:5px}.work-quick-chips button{padding:6px 9px;font-size:9px}}
+
+/* v1.0.77.0 — grouped, borderless mood selector */
+.mood-categories{display:grid;gap:15px;margin:15px 0 18px}
+.mood-category{min-width:0}
+.mood-category>h4{margin:0 0 8px!important;padding:0 2px;color:var(--ink,#51465f);font-size:12px!important;font-weight:750;line-height:1.7}
+.mood-category-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px!important}
+.mood-category-grid button{min-width:0;min-height:82px!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:6px!important;padding:8px 4px!important;border:0!important;outline:0!important;border-radius:15px!important;background:transparent!important;box-shadow:none!important;color:var(--ink,#51465f);transition:background .18s ease,box-shadow .18s ease,transform .18s ease}
+.mood-category-grid button:hover{background:#f7f1f8!important}
+.mood-category-grid button.selected{border:0!important;outline:0!important;transform:translateY(-1px);background:linear-gradient(145deg,#fbeaf3,#f0eafd)!important;box-shadow:0 5px 16px rgba(160,112,160,.13)!important}
+.personal-mood-card.kimia .mood-category-grid button.selected{background:linear-gradient(145deg,#fce5f0,#f6eaf6)!important;box-shadow:0 5px 16px rgba(216,62,145,.14)!important}
+.personal-mood-card.ramin .mood-category-grid button.selected{background:linear-gradient(145deg,#e7f2fc,#edf0fb)!important;box-shadow:0 5px 16px rgba(76,145,190,.15)!important}
+.mood-category-grid button .mood-sticker{border:0!important;box-shadow:none!important;background:transparent!important;width:38px;height:38px;font-size:24px!important}
+.mood-category-grid button small{display:block!important;max-width:100%;font-size:10px!important;line-height:1.45!important;text-align:center;overflow-wrap:anywhere}
+@media(max-width:620px){.mood-category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:380px){.mood-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mood-category-grid button{min-height:76px!important}}
