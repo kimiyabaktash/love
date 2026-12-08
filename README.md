@@ -1,3 +1,7 @@
+### 1.0.75.0
+- تکمیل بازهٔ معادل میلادی/شمسی زیر عنوان ماه با نمایش روز، ماه و سال ابتدا و انتهای بازه؛ عنوان ماه میلادی نیز با زبان رابط هماهنگ شد.
+- بازبینی تقویم دونفره، تب‌های حال، تاریخچهٔ شخصی/فقط‌خواندنی طرف مقابل، فعالیت‌های اخیر و فرم زمان‌بندی؛ قابلیت‌های قبلی حفظ شدند.
+
 ### 1.0.74.0
 - بهبود فرم کار/جلسه با نمایش خوانای صبح/عصر، ثبت منطقهٔ زمانی و نمایش ساعت معادل ایران/ونکوور برای طرف مقابل.
 - افزودن چیپ‌های سریع «جلسه»، «کلاس»، «شیفت کاری» و «کار شخصی»، حذف فهرست تکراری برنامه‌های ثبت‌شده و افزایش کنتراست دکمهٔ ثبت.
@@ -87,7 +91,7 @@
 
 # Us | ما دو نفر
 
-**App version:** `1.0.72.0` (four-part version; see [VERSIONING.md](VERSIONING.md)).
+**App version:** `1.0.75.0` (four-part version; see [VERSIONING.md](VERSIONING.md)).
 
 A bilingual Persian/English installable PWA for couples. Each couple uses **one dedicated shared Google account** on both partners' devices and one private Google Drive space.
 
