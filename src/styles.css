@@ -1494,3 +1494,29 @@ html.theme-kimia .personal-mood-card.ramin .mood-category-grid button.selected{
  .calendar-date-references span{font-size:9px!important}
  .calendar-date-references b{font-size:8px}
 }
+
+
+/* Calendar refinements — 1.0.86.0 */
+.work-owner-label{display:flex;align-items:center;gap:5px;width:max-content;max-width:100%;margin:0 0 12px;padding:6px 10px;border:1px solid #e6e0e8;border-radius:10px;background:#fff;color:#817586;font-size:11px}
+.work-owner-label strong{color:#62566b;font-weight:800}
+.calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-head-work{background:linear-gradient(115deg,#edf3f5,#f2eff5)!important;border-color:#d7e0e4!important}
+.calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-head-work h3,
+.calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-head-work p{color:#536d79!important}
+.calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-head-work .calendar-month-nav strong{color:#536d79!important}
+.calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-day.selected{background:#6f8f9d!important;border-color:#6f8f9d!important;box-shadow:0 3px 10px rgba(91,124,139,.18)!important}
+.calendar-card:has(.work-event-form[data-owner="Ramin"]) .dot-work{background:#7895a2!important}
+.calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-card{--calendar-accent:#6f8f9d}
+.calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-tab-panel{--calendar-accent:#6f8f9d!important;--calendar-soft:#edf3f5!important;--calendar-ink:#536d79!important}
+.calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-tab-panel .primary-button{background:#6f8f9d!important;border-color:#6f8f9d!important}
+.calendar-card:has(.work-event-form[data-owner="Ramin"]) .work-event-form{border-color:#dce4e7!important;background:linear-gradient(135deg,#f7f8f7,#f0f4f5)!important}
+.calendar-card:has(.work-event-form[data-owner="Ramin"]) .work-event-icon{background:#e3edf0!important;color:#607f8c!important}
+.calendar-card:has(.work-event-form[data-owner="Ramin"]) .work-event-item{border-color:#dce5e8!important}
+.calendar-card:has(.calendar-head-period) .dot-period{background:#d78ca8!important}
+.calendar-card:has(.calendar-head-period) .dot-pms{background:#a995c2!important}
+.calendar-card:has(.calendar-head-period) .calendar-day.cycle-period-day{background:#fbf0f3!important;border-color:#e9cbd6!important}
+.calendar-card:has(.calendar-head-period) .calendar-day.cycle-pms-day{background:#f4f0f8!important;border-color:#ddd4e9!important}
+.calendar-card:has(.calendar-head-period) .calendar-day.cycle-period-day strong{color:#a96f86!important}
+.calendar-card:has(.calendar-head-period) .calendar-day.cycle-pms-day strong{color:#88749f!important}
+.cycle-legend .legend-period{background:#d78ca8!important}
+.cycle-legend .legend-pms{background:#a995c2!important}
+@media(max-width:560px){.work-owner-label{margin-bottom:10px}}
