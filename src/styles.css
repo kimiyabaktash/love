@@ -1468,3 +1468,14 @@ html.theme-kimia .personal-mood-card.ramin .mood-category-grid button.selected{
 .mood-saved-feedback{margin:0;padding:8px 10px;border-radius:11px;background:rgba(255,255,255,.58);color:#6d5574;font-size:11px;text-align:center}
 @media(max-width:620px){.mood-category-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important}.mood-category-grid button{min-height:65px!important;padding:4px 1px!important}.mood-category-grid button .mood-sticker{width:29px!important;height:29px!important;font-size:21px!important}.mood-category-grid button small{font-size:8.5px!important}}
 @media(max-width:380px){.mood-category-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:3px!important}.mood-category-grid button{min-height:62px!important;padding:3px 1px!important}.mood-category-grid button .mood-sticker{font-size:19px!important}.mood-category-grid button small{font-size:7.8px!important}}
+
+/* Calendar detail-first layout: keep the selected date and active panel above the month grid. */
+.calendar-card{display:flex;flex-direction:column}
+.calendar-card>.calendar-head{order:0}
+.calendar-card>.calendar-selected-date{order:1}
+.calendar-card>.calendar-tab-panel{order:2}
+.calendar-card>.calendar-weekdays{order:3}
+.calendar-card>.calendar-grid{order:4}
+.calendar-card>.calendar-legend{order:5}
+.calendar-card>.calendar-selected-date{margin-top:12px}
+.calendar-card>.calendar-tab-panel{padding-top:8px}
