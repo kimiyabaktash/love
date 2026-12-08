@@ -184,7 +184,7 @@ function writeLocal(value: LocalState): Promise<void> {
   return writeQueue
 }
 
-const moodGroups = [
+const moodGroups: { id: string; title: string; en: string; items: { emoji: string; label: string; en: string }[] }[] = [
   { id:'good', title:'حس‌های خوب و پرانرژی', en:'Good & uplifting', items:[
     { emoji:'🥰', label:'عاشق و خوشحال', en:'In love & happy' },
     { emoji:'⚡', label:'پرانرژی / ذوق‌زده', en:'Energetic / excited' },
@@ -207,7 +207,7 @@ const moodGroups = [
     { emoji:'😵‍💫', label:'کلافه / استرسی', en:'Overwhelmed / stressed' },
     { emoji:'🤒', label:'بیمار', en:'Unwell' },
   ]},
-] as const
+]
 const moods = moodGroups.flatMap(group => group.items)
 
 const dailyPoems = [
