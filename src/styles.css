@@ -1544,3 +1544,77 @@ html.theme-kimia .personal-mood-card.ramin .mood-category-grid button.selected{
  .calendar-date-references>span b{font-size:10px}
  .calendar-day .calendar-secondary-date{font-size:9px!important;left:4px;bottom:5px}
 }
+
+ 
+/* v1.0.88.0 — calm turquoise theme for Ramin */
+html.profile-ramin{
+  --ramin-accent:#70AAA9;
+  --ramin-accent-strong:#477F82;
+  --ramin-soft:#EAF4F2;
+  --ramin-soft-deep:#DCEDEA;
+  --ramin-border:#C9E0DC;
+  --ramin-ink:#45696B;
+}
+html.profile-ramin .brand-mark{
+  background:linear-gradient(135deg,#80B9B5 0%,#659DA3 100%)!important;
+  box-shadow:0 7px 20px rgba(91,151,151,.22)!important;
+}
+html.profile-ramin .brand-mark svg{color:#fff!important}
+html.profile-ramin .profile-indicator.profile-ramin{
+  color:#416F73!important;
+  background:#E5F1EF!important;
+  border:1px solid #C8DFDB!important;
+}
+html.profile-ramin .profile-indicator.profile-ramin svg{color:#5B9695!important}
+html.profile-ramin .profile-ramin,
+html.profile-ramin .profile-indicator.profile-ramin{--profile-accent:#70AAA9}
+html.profile-ramin .primary-button{
+  background:linear-gradient(110deg,#6FA8A8,#82B8B0)!important;
+  border-color:#6FA8A8!important;
+  color:#fff!important;
+}
+html.profile-ramin .nav-item.active{
+  background:#E8F2F0!important;color:#477F82!important;
+}
+html.profile-ramin .text-button,
+html.profile-ramin .setting-row strong{color:#5B898A!important}
+html.profile-ramin .icon-bubble.blue{
+  background:#E7F2F0!important;color:#568D8D!important;
+}
+html.profile-ramin .personal-mood-card.ramin .mood-category-grid button.selected{
+  background:rgba(211,235,229,.72)!important;color:#416F73!important;
+  box-shadow:0 0 16px 4px rgba(91,151,145,.13)!important;
+}
+html.profile-ramin .mood-category-grid button.selected{
+  color:#416F73!important;
+}
+html.profile-ramin .calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-head-work{
+  background:linear-gradient(115deg,#EAF4F2,#F1F5F3)!important;
+  border-color:#C9E0DC!important;
+}
+html.profile-ramin .calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-head-work h3,
+html.profile-ramin .calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-head-work p,
+html.profile-ramin .calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-head-work .calendar-month-nav strong{
+  color:#456F70!important;
+}
+html.profile-ramin .calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-day.selected{
+  background:#6D9F9F!important;border-color:#6D9F9F!important;
+  box-shadow:0 3px 10px rgba(86,139,137,.17)!important;
+}
+html.profile-ramin .calendar-card:has(.work-event-form[data-owner="Ramin"]) .dot-work{background:#79AAA6!important}
+html.profile-ramin .calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-tab-panel{
+  --calendar-accent:#6D9F9F!important;--calendar-soft:#EAF4F2!important;--calendar-ink:#456F70!important;
+}
+html.profile-ramin .calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-tab-panel .primary-button{
+  background:#6D9F9F!important;border-color:#6D9F9F!important;
+}
+html.profile-ramin .calendar-card:has(.work-event-form[data-owner="Ramin"]) .work-event-form{
+  border-color:#D2E4E0!important;background:linear-gradient(135deg,#F8FAF8,#EEF5F2)!important;
+}
+html.profile-ramin .calendar-card:has(.work-event-form[data-owner="Ramin"]) .work-event-icon{
+  background:#E2EFEC!important;color:#527F80!important;
+}
+html.profile-ramin .calendar-card:has(.work-event-form[data-owner="Ramin"]) .work-event-item{border-color:#D2E4E0!important}
+html.profile-ramin .personal-mood-card.ramin .mood-saved-feedback{
+  background:#EDF5F2!important;color:#456F70!important;
+}
