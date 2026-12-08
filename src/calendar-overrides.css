@@ -191,3 +191,78 @@
   color:#fff!important;
   stroke:currentColor!important;
 }
+
+
+/* One identical calendar skin for Kimia and Ramin.
+   Work & Meetings always uses the same vivid orange accent in either profile. */
+.calendar-card:has(.calendar-head-work){
+  --cal:#df710d!important;
+  --cal2:#f39424!important;
+  --cal-soft:#fff1dc!important;
+  --cal-ink:#87400a!important;
+}
+.calendar-card:has(.calendar-head-work) .calendar-tabs-top{
+  background:#fff1dc!important;
+  border-color:#efc17e!important;
+}
+.calendar-card:has(.calendar-head-work) .calendar-tabs-top button[aria-selected="true"],
+.calendar-card:has(.calendar-head-work) .calendar-tabs-top button.active{
+  background:#df710d!important;
+  background-image:linear-gradient(115deg,#df710d,#f39424)!important;
+  border-color:#df710d!important;
+  color:#fff!important;
+  box-shadow:0 4px 14px rgba(223,113,13,.30)!important;
+}
+.calendar-card:has(.calendar-head-work) .calendar-tabs-top button[aria-selected="true"] *,
+.calendar-card:has(.calendar-head-work) .calendar-tabs-top button.active *{
+  color:#fff!important;
+  fill:currentColor!important;
+  stroke:currentColor!important;
+}
+.calendar-card:has(.calendar-head-work) .calendar-head{
+  background:linear-gradient(120deg,#fff1dc,#ffe0ad)!important;
+  border-color:#efc17e!important;
+}
+.calendar-card:has(.calendar-head-work) .calendar-head :is(h3,p,.muted){color:#78400f!important}
+.calendar-card:has(.calendar-head-work) .calendar-month-nav{
+  background:#ffe0ad!important;
+  border-color:#efc17e!important;
+}
+.calendar-card:has(.calendar-head-work) .calendar-month-nav strong,
+.calendar-card:has(.calendar-head-work) .calendar-month-nav strong small{color:#78400f!important}
+.calendar-card:has(.calendar-head-work) .calendar-month-nav button{
+  background:#fff!important;
+  color:#b75b08!important;
+  border-color:#efc17e!important;
+}
+.calendar-card:has(.calendar-head-work) .calendar-mode-switch{
+  background:#fff!important;
+  border-color:#efc17e!important;
+}
+.calendar-card:has(.calendar-head-work) .calendar-mode-switch button{color:#78400f!important}
+.calendar-card:has(.calendar-head-work) .calendar-mode-switch button.active{
+  background:linear-gradient(115deg,#df710d,#f39424)!important;
+  color:#fff!important;
+}
+.calendar-card:has(.calendar-head-work) .calendar-mode-switch button.active *{color:#fff!important}
+.calendar-card:has(.calendar-head-work) .calendar-day.selected{
+  background:linear-gradient(145deg,#df710d,#f39424)!important;
+  border-color:#df710d!important;
+  color:#fff!important;
+}
+.calendar-card:has(.calendar-head-work) .calendar-day.selected :is(strong,span,small,i,em,b){color:#fff!important}
+.calendar-card:has(.calendar-head-work) .calendar-selected-date{
+  background:linear-gradient(115deg,#fff1dc,#fff)!important;
+  border-color:#efc17e!important;
+}
+.calendar-card:has(.calendar-head-work) .calendar-selected-date>strong,
+.calendar-card:has(.calendar-head-work) .calendar-date-references{color:#49351f!important}
+.calendar-card:has(.calendar-head-work) .dot-work{background:#df710d!important}
+html.theme-ramin .calendar-card:has(.calendar-head-work) .calendar-tabs-top button[aria-selected="true"],
+html.theme-ramin .calendar-card:has(.calendar-head-work) .calendar-tabs-top button.active{
+  background:#df710d!important;
+  background-image:linear-gradient(115deg,#df710d,#f39424)!important;
+  color:#fff!important;
+}
+html.theme-ramin .calendar-card:has(.calendar-head-work) .calendar-tabs-top button[aria-selected="true"] *,
+html.theme-ramin .calendar-card:has(.calendar-head-work) .calendar-tabs-top button.active *{color:#fff!important}
