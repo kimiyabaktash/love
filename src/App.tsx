@@ -189,7 +189,7 @@ const moodGroups: { id: string; title: string; en: string; items: { emoji: strin
     { emoji:'🥰', label:'عاشق و خوشحال', en:'In love & happy' },
     { emoji:'⚡', label:'پرانرژی / ذوق‌زده', en:'Energetic / excited' },
     { emoji:'🌿', label:'آرام / شکرگزار', en:'Calm / grateful' },
-    { emoji:'🌤️', label:'امیدوار', en:'Hopeful' },
+    { emoji:'🌱', label:'در حال بهتر شدن', en:'Getting better' },
   ]},
   { id:'close', title:'حس‌های نزدیک به رابطه و دل', en:'Connection & closeness', items:[
     { emoji:'💭', label:'در فکر تو', en:'Thinking of you' },
