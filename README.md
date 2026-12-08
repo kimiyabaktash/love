@@ -1,4 +1,6 @@
-### 1.0.84.0
+### 1.0.85.0
+- انتقال کادر تاریخ سه‌گانه به بالای نام روزهای هفته و شبکهٔ ماه؛ انتقال مناسبت‌ها و فرم‌های ثبت به پایین تقویم.
+- کوتاه‌سازی عنوان تب‌ها و یکسان‌سازی ابعاد، فاصله‌ها، کنتراست و چیدمان RTL در موبایل.
 - انتقال تاریخ انتخاب‌شده و پنل جزئیات/فرم به بالای شبکهٔ ماه با حفظ امکان انتخاب روز از جدول.
 - تعیین تقویم و منطقهٔ زمانی ثبت بر اساس فرد انتخاب‌شده: کیمیا با تاریخ شمسی و Asia/Tehran، رامین با تاریخ میلادی و America/Regina؛ تبدیل زمان محلی به UTC بر پایهٔ منطقهٔ زمانی انتخاب‌شده.
 - نمایش ساعت برنامه در منطقهٔ زمانی صاحب برنامه و ساعت معادل طرف مقابل.
@@ -122,7 +124,7 @@
 
 # Us | ما دو نفر
 
-**App version:** `1.0.84.0` (four-part version; see [VERSIONING.md](VERSIONING.md)).
+**App version:** `1.0.85.0` (four-part version; see [VERSIONING.md](VERSIONING.md)).
 
 A bilingual Persian/English installable PWA for couples. Each couple uses **one dedicated shared Google account** on both partners' devices and one private Google Drive space.
 
