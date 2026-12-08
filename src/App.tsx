@@ -31,6 +31,7 @@ const counterpartTimeZone = (currentProfile: 'Kimia'|'Ramin') => currentProfile 
 const formatTimeZoneName = (timeZone: string, language: 'fa'|'en') => {
   const names: Record<string,{fa:string;en:string}> = { 'Asia/Tehran':{fa:'ایران · تهران',en:'Iran · Tehran'}, 'America/Vancouver':{fa:'کانادا · ونکوور',en:'Canada · Vancouver'}, 'America/Regina':{fa:'کانادا · رجاینا',en:'Canada · Regina'} }
   return names[timeZone]?.[language] ?? timeZone
+}
 const dateFromKey = (key: string) => new Date(key + 'T12:00:00')
 const relativeActivityTime = (instant: string, language: 'fa'|'en') => { const minutes=Math.max(0,Math.floor((Date.now()-new Date(instant).getTime())/60000)); if(minutes<1)return language==='fa'?'همین حالا':'Just now'; if(minutes<60)return language==='fa'?`${minutes} دقیقه پیش`:`${minutes} min ago`; const hours=Math.floor(minutes/60); if(hours<24)return language==='fa'?`${hours} ساعت پیش`:`${hours} hr ago`; const days=Math.floor(hours/24); if(days===1)return language==='fa'?'دیروز':'Yesterday'; if(days<7)return language==='fa'?`${days} روز پیش`:`${days} days ago`; return new Intl.DateTimeFormat(language==='fa'?'fa-IR':'en-CA',{dateStyle:'medium'}).format(new Date(instant)) }
 
