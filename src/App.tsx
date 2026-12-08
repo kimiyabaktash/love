@@ -324,7 +324,7 @@ export default function App() {
     setCalendarMode(mode)
     localStorage.setItem(`us-calendar-mode-${profile.toLowerCase()}`, mode)
   }
-  const [workOwner, setWorkOwner] = useState<'Kimia' | 'Ramin'>(profile)
+  const workOwner = profile
   const [workStart, setWorkStart] = useState('09:00')
   const [workEnd, setWorkEnd] = useState('10:00')
   const [workNote, setWorkNote] = useState('')
@@ -453,7 +453,6 @@ export default function App() {
   useEffect(() => {
     const saved = localStorage.getItem(`us-calendar-mode-${profile.toLowerCase()}`)
     setCalendarMode(saved === 'persian' || saved === 'gregorian' ? saved : profile === 'Kimia' ? 'persian' : 'gregorian')
-    setWorkOwner(profile)
   }, [profile])
   const monthStart = useMemo(() => calendarMode === 'persian' ? getPersianMonthStart(calendarAnchor) : new Date(calendarAnchor.getFullYear(), calendarAnchor.getMonth(), 1), [calendarAnchor, calendarMode])
   const monthCells = useMemo(() => {
