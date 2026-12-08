@@ -1469,13 +1469,28 @@ html.theme-kimia .personal-mood-card.ramin .mood-category-grid button.selected{
 @media(max-width:620px){.mood-category-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important}.mood-category-grid button{min-height:65px!important;padding:4px 1px!important}.mood-category-grid button .mood-sticker{width:29px!important;height:29px!important;font-size:21px!important}.mood-category-grid button small{font-size:8.5px!important}}
 @media(max-width:380px){.mood-category-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:3px!important}.mood-category-grid button{min-height:62px!important;padding:3px 1px!important}.mood-category-grid button .mood-sticker{font-size:19px!important}.mood-category-grid button small{font-size:7.8px!important}}
 
-/* Calendar detail-first layout: keep the selected date and active panel above the month grid. */
+/* Calendar reading order: date references, weekdays, month grid, then occasions and entry forms. */
 .calendar-card{display:flex;flex-direction:column}
 .calendar-card>.calendar-head{order:0}
-.calendar-card>.calendar-selected-date{order:1}
-.calendar-card>.calendar-tab-panel{order:2}
-.calendar-card>.calendar-weekdays{order:3}
-.calendar-card>.calendar-grid{order:4}
-.calendar-card>.calendar-legend{order:5}
-.calendar-card>.calendar-selected-date{margin-top:12px}
-.calendar-card>.calendar-tab-panel{padding-top:8px}
+.calendar-card>.calendar-selected-date{order:1;margin-top:12px}
+.calendar-card>.calendar-weekdays{order:2;margin-top:16px}
+.calendar-card>.calendar-grid{order:3}
+.calendar-card>.calendar-legend{order:4}
+.calendar-card>.calendar-tab-panel{order:5;padding-top:8px}
+.calendar-date-references{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px!important;margin-top:10px}
+.calendar-date-references span{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:10px!important;line-height:1.6}
+.calendar-date-references b{font-size:9px;color:#927ba7}
+.calendar-tabs-top{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px!important;width:100%;overflow:visible!important;scrollbar-width:none;margin:12px 0 0!important;padding:5px!important}
+.calendar-tabs-top button{display:flex;flex-direction:row!important;align-items:center;justify-content:center;gap:6px!important;min-width:0;min-height:42px;padding:8px 5px!important;border:1px solid #e8e1f0!important;border-radius:12px!important;background:#fff!important;font-size:11px!important;line-height:1.35;white-space:normal!important;text-align:center}
+.calendar-tabs-top button span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.calendar-tabs-top button svg{flex:0 0 auto;width:15px;height:15px}
+.calendar-tabs-top button.active,.calendar-tabs-top button[aria-selected="true"]{background:#174b78!important;border-color:#174b78!important;color:#fff!important}
+.calendar-tabs-top button.active span,.calendar-tabs-top button.active svg,.calendar-tabs-top button[aria-selected="true"] span,.calendar-tabs-top button[aria-selected="true"] svg{color:#fff!important}
+@media(max-width:560px){
+ .calendar-tabs-top{gap:5px!important;padding:4px!important}
+ .calendar-tabs-top button{gap:4px!important;padding:8px 3px!important;font-size:9px!important;min-height:40px}
+ .calendar-tabs-top button svg{width:13px;height:13px}
+ .calendar-date-references{gap:5px!important}
+ .calendar-date-references span{font-size:9px!important}
+ .calendar-date-references b{font-size:8px}
+}
