@@ -775,3 +775,117 @@ html:root .app-shell .calendar-palette-work .work-event-form .primary-button,
 html:root .app-shell .calendar-palette-work .work-event-form button[type="submit"] {
   background:#EA580C!important; color:#FFFFFF!important; border-color:#EA580C!important;
 }
+
+
+/* 1.0.101.0 — distinguish period from PMS and refresh work-card surfaces.
+   Shared selectors intentionally apply identically to Kimia and Ramin. */
+
+/* Period = vivid rose-red; PMS = distinct violet. Day halos and legend dots
+   use exactly the same colors as the markers inside the calendar cells. */
+html:root .app-shell .calendar-card.calendar-palette-period .calendar-day.cycle-period-day:not(.selected) {
+  background:linear-gradient(145deg,#FFF1F2 0%,#FFE4E6 100%)!important;
+  border-color:#FDA4AF!important;
+  box-shadow:inset 0 0 0 1px #FECDD3,0 3px 10px #E11D4818!important;
+}
+html:root .app-shell .calendar-card.calendar-palette-period .calendar-day.cycle-pms-day:not(.selected) {
+  background:linear-gradient(145deg,#FAF5FF 0%,#F3E8FF 100%)!important;
+  border-color:#D8B4FE!important;
+  box-shadow:inset 0 0 0 1px #E9D5FF,0 3px 10px #9333EA18!important;
+}
+html:root .app-shell .calendar-card.calendar-palette-period .calendar-day.cycle-period-day:not(.selected) strong {
+  color:#9F1239!important;
+}
+html:root .app-shell .calendar-card.calendar-palette-period .calendar-day.cycle-pms-day:not(.selected) strong {
+  color:#6B21A8!important;
+}
+html:root .app-shell .calendar-card.calendar-palette-period .dot-period,
+html:root .app-shell .calendar-card.calendar-palette-period .legend-period {
+  background:#E11D48!important;
+  box-shadow:0 0 0 2px #FFE4E6!important;
+}
+html:root .app-shell .calendar-card.calendar-palette-period .dot-pms,
+html:root .app-shell .calendar-card.calendar-palette-period .legend-pms {
+  background:#9333EA!important;
+  box-shadow:0 0 0 2px #F3E8FF!important;
+}
+
+/* A selected day keeps the active calendar's magenta fill and white numerals;
+   only the two tiny phase markers remain individually identifiable. */
+html:root .app-shell .calendar-card.calendar-palette-period .calendar-day.selected .dot-period {
+  background:#E11D48!important;box-shadow:0 0 0 1px #FFFFFF!important;
+}
+html:root .app-shell .calendar-card.calendar-palette-period .calendar-day.selected .dot-pms {
+  background:#9333EA!important;box-shadow:0 0 0 1px #FFFFFF!important;
+}
+
+/* Fresh sky-blue surfaces for the work calendar, shared on both profiles.
+   The orange active tab/day and orange save action remain unchanged. */
+html:root .app-shell .calendar-card.calendar-palette-work {
+  background:linear-gradient(155deg,#F8FCFF 0%,#F1F9FF 58%,#F7FBFF 100%)!important;
+  border-color:#C7E7F7!important;
+  box-shadow:0 10px 28px #38A8D51A!important;
+}
+html:root .app-shell .calendar-card.calendar-palette-work .calendar-head-work {
+  background:linear-gradient(115deg,#E6F6FF 0%,#EAFBFF 52%,#F0F9FF 100%)!important;
+  border-color:#A9DDF3!important;
+}
+html:root .app-shell .calendar-card.calendar-palette-work .calendar-head-work :is(h3,p,.muted) {
+  color:#164E68!important;opacity:1!important;
+}
+html:root .app-shell .calendar-card.calendar-palette-work .calendar-head-work .calendar-month-nav {
+  background:linear-gradient(120deg,#DDF3FF,#EAF9FF)!important;
+  border-color:#A9DDF3!important;
+}
+html:root .app-shell .calendar-card.calendar-palette-work .calendar-head-work .calendar-month-nav strong,
+html:root .app-shell .calendar-card.calendar-palette-work .calendar-head-work .calendar-month-nav small {
+  color:#164E68!important;opacity:1!important;
+}
+html:root .app-shell .calendar-card.calendar-palette-work .work-event-form,
+html:root .app-shell .calendar-card.calendar-palette-work .work-event-item {
+  background:linear-gradient(135deg,#F0F9FF 0%,#E7F6FF 58%,#F4FBFF 100%)!important;
+  border:1px solid #B6E0F3!important;
+  box-shadow:0 5px 16px #269BC414!important;
+}
+html:root .app-shell .calendar-card.calendar-palette-work .work-event-form :is(h4,label,.work-timezone-note,.work-time-human),
+html:root .app-shell .calendar-card.calendar-palette-work .work-event-item :is(strong,small,span) {
+  color:#164E68!important;opacity:1!important;
+}
+html:root .app-shell .calendar-card.calendar-palette-work .work-event-form .work-timezone-note {
+  background:linear-gradient(100deg,#DDF3FF,#EAF9FF)!important;
+  border:1px solid #B6E0F3!important;
+  color:#164E68!important;
+}
+html:root .app-shell .calendar-card.calendar-palette-work .work-event-form .work-timezone-note b {
+  color:#0C4A6E!important;
+}
+html:root .app-shell .calendar-card.calendar-palette-work .work-event-form :is(input,select,textarea) {
+  background:#FFFFFF!important;color:#1F2937!important;
+  border:1px solid #9ED4EC!important;
+  box-shadow:inset 0 1px 2px #0C4A6E0A!important;
+}
+html:root .app-shell .calendar-card.calendar-palette-work .work-event-form :is(input,select,textarea)::placeholder {
+  color:#64748B!important;opacity:1!important;
+}
+html:root .app-shell .calendar-card.calendar-palette-work .work-quick-chips button {
+  background:linear-gradient(135deg,#DDF3FF,#C9ECFF)!important;
+  border:1px solid #80C9EA!important;color:#075985!important;
+  box-shadow:0 2px 7px #0284C71A!important;
+}
+html:root .app-shell .calendar-card.calendar-palette-work .work-quick-chips button:hover,
+html:root .app-shell .calendar-card.calendar-palette-work .work-quick-chips button:focus-visible {
+  background:#0284C7!important;border-color:#0284C7!important;
+  color:#FFFFFF!important;outline-color:#0284C7!important;
+}
+html:root .app-shell .calendar-card.calendar-palette-work .work-event-form .work-save-button:not(:disabled),
+html:root .app-shell .calendar-card.calendar-palette-work .work-event-form button[type="submit"]:not(:disabled) {
+  background:linear-gradient(110deg,#EA580C,#F97316)!important;
+  border-color:#C2410C!important;color:#FFFFFF!important;
+  box-shadow:0 4px 12px #EA580C38!important;
+}
+html:root .app-shell .calendar-card.calendar-palette-work .work-event-form .work-save-button:disabled {
+  background:#FED7AA!important;border-color:#FDBA74!important;color:#7C2D12!important;
+}
+html:root .app-shell .calendar-card.calendar-palette-work .work-event-icon {
+  background:linear-gradient(135deg,#CFF0FF,#B7E6FA)!important;
+  color:#075985!important;border:1px solid #9EDAF2!important;
+}
