@@ -530,10 +530,20 @@ export default function App() {
     setSelectedCalendarDate(localDateKey(next))
   }
   const addMood = (owner: 'Kimia'|'Ramin', emoji: string, label: string) => {
-    setData((current) => ({ ...current, moods: [{ id: crypto.randomUUID(), owner, emoji, label, note: moodNotes[owner] || '', createdAt: new Date().toISOString() }, ...current.moods] }))
+    const createdAt = new Date().toISOString()
+    setData((current) => ({ ...current, moods: [{ id: crypto.randomUUID(), owner, creator: owner, userId: owner, emoji, label, note: moodNotes[owner] || '', createdAt }, ...current.moods] }))
     setMoodNotes((old) => ({ ...old, [owner]: '' }))
   }
-  const deleteMood = (id: string) => { if (!data.moods.some((item) => item.id === id && item.owner === profile)) return; setData((current) => ({ ...current, moods: current.moods.filter((item) => !(item.id === id && item.owner === profile)) })); setSelectedMoodIds((current) => current.filter((item) => item !== id)) }
+  // Explicit history cleanup; setData stamps a sync tombstone so the
+  // deleted record cannot be restored by a later merge from the other phone.
+  const deleteMood = (id: string) => {
+    const target = data.moods.find((item) => item.id === id)
+    if (!target) return
+    const author = target.owner === 'Ramin' ? 'رامین' : target.owner === 'Kimia' ? 'کیمیا' : 'کاربر دیگر'
+    if (!window.confirm(tr('ثبت حالِ '+author+' از تاریخچه مشترک حذف شود؟ این حذف به گوشی دیگر هم همگام می‌شود.','Delete this '+author+' mood entry from shared history? The deletion will sync to the other phone.'))) return
+    setData((current) => ({ ...current, moods: current.moods.filter((item) => item.id !== id) }))
+    setSelectedMoodIds((current) => current.filter((item) => item !== id))
+  }
   const deleteSelectedMoods = () => { const ownIds = selectedMoodIds.filter((id) => data.moods.some((item) => item.id === id && item.owner === profile)); if (!ownIds.length) return; const ids = new Set(ownIds); setData((current) => ({ ...current, moods: current.moods.filter((item) => item.owner !== profile || !ids.has(item.id)) })); setSelectedMoodIds((current) => current.filter((id) => !ids.has(id))) }
   const deleteOwnMoodHistory = () => { const count = data.moods.filter((item) => item.owner === profile).length; if (!count || !window.confirm(tr('تمام تاریخچه حال شخصی شما ('+count+' مورد) برای همیشه حذف شود؟ این کار قابل بازگشت نیست.','Permanently delete all '+count+' of your personal mood entries? This cannot be undone.'))) return; setData((current) => ({ ...current, moods: current.moods.filter((item) => item.owner !== profile) })); setSelectedMoodIds((current) => current.filter((id) => !data.moods.some((item) => item.id === id && item.owner === profile))) }
   const addDream = () => {
@@ -863,7 +873,7 @@ export default function App() {
           <div className="partner-mood-status">{latest&&localDateKey(new Date(latest.createdAt))===localDateKey(new Date())?<span className="partner-checked-today">● {tr('امروز ثبت کرده','Checked in today')}</span>:<span>{tr('آخرین وضعیت ثبت‌شده','Latest shared status')}</span>}</div>
         </article>})()}
         <div className="mood-history mood-history-compact mood-partner-history"><div className="mood-history-toolbar"><div><h4>{profile==='Kimia'?tr('تاریخچه حال رامین','Ramin’s mood history'):tr('تاریخچه حال کیمیا','Kimia’s mood history')}</h4><small>{data.moods.filter(m=>m.owner!==(profile)).length} {tr('ثبت · فقط مشاهده','entries · view only')}</small></div></div>
-          {data.moods.filter(m=>m.owner!==(profile)).length===0?<p className="muted">{tr('هنوز حالی از طرف مقابل ثبت نشده است.','No partner mood entries yet.')}</p>:data.moods.filter(m=>m.owner!==(profile)).slice().sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).slice(0,showAllMoodHistory?data.moods.length:5).map(m=><div id={'activity-mood-'+m.id} className={'mood-history-row '+(m.owner==='Kimia'?'kimia':'ramin')} key={m.id}><span className="mood-history-spacer"/><span className="mood-sticker mood-sticker-history">{m.emoji}</span><div><b>{language==='fa'?m.label:(moods.find(x=>x.label===m.label)?.en??m.label)}</b><small className={'mood-owner-tag '+(m.owner==='Kimia'?'kimia':'ramin')}>🔒 {m.owner==='Kimia'?tr('ثبت کیمیا · فقط مشاهده','By Kimia · view only'):tr('ثبت رامین · فقط مشاهده','By Ramin · view only')}</small><small>{m.note||'—'} · {new Intl.DateTimeFormat(language==='fa'?'fa-IR':'en-CA',{dateStyle:'medium',timeStyle:'short'}).format(new Date(m.createdAt))}</small></div></div>)}
+          {data.moods.filter(m=>m.owner!==(profile)).length===0?<p className="muted">{tr('هنوز حالی از طرف مقابل ثبت نشده است.','No partner mood entries yet.')}</p>:data.moods.filter(m=>m.owner!==(profile)).slice().sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).slice(0,showAllMoodHistory?data.moods.length:5).map(m=><div id={'activity-mood-'+m.id} className={'mood-history-row '+(m.owner==='Kimia'?'kimia':'ramin')} key={m.id}><span className="mood-history-spacer"/><span className="mood-sticker mood-sticker-history">{m.emoji}</span><div><b>{language==='fa'?m.label:(moods.find(x=>x.label===m.label)?.en??m.label)}</b><small className={'mood-owner-tag '+(m.owner==='Kimia'?'kimia':'ramin')}>🔒 {m.owner==='Kimia'?tr('ثبت کیمیا · فقط مشاهده','By Kimia · view only'):tr('ثبت رامین · فقط مشاهده','By Ramin · view only')}</small><small>{m.note||'—'} · {new Intl.DateTimeFormat(language==='fa'?'fa-IR':'en-CA',{dateStyle:'medium',timeStyle:'short'}).format(new Date(m.createdAt))}</small></div><button type="button" className="icon-delete mood-history-delete" aria-label={tr('حذف این ثبت از تاریخچه مشترک','Remove this entry from shared history')} title={tr('حذف از تاریخچه مشترک','Delete from shared history')} onClick={()=>deleteMood(m.id)}><Trash2 size={15}/></button></div>)}
         </div>
       </div>}
       {moodTab==='relationship' && <div className="mood-tab-panel"><section className="relationship-card relationship-engine">
