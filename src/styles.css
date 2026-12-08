@@ -1520,3 +1520,27 @@ html.theme-kimia .personal-mood-card.ramin .mood-category-grid button.selected{
 .cycle-legend .legend-period{background:#d78ca8!important}
 .cycle-legend .legend-pms{background:#a995c2!important}
 @media(max-width:560px){.work-owner-label{margin-bottom:10px}}
+
+
+/* Calendar date readability — 1.0.87.0 */
+.calendar-selected-date{color:#493b55!important}
+.calendar-selected-date>strong{color:#4e365f!important;font-weight:800;white-space:nowrap;direction:ltr;unicode-bidi:plaintext;font-size:clamp(13px,3.5vw,20px);line-height:1.5;max-width:100%;overflow-x:auto;scrollbar-width:thin}
+.calendar-date-references{display:grid!important;grid-template-columns:minmax(0,1fr);gap:8px!important;color:#4f435a!important}
+.calendar-date-references>span{display:flex;align-items:baseline;gap:8px;min-width:0;color:#4f435a!important;font-size:12px!important;line-height:1.65;white-space:nowrap}
+.calendar-date-references>span b{flex:0 0 auto;color:#49304f!important;font-size:11px;font-weight:800}
+.calendar-day .calendar-secondary-date{color:#65566f!important;font-size:10px!important;font-weight:800!important;text-shadow:0 1px 0 #fff;letter-spacing:.1px}
+.calendar-day strong{color:#3d304b!important;font-weight:800!important}
+.calendar-day.selected{background:#6f6381!important;border-color:#6f6381!important}
+.calendar-day.selected strong,.calendar-day.selected>span:not(.calendar-day-dots),.calendar-day.selected .calendar-secondary-date{color:#fff!important;text-shadow:0 1px 1px rgba(30,20,40,.22)!important}
+.calendar-day.selected .calendar-day-dots i{box-shadow:0 0 0 1px rgba(255,255,255,.95)!important}
+.calendar-card:has(.calendar-head-events) .calendar-day.selected{background:#246b83!important;border-color:#246b83!important}
+.calendar-card:has(.calendar-head-period) .calendar-day.selected{background:#87566f!important;border-color:#87566f!important}
+.calendar-card:has(.calendar-head-work) .calendar-day.selected{background:#6f7f87!important;border-color:#6f7f87!important}
+.calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-day.selected{background:#607e8b!important;border-color:#607e8b!important}
+@media(max-width:560px){
+ .calendar-selected-date{padding:12px}
+ .calendar-selected-date>strong{font-size:clamp(12px,3.4vw,16px);letter-spacing:-.2px}
+ .calendar-date-references>span{font-size:11px!important}
+ .calendar-date-references>span b{font-size:10px}
+ .calendar-day .calendar-secondary-date{font-size:9px!important;left:4px;bottom:5px}
+}
