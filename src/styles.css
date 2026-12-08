@@ -1497,8 +1497,6 @@ html.theme-kimia .personal-mood-card.ramin .mood-category-grid button.selected{
 
 
 /* Calendar refinements — 1.0.86.0 */
-.work-owner-label{display:flex;align-items:center;gap:5px;width:max-content;max-width:100%;margin:0 0 12px;padding:6px 10px;border:1px solid #e6e0e8;border-radius:10px;background:#fff;color:#817586;font-size:11px}
-.work-owner-label strong{color:#62566b;font-weight:800}
 .calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-head-work{background:linear-gradient(115deg,#edf3f5,#f2eff5)!important;border-color:#d7e0e4!important}
 .calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-head-work h3,
 .calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-head-work p{color:#536d79!important}
