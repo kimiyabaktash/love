@@ -1274,3 +1274,13 @@ html.theme-kimia .personal-mood-card.kimia .mood-emoji-picker button.selected{
 .mood-history-row.kimia .mood-sticker-history{background:linear-gradient(145deg,#FCE7F3,#F2E9FF);border-color:#F3C9DF;}
 .mood-history-row.ramin .mood-sticker-history{background:linear-gradient(145deg,#E4F4F7,#E5EDFF);border-color:#C8E3EA;}
 @media(max-width:380px){.mood-emoji-picker button .mood-sticker{width:36px;height:36px;font-size:20px}.mood-current .mood-sticker-current{width:44px;height:44px}}
+
+
+/* 1.0.73.0 — clear ownership and deletion affordances in mood history. */
+.mood-history-compact .mood-history-actions .mood-delete-selected:not(:disabled){background:linear-gradient(110deg,#9D70C8,#C16C9D)!important;color:#fff!important;border:1px solid #9867B8!important;font-weight:750;box-shadow:0 3px 9px #9D70C82b;}
+.mood-history-compact .mood-history-actions .mood-clear-all:not(:disabled){background:#FFF0F1!important;color:#B33E55!important;border:1px solid #EAB7C0!important;padding-inline:11px;}
+.mood-history-compact .mood-history-actions button:disabled{opacity:1!important;cursor:not-allowed!important;background:#F0EDF2!important;color:#A39AAA!important;border:1px solid #E2DDE5!important;box-shadow:none!important;}
+.mood-partner-history .mood-owner-tag{display:inline-flex;width:max-content;max-width:100%;align-items:center;padding:3px 7px;border-radius:8px;font-size:9px;font-weight:750;line-height:1.5;white-space:normal;}
+.mood-partner-history .mood-owner-tag.kimia{background:#FCEAF4;color:#A83270;}
+.mood-partner-history .mood-owner-tag.ramin{background:#E7F3F8;color:#286F86;}
+.mood-partner-history .mood-history-row>div{gap:4px;}
