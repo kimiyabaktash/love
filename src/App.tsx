@@ -238,9 +238,10 @@ export default function App() {
   useEffect(() => { if (activityStorageProfile === profile) localStorage.setItem(`us-activity-read-${profile.toLowerCase()}`, JSON.stringify(activityReadIds)) }, [profile, activityStorageProfile, activityReadIds])
   useEffect(() => { if (activityStorageProfile === profile) localStorage.setItem(`us-activity-dismissed-${profile.toLowerCase()}`, JSON.stringify(activityDismissedIds)) }, [profile, activityStorageProfile, activityDismissedIds])
   useEffect(() => { if (!activityTarget) return; const target = document.getElementById(activityTarget); if (target) { target.scrollIntoView({ behavior: 'smooth', block: 'center' }); target.classList.add('activity-target-highlight'); window.setTimeout(() => target.classList.remove('activity-target-highlight'), 1800) } setActivityTarget(null) }, [section, activityTarget])
-  const [moodEmoji, setMoodEmoji] = useState<Record<string,string>>({Kimia:'🥰',Ramin:'😊'})
+  const [moodEmoji, setMoodEmoji] = useState<Record<string,string>>({Kimia:'😍',Ramin:'😊'})
   const [moodLabel, setMoodLabel] = useState<Record<string,string>>({Kimia:'عاشق و خوشحال',Ramin:'خوبم'})
   const [moodNotes, setMoodNotes] = useState<Record<string,string>>({Kimia:'',Ramin:''})
+  const [moodSavedNotice, setMoodSavedNotice] = useState('')
   const [quoteIndex, setQuoteIndex] = useState(() => {
     const today = localDateKey(new Date())
     const profileKey = profile.toLowerCase()
@@ -524,8 +525,14 @@ export default function App() {
   }
   const addMood = (owner: 'Kimia'|'Ramin', emoji: string, label: string) => {
     const createdAt = new Date().toISOString()
-    setData((current) => ({ ...current, moods: [{ id: crypto.randomUUID(), owner, creator: owner, userId: owner, emoji, label, note: moodNotes[owner] || '', createdAt }, ...current.moods] }))
+    const entry: MoodEntry = { id: crypto.randomUUID(), owner, creator: owner, userId: owner, emoji, label, note: moodNotes[owner] || '', createdAt }
+    // Optimistically prepend the entry to React state: the current mood,
+    // today's status, and the history all update in the same render.
+    setData((current) => ({ ...current, moods: [entry, ...current.moods] }))
     setMoodNotes((old) => ({ ...old, [owner]: '' }))
+    setSelectedMoodIds([])
+    setShowAllMoodHistory(false)
+    setMoodSavedNotice(owner)
   }
   // Explicit history cleanup; setData stamps a sync tombstone so the
   // deleted record cannot be restored by a later merge from the other phone.
@@ -845,6 +852,7 @@ export default function App() {
           <div className="mood-emoji-picker mood-category-grid">{moods.map(m=><button type="button" className={moodEmoji[owner]===m.emoji?'selected':''} key={m.emoji} aria-pressed={moodEmoji[owner]===m.emoji} onClick={()=>{setMoodEmoji(old=>({...old,[owner]:m.emoji}));setMoodLabel(old=>({...old,[owner]:m.label}))}} title={language==='fa'?m.label:m.en}><span className="mood-sticker">{m.emoji}</span><small>{language==='fa'?m.label:m.en}</small></button>)}</div>
           <label className="mood-note-label">{tr('یادداشت کوتاه','Short note')}<textarea value={moodNotes[owner]||''} onChange={e=>setMoodNotes(old=>({...old,[owner]:e.target.value}))} placeholder={tr('امروز چه خبر است؟','How are you feeling today?')}/></label>
           <button type="button" className="primary-button mood-today-cta" onClick={()=>addMood(owner,moodEmoji[owner]||'😊',moodLabel[owner]||'خوبم')}><Plus size={16}/>{checkedToday?tr('ثبت حال جدید','Add another check-in'):tr('ثبت حال امروز','Check in today')}</button>
+          {moodSavedNotice===owner&&<p className="mood-saved-feedback" role="status">{tr('حال شما ثبت شد و بلافاصله در تاریخچه نمایش داده شد.','Your mood is saved and has appeared in your history.')}</p>}
         </article>})()}</div>
         <div className="mood-history mood-history-compact">
           <div className="mood-history-toolbar"><div><h4>{tr('تاریخچه حال من','My mood history')}</h4><small>{data.moods.filter(m=>m.owner===profile).length} {tr('ثبت','entries')}</small></div><div className="mood-history-actions">
