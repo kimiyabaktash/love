@@ -616,3 +616,162 @@ html.theme-shared .app-shell .calendar-card:has(.calendar-head-work) .work-event
 html.theme-ramin .app-shell .calendar-card:has(.calendar-head-work) .work-event-item :is(strong,small,span),
 html.theme-kimia .app-shell .calendar-card:has(.calendar-head-work) .work-event-item :is(strong,small,span),
 html.theme-shared .app-shell .calendar-card:has(.calendar-head-work) .work-event-item :is(strong,small,span){color:#87400a!important}
+
+
+/* 1.0.99.0 — calendar appearance is driven only by the selected calendar type.
+   No profile/theme selector participates in these palette rules. */
+html:root .app-shell .calendar-card.calendar-palette-events {
+  --cal:#7C3AED!important; --cal2:#8B5CF6!important;
+  --cal-soft:#F5F3FF!important; --cal-ink:#1F2937!important;
+}
+html:root .app-shell .calendar-card.calendar-palette-period {
+  --cal:#DB2777!important; --cal2:#E11D48!important;
+  --cal-soft:#FDF2F8!important; --cal-ink:#1F2937!important;
+}
+html:root .app-shell .calendar-card.calendar-palette-work {
+  --cal:#EA580C!important; --cal2:#F97316!important;
+  --cal-soft:#FFF7ED!important; --cal-ink:#1F2937!important;
+}
+
+/* Category header and date navigation use the selected category's soft surface. */
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-head {
+  background:var(--cal-soft)!important;
+  border-color:color-mix(in srgb,var(--cal) 24%,white)!important;
+}
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-head :is(h3,p,.muted) {
+  color:#1F2937!important;
+}
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-month-nav {
+  background:var(--cal-soft)!important;
+  border:1px solid color-mix(in srgb,var(--cal) 25%,white)!important;
+  box-shadow:0 5px 18px color-mix(in srgb,var(--cal) 12%,transparent)!important;
+}
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-month-nav :is(strong,small) {
+  color:#1F2937!important; opacity:1!important;
+}
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-month-nav button {
+  background:#FFFFFF!important; color:#1F2937!important;
+  border:1px solid color-mix(in srgb,var(--cal) 28%,white)!important;
+}
+
+/* Both active calendar tab and active Solar/Gregorian switch use one exact accent. */
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-tabs-top {
+  background:var(--cal-soft)!important;
+  border-color:color-mix(in srgb,var(--cal) 25%,white)!important;
+}
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-tabs-top [role="tab"] {
+  background:#FFFFFF!important; color:#1F2937!important;
+  border:1px solid color-mix(in srgb,var(--cal) 22%,white)!important;
+}
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-tabs-top [role="tab"][aria-selected="true"],
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-tabs-top [role="tab"].active,
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-mode-switch button.active {
+  background:var(--cal)!important; background-image:none!important;
+  border-color:var(--cal)!important; color:#FFFFFF!important;
+  box-shadow:0 5px 14px color-mix(in srgb,var(--cal) 28%,transparent)!important;
+}
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-tabs-top [role="tab"][aria-selected="true"] *,
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-tabs-top [role="tab"].active *,
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-mode-switch button.active * {
+  color:#FFFFFF!important; fill:#FFFFFF!important; stroke:#FFFFFF!important;
+}
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-mode-switch {
+  background:#FFFFFF!important;
+  border:1px solid color-mix(in srgb,var(--cal) 25%,white)!important;
+}
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-mode-switch button {
+  background:transparent!important; color:#1F2937!important;
+}
+
+/* High-contrast neutral cells and pure-white selected-day typography, including
+   both date numerals, corner numerals, nested labels and all icons. */
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-weekdays {
+  color:#1F2937!important; opacity:1!important;
+}
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-day {
+  background:#FFFFFF!important; color:#1F2937!important;
+  border-color:#E5E7EB!important;
+}
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-day :is(strong,span,small) {
+  color:#4B5563!important; opacity:1!important;
+}
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-day strong {
+  color:#1F2937!important;
+}
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-day.selected {
+  background:var(--cal)!important; background-image:none!important;
+  border-color:var(--cal)!important; color:#FFFFFF!important;
+  box-shadow:0 5px 15px color-mix(in srgb,var(--cal) 28%,transparent)!important;
+}
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-day.selected :is(strong,span,small,i,em,b,svg) {
+  color:#FFFFFF!important; fill:#FFFFFF!important; stroke:#FFFFFF!important;
+  opacity:1!important;
+}
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-day.selected .calendar-day-dots i {
+  box-shadow:0 0 0 1px #FFFFFF!important;
+}
+
+/* The selected-date panel remains light with dark, readable text in every mode. */
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-selected-date {
+  background:var(--cal-soft)!important;
+  border:1px solid color-mix(in srgb,var(--cal) 24%,white)!important;
+  box-shadow:0 5px 18px color-mix(in srgb,var(--cal) 10%,transparent)!important;
+}
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-selected-date :is(strong,span,b,small) {
+  color:#1F2937!important; opacity:1!important;
+}
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-legend,
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-legend span,
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-date-references {
+  color:#4B5563!important; opacity:1!important;
+}
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-tab-panel :is(h4,label) {
+  color:#1F2937!important;
+}
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-tab-panel :is(input,textarea,select) {
+  background:#FFFFFF!important; color:#1F2937!important;
+  border-color:color-mix(in srgb,var(--cal) 28%,white)!important;
+}
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-tab-panel :is(input,textarea,select)::placeholder {
+  color:#6B7280!important; opacity:1!important;
+}
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-tab-panel .primary-button {
+  background:var(--cal)!important; background-image:none!important;
+  border-color:var(--cal)!important; color:#FFFFFF!important;
+}
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-tab-panel .primary-button * {
+  color:#FFFFFF!important; fill:#FFFFFF!important; stroke:#FFFFFF!important;
+}
+
+/* Category-specific calendar markers and supporting forms. */
+html:root .app-shell .calendar-palette-events .dot-event,
+html:root .app-shell .calendar-palette-events .event-dot {background:#7C3AED!important;color:#FFFFFF!important}
+html:root .app-shell .calendar-palette-events .calendar-occasions {
+  background:#F5F3FF!important; border-color:#DDD6FE!important; color:#1F2937!important;
+}
+html:root .app-shell .calendar-palette-events .calendar-occasions :is(b,span,small) {color:#1F2937!important}
+html:root .app-shell .calendar-palette-period :is(.dot-period,.dot-pms,.legend-period,.legend-pms) {background:#DB2777!important}
+html:root .app-shell .calendar-palette-period :is(.cycle-status-card,.cycle-tracker,.cycle-entry,.cycle-entry-form) {
+  background:#FDF2F8!important; border-color:#FBCFE8!important;
+}
+html:root .app-shell .calendar-palette-period :is(.cycle-status-card,.cycle-tracker,.cycle-entry,.cycle-entry-form) :is(h3,h4,strong,p,small,label,span) {
+  color:#1F2937!important;
+}
+html:root .app-shell .calendar-palette-work :is(.dot-work,.work-event-icon) {
+  background:#EA580C!important; color:#FFFFFF!important;
+}
+html:root .app-shell .calendar-palette-work .work-event-form,
+html:root .app-shell .calendar-palette-work .work-event-item {
+  background:#FFF7ED!important; border-color:#FED7AA!important;
+}
+html:root .app-shell .calendar-palette-work .work-event-form :is(h4,label),
+html:root .app-shell .calendar-palette-work .work-event-item :is(strong,small,span) {
+  color:#1F2937!important;
+}
+html:root .app-shell .calendar-palette-work .work-event-form :is(input,select,textarea) {
+  background:#FFFFFF!important; color:#1F2937!important; border-color:#FDBA74!important;
+}
+html:root .app-shell .calendar-palette-work .work-event-form .primary-button,
+html:root .app-shell .calendar-palette-work .work-event-form button[type="submit"] {
+  background:#EA580C!important; color:#FFFFFF!important; border-color:#EA580C!important;
+}
