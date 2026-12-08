@@ -1232,3 +1232,32 @@ html.theme-kimia .personal-mood-card.kimia .mood-emoji-picker button.selected{
 /* Mood page hierarchy, trend chart and compact history — v1.0.69.0 */
 .mood-top-grid{align-items:stretch;margin-top:14px}.mood-top-grid .personal-mood-card{align-content:start}.mood-partner-card{min-height:210px;grid-template-rows:auto 1fr auto}.mood-partner-card .mood-current{align-self:center;padding:10px 0}.partner-mood-status{font-size:11px;color:#7b7185;border-top:1px solid #e9e0ec;padding-top:9px}.partner-checked-today{color:#398F76;font-weight:700}.mood-today-cta{display:flex!important;align-items:center;justify-content:center;gap:7px}.mood-empty-hint{font-size:10px;text-align:center;color:#8a7e91}.relationship-trend-panel{margin-top:16px;padding:13px 14px;border-radius:16px;background:#ffffffb8;border:1px solid #e4d9ed}.relationship-trend-title{display:flex;justify-content:space-between;gap:8px;align-items:center;color:#59416F;margin-bottom:8px}.relationship-trend-title small{font-size:10px;color:#867990}.mood-trend-wrap{width:100%;min-width:0}.mood-trend-legend{display:flex;align-items:center;gap:13px;flex-wrap:wrap;font-size:10px;color:#665872}.mood-trend-legend span{display:flex;align-items:center;gap:5px}.mood-trend-legend i{display:inline-block;width:18px;height:3px;border-radius:5px}.mood-trend-legend .kimia-line{background:#D83E91}.mood-trend-legend .ramin-line{background:#398F9D}.mood-trend-legend small{margin-inline-start:auto;color:#8d8298}.mood-trend-svg{display:block;width:100%;height:auto;max-height:190px;overflow:visible;margin-top:5px}.mood-trend-axis{display:flex;justify-content:space-between;gap:2px;margin-inline-start:20px;color:#8d8298;font-size:9px}.mood-trend-empty{padding:20px 8px;text-align:center;color:#8a7e91;font-size:11px}.mood-history-compact{margin:18px 0 2px;padding:14px;border:1px solid #eadfed;border-radius:18px;background:#fffafd}.mood-history-compact .mood-history-toolbar{margin-bottom:9px}.mood-history-toggle{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;border:1px solid #eadfed;border-radius:12px;background:#fff;padding:9px;margin-top:10px;color:#79538d;font-size:12px;font-weight:700}.mood-history-compact .mood-history-row{margin:4px 0}.mood-history-compact .mood-history-row>div{overflow:hidden}.mood-history-compact .mood-history-row small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mood-history-compact .mood-history-actions{flex-wrap:wrap}.mood-history-compact .mood-history-actions button{font-size:10px}
 @media(max-width:620px){.mood-top-grid{grid-template-columns:1fr}.mood-partner-card{min-height:0}.mood-trend-legend{gap:9px}.mood-trend-legend small{width:100%;margin:0}.relationship-trend-panel{padding:10px 8px}.mood-history-compact{padding:10px}.mood-history-compact .mood-history-toolbar{gap:8px}.mood-history-compact .mood-history-actions{width:100%}.mood-history-compact .mood-history-actions button{flex:1}}
+
+
+/* 1.0.70.0 — focused relationship summary and three-view mood dashboard */
+.home-relationship-summary{margin:0 0 16px;padding:16px 18px;border:1px solid rgba(156,125,193,.22);border-radius:20px;background:linear-gradient(125deg,rgba(255,255,255,.96),rgba(248,243,255,.94));box-shadow:0 8px 24px rgba(90,62,120,.07)}
+.home-relationship-top{display:flex;align-items:center;gap:11px}
+.home-relationship-icon{width:38px;height:38px;display:grid;place-items:center;flex:0 0 auto;border-radius:13px;background:linear-gradient(135deg,#f7d8eb,#e7ddfb);color:#a33b83}
+.home-relationship-top h3{margin:0;font-size:15px;font-weight:850;color:#49365e}
+.home-relationship-top p{margin:3px 0 0;font-size:12px;line-height:1.7;color:#766984}
+.home-relationship-score{margin-inline-start:auto;color:#7c4da3;font-size:22px;font-weight:900;white-space:nowrap}
+.home-relationship-score small{font-size:10px;margin-inline-start:2px}
+.home-relationship-people{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px}
+.home-relationship-person{min-width:0;display:flex;flex-direction:column;gap:4px;padding:10px 11px;border-radius:13px;background:#fff;border:1px solid #eee7f4}
+.home-relationship-person b{font-size:11px}
+.home-relationship-person span{font-size:12px;font-weight:750;color:#493d55;overflow-wrap:anywhere}
+.home-relationship-person small{font-size:10px;color:#8b8194}
+.home-relationship-person.kimia b{color:#c13d87}.home-relationship-person.ramin b{color:#287e99}
+.home-relationship-link{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:12px;padding:10px 12px;border:0;border-radius:12px;background:linear-gradient(100deg,#8e68bd,#d36ca7);color:#fff;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.home-activity-mark-all{margin-inline-start:auto;border:0;background:transparent;color:#8756a8;font:inherit;font-size:11px;font-weight:800;cursor:pointer}
+.home-activity-heading{flex-wrap:wrap}
+.mood-main-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:5px;margin:4px 0 17px;border-radius:15px;background:rgba(133,108,160,.10)}
+.mood-main-tabs button{min-width:0;padding:11px 5px;border:0;border-radius:11px;background:transparent;color:#665875;font:inherit;font-size:12px;font-weight:800;line-height:1.5;cursor:pointer;transition:background .18s,color .18s,box-shadow .18s}
+.mood-main-tabs button.active{background:linear-gradient(120deg,#865bb4,#c34d91);color:#fff;box-shadow:0 4px 12px rgba(126,74,155,.22)}
+.theme-ramin .mood-main-tabs button.active,.profile-ramin .mood-main-tabs button.active{background:linear-gradient(120deg,#287f9d,#5c9fbc)}
+.mood-tab-panel{animation:moodPanelIn .18s ease-out}
+@keyframes moodPanelIn{from{opacity:.6;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.mood-tab-panel .mood-history{margin-top:16px}
+.mood-tab-panel .personal-mood-grid{grid-template-columns:minmax(0,1fr)}
+.mood-tab-panel .personal-mood-card{max-width:none}
+@media(max-width:420px){.home-relationship-summary{padding:13px}.home-relationship-people{gap:7px}.home-relationship-person{padding:9px}.mood-main-tabs{gap:4px}.mood-main-tabs button{font-size:11px;padding:10px 2px}}
