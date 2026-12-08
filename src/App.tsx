@@ -184,26 +184,31 @@ function writeLocal(value: LocalState): Promise<void> {
   return writeQueue
 }
 
-const moods = [
-  { emoji: '🥰', label: 'عاشق و خوشحال', en: 'In love & happy' },
-  { emoji: '😊', label: 'خوبم', en: "I'm good" },
-  { emoji: '🥺', label: 'دلم توجه می‌خواهد', en: 'I need attention' },
-  { emoji: '😮‍💨', label: 'خسته‌ام', en: "I'm tired" },
-  { emoji: '😤', label: 'کلافه‌ام', en: 'Frustrated' },
-  { emoji: '🤗', label: 'به آغوش نیاز دارم', en: 'I need a hug' },
-  { emoji: '🌱', label: 'در حال بهتر شدنم', en: 'Getting better' },
-  { emoji: '🫶', label: 'نیازمند همراهی', en: 'Need some support' },
-  { emoji: '⚡', label: 'پرانرژی', en: 'Energetic' },
-  { emoji: '💻', label: 'مشغول', en: 'Busy' },
-  { emoji: '🍃', label: 'آروم', en: 'Calm' },
-  { emoji: '✨', label: 'ذوق‌زده', en: 'Excited' },
-  { emoji: '💬', label: 'حرف بزنیم', en: "Let's talk" },
-  { emoji: '😢', label: 'غمگین', en: 'Sad' },
-  { emoji: '💭', label: 'در فکر تو', en: 'Thinking of you' },
-  { emoji: '🥹', label: 'مشتاق دیدار', en: 'Looking forward to seeing you' },
-  { emoji: '🙏', label: 'شکرگزار', en: 'Grateful' },
-  { emoji: '😰', label: 'استرسی / مضطرب', en: 'Stressed / anxious' },
-]
+const moodGroups = [
+  { id:'good', title:'حس‌های خوب و پرانرژی', en:'Good & uplifting', items:[
+    { emoji:'🥰', label:'عاشق و خوشحال', en:'In love & happy' },
+    { emoji:'⚡', label:'پرانرژی / ذوق‌زده', en:'Energetic / excited' },
+    { emoji:'🌿', label:'آرام / شکرگزار', en:'Calm / grateful' },
+    { emoji:'🌤️', label:'امیدوار', en:'Hopeful' },
+  ]},
+  { id:'close', title:'حس‌های نزدیک به رابطه و دل', en:'Connection & closeness', items:[
+    { emoji:'💭', label:'در فکر تو', en:'Thinking of you' },
+    { emoji:'🤗', label:'نیاز به آغوش / توجه', en:'Need a hug / attention' },
+    { emoji:'💬', label:'حرف بزنیم', en:"Let's talk" },
+  ]},
+  { id:'daily', title:'حس‌های روزمره و کاری', en:'Everyday & work', items:[
+    { emoji:'💻', label:'مشغول / درگیر کار', en:'Busy / working' },
+    { emoji:'😴', label:'خواب‌آلود', en:'Sleepy' },
+  ]},
+  { id:'care', title:'حس‌های سنگین یا نیازمند مراقبت', en:'Heavy feelings & care', items:[
+    { emoji:'😠', label:'عصبانی', en:'Angry' },
+    { emoji:'😢', label:'ناراحت / غمگین', en:'Sad / upset' },
+    { emoji:'😮‍💨', label:'خسته / بی‌حال', en:'Tired / low energy' },
+    { emoji:'😵‍💫', label:'کلافه / استرسی', en:'Overwhelmed / stressed' },
+    { emoji:'🤒', label:'بیمار', en:'Unwell' },
+  ]},
+] as const
+const moods = moodGroups.flatMap(group => group.items)
 
 const dailyPoems = [
   { source: 'حافظ', fa: 'دوش وقت سحر از غصه نجاتم دادند\nو اندر آن ظلمت شب آب حیاتم دادند', en: 'At dawn, they freed my heart from sorrow\nand gave me the water of life in the dark of night.', reflectionFa: 'گاهی حتی در دورترین شب‌ها، یک دلگرمی کوچک راه را روشن می‌کند؛ همین که هوای دل هم را داشته باشید، خودش یک اتفاق قشنگ است.', reflectionEn: 'Even the longest night can soften with a little kindness. Looking after each other is its own kind of light.' },
@@ -834,7 +839,7 @@ export default function App() {
         <div className="personal-mood-grid mood-top-grid">{(()=>{const owner=profile;const latest=data.moods.filter(m=>m.owner===owner).sort((a,b)=>b.createdAt.localeCompare(a.createdAt))[0];const todayKey=localDateKey(new Date());const checkedToday=data.moods.some(m=>m.owner===owner&&localDateKey(new Date(m.createdAt))===todayKey);const color=owner==='Kimia'?'kimia':'ramin';return <article className={'personal-mood-card '+color+' mood-own-card'}>
           <div className="personal-mood-head"><span className="person-dot"/><strong>{tr('حال من','My mood')}</strong><small>{latest?new Intl.DateTimeFormat(language==='fa'?'fa-IR':'en-CA',{dateStyle:'medium',timeStyle:'short'}).format(new Date(latest.createdAt)):tr('هنوز ثبت نشده','No check-in yet')}</small></div>
           <div className="mood-current">{latest?<><span className="mood-sticker mood-sticker-current">{latest.emoji}</span><div><b>{language==='fa'?latest.label:(moods.find(m=>m.label===latest.label)?.en??latest.label)}</b><small>{latest.note||tr('بدون یادداشت','No note')}</small></div></>:<span className="muted">{tr('هنوز حالی ثبت نکرده‌ای.','You have not checked in yet.')}</span>}</div>
-          <div className="mood-emoji-picker">{moods.map(m=><button type="button" className={moodEmoji[owner]===m.emoji?'selected':''} key={m.emoji} aria-pressed={moodEmoji[owner]===m.emoji} onClick={()=>{setMoodEmoji(old=>({...old,[owner]:m.emoji}));setMoodLabel(old=>({...old,[owner]:m.label}))}} title={language==='fa'?m.label:m.en}><span className="mood-sticker">{m.emoji}</span><small>{language==='fa'?m.label:m.en}</small></button>)}</div>
+          <div className="mood-categories">{moodGroups.map(group=><section className="mood-category" key={group.id}><h4>{language==='fa'?group.title:group.en}</h4><div className="mood-emoji-picker mood-category-grid">{group.items.map(m=><button type="button" className={moodEmoji[owner]===m.emoji?'selected':''} key={m.emoji} aria-pressed={moodEmoji[owner]===m.emoji} onClick={()=>{setMoodEmoji(old=>({...old,[owner]:m.emoji}));setMoodLabel(old=>({...old,[owner]:m.label}))}} title={language==='fa'?m.label:m.en}><span className="mood-sticker">{m.emoji}</span><small>{language==='fa'?m.label:m.en}</small></button>)}</div></section>)}</div>
           <label className="mood-note-label">{tr('یادداشت کوتاه','Short note')}<textarea value={moodNotes[owner]||''} onChange={e=>setMoodNotes(old=>({...old,[owner]:e.target.value}))} placeholder={tr('امروز چه خبر است؟','How are you feeling today?')}/></label>
           <button type="button" className="primary-button mood-today-cta" onClick={()=>addMood(owner,moodEmoji[owner]||'😊',moodLabel[owner]||'خوبم')}><Plus size={16}/>{checkedToday?tr('ثبت حال جدید','Add another check-in'):tr('ثبت حال امروز','Check in today')}</button>
         </article>})()}</div>
