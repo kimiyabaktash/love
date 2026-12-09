@@ -792,7 +792,7 @@ export default function App() {
     setActivityTarget(item.targetId)
     setSection(item.section)
   }
-  if (!ready) return <main className="loading splash-screen"><div className="splash-content"><img className="splash-logo" src="./infinite-love-exact.webp" alt="Infinite Love"/><h1>Infinite Love</h1><p>عشق بی‌نهایت</p></div></main>
+  if (!ready) return <main className="loading splash-screen"><div className="splash-content"><img className="splash-logo" src="./infinite-love-exact.webp" alt="Infinite Love"/><h1>Infinite Love</h1><p className="splash-persian">عشق بی‌نهایت</p><small className="splash-subtitle">Our Infinite Love World</small></div></main>
 
   return <main className={'app-shell '+(section==='home'?'home-view':'')} lang={language} dir={language === 'fa' ? 'rtl' : 'ltr'}>
     <header className="topbar">
