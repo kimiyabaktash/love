@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -28,6 +28,15 @@ jobs:
         run: python -m pip install --user Pillow
       - name: Generate exact-size PWA PNG icons
         run: python scripts/generate-pwa-icons.py
+      - name: Commit generated PWA icons to the repository
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/icon-192.png public/icon-512.png public/favicon.png
+          if ! git diff --cached --quiet; then
+            git commit -m 'Add generated PWA PNG icons [skip ci]'
+            git push origin HEAD:main
+          fi
       - name: Install dependencies
         run: npm install
       - name: Build
