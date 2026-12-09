@@ -1,45 +1,65 @@
-const CACHE = 'us-shell-v66';
-const BASE = '/love/';
-const SHELL = [
-  BASE,
-  BASE + 'manifest.webmanifest',
-  BASE + 'icons/icon-192.png',
-  BASE + 'infinite-love-exact.webp',
-  BASE + 'icons/heart-infinity.svg',
+const CACHE_NAME = 'infinite-love-pwa-v142';
+const APP_BASE = new URL('./', self.registration.scope);
+const assetUrl = (path) => new URL(path, APP_BASE).toString();
+const APP_SHELL = [
+  assetUrl('./'),
+  assetUrl('./index.html'),
+  assetUrl('./manifest.json'),
+  assetUrl('./icon-192.png'),
+  assetUrl('./icon-512.png')
 ];
+
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
-    const cache = await caches.open(CACHE);
-    await Promise.all(SHELL.map(async (url) => {
+    const cache = await caches.open(CACHE_NAME);
+    await Promise.all(APP_SHELL.map(async (url) => {
       try {
         const response = await fetch(url, { cache: 'reload' });
         if (response.ok) await cache.put(url, response);
-      } catch (error) {
-        console.warn('PWA shell asset was not cached:', url, error);
+      } catch {
+        // Retry optional shell resources during the next online visit.
       }
     }));
     await self.skipWaiting();
   })());
 });
+
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key)));
+    await Promise.all(keys
+      .filter((key) => key.startsWith('infinite-love-') && key !== CACHE_NAME)
+      .map((key) => caches.delete(key)));
     await self.clients.claim();
   })());
 });
+
 self.addEventListener('fetch', (event) => {
-  const url = new URL(event.request.url);
-  if (event.request.method !== 'GET' || url.origin !== self.location.origin || !url.pathname.startsWith(BASE)) return;
-  if (url.pathname.includes('/api/')) return;
-  if (['script', 'style', 'worker', 'sharedworker'].includes(event.request.destination)) return;
-  if (event.request.mode === 'navigate') {
-    event.respondWith(fetch(new Request(event.request, { cache: 'no-store' })).then((response) => {
-      if (response.ok) {
-        const copy = response.clone();
-        caches.open(CACHE).then((cache) => cache.put(BASE, copy));
+  const request = event.request;
+  const url = new URL(request.url);
+  if (request.method !== 'GET' || url.origin !== APP_BASE.origin ||
+      !url.pathname.startsWith(APP_BASE.pathname)) return;
+
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    if (request.mode === 'navigate') {
+      try {
+        const response = await fetch(request);
+        if (response.ok) await cache.put(assetUrl('./index.html'), response.clone());
+        return response;
+      } catch {
+        return (await cache.match(assetUrl('./index.html'))) ||
+          new Response('برنامه در حال حاضر آفلاین است. اتصال اینترنت را بررسی کنید.', {
+            status: 503, headers: {'Content-Type':'text/plain; charset=utf-8'}
+          });
       }
+    }
+    try {
+      const response = await fetch(request);
+      if (response.ok && response.type === 'basic') await cache.put(request, response.clone());
       return response;
-    }).catch(() => caches.match(BASE)));
-  }
+    } catch {
+      return (await cache.match(request)) || new Response('', {status:503,statusText:'Offline'});
+    }
+  })());
 });
