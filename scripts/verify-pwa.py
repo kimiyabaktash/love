@@ -17,7 +17,7 @@ duplicate = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
 print("PASS: both manifest files are valid JSON", flush=True)
 
 required = {
-    "name": "Infinite Love | عشق بی‌کران",
+    "name": "عشق بی‌کران",
     "short_name": "Infinite Love",
     "display": "standalone",
     "scope": "/love/",
