@@ -50,8 +50,8 @@ if not manifest_match:
     fail("index.html does not link to a web app manifest")
 
 linked_manifest = resolve_public_path(manifest_match.group(1))
-if linked_manifest.name not in ("manifest.webmanifest", "manifest.json"):
-    fail(f"Unexpected linked manifest filename: {linked_manifest.name}")
+# Vite may fingerprint the linked manifest into dist/assets/; resolve the
+# actual href from index.html rather than assuming a fixed output filename.
 print(f"PASS: index.html links to {linked_manifest}", flush=True)
 
 manifest_paths = [
