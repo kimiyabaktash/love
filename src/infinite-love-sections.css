@@ -452,7 +452,7 @@
 }
 .letters-envelope-experience .envelope-blush .envelope-flap,
 .letters-envelope-experience .envelope-flap { background:linear-gradient(155deg,#fff1f5 0%,#f7a8c5 100%); }
-.letters-envelope-experience .envelope-lavender .envelope-flap { background:linear-gradient(155deg,#eff6ff 0%,#8db6f8 100%); }
+.letters-envelope-experience .love-envelope.envelope-lavender .envelope-flap { background:linear-gradient(155deg,#eff6ff 0%,#8db6f8 100%); }
 .letters-envelope-experience .love-envelope.is-open .envelope-flap {
   transform:rotateX(-180deg);
   z-index:6;
