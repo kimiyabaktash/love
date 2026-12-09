@@ -35,14 +35,14 @@ if not html_path.is_file() or html_path.stat().st_size == 0:
 html = html_path.read_text(encoding="utf-8")
 
 manifest_match = re.search(
-    r'<link\\b[^>]*rel=["\\']manifest["\\'][^>]*href=["\\']([^"\\']+)["\\']',
+    r'<link\b[^>]*rel="manifest"[^>]*href="([^"]+)"',
     html,
     re.IGNORECASE,
 )
 if not manifest_match:
     # Also accept href before rel, as permitted by HTML.
     manifest_match = re.search(
-        r'<link\\b(?=[^>]*rel=["\\']manifest["\\'])(?=[^>]*href=["\\']([^"\\']+)["\\'])[^>]*>',
+        r'<link\b(?=[^>]*rel="manifest")(?=[^>]*href="([^"]+)")[^>]*>',
         html,
         re.IGNORECASE,
     )
@@ -121,8 +121,8 @@ for size in ("192x192", "512x512"):
         fail(f"Missing {size} any-purpose icon")
 
 for pattern in (
-    r'<link\\b[^>]*rel=["\\']apple-touch-icon["\\'][^>]*href=["\\']([^"\\']+)["\\']',
-    r'<link\\b[^>]*rel=["\\']icon["\\'][^>]*href=["\\']([^"\\']+)["\\']',
+    r'<link\b[^>]*rel="apple-touch-icon"[^>]*href="([^"]+)"',
+    r'<link\b[^>]*rel="icon"[^>]*href="([^"]+)"',
 ):
     match = re.search(pattern, html, re.IGNORECASE)
     if match:
