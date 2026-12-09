@@ -1,5 +1,5 @@
 /* Infinite Love centralized design tokens — edit this palette in one place */
-:root{--bg-app:#FFF7FA;--bg-surface:#FFFFFF;--bg-subtle:#FFEAF1;--accent-primary:#F06F9B;--accent-secondary:#FFB3C9;--border-soft:#F7D6E2;--text-primary:#493342;--text-muted:#8A7180;--pink:var(--accent-secondary);--purple:var(--accent-primary);--blue:var(--accent-secondary);--ink:var(--text-primary);--muted:var(--text-muted);color-scheme:light}
+:root{--bg-app:#FCFBFD;--bg-surface:#FFFFFF;--bg-subtle:#F3E8FF;--accent-primary:#A855F7;--accent-secondary:#C084FC;--border-soft:#E9D5FF;--text-primary:#241536;--text-muted:#705A86;--pink:var(--accent-secondary);--purple:var(--accent-primary);--blue:var(--accent-secondary);--ink:var(--text-primary);--muted:var(--text-muted);color-scheme:light}
 html,body{background:var(--bg-app)!important;color:var(--text-primary)!important}
 body{background:radial-gradient(circle at 8% 0%,color-mix(in srgb,var(--accent-secondary) 15%,transparent),transparent 30rem),var(--bg-app)!important}
 .app-shell{color:var(--text-primary)}
@@ -52,8 +52,8 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent-secondary)!imp
 .theme-mode-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:36px;padding:7px 13px;border:1px solid var(--border-soft);border-radius:999px;background:var(--bg-subtle);color:var(--accent-primary);font-size:11px;font-weight:750}
 .theme-swatches-block{display:flex;flex-direction:column;gap:10px;margin:0 0 14px}
 .theme-quick-swatches{display:flex;align-items:center;justify-content:space-between;gap:clamp(5px,2vw,11px);direction:ltr;flex-wrap:wrap}
-.theme-swatch{--swatch-color:#9D6878;width:27px;height:27px;flex:0 0 27px;padding:0;border:2px solid var(--bg-surface);border-radius:50%;background:var(--swatch-color);box-shadow:0 0 0 1px color-mix(in srgb,var(--text-muted) 28%,transparent);cursor:pointer;transition:transform .16s ease,box-shadow .16s ease}
-.theme-swatch.active{box-shadow:0 0 0 2px var(--bg-surface),0 0 0 4px var(--swatch-color);transform:scale(1.06)}
+.theme-swatch{--swatch-color:#A855F7;width:27px;height:27px;flex:0 0 27px;padding:0;border:2px solid var(--bg-surface);border-radius:50%;background:var(--swatch-color);box-shadow:0 0 0 1px color-mix(in srgb,var(--text-muted) 28%,transparent);cursor:pointer;transition:transform .16s ease,box-shadow .16s ease}
+.theme-swatch.active{box-shadow:0 0 0 2px #FFFFFF,0 0 0 4px var(--swatch-color),0 2px 8px color-mix(in srgb,var(--swatch-color) 28%,transparent);transform:scale(1.06)}
 .theme-section-divider{height:1px;background:var(--border-soft);margin:14px 0}
 .theme-presets-label{margin-bottom:9px}
 :root[data-theme="dark"]{color-scheme:dark}
@@ -67,3 +67,12 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent-secondary)!imp
 :root[data-theme="dark"] .theme-preset.active{border-color:var(--accent-secondary)}
 :root[data-theme="dark"] .letters-envelope-experience .letter-sheet{background:#F8F0E8!important;color:#433842!important}
 :root[data-theme="dark"] .letters-envelope-experience .letter-sheet p,:root[data-theme="dark"] .letters-envelope-experience .letter-sheet h3{color:#433842!important}
+
+
+/* Royal pastel light surfaces and luminous midnight dark mode */
+:root{--bg-app:#FCFBFD;--bg-surface:#FFFFFF}
+:root[data-theme="dark"]{--bg-app:#12101C;--bg-surface:#1A1728;--bg-subtle:#282238;--border-soft:#393149}
+:root[data-theme="dark"] .primary-button,:root[data-theme="dark"] .welcome-card{color:#FFFFFF!important}
+.theme-swatch{outline:none}
+.theme-swatch:focus-visible{box-shadow:0 0 0 3px var(--bg-surface),0 0 0 5px var(--accent-primary)}
+.theme-preset.active{border-color:var(--accent-primary);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent-primary) 18%,transparent)}
