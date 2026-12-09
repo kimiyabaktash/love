@@ -1,4 +1,4 @@
-const CACHE_NAME = 'infinite-love-pwa-v144';
+const CACHE_NAME = 'infinite-love-pwa-v145';
 const APP_BASE = new URL('./', self.registration.scope);
 const assetUrl = (path) => new URL(path, APP_BASE).toString();
 const APP_SHELL = [
