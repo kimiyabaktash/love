@@ -38,12 +38,12 @@ function applyTheme(theme:ThemeConfig) {
   const root=document.documentElement
   const dark=theme.darkMode
   const values={
-    '--bg-app':dark?'#17151B':theme.bgApp,
-    '--bg-surface':dark?'#211E27':theme.bgSurface,
-    '--bg-subtle':dark?'#2B2632':theme.bgSubtle,
+    '--bg-app':dark?'#12101C':theme.bgApp,
+    '--bg-surface':dark?'#1A1728':theme.bgSurface,
+    '--bg-subtle':dark?'#282238':theme.bgSubtle,
     '--accent-primary':theme.accentPrimary,
     '--accent-secondary':theme.accentSecondary,
-    '--border-soft':dark?'#403847':theme.borderSoft,
+    '--border-soft':dark?'#393149':theme.borderSoft,
     '--text-primary':dark?'#F3EDF5':theme.textPrimary,
     '--text-muted':dark?'#B9AFBE':theme.textMuted,
   }
@@ -71,7 +71,7 @@ export default function ThemeSettings({language}:{language:'fa'|'en'}) {
     <div className="theme-swatches-block"><span className="theme-control-label">{fa?'رنگ‌های سریع':'Quick colors'}</span><div className="theme-quick-swatches" role="group" aria-label={fa?'انتخاب سریع رنگ':'Quick accent colors'}>{QUICK_SWATCHES.map(color=><button type="button" key={color} className={'theme-swatch '+(theme.accentPrimary.toLowerCase()===color.toLowerCase()?'active':'')} style={{'--swatch-color':color} as React.CSSProperties} onClick={()=>chooseSwatch(color)} aria-label={fa?'انتخاب رنگ':'Select color'} aria-pressed={theme.accentPrimary.toLowerCase()===color.toLowerCase()} />)}</div></div>
     <div className="theme-section-divider"/>
     <span className="theme-control-label theme-presets-label">{fa?'ترکیب‌های آماده':'Curated palettes'}</span>
-    <div className="theme-preset-grid">{PRESETS.map(preset=><button type="button" key={preset.id} className={'theme-preset '+(theme.preset===preset.id?'active':'')} onClick={()=>choosePreset(preset.id)} aria-pressed={theme.preset===preset.id}><span className="theme-preset-swatches"><i style={{background:preset.colors.bgApp}}/><i style={{background:preset.colors.bgSurface}}/><i style={{background:preset.colors.accentPrimary}}/></span><b>{fa?preset.label:({'cream-rose':'Cream rose','lilac-cloud':'Lilac cloud','sage-calm':'Sage calm','powder-blue':'Misty blue'} as Record<string,string>)[preset.id]}</b></button>)}</div>
+    <div className="theme-preset-grid">{PRESETS.map(preset=><button type="button" key={preset.id} className={'theme-preset '+(theme.preset===preset.id?'active':'')} onClick={()=>choosePreset(preset.id)} aria-pressed={theme.preset===preset.id}><span className="theme-preset-swatches"><i style={{background:preset.colors.bgApp}}/><i style={{background:preset.colors.bgSurface}}/><i style={{background:preset.colors.accentPrimary}}/></span><b>{fa?preset.label:({'cream-rose':'Bright rose','lilac-cloud':'Royal lilac','sage-calm':'Soft mint','powder-blue':'Sky blue'} as Record<string,string>)[preset.id]}</b></button>)}</div>
     <div className="theme-custom-colors"><label><span>{fa?'رنگ اصلی':'Primary accent'}</span><input aria-label={fa?'رنگ اصلی':'Primary accent'} type="color" value={theme.accentPrimary} onChange={event=>updateColor('accentPrimary',event.target.value)}/><code>{theme.accentPrimary.toUpperCase()}</code></label><label><span>{fa?'پس‌زمینهٔ برنامه':'App background'}</span><input aria-label={fa?'پس‌زمینهٔ برنامه':'App background'} type="color" value={theme.bgApp} onChange={event=>updateColor('bgApp',event.target.value)}/><code>{theme.bgApp.toUpperCase()}</code></label></div>
     <button type="button" className="theme-reset-button" onClick={()=>setTheme({...DEFAULT_THEME})}>{fa?'بازگشت به تم متعادل پیش‌فرض':'Restore balanced default'}</button>
   </section>
