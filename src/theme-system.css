@@ -663,3 +663,32 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent-secondary)!imp
   background:#F4EDE7!important;
   border-color:#E5D9D1!important;
 }
+
+
+/* Final envelope depth + theme-tinted stationery and mobile music layout — v1.0.128.0 */
+.letters-envelope-experience .love-envelope{position:relative!important;isolation:isolate!important;overflow:visible!important}
+.letters-envelope-experience .love-envelope::before,.letters-envelope-experience .love-envelope::after{position:absolute!important;z-index:0!important;pointer-events:none!important}
+.letters-envelope-experience .love-envelope .envelope-flap{position:absolute!important;z-index:1!important;pointer-events:none!important}
+.letters-envelope-experience .love-envelope .envelope-content{position:relative!important;z-index:4!important;overflow:visible!important}
+.letters-envelope-experience .love-envelope .envelope-meta{position:relative!important;z-index:8!important;display:flex!important;flex-wrap:nowrap!important;align-items:center!important;overflow:visible!important;min-width:0!important}
+.letters-envelope-experience .love-envelope .envelope-meta b,.letters-envelope-experience .love-envelope .envelope-meta time{position:relative!important;z-index:9!important;flex:0 0 auto!important;max-width:none!important;white-space:nowrap!important;overflow:visible!important;clip-path:none!important;visibility:visible!important;opacity:1!important}
+.letters-envelope-experience .love-envelope .envelope-wax-seal{position:absolute!important;z-index:10!important;display:grid!important;place-items:center!important;overflow:visible!important;clip-path:none!important;opacity:1!important;visibility:visible!important;transform:translateZ(0)!important;pointer-events:none!important}
+.letters-envelope-experience .love-envelope .envelope-wax-seal span{position:relative!important;z-index:1!important;display:grid!important;place-items:center!important;opacity:1!important;visibility:visible!important}
+.letters-envelope-experience .love-envelope:not(.is-open) .envelope-title,.letters-envelope-experience .love-envelope:not(.is-open) .envelope-preview{visibility:hidden!important;opacity:0!important}
+.letters-envelope-experience .letter-sheet{color:#382F40!important;background-color:color-mix(in srgb,var(--bg-surface,#fff) 96%,#FFF3E9)!important;background-image:linear-gradient(to right,transparent 0,transparent 24px,color-mix(in srgb,var(--accent-primary) 19%,transparent) 25px,transparent 26px),repeating-linear-gradient(to bottom,transparent 0,transparent 30px,color-mix(in srgb,var(--accent-primary) 16%,var(--border-soft,#ddd)) 31px,color-mix(in srgb,var(--accent-primary) 16%,var(--border-soft,#ddd)) 32px)!important;background-position:0 0,0 16px!important;background-size:100% 100%,100% 32px!important;border-color:color-mix(in srgb,var(--accent-primary) 20%,var(--border-soft,#ddd))!important}
+.letters-envelope-experience .letter-sheet-heading,.letters-envelope-experience .letter-sheet h6,.letters-envelope-experience .letter-sheet-body,.letters-envelope-experience .letter-sheet-signoff{color:#382F40!important}
+:root[data-theme="dark"] .letters-envelope-experience .letter-sheet{color:#382F40!important;background-color:#FBF7F0!important;background-image:linear-gradient(to right,transparent 0,transparent 24px,color-mix(in srgb,var(--accent-primary) 22%,transparent) 25px,transparent 26px),repeating-linear-gradient(to bottom,transparent 0,transparent 30px,color-mix(in srgb,var(--accent-primary) 21%,#D9D0E2) 31px,color-mix(in srgb,var(--accent-primary) 21%,#D9D0E2) 32px)!important;border-color:color-mix(in srgb,var(--accent-primary) 28%,#E5D9D1)!important}
+:root[data-theme="dark"] .letters-envelope-experience .letter-sheet-heading,:root[data-theme="dark"] .letters-envelope-experience .letter-sheet h6,:root[data-theme="dark"] .letters-envelope-experience .letter-sheet-body,:root[data-theme="dark"] .letters-envelope-experience .letter-sheet-signoff{color:#382F40!important}
+.music-library,.music-library .music-form,.music-library .music-tools,.music-library .music-grid,.music-library .music-track{min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+.music-library .music-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%!important}
+.music-library .music-track{display:block!important;width:100%!important;grid-column:1 / -1!important}
+.music-library .music-card-heading{display:flex!important;align-items:center!important;gap:10px!important;min-width:0!important;width:100%!important}
+.music-library .music-card-title{flex:1 1 0!important;min-width:0!important;max-width:100%!important;white-space:normal!important;overflow-wrap:break-word!important;word-break:keep-all!important}
+.music-library .music-card-title h4,.music-library .music-card-title .music-artist{min-width:0!important;max-width:100%!important;white-space:normal!important;word-break:keep-all!important;overflow-wrap:break-word!important;line-height:1.8!important}
+.music-library .music-vinyl,.music-library .music-card-heart,.music-library .music-delete-button{flex:0 0 auto!important}
+.music-library .music-tools{display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%!important;gap:10px!important}
+.music-library .music-tools label,.music-library .music-search,.music-library .music-filter{display:grid!important;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+.music-library .music-tools input,.music-library .music-tools select{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;text-overflow:ellipsis!important}
+.music-library .music-memory,.music-library .music-track-bottom{min-width:0!important;max-width:100%!important;overflow-wrap:anywhere!important}
+@media(min-width:700px){.music-library .music-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.music-library .music-track{grid-column:auto!important}.music-library .music-tools{grid-template-columns:minmax(0,1fr) minmax(0,210px)!important}}
+@media(max-width:430px){.music-library .music-track{padding:13px!important}.music-library .music-card-heading{gap:7px!important}.music-library .music-card-title h4{font-size:15px!important}.music-library .music-track-bottom{flex-wrap:wrap!important}}
