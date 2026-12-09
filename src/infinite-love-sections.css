@@ -1478,3 +1478,128 @@
   }
 }
 /* End reference-matched envelope layout */
+
+
+/* Closed envelope layout refinement — version 1.0.144.0
+   Keep the sender/date row above the flap apex, seal at the crease meeting point,
+   and the open action in its own unobstructed lower zone. */
+.letters-envelope-experience .love-envelope:not(.is-open) {
+  min-height:232px!important;
+  height:232px!important;
+  overflow:hidden!important;
+  position:relative!important;
+  isolation:isolate!important;
+  background:linear-gradient(145deg,#fffdfb 0%,#fff8f8 58%,#fceef2 100%)!important;
+}
+.letters-envelope-experience .love-envelope:not(.is-open) .envelope-content {
+  position:absolute!important;
+  inset:0!important;
+  min-height:0!important;
+  height:100%!important;
+  box-sizing:border-box!important;
+  display:block!important;
+  padding:0!important;
+  z-index:5!important;
+  pointer-events:none!important;
+}
+.letters-envelope-experience .love-envelope:not(.is-open) .envelope-meta {
+  position:absolute!important;
+  top:13px!important;
+  left:14px!important;
+  right:14px!important;
+  width:auto!important;
+  display:flex!important;
+  flex-direction:row!important;
+  justify-content:space-between!important;
+  align-items:center!important;
+  gap:10px!important;
+  z-index:6!important;
+  direction:rtl!important;
+}
+.letters-envelope-experience .love-envelope:not(.is-open) .envelope-meta b,
+.letters-envelope-experience .love-envelope:not(.is-open) .envelope-meta time {
+  position:static!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-height:28px!important;
+  max-width:48%!important;
+  box-sizing:border-box!important;
+  padding:5px 11px!important;
+  border:1px solid #f0dce4!important;
+  border-radius:999px!important;
+  background:rgba(255,255,255,.94)!important;
+  box-shadow:0 2px 7px rgba(145,91,115,.08)!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  font-size:.72rem!important;
+}
+.letters-envelope-experience .love-envelope:not(.is-open) .envelope-wax-seal {
+  top:50%!important;
+  left:50%!important;
+  width:46px!important;
+  height:46px!important;
+  z-index:7!important;
+  transform:translate(-50%,-50%)!important;
+  box-shadow:0 5px 13px rgba(169,91,121,.24),inset 0 1px 4px rgba(255,255,255,.8)!important;
+}
+.letters-envelope-experience .love-envelope:not(.is-open) .envelope-wax-seal span {
+  font-size:19px!important;
+  line-height:1!important;
+}
+.letters-envelope-experience .love-envelope:not(.is-open) .envelope-title,
+.letters-envelope-experience .love-envelope:not(.is-open) .envelope-preview {
+  display:none!important;
+}
+.letters-envelope-experience .love-envelope:not(.is-open) .envelope-open-hint {
+  position:absolute!important;
+  left:16px!important;
+  right:16px!important;
+  bottom:13px!important;
+  width:auto!important;
+  min-height:38px!important;
+  box-sizing:border-box!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  margin:0!important;
+  padding:9px 14px!important;
+  border-radius:13px!important;
+  z-index:8!important;
+  text-align:center!important;
+  white-space:normal!important;
+  line-height:1.45!important;
+  font-size:.78rem!important;
+  color:#fff!important;
+  background:linear-gradient(135deg,#d987a7,#bd668e)!important;
+  border:1px solid rgba(255,255,255,.82)!important;
+  box-shadow:0 4px 10px rgba(170,91,124,.16)!important;
+}
+.letters-envelope-experience .love-envelope:not(.is-open) .envelope-flap {
+  z-index:3!important;
+  height:65%!important;
+  pointer-events:none!important;
+}
+.letters-envelope-experience .love-envelope:not(.is-open) .envelope-paper-grain {
+  z-index:0!important;
+}
+.letters-envelope-experience .love-envelope.is-open {
+  height:auto!important;
+  min-height:178px!important;
+}
+@media(max-width:420px) {
+  .letters-envelope-experience .love-envelope:not(.is-open) {
+    min-height:224px!important;
+    height:224px!important;
+  }
+  .letters-envelope-experience .love-envelope:not(.is-open) .envelope-meta {
+    left:11px!important;right:11px!important;top:11px!important;
+  }
+  .letters-envelope-experience .love-envelope:not(.is-open) .envelope-wax-seal {
+    width:43px!important;height:43px!important;
+  }
+  .letters-envelope-experience .love-envelope:not(.is-open) .envelope-open-hint {
+    left:12px!important;right:12px!important;bottom:11px!important;
+  }
+}
