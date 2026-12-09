@@ -60,10 +60,11 @@ jobs:
           manifest = json.loads((root / 'manifest.webmanifest').read_text(encoding='utf-8'))
           duplicate = json.loads((root / 'manifest.json').read_text(encoding='utf-8'))
           assert manifest == duplicate, 'manifest.json and manifest.webmanifest differ'
-          assert manifest['name'] == 'Infinite Love'
+          assert manifest['name'] == 'Infinite Love | عشق بی‌کران'
+          assert manifest['short_name'] == 'Infinite Love'
           assert manifest['display'] == 'standalone'
-          assert manifest['scope'] == './', manifest['scope']
-          assert manifest['start_url'] == './', manifest['start_url']
+          assert manifest['scope'] == '/love/', manifest['scope']
+          assert manifest['start_url'] == '/love/', manifest['start_url']
           for icon in manifest['icons']:
               assert icon['src'].startswith('./'), f"Icon path must be relative: {icon['src']}"
               path = root / icon['src'].removeprefix('./')
