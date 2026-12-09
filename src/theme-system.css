@@ -318,3 +318,96 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent-secondary)!imp
   .music-library .music-card-title h4{font-size:13px}
   .music-library .music-waveform{gap:2px;margin-top:13px}
 }
+
+
+/* Focused geometry and mobile-flow corrections — Infinite Love 1.0.124.0 */
+/* Closed envelopes: a real top flap and two lower pocket folds. */
+.letters-envelope-experience .love-envelope:not(.is-open) {
+  background:linear-gradient(145deg,#FFFFFF 0%,#F8FAFF 100%)!important;
+  border:1px solid #E3EAF5!important;
+  box-shadow:0 9px 22px rgba(63,78,112,.10),inset 0 1px 0 #FFFFFF!important;
+}
+.letters-envelope-experience .love-envelope:not(.is-open) .envelope-paper-grain {
+  opacity:.10!important;
+  background-image:radial-gradient(rgba(104,126,164,.16) .45px,transparent .7px)!important;
+}
+.letters-envelope-experience .love-envelope:not(.is-open) .envelope-flap {
+  top:0!important;
+  height:58%!important;
+  clip-path:polygon(0 0,100% 0,50% 82%)!important;
+  background:linear-gradient(180deg,#FFFFFF 0%,#F2F6FD 100%)!important;
+  filter:drop-shadow(0 1px 1px rgba(113,132,166,.16))!important;
+}
+.letters-envelope-experience .love-envelope:not(.is-open)::after {
+  content:""!important;
+  position:absolute!important;
+  z-index:2!important;
+  inset:0!important;
+  pointer-events:none!important;
+  background:
+    linear-gradient(32deg,transparent 49.15%,rgba(145,161,188,.34) 49.7%,rgba(145,161,188,.34) 50.3%,transparent 50.85%) left top/50% 59% no-repeat,
+    linear-gradient(-32deg,transparent 49.15%,rgba(145,161,188,.34) 49.7%,rgba(145,161,188,.34) 50.3%,transparent 50.85%) right top/50% 59% no-repeat,
+    linear-gradient(35deg,transparent 49.2%,rgba(145,161,188,.30) 49.75%,rgba(145,161,188,.30) 50.25%,transparent 50.8%) left bottom/52% 66% no-repeat,
+    linear-gradient(-35deg,transparent 49.2%,rgba(145,161,188,.30) 49.75%,rgba(145,161,188,.30) 50.25%,transparent 50.8%) right bottom/52% 66% no-repeat!important;
+}
+.letters-envelope-experience .love-envelope:not(.is-open) .envelope-wax-seal {z-index:5!important}
+.letters-envelope-experience .love-envelope:not(.is-open) .envelope-content {z-index:4!important}
+.letters-envelope-experience .love-envelope:not(.is-open) .envelope-meta,
+.letters-envelope-experience .love-envelope:not(.is-open) .envelope-open-hint {position:relative;z-index:5}
+.letters-envelope-experience .love-envelope:not(.is-open) .envelope-title,
+.letters-envelope-experience .love-envelope:not(.is-open) .envelope-preview {display:none!important}
+
+/* Keep the music heading in a genuine horizontal RTL flex row on narrow phones. */
+.music-library .music-card-heading {
+  display:flex!important;
+  flex-flow:row nowrap!important;
+  align-items:center!important;
+  min-width:0!important;
+  width:100%;
+  direction:rtl;
+}
+.music-library .music-card-title {
+  min-width:0!important;
+  flex:1 1 0%!important;
+  text-align:right;
+  direction:rtl;
+}
+.music-library .music-card-title h4 {
+  display:block;
+  max-width:100%;
+  white-space:normal!important;
+  word-break:normal!important;
+  overflow-wrap:normal!important;
+  line-break:auto;
+}
+.music-library .music-card-title .music-artist {
+  white-space:normal;
+  word-break:normal;
+  overflow-wrap:anywhere;
+}
+.music-library .music-card-heart,
+.music-library .music-delete-button,
+.music-library .music-vinyl {flex-shrink:0!important}
+.music-library .music-memory {
+  min-width:0;
+  overflow-wrap:anywhere;
+  word-break:normal;
+}
+.music-library .music-timeline,
+.music-library .music-time-labels,
+.music-library .music-track-bottom {min-width:0}
+.music-library .music-track-bottom {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:7px 10px;
+}
+@media(max-width:420px) {
+  .music-library .music-card-heading {gap:7px!important}
+  .music-library .music-card-heading .music-vinyl {flex-basis:52px!important;width:52px!important;height:52px!important}
+  .music-library .music-card-heading .vinyl-label {inset:17px!important}
+  .music-library .music-card-title h4 {font-size:13px!important;line-height:1.55}
+  .music-library .music-card-heart {width:18px;height:18px}
+  .music-library .music-delete-button {padding:3px}
+}
