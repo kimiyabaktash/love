@@ -17,7 +17,9 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
     const base = import.meta.env.BASE_URL
-    navigator.serviceWorker.register(`${base}service-worker.js?v=1.0.113.0'none',
+    navigator.serviceWorker.register(`${base}service-worker.js?v=1.0.113.0`, {
+      scope: base,
+      updateViaCache: 'none',
     }).then((registration) => registration.update()).catch((error) => {
       console.error('Service worker registration failed:', error)
     })
