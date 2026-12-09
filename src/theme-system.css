@@ -411,3 +411,60 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent-secondary)!imp
   .music-library .music-card-heart {width:18px;height:18px}
   .music-library .music-delete-button {padding:3px}
 }
+
+
+/* Shared taste category tabs — keep all four choices on one mobile row. */
+.music-library .taste-page-head .taste-tabs {
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  grid-auto-flow:column!important;
+  flex-wrap:nowrap!important;
+  align-items:stretch;
+  gap:6px!important;
+  width:100%;
+  min-width:0;
+  box-sizing:border-box;
+  padding:5px!important;
+}
+.music-library .taste-page-head .taste-tabs button {
+  display:flex!important;
+  align-items:center;
+  justify-content:center;
+  gap:3px!important;
+  min-width:0!important;
+  width:100%;
+  max-width:100%;
+  padding:7px 2px!important;
+  margin:0!important;
+  white-space:nowrap!important;
+  overflow:hidden;
+  text-overflow:clip;
+  font-size:clamp(.68rem,3.2vw,.82rem)!important;
+  line-height:1.35;
+  border-radius:11px!important;
+  background:var(--bg-surface,#fff)!important;
+  color:var(--text-primary,#604a78)!important;
+  border:1px solid var(--border-soft,rgba(140,110,165,.18))!important;
+  box-shadow:0 2px 7px rgba(65,45,90,.08);
+}
+.music-library .taste-page-head .taste-tabs button.active {
+  color:#fff!important;
+  background:linear-gradient(110deg,var(--accent-primary,#e94f9b),var(--accent-secondary,#8d70d3))!important;
+  border-color:transparent!important;
+  box-shadow:0 4px 12px rgba(205,75,157,.22)!important;
+}
+:root[data-theme="dark"] .music-library .taste-page-head .taste-tabs button:not(.active) {
+  background:var(--bg-subtle,#292333)!important;
+  color:var(--text-primary,#f5effb)!important;
+  border-color:var(--border-soft,rgba(255,255,255,.14))!important;
+  box-shadow:0 2px 7px rgba(0,0,0,.18);
+}
+@media(max-width:360px) {
+  .music-library .taste-page-head .taste-tabs {gap:4px!important;padding:4px!important}
+  .music-library .taste-page-head .taste-tabs button {
+    gap:2px!important;
+    padding:6px 1px!important;
+    font-size:.68rem!important;
+    letter-spacing:-.02em;
+  }
+}
