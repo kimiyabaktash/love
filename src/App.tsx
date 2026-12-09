@@ -1115,9 +1115,8 @@ export default function App() {
                   <span className={'envelope-wax-seal seal-'+waxSeal} aria-hidden="true"><span>♡∞</span></span>
                   <span className="envelope-content">
                     <span className="envelope-meta"><b>{author==='Kimia'?'♡ کیمیا':'♡ رامین'}</b><time>{dateLabel(item.unlockDate??item.date,language)}</time></span>
-                    <strong className="envelope-title">{item.title}</strong>
-                    <span className="envelope-preview">{locked?tr('این نامه تا روز موعود مهر و موم می‌ماند…','Sealed until its special day…'):(preview||tr('یک نامه‌ی کوچک، پر از حرف‌های نگفته…','A little letter, full of unspoken words…'))}</span>
-                    <span className="envelope-open-hint">{locked?'🔒 '+tr('هنوز زمان بازشدن نرسیده','Not ready to open yet'):isOpen?tr('بستن نامه','Close letter'):tr('برای باز کردن لمس کن','Tap to open')}</span>
+                    {!isOpen&&<><strong className="envelope-title">{item.title}</strong><span className="envelope-preview">{locked?tr('این نامه تا روز موعود مهر و موم می‌ماند…','Sealed until its special day…'):(preview||tr('یک نامه‌ی کوچک، پر از حرف‌های نگفته…','A little letter, full of unspoken words…'))}</span></>}
+                    <span className="envelope-open-hint">{locked?'🔒 '+tr('هنوز زمان بازشدن نرسیده','Not ready to open yet'):isOpen?tr('بستن نامه ×','Close letter ×'):tr('برای باز کردن لمس کن','Tap to open')}</span>
                   </span>
                 </button>
                 {isOpen&&<div className="letter-sheet-wrap" dir={language==='fa'?'rtl':'ltr'}>
