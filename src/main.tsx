@@ -16,7 +16,11 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/love/sw.js?v=1.0.107.0', { updateViaCache: 'none' }).then((registration) => registration.update()).catch((error) => {
+    const base = import.meta.env.BASE_URL
+    navigator.serviceWorker.register(`${base}service-worker.js?v=1.0.108.0`, {
+      scope: base,
+      updateViaCache: 'none',
+    }).then((registration) => registration.update()).catch((error) => {
       console.error('Service worker registration failed:', error)
     })
   })
