@@ -1,5 +1,5 @@
 /* Infinite Love centralized design tokens — edit this palette in one place */
-:root{--bg-app:#F5EFF1;--bg-surface:#FFFCF8;--bg-subtle:#F4E7E7;--accent-primary:#9D6878;--accent-secondary:#C69BA5;--border-soft:#E9DADD;--text-primary:#40343D;--text-muted:#796D74;--pink:var(--accent-secondary);--purple:var(--accent-primary);--blue:var(--accent-secondary);--ink:var(--text-primary);--muted:var(--text-muted);color-scheme:light}
+:root{--bg-app:#FFF7FA;--bg-surface:#FFFFFF;--bg-subtle:#FFEAF1;--accent-primary:#F06F9B;--accent-secondary:#FFB3C9;--border-soft:#F7D6E2;--text-primary:#493342;--text-muted:#8A7180;--pink:var(--accent-secondary);--purple:var(--accent-primary);--blue:var(--accent-secondary);--ink:var(--text-primary);--muted:var(--text-muted);color-scheme:light}
 html,body{background:var(--bg-app)!important;color:var(--text-primary)!important}
 body{background:radial-gradient(circle at 8% 0%,color-mix(in srgb,var(--accent-secondary) 15%,transparent),transparent 30rem),var(--bg-app)!important}
 .app-shell{color:var(--text-primary)}
