@@ -970,7 +970,7 @@ export default function App() {
     {section === 'music' && <section className="content-card music-library taste-library">
       <div className="taste-page-head"><div className="music-intro"><span className="music-icon"><Sparkles size={22}/></span><div><h3>{tr('سلیقه و دنیای مشترک ما','Our shared taste & world')}</h3><p className="muted">{tr('آهنگ‌ها، فیلم‌ها، سریال‌ها و کتاب‌هایی که بخشی از دنیای دونفره‌مان هستند.','Music, films, series and books that make up our shared world.')}</p></div></div><div className="taste-tabs" role="tablist" aria-label={tr('دسته‌بندی سلیقه مشترک','Shared taste categories')}><button role="tab" aria-selected={tasteTab==='music'} className={tasteTab==='music'?'active':''} onClick={()=>setTasteTab('music')}>♫ {tr('موسیقی','Music')}</button><button role="tab" aria-selected={tasteTab==='فیلم'} className={tasteTab==='فیلم'?'active':''} onClick={()=>setTasteTab('فیلم')}>🎬 {tr('فیلم','Films')}</button><button role="tab" aria-selected={tasteTab==='سریال'} className={tasteTab==='سریال'?'active':''} onClick={()=>setTasteTab('سریال')}>📺 {tr('سریال','Series')}</button><button role="tab" aria-selected={tasteTab==='کتاب'} className={tasteTab==='کتاب'?'active':''} onClick={()=>setTasteTab('کتاب')}>📚 {tr('کتاب','Books')}</button></div></div>
       {tasteTab==='music' && <>
-      <div className="music-intro"><span className="music-icon"><Music2 size={22}/></span><div><h3>{tr('موسیقیِ ما','Our music')}</h3><p className="muted">{tr('آهنگ‌هایی که بخشی از داستان دونفرهٔ ما شده‌اند.','Songs that became part of our story.')}</p></div></div>
+      <div className="music-intro"><span className="music-icon"><Music2 size={22}/></span><div><h3>{tr('موسیقی مشترک ما','Our shared music')}</h3><p className="muted">{tr('آهنگ‌هایی که بخشی از داستان دونفرهٔ ما شده‌اند.','Songs that became part of our story.')}</p></div></div>
       <div className="music-privacy">♡ {tr('فقط اطلاعات متنی ذخیره می‌شود؛ هیچ فایل صوتی آپلود نمی‌شود.','Only text details are stored. No audio files are uploaded.')}</div>
       <div className="music-form"><h4>{tr('ثبت یک آهنگ تازه','Add a song')}</h4>
         <label>{tr('نام آهنگ','Song title')}<input value={musicTitle} onChange={(e) => setMusicTitle(e.target.value)} placeholder={tr('نام آهنگ','Song title')}/></label>
@@ -982,10 +982,20 @@ export default function App() {
       </div>
       <div className="music-tools"><label className="music-search"><span>{tr('جستجو','Search')}</span><input value={musicSearch} onChange={(e) => setMusicSearch(e.target.value)} placeholder={tr('نام آهنگ، هنرمند یا خاطره…','Song, artist or memory…')}/></label><label className="music-filter"><span>{tr('فیلتر حس‌وحال','Filter by mood')}</span><select value={musicMoodFilter} onChange={(e) => setMusicMoodFilter(e.target.value)}><option value="all">{tr('همهٔ حس‌وحال‌ها','All moods')}</option>{musicMoods.map((mood) => <option key={mood} value={mood}>{language === 'fa' ? mood : ({'عاشقانه':'Romantic','دلتنگی':'Longing','آرامش':'Calm','خاطره‌انگیز':'Nostalgic','امید':'Hopeful','شادی':'Joyful','سفر':'Travel','سایر':'Other'} as Record<string,string>)[mood]}</option>)}</select></label></div>
       <div className="music-count">{tr('آهنگ‌های ثبت‌شده','Saved songs')}: {(data.music ?? []).length}</div>
-      {visibleMusic.length ? <div className="music-grid">{visibleMusic.map((track,index) => <article className={'music-track music-tone-'+(index%4)} key={track.id}>
-        <div className="music-record-art" aria-hidden="true"><div className="music-vinyl"><span className="vinyl-label"><Music2 size={19}/></span></div><div className="music-player-strip"><span className="player-equalizer"><i/><i/><i/><i/><i/><i/><i/></span><span className="player-track-line"><i/></span><span className="player-time">♪</span></div></div>
-        <div className="music-track-top"><small>{track.mood}</small><button type="button" title={tr('حذف آهنگ','Delete song')} aria-label={tr('حذف آهنگ','Delete song')} onClick={() => { if (window.confirm(tr('این آهنگ از آرشیو حذف شود؟','Delete this song from the collection?'))) deleteMusicTrack(track.id) }}><Trash2 size={15}/></button></div>
-        <h4>{track.title}</h4><p className="music-artist">{track.artist}</p><div className="music-memory-label">{tr('خاطرهٔ مشترک ما','Our shared memory')}</div><p className="music-memory">“{track.memory}”</p>
+      {visibleMusic.length ? <div className="music-grid">{visibleMusic.map((track,index) => <article className={'music-track music-tone-'+(index%4)} key={track.id} dir="rtl">
+        <div className="music-card-heading">
+          <div className="music-vinyl" aria-hidden="true"><span className="vinyl-label"><Music2 size={19}/></span></div>
+          <div className="music-card-title"><h4>{track.title}</h4><p className="music-artist">{track.artist}</p><small className="music-mood-pill">{track.mood}</small></div>
+          <Heart className="music-card-heart" size={21} fill="currentColor" aria-label={tr('با عشق ذخیره شده','Saved with love')}/>
+          <button type="button" className="music-delete-button" title={tr('حذف آهنگ','Delete song')} aria-label={tr('حذف آهنگ','Delete song')} onClick={() => { if (window.confirm(tr('این آهنگ از آرشیو حذف شود؟','Delete this song from the collection?'))) deleteMusicTrack(track.id) }}><Trash2 size={15}/></button>
+        </div>
+        <div className="music-waveform" aria-hidden="true">{Array.from({length:39},(_,i)=><i key={i} style={{height:(7+((i*17+index*11)%22))+'px'}}/>)}</div>
+        <div className="music-memory-label">{tr('خاطرهٔ مشترک ما','Our shared memory')}</div>
+        <p className="music-memory">“{track.memory}”</p>
+        <div className="music-timeline" aria-label={tr('نمایش تزئینی زمان آهنگ؛ پخش درون‌برنامه‌ای فعال نیست','Decorative track timeline; in-app playback is not available')}>
+          <input className="music-progress-slider" type="range" min="0" max="100" value="0" readOnly tabIndex={-1} aria-hidden="true"/>
+          <div className="music-time-labels"><time>00:00</time><time>—:—</time></div>
+        </div>
         <div className="music-track-bottom"><time>{tr('ثبت‌شده در','Added')}: {new Intl.DateTimeFormat(language === 'fa' ? 'fa-IR' : 'en-CA', { dateStyle: 'medium' }).format(new Date(track.createdAt))}</time>{track.link && <a href={track.link} target="_blank" rel="noopener noreferrer">{tr('لینک آهنگ','Song link')} ↗</a>}</div>
       </article>)}</div> : <div className="music-empty"><Music2 size={28}/><strong>{(data.music ?? []).length ? tr('آهنگی با این جستجو پیدا نشد.','No songs match this search.') : tr('هنوز آهنگی ثبت نکرده‌ایم.','No songs saved yet.')}</strong><span>{tr('اولین آهنگ خاطره‌انگیزتان را ثبت کنید.','Add the first song that means something to you.')}</span></div>}
 
