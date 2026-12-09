@@ -1161,6 +1161,7 @@ export default function App() {
 <button type="button" className="ramin-sticker sticker-lilac" onClick={()=>{void navigator.clipboard?.writeText('چشم، رو جفت چشام!');setSyncNotice('چشم، رو جفت چشام!')}}><span>👍🏻✨</span><b>چشم، رو جفت چشام!</b></button>
 <button type="button" className="ramin-sticker sticker-peach" onClick={()=>{void navigator.clipboard?.writeText('قهوه دونفره ☕');setSyncNotice('قهوه دونفره ☕')}}><span>☕🥂</span><b>قهوه دونفره</b></button></div><p className="sticker-send-hint">{tr('برای ارسال سریع، روی هر استیکر بزن تا متنش کپی شود.','Tap a sticker to copy its message for quick sharing.')}</p></section>
       </div>}
+    </section>}
     {section === 'money' && <section className="content-card money-ledger"><div className="money-ledger-head"><span className="money-ledger-icon"><Wallet size={24}/></span><div><h3>{tr('حساب مشترک ما','Our shared account')}</h3><p>{tr('هزینه‌های دونفره، با منشأ روشن و بدون دوباره‌شماری.','Shared expenses, clearly sourced and never double-counted.')}</p></div></div>
       <div className="account-hub-shortcuts">
         <button type="button" className="account-hub-shortcut shopping-shortcut" onClick={()=>{setSharedTab('shopping');setSection('shared')}}>🛍️ <span><b>{tr('سبد ما','Our shopping list')}</b><small>{tr('خریدها و هزینه‌های خرید','Purchases & costs')}</small></span><ChevronLeft size={17}/></button>
