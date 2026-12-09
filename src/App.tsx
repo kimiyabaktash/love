@@ -1098,7 +1098,7 @@ export default function App() {
           <div className="letter-collection-heading"><div><span className="eyebrow">{tr('نامه‌هایی با مهرِ عشق','SEALED WITH LOVE')}</span><h5>{letterTab==='future'?tr('نامه‌های منتظرِ روز موعود','Waiting for their day'):tr('یادگاری‌های بازشده و گذشته','Opened letters & past moments')}</h5></div><span className="letter-count">{(data.letters??[]).filter(item=>letterAuthorFilter==='mine'?item.author===profile:item.author==='Ramin').length} 💌</span></div>
           {(() => {
             const today=localDateKey(new Date());
-            const legacy=(data.timeCapsules??[]).map(item=>({id:item.id,title:item.title,body:item.body,author:'Kimia' as const,date:item.createdAt.slice(0,10),unlockDate:item.unlockDate,photo:undefined,createdAt:item.createdAt}));
+            const legacy=(data.timeCapsules??[]).map(item=>({id:item.id,title:item.title,body:item.body,author:'Kimia' as const,date:item.createdAt.slice(0,10),unlockDate:item.unlockDate,photo:undefined,voiceNoteUrl:undefined,envelopeStyle:'blush' as const,waxSeal:'glass' as const,createdAt:item.createdAt}));
             const all=[...(data.letters??[]),...legacy];
             const visible=all.filter(item=>(letterTab==='future'?!!item.unlockDate&&item.unlockDate>today:!item.unlockDate||item.unlockDate<=today)&&(letterAuthorFilter==='mine'?item.author===profile:item.author==='Ramin')).sort((a,b)=>(letterTab==='future'?(a.unlockDate??'').localeCompare(b.unlockDate??''):b.date.localeCompare(a.date)));
             return visible.length?<div className="letter-envelope-grid">{visible.map(item=>{
