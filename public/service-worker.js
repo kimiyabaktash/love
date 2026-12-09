@@ -1,4 +1,4 @@
-const CACHE_NAME = 'infinite-love-v138';
+const CACHE_NAME = 'infinite-love-v141';
 const APP_SCOPE = new URL(self.registration.scope);
 const APP_URL = (path) => new URL(path, APP_SCOPE).toString();
 
