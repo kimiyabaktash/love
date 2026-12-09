@@ -207,3 +207,59 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent-secondary)!imp
 :root[data-theme="dark"] .letters-envelope-experience .letter-sheet h3,
 :root[data-theme="dark"] .letters-envelope-experience .letter-sheet h6,
 :root[data-theme="dark"] .letters-envelope-experience .letter-sheet-body {color:#303D54!important}
+
+
+/* Warm romantic reference layout — letters chest 1.0.122.0 */
+.letters-reference-heading{padding:5px 3px 17px;color:#55434f}
+.letters-brandline{display:block;margin:0 0 13px;color:#9a8290;font-size:10px;font-weight:750;letter-spacing:.035em;text-align:center}
+.letters-brandline i{font-style:normal;color:#c49cae;padding:0 5px}
+.letters-heading-row{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.letters-heading-row h3{margin:4px 0 0;color:#55404f;font-size:22px;font-weight:850}
+.letters-heading-row .eyebrow{color:#a17d8e;font-size:9px;letter-spacing:.08em}
+.letters-infinity-medallion{width:49px;height:49px;flex:0 0 49px;display:grid;place-items:center;border-radius:50%;color:#fff8f5;font-size:20px;background:radial-gradient(circle at 30% 23%,#e6c2c6,#bd899d 58%,#8d6e88);border:2px solid rgba(255,255,255,.9);box-shadow:0 5px 13px rgba(129,87,111,.2),inset 0 2px 4px rgba(255,255,255,.55),inset 0 -3px 5px rgba(78,48,70,.16)}
+.letters-envelope-experience{background:linear-gradient(155deg,#FBF3F0 0%,#F8F0F5 52%,#F2EDF7 100%)!important;border-color:rgba(205,174,183,.42)!important;box-shadow:0 14px 34px rgba(107,77,94,.09),inset 0 1px rgba(255,255,255,.9)!important}
+.letters-envelope-experience .letters-author-tabs{display:flex;gap:5px;padding:5px;border:1px solid rgba(201,174,186,.3);border-radius:999px;background:rgba(239,226,231,.7);box-shadow:inset 0 1px 3px rgba(104,76,94,.05)}
+.letters-envelope-experience .letters-author-tabs button{flex:1;min-height:42px;border:0!important;border-radius:999px!important;background:transparent!important;color:#896f80!important;box-shadow:none!important;font-size:12px;font-weight:750}
+.letters-envelope-experience .letters-author-tabs button.active{background:#fffdfb!important;color:#76566c!important;border:1px solid rgba(255,255,255,.95)!important;box-shadow:0 3px 10px rgba(100,73,91,.13),inset 0 1px #fff!important}
+.letters-envelope-experience .letters-tabs{margin-top:11px}
+.letters-envelope-experience .letters-tabs button.active{background:linear-gradient(145deg,#c59aa5,#a47c94)!important;border-color:#a47c94!important;color:#fff!important}
+.letters-envelope-experience .letter-collection{margin-top:17px;padding:14px;border:1px solid rgba(210,185,188,.38);border-radius:21px;background:rgba(255,252,249,.76);box-shadow:0 7px 19px rgba(110,82,92,.06),inset 0 1px #fff}
+.letters-envelope-experience .letter-collection-heading{align-items:center;margin-bottom:16px}
+.letters-envelope-experience .letter-collection-heading h5{margin:4px 0;color:#614d5b;font-size:15px}
+.letters-envelope-experience .letter-collection-heading .eyebrow{color:#a27d8d}
+.letters-envelope-experience .love-envelope{background:linear-gradient(145deg,#fffaf5 0%,#f8e9e7 52%,#eee5f0 100%)!important;border:1px solid rgba(204,174,180,.45)!important;box-shadow:0 13px 24px rgba(100,74,87,.13),inset 0 1px 0 #fff!important}
+.letters-envelope-experience .love-envelope::after{background:linear-gradient(155deg,rgba(255,255,255,.2),rgba(207,180,190,.16)),linear-gradient(35deg,transparent 49.4%,rgba(177,143,157,.32) 50%,transparent 50.7%),linear-gradient(145deg,transparent 49.4%,rgba(177,143,157,.28) 50%,transparent 50.7%)!important}
+.letters-envelope-experience .envelope-flap{background:linear-gradient(155deg,#fffdf8,#f0e0e4)!important}
+.letters-envelope-experience .envelope-title{color:#58434f!important}
+.letters-envelope-experience .envelope-preview{color:#8a7480!important}
+.letters-envelope-experience .envelope-wax-seal{background:radial-gradient(circle at 30% 22%,#f0c7c5,#c38d9c 58%,#89647d)!important}
+.letters-envelope-experience .letter-audio-teaser{position:relative;z-index:3;display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 8px 2px;padding:9px 12px;border:1px solid rgba(199,169,181,.28);border-radius:13px;background:linear-gradient(100deg,#fff8f4,#f7f1fa);color:#8c7184}
+.letter-audio-wave{height:23px;display:flex;align-items:center;gap:2px;direction:ltr}
+.letter-audio-wave i{display:block;width:2px;max-height:20px;border-radius:3px;background:linear-gradient(180deg,#d59eac,#a68bb8)}
+.letter-audio-teaser small{font-size:10px;font-weight:750}
+.letters-shared-album{margin:21px 2px 12px;padding:14px 12px 12px;border:1px solid rgba(207,180,188,.32);border-radius:20px;background:rgba(255,252,249,.68);box-shadow:0 7px 18px rgba(102,75,91,.055)}
+.letters-album-heading{display:flex;align-items:center;justify-content:space-between;color:#a27d8e}
+.letters-album-heading h5{margin:3px 0 0;color:#5f4a59;font-size:15px}
+.letters-album-heading .eyebrow{font-size:9px;color:#aa8795}
+.letters-polaroid-strip{display:flex;gap:12px;overflow-x:auto;padding:14px 5px 8px;scroll-snap-type:x mandatory;direction:rtl}
+.letters-polaroid{flex:0 0 112px;padding:7px 7px 10px;border-radius:8px;background:#fffefa;box-shadow:0 5px 13px rgba(91,68,82,.15);scroll-snap-align:start;transform:rotate(-2deg)}
+.letters-polaroid:nth-child(even){transform:rotate(2.5deg) translateY(4px)}
+.letters-polaroid img{display:block;width:100%;height:94px;object-fit:cover;border-radius:4px;background:#f2e9ed}
+.letters-polaroid span{display:block;overflow:hidden;margin-top:8px;padding:4px 7px;border-radius:999px;background:#f5d9d4;color:#875d68;font-size:9px;font-weight:750;text-align:center;text-overflow:ellipsis;white-space:nowrap}
+.letters-polaroid.polaroid-tone-1 span{background:#dce8f7;color:#59759a}
+.letters-polaroid.polaroid-tone-2 span{background:#e9e0f2;color:#78628e}
+.letters-polaroid.polaroid-tone-3 span{background:#f7e7c9;color:#92754b}
+.letters-album-empty{margin:12px 0 2px;color:#9a8490;font-size:10px;line-height:1.9}
+.letters-envelope-experience .letter-compose-launch{display:flex;align-items:center;justify-content:center;gap:10px;width:min(100%,290px);min-height:49px;margin:18px auto 5px;border:1px solid rgba(255,255,255,.85)!important;border-radius:999px!important;background:linear-gradient(135deg,#bd8b9a,#9d7a99)!important;box-shadow:0 7px 17px rgba(119,82,105,.2),inset 0 1px rgba(255,255,255,.3)!important}
+.letters-envelope-experience .compose-launch-heart{margin-inline-start:3px}
+:root[data-theme="dark"] .letters-envelope-experience{background:linear-gradient(155deg,#211b2a,#211d30 55%,#252033)!important;border-color:#403348!important}
+:root[data-theme="dark"] .letters-reference-heading{color:#f0e5ed}
+:root[data-theme="dark"] .letters-heading-row h3,:root[data-theme="dark"] .letters-album-heading h5,:root[data-theme="dark"] .letters-envelope-experience .letter-collection-heading h5{color:#f1e7ef!important}
+:root[data-theme="dark"] .letters-brandline,:root[data-theme="dark"] .letters-heading-row .eyebrow,:root[data-theme="dark"] .letters-album-heading .eyebrow{color:#c6a8bc}
+:root[data-theme="dark"] .letters-envelope-experience .letter-collection,:root[data-theme="dark"] .letters-shared-album{background:rgba(38,31,48,.88)!important;border-color:#493b50!important}
+:root[data-theme="dark"] .letters-envelope-experience .letters-author-tabs{background:#302638;border-color:#4b3c50}
+:root[data-theme="dark"] .letters-envelope-experience .letters-author-tabs button{color:#d1bdcc!important}
+:root[data-theme="dark"] .letters-envelope-experience .letters-author-tabs button.active{background:#fffdfb!important;color:#76566c!important}
+:root[data-theme="dark"] .letter-audio-teaser{background:#302638;border-color:#514052;color:#e1c8d8}
+:root[data-theme="dark"] .letters-album-empty{color:#c1aaba}
+@media(max-width:420px){.letters-envelope-experience .letter-collection{padding:11px}.letters-polaroid{flex-basis:104px}.letters-polaroid img{height:86px}}
