@@ -1,3 +1,8 @@
+## 1.0.143.0
+- اصلاح لینک مانیفست HTML به `./manifest.webmanifest`؛ فایل `.webmanifest` روی GitHub Pages با MIME استاندارد مانیفست ارائه می‌شود.
+- سخت‌گیری آزمون CI: بررسی لینک manifest در `index.html` و وجود `dist/sw.js` که در برنامه ثبت می‌شود.
+- به‌روزرسانی کش PWA به v144.
+
 ## 1.0.142.0
 - افزایش نسخه به 1.0.142.0 و همگام‌سازی `src/version.ts`، `package.json`، `package-lock.json`، README و تاریخچه نسخه.
 - اصلاح آزمون PWA: نام کامل و short_name مطابق مانیفست واقعی؛ scope و start_url مطابق مسیر GitHub Pages یعنی `/love/`.
