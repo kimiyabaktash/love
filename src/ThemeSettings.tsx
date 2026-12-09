@@ -15,12 +15,12 @@ type ThemeConfig = {
 }
 
 const PRESETS: Array<{id:string;label:string;colors:Omit<ThemeConfig,'preset'|'darkMode'>}> = [
-  {id:'cream-rose',label:'کرم و رز',colors:{bgApp:'#F5EFF1',bgSurface:'#FFFCF8',bgSubtle:'#F4E7E7',accentPrimary:'#9D6878',accentSecondary:'#C69BA5',borderSoft:'#E9DADD',textPrimary:'#40343D',textMuted:'#796D74'}},
-  {id:'lilac-cloud',label:'یاسی ابری',colors:{bgApp:'#F2EFF7',bgSurface:'#FFFDFF',bgSubtle:'#EEE8F4',accentPrimary:'#806C9C',accentSecondary:'#B4A1C8',borderSoft:'#E3DCEB',textPrimary:'#3F3748',textMuted:'#766D80'}},
-  {id:'sage-calm',label:'سبز مریم‌گلی',colors:{bgApp:'#EFF3EF',bgSurface:'#FCFDF9',bgSubtle:'#E8EFE8',accentPrimary:'#668575',accentSecondary:'#A2B9A8',borderSoft:'#DCE7DE',textPrimary:'#35433B',textMuted:'#6D7B72'}},
-  {id:'powder-blue',label:'آبی مه‌آلود',colors:{bgApp:'#EEF2F6',bgSurface:'#FCFDFE',bgSubtle:'#E7EDF3',accentPrimary:'#66829B',accentSecondary:'#9CB4C8',borderSoft:'#DCE5EC',textPrimary:'#34414B',textMuted:'#6F7C86'}}
+  {id:'cream-rose',label:'کرم و رز',colors:{bgApp:'#FFF7FA',bgSurface:'#FFFFFF',bgSubtle:'#FFEAF1',accentPrimary:'#F06F9B',accentSecondary:'#FFB3C9',borderSoft:'#F7D6E2',textPrimary:'#493342',textMuted:'#8A7180'}},
+  {id:'lilac-cloud',label:'یاسی ابری',colors:{bgApp:'#F8F5FF',bgSurface:'#FFFFFF',bgSubtle:'#F0E9FF',accentPrimary:'#9875E8',accentSecondary:'#C6AEFF',borderSoft:'#E7DCFF',textPrimary:'#403451',textMuted:'#786B91'}},
+  {id:'sage-calm',label:'سبز مریم‌گلی',colors:{bgApp:'#F2FFF8',bgSurface:'#FFFFFF',bgSubtle:'#E4F8ED',accentPrimary:'#42A982',accentSecondary:'#91DFC0',borderSoft:'#D2F1E1',textPrimary:'#29483B',textMuted:'#648575'}},
+  {id:'powder-blue',label:'آبی مه‌آلود',colors:{bgApp:'#F1F8FF',bgSurface:'#FFFFFF',bgSubtle:'#E5F2FF',accentPrimary:'#579CE8',accentSecondary:'#9BC9FF',borderSoft:'#D6E9FC',textPrimary:'#2F4358',textMuted:'#687F98'}}
 ]
-const QUICK_SWATCHES = ['#9D6878','#806C9C','#66829B','#668575','#C17D91','#D18A62','#8A79B8','#4F9290','#C18D55','#667DAD']
+const QUICK_SWATCHES = ['#F06F9B','#A987F5','#5EA8F2','#4CBF91','#FFAB5E','#F27878','#39B8C8','#C77DDB','#E3B341','#6F91E8']
 const STORAGE_KEY='infinite-love-theme-v1'
 const DEFAULT_THEME:ThemeConfig={preset:'cream-rose',...PRESETS[0].colors,darkMode:false}
 
@@ -29,6 +29,8 @@ function readTheme():ThemeConfig {
     const raw=localStorage.getItem(STORAGE_KEY)
     if(!raw)return DEFAULT_THEME
     const parsed=JSON.parse(raw) as Partial<ThemeConfig>
+    const savedPreset=PRESETS.find(item=>item.id===parsed.preset)
+    if(savedPreset)return {...DEFAULT_THEME,...savedPreset.colors,preset:savedPreset.id,darkMode:parsed.darkMode??false}
     return {...DEFAULT_THEME,...parsed}
   } catch { return DEFAULT_THEME }
 }
