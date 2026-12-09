@@ -1,7 +1,7 @@
 {
   "id": "/love/",
-  "name": "عشق بی‌نهایت",
-  "short_name": "عشق بی‌نهایت",
+  "name": "Infinite Love",
+  "short_name": "Infinite Love",
   "description": "فضای خصوصی دونفره برای نامه‌ها، خاطره‌ها و لحظه‌های مشترک",
   "lang": "fa",
   "dir": "rtl",
@@ -13,8 +13,23 @@
   "orientation": "portrait",
   "prefer_related_applications": false,
   "icons": [
-    {"src": "/love/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "/love/infinite-love-exact.webp", "sizes": "512x512", "type": "image/webp", "purpose": "any"},
-    {"src": "/love/icons/heart-infinity.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+    {
+      "src": "/love/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/love/infinite-love-exact.webp",
+      "sizes": "512x512",
+      "type": "image/webp",
+      "purpose": "any"
+    },
+    {
+      "src": "/love/icons/heart-infinity.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
   ]
 }
