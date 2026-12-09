@@ -1108,7 +1108,6 @@ export default function App() {
               const isOpen=openLetterId===item.id&&!locked;
               const envelopeStyle=item.envelopeStyle||(author==='Kimia'?'blush':'lavender');
               const waxSeal=item.waxSeal||'glass';
-              const preview=(item.body||'').replace(/\s+/g,' ').trim();
               return <article id={'activity-letter-'+item.id} className={'letter-envelope-card '+(author==='Kimia'?'letter-kimia':'letter-ramin')+(isOpen?' envelope-expanded':'')} key={item.id}>
                 <button type="button" className={'love-envelope '+(envelopeStyle==='blush'?'envelope-blush':'envelope-lavender')+(isOpen?' is-open':'')+(locked?' is-locked':'')} aria-expanded={isOpen} onClick={()=>{if(!locked)setOpenLetterId(current=>current===item.id?null:item.id)}}>
                   <span className="envelope-paper-grain" aria-hidden="true"/>
