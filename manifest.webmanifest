@@ -1,24 +1,41 @@
 {
-  "id": "./",
-  "name": "عشق بی‌کران",
-  "short_name": "عشق بی‌کران",
-  "start_url": "./",
-  "scope": "./",
+  "id": "/love/",
+  "name": "Infinite Love | عشق بی‌کران",
+  "short_name": "Infinite Love",
+  "description": "فضای خصوصی دونفره برای نامه‌ها، خاطره‌ها و لحظه‌های مشترک",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "/love/",
+  "scope": "/love/",
   "display": "standalone",
-  "background_color": "#F7EAF8",
-  "theme_color": "#F7EAF8",
+  "orientation": "portrait",
+  "background_color": "#FFF8F6",
+  "theme_color": "#C79CE6",
+  "prefer_related_applications": false,
   "icons": [
     {
-      "src": "./icons/heart-infinity.svg",
+      "src": "./icon-192.png",
       "sizes": "192x192",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icons/heart-infinity.svg",
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icon-512.png",
       "sizes": "512x512",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
