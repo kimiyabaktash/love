@@ -47,7 +47,9 @@ jobs:
           test -s dist/index.html
           test -s dist/manifest.json
           test -s dist/manifest.webmanifest
+          test -s dist/sw.js
           test -s dist/service-worker.js
+          grep -F '<link rel="manifest" href="./manifest.webmanifest" />' dist/index.html
           test -s dist/icon-192.png
           test -s dist/icon-512.png
           test -s dist/favicon.png
@@ -57,6 +59,8 @@ jobs:
           from PIL import Image
 
           root = Path('dist')
+          html = (root / 'index.html').read_text(encoding='utf-8')
+          assert '<link rel="manifest" href="./manifest.webmanifest" />' in html, 'index.html must link to the .webmanifest file'
           manifest = json.loads((root / 'manifest.webmanifest').read_text(encoding='utf-8'))
           duplicate = json.loads((root / 'manifest.json').read_text(encoding='utf-8'))
           assert manifest == duplicate, 'manifest.json and manifest.webmanifest differ'
