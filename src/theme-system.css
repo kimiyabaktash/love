@@ -496,3 +496,170 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent-secondary)!imp
 :root[data-theme="dark"] .memory-library .letters-album-heading h5 {color:var(--text-primary)}
 :root[data-theme="dark"] .memory-library .letters-album-heading .eyebrow,
 :root[data-theme="dark"] .memory-library .letters-album-empty {color:var(--text-muted)}
+
+
+/* Envelope depth + ruled stationery refinement — version 1.0.127.0 */
+.letters-envelope-experience .love-envelope {
+  position:relative!important;
+  isolation:isolate!important;
+  overflow:visible!important;
+}
+.letters-envelope-experience .love-envelope .envelope-paper-grain {
+  z-index:0!important;
+  pointer-events:none!important;
+}
+.letters-envelope-experience .love-envelope::before,
+.letters-envelope-experience .love-envelope::after {
+  z-index:0!important;
+  pointer-events:none!important;
+}
+.letters-envelope-experience .love-envelope .envelope-flap {
+  position:absolute!important;
+  z-index:1!important;
+  pointer-events:none!important;
+}
+.letters-envelope-experience .love-envelope .envelope-content {
+  position:relative!important;
+  z-index:3!important;
+  display:flex!important;
+  overflow:visible!important;
+}
+.letters-envelope-experience .love-envelope .envelope-meta {
+  position:relative!important;
+  z-index:4!important;
+  display:flex!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  overflow:visible!important;
+}
+.letters-envelope-experience .love-envelope .envelope-meta b,
+.letters-envelope-experience .love-envelope .envelope-meta time {
+  position:relative!important;
+  z-index:5!important;
+  flex:0 0 auto!important;
+  white-space:nowrap!important;
+  opacity:1!important;
+  visibility:visible!important;
+}
+.letters-envelope-experience .love-envelope .envelope-wax-seal {
+  position:absolute!important;
+  z-index:6!important;
+  display:grid!important;
+  place-items:center!important;
+  overflow:visible!important;
+  opacity:1!important;
+  visibility:visible!important;
+  transform:translateZ(0)!important;
+  pointer-events:none!important;
+}
+.letters-envelope-experience .love-envelope .envelope-wax-seal span {
+  position:relative!important;
+  z-index:1!important;
+  display:block!important;
+  opacity:1!important;
+  visibility:visible!important;
+}
+.letters-envelope-experience .love-envelope:not(.is-open) .envelope-title,
+.letters-envelope-experience .love-envelope:not(.is-open) .envelope-preview {
+  /* Keep the closed envelope private; only sender/date and the seal remain visible. */
+  visibility:hidden!important;
+}
+.letters-envelope-experience .love-envelope.is-open .envelope-flap {
+  z-index:0!important;
+}
+.letters-envelope-experience .love-envelope.is-open .envelope-wax-seal {
+  z-index:1!important;
+}
+.letters-envelope-experience .letter-sheet-wrap {
+  position:relative!important;
+  z-index:2!important;
+  overflow:visible!important;
+  padding:10px 7px 14px!important;
+}
+.letters-envelope-experience .letter-sheet {
+  position:relative!important;
+  isolation:isolate!important;
+  overflow:hidden!important;
+  color:var(--text-primary,#30384A)!important;
+  background-color:color-mix(in srgb,var(--bg-surface,#FFFFFF) 94%,#FFF1E8)!important;
+  background-image:
+    linear-gradient(to right,transparent 0,transparent 24px,color-mix(in srgb,var(--accent-primary) 16%,transparent) 25px,transparent 26px),
+    repeating-linear-gradient(to bottom,transparent 0,transparent 30px,color-mix(in srgb,var(--accent-secondary) 17%,#A8B8D2) 31px,color-mix(in srgb,var(--accent-secondary) 17%,#A8B8D2) 32px)!important;
+  background-position:0 0,0 16px!important;
+  background-size:100% 100%,100% 32px!important;
+  border:1px solid color-mix(in srgb,var(--border-soft,#DCE3EF) 78%,#E8DCCF)!important;
+  border-radius:12px 12px 7px 7px!important;
+  box-shadow:0 14px 28px color-mix(in srgb,var(--text-primary,#30384A) 12%,transparent),inset 0 1px 0 rgba(255,255,255,.9)!important;
+  padding:24px 20px 20px!important;
+}
+.letters-envelope-experience .letter-sheet-stamp {
+  position:relative!important;
+  z-index:1!important;
+  display:grid!important;
+  place-items:center!important;
+  color:var(--accent-primary)!important;
+  background:color-mix(in srgb,var(--bg-surface,#FFFFFF) 88%,var(--accent-secondary))!important;
+  border-color:color-mix(in srgb,var(--accent-primary) 42%,var(--border-soft,#DCE3EF))!important;
+}
+.letters-envelope-experience .letter-sheet-heading,
+.letters-envelope-experience .letter-sheet h6,
+.letters-envelope-experience .letter-sheet-body,
+.letters-envelope-experience .letter-sheet-signoff {
+  position:relative!important;
+  z-index:1!important;
+  color:var(--text-primary,#30384A)!important;
+}
+.letters-envelope-experience .letter-sheet-heading {
+  padding-bottom:10px!important;
+  border-bottom:1px solid color-mix(in srgb,var(--accent-primary) 20%,var(--border-soft,#DCE3EF))!important;
+}
+.letters-envelope-experience .letter-sheet-heading time {
+  color:var(--text-secondary,var(--text-muted,#667085))!important;
+  background:color-mix(in srgb,var(--bg-surface,#FFFFFF) 86%,var(--accent-secondary))!important;
+  border-color:var(--border-soft,#DCE3EF)!important;
+}
+.letters-envelope-experience .letter-sheet h6 {
+  margin:18px 0 12px!important;
+  color:var(--text-primary,#30384A)!important;
+}
+.letters-envelope-experience .letter-sheet-body {
+  min-height:112px!important;
+  color:var(--text-primary,#30384A)!important;
+  line-height:2.35!important;
+  white-space:pre-wrap!important;
+  overflow-wrap:anywhere!important;
+  text-decoration:none!important;
+}
+.letters-envelope-experience .letter-sheet-signoff {
+  margin-top:24px!important;
+  padding-top:13px!important;
+  border-top:1px dashed color-mix(in srgb,var(--accent-primary) 30%,var(--border-soft,#DCE3EF))!important;
+  color:var(--text-secondary,var(--text-muted,#667085))!important;
+}
+.letters-envelope-experience .letter-sheet-signoff b {
+  color:var(--accent-primary)!important;
+}
+.letters-envelope-experience .love-envelope.is-open .envelope-open-hint {
+  position:relative!important;
+  z-index:5!important;
+  margin-top:12px!important;
+}
+:root[data-theme="dark"] .letters-envelope-experience .letter-sheet {
+  color:#393343!important;
+  background-color:#FBF5EC!important;
+  background-image:
+    linear-gradient(to right,transparent 0,transparent 24px,rgba(190,119,151,.16) 25px,transparent 26px),
+    repeating-linear-gradient(to bottom,transparent 0,transparent 30px,rgba(112,139,177,.22) 31px,rgba(112,139,177,.22) 32px)!important;
+  border-color:#E5D9D1!important;
+}
+:root[data-theme="dark"] .letters-envelope-experience .letter-sheet-heading,
+:root[data-theme="dark"] .letters-envelope-experience .letter-sheet h6,
+:root[data-theme="dark"] .letters-envelope-experience .letter-sheet-body,
+:root[data-theme="dark"] .letters-envelope-experience .letter-sheet-signoff {
+  color:#393343!important;
+}
+:root[data-theme="dark"] .letters-envelope-experience .letter-sheet-heading time {
+  color:#554B60!important;
+  background:#F4EDE7!important;
+  border-color:#E5D9D1!important;
+}
