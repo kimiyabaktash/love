@@ -1,23 +1,29 @@
-const CACHE_NAME = 'infinite-love-v134';
+const CACHE_NAME = 'infinite-love-v135';
 const APP_SCOPE = new URL(self.registration.scope);
 const APP_URL = (path) => new URL(path, APP_SCOPE).toString();
 
-// Keep this list limited to files guaranteed by the production build.
-// install fails visibly if a required PWA asset is missing instead of
-// silently leaving Chrome with an incomplete install experience.
 const REQUIRED_ASSETS = [
   APP_URL('./'),
   APP_URL('./index.html'),
   APP_URL('./manifest.webmanifest'),
   APP_URL('./manifest.json'),
   APP_URL('./icon-192.png'),
-  APP_URL('./icon-512.png')
+  APP_URL('./icon-512.png'),
+  APP_URL('./favicon.png')
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-    await cache.addAll(REQUIRED_ASSETS);
+    // Do not block activation because one optional asset temporarily fails.
+    await Promise.all(REQUIRED_ASSETS.map(async (url) => {
+      try {
+        const response = await fetch(url, { cache: 'reload' });
+        if (response.ok) await cache.put(url, response);
+      } catch {
+        // A later online visit will populate this cache.
+      }
+    }));
     await self.skipWaiting();
   })());
 });
@@ -41,20 +47,29 @@ self.addEventListener('fetch', (event) => {
 
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
+
     if (request.mode === 'navigate') {
       try {
         const response = await fetch(request);
         if (response.ok) await cache.put(APP_URL('./index.html'), response.clone());
         return response;
       } catch {
-        return (await cache.match(APP_URL('./index.html'))) || Response.error();
+        return (await cache.match(APP_URL('./index.html'))) ||
+          new Response('برنامه در حال حاضر آفلاین است. اتصال اینترنت را بررسی و دوباره تلاش کنید.', {
+            status: 503,
+            headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+          });
       }
     }
 
-    const cached = await cache.match(request);
-    if (cached) return cached;
-    const response = await fetch(request);
-    if (response.ok && response.type === 'basic') await cache.put(request, response.clone());
-    return response;
+    try {
+      const response = await fetch(request);
+      if (response.ok && response.type === 'basic') await cache.put(request, response.clone());
+      return response;
+    } catch {
+      const cached = await cache.match(request);
+      if (cached) return cached;
+      return new Response('', { status: 503, statusText: 'Offline' });
+    }
   })());
 });
