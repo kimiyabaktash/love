@@ -1,9 +1,10 @@
-const CACHE_NAME = 'infinite-love-v110';
+const CACHE_NAME = 'infinite-love-v111';
 const APP_SCOPE = new URL(self.registration.scope);
 const APP_URL = (path) => new URL(path, APP_SCOPE).toString();
 const ASSETS = [
   APP_URL('./'),
   APP_URL('./index.html'),
+  APP_URL('./manifest.webmanifest'),
   APP_URL('./manifest.json'),
   APP_URL('./icon-192.png'),
   APP_URL('./icon-512.png'),
