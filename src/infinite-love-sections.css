@@ -1091,3 +1091,230 @@
 }
 
 /* Build marker: romantic infinity wax seal 1.0.139.0 */
+
+
+/* 1.0.140.0 — true envelope silhouette based on the supplied reference */
+.letters-envelope-experience .letter-envelope-card .love-envelope {
+  position:relative!important;
+  display:block!important;
+  width:100%!important;
+  min-height:282px!important;
+  height:282px!important;
+  overflow:hidden!important;
+  isolation:isolate!important;
+  border:1px solid rgba(190,157,151,.42)!important;
+  border-radius:24px!important;
+  background:linear-gradient(145deg,#FFFCF5 0%,#FFF8F0 48%,#F8E9EC 100%)!important;
+  box-shadow:0 15px 28px rgba(111,78,89,.13),inset 0 1px 0 rgba(255,255,255,.96)!important;
+  text-align:start!important;
+}
+.letters-envelope-experience .letter-envelope-card .love-envelope.envelope-lavender {
+  background:linear-gradient(145deg,#FFFCF5 0%,#F8F3F5 52%,#EEEAF5 100%)!important;
+}
+.letters-envelope-experience .letter-envelope-card .envelope-paper-grain {
+  z-index:0!important;
+  opacity:.1!important;
+  background-image:radial-gradient(rgba(145,111,112,.25) .5px,transparent .75px)!important;
+}
+.letters-envelope-experience .letter-envelope-card .envelope-flap {
+  position:absolute!important;
+  inset:0 0 auto!important;
+  z-index:2!important;
+  width:100%!important;
+  height:65%!important;
+  opacity:1!important;
+  clip-path:polygon(0 0,100% 0,50% 78%)!important;
+  transform:none!important;
+  background:linear-gradient(155deg,#FFFDF8 0%,#F4E6E0 100%)!important;
+  filter:drop-shadow(0 4px 5px rgba(124,91,91,.09))!important;
+  pointer-events:none!important;
+}
+.letters-envelope-experience .letter-envelope-card .love-envelope::before {
+  content:""!important;
+  position:absolute!important;
+  z-index:3!important;
+  inset:34% 0 0!important;
+  pointer-events:none!important;
+  clip-path:polygon(0 0,50% 59%,100% 0,100% 100%,0 100%)!important;
+  background:linear-gradient(145deg,#FFF9F0 0%,#F8EAE6 52%,#F2E5ED 100%)!important;
+  filter:drop-shadow(0 -3px 5px rgba(123,88,91,.1))!important;
+}
+.letters-envelope-experience .letter-envelope-card .love-envelope::after {
+  content:""!important;
+  position:absolute!important;
+  z-index:4!important;
+  inset:34% 0 0!important;
+  pointer-events:none!important;
+  clip-path:polygon(0 0,50% 59%,100% 0,100% 100%,0 100%)!important;
+  background:
+    linear-gradient(157deg,transparent 49.6%,rgba(174,137,135,.22) 50%,transparent 50.5%),
+    linear-gradient(23deg,transparent 49.6%,rgba(174,137,135,.18) 50%,transparent 50.5%)!important;
+}
+.letters-envelope-experience .letter-envelope-card .envelope-content {
+  position:relative!important;
+  z-index:5!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  min-height:282px!important;
+  height:282px!important;
+  padding:24px 23px 92px!important;
+  gap:8px!important;
+  justify-content:flex-start!important;
+  pointer-events:none!important;
+}
+.letters-envelope-experience .letter-envelope-card .envelope-meta {
+  position:relative!important;
+  z-index:6!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:10px!important;
+  width:100%!important;
+  padding:0!important;
+  border:0!important;
+  color:#806878!important;
+}
+.letters-envelope-experience .letter-envelope-card .envelope-meta b {
+  order:0!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  min-height:38px!important;
+  padding:5px 13px!important;
+  border:1px solid rgba(177,151,155,.25)!important;
+  border-radius:14px!important;
+  color:#527FAE!important;
+  background:rgba(255,255,255,.88)!important;
+  box-shadow:0 2px 7px rgba(91,70,77,.08)!important;
+  font-size:.9rem!important;
+}
+.letters-envelope-experience .letter-envelope-card .envelope-meta time {
+  display:inline-flex!important;
+  align-items:center!important;
+  min-height:38px!important;
+  padding:5px 13px!important;
+  border:1px solid rgba(177,151,155,.22)!important;
+  border-radius:99px!important;
+  color:#5C5964!important;
+  background:rgba(255,255,255,.88)!important;
+  font-size:.86rem!important;
+  font-weight:600!important;
+  font-variant-numeric:tabular-nums!important;
+}
+.letters-envelope-experience .letter-envelope-card .envelope-title {
+  position:relative!important;
+  z-index:6!important;
+  display:block!important;
+  max-width:100%!important;
+  padding:9px 0 0!important;
+  color:#453841!important;
+  font-size:1.12rem!important;
+  line-height:1.8!important;
+  text-shadow:0 1px rgba(255,255,255,.7)!important;
+}
+.letters-envelope-experience .letter-envelope-card .envelope-preview {
+  position:relative!important;
+  z-index:6!important;
+  display:-webkit-box!important;
+  max-width:100%!important;
+  color:#796873!important;
+  font-size:.83rem!important;
+  line-height:1.8!important;
+}
+.letters-envelope-experience .letter-envelope-card .envelope-open-hint {
+  position:absolute!important;
+  z-index:8!important;
+  inset-inline-start:16px!important;
+  bottom:13px!important;
+  align-self:auto!important;
+  margin:0!important;
+  padding:6px 12px!important;
+  border:1px solid rgba(255,255,255,.7)!important;
+  border-radius:99px!important;
+  color:#fff!important;
+  background:linear-gradient(145deg,#D58BA7,#B97898)!important;
+  box-shadow:0 3px 9px rgba(147,79,111,.2)!important;
+  font-size:.74rem!important;
+  pointer-events:none!important;
+}
+.letters-envelope-experience .letter-envelope-card .envelope-wax-seal,
+.letters-envelope-experience .letter-envelope-card .envelope-wax-seal.seal-glass,
+.letters-envelope-experience .letter-envelope-card .envelope-wax-seal.seal-rose {
+  position:absolute!important;
+  z-index:9!important;
+  top:59%!important;
+  left:50%!important;
+  right:auto!important;
+  width:82px!important;
+  height:82px!important;
+  display:grid!important;
+  place-items:center!important;
+  transform:translate(-50%,-50%)!important;
+  border:5px solid rgba(255,226,232,.88)!important;
+  border-radius:43% 48% 45% 50%!important;
+  color:#A84F70!important;
+  background:radial-gradient(circle at 30% 24%,#FFE0E7 0%,#EFA8BC 48%,#CC7795 100%)!important;
+  box-shadow:0 8px 17px rgba(140,67,97,.25),inset 0 2px 5px rgba(255,255,255,.82),inset 0 -4px 8px rgba(144,53,89,.17)!important;
+  outline:1px solid rgba(179,99,129,.3)!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+.letters-envelope-experience .letter-envelope-card .envelope-wax-seal::before {
+  content:""!important;
+  position:absolute!important;
+  inset:5px!important;
+  border:1px solid rgba(255,255,255,.62)!important;
+  border-radius:inherit!important;
+  pointer-events:none!important;
+}
+.letters-envelope-experience .letter-envelope-card .envelope-wax-seal span {
+  position:relative!important;
+  z-index:1!important;
+  color:#A84F70!important;
+  font-size:32px!important;
+  font-weight:850!important;
+  line-height:1!important;
+  text-shadow:0 1px 1px rgba(255,255,255,.8)!important;
+}
+.letters-envelope-experience .letter-envelope-card .letter-audio-teaser {
+  z-index:10!important;
+  bottom:47px!important;
+  min-height:34px!important;
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+}
+.letters-envelope-experience .letter-envelope-card .letter-audio-teaser small {
+  color:#654E5D!important;
+  font-weight:800!important;
+}
+.letters-envelope-experience .letter-envelope-card .love-envelope.is-open {
+  height:auto!important;
+  min-height:104px!important;
+  overflow:hidden!important;
+  border-radius:0 0 17px 17px!important;
+  background:linear-gradient(145deg,#FFF8ED,#F4E7EF)!important;
+}
+.letters-envelope-experience .letter-envelope-card .love-envelope.is-open .envelope-content {
+  height:auto!important;
+  min-height:104px!important;
+  padding:13px 15px!important;
+  pointer-events:auto!important;
+}
+.letters-envelope-experience .letter-envelope-card .love-envelope.is-open::before,
+.letters-envelope-experience .letter-envelope-card .love-envelope.is-open::after { display:none!important; }
+.letters-envelope-experience .letter-envelope-card .love-envelope.is-open .envelope-wax-seal { opacity:0!important; }
+@media (max-width:420px) {
+  .letters-envelope-experience .letter-envelope-card .love-envelope,
+  .letters-envelope-experience .letter-envelope-card .envelope-content {
+    min-height:262px!important;
+    height:262px!important;
+  }
+  .letters-envelope-experience .letter-envelope-card .envelope-content { padding:21px 15px 87px!important; }
+  .letters-envelope-experience .letter-envelope-card .envelope-wax-seal,
+  .letters-envelope-experience .letter-envelope-card .envelope-wax-seal.seal-glass { width:76px!important;height:76px!important; }
+  .letters-envelope-experience .letter-envelope-card .letter-audio-teaser { bottom:43px!important; }
+}
+
+/* Build marker: reference-matched envelope structure 1.0.140.0 */
