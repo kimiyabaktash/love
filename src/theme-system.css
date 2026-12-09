@@ -76,3 +76,134 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent-secondary)!imp
 .theme-swatch{outline:none}
 .theme-swatch:focus-visible{box-shadow:0 0 0 3px var(--bg-surface),0 0 0 5px var(--accent-primary)}
 .theme-preset.active{border-color:var(--accent-primary);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent-primary) 18%,transparent)}
+
+
+/* Icy-white stationery refresh — version 1.0.121.0 */
+.letters-envelope-experience .love-envelope,
+.letters-envelope-experience .love-envelope.envelope-blush,
+.letters-envelope-experience .love-envelope.envelope-lavender {
+  --letter-seal:var(--accent-primary);
+  background:linear-gradient(145deg,#FFFFFF 0%,#F8FAFF 68%,#F3F7FF 100%)!important;
+  border:1px solid #DCE6F5!important;
+  box-shadow:0 12px 26px rgba(53,73,112,.10),inset 0 1px 0 #FFFFFF!important;
+}
+.letters-envelope-experience .love-envelope::before {
+  opacity:.12!important;
+  background-image:radial-gradient(rgba(111,137,178,.16) .4px,transparent .7px)!important;
+  mix-blend-mode:normal!important;
+}
+.letters-envelope-experience .love-envelope::after {
+  background:
+    linear-gradient(155deg,rgba(255,255,255,.16),rgba(205,220,242,.10)),
+    linear-gradient(35deg,transparent 49.55%,rgba(155,177,211,.34) 50%,transparent 50.55%),
+    linear-gradient(145deg,transparent 49.55%,rgba(155,177,211,.30) 50%,transparent 50.55%)!important;
+  box-shadow:inset 0 7px 12px rgba(91,120,166,.035)!important;
+}
+.letters-envelope-experience .envelope-flap,
+.letters-envelope-experience .envelope-blush .envelope-flap,
+.letters-envelope-experience .envelope-lavender .envelope-flap {
+  background:linear-gradient(155deg,#FFFFFF 0%,#F1F6FF 100%)!important;
+  border-top:1px solid rgba(255,255,255,.98)!important;
+  filter:drop-shadow(0 4px 5px rgba(73,101,150,.10))!important;
+}
+.letters-envelope-experience .envelope-flap::after {
+  background:linear-gradient(90deg,transparent,rgba(145,169,207,.34),transparent)!important;
+}
+.letters-envelope-experience .envelope-meta,
+.letters-envelope-experience .envelope-meta time {color:#52627D!important}
+.letters-envelope-experience .envelope-meta b,
+.letters-envelope-experience .envelope-meta time {
+  background:#FFFFFF!important;
+  border-color:#E1EAF7!important;
+  box-shadow:0 2px 6px rgba(62,89,137,.05)!important;
+}
+.letters-envelope-experience .letter-kimia .envelope-meta b {color:#D9468F!important}
+.letters-envelope-experience .letter-ramin .envelope-meta b {color:#3979C9!important}
+.letters-envelope-experience .envelope-title {color:#202B43!important;text-shadow:none!important}
+.letters-envelope-experience .envelope-preview {color:#53627A!important}
+.letters-envelope-experience .envelope-open-hint {
+  color:#FFFFFF!important;
+  background:linear-gradient(135deg,var(--accent-primary),var(--accent-secondary))!important;
+  border:1px solid rgba(255,255,255,.72)!important;
+  box-shadow:0 4px 10px color-mix(in srgb,var(--accent-primary) 20%,transparent),inset 0 1px rgba(255,255,255,.3)!important;
+}
+.letters-envelope-experience .envelope-wax-seal,
+.letters-envelope-experience .envelope-wax-seal.seal-rose,
+.letters-envelope-experience .envelope-wax-seal.seal-pearl {
+  color:#FFFFFF!important;
+  background:radial-gradient(circle at 30% 24%,color-mix(in srgb,var(--accent-secondary) 92%,#FFFFFF),var(--accent-primary) 62%,color-mix(in srgb,var(--accent-primary) 76%,#241536))!important;
+  border:1px solid rgba(255,255,255,.88)!important;
+  box-shadow:0 5px 13px color-mix(in srgb,var(--accent-primary) 25%,transparent),inset 0 2px 4px rgba(255,255,255,.48),inset 0 -3px 5px rgba(34,24,54,.18),0 0 0 3px rgba(255,255,255,.72)!important;
+}
+.letters-envelope-experience .envelope-wax-seal::before {
+  border-color:rgba(255,255,255,.58)!important;
+}
+.letters-envelope-experience .envelope-wax-seal span,
+.letters-envelope-experience .envelope-wax-seal.seal-pearl span {
+  color:#FFFFFF!important;text-shadow:0 1px 3px rgba(40,25,66,.32)!important;
+}
+.letters-envelope-experience .love-envelope.is-open {
+  background:linear-gradient(145deg,#FFFFFF,#F4F8FF)!important;
+  border-color:#DCE6F5!important;
+}
+.letters-envelope-experience .love-envelope.is-open .envelope-open-hint {
+  background:linear-gradient(135deg,var(--accent-primary),var(--accent-secondary))!important;
+}
+.letters-envelope-experience .letter-sheet {
+  color:#202B43!important;
+  border:1px solid #E1E9F5!important;
+  border-radius:10px 10px 5px 5px!important;
+  background:#FFFFFF!important;
+  background-image:linear-gradient(90deg,rgba(126,157,205,.055) 0 1px,transparent 1px)!important;
+  box-shadow:0 15px 30px rgba(47,69,111,.12),inset 0 1px 0 #FFFFFF!important;
+}
+.letters-envelope-experience .letter-sheet-stamp {
+  color:var(--accent-primary)!important;
+  border:1px dashed color-mix(in srgb,var(--accent-primary) 52%,#FFFFFF)!important;
+  background:#FFFFFF!important;
+  box-shadow:0 2px 6px rgba(65,86,128,.07)!important;
+}
+.letters-envelope-experience .letter-sheet-heading {color:#66758D!important}
+.letters-envelope-experience .letter-sheet-heading time {
+  color:#35445E!important;
+  background:#F4F7FC!important;
+  border:1px solid #E3EAF5!important;
+}
+.letters-envelope-experience .letter-sheet h6 {color:#25334D!important}
+.letters-envelope-experience .letter-sheet-body {color:#303D54!important}
+.letters-envelope-experience .letter-sheet-signoff {
+  color:#586982!important;border-color:#E3EAF5!important
+}
+.letters-envelope-experience .letter-sheet-signoff b {color:var(--accent-primary)!important}
+.letters-envelope-experience .letter-voice-note {
+  color:#43536D!important;border-color:#E3EAF5!important;background:#F8FAFF!important
+}
+.letters-envelope-experience .letter-locked-note {
+  color:#4F607A!important;border:1px solid #E3EAF5!important;background:#F7F9FE!important
+}
+.letters-envelope-experience .letter-envelope-footer {color:#687891!important}
+.letters-envelope-experience .letter-compose-sheet {
+  border-color:var(--border-soft)!important;
+  background:linear-gradient(155deg,#FFFFFF 0%,#FAFBFF 100%)!important;
+}
+.letters-envelope-experience .letter-compose-launch,
+.letters-envelope-experience .letter-compose-sheet .primary-button {
+  color:#FFFFFF!important;
+  border-color:transparent!important;
+  background:linear-gradient(135deg,var(--accent-primary),var(--accent-secondary))!important;
+}
+:root[data-theme="dark"] .letters-envelope-experience .love-envelope,
+:root[data-theme="dark"] .letters-envelope-experience .love-envelope.envelope-blush,
+:root[data-theme="dark"] .letters-envelope-experience .love-envelope.envelope-lavender,
+:root[data-theme="dark"] .letters-envelope-experience .love-envelope.is-open {
+  background:linear-gradient(145deg,#FFFFFF 0%,#F8FAFF 68%,#F3F7FF 100%)!important;
+  border-color:#DCE6F5!important;
+}
+:root[data-theme="dark"] .letters-envelope-experience .letter-sheet {
+  background:#FFFFFF!important;background-image:linear-gradient(90deg,rgba(126,157,205,.055) 0 1px,transparent 1px)!important;
+  color:#202B43!important;border-color:#E1E9F5!important;
+}
+:root[data-theme="dark"] .letters-envelope-experience .letter-sheet p,
+:root[data-theme="dark"] .letters-envelope-experience .letter-sheet h3,
+:root[data-theme="dark"] .letters-envelope-experience .letter-sheet h6,
+:root[data-theme="dark"] .letters-envelope-experience .letter-sheet-body {color:#303D54!important}
