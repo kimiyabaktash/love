@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type SetStateAction } from 'react'
-import { Heart, Home, Smile, Images, Music2, Sparkles, Check, CalendarDays, Wallet, Settings, HeartPulse, Copy, MessageCircle, Plus, Cloud, CloudOff, Send, BookHeart, Trash2, Pencil, X, ChevronLeft, ChevronRight, FolderPlus, ImagePlus, Gamepad2, Sparkles as SparklesIcon, BriefcaseBusiness, Dices, RotateCw, MoreVertical } from 'lucide-react'
+import { Heart, Home, Smile, Images, Music2, Sparkles, Check, CalendarDays, Wallet, Settings, HeartPulse, Copy, MessageCircle, Plus, Cloud, CloudOff, Send, BookHeart, Trash2, Pencil, X, ChevronLeft, ChevronRight, FolderPlus, ImagePlus, Gamepad2, Sparkles as SparklesIcon, BriefcaseBusiness, Dices, RotateCw, MoreVertical, Feather } from 'lucide-react'
 import { openDB } from 'idb'
 import type { LocalState, PeriodCycle, QuizQuestion, WorkEvent } from './types'
 import { APP_VERSION } from './version'
@@ -1070,7 +1070,7 @@ export default function App() {
     </section>}
     {section === 'shared' && <section className="content-card shared-hub">
       {sharedTab!=='letters' &&       <button type="button" className="account-back-link" onClick={()=>setSection('money')}><ChevronRight size={16}/> {tr('بازگشت به حساب ما','Back to Our Account')}</button>}
-      <div className={'fun-hero '+(sharedTab==='letters'?'letters-hero':'')}><span className="fun-hero-icon">♡</span><div><span className="eyebrow">{sharedTab==='letters'?tr('کپسول زمان دونفره','Our time capsule'):'LETTERS · NOTES · MEMORIES'}</span><h3>{sharedTab==='shopping'?tr('سبد ما · از حساب مشترک','Our list · Shared account'):sharedTab==='trips'?tr('ماجراجویی ما · از حساب مشترک','Our adventures · Shared account'):tr('نامه‌ها و دلنوشته‌های ما','Our letters & little thoughts')}</h3><p>{sharedTab==='letters'?tr('نامه‌هایی برای آینده و یادگاری‌هایی از گذشته؛ هر کدام در زمان خودش.','Letters for the future and keepsakes from the past, each waiting for its moment.'):tr('نامه‌ها و دلنوشته‌های مشترک ما، برای نگه‌داشتن حرف‌های قشنگمان.','Our shared letters and little thoughts, kept close for later.')}</p></div></div>
+      {sharedTab==='letters'?<div className="letters-reference-heading"><span className="letters-brandline">Infinite Love <i>|</i> عشق بی‌کران</span><div className="letters-heading-row"><div><span className="eyebrow">{tr('نامه‌هایی با مهرِ عشق','SEALED WITH LOVE')}</span><h3>{tr('صندوقچه نامه‌ها','Our letters')}</h3></div><span className="letters-infinity-medallion" aria-hidden="true">♡∞</span></div></div>:<div className="fun-hero"><span className="fun-hero-icon">♡</span><div><span className="eyebrow">LETTERS · NOTES · MEMORIES</span><h3>{sharedTab==='shopping'?tr('سبد ما · از حساب مشترک','Our list · Shared account'):tr('ماجراجویی ما · از حساب مشترک','Our adventures · Shared account')}</h3><p>{tr('نامه‌ها و دلنوشته‌های مشترک ما، برای نگه‌داشتن حرف‌های قشنگمان.','Our shared letters and little thoughts, kept close for later.')}</p></div></div>}
       {sharedTab==='shopping' && <div className="shared-panel">
         <h4>{tr('لیست خرید مشترک · سبد ما','Our shared shopping list')}</h4>
         <div className="shared-form"><input value={shopTitle} onChange={e=>setShopTitle(e.target.value)} placeholder={tr('چه چیزی بخریم؟','What should we buy?')}/><div className="shared-fields">
@@ -1116,11 +1116,11 @@ export default function App() {
                   <span className={'envelope-wax-seal seal-'+waxSeal} aria-hidden="true"><span>♡∞</span></span>
                   <span className="envelope-content">
                     <span className="envelope-meta"><b>{author==='Kimia'?'♡ کیمیا':'♡ رامین'}</b><time>{dateLabel(item.unlockDate??item.date,language)}</time></span>
-                    {!isOpen&&<><strong className="envelope-title">{item.title}</strong><span className="envelope-preview">{locked?tr('این نامه تا روز موعود مهر و موم می‌ماند…','Sealed until its special day…'):(preview||tr('یک نامه‌ی کوچک، پر از حرف‌های نگفته…','A little letter, full of unspoken words…'))}</span></>}
+                    {!isOpen&&<><strong className="envelope-title">{item.title}</strong><span className="envelope-preview">{locked?tr('این نامه تا روز موعود مهر و موم می‌ماند…','Sealed until its special day…'):tr('یک نامه‌ی کوچک، پر از حرف‌های نگفته…','A little letter, full of unspoken words…')}</span></>}
                     <span className="envelope-open-hint">{locked?'🔒 '+tr('هنوز زمان بازشدن نرسیده','Not ready to open yet'):isOpen?tr('بستن نامه ×','Close letter ×'):tr('برای باز کردن لمس کن','Tap to open')}</span>
                   </span>
                 </button>
-                {isOpen&&<div className="letter-sheet-wrap" dir={language==='fa'?'rtl':'ltr'}>
+                {item.voiceNoteUrl&&!isOpen&&<div className="letter-audio-teaser" aria-label={tr('پیام صوتی دونفره','A shared voice note')}><span className="letter-audio-wave" aria-hidden="true">{Array.from({length:23},(_,i)=><i key={i} style={{height:(7+((i*13)%17))+'px'}}/>)}</span><small>{tr('پیام صوتی دونفره','A shared voice note')}</small></div>}{isOpen&&<div className="letter-sheet-wrap" dir={language==='fa'?'rtl':'ltr'}>
                   <div className="letter-sheet">
                     <span className="letter-sheet-stamp" aria-hidden="true">♡<small>∞</small></span>
                     <div className="letter-sheet-heading"><span>{tr('برای تو، با تمام عشق','FOR YOU, WITH LOVE')}</span><time>{dateLabel(item.date,language)}</time></div>
@@ -1137,7 +1137,8 @@ export default function App() {
             })}</div>:<p className="muted letter-empty">{tr('هنوز نامه‌ای در این صندوقچه نیست؛ اولین پاکت عاشقانه را بسازید.','No letters here yet. Create your first little love letter.')}</p>
           })()}
         </div>
-        <button type="button" className="letter-compose-launch" onClick={()=>setLetterComposeOpen(true)}><Plus size={18}/><span>{tr('نوشتن نامه جدید','Write a new letter')}</span><span className="compose-launch-heart">♡∞</span></button>
+        <section className="letters-shared-album"><div className="letters-album-heading"><div><span className="eyebrow">{tr('لحظه‌های ثبت‌شده','LITTLE MOMENTS')}</span><h5>{tr('آلبوم لحظه‌های ما','Our shared album')}</h5></div><Images size={19}/></div>{(data.memories??[]).filter(memory=>memory.photos?.length).slice(0,5).length?<div className="letters-polaroid-strip">{(data.memories??[]).filter(memory=>memory.photos?.length).slice(0,5).map((memory,index)=><article className={'letters-polaroid polaroid-tone-'+(index%4)} key={memory.id}><img src={memory.photos![0]} alt={memory.title}/><span>{memory.title}</span></article>)}</div>:<p className="letters-album-empty">{tr('عکس‌های خاطره‌انگیزتان را در بخش «خاطرات ما» ثبت کنید تا اینجا کنار هم دیده شوند.','Add photos in Our Memories and they will appear here together.')}</p>}</section>
+        <button type="button" className="letter-compose-launch" onClick={()=>setLetterComposeOpen(true)}><Feather size={18}/><span>{tr('نوشتن نامه جدید','Write a new letter')}</span><span className="compose-launch-heart">♡∞</span></button>
         {letterComposeOpen&&<div className="letter-compose-overlay" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)setLetterComposeOpen(false)}}><section className="letter-compose-sheet" role="dialog" aria-modal="true" aria-labelledby="letter-compose-title" dir={language==='fa'?'rtl':'ltr'}>
           <div className="letter-compose-sheet-head"><div><span className="eyebrow">{tr('یک حرفِ ماندنی','A NOTE TO KEEP')}</span><h4 id="letter-compose-title">{tr('نامه‌ی تازه برای عشق من','A new letter for my love')}</h4></div><button type="button" className="letter-compose-close" onClick={()=>setLetterComposeOpen(false)} aria-label={tr('بستن','Close')}><X size={19}/></button></div>
           <div className="letter-compose">
