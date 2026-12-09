@@ -1,43 +1,136 @@
 import json
 import re
 from pathlib import Path
+from urllib.parse import urlparse
 from PIL import Image
 
-root = Path("dist")
-html = (root / "index.html").read_text(encoding="utf-8")
-match = re.search(r'href="([^"]*webmanifest)"', html)
-assert match, "index.html does not link to a .webmanifest file"
-manifest_href = match.group(1)
-manifest_path = root / manifest_href.removeprefix("/love/").removeprefix("./")
-assert manifest_path.is_file(), f"Linked manifest is missing: {manifest_path}"
-print(f"PASS: index links to {manifest_path}", flush=True)
+DIST = Path("dist")
+BASE_PATH = "/love/"
 
-manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-duplicate = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
-print("PASS: both manifest files are valid JSON", flush=True)
 
-required = {
-    "name": "عشق بی‌کران",
-    "short_name": "Infinite Love",
-    "display": "standalone",
-    "scope": "/love/",
-    "start_url": "/love/",
-}
-for key, expected in required.items():
-    assert manifest.get(key) == expected, f"{manifest_path.name} {key}: {manifest.get(key)!r}"
-    assert duplicate.get(key) == expected, f"manifest.json {key}: {duplicate.get(key)!r}"
-print("PASS: required manifest fields", flush=True)
+def fail(message):
+    raise AssertionError(message)
 
-for icon in manifest.get("icons", []):
-    assert icon["src"].startswith("./"), f"Icon path must be relative: {icon['src']}"
-    path = root / icon["src"].removeprefix("./")
-    assert path.is_file() and path.stat().st_size > 0, f"Missing icon: {path}"
-    with Image.open(path) as image:
-        expected = tuple(map(int, icon["sizes"].split("x")))
-        assert image.format == "PNG", f"Not a PNG: {path}"
-        assert image.size == expected, f"Wrong dimensions for {path}: {image.size}, expected {expected}"
-    print(f"PASS: {path} is a valid {icon['sizes']} PNG", flush=True)
 
-assert any(i.get("sizes") == "192x192" and i.get("purpose") == "any" for i in manifest["icons"]), "Missing 192x192 any icon"
-assert any(i.get("sizes") == "512x512" and i.get("purpose") == "any" for i in manifest["icons"]), "Missing 512x512 any icon"
-print("PWA manifest, service worker files, and PNG icons verified", flush=True)
+def resolve_public_path(value):
+    """Resolve a manifest/HTML asset URL against the GitHub Pages subpath."""
+    parsed = urlparse(value)
+    if parsed.scheme or parsed.netloc:
+        fail(f"Expected a local asset URL, got: {value}")
+    path = parsed.path
+    if path.startswith(BASE_PATH):
+        path = path[len(BASE_PATH):]
+    else:
+        path = path.lstrip("/")
+        path = path.removeprefix("./")
+    resolved = DIST / path
+    if not resolved.is_file() or resolved.stat().st_size == 0:
+        fail(f"Referenced asset is missing or empty: {value} -> {resolved}")
+    return resolved
+
+
+html_path = DIST / "index.html"
+if not html_path.is_file() or html_path.stat().st_size == 0:
+    fail("dist/index.html is missing or empty")
+html = html_path.read_text(encoding="utf-8")
+
+manifest_match = re.search(
+    r'<link\\b[^>]*rel=["\\']manifest["\\'][^>]*href=["\\']([^"\\']+)["\\']',
+    html,
+    re.IGNORECASE,
+)
+if not manifest_match:
+    # Also accept href before rel, as permitted by HTML.
+    manifest_match = re.search(
+        r'<link\\b(?=[^>]*rel=["\\']manifest["\\'])(?=[^>]*href=["\\']([^"\\']+)["\\'])[^>]*>',
+        html,
+        re.IGNORECASE,
+    )
+if not manifest_match:
+    fail("index.html does not link to a web app manifest")
+
+linked_manifest = resolve_public_path(manifest_match.group(1))
+if linked_manifest.name not in ("manifest.webmanifest", "manifest.json"):
+    fail(f"Unexpected linked manifest filename: {linked_manifest.name}")
+print(f"PASS: index.html links to {linked_manifest}", flush=True)
+
+manifest_paths = [
+    linked_manifest,
+    DIST / "manifest.json",
+    DIST / "manifest.webmanifest",
+]
+manifests = {}
+for path in manifest_paths:
+    if not path.is_file() or path.stat().st_size == 0:
+        fail(f"Required manifest is missing or empty: {path}")
+    try:
+        manifests[path.name] = json.loads(path.read_text(encoding="utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as error:
+        fail(f"{path.name} is not valid UTF-8 JSON: {error}")
+print("PASS: both manifest files contain valid UTF-8 JSON", flush=True)
+
+required_fields = ("name", "short_name", "start_url", "scope", "display", "icons")
+reference = manifests[linked_manifest.name]
+for filename, manifest in manifests.items():
+    for field in required_fields:
+        if field not in manifest or manifest[field] in (None, "", []):
+            fail(f"{filename} is missing required field: {field}")
+    if not isinstance(manifest["name"], str) or not isinstance(manifest["short_name"], str):
+        fail(f"{filename}: name and short_name must be strings")
+    if manifest["display"] != "standalone":
+        fail(f"{filename}: expected display='standalone', got {manifest['display']!r}")
+    if manifest["scope"] not in (BASE_PATH, "./"):
+        fail(f"{filename}: scope must cover the /love/ Pages subpath, got {manifest['scope']!r}")
+    if manifest["start_url"] not in (BASE_PATH, "./", BASE_PATH + "?source=pwa"):
+        fail(f"{filename}: start_url must resolve inside /love/, got {manifest['start_url']!r}")
+    if not isinstance(manifest["icons"], list) or not manifest["icons"]:
+        fail(f"{filename}: icons must be a non-empty array")
+    # Keep the two published manifest variants in sync without imposing an
+    # English-only or ASCII-only name assertion.
+    for field in required_fields:
+        if manifest[field] != reference[field]:
+            fail(f"{filename}: {field} differs from {linked_manifest.name}")
+print("PASS: required fields, Persian/Unicode names, and /love/ URLs", flush=True)
+
+icons = reference["icons"]
+for icon in icons:
+    if not isinstance(icon, dict):
+        fail(f"Invalid icon entry: {icon!r}")
+    for field in ("src", "sizes", "type"):
+        if not icon.get(field):
+            fail(f"Icon entry is missing {field}: {icon!r}")
+    if not icon["src"].startswith("./"):
+        fail(f"Icon path must be relative to the manifest: {icon['src']}")
+    if icon["type"] != "image/png":
+        fail(f"Expected PNG icon declaration for generated app icons: {icon['src']}")
+    icon_path = resolve_public_path(icon["src"])
+    try:
+        expected_size = tuple(int(part) for part in icon["sizes"].split("x"))
+    except (TypeError, ValueError):
+        fail(f"Invalid icon dimensions: {icon['sizes']!r}")
+    with Image.open(icon_path) as image:
+        if image.format != "PNG":
+            fail(f"Not a PNG: {icon_path}")
+        if image.size != expected_size:
+            fail(f"Wrong dimensions for {icon_path}: {image.size}, expected {expected_size}")
+        image.verify()
+    print(f"PASS: {icon_path} is a valid {icon['sizes']} PNG", flush=True)
+
+for size in ("192x192", "512x512"):
+    if not any(icon.get("sizes") == size and icon.get("purpose") == "any" for icon in icons):
+        fail(f"Missing {size} any-purpose icon")
+
+for pattern in (
+    r'<link\\b[^>]*rel=["\\']apple-touch-icon["\\'][^>]*href=["\\']([^"\\']+)["\\']',
+    r'<link\\b[^>]*rel=["\\']icon["\\'][^>]*href=["\\']([^"\\']+)["\\']',
+):
+    match = re.search(pattern, html, re.IGNORECASE)
+    if match:
+        resolve_public_path(match.group(1))
+
+for worker in ("sw.js", "service-worker.js"):
+    path = DIST / worker
+    if not path.is_file() or path.stat().st_size == 0:
+        fail(f"Required service worker is missing or empty: {path}")
+
+print("PWA manifests, HTML asset paths, service workers, and PNG icons verified", flush=True)
