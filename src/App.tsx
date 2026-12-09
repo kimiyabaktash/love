@@ -1117,12 +1117,12 @@ export default function App() {
               const author=item.author==='Ramin'?'Ramin':'Kimia';
               const isOpen=openLetterId===item.id&&!locked;
               const envelopeStyle=item.envelopeStyle||(author==='Kimia'?'blush':'lavender');
-              const waxSeal=item.waxSeal||'glass';
+              const waxSeal='rose';
               return <article id={'activity-letter-'+item.id} className={'letter-envelope-card '+(author==='Kimia'?'letter-kimia':'letter-ramin')+(isOpen?' envelope-expanded':'')} key={item.id}>
                 <button type="button" className={'love-envelope '+(envelopeStyle==='blush'?'envelope-blush':'envelope-lavender')+(isOpen?' is-open':'')+(locked?' is-locked':'')} aria-expanded={isOpen} onClick={()=>{if(!locked)setOpenLetterId(current=>current===item.id?null:item.id)}}>
                   <span className="envelope-paper-grain" aria-hidden="true"/>
                   <span className="envelope-flap" aria-hidden="true"/>
-                  <span className={'envelope-wax-seal seal-'+waxSeal} aria-hidden="true"><span>♡∞</span></span>
+                  <span className={'envelope-wax-seal seal-'+waxSeal} aria-hidden="true"><span>∞</span></span>
                   <span className="envelope-content">
                     <span className="envelope-meta"><b>{author==='Kimia'?'♡ کیمیا':'♡ رامین'}</b><time>{dateLabel(item.unlockDate??item.date,language)}</time></span>
                     {!isOpen&&<><strong className="envelope-title">{item.title}</strong><span className="envelope-preview">{locked?tr('این نامه تا روز موعود مهر و موم می‌ماند…','Sealed until its special day…'):tr('یک نامه‌ی کوچک، پر از حرف‌های نگفته…','A little letter, full of unspoken words…')}</span></>}
