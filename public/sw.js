@@ -1,9 +1,10 @@
-const CACHE_NAME = 'infinite-love-pwa-v143';
+const CACHE_NAME = 'infinite-love-pwa-v144';
 const APP_BASE = new URL('./', self.registration.scope);
 const assetUrl = (path) => new URL(path, APP_BASE).toString();
 const APP_SHELL = [
   assetUrl('./'),
   assetUrl('./index.html'),
+  assetUrl('./manifest.webmanifest'),
   assetUrl('./manifest.json'),
   assetUrl('./icon-192.png'),
   assetUrl('./icon-512.png')
