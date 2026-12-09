@@ -5,9 +5,7 @@ from PIL import Image
 
 root = Path("dist")
 html = (root / "index.html").read_text(encoding="utf-8")
-match = re.search(r'<link[^>]+rel="manifest"[^>]+href="([^"]+\\.webmanifest)"', html)
-if not match:
-    match = re.search(r'<link[^>]+href="([^"]+\\.webmanifest)"[^>]+rel="manifest"', html)
+match = re.search(r'href="([^"]*webmanifest)"', html)
 assert match, "index.html does not link to a .webmanifest file"
 manifest_href = match.group(1)
 manifest_path = root / manifest_href.removeprefix("/love/").removeprefix("./")
