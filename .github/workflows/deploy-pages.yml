@@ -50,7 +50,18 @@ jobs:
           test -s dist/manifest.webmanifest
           test -s dist/sw.js
           test -s dist/service-worker.js
-          node --input-type=module -e "import('node:fs').then(fs=>{for(const f of ['dist/manifest.json','dist/manifest.webmanifest']){const m=JSON.parse(fs.readFileSync(f,'utf8'));if(!m.name||!m.start_url||!m.scope)throw new Error('Invalid manifest: '+f)};const h=fs.readFileSync('dist/index.html','utf8');for(const f of h.matchAll(/(?:src|href)=\"([^\"]+\\.(?:js|css))\"/g)){const p='dist/'+f[1].replace(/^\\.\\//,'');if(!fs.existsSync(p))throw new Error('Missing built asset: '+p)}})"
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs'
+          for (const file of ['dist/manifest.json', 'dist/manifest.webmanifest']) {
+            const manifest = JSON.parse(fs.readFileSync(file, 'utf8'))
+            if (!manifest.name || !manifest.start_url || !manifest.scope) throw new Error('Invalid manifest: ' + file)
+          }
+          const html = fs.readFileSync('dist/index.html', 'utf8')
+          for (const match of html.matchAll(/(?:src|href)=["']([^"']+\\.(?:js|css))["']/g)) {
+            const assetPath = 'dist/' + match[1].replace(/^\\.\\//, '')
+            if (!fs.existsSync(assetPath)) throw new Error('Missing built asset: ' + assetPath)
+          }
+          NODE
           test -s dist/icon-192.png
           test -s dist/icon-512.png
           test -s dist/favicon.png
