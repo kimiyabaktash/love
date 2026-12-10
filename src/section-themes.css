@@ -134,3 +134,52 @@ body,.app-shell{background:radial-gradient(ellipse at 0% 0%,color-mix(in srgb,va
 .app-shell.home-view .home-activity-item.author-ramin .home-activity-copy strong{color:#075985!important}
 .app-shell.home-view .home-activity-item.author-kimia{border-inline-start:3px solid #EC4899!important}
 .app-shell.home-view .home-activity-item.author-ramin{border-inline-start:3px solid #0284C7!important}
+
+/* HARD OVERRIDES: shared home must render identically even if an old profile theme class remains on html. */
+html.theme-ramin body:has(.app-shell.home-view),
+html.theme-kimia body:has(.app-shell.home-view),
+html.theme-shared body:has(.app-shell.home-view){
+  background:radial-gradient(ellipse at 0% 0%,#FFF0F7 0%,transparent 36rem),radial-gradient(ellipse at 100% 12%,#E8F5FF 0%,transparent 34rem),linear-gradient(135deg,#FFFBFE 0%,#F8F5FF 52%,#F3FAFF 100%) fixed!important;
+  color:#2B1230!important;
+}
+html.theme-ramin .app-shell.home-view,
+html.theme-kimia .app-shell.home-view,
+html.theme-shared .app-shell.home-view{
+  --bg-app:#FFFBFE!important;--bg-surface:#FFFFFF!important;--bg-subtle:#FCE7F3!important;
+  --accent-primary:#8B5CF6!important;--accent-secondary:#0284C7!important;--border-soft:rgba(139,92,246,.22)!important;
+  background:radial-gradient(ellipse at 0% 0%,#FFF0F7 0%,transparent 36rem),radial-gradient(ellipse at 100% 12%,#E8F5FF 0%,transparent 34rem),linear-gradient(135deg,#FFFBFE 0%,#F8F5FF 52%,#F3FAFF 100%)!important;
+  color:#2B1230!important;
+}
+html.theme-ramin .app-shell.home-view .home-fortune-card:not([class*=kimia]),
+html.theme-kimia .app-shell.home-view .home-fortune-card:not([class*=kimia]),
+html.theme-shared .app-shell.home-view .home-fortune-card:not([class*=kimia]){
+  background:linear-gradient(110deg,#EC4899 0%,#8B5CF6 52%,#0284C7 100%)!important;
+  box-shadow:0 12px 30px rgba(139,92,246,.18),inset 0 1px 0 rgba(255,255,255,.22)!important;
+}
+html.theme-ramin .app-shell.home-view .home-relationship-link,
+html.theme-kimia .app-shell.home-view .home-relationship-link,
+html.theme-shared .app-shell.home-view .home-relationship-link{
+  background:linear-gradient(110deg,#EC4899 0%,#8B5CF6 52%,#0284C7 100%)!important;
+  color:#fff!important;border:0!important;box-shadow:0 7px 18px rgba(139,92,246,.2)!important;
+}
+html.theme-ramin .app-shell.home-view .nav-item.active,
+html.theme-kimia .app-shell.home-view .nav-item.active,
+html.theme-shared .app-shell.home-view .nav-item.active{
+  background:linear-gradient(125deg,#FCE7F3 0%,#F1E8FF 52%,#E0F2FE 100%)!important;
+  color:#6D28D9!important;border:1px solid rgba(139,92,246,.28)!important;
+}
+html.theme-ramin .app-shell.home-view .home-activity-item.is-unread,
+html.theme-kimia .app-shell.home-view .home-activity-item.is-unread,
+html.theme-shared .app-shell.home-view .home-activity-item.is-unread{border-inline-start-color:transparent!important}
+html.theme-ramin .app-shell.home-view .home-activity-item.author-kimia,
+html.theme-kimia .app-shell.home-view .home-activity-item.author-kimia,
+html.theme-shared .app-shell.home-view .home-activity-item.author-kimia{border-inline-start:3px solid #EC4899!important}
+html.theme-ramin .app-shell.home-view .home-activity-item.author-ramin,
+html.theme-kimia .app-shell.home-view .home-activity-item.author-ramin,
+html.theme-shared .app-shell.home-view .home-activity-item.author-ramin{border-inline-start:3px solid #0284C7!important}
+html.theme-ramin .app-shell.home-view .home-relationship-person.kimia,
+html.theme-kimia .app-shell.home-view .home-relationship-person.kimia,
+html.theme-shared .app-shell.home-view .home-relationship-person.kimia{background:linear-gradient(135deg,#FCE7F3,#FBCFE8)!important;border-color:#F9A8D4!important;color:#9D174D!important}
+html.theme-ramin .app-shell.home-view .home-relationship-person.ramin,
+html.theme-kimia .app-shell.home-view .home-relationship-person.ramin,
+html.theme-shared .app-shell.home-view .home-relationship-person.ramin{background:linear-gradient(135deg,#E0F2FE,#BAE6FD)!important;border-color:#7DD3FC!important;color:#075985!important}
