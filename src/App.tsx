@@ -253,24 +253,10 @@ export default function App() {
   const [moodLabel, setMoodLabel] = useState<Record<string,string>>({Kimia:'عاشق و خوشحال',Ramin:'خوبم'})
   const [moodNotes, setMoodNotes] = useState<Record<string,string>>({Kimia:'',Ramin:''})
   const [moodSavedNotice, setMoodSavedNotice] = useState('')
-  const [quoteIndex, setQuoteIndex] = useState(() => {
-    const today = tehranDateKey(new Date())
-    const savedDate = localStorage.getItem('us-daily-poem-date-shared')
-    const savedIndex = Number(localStorage.getItem('us-daily-poem-index-shared'))
-    if (savedDate === today && Number.isInteger(savedIndex) && savedIndex >= 0 && savedIndex < dailyPoems.length) return savedIndex
-    const index = dailyPoemIndexForTehran(new Date())
-    localStorage.setItem('us-daily-poem-date-shared', today)
-    localStorage.setItem('us-daily-poem-index-shared', String(index))
-    return index
-  })
+  const [quoteIndex, setQuoteIndex] = useState(() => dailyPoemIndexForTehran(new Date()))
   useEffect(() => {
-    const today = tehranDateKey(new Date())
-    const savedDate = localStorage.getItem('us-daily-poem-date-shared')
-    const savedIndex = Number(localStorage.getItem('us-daily-poem-index-shared'))
-    const index = savedDate === today && Number.isInteger(savedIndex) && savedIndex >= 0 && savedIndex < dailyPoems.length ? savedIndex : dailyPoemIndexForTehran(new Date())
-    localStorage.setItem('us-daily-poem-date-shared', today)
-    localStorage.setItem('us-daily-poem-index-shared', String(index))
-    setQuoteIndex(index)
+    // Daily poem is derived only from the Tehran calendar date, never device-local storage.
+    setQuoteIndex(dailyPoemIndexForTehran(new Date()))
   }, [])
   const [savedFortunes, setSavedFortunes] = useState<number[]>([])
   const [relationshipView, setRelationshipView] = useState<'day'|'week'|'month'|'year'>('day')
@@ -823,7 +809,6 @@ export default function App() {
           <p className="home-fortune-reflection" dir={language==='fa'?'rtl':'ltr'}>{language==='fa'?dailyPoems[quoteIndex].reflectionFa:dailyPoems[quoteIndex].reflectionEn}</p>
         </div>
         <div className="home-fortune-actions">
-          <button type="button" className="home-fortune-refresh" onClick={()=>{const today=tehranDateKey(new Date());const next=dailyPoemIndexForTehran(new Date());setQuoteIndex(next);localStorage.setItem('us-daily-poem-date-shared',today);localStorage.setItem('us-daily-poem-index-shared',String(next))}}><Sparkles size={15}/>{tr('فال جدید','New fortune')}</button>
           <button type="button" className="home-fortune-save" onClick={()=>{const savedKey=quoteIndex;if(savedFortunes.includes(savedKey))return;const poem=dailyPoems[quoteIndex];const body=(language==='fa'?poem.fa:poem.en)+'\n\n'+tr('تفسیر فال حافظ','Hafez fortune interpretation')+'\n'+(language==='fa'?poem.reflectionFa:poem.reflectionEn);setData(old=>({...old,letters:[{id:crypto.randomUUID(),title:tr('فال حافظ · '+poem.source,'Hafez fortune · '+poem.source),body,author:profile==='Ramin'?'Ramin':'Kimia',date:localDateKey(new Date()),createdAt:new Date().toISOString()},...(old.letters??[])]}));setSavedFortunes(old=>[...old,savedKey])}}>{savedFortunes.includes(quoteIndex)?<><Check size={15}/>{tr('منتقل شد','Saved')}</>:<><BookHeart size={15}/>{tr('انتقال به دلنوشته','Save to letters')}</>}</button>
         </div>
       </section>
