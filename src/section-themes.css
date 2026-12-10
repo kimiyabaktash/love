@@ -132,3 +132,5 @@ body,.app-shell{background:radial-gradient(ellipse at 0% 0%,color-mix(in srgb,va
 .app-shell.home-view .home-activity-item.author-ramin .home-activity-kind{background:linear-gradient(135deg,#E0F2FE,#BAE6FD)!important;border-color:#7DD3FC!important;color:#075985!important}
 .app-shell.home-view .home-activity-item.author-kimia .home-activity-copy strong{color:#9D174D!important}
 .app-shell.home-view .home-activity-item.author-ramin .home-activity-copy strong{color:#075985!important}
+.app-shell.home-view .home-activity-item.author-kimia{border-inline-start:3px solid #EC4899!important}
+.app-shell.home-view .home-activity-item.author-ramin{border-inline-start:3px solid #0284C7!important}
