@@ -10,6 +10,7 @@ import './theme-system.css'
 import './infinite-love-sections.css'
 import './section-themes.css'
 import './letters-postcard.css'
+import './accessibility-overrides.css'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
