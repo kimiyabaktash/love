@@ -58,7 +58,8 @@ jobs:
           }
           const html = fs.readFileSync('dist/index.html', 'utf8')
           for (const match of html.matchAll(/(?:src|href)=["']([^"']+\.(?:js|css))["']/g)) {
-            const assetPath = 'dist/' + match[1].replace(/^\.\//, '')
+            const relativeAsset = match[1].replace(/^\.\//, '').replace(/^\/love\//, '')
+            const assetPath = 'dist/' + relativeAsset
             if (!fs.existsSync(assetPath)) throw new Error('Missing built asset: ' + assetPath)
           }
           NODE
