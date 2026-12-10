@@ -400,7 +400,6 @@ export default function App() {
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [lightbox, data.memories])
-  const sharedPage = section === 'memories' || section === 'fun' || section === 'dreams' || section === 'music' || section === 'money' || section === 'shared' || section === 'dates'
   const activeTheme = 'theme-shared'
   const sectionTheme = section === 'memories' ? 'album'
     : section === 'dreams' ? 'dreams'
