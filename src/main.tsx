@@ -8,6 +8,7 @@ import './calendar-overrides.css'
 import './brand-overrides.css'
 import './theme-system.css'
 import './infinite-love-sections.css'
+import './section-themes.css'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
