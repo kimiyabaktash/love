@@ -1,3 +1,5 @@
+import Envelope3D from './Envelope3D'
+import { InfinityHearts } from './InfinitySeal'
 import { useEffect, useMemo, useRef, useState, type SetStateAction } from 'react'
 import { Heart, Home, Smile, Images, Music2, Sparkles, Check, CalendarDays, Wallet, Settings, HeartPulse, Copy, MessageCircle, Plus, Cloud, CloudOff, Send, BookHeart, Trash2, Pencil, X, ChevronLeft, ChevronRight, FolderPlus, ImagePlus, Gamepad2, Sparkles as SparklesIcon, BriefcaseBusiness, Dices, RotateCw, MoreVertical, Feather } from 'lucide-react'
 import { openDB } from 'idb'
@@ -1106,26 +1108,21 @@ export default function App() {
               const envelopeStyle=item.envelopeStyle||(author==='Kimia'?'blush':'lavender');
               const waxSeal='rose';
               return <article id={'activity-letter-'+item.id} className={'letter-envelope-card '+(author==='Kimia'?'letter-kimia':'letter-ramin')+(isOpen?' envelope-expanded':'')} key={item.id}>
-                {!isOpen&&<button type="button" className={'love-postcard '+(author==='Kimia'?'postcard-kimia':'postcard-ramin')+(locked?' is-locked':'')} onClick={()=>{if(!locked)setOpenLetterId(item.id)}} aria-label={item.title}>
+                <button type="button" className={'love-postcard '+(author==='Kimia'?'postcard-kimia':'postcard-ramin')+(locked?' is-locked':'')+(isOpen?' is-open':'')} onClick={()=>{if(!locked)setOpenLetterId(current=>current===item.id?null:item.id)}} aria-expanded={isOpen} aria-label={item.title}>
                   <span className="postcard-pill"><span aria-hidden="true">💌</span>{tr('نامهٔ عاشقانه','Love letter')}</span>
                   <span className="postcard-stage">
-                    <span className="postcard-paper postcard-paper-back" aria-hidden="true"/>
-                    <span className="postcard-paper">
-                      <strong>{tr('نامهٔ ','A letter from ')}{author==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin')} {author==='Kimia'?'🩷':'🩵'}</strong>
-                      <span className="postcard-title">{item.title}</span>
-                      <span className="postcard-preview">{locked?tr('این نامه تا روز موعود مهر و موم می‌ماند…','Sealed until its special day…'):tr('برای باز کردن لمس کن…','Tap to open…')}</span>
-                    </span>
-                    <span className="postcard-envelope" aria-hidden="true"><span className="postcard-flap-l"/><span className="postcard-flap-r"/></span>
-                    <span className="postcard-seal" aria-hidden="true">{locked?'🔒':'∞'}</span>
+                    <Envelope3D open={isOpen} locked={locked} rtl={language==='fa'} title={item.title} heading={tr('نامهٔ ','A letter from ')+(author==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin'))+(author==='Kimia'?' ♥':' ♥')}/>
+                    <span className="postcard-fallback-seal" aria-hidden="true"><InfinityHearts size={40}/></span>
                     {item.voiceNoteUrl&&<span className="postcard-voice"><span className="postcard-wave" aria-hidden="true">{Array.from({length:21},(_,i)=><i key={i} style={{height:(6+((i*13)%17))+'px'}}/>)}</span><span>🎙 {tr('پیام صوتی دونفره','Voice note')}</span></span>}
                   </span>
+                  <span className="postcard-status">{locked?'🔒 '+tr('تا روز موعود مهر و موم است','Sealed until its day'):isOpen?tr('بستن نامه ×','Close letter ×'):tr('برای باز کردن لمس کن','Tap to open')}</span>
                   <span className="postcard-chips">
                     <span className="postcard-chip">🗓 <time>{dateLabel(item.unlockDate??item.date,language)}</time></span>
                     <span className="postcard-heart" aria-hidden="true">♥</span>
                     <span className="postcard-chip">👤 {tr('از طرف ','From ')}{author==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin')}</span>
                   </span>
-                </button>}
-                {isOpen&&<button type="button" className={'love-envelope '+(envelopeStyle==='blush'?'envelope-blush':'envelope-lavender')+(isOpen?' is-open':'')+(locked?' is-locked':'')} aria-expanded={isOpen} onClick={()=>{if(!locked)setOpenLetterId(current=>current===item.id?null:item.id)}}>
+                </button>
+                {false&&<button type="button" className={'love-envelope '+(envelopeStyle==='blush'?'envelope-blush':'envelope-lavender')+(isOpen?' is-open':'')+(locked?' is-locked':'')} aria-expanded={isOpen} onClick={()=>{if(!locked)setOpenLetterId(current=>current===item.id?null:item.id)}}>
                   <span className="envelope-paper-grain" aria-hidden="true"/>
                   <span className="envelope-flap" aria-hidden="true"/>
                   <span className={'envelope-wax-seal seal-'+waxSeal} aria-hidden="true"><span>∞</span></span>
@@ -1137,7 +1134,7 @@ export default function App() {
                 </button>}
                 {false&&<div className="letter-audio-teaser" aria-label={tr('پیام صوتی دونفره','A shared voice note')}><span className="letter-audio-wave" aria-hidden="true">{Array.from({length:23},(_,i)=><i key={i} style={{height:(7+((i*13)%17))+'px'}}/>)}</span><small>{tr('پیام صوتی دونفره','A shared voice note')}</small></div>}{isOpen&&<div className="letter-sheet-wrap" dir={language==='fa'?'rtl':'ltr'}>
                   <div className="letter-sheet">
-                    <span className="letter-sheet-stamp" aria-hidden="true">♡<small>∞</small></span>
+                    <span className="letter-sheet-stamp" aria-hidden="true"><InfinityHearts size={30} color="currentColor"/></span>
                     <div className="letter-sheet-heading"><span>{tr('برای تو، با تمام عشق','FOR YOU, WITH LOVE')}</span><time>{dateLabel(item.date,language)}</time></div>
                     <h6>{item.title}</h6>
                     <p className="letter-sheet-body">{item.body}</p>

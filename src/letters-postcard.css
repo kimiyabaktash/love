@@ -23,3 +23,11 @@
 .postcard-chip{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;padding:10px 12px;border-radius:999px;background:color-mix(in srgb,#fff 70%,var(--pc-b));border:1px solid color-mix(in srgb,var(--pc-a) 16%,transparent);font-size:13px;font-weight:700;color:color-mix(in srgb,var(--pc-a) 50%,#22113a);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .postcard-chip time{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
 .postcard-heart{color:var(--pc-b);font-size:22px;text-shadow:0 4px 10px color-mix(in srgb,var(--pc-b) 40%,transparent)}
+.postcard-stage{min-height:260px;border-radius:20px}
+.envelope3d{position:absolute;inset:0;display:block;z-index:1}
+.envelope3d canvas{display:block}
+.postcard-fallback-seal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:none;place-items:center;width:72px;height:72px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--pc-b) 30%,var(--pc-a));box-shadow:0 0 0 5px color-mix(in srgb,var(--pc-b) 45%,#fff)}
+.envelope3d-failed+.postcard-fallback-seal{display:grid}
+.postcard-status{align-self:center;padding:6px 16px;border-radius:999px;background:linear-gradient(135deg,var(--pc-a),var(--pc-b));color:#fff;font-size:12px;font-weight:800}
+.love-postcard.is-open .postcard-voice{opacity:0}
+.postcard-voice{transition:opacity .4s;z-index:4}
