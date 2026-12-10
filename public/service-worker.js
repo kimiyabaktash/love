@@ -1,75 +1,103 @@
-const CACHE_NAME = 'infinite-love-v143';
-const APP_SCOPE = new URL(self.registration.scope);
-const APP_URL = (path) => new URL(path, APP_SCOPE).toString();
-
-const REQUIRED_ASSETS = [
-  APP_URL('./'),
-  APP_URL('./index.html'),
-  APP_URL('./manifest.webmanifest'),
-  APP_URL('./manifest.json'),
-  APP_URL('./icon-192.png'),
-  APP_URL('./icon-512.png'),
-  APP_URL('./favicon.png')
+/* Infinite Love PWA service worker — v1.0.146.0
+ * Network-first for same-origin assets, cache fallback for offline/5xx.
+ * Pre-caches the hashed JS/CSS referenced by the deployed index.html.
+ */
+const CACHE_NAME = 'infinite-love-legacy-v146';
+const APP_BASE = new URL('./', self.registration.scope);
+const assetUrl = (path) => new URL(path, APP_BASE).toString();
+const CORE_ASSETS = [
+  assetUrl('./'),
+  assetUrl('./index.html'),
+  assetUrl('./manifest.webmanifest'),
+  assetUrl('./manifest.json'),
+  assetUrl('./icon-192.png'),
+  assetUrl('./icon-512.png'),
+  assetUrl('./favicon.png')
 ];
-
+const isAppRequest = (url, request) =>
+  request.method === 'GET' &&
+  url.origin === APP_BASE.origin &&
+  url.pathname.startsWith(APP_BASE.pathname);
+async function cacheSuccessful(cache, request, response) {
+  if (response && response.ok && (response.type === 'basic' || response.type === 'default')) {
+    await cache.put(request, response.clone());
+  }
+  return response;
+}
+async function warmAppShell(cache) {
+  let html = '';
+  try {
+    const response = await fetch(assetUrl('./index.html'), {cache:'no-store'});
+    if (response.ok) {
+      html = await response.clone().text();
+      await cacheSuccessful(cache, assetUrl('./index.html'), response);
+    }
+  } catch {}
+  await Promise.all(CORE_ASSETS.map(async (url) => {
+    try {
+      const response = await fetch(url, {cache:'no-store'});
+      if (response.ok) await cacheSuccessful(cache, url, response);
+    } catch {}
+  }));
+  // Vite emits content-hashed entry JS/CSS URLs into index.html. Cache them
+  // during installation so an offline or transient 503 visit has a usable shell.
+  const references = [...html.matchAll(/(?:src|href)=["']([^"']+\.(?:js|css)(?:\?[^"']*)?)["']/g)]
+    .map(match => new URL(match[1], APP_BASE).toString())
+    .filter(url => new URL(url).origin === APP_BASE.origin &&
+      new URL(url).pathname.startsWith(APP_BASE.pathname));
+  await Promise.all([...new Set(references)].map(async (url) => {
+    try {
+      const response = await fetch(url, {cache:'no-store'});
+      if (response.ok) await cacheSuccessful(cache, url, response);
+    } catch {}
+  }));
+}
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-    // Do not block activation because one optional asset temporarily fails.
-    await Promise.all(REQUIRED_ASSETS.map(async (url) => {
-      try {
-        const response = await fetch(url, { cache: 'reload' });
-        if (response.ok) await cache.put(url, response);
-      } catch {
-        // A later online visit will populate this cache.
-      }
-    }));
+    await warmAppShell(cache);
     await self.skipWaiting();
   })());
 });
-
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(
-      keys
-        .filter((key) => key.startsWith('infinite-love-') && key !== CACHE_NAME)
-        .map((key) => caches.delete(key))
-    );
+    await Promise.all(keys
+      .filter(key => key.startsWith('infinite-love-') && key !== CACHE_NAME)
+      .map(key => caches.delete(key)));
     await self.clients.claim();
   })());
 });
-
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   const url = new URL(request.url);
-  if (request.method !== 'GET' || url.origin !== APP_SCOPE.origin || !url.href.startsWith(APP_SCOPE.href)) return;
-
+  if (!isAppRequest(url, request)) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
-
-    if (request.mode === 'navigate') {
-      try {
-        const response = await fetch(request);
-        if (response.ok) await cache.put(APP_URL('./index.html'), response.clone());
-        return response;
-      } catch {
-        return (await cache.match(APP_URL('./index.html'))) ||
-          new Response('برنامه در حال حاضر آفلاین است. اتصال اینترنت را بررسی و دوباره تلاش کنید.', {
-            status: 503,
-            headers: { 'Content-Type': 'text/plain; charset=utf-8' }
-          });
-      }
-    }
-
+    const cacheKey = request.mode === 'navigate' ? assetUrl('./index.html') : request;
     try {
       const response = await fetch(request);
-      if (response.ok && response.type === 'basic') await cache.put(request, response.clone());
+      // GitHub Pages/CDN may return a transient 5xx while the previous
+      // deployment is being replaced. Prefer a known-good cached response.
+      if (response.ok) {
+        await cacheSuccessful(cache, cacheKey, response);
+        return response;
+      }
+      if (response.status >= 500) {
+        const cached = await cache.match(cacheKey) || await cache.match(request, {ignoreSearch:true});
+        if (cached) return cached;
+      }
       return response;
     } catch {
-      const cached = await cache.match(request);
+      const cached = await cache.match(cacheKey) || await cache.match(request, {ignoreSearch:true});
       if (cached) return cached;
-      return new Response('', { status: 503, statusText: 'Offline' });
+      if (request.mode === 'navigate') {
+        const shell = await cache.match(assetUrl('./index.html'));
+        if (shell) return shell;
+      }
+      return new Response('این فایل هنوز در حافظهٔ آفلاین موجود نیست. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.', {
+        status:503, headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}
+      });
     }
   })());
 });
