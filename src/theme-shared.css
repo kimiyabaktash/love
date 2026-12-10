@@ -2641,7 +2641,8 @@ html.theme-shared .nav-item.active{background:#EDE3F7;color:#8060A5}
 html.theme-shared input:focus,html.theme-shared textarea:focus{border-color:#A985CE}
 html.theme-shared .memory-heart{color:#C93659}
 html.theme-shared .romantic-accent,html.theme-shared .love-accent{color:#C93659}
-\n
+
+
 html.theme-shared {
   --ink: #40334D;
   --muted: #746781;
