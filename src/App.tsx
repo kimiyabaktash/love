@@ -408,16 +408,25 @@ export default function App() {
   }, [lightbox, data.memories])
   const sharedPage = section === 'memories' || section === 'fun' || section === 'dreams' || section === 'music' || section === 'money' || section === 'shared' || section === 'dates'
   const activeTheme = sharedPage ? 'theme-shared' : profile === 'Ramin' ? 'theme-ramin' : 'theme-kimia'
+  const sectionTheme = section === 'memories' ? 'album'
+    : section === 'dreams' ? 'dreams'
+    : section === 'fun' ? 'games'
+    : section === 'music' ? 'music'
+    : section === 'money' ? 'finance'
+    : section === 'dates' ? (calendarTab === 'period' ? 'period' : calendarTab === 'work' ? 'work' : 'calendar')
+    : section === 'shared' ? (sharedTab === 'shopping' ? 'finance' : sharedTab === 'trips' ? 'travel' : sharedTab === 'media' ? 'music' : 'letters')
+    : 'us'
   useEffect(() => {
     const root = document.documentElement
     root.classList.remove('theme-kimia', 'theme-ramin', 'theme-shared', 'profile-kimia', 'profile-ramin')
     root.classList.add(activeTheme)
+    root.dataset.sectionTheme = sectionTheme
     // The calendar is a shared surface: do not attach either personal profile class
     // while it is mounted, so profile-scoped theme rules cannot leak into its UI.
     if (section !== 'dates') root.classList.add(profile === 'Ramin' ? 'profile-ramin' : 'profile-kimia')
-    const themeColor = activeTheme === 'theme-ramin' ? '#F4FAFF' : activeTheme === 'theme-shared' ? '#F8F5FF' : '#FFF7FC'
+    const themeColor = sectionTheme === 'us' ? '#FFF4FA' : sectionTheme === 'period' ? '#FFF0F4' : sectionTheme === 'work' ? '#FFF5E9' : sectionTheme === 'album' ? '#FFF2EE' : sectionTheme === 'letters' ? '#FFF0F5' : sectionTheme === 'dreams' ? '#F1EFFF' : sectionTheme === 'finance' ? '#ECFBF6' : sectionTheme === 'music' ? '#ECFAFA' : sectionTheme === 'games' ? '#FFF8E8' : sectionTheme === 'travel' ? '#EAF9FC' : '#F5F0FF'
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColor)
-  }, [activeTheme, profile, section])
+  }, [activeTheme, profile, section, sectionTheme])
   useEffect(() => { document.documentElement.lang = language; document.documentElement.dir = language === 'fa' ? 'rtl' : 'ltr' }, [language])
 
   useEffect(() => {
