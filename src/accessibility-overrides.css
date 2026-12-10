@@ -1,0 +1,38 @@
+/* Final readability layer — loaded after every visual theme and section stylesheet. */
+:root {
+  --app-text-primary: #352B43;
+  --app-text-secondary: #5F536B;
+  --app-text-muted: #6B6076;
+}
+html .app-shell { color: var(--app-text-primary); }
+html .app-shell :is(p, small, time, label, .muted, .today, .empty-state span, .calendar-weekdays, .calendar-day small, .calendar-legend, .calendar-date-references, .music-artist, .music-memory, .music-count, .cycle-note, .trip-budget, .letter-date-label small) {
+  color: var(--app-text-secondary) !important;
+}
+html .app-shell :is(input, textarea, select) { color: #30283B; }
+html .app-shell :is(input, textarea, select)::placeholder { color: #756A80; opacity: 1; }
+html.theme-kimia {
+  --app-text-primary: #38283E;
+  --app-text-secondary: #60465F;
+  --app-text-muted: #6D5870;
+}
+html.theme-ramin {
+  --app-text-primary: #24384A;
+  --app-text-secondary: #40596D;
+  --app-text-muted: #526A7C;
+}
+html.theme-shared {
+  --app-text-primary: #3D304A;
+  --app-text-secondary: #5B4B68;
+  --app-text-muted: #695A76;
+}
+html.theme-kimia .app-shell { color: var(--app-text-primary) !important; }
+html.theme-ramin .app-shell { color: var(--app-text-primary) !important; }
+html.theme-shared .app-shell { color: var(--app-text-primary) !important; }
+html.theme-kimia .app-shell :is(p, small, time, label, .muted, .today, .empty-state span, .calendar-weekdays, .calendar-day small, .calendar-legend, .calendar-date-references, .music-artist, .music-memory, .music-count, .cycle-note, .trip-budget, .letter-date-label small),
+html.theme-ramin .app-shell :is(p, small, time, label, .muted, .today, .empty-state span, .calendar-weekdays, .calendar-day small, .calendar-legend, .calendar-date-references, .music-artist, .music-memory, .music-count, .cycle-note, .trip-budget, .letter-date-label small),
+html.theme-shared .app-shell :is(p, small, time, label, .muted, .today, .empty-state span, .calendar-weekdays, .calendar-day small, .calendar-legend, .calendar-date-references, .music-artist, .music-memory, .music-count, .cycle-note, .trip-budget, .letter-date-label small) {
+  color: var(--app-text-secondary) !important;
+}
+html .app-shell :is(.primary-button, .welcome-card, .home-fortune-card, .fun-hero, .calendar-head-events, .calendar-head-period, .calendar-head-work) :is(p, small, span, strong, b, h1, h2, h3, h4) {
+  color: inherit;
+}
