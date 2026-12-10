@@ -15,12 +15,12 @@ type ThemeConfig = {
 }
 
 const PRESETS: Array<{id:string;label:string;colors:Omit<ThemeConfig,'preset'|'darkMode'>}> = [
-  {id:'cream-rose',label:'کرم و رز',colors:{bgApp:'#FFF7FA',bgSurface:'#FFFFFF',bgSubtle:'#FFEAF1',accentPrimary:'#F06F9B',accentSecondary:'#FFB3C9',borderSoft:'#F7D6E2',textPrimary:'#493342',textMuted:'#8A7180'}},
-  {id:'lilac-cloud',label:'یاسی ابری',colors:{bgApp:'#F8F5FF',bgSurface:'#FFFFFF',bgSubtle:'#F0E9FF',accentPrimary:'#9875E8',accentSecondary:'#C6AEFF',borderSoft:'#E7DCFF',textPrimary:'#403451',textMuted:'#786B91'}},
-  {id:'sage-calm',label:'سبز مریم‌گلی',colors:{bgApp:'#F2FFF8',bgSurface:'#FFFFFF',bgSubtle:'#E4F8ED',accentPrimary:'#42A982',accentSecondary:'#91DFC0',borderSoft:'#D2F1E1',textPrimary:'#29483B',textMuted:'#648575'}},
-  {id:'powder-blue',label:'آبی مه‌آلود',colors:{bgApp:'#F1F8FF',bgSurface:'#FFFFFF',bgSubtle:'#E5F2FF',accentPrimary:'#579CE8',accentSecondary:'#9BC9FF',borderSoft:'#D6E9FC',textPrimary:'#2F4358',textMuted:'#687F98'}}
+  {id:'cream-rose',label:'طیف امضای ما',colors:{bgApp:'#FFF4FA',bgSurface:'#FFFFFF',bgSubtle:'#F4EEFF',accentPrimary:'#A855F7',accentSecondary:'#38BDF8',borderSoft:'#EAD7F0',textPrimary:'#2B1230',textMuted:'#624B66'}},
+  {id:'lilac-cloud',label:'صورتی کیمیا',colors:{bgApp:'#FFF0F7',bgSurface:'#FFFFFF',bgSubtle:'#FFE0EF',accentPrimary:'#E91E8C',accentSecondary:'#FF4FA3',borderSoft:'#F7C7DF',textPrimary:'#2B1230',textMuted:'#75435F'}},
+  {id:'sage-calm',label:'آبی رامین',colors:{bgApp:'#EFF9FF',bgSurface:'#FFFFFF',bgSubtle:'#E0F2FE',accentPrimary:'#0284C7',accentSecondary:'#38BDF8',borderSoft:'#BDE5F8',textPrimary:'#2B1230',textMuted:'#365B70'}},
+  {id:'powder-blue',label:'بنفش مشترک',colors:{bgApp:'#F7F0FF',bgSurface:'#FFFFFF',bgSubtle:'#EDE2FF',accentPrimary:'#9333EA',accentSecondary:'#C084FC',borderSoft:'#DDC6F4',textPrimary:'#2B1230',textMuted:'#5F4778'}}
 ]
-const QUICK_SWATCHES = ['#F06F9B','#A987F5','#5EA8F2','#4CBF91','#FFAB5E','#F27878','#39B8C8','#C77DDB','#E3B341','#6F91E8']
+const QUICK_SWATCHES = ['#E91E8C','#FF4FA3','#A855F7','#9333EA','#38BDF8','#0284C7','#14B8A6','#34D399','#FB923C','#F43F5E']
 const STORAGE_KEY='infinite-love-theme-v1'
 const DEFAULT_THEME:ThemeConfig={preset:'cream-rose',...PRESETS[0].colors,darkMode:false}
 
@@ -48,6 +48,18 @@ function applyTheme(theme:ThemeConfig) {
     '--text-muted':dark?'#B9AFBE':theme.textMuted,
   }
   Object.entries(values).forEach(([key,value])=>root.style.setProperty(key,value))
+  // Keep the fixed section gradients intact; custom colors may tint only the
+  // supporting surfaces and accent. Presets use each section's own palette.
+  const customTokens:Record<string,string> = {
+    '--section-accent':theme.accentPrimary,
+    '--section-soft':theme.bgApp,
+    '--section-soft-2':theme.bgSubtle,
+    '--section-border':theme.borderSoft,
+  }
+  Object.entries(customTokens).forEach(([key,value])=>{
+    if(theme.preset==='custom') root.style.setProperty(key,value)
+    else root.style.removeProperty(key)
+  })
   root.dataset.theme=dark?'dark':'light'
   root.style.colorScheme=dark?'dark':'light'
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content',values['--bg-app'])
@@ -71,7 +83,7 @@ export default function ThemeSettings({language}:{language:'fa'|'en'}) {
     <div className="theme-swatches-block"><span className="theme-control-label">{fa?'رنگ‌های سریع':'Quick colors'}</span><div className="theme-quick-swatches" role="group" aria-label={fa?'انتخاب سریع رنگ':'Quick accent colors'}>{QUICK_SWATCHES.map(color=><button type="button" key={color} className={'theme-swatch '+(theme.accentPrimary.toLowerCase()===color.toLowerCase()?'active':'')} style={{'--swatch-color':color} as React.CSSProperties} onClick={()=>chooseSwatch(color)} aria-label={fa?'انتخاب رنگ':'Select color'} aria-pressed={theme.accentPrimary.toLowerCase()===color.toLowerCase()} />)}</div></div>
     <div className="theme-section-divider"/>
     <span className="theme-control-label theme-presets-label">{fa?'ترکیب‌های آماده':'Curated palettes'}</span>
-    <div className="theme-preset-grid">{PRESETS.map(preset=><button type="button" key={preset.id} className={'theme-preset '+(theme.preset===preset.id?'active':'')} onClick={()=>choosePreset(preset.id)} aria-pressed={theme.preset===preset.id}><span className="theme-preset-swatches"><i style={{background:preset.colors.bgApp}}/><i style={{background:preset.colors.bgSurface}}/><i style={{background:preset.colors.accentPrimary}}/></span><b>{fa?preset.label:({'cream-rose':'Bright rose','lilac-cloud':'Royal lilac','sage-calm':'Soft mint','powder-blue':'Sky blue'} as Record<string,string>)[preset.id]}</b></button>)}</div>
+    <div className="theme-preset-grid">{PRESETS.map(preset=><button type="button" key={preset.id} className={'theme-preset '+(theme.preset===preset.id?'active':'')} onClick={()=>choosePreset(preset.id)} aria-pressed={theme.preset===preset.id}><span className="theme-preset-swatches"><i style={{background:preset.colors.bgApp}}/><i style={{background:preset.colors.bgSurface}}/><i style={{background:preset.colors.accentPrimary}}/></span><b>{fa?preset.label:({'cream-rose':'Our signature gradient','lilac-cloud':'Kimia · pink','sage-calm':'Ramin · sky blue','powder-blue':'Shared · violet'} as Record<string,string>)[preset.id]}</b></button>)}</div>
     <div className="theme-custom-colors"><label><span>{fa?'رنگ اصلی':'Primary accent'}</span><input aria-label={fa?'رنگ اصلی':'Primary accent'} type="color" value={theme.accentPrimary} onChange={event=>updateColor('accentPrimary',event.target.value)}/><code>{theme.accentPrimary.toUpperCase()}</code></label><label><span>{fa?'پس‌زمینهٔ برنامه':'App background'}</span><input aria-label={fa?'پس‌زمینهٔ برنامه':'App background'} type="color" value={theme.bgApp} onChange={event=>updateColor('bgApp',event.target.value)}/><code>{theme.bgApp.toUpperCase()}</code></label></div>
     <button type="button" className="theme-reset-button" onClick={()=>setTheme({...DEFAULT_THEME})}>{fa?'بازگشت به تم متعادل پیش‌فرض':'Restore balanced default'}</button>
   </section>
