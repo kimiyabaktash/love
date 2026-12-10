@@ -48,18 +48,8 @@ function applyTheme(theme:ThemeConfig) {
     '--text-muted':dark?'#B9AFBE':theme.textMuted,
   }
   Object.entries(values).forEach(([key,value])=>root.style.setProperty(key,value))
-  // Keep the fixed section gradients intact; custom colors may tint only the
-  // supporting surfaces and accent. Presets use each section's own palette.
-  const customTokens:Record<string,string> = {
-    '--section-accent':theme.accentPrimary,
-    '--section-soft':theme.bgApp,
-    '--section-soft-2':theme.bgSubtle,
-    '--section-border':theme.borderSoft,
-  }
-  Object.entries(customTokens).forEach(([key,value])=>{
-    if(theme.preset==='custom') root.style.setProperty(key,value)
-    else root.style.removeProperty(key)
-  })
+  // Section palettes are global design tokens, never derived from the active profile or local accent picker.
+  ;['--section-accent','--section-soft','--section-soft-2','--section-border'].forEach(key=>root.style.removeProperty(key))
   root.dataset.theme=dark?'dark':'light'
   root.style.colorScheme=dark?'dark':'light'
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content',values['--bg-app'])
