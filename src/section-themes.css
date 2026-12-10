@@ -44,8 +44,8 @@
 
 html,body{color:var(--text-main)!important}
 body,.app-shell{background:radial-gradient(ellipse at 0% 0%,color-mix(in srgb,var(--section-soft) 92%,white),transparent 34rem),radial-gradient(ellipse at 100% 15%,color-mix(in srgb,var(--section-soft-2) 90%,white),transparent 32rem),#FFFCFE!important;color:var(--text-main)!important}
-.app-shell :is(h1,h2,h3,h4,h5,h6,strong,b,label,.section-heading .eyebrow,.section-heading h2,.card-title,.setting-row strong){color:var(--text-main)}
-.app-shell :is(p,small,.muted,.today,.empty-state,.entry small,.letter-author-note){color:#624B66}
+.app-shell :is(h1,h2,h3,h4,h5,h6,strong,b,label,.section-heading .eyebrow,.section-heading h2,.card-title,.setting-row strong){color:var(--text-main)!important}
+.app-shell :is(p,small,.muted,.today,.empty-state,.entry small,.letter-author-note){color:#624B66!important}
 .app-shell :is(.feature-card,.content-card,.letter-card,.memory-album-card,.dream-entry,.entry,.account-expense-card,.calendar-panel,.calendar-card,.theme-settings-panel,.shared-panel,.music-form,.memory-form,.fun-panel,.letters-panel,.dispute-section,.couples-quiz,.wheel-section){background:rgba(255,255,255,.94)!important;border:1px solid var(--section-border)!important;color:var(--text-main)!important;box-shadow:0 8px 24px color-mix(in srgb,var(--section-accent) 8%,transparent)!important}
 .app-shell :is(.section-heading .eyebrow,.brand strong span,.text-button,.big-number,.drive-status-title,.calendar-month-nav strong,.calendar-selected-date>strong){color:var(--section-accent)!important}
 .app-shell :is(.icon-bubble,.icon-bubble.blue,.icon-bubble.lilac,.music-icon){background:linear-gradient(135deg,var(--section-soft),var(--section-soft-2))!important;color:var(--section-accent)!important;border:1px solid var(--section-border)!important}
@@ -84,3 +84,8 @@ body,.app-shell{background:radial-gradient(ellipse at 0% 0%,color-mix(in srgb,va
 :root[data-theme="dark"] body,:root[data-theme="dark"] .app-shell{background:#17111F!important;color:#F3EAF5!important}
 :root[data-theme="dark"] .app-shell :is(.feature-card,.content-card,.letter-card,.memory-album-card,.dream-entry,.entry,.account-expense-card,.calendar-panel,.calendar-card,.theme-settings-panel,.shared-panel,.music-form,.memory-form,.fun-panel,.letters-panel,.dispute-section,.couples-quiz,.wheel-section){background:#21182B!important;color:#F3EAF5!important;border-color:#51405C!important}
 :root[data-theme="dark"] .app-shell :is(h1,h2,h3,h4,h5,h6,strong,b,label,p,small,.muted){color:#F3EAF5!important}
+
+/* Keep section-specific stationery, capsule and occasion surfaces on their own palette. */
+.app-shell :is(.time-capsule,.time-capsule-card,.time-capsule-panel,.future-letter-card){background:linear-gradient(145deg,#F9EDFF,#ECF7FF)!important;border-color:rgba(147,51,234,.25)!important}
+.app-shell :is(.occasion-card,.occasion-panel,.special-date-card){background:linear-gradient(145deg,#FFF6E6,#FFF0F5)!important;border-color:rgba(251,146,60,.24)!important}
+.app-shell :is(.dispute-section,.dispute-form,.dispute-card){border-color:var(--section-border)!important}
