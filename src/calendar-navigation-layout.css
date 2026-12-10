@@ -7,21 +7,21 @@
   --cal-tab-start: #7138c5;
   --cal-tab-end: #9258e6;
 }
-.calendar-card:has(.calendar-head-events) {
+.calendar-card.calendar-palette-events {
   --cal-tab-ink: #4d287f;
   --cal-tab-soft: #f2eaff;
   --cal-tab-border: #d9c6f5;
   --cal-tab-start: #7138c5;
   --cal-tab-end: #9258e6;
 }
-.calendar-card:has(.calendar-head-period) {
+.calendar-card.calendar-palette-period {
   --cal-tab-ink: #92154b;
   --cal-tab-soft: #fff0f5;
   --cal-tab-border: #f3c6d7;
   --cal-tab-start: #c51d60;
   --cal-tab-end: #e64d89;
 }
-.calendar-card:has(.calendar-head-work) {
+.calendar-card.calendar-palette-work {
   --cal-tab-ink: #81400d;
   --cal-tab-soft: #fff4e6;
   --cal-tab-border: #f2d4af;
@@ -163,6 +163,8 @@
   }
   .calendar-card .calendar-tabs-top > button > span { font-size: 13px !important; }
 }
+
+.bottom-nav > .nav-item > .nav-label-mobile { display: none; }
 
 /* Mobile navigation: stable 5×2 grid, equal-height cells, no label collisions. */
 @media (max-width: 650px) {
