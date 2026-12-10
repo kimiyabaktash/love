@@ -9,6 +9,8 @@ import { syncSharedData } from './google-drive'
 import { mergeStates, restoreBackup, stampChanges } from './sync-merge'
 
 const localDateKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`
+const tehranDateKey = (date: Date) => { const parts = new Intl.DateTimeFormat('en-CA', { timeZone:'Asia/Tehran', year:'numeric', month:'2-digit', day:'2-digit' }).formatToParts(date); const values = Object.fromEntries(parts.map(part=>[part.type,part.value])); return `${values.year}-${values.month}-${values.day}` }
+const dailyPoemIndexForTehran = (date: Date) => Math.floor(Date.parse(tehranDateKey(date)+'T12:00:00Z')/86400000) % dailyPoems.length
 const persianDate = (date: Date, options: Intl.DateTimeFormatOptions = {}) => new Intl.DateTimeFormat('fa-IR-u-ca-persian', options).format(date)
 const calendarParts = (date: Date, calendar: string) => {
   const parts = new Intl.DateTimeFormat('en-US-u-ca-' + calendar, { year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(date)
@@ -252,32 +254,24 @@ export default function App() {
   const [moodNotes, setMoodNotes] = useState<Record<string,string>>({Kimia:'',Ramin:''})
   const [moodSavedNotice, setMoodSavedNotice] = useState('')
   const [quoteIndex, setQuoteIndex] = useState(() => {
-    const today = localDateKey(new Date())
-    const profileKey = profile.toLowerCase()
-    const savedDate = localStorage.getItem(`us-daily-poem-date-${profileKey}`)
-    const savedIndex = Number(localStorage.getItem(`us-daily-poem-index-${profileKey}`))
+    const today = tehranDateKey(new Date())
+    const savedDate = localStorage.getItem('us-daily-poem-date-shared')
+    const savedIndex = Number(localStorage.getItem('us-daily-poem-index-shared'))
     if (savedDate === today && Number.isInteger(savedIndex) && savedIndex >= 0 && savedIndex < dailyPoems.length) return savedIndex
-    const dayNumber = Math.floor(new Date(today + 'T12:00:00').getTime() / 86400000)
-    const index = (dayNumber + (profile === 'Ramin' ? 2 : 0)) % dailyPoems.length
-    localStorage.setItem(`us-daily-poem-date-${profileKey}`, today)
-    localStorage.setItem(`us-daily-poem-index-${profileKey}`, String(index))
+    const index = dailyPoemIndexForTehran(new Date())
+    localStorage.setItem('us-daily-poem-date-shared', today)
+    localStorage.setItem('us-daily-poem-index-shared', String(index))
     return index
   })
   useEffect(() => {
-    const today = localDateKey(new Date())
-    const profileKey = profile.toLowerCase()
-    const savedDate = localStorage.getItem(`us-daily-poem-date-${profileKey}`)
-    const savedIndex = Number(localStorage.getItem(`us-daily-poem-index-${profileKey}`))
-    if (savedDate === today && Number.isInteger(savedIndex) && savedIndex >= 0 && savedIndex < dailyPoems.length) {
-      setQuoteIndex(savedIndex)
-      return
-    }
-    const dayNumber = Math.floor(new Date(today + 'T12:00:00').getTime() / 86400000)
-    const index = (dayNumber + (profile === 'Ramin' ? 2 : 0)) % dailyPoems.length
-    localStorage.setItem(`us-daily-poem-date-${profileKey}`, today)
-    localStorage.setItem(`us-daily-poem-index-${profileKey}`, String(index))
+    const today = tehranDateKey(new Date())
+    const savedDate = localStorage.getItem('us-daily-poem-date-shared')
+    const savedIndex = Number(localStorage.getItem('us-daily-poem-index-shared'))
+    const index = savedDate === today && Number.isInteger(savedIndex) && savedIndex >= 0 && savedIndex < dailyPoems.length ? savedIndex : dailyPoemIndexForTehran(new Date())
+    localStorage.setItem('us-daily-poem-date-shared', today)
+    localStorage.setItem('us-daily-poem-index-shared', String(index))
     setQuoteIndex(index)
-  }, [profile])
+  }, [])
   const [savedFortunes, setSavedFortunes] = useState<number[]>([])
   const [relationshipView, setRelationshipView] = useState<'day'|'week'|'month'|'year'>('day')
   const [moodTab, setMoodTab] = useState<'mine'|'partner'|'relationship'>('mine')
@@ -407,7 +401,7 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [lightbox, data.memories])
   const sharedPage = section === 'memories' || section === 'fun' || section === 'dreams' || section === 'music' || section === 'money' || section === 'shared' || section === 'dates'
-  const activeTheme = sharedPage ? 'theme-shared' : profile === 'Ramin' ? 'theme-ramin' : 'theme-kimia'
+  const activeTheme = sharedPage || section === 'home' ? 'theme-shared' : profile === 'Ramin' ? 'theme-ramin' : 'theme-kimia'
   const sectionTheme = section === 'memories' ? 'album'
     : section === 'dreams' ? 'dreams'
     : section === 'fun' ? 'games'
@@ -423,7 +417,7 @@ export default function App() {
     root.dataset.sectionTheme = sectionTheme
     // The calendar is a shared surface: do not attach either personal profile class
     // while it is mounted, so profile-scoped theme rules cannot leak into its UI.
-    if (section !== 'dates') root.classList.add(profile === 'Ramin' ? 'profile-ramin' : 'profile-kimia')
+    if (section !== 'dates' && section !== 'home') root.classList.add(profile === 'Ramin' ? 'profile-ramin' : 'profile-kimia')
     const themeColor = sectionTheme === 'us' ? '#FFF4FA' : sectionTheme === 'period' ? '#FFF0F4' : sectionTheme === 'work' ? '#FFF5E9' : sectionTheme === 'album' ? '#FFF2EE' : sectionTheme === 'letters' ? '#FFF0F5' : sectionTheme === 'dreams' ? '#F1EFFF' : sectionTheme === 'finance' ? '#ECFBF6' : sectionTheme === 'music' ? '#ECFAFA' : sectionTheme === 'games' ? '#FFF8E8' : sectionTheme === 'travel' ? '#EAF9FC' : '#F5F0FF'
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColor)
   }, [activeTheme, profile, section, sectionTheme])
@@ -820,7 +814,7 @@ export default function App() {
       <section className="welcome-card home-welcome-banner home-hafiz-banner home-fortune-card">
         <Heart className="home-fortune-watermark" size={150} fill="currentColor" aria-hidden="true"/>
         <div className="home-fortune-topline">
-          <div className="home-fortune-heading">{tr('فال حافظ','Hafez Fortune')}</div>
+          <div className="home-fortune-heading">{tr('فال امروز ما','Our daily fortune')}</div>
           <div className="home-fortune-signature">{tr('کیمیا ♥ رامین','Kimia ♥ Ramin')}</div>
         </div>
         <div className="home-fortune-content" key={quoteIndex}>
@@ -830,8 +824,8 @@ export default function App() {
           <p className="home-fortune-reflection" dir={language==='fa'?'rtl':'ltr'}>{language==='fa'?dailyPoems[quoteIndex].reflectionFa:dailyPoems[quoteIndex].reflectionEn}</p>
         </div>
         <div className="home-fortune-actions">
-          <button type="button" className="home-fortune-refresh" onClick={()=>{const next=(quoteIndex+1+Math.floor(Math.random()*(dailyPoems.length-1)))%dailyPoems.length;setQuoteIndex(next);localStorage.setItem('us-daily-poem-date-'+profile.toLowerCase(),localDateKey(new Date()));localStorage.setItem('us-daily-poem-index-'+profile.toLowerCase(),String(next))}}><Sparkles size={15}/>{tr('فال جدید','New fortune')}</button>
-          <button type="button" className="home-fortune-save" onClick={()=>{const savedKey=quoteIndex+(profile==='Ramin'?dailyPoems.length:0);if(savedFortunes.includes(savedKey))return;const poem=dailyPoems[quoteIndex];const body=(language==='fa'?poem.fa:poem.en)+'\n\n'+tr('تفسیر فال حافظ','Hafez fortune interpretation')+'\n'+(language==='fa'?poem.reflectionFa:poem.reflectionEn);setData(old=>({...old,letters:[{id:crypto.randomUUID(),title:tr('فال حافظ · '+poem.source,'Hafez fortune · '+poem.source),body,author:profile==='Ramin'?'Ramin':'Kimia',date:localDateKey(new Date()),createdAt:new Date().toISOString()},...(old.letters??[])]}));setSavedFortunes(old=>[...old,savedKey])}}>{savedFortunes.includes(quoteIndex+(profile==='Ramin'?dailyPoems.length:0))?<><Check size={15}/>{tr('منتقل شد','Saved')}</>:<><BookHeart size={15}/>{tr('انتقال به دلنوشته','Save to letters')}</>}</button>
+          <button type="button" className="home-fortune-refresh" onClick={()=>{const today=tehranDateKey(new Date());const next=dailyPoemIndexForTehran(new Date());setQuoteIndex(next);localStorage.setItem('us-daily-poem-date-shared',today);localStorage.setItem('us-daily-poem-index-shared',String(next))}}><Sparkles size={15}/>{tr('فال جدید','New fortune')}</button>
+          <button type="button" className="home-fortune-save" onClick={()=>{const savedKey=quoteIndex;if(savedFortunes.includes(savedKey))return;const poem=dailyPoems[quoteIndex];const body=(language==='fa'?poem.fa:poem.en)+'\n\n'+tr('تفسیر فال حافظ','Hafez fortune interpretation')+'\n'+(language==='fa'?poem.reflectionFa:poem.reflectionEn);setData(old=>({...old,letters:[{id:crypto.randomUUID(),title:tr('فال حافظ · '+poem.source,'Hafez fortune · '+poem.source),body,author:profile==='Ramin'?'Ramin':'Kimia',date:localDateKey(new Date()),createdAt:new Date().toISOString()},...(old.letters??[])]}));setSavedFortunes(old=>[...old,savedKey])}}>{savedFortunes.includes(quoteIndex)?<><Check size={15}/>{tr('منتقل شد','Saved')}</>:<><BookHeart size={15}/>{tr('انتقال به دلنوشته','Save to letters')}</>}</button>
         </div>
       </section>
       <div className="section-heading home-page-heading"><div><h2>{nav.find((item) => item.id === section)?.label}</h2></div><span className="today">{new Intl.DateTimeFormat(language === 'fa' ? 'fa-IR' : 'en-CA', { dateStyle: 'full' }).format(new Date())}</span></div>
@@ -854,9 +848,9 @@ export default function App() {
         <div className="letters-album-heading"><div><span className="eyebrow">{tr('لحظه‌های دوست‌داشتنی ما','OUR LITTLE MOMENTS')}</span><h5>{tr('آلبوم لحظه‌های ما','Our shared album')}</h5></div><Images size={19}/></div>
         {(data.memories??[]).filter(memory=>memory.photos?.length).slice(0,4).length?<div className="letters-polaroid-strip">{(data.memories??[]).filter(memory=>memory.photos?.length).slice(0,4).map((memory,index)=><article className={'letters-polaroid polaroid-tone-'+(index%4)} key={memory.id}><img src={memory.photos![0]} alt={memory.title}/><span>{memory.title}</span></article>)}</div>:<p className="letters-album-empty">{tr('اولین عکس‌های دونفره‌تان را در آلبوم ثبت کنید تا اینجا نمایش داده شوند.','Add your first shared photos to see them featured here.')}</p>}
         <button type="button" className="home-album-view-all" onClick={()=>setSection('memories')}>{tr('مشاهده همه','View all')} <ChevronLeft size={15}/></button>
-      </section><section className="love-sticker-studio home-love-sticker-studio" dir={language==='fa'?'rtl':'ltr'}><div className="sticker-studio-heading"><div><span className="eyebrow">LITTLE TOKENS OF LOVE</span><h4>{tr('کارت‌های عشق و استیکرهای اختصاصی رامین','Love Cards & Ramin’s Stickers')}</h4><p>{tr('یک یادگاری کوچک برای فرستادن وسط روزهای شلوغ.','Tiny reminders of love for the middle of a busy day.')}</p></div><span>🎁</span></div>
-<button type="button" className="scratch-gift-card" onClick={()=>setSyncNotice(tr('🎁 این کارت هدیه برای رامین آماده است: یک شام مهمان من 🍕','🎁 Gift card ready for Ramin: Dinner is on me 🍕'))}><span className="gift-ribbon">♡∞</span><small>{tr('کارت هدیه دونفره','A GIFT FOR TWO')}</small><strong>{tr('یک شام مهمان من 🍕','Dinner is on me 🍕')}</strong><em>{tr('برای رامین · برای یک شب خوشمزه','For Ramin · for a lovely night')}</em><span className="scratch-hint">{tr('برای آشکار شدن پیام لمس کن','Tap to reveal')}</span></button>
-<h5 className="sticker-section-title">{tr('استیکرهای اختصاصی رامین','Ramin’s Custom Stickers')}</h5><div className="ramin-sticker-grid">
+      </section><section className="love-sticker-studio home-love-sticker-studio" dir={language==='fa'?'rtl':'ltr'}><div className="sticker-studio-heading"><div><span className="eyebrow">LITTLE TOKENS OF LOVE</span><h4>{tr(profile==='Kimia'?'کارت‌های عشق و استیکرهای اختصاصی برای رامین':'کارت‌های عشق و استیکرهای اختصاصی برای کیمیا',profile==='Kimia'?'Love Cards & Stickers for Ramin':'Love Cards & Stickers for Kimia')}</h4><p>{tr('یک یادگاری کوچک برای فرستادن وسط روزهای شلوغ.','Tiny reminders of love for the middle of a busy day.')}</p></div><span>🎁</span></div>
+<button type="button" className="scratch-gift-card" onClick={()=>setSyncNotice(tr('🎁 این کارت هدیه برای رامین آماده است: یک شام مهمان من 🍕','🎁 Gift card ready for Ramin: Dinner is on me 🍕'))}><span className="gift-ribbon">♡∞</span><small>{tr('کارت هدیه دونفره','A GIFT FOR TWO')}</small><strong>{tr('یک شام مهمان من 🍕','Dinner is on me 🍕')}</strong><em>{tr(profile==='Kimia'?'برای رامین · برای یک شب خوشمزه':'برای کیمیا · برای یک شب خوشمزه',profile==='Kimia'?'For Ramin · for a lovely night':'For Kimia · for a lovely night')}</em><span className="scratch-hint">{tr('برای آشکار شدن پیام لمس کن','Tap to reveal')}</span></button>
+<h5 className="sticker-section-title">{tr(profile==='Kimia'?'استیکرهای اختصاصی برای رامین':'استیکرهای اختصاصی برای کیمیا',profile==='Kimia'?'Custom stickers for Ramin':'Custom stickers for Kimia')}</h5><div className="ramin-sticker-grid">
 <button type="button" className="ramin-sticker sticker-blue" onClick={()=>{void navigator.clipboard?.writeText('سلام عشق دلم 🩵');setSyncNotice('سلام عشق دلم 🩵')}}><span>👨🏻‍🦱👋</span><b>سلام عشق دلم 🩵</b></button>
 <button type="button" className="ramin-sticker sticker-pink" onClick={()=>{void navigator.clipboard?.writeText('دلتنگتم رامین 💗');setSyncNotice('دلتنگتم رامین 💗')}}><span>💗∞</span><b>دلتنگتم رامین</b></button>
 <button type="button" className="ramin-sticker sticker-lilac" onClick={()=>{void navigator.clipboard?.writeText('چشم، رو جفت چشام!');setSyncNotice('چشم، رو جفت چشام!')}}><span>👍🏻✨</span><b>چشم، رو جفت چشام!</b></button>
