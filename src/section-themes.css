@@ -1,0 +1,86 @@
+/* Infinite Love — section-aware signature palette, v1.0.145.0.
+   Loaded after legacy/generated styles so each section has one authoritative palette.
+   Keep data-section-theme separate from data-theme (light/dark preference). */
+:root {
+  --text-main:#2B1230;
+  --kimia:#E91E8C; --kimia-light:#FF4FA3; --kimia-soft:#FFE0EF;
+  --ramin:#0284C7; --ramin-light:#38BDF8; --ramin-soft:#E0F2FE;
+  --gradient-us:linear-gradient(120deg,#E91E8C 0%,#A855F7 48%,#38BDF8 100%);
+  --gradient-calendar:linear-gradient(120deg,#7C3AED 0%,#EC4899 55%,#38BDF8 100%);
+  --gradient-period:linear-gradient(120deg,#FDA4AF 0%,#F43F5E 55%,#E91E8C 100%);
+  --gradient-work:linear-gradient(120deg,#FB923C 0%,#F59E0B 100%);
+  --gradient-album:linear-gradient(120deg,#FF7A59 0%,#EC4899 58%,#FBBF24 100%);
+  --gradient-letters:linear-gradient(120deg,#EF4444 0%,#E91E8C 58%,#9333EA 100%);
+  --gradient-dreams:linear-gradient(120deg,#3730A3 0%,#7C3AED 55%,#EC4899 100%);
+  --gradient-finance:linear-gradient(120deg,#34D399 0%,#14B8A6 60%,#06B6D4 100%);
+  --gradient-music:linear-gradient(120deg,#14B8A6 0%,#38BDF8 55%,#8B5CF6 100%);
+  --gradient-games:linear-gradient(120deg,#FDE047 0%,#FB923C 55%,#EC4899 100%);
+  --gradient-travel:linear-gradient(120deg,#0284C7 0%,#06B6D4 55%,#34D399 100%);
+  --gradient-occasions:linear-gradient(120deg,#FBBF24 0%,#FB923C 55%,#EC4899 100%);
+  --gradient-time-capsule:linear-gradient(120deg,#E879F9 0%,#9333EA 55%,#38BDF8 100%);
+  --gradient-conflict:linear-gradient(120deg,#4ADE80 0%,#2DD4BF 55%,#7DD3FC 100%);
+  --gradient-questions:linear-gradient(120deg,#C084FC 0%,#9333EA 55%,#E91E8C 100%);
+  --section-gradient:var(--gradient-us);
+  --section-accent:#A855F7;
+  --section-soft:#FFF0F8;
+  --section-soft-2:#F4EEFF;
+  --section-border:rgba(168,85,247,.22);
+}
+:root[data-section-theme="us"]{--section-gradient:var(--gradient-us);--section-accent:#A855F7;--section-soft:#FFF0F8;--section-soft-2:#F0EEFF;--section-border:rgba(168,85,247,.22)}
+:root[data-section-theme="calendar"]{--section-gradient:var(--gradient-calendar);--section-accent:#7C3AED;--section-soft:#F4EEFF;--section-soft-2:#FFF0F8;--section-border:rgba(124,58,237,.22)}
+:root[data-section-theme="period"]{--section-gradient:var(--gradient-period);--section-accent:#E91E8C;--section-soft:#FFF0F4;--section-soft-2:#FFE7EE;--section-border:rgba(233,30,140,.22)}
+:root[data-section-theme="work"]{--section-gradient:var(--gradient-work);--section-accent:#C66A12;--section-soft:#FFF4E8;--section-soft-2:#FFF0D9;--section-border:rgba(245,158,11,.25)}
+:root[data-section-theme="album"]{--section-gradient:var(--gradient-album);--section-accent:#E65B69;--section-soft:#FFF0EC;--section-soft-2:#FFF1F7;--section-border:rgba(236,72,153,.22)}
+:root[data-section-theme="letters"]{--section-gradient:var(--gradient-letters);--section-accent:#E91E8C;--section-soft:#FFF0F5;--section-soft-2:#F6ECFF;--section-border:rgba(233,30,140,.22)}
+:root[data-section-theme="dreams"]{--section-gradient:var(--gradient-dreams);--section-accent:#6D45C7;--section-soft:#F0EFFF;--section-soft-2:#F8ECFF;--section-border:rgba(109,69,199,.22)}
+:root[data-section-theme="finance"]{--section-gradient:var(--gradient-finance);--section-accent:#0F9F88;--section-soft:#E9FBF5;--section-soft-2:#E9FAFC;--section-border:rgba(20,184,166,.24)}
+:root[data-section-theme="music"]{--section-gradient:var(--gradient-music);--section-accent:#0D9488;--section-soft:#E9FAF8;--section-soft-2:#ECF7FF;--section-border:rgba(20,184,166,.23)}
+:root[data-section-theme="games"]{--section-gradient:var(--gradient-games);--section-accent:#D97706;--section-soft:#FFF7E7;--section-soft-2:#FFF0F4;--section-border:rgba(249,115,22,.24)}
+:root[data-section-theme="travel"]{--section-gradient:var(--gradient-travel);--section-accent:#0284C7;--section-soft:#EAF8FF;--section-soft-2:#E9FBF4;--section-border:rgba(2,132,199,.23)}
+:root[data-section-theme="occasions"]{--section-gradient:var(--gradient-occasions);--section-accent:#D97706;--section-soft:#FFF6E6;--section-soft-2:#FFF0F5;--section-border:rgba(251,146,60,.23)}
+:root[data-section-theme="time-capsule"]{--section-gradient:var(--gradient-time-capsule);--section-accent:#9333EA;--section-soft:#F9EDFF;--section-soft-2:#ECF7FF;--section-border:rgba(147,51,234,.23)}
+:root[data-section-theme="conflict"]{--section-gradient:var(--gradient-conflict);--section-accent:#0F9F88;--section-soft:#ECFBF6;--section-soft-2:#EAF8FF;--section-border:rgba(45,212,191,.24)}
+:root[data-section-theme="questions"]{--section-gradient:var(--gradient-questions);--section-accent:#9333EA;--section-soft:#F5EEFF;--section-soft-2:#FFF0F8;--section-border:rgba(147,51,234,.23)}
+
+html,body{color:var(--text-main)!important}
+body,.app-shell{background:radial-gradient(ellipse at 0% 0%,color-mix(in srgb,var(--section-soft) 92%,white),transparent 34rem),radial-gradient(ellipse at 100% 15%,color-mix(in srgb,var(--section-soft-2) 90%,white),transparent 32rem),#FFFCFE!important;color:var(--text-main)!important}
+.app-shell :is(h1,h2,h3,h4,h5,h6,strong,b,label,.section-heading .eyebrow,.section-heading h2,.card-title,.setting-row strong){color:var(--text-main)}
+.app-shell :is(p,small,.muted,.today,.empty-state,.entry small,.letter-author-note){color:#624B66}
+.app-shell :is(.feature-card,.content-card,.letter-card,.memory-album-card,.dream-entry,.entry,.account-expense-card,.calendar-panel,.calendar-card,.theme-settings-panel,.shared-panel,.music-form,.memory-form,.fun-panel,.letters-panel,.dispute-section,.couples-quiz,.wheel-section){background:rgba(255,255,255,.94)!important;border:1px solid var(--section-border)!important;color:var(--text-main)!important;box-shadow:0 8px 24px color-mix(in srgb,var(--section-accent) 8%,transparent)!important}
+.app-shell :is(.section-heading .eyebrow,.brand strong span,.text-button,.big-number,.drive-status-title,.calendar-month-nav strong,.calendar-selected-date>strong){color:var(--section-accent)!important}
+.app-shell :is(.icon-bubble,.icon-bubble.blue,.icon-bubble.lilac,.music-icon){background:linear-gradient(135deg,var(--section-soft),var(--section-soft-2))!important;color:var(--section-accent)!important;border:1px solid var(--section-border)!important}
+.app-shell :is(.primary-button,.letter-compose>.primary-button,.letter-compose-sheet .primary-button){background:var(--section-gradient)!important;color:#fff!important;border-color:transparent!important;box-shadow:0 6px 16px color-mix(in srgb,var(--section-accent) 20%,transparent)!important}
+.app-shell :is(.soft-button,.text-button){transition:background-color .18s ease,transform .18s ease,box-shadow .18s ease}
+.app-shell .soft-button{background:var(--section-soft)!important;color:var(--section-accent)!important;border:1px solid var(--section-border)!important}
+.app-shell :is(.primary-button,.soft-button,.nav-item,.letters-tabs button,.letters-author-tabs button,.fun-main-tabs button,.taste-tabs button,.theme-preset){transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+.app-shell :is(.primary-button,.soft-button):active{transform:translateY(1px)}
+.app-shell :is(.primary-button,.soft-button):focus-visible{outline:3px solid color-mix(in srgb,var(--section-accent) 35%,transparent);outline-offset:2px}
+.app-shell .nav-item.active{background:linear-gradient(135deg,var(--section-soft),var(--section-soft-2))!important;color:var(--section-accent)!important;border:1px solid var(--section-border)!important}
+.app-shell :is(.letters-tabs button.active,.letters-author-tabs button.active,.fun-main-tabs button.active,.taste-tabs button.active,.theme-preset.active){background:var(--section-gradient)!important;color:#fff!important;border-color:transparent!important;box-shadow:0 5px 15px color-mix(in srgb,var(--section-accent) 20%,transparent)!important}
+.app-shell :is(input:not([type=checkbox]):not([type=color]),textarea,select){border-color:var(--section-border)!important;color:var(--text-main)!important;background:#fff!important}
+.app-shell :is(input,textarea,select):focus{border-color:var(--section-accent)!important;outline-color:var(--section-accent)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--section-accent) 13%,transparent)!important}
+.app-shell :is(.welcome-card:not(.home-fortune-card),.letters-hero,.fun-hero,.quiz-hero,.memory-library-heading,.dreams-redesign,.calendar-head,.letters-reference-heading,.shared-section-hero,.account-hero,.music-hero){background:var(--section-gradient)!important;color:#fff!important;border-color:rgba(255,255,255,.55)!important;box-shadow:0 12px 30px color-mix(in srgb,var(--section-accent) 18%,transparent)!important}
+.app-shell :is(.welcome-card:not(.home-fortune-card),.letters-hero,.fun-hero,.quiz-hero,.memory-library-heading,.dreams-redesign,.calendar-head,.letters-reference-heading,.shared-section-hero,.account-hero,.music-hero) :is(h1,h2,h3,h4,p,span,small,strong,.eyebrow,svg){color:#fff!important}
+.app-shell .home-fortune-card{background:var(--gradient-us)!important;color:#fff!important}
+.app-shell .home-fortune-card :is(h1,h2,h3,h4,p,span,small,strong,div){color:#fff!important}
+.app-shell .bottom-nav{background:rgba(255,255,255,.96)!important;border-color:var(--section-border)!important}
+.app-shell .calendar-day.selected{background:var(--section-gradient)!important;border-color:transparent!important}
+.app-shell .calendar-day.selected :is(strong,span,small){color:#fff!important}
+.app-shell .calendar-tabs-top button.active,.app-shell .calendar-mode-switch button.active{background:var(--section-gradient)!important;color:#fff!important;border-color:transparent!important}
+.app-shell :is(.mood-history-row,.mood-saved-feedback){border-color:var(--section-border)!important}
+.app-shell .personal-mood-card.kimia,.app-shell .home-dashboard .home-kimia,.app-shell .dispute-opinions .kimia-opinion,.app-shell .letter-card.letter-kimia,.app-shell .mood-history-row.kimia{background:linear-gradient(145deg,#FFF0F7,#FFE0EF)!important;border-color:#FFB3D4!important;color:#8F1457!important}
+.app-shell .personal-mood-card.ramin,.app-shell .home-dashboard .home-ramin,.app-shell .dispute-opinions .ramin-opinion,.app-shell .letter-card.letter-ramin,.app-shell .mood-history-row.ramin{background:linear-gradient(145deg,#EFF9FF,#E0F2FE)!important;border-color:#9ADCFB!important;color:#075985!important}
+.app-shell :is(.personal-mood-card.kimia,.home-kimia,.kimia-opinion,.letter-kimia,.mood-history-row.kimia) :is(h1,h2,h3,h4,p,small,strong,b,span){color:#8F1457!important}
+.app-shell :is(.personal-mood-card.ramin,.home-ramin,.ramin-opinion,.letter-ramin,.mood-history-row.ramin) :is(h1,h2,h3,h4,p,small,strong,b,span){color:#075985!important}
+.app-shell :is(.kimia-line,.person-dot.kimia){background:#E91E8C!important}
+.app-shell :is(.ramin-line,.person-dot.ramin){background:#0284C7!important}
+.app-shell :is(.memory-library,.letters-shared-album,.dreams-list,.account-ledger-summary,.music-library){background:linear-gradient(145deg,var(--section-soft),#fff 48%,var(--section-soft-2))!important;border-color:var(--section-border)!important}
+.app-shell :is(.letters-envelope-experience .love-envelope,.letter-envelope){border-color:var(--section-border)!important;box-shadow:0 10px 26px color-mix(in srgb,var(--section-accent) 12%,transparent)!important}
+.app-shell :is(.letters-envelope-experience .letter-count,.letters-envelope-experience .letter-sheet-stamp){color:var(--section-accent)!important;border-color:var(--section-border)!important}
+@media(hover:hover){.app-shell :is(.feature-card,.content-card,.memory-album-card,.primary-button,.soft-button):hover{box-shadow:0 10px 26px color-mix(in srgb,var(--section-accent) 15%,transparent)!important}.app-shell :is(.primary-button,.soft-button):hover{transform:translateY(-1px)}}
+@media(max-width:560px){.app-shell :is(.welcome-card,.letters-hero,.fun-hero,.quiz-hero,.memory-library-heading,.dreams-redesign,.calendar-head,.letters-reference-heading){border-radius:19px!important}.app-shell :is(.feature-card,.content-card,.calendar-card,.music-form,.memory-form){min-width:0}}
+@media(prefers-reduced-motion:reduce){.app-shell *{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+:root[data-theme="dark"]{--text-main:#F3EAF5}
+:root[data-theme="dark"] body,:root[data-theme="dark"] .app-shell{background:#17111F!important;color:#F3EAF5!important}
+:root[data-theme="dark"] .app-shell :is(.feature-card,.content-card,.letter-card,.memory-album-card,.dream-entry,.entry,.account-expense-card,.calendar-panel,.calendar-card,.theme-settings-panel,.shared-panel,.music-form,.memory-form,.fun-panel,.letters-panel,.dispute-section,.couples-quiz,.wheel-section){background:#21182B!important;color:#F3EAF5!important;border-color:#51405C!important}
+:root[data-theme="dark"] .app-shell :is(h1,h2,h3,h4,h5,h6,strong,b,label,p,small,.muted){color:#F3EAF5!important}
