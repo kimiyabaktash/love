@@ -99,3 +99,31 @@ body,.app-shell{background:radial-gradient(ellipse at 0% 0%,color-mix(in srgb,va
 .app-shell .couple-fun .couples-quiz .quiz-hero{background:var(--gradient-questions)!important;color:#fff!important}
 .app-shell .calendar-occasions{background:linear-gradient(120deg,#FFF6E6,#FFF0F5)!important;border-color:rgba(251,146,60,.28)!important}
 .app-shell .calendar-occasions :is(b,span,small){color:#8A4B16!important}
+
+
+/* Shared home identity: profile never changes the home palette. */
+:root{
+  --gradient-us:linear-gradient(110deg,#EC4899 0%,#8B5CF6 52%,#0284C7 100%);
+  --gradient-us-soft:linear-gradient(125deg,#FCE7F3 0%,#F1E8FF 52%,#E0F2FE 100%);
+}
+:root[data-section-theme="us"]{--section-gradient:var(--gradient-us);--section-accent:#8B5CF6;--section-soft:#FCE7F3;--section-soft-2:#E0F2FE;--section-border:rgba(139,92,246,.24)}
+.app-shell.home-view{background:radial-gradient(ellipse at 0% 0%,#FFF0F7 0%,transparent 36rem),radial-gradient(ellipse at 100% 12%,#E8F5FF 0%,transparent 34rem),linear-gradient(135deg,#FFFBFE,#F8F5FF 52%,#F3FAFF)!important}
+.app-shell.home-view .home-fortune-card{background:var(--gradient-us)!important}
+.app-shell.home-view :is(.home-activity-card,.home-relationship-summary,.home-album-preview,.home-love-sticker-studio){background:var(--gradient-us-soft)!important;border:1px solid rgba(139,92,246,.22)!important;box-shadow:0 10px 28px rgba(139,92,246,.09)!important}
+.app-shell.home-view .bottom-nav{border-color:rgba(139,92,246,.2)!important}
+.app-shell.home-view .nav-item.active{background:var(--gradient-us-soft)!important;color:#6D28D9!important;border:1px solid rgba(139,92,246,.25)!important}
+.app-shell.home-view .home-activity-item .home-activity-kind{border-color:rgba(139,92,246,.24)!important}
+.app-shell.home-view .home-activity-item:has(.home-activity-copy small:first-letter){border-color:rgba(139,92,246,.18)!important}
+.app-shell.home-view .home-relationship-person.kimia{background:linear-gradient(135deg,#FCE7F3,#FBCFE8)!important;border-color:#F9A8D4!important;color:#9D174D!important}
+.app-shell.home-view .home-relationship-person.ramin{background:linear-gradient(135deg,#E0F2FE,#BAE6FD)!important;border-color:#7DD3FC!important;color:#075985!important}
+.app-shell.home-view .home-relationship-person.kimia :is(b,span,small){color:#9D174D!important}
+.app-shell.home-view .home-relationship-person.ramin :is(b,span,small){color:#075985!important}
+.app-shell.home-view .home-activity-item{border-color:rgba(139,92,246,.18)!important}
+.app-shell.home-view .home-activity-item.is-unread{border-inline-start-color:#8B5CF6!important}
+.app-shell.home-view .home-activity-item.is-read{opacity:.78}
+.app-shell.home-view .home-love-sticker-studio .scratch-gift-card{background:linear-gradient(125deg,#FCE7F3,#EDE9FE 52%,#E0F2FE)!important;border-color:rgba(139,92,246,.28)!important}
+.app-shell.home-view .home-love-sticker-studio .ramin-sticker{background:linear-gradient(135deg,#FCE7F3,#EDE9FE 52%,#E0F2FE)!important;border-color:rgba(139,92,246,.24)!important}
+.app-shell.home-view .home-love-sticker-studio .sticker-blue,
+.app-shell.home-view .home-love-sticker-studio .sticker-pink,
+.app-shell.home-view .home-love-sticker-studio .sticker-lilac,
+.app-shell.home-view .home-love-sticker-studio .sticker-peach{background:var(--gradient-us-soft)!important;border-color:rgba(139,92,246,.24)!important}
