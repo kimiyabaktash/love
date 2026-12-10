@@ -31,3 +31,11 @@
 .postcard-status{align-self:center;padding:6px 16px;border-radius:999px;background:linear-gradient(135deg,var(--pc-a),var(--pc-b));color:#fff;font-size:12px;font-weight:800}
 .love-postcard.is-open .postcard-voice{opacity:0}
 .postcard-voice{transition:opacity .4s;z-index:4}
+/* Opened letter: full content, fitted to screen width */
+.letter-envelope-card.envelope-expanded{max-width:100%;overflow:visible}
+.letter-sheet-reveal{width:100%;max-width:100%;max-height:none!important;overflow:visible!important;margin-top:12px;animation:letterReveal .7s .75s both cubic-bezier(.2,.8,.2,1)}
+.letter-sheet-reveal .letter-sheet{width:100%;max-width:100%;box-sizing:border-box;max-height:none!important;overflow:visible!important;transform:none!important;padding:clamp(16px,5vw,28px)}
+.letter-sheet-reveal .letter-sheet-body{white-space:pre-wrap;overflow-wrap:anywhere;max-height:none!important;overflow:visible!important;font-size:clamp(14px,4vw,17px);line-height:2}
+.letter-sheet-reveal img{max-width:100%;height:auto}
+.letter-sheet-reveal audio{width:100%}
+@keyframes letterReveal{from{opacity:0;transform:translateY(-24px) scale(.96)}to{opacity:1;transform:none}}

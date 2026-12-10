@@ -1,18 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { infinityHeartsSvg } from './InfinitySeal'
 
 type Props = { open: boolean; locked?: boolean; title: string; heading: string; rtl: boolean }
 
 const cssVar = (name: string, fallback: string) => {
   const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim()
   return v || fallback
-}
-
-function loadSvgImage(svg: string) {
-  return new Promise<HTMLImageElement>((resolve, reject) => {
-    const img = new Image(); img.onload = () => resolve(img); img.onerror = reject
-    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)
-  })
 }
 
 /** Three.js envelope: flap opens, wax seal lifts with it, letter slides out toward the viewer. */
@@ -37,7 +29,7 @@ export default function Envelope3D({ open, locked, title, heading, rtl }: Props)
       if (disposed) return
       const accent = cssVar('--accent-primary', '#A855F7'), accent2 = cssVar('--accent-secondary', '#F472B6')
       let renderer: InstanceType<typeof THREE.WebGLRenderer>
-      try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }) } catch { setFailed(true); return }
+      try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, logarithmicDepthBuffer: true }) } catch { setFailed(true); return }
       renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1))
       renderer.outputColorSpace = THREE.SRGBColorSpace
       el.appendChild(renderer.domElement)
@@ -51,7 +43,7 @@ export default function Envelope3D({ open, locked, title, heading, rtl }: Props)
       const paperMat = (c: string) => new THREE.MeshStandardMaterial({ color: new THREE.Color(c), roughness: 0.85, side: THREE.DoubleSide })
       const env = new THREE.Group(); scene.add(env)
       // back panel
-      const back = new THREE.Mesh(new THREE.BoxGeometry(W, H, 0.04), paperMat('#F8E6EA')); back.position.z = -0.06; env.add(back)
+      const back = new THREE.Mesh(new THREE.BoxGeometry(W, H, 0.04), paperMat('#F8E6EA')); back.position.z = -0.12; env.add(back)
       // letter
       const lc = document.createElement('canvas'); lc.width = 1024; lc.height = 640
       const g = lc.getContext('2d')!
@@ -66,14 +58,14 @@ export default function Envelope3D({ open, locked, title, heading, rtl }: Props)
       if (y <= 560) g.fillText(line, x0, y)
       const letterTex = new THREE.CanvasTexture(lc); letterTex.colorSpace = THREE.SRGBColorSpace; letterTex.anisotropy = 4
       const letter = new THREE.Mesh(new THREE.PlaneGeometry(W * 0.9, W * 0.9 * 0.625), new THREE.MeshStandardMaterial({ map: letterTex, roughness: .9, side: THREE.DoubleSide }))
-      letter.position.set(0, -0.12, -0.02); env.add(letter)
+      letter.position.set(0, -0.2, -0.06); env.add(letter)
       // front pocket (two side triangles + bottom triangle)
       const tri = (pts: number[][], c: string, z: number) => { const s = new THREE.Shape(); s.moveTo(pts[0][0], pts[0][1]); pts.slice(1).forEach(p => s.lineTo(p[0], p[1])); const m = new THREE.Mesh(new THREE.ShapeGeometry(s), paperMat(c)); m.position.z = z; env.add(m); return m }
       tri([[-W/2, H/2], [0.08, -0.05], [-W/2, -H/2]], '#FFF3EE', 0.02)
-      tri([[W/2, H/2], [-0.08, -0.05], [W/2, -H/2]], '#FCEDEC', 0.025)
-      tri([[-W/2, -H/2], [0, 0.18], [W/2, -H/2]], '#FFF7F2', 0.03)
+      tri([[W/2, H/2], [-0.08, -0.05], [W/2, -H/2]], '#FCEDEC', 0.03)
+      tri([[-W/2, -H/2], [0, 0.18], [W/2, -H/2]], '#FFF7F2', 0.04)
       // flap, pivoting on the top edge
-      const pivot = new THREE.Group(); pivot.position.set(0, H/2, 0.04); env.add(pivot)
+      const pivot = new THREE.Group(); pivot.position.set(0, H/2, 0.06); env.add(pivot)
       const fs = new THREE.Shape(); fs.moveTo(-W/2, 0); fs.lineTo(W/2, 0); fs.lineTo(0, -H * 0.62); fs.closePath()
       const flap = new THREE.Mesh(new THREE.ShapeGeometry(fs), paperMat('#FDEFF0')); pivot.add(flap)
       // wax seal with infinity-hearts mark
@@ -83,7 +75,7 @@ export default function Envelope3D({ open, locked, title, heading, rtl }: Props)
       for (let i = 0; i <= 64; i++) { const a = i / 64 * Math.PI * 2, r = 238 + Math.sin(a * 9) * 12; sg.lineTo(256 + Math.cos(a) * r, 256 + Math.sin(a) * r) } sg.fill()
       sg.strokeStyle = 'rgba(255,255,255,.55)'; sg.lineWidth = 10; sg.beginPath(); sg.arc(256, 256, 170, 0, Math.PI * 2); sg.stroke()
       const sealTex = new THREE.CanvasTexture(sc); sealTex.colorSpace = THREE.SRGBColorSpace
-      try { const img = await loadSvgImage(infinityHeartsSvg('#ffffff', '#ffffff')); sg.globalAlpha = .95; sg.drawImage(img, 76, 160, 360, 192); sealTex.needsUpdate = true } catch { /* keep plain seal */ }
+      sg.fillStyle = '#ffffff'; sg.globalAlpha = .95; sg.save(); sg.translate(256, 262); sg.scale(5.2, 5.2); sg.fill(new Path2D('M0 22C-12 13-20 4-20-6C-20-14-15-19-9-19C-5-19-2-17 0-13C2-17 5-19 9-19C15-19 20-14 20-6C20 4 12 13 0 22Z')); sg.restore(); sg.globalAlpha = 1; sealTex.needsUpdate = true
       if (disposed) { renderer.dispose(); return }
       const seal = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.38, 0.08, 48), [new THREE.MeshStandardMaterial({ color: new THREE.Color(accent), roughness: .35 }), new THREE.MeshStandardMaterial({ map: sealTex, roughness: .3, metalness: .05 }), new THREE.MeshStandardMaterial({ color: new THREE.Color(accent) })])
       seal.rotation.x = Math.PI / 2; seal.position.set(0, -H * 0.6, 0.05); pivot.add(seal)
@@ -97,13 +89,13 @@ export default function Envelope3D({ open, locked, title, heading, rtl }: Props)
       const tick = (now: number) => {
         const dt = Math.min(.05, (now - last) / 1000); last = now
         const goal = target.current; p += Math.sign(goal - p) * Math.min(Math.abs(goal - p), dt / 1.8)
-        const f = seg(p, 0, .4), l = seg(p, .35, .75), c = seg(p, .7, 1)
+        const f = seg(p, 0, .55), l = seg(p, .5, 1), c = 0
         pivot.rotation.x = -Math.PI * 0.97 * f
-        pivot.position.z = 0.04 - f * 0.1
-        letter.position.y = -0.12 + l * 1.55 - c * 1.05
-        letter.position.z = -0.02 + c * 1.45
-        letter.rotation.x = -0.08 * (1 - c)
-        const s = 1 + c * 0.18; letter.scale.set(s, s, 1)
+        pivot.position.z = 0.06 - f * 0.16
+        letter.visible = f > 0.55
+        letter.position.y = -0.2 + l * 1.2
+        letter.position.z = -0.06
+        letter.rotation.x = 0
         env.rotation.y = Math.sin(now / 1800) * 0.06 * (1 - c); env.rotation.x = -0.05 + c * 0.05
         env.position.y = -0.25 + Math.sin(now / 1400) * 0.03 * (1 - c) - c * 0.15
         renderer.render(scene, camera); raf = requestAnimationFrame(tick)
