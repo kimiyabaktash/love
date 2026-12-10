@@ -92,7 +92,7 @@ const summarizeMoodRange = (records: LocalState['moods'], range: {start:Date;end
 const addDateDays = (key: string, days: number) => { const date = dateFromKey(key); date.setDate(date.getDate() + days); return localDateKey(date) }
 const dayNumber = (key: string) => { const [year, month, day] = key.split('-').map(Number); return Math.floor(Date.UTC(year, month - 1, day) / 86400000) }
 const dayBetween = (key: string, start: string, end: string) => dayNumber(key) >= dayNumber(start) && dayNumber(key) <= dayNumber(end)
-const dateLabel = (key: string, locale: string) => new Intl.DateTimeFormat(locale === 'fa-IR' ? 'fa-IR-u-ca-persian' : 'en-CA-u-ca-gregory', { dateStyle: 'medium' }).format(dateFromKey(key))
+const dateLabel = (key: string, _locale?: string) => { const d = dateFromKey(key); return isNaN(d.getTime()) ? key : `${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}` }
 const wheelColor = (index: number, count: number) => {
   // Evenly distribute hues across the full color wheel so no two slices reuse a palette entry.
   const hue = Math.round((index * 360 / Math.max(count, 1) + 8) % 360)
@@ -1106,7 +1106,26 @@ export default function App() {
               const envelopeStyle=item.envelopeStyle||(author==='Kimia'?'blush':'lavender');
               const waxSeal='rose';
               return <article id={'activity-letter-'+item.id} className={'letter-envelope-card '+(author==='Kimia'?'letter-kimia':'letter-ramin')+(isOpen?' envelope-expanded':'')} key={item.id}>
-                <button type="button" className={'love-envelope '+(envelopeStyle==='blush'?'envelope-blush':'envelope-lavender')+(isOpen?' is-open':'')+(locked?' is-locked':'')} aria-expanded={isOpen} onClick={()=>{if(!locked)setOpenLetterId(current=>current===item.id?null:item.id)}}>
+                {!isOpen&&<button type="button" className={'love-postcard '+(author==='Kimia'?'postcard-kimia':'postcard-ramin')+(locked?' is-locked':'')} onClick={()=>{if(!locked)setOpenLetterId(item.id)}} aria-label={item.title}>
+                  <span className="postcard-pill"><span aria-hidden="true">💌</span>{tr('نامهٔ عاشقانه','Love letter')}</span>
+                  <span className="postcard-stage">
+                    <span className="postcard-paper postcard-paper-back" aria-hidden="true"/>
+                    <span className="postcard-paper">
+                      <strong>{tr('نامهٔ ','A letter from ')}{author==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin')} {author==='Kimia'?'🩷':'🩵'}</strong>
+                      <span className="postcard-title">{item.title}</span>
+                      <span className="postcard-preview">{locked?tr('این نامه تا روز موعود مهر و موم می‌ماند…','Sealed until its special day…'):tr('برای باز کردن لمس کن…','Tap to open…')}</span>
+                    </span>
+                    <span className="postcard-envelope" aria-hidden="true"><span className="postcard-flap-l"/><span className="postcard-flap-r"/></span>
+                    <span className="postcard-seal" aria-hidden="true">{locked?'🔒':'∞'}</span>
+                    {item.voiceNoteUrl&&<span className="postcard-voice"><span className="postcard-wave" aria-hidden="true">{Array.from({length:21},(_,i)=><i key={i} style={{height:(6+((i*13)%17))+'px'}}/>)}</span><span>🎙 {tr('پیام صوتی دونفره','Voice note')}</span></span>}
+                  </span>
+                  <span className="postcard-chips">
+                    <span className="postcard-chip">🗓 <time>{dateLabel(item.unlockDate??item.date,language)}</time></span>
+                    <span className="postcard-heart" aria-hidden="true">♥</span>
+                    <span className="postcard-chip">👤 {tr('از طرف ','From ')}{author==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin')}</span>
+                  </span>
+                </button>}
+                {isOpen&&<button type="button" className={'love-envelope '+(envelopeStyle==='blush'?'envelope-blush':'envelope-lavender')+(isOpen?' is-open':'')+(locked?' is-locked':'')} aria-expanded={isOpen} onClick={()=>{if(!locked)setOpenLetterId(current=>current===item.id?null:item.id)}}>
                   <span className="envelope-paper-grain" aria-hidden="true"/>
                   <span className="envelope-flap" aria-hidden="true"/>
                   <span className={'envelope-wax-seal seal-'+waxSeal} aria-hidden="true"><span>∞</span></span>
@@ -1115,8 +1134,8 @@ export default function App() {
                     {!isOpen&&<><strong className="envelope-title">{item.title}</strong><span className="envelope-preview">{locked?tr('این نامه تا روز موعود مهر و موم می‌ماند…','Sealed until its special day…'):tr('یک نامه‌ی کوچک، پر از حرف‌های نگفته…','A little letter, full of unspoken words…')}</span></>}
                     <span className="envelope-open-hint">{locked?'🔒 '+tr('هنوز زمان بازشدن نرسیده','Not ready to open yet'):isOpen?tr('بستن نامه ×','Close letter ×'):tr('برای باز کردن لمس کن','Tap to open')}</span>
                   </span>
-                </button>
-                {item.voiceNoteUrl&&!isOpen&&<div className="letter-audio-teaser" aria-label={tr('پیام صوتی دونفره','A shared voice note')}><span className="letter-audio-wave" aria-hidden="true">{Array.from({length:23},(_,i)=><i key={i} style={{height:(7+((i*13)%17))+'px'}}/>)}</span><small>{tr('پیام صوتی دونفره','A shared voice note')}</small></div>}{isOpen&&<div className="letter-sheet-wrap" dir={language==='fa'?'rtl':'ltr'}>
+                </button>}
+                {false&&<div className="letter-audio-teaser" aria-label={tr('پیام صوتی دونفره','A shared voice note')}><span className="letter-audio-wave" aria-hidden="true">{Array.from({length:23},(_,i)=><i key={i} style={{height:(7+((i*13)%17))+'px'}}/>)}</span><small>{tr('پیام صوتی دونفره','A shared voice note')}</small></div>}{isOpen&&<div className="letter-sheet-wrap" dir={language==='fa'?'rtl':'ltr'}>
                   <div className="letter-sheet">
                     <span className="letter-sheet-stamp" aria-hidden="true">♡<small>∞</small></span>
                     <div className="letter-sheet-heading"><span>{tr('برای تو، با تمام عشق','FOR YOU, WITH LOVE')}</span><time>{dateLabel(item.date,language)}</time></div>
