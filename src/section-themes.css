@@ -43,7 +43,7 @@
 :root[data-section-theme="questions"]{--section-gradient:var(--gradient-questions);--section-accent:#9333EA;--section-soft:#F5EEFF;--section-soft-2:#FFF0F8;--section-border:rgba(147,51,234,.23)}
 
 html,body{color:var(--text-main)!important}
-body,.app-shell{background:radial-gradient(ellipse at 0% 0%,color-mix(in srgb,var(--section-soft) 92%,white),transparent 34rem),radial-gradient(ellipse at 100% 15%,color-mix(in srgb,var(--section-soft-2) 90%,white),transparent 32rem),#FFFCFE!important;color:var(--text-main)!important}
+body,.app-shell{background:radial-gradient(ellipse at 0% 0%,color-mix(in srgb,var(--section-soft) 92%,white),transparent 34rem),radial-gradient(ellipse at 100% 15%,color-mix(in srgb,var(--section-soft-2) 90%,white),transparent 32rem),var(--bg-app,#FFFCFE)!important;color:var(--text-main)!important}
 .app-shell :is(h1,h2,h3,h4,h5,h6,strong,b,label,.section-heading .eyebrow,.section-heading h2,.card-title,.setting-row strong){color:var(--text-main)!important}
 .app-shell :is(p,small,.muted,.today,.empty-state,.entry small,.letter-author-note){color:#624B66!important}
 .app-shell :is(.feature-card,.content-card,.letter-card,.memory-album-card,.dream-entry,.entry,.account-expense-card,.calendar-panel,.calendar-card,.theme-settings-panel,.shared-panel,.music-form,.memory-form,.fun-panel,.letters-panel,.dispute-section,.couples-quiz,.wheel-section){background:rgba(255,255,255,.94)!important;border:1px solid var(--section-border)!important;color:var(--text-main)!important;box-shadow:0 8px 24px color-mix(in srgb,var(--section-accent) 8%,transparent)!important}
