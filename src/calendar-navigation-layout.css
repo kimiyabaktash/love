@@ -1,0 +1,245 @@
+/* Centralized final layout/contrast rules for the calendar tabs and mobile navigation.
+   Loaded after all theme generators so inherited theme colors cannot hide inactive labels. */
+.calendar-card {
+  --cal-tab-ink: #4d287f;
+  --cal-tab-soft: #f0e7ff;
+  --cal-tab-border: #d8c4f3;
+  --cal-tab-start: #7138c5;
+  --cal-tab-end: #9258e6;
+}
+.calendar-card:has(.calendar-head-events) {
+  --cal-tab-ink: #4d287f;
+  --cal-tab-soft: #f2eaff;
+  --cal-tab-border: #d9c6f5;
+  --cal-tab-start: #7138c5;
+  --cal-tab-end: #9258e6;
+}
+.calendar-card:has(.calendar-head-period) {
+  --cal-tab-ink: #92154b;
+  --cal-tab-soft: #fff0f5;
+  --cal-tab-border: #f3c6d7;
+  --cal-tab-start: #c51d60;
+  --cal-tab-end: #e64d89;
+}
+.calendar-card:has(.calendar-head-work) {
+  --cal-tab-ink: #81400d;
+  --cal-tab-soft: #fff4e6;
+  --cal-tab-border: #f2d4af;
+  --cal-tab-start: #d96c12;
+  --cal-tab-end: #f39a35;
+}
+
+/* Equal-width calendar tabs; labels remain visible and wrap naturally. */
+.calendar-card .calendar-tabs-top {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  align-items: stretch !important;
+  gap: 7px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: 5px !important;
+  overflow: visible !important;
+}
+.calendar-card .calendar-tabs-top > button {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 58px !important;
+  padding: 8px 5px !important;
+  border: 1px solid var(--cal-tab-border) !important;
+  border-radius: 13px !important;
+  background: var(--cal-tab-soft) !important;
+  color: var(--cal-tab-ink) !important;
+  opacity: 1 !important;
+  font-size: 13px !important;
+  font-weight: 650 !important;
+  line-height: 1.35 !important;
+  text-align: center !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  box-shadow: none !important;
+  -webkit-text-fill-color: var(--cal-tab-ink) !important;
+}
+.calendar-card .calendar-tabs-top > button > span {
+  display: block !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  color: var(--cal-tab-ink) !important;
+  -webkit-text-fill-color: var(--cal-tab-ink) !important;
+  opacity: 1 !important;
+  font-size: 13px !important;
+  font-weight: 650 !important;
+  line-height: 1.4 !important;
+  text-align: center !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+  text-overflow: clip !important;
+}
+.calendar-card .calendar-tabs-top > button > svg {
+  display: block !important;
+  flex: 0 0 16px !important;
+  width: 16px !important;
+  height: 16px !important;
+  color: var(--cal-tab-ink) !important;
+  opacity: 1 !important;
+  stroke: currentColor !important;
+}
+.calendar-card .calendar-tabs-top > button:is(.active, [aria-selected="true"]) {
+  background: linear-gradient(120deg, var(--cal-tab-start), var(--cal-tab-end)) !important;
+  border-color: var(--cal-tab-start) !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--cal-tab-start) 24%, transparent) !important;
+}
+.calendar-card .calendar-tabs-top > button:is(.active, [aria-selected="true"]) > span,
+.calendar-card .calendar-tabs-top > button:is(.active, [aria-selected="true"]) > svg {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  opacity: 1 !important;
+}
+
+/* Solar/Gregorian controls use explicit foregrounds in both states. */
+.calendar-card .calendar-mode-switch {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  padding: 4px !important;
+  border: 1px solid #e5dce9 !important;
+  border-radius: 12px !important;
+  background: #fff !important;
+}
+.calendar-card .calendar-mode-switch > button {
+  min-height: 34px !important;
+  padding: 7px 12px !important;
+  border: 1px solid transparent !important;
+  border-radius: 9px !important;
+  background: #f8f5fa !important;
+  color: #49364f !important;
+  -webkit-text-fill-color: #49364f !important;
+  opacity: 1 !important;
+  font-size: 13px !important;
+  font-weight: 650 !important;
+}
+.calendar-card .calendar-mode-switch > button:is(.active, [aria-pressed="true"]) {
+  background: linear-gradient(120deg, var(--cal-tab-start), var(--cal-tab-end)) !important;
+  border-color: var(--cal-tab-start) !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+
+/* Clear RTL month controls: previous month points right, next month points left. */
+.calendar-card .calendar-month-nav > button {
+  display: grid !important;
+  place-items: center !important;
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  padding: 0 !important;
+  border: 1px solid #e5dce9 !important;
+  border-radius: 11px !important;
+  background: #fff !important;
+  color: #51405d !important;
+}
+.calendar-card .calendar-month-nav > button > svg {
+  width: 19px !important;
+  height: 19px !important;
+  stroke-width: 2.5 !important;
+  color: currentColor !important;
+}
+
+@media (max-width: 560px) {
+  .calendar-card .calendar-tabs-top { gap: 5px !important; padding: 4px !important; }
+  .calendar-card .calendar-tabs-top > button {
+    min-height: 62px !important;
+    gap: 4px !important;
+    padding: 7px 3px !important;
+  }
+  .calendar-card .calendar-tabs-top > button > span { font-size: 13px !important; }
+}
+
+/* Mobile navigation: stable 5×2 grid, equal-height cells, no label collisions. */
+@media (max-width: 650px) {
+  .app-shell {
+    padding-bottom: calc(174px + env(safe-area-inset-bottom, 0px)) !important;
+    min-width: 0 !important;
+  }
+  .bottom-nav {
+    position: fixed !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: calc(7px + env(safe-area-inset-bottom, 0px)) !important;
+    transform: translateX(-50%) !important;
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    grid-template-rows: repeat(2, minmax(64px, auto)) !important;
+    align-items: stretch !important;
+    justify-content: stretch !important;
+    gap: 3px !important;
+    width: calc(100% - 18px) !important;
+    max-width: 760px !important;
+    min-width: 0 !important;
+    max-height: none !important;
+    padding: 6px !important;
+    padding-bottom: 6px !important;
+    overflow: visible !important;
+    box-sizing: border-box !important;
+  }
+  .bottom-nav > .nav-item {
+    display: flex !important;
+    flex: initial !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 3px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 64px !important;
+    height: 100% !important;
+    padding: 5px 1px !important;
+    border-radius: 11px !important;
+    text-align: center !important;
+    overflow: visible !important;
+  }
+  .bottom-nav > .nav-item > svg {
+    display: block !important;
+    flex: 0 0 18px !important;
+    width: 18px !important;
+    height: 18px !important;
+  }
+  .bottom-nav > .nav-item > span {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    color: inherit !important;
+    -webkit-text-fill-color: currentColor !important;
+    opacity: 1 !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    line-height: 1.3 !important;
+    text-align: center !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    overflow-wrap: anywhere !important;
+    word-break: normal !important;
+    text-overflow: clip !important;
+  }
+  .bottom-nav > .nav-item > .nav-label-full { display: none !important; }
+  .bottom-nav > .nav-item > .nav-label-mobile { display: block !important; }
+  .bottom-nav > .nav-item.active {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 15%, transparent) !important;
+  }
+}
+@media (max-width: 350px) {
+  .bottom-nav { width: calc(100% - 14px) !important; }
+  .bottom-nav > .nav-item > span { font-size: 11px !important; }
+}
