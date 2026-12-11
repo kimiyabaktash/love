@@ -1,3 +1,6 @@
+## 1.0.179.0
+- Bottom nav model «قلب خانه و نه بخش» (Kimia's choice): all 10 sections always visible, «همه بخش‌ها» tab/sheet removed; home is a raised pink heart overlapping the panel, other nine sections in two compact pastel tile rows (5+4) with clear labels and active ring. Hafez card border single clean line: inset ring removed, ornament crops pushed past card edge + mask-feathered so no double border/rectangle seams.
+
 ## 1.0.178.0
 - Hafez gol-o-morgh ornaments recropped corner-only, excluding all preview text; side vines removed, seams/ghost text gone, wider text padding.
 

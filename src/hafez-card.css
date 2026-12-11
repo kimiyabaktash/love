@@ -21,7 +21,7 @@ html.theme-ramin .app-shell.home-view .home-fortune-card.home-hafiz-banner:not([
   background:linear-gradient(170deg,#ECFDF5 0%,#FDF2F8 60%,#FFF7ED 100%)!important;
   border:2px solid #5EEAD4!important;
   border-radius:120px 120px 24px 24px!important;
-  box-shadow:0 18px 42px rgba(45,180,160,.22),inset 0 0 0 5px rgba(255,255,255,.55)!important;
+  box-shadow:0 18px 42px rgba(45,180,160,.22)!important;
   color:#3B1230!important;
   padding:clamp(36px,8vw,46px) clamp(46px,12vw,60px) clamp(34px,7vw,42px)!important;
   text-align:center;
@@ -38,16 +38,40 @@ html.theme-ramin .app-shell.home-view .home-fortune-card .hafez-ornament{
 }
 html.theme-shared .app-shell.home-view .home-fortune-card .hafez-ornament-top-start,
 html.theme-kimia .app-shell.home-view .home-fortune-card .hafez-ornament-top-start,
-html.theme-ramin .app-shell.home-view .home-fortune-card .hafez-ornament-top-start{top:0;left:0;width:min(42%,190px)}
+html.theme-ramin .app-shell.home-view .home-fortune-card .hafez-ornament-top-start{
+  top:-10px;left:-10px;width:min(44%,198px);
+  -webkit-mask-image:linear-gradient(to right,#000 62%,transparent 98%),linear-gradient(to bottom,#000 62%,transparent 98%);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(to right,#000 62%,transparent 98%),linear-gradient(to bottom,#000 62%,transparent 98%);
+  mask-composite:intersect;
+}
 html.theme-shared .app-shell.home-view .home-fortune-card .hafez-ornament-top-end,
 html.theme-kimia .app-shell.home-view .home-fortune-card .hafez-ornament-top-end,
-html.theme-ramin .app-shell.home-view .home-fortune-card .hafez-ornament-top-end{top:0;right:0;width:min(42%,190px)}
+html.theme-ramin .app-shell.home-view .home-fortune-card .hafez-ornament-top-end{
+  top:-10px;right:-10px;width:min(44%,198px);
+  -webkit-mask-image:linear-gradient(to left,#000 62%,transparent 98%),linear-gradient(to bottom,#000 62%,transparent 98%);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(to left,#000 62%,transparent 98%),linear-gradient(to bottom,#000 62%,transparent 98%);
+  mask-composite:intersect;
+}
 html.theme-shared .app-shell.home-view .home-fortune-card .hafez-ornament-bottom-start,
 html.theme-kimia .app-shell.home-view .home-fortune-card .hafez-ornament-bottom-start,
-html.theme-ramin .app-shell.home-view .home-fortune-card .hafez-ornament-bottom-start{bottom:0;left:0;width:min(42%,190px)}
+html.theme-ramin .app-shell.home-view .home-fortune-card .hafez-ornament-bottom-start{
+  bottom:-10px;left:-10px;width:min(44%,198px);
+  -webkit-mask-image:linear-gradient(to right,#000 62%,transparent 98%),linear-gradient(to top,#000 62%,transparent 98%);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(to right,#000 62%,transparent 98%),linear-gradient(to top,#000 62%,transparent 98%);
+  mask-composite:intersect;
+}
 html.theme-shared .app-shell.home-view .home-fortune-card .hafez-ornament-bottom-end,
 html.theme-kimia .app-shell.home-view .home-fortune-card .hafez-ornament-bottom-end,
-html.theme-ramin .app-shell.home-view .home-fortune-card .hafez-ornament-bottom-end{bottom:0;right:0;width:min(42%,190px)}
+html.theme-ramin .app-shell.home-view .home-fortune-card .hafez-ornament-bottom-end{
+  bottom:-10px;right:-10px;width:min(44%,198px);
+  -webkit-mask-image:linear-gradient(to left,#000 62%,transparent 98%),linear-gradient(to top,#000 62%,transparent 98%);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(to left,#000 62%,transparent 98%),linear-gradient(to top,#000 62%,transparent 98%);
+  mask-composite:intersect;
+}
 /* no big heart overlay, ever */
 html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-watermark,
 html.theme-kimia .app-shell.home-view .home-fortune-card .home-fortune-watermark,
@@ -59,7 +83,7 @@ html.theme-shared .app-shell.home-view .home-fortune-card :is(.home-fortune-topl
 }
 html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-topline{
   display:flex;flex-direction:column;align-items:center;gap:5px;
-  padding-bottom:13px;border-bottom:1.5px solid rgba(94,234,212,.75);
+  padding-bottom:13px;
 }
 html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-heading{
   color:#9D174D!important;font-size:clamp(19px,5.2vw,23px);font-weight:900;line-height:1.7;
