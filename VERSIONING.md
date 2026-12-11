@@ -1,3 +1,7 @@
+## 1.0.218.0
+
+- Urgent blank-page/404 repair: stable Vite entry asset names (assets/index.js, assets/index.css), network-first no-store shell/assets in SW, asset-404 recovery that purges CacheStorage/unregisters SW only (never localStorage/IndexedDB), faster Persian rescue, and 404.html fallback. PWA cache v218.
+
 ## 1.0.217.0
 
 - Fixed PWA update path: controllerchange reload throttled to 10s instead of once per session, navigations bypass HTTP cache (Pages max-age=600 pinned old releases), settings gained a manual update-check button. PWA cache v217.

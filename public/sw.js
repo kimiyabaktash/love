@@ -1,8 +1,8 @@
-/* Infinite Love PWA service worker — v1.0.217.0
+/* Infinite Love PWA service worker — v1.0.218.0
  * Network-first for same-origin assets, cache fallback for offline/5xx.
  * Pre-caches the hashed JS/CSS referenced by the deployed index.html.
  */
-const CACHE_NAME = 'infinite-love-pwa-v217';
+const CACHE_NAME = 'infinite-love-pwa-v218';
 const APP_BASE = new URL('./', self.registration.scope);
 const assetUrl = (path) => new URL(path, APP_BASE).toString();
 const CORE_ASSETS = [
@@ -12,7 +12,10 @@ const CORE_ASSETS = [
   assetUrl('./manifest.json'),
   assetUrl('./icon-192.png'),
   assetUrl('./icon-512.png'),
-  assetUrl('./favicon.png')
+  assetUrl('./favicon.png'),
+  assetUrl('./assets/index.js'),
+  assetUrl('./assets/index.css'),
+  assetUrl('./404.html')
 ];
 const isAppRequest = (url, request) =>
   request.method === 'GET' &&
@@ -75,18 +78,41 @@ self.addEventListener('fetch', (event) => {
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
     const cacheKey = request.mode === 'navigate' ? assetUrl('./index.html') : request;
+    const isShellOrAsset = request.mode === 'navigate' ||
+      /\/(?:index\.html|sw\.js|service-worker\.js)$/.test(url.pathname) ||
+      /\/assets\/[^/]+\.(?:js|css)$/.test(url.pathname);
     try {
-      // Navigations and the shell must bypass the HTTP cache: GitHub Pages
-      // serves HTML with max-age=600, which otherwise pins phones to the
-      // previous release for up to ten minutes after each publish.
-      const response = request.mode === 'navigate'
+      // Shell + entry assets bypass HTTP cache. Entry names are stable, so
+      // no-store is what guarantees a new release replaces the old files;
+      // a stale index can no longer reference a deleted hashed asset.
+      const response = isShellOrAsset
         ? await fetch(request, {cache:'no-store'})
         : await fetch(request);
-      // GitHub Pages/CDN may return a transient 5xx while the previous
-      // deployment is being replaced. Prefer a known-good cached response.
       if (response.ok) {
         await cacheSuccessful(cache, cacheKey, response);
         return response;
+      }
+      if (response.status === 404 && isShellOrAsset && request.mode !== 'navigate') {
+        const cached = await cache.match(cacheKey) || await cache.match(request, {ignoreSearch:true});
+        if (cached) return cached;
+        // One direct retry in case Pages was mid-deployment.
+        try {
+          const retry = await fetch(request, {cache:'no-store'});
+          if (retry.ok) { await cacheSuccessful(cache, cacheKey, retry); return retry; }
+        } catch {}
+        if (/\.css$/.test(url.pathname)) {
+          return new Response('/* recovered: stylesheet temporarily unavailable */', {
+            status:200, headers:{'Content-Type':'text/css; charset=utf-8','Cache-Control':'no-store'}
+          });
+        }
+        if (/\.js$/.test(url.pathname)) {
+          // Recovery script: purge CacheStorage + unregister SW only.
+          // localStorage/IndexedDB (couple data, stickers) are untouched.
+          const recovery = "(function(){var k='love-recover-218';try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}var jobs=[];try{if('caches' in window)jobs.push(caches.keys().then(function(keys){return Promise.all(keys.filter(function(x){return x.indexOf('infinite-love-')===0}).map(function(x){return caches.delete(x)}))}))}catch(e){}try{if('serviceWorker' in navigator)jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}))}catch(e){}Promise.all(jobs).then(function(){var u=new URL('./',location.href);u.searchParams.set('v',Date.now());u.searchParams.set('recover','218');location.replace(u.toString())})})();";
+          return new Response(recovery, {
+            status:200, headers:{'Content-Type':'text/javascript; charset=utf-8','Cache-Control':'no-store'}
+          });
+        }
       }
       if (response.status >= 500) {
         const cached = await cache.match(cacheKey) || await cache.match(request, {ignoreSearch:true});

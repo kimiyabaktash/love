@@ -13,14 +13,29 @@
   <body>
     <div id="root"></div>
     <script>
-      // Rescue: if the app bundle never renders (stale cache / missing chunk),
-      // show a Persian recovery button instead of a blank pastel page.
-      window.setTimeout(function(){
-        var root=document.getElementById('root');
-        if(root&&root.childElementCount===0){
-          root.innerHTML='<main dir="rtl" style="min-height:100vh;display:grid;place-items:center;padding:24px;background:linear-gradient(160deg,#fff4fa,#f3efff 55%,#eef8ff)"><section style="max-width:420px;text-align:center;background:rgba(255,255,255,.95);border-radius:24px;padding:28px 22px;box-shadow:0 14px 38px rgba(90,50,120,.18)"><div style="font-size:40px">💗</div><h1 style="font-size:20px;color:#9d174d">اپ موقتاً باز نشد</h1><p style="color:#5b435f;line-height:2">اطلاعاتتان پاک نشده است. احتمالاً نسخه‌ی قدیمی در حافظه‌ی گوشی مانده؛ با دکمه‌ی زیر نسخه‌ی تازه را بگیرید.</p><button type="button" onclick="var u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())" style="border:0;border-radius:99px;padding:12px 26px;background:linear-gradient(135deg,#f472b6,#db2777);color:#fff;font-weight:900;cursor:pointer">گرفتن نسخه‌ی تازه و باز کردن اپ</button></section></main>';
+      // Rescue for stale shells / missing assets. Recovery deletes only
+      // CacheStorage and the service-worker registration; it never touches
+      // localStorage or IndexedDB, where the couple's data and stickers live.
+      (function(){
+        var shown=false;
+        window.__loveRecover=function(){
+          var done=function(){var u=new URL('./',location.href);u.searchParams.set('v',Date.now());u.searchParams.set('recover','218');location.replace(u.toString())};
+          var jobs=[];
+          try{if('caches' in window)jobs.push(caches.keys().then(function(keys){return Promise.all(keys.filter(function(k){return k.indexOf('infinite-love-')===0}).map(function(k){return caches.delete(k)}))}))}catch(e){}
+          try{if('serviceWorker' in navigator)jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}))}catch(e){}
+          Promise.all(jobs).then(done,done);
+        };
+        function show(){
+          var root=document.getElementById('root');
+          if(shown||!root||root.childElementCount!==0)return;shown=true;
+          root.innerHTML='<main dir="rtl" style="min-height:100vh;display:grid;place-items:center;padding:24px;background:linear-gradient(160deg,#fff4fa,#f3efff 55%,#eef8ff);font-family:system-ui,Tahoma,sans-serif"><section style="max-width:420px;text-align:center;background:rgba(255,255,255,.96);border-radius:24px;padding:28px 22px;box-shadow:0 14px 38px rgba(90,50,120,.18)"><div style="font-size:40px">💗</div><h1 style="font-size:20px;color:#9d174d">اپ موقتاً باز نشد</h1><p style="color:#5b435f;line-height:2">اطلاعاتتان پاک نشده است. نسخه‌ی قدیمی در حافظه‌ی موقت گوشی مانده؛ با دکمه‌ی زیر فقط همان حافظه‌ی موقت پاک و نسخه‌ی تازه گرفته می‌شود.</p><button type="button" onclick="window.__loveRecover()" style="border:0;border-radius:99px;padding:12px 26px;background:linear-gradient(135deg,#f472b6,#db2777);color:#fff;font-weight:900;cursor:pointer">گرفتن نسخه‌ی تازه و باز کردن اپ</button></section></main>';
         }
-      },9000);
+        window.addEventListener('error',function(e){
+          var t=e&&e.target;
+          if(t&&(t.tagName==='SCRIPT'||t.tagName==='LINK'))window.setTimeout(show,300);
+        },true);
+        window.setTimeout(show,3500);
+      })();
     </script>
     <script type="module" src="./src/main.tsx"></script>
   </body>
