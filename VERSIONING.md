@@ -1,3 +1,7 @@
+## 1.0.214.0
+
+- Album preview-fidelity fix: prominent seasonal garden-arch header (autumn leaves), decorative seasonal backgrounds, compact polaroid storybook cards, rounded-rect photos object-position top (no arch face crop), film strip only in cinematic model, single Jalali date in Persian digits, auto-height note, visible heart timeline nodes. Selectable models and food album preserved. PWA cache v214.
+
 ## 1.0.213.0
 
 - Album redesign combining polaroid, heart timeline with month labels, gol-o-morgh, Shiraz garden arch and storybook page; collapsible memory form, album shelves. Data preserved. PWA cache v212.

@@ -41,6 +41,7 @@ import './calendar-header-fix.css'
 import './calendar-header-repair.css'
 import './album-redesign.css'
 import './album-seasons.css'
+import './album-preview-fix.css'
 
 class GlobalBoundary extends Component<{children:ReactNode},{failed:boolean;detail:string}>{
   state={failed:false,detail:''}
