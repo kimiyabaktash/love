@@ -1,6 +1,7 @@
 import { ENVELOPE_EVERYDAY, ENVELOPE_FUTURE, ENVELOPE_KIMIA, ENVELOPE_RAMIN } from './envelope-assets'
 import { ENVELOPE_MODELS, envelopeModelById } from './envelope-models'
 import { HAFEZ_FALS, dailyHafezIndex } from './hafez-fal'
+import { HAFEZ_ORNAMENTS } from './hafez-ornaments'
 import { STICKERS, STICKER_CATEGORIES, stickerById, type StickerCategoryId, type StickerDef } from './sticker-manifest'
 import { deleteVaultSticker, exportStickerPack, importStickerImages, importStickerPack, loadVault } from './sticker-vault'
 import { useEffect, useMemo, useRef, useState, type SetStateAction } from 'react'
@@ -838,6 +839,12 @@ export default function App() {
     {syncNotice && <div className={syncNotice.startsWith('✓') ? 'sync-notice success' : 'sync-notice'} role="status"><span>{syncNotice}</span><button type="button" aria-label="بستن پیام" onClick={() => setSyncNotice('')}>×</button></div>}
     {section === 'home' && <>
       <section className="welcome-card home-welcome-banner home-hafiz-banner home-fortune-card">
+        <img className="hafez-ornament hafez-ornament-top-start" src={HAFEZ_ORNAMENTS.topStart} alt="" aria-hidden="true" draggable={false}/>
+        <img className="hafez-ornament hafez-ornament-top-end" src={HAFEZ_ORNAMENTS.topEnd} alt="" aria-hidden="true" draggable={false}/>
+        <img className="hafez-ornament hafez-ornament-side-start" src={HAFEZ_ORNAMENTS.sideStart} alt="" aria-hidden="true" draggable={false}/>
+        <img className="hafez-ornament hafez-ornament-side-end" src={HAFEZ_ORNAMENTS.sideEnd} alt="" aria-hidden="true" draggable={false}/>
+        <img className="hafez-ornament hafez-ornament-bottom-start" src={HAFEZ_ORNAMENTS.bottomStart} alt="" aria-hidden="true" draggable={false}/>
+        <img className="hafez-ornament hafez-ornament-bottom-end" src={HAFEZ_ORNAMENTS.bottomEnd} alt="" aria-hidden="true" draggable={false}/>
         <Heart className="home-fortune-watermark" size={64} fill="currentColor" aria-hidden="true"/>
         <div className="home-fortune-topline">
           <div className="home-fortune-heading">{tr('فال امروز ما','Our daily fortune')}</div>
