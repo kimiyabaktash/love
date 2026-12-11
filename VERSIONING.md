@@ -1,3 +1,7 @@
+## 1.0.215.0
+
+- Simplified settings theme: removed quick swatches and free global accent/background pickers that could clash with per-section themes; kept four harmonious presets and dark mode. Legacy custom choices reset to balanced default. PWA cache v215.
+
 ## 1.0.214.0
 
 - Album preview-fidelity fix: prominent seasonal garden-arch header (autumn leaves), decorative seasonal backgrounds, compact polaroid storybook cards, rounded-rect photos object-position top (no arch face crop), film strip only in cinematic model, single Jalali date in Persian digits, auto-height note, visible heart timeline nodes. Selectable models and food album preserved. PWA cache v214.
