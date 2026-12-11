@@ -59,6 +59,7 @@ import './icons-outline-fix.css'
 import './calendar-mobile-fit.css'
 import './buttons-soft.css'
 import './calendar-blue.css'
+import './opinion-themes.css'
 
 class GlobalBoundary extends Component<{children:ReactNode},{failed:boolean;detail:string}>{
   state={failed:false,detail:''}
