@@ -116,3 +116,7 @@
 .home-fortune-card .hafez-hemistich{display:block;white-space:nowrap;text-align:center;font-size:clamp(13px,4.55vw,25px);line-height:2.05;letter-spacing:-.01em}
 .sync-setup-guide{background:linear-gradient(135deg,#fff1f6,#fff7e8);border:1.5px solid #f7b8d0;border-radius:16px;padding:14px;margin:10px 0;color:#5b2140;line-height:1.9}
 .sync-setup-guide p{margin:6px 0 10px}
+/* Hafez verse must stay dark plum on pastel — outrank span/contrast overrides */
+html.theme-shared .app-shell.home-view .home-fortune-card.home-hafiz-banner .home-fortune-poem .hafez-hemistich,
+html.theme-kimia .app-shell.home-view .home-fortune-card.home-hafiz-banner .home-fortune-poem .hafez-hemistich,
+html.theme-ramin .app-shell.home-view .home-fortune-card.home-hafiz-banner .home-fortune-poem .hafez-hemistich{color:#3B1230!important;-webkit-text-fill-color:#3B1230!important;opacity:1!important;text-shadow:none!important}
