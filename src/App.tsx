@@ -830,7 +830,7 @@ export default function App() {
         <Heart className="home-fortune-watermark" size={64} fill="currentColor" aria-hidden="true"/>
         <div className="home-fortune-topline">
           <div className="home-fortune-heading">{tr('فال امروز ما','Our daily fortune')}</div>
-          <div className="home-fortune-signature">{tr('کیمیا ♥ رامین','Kimia ♥ Ramin')}</div>
+          <div className="home-fortune-signature"><span className="fortune-name-kimia">{tr('کیمیا','Kimia')} 🩷</span><span className="fortune-name-sep" aria-hidden="true">·</span><span className="fortune-name-ramin">🩵 {tr('رامین','Ramin')}</span></div>
         </div>
         <div className="home-fortune-content" key={quoteIndex}>
           <div className="home-fortune-poem" dir={language==='fa'?'rtl':'ltr'}>{language==='fa'?HAFEZ_FALS[quoteIndex].fa:HAFEZ_FALS[quoteIndex].en}</div>

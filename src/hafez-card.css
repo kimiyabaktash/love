@@ -1,67 +1,75 @@
 /* ============================================================
-   Hafez daily fal card (home) — ivory manuscript redesign.
-   Imported last so it wins over the old saturated pink/purple/
-   blue gradient and the huge opaque white heart that covered
-   the poem. Identical for Kimia and Ramin and in dark mode:
-   a cream manuscript page with deep plum ink always reads.
-   Contrast on #FFFBF2: poem #4A1030 ≈ 14.4:1, reflection
-   #5B3550 ≈ 9.8:1, label #9D174D ≈ 7.6:1, signature
-   #7A4A12 ≈ 7.3:1, button white on #C2187A/#9333EA ≥ 5.4:1.
-   ============================================================ */
+   Hafez daily fal — «باغ شیراز» Shiraz garden arch (1.0.171.0),
+   chosen by Kimia. Single rendering (home card), identical for
+   both users, daily fal / no-repeat logic untouched.
 
-html.theme-shared .app-shell.home-view .home-fortune-card{
+   Why the 1.0.164.0 pastel never showed: section-themes.css has
+   a "HARD OVERRIDE" for the shared home —
+   html.theme-shared .app-shell.home-view
+   .home-fortune-card:not([class*=kimia]) — whose :not attribute
+   selector gives it HIGHER specificity than this file's plain
+   class selectors, so its saturated pink→purple→blue gradient
+   won despite this file importing later. The selectors below
+   deliberately outrank it (extra .home-hafiz-banner class +
+   the same :not), for all three html theme classes, so the
+   chosen design really renders on both phones.
+   ============================================================ */
+html.theme-shared .app-shell.home-view .home-fortune-card.home-hafiz-banner:not([class*=kimia]),
+html.theme-kimia .app-shell.home-view .home-fortune-card.home-hafiz-banner:not([class*=kimia]),
+html.theme-ramin .app-shell.home-view .home-fortune-card.home-hafiz-banner:not([class*=kimia]){
   position:relative!important;overflow:hidden!important;isolation:isolate;
-  background:
-    radial-gradient(120% 90% at 85% -10%,rgba(251,191,36,.20),transparent 55%),
-    radial-gradient(110% 90% at 8% 112%,rgba(236,72,153,.14),transparent 55%),
-    linear-gradient(160deg,#FFFCF4 0%,#FFF6E8 55%,#FDEEF3 100%)!important;
-  border:1px solid #E3B76B!important;
-  box-shadow:0 18px 44px rgba(122,74,18,.16),inset 0 0 0 5px #FFFCF4,inset 0 0 0 6px rgba(227,183,107,.65)!important;
-  color:#4A1030!important;
-  padding:clamp(20px,5.5vw,30px) clamp(18px,5vw,28px)!important;
+  background:linear-gradient(170deg,#ECFDF5 0%,#FDF2F8 60%,#FFF7ED 100%)!important;
+  border:2px solid #5EEAD4!important;
+  border-radius:120px 120px 24px 24px!important;
+  box-shadow:0 18px 42px rgba(45,180,160,.22),inset 0 0 0 5px rgba(255,255,255,.55)!important;
+  color:#3B1230!important;
+  padding:clamp(34px,8vw,44px) clamp(20px,5.5vw,32px) clamp(22px,5vw,30px)!important;
   text-align:center;
 }
-/* small gold ornament at the top centre, behind nothing it can hide */
-html.theme-shared .app-shell.home-view .home-fortune-card::before{
-  content:"❦";position:absolute;top:8px;inset-inline:0;text-align:center;
-  color:#B8860B;font-size:15px;line-height:1;opacity:.85;pointer-events:none;z-index:0;
+/* garden motif, top centre inside the arch — never over text */
+html.theme-shared .app-shell.home-view .home-fortune-card.home-hafiz-banner::before,
+html.theme-kimia .app-shell.home-view .home-fortune-card.home-hafiz-banner::before,
+html.theme-ramin .app-shell.home-view .home-fortune-card.home-hafiz-banner::before{
+  content:"🌿 🌹 🌿";position:absolute;top:16px;inset-inline:0;text-align:center;
+  font-size:16px;line-height:1.4;pointer-events:none;z-index:0;
 }
-/* the old 150px opaque white heart is now a small, faint corner
-   watermark strictly behind the text */
-html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-watermark{
-  position:absolute!important;bottom:-14px;inset-inline-end:-10px;
-  width:64px!important;height:64px!important;
-  color:rgba(194,24,122,.09)!important;opacity:1!important;
-  z-index:0!important;pointer-events:none!important;transform:rotate(-10deg);
+/* no big heart overlay, ever */
+html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-watermark,
+html.theme-kimia .app-shell.home-view .home-fortune-card .home-fortune-watermark,
+html.theme-ramin .app-shell.home-view .home-fortune-card .home-fortune-watermark{
+  display:none!important;
 }
 html.theme-shared .app-shell.home-view .home-fortune-card :is(.home-fortune-topline,.home-fortune-content,.home-fortune-actions){
   position:relative;z-index:1;
 }
 html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-topline{
-  display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;
-  margin-top:10px;padding-bottom:12px;border-bottom:1px solid rgba(227,183,107,.55);
+  display:flex;flex-direction:column;align-items:center;gap:5px;
+  padding-bottom:13px;border-bottom:1.5px solid rgba(94,234,212,.75);
 }
 html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-heading{
-  color:#7F1D4D!important;font-size:clamp(17px,4.6vw,20px);font-weight:900;line-height:1.7;
+  color:#9D174D!important;font-size:clamp(19px,5.2vw,23px);font-weight:900;line-height:1.7;
   overflow-wrap:anywhere;
 }
 html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-signature{
-  color:#7A4A12!important;font-size:13px;font-weight:800;line-height:1.8;white-space:nowrap;
+  display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:850;line-height:1.8;
 }
+html.theme-shared .app-shell.home-view .home-fortune-card .fortune-name-kimia{color:#C2187A!important}
+html.theme-shared .app-shell.home-view .home-fortune-card .fortune-name-ramin{color:#0284C7!important}
+html.theme-shared .app-shell.home-view .home-fortune-card .fortune-name-sep{color:#0F766E!important}
 html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-poem{
-  color:#4A1030!important;font-size:clamp(19px,5.6vw,27px);font-weight:800;
-  line-height:2.05;white-space:pre-line;overflow-wrap:anywhere;
+  color:#3B1230!important;font-size:clamp(19px,5.6vw,27px);font-weight:800;
+  line-height:2.1;white-space:pre-line;overflow-wrap:anywhere;
   margin:18px auto 4px;max-width:34ch;
 }
 html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-divider{
   width:min(220px,60%);height:2px;margin:16px auto 14px;border-radius:2px;
-  background:linear-gradient(90deg,transparent,#D9A441,#C2187A,#D9A441,transparent)!important;
+  background:linear-gradient(90deg,transparent,#2DD4BF,#F472B6,#2DD4BF,transparent)!important;
 }
 html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-reflection-label{
-  color:#9D174D!important;font-size:13px;font-weight:900;letter-spacing:.02em;line-height:1.8;
+  color:#0F766E!important;font-size:13px;font-weight:900;letter-spacing:.02em;line-height:1.8;
 }
 html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-reflection{
-  color:#5B3550!important;font-size:15.5px;line-height:2.1;font-weight:600;
+  color:#6B4F3F!important;font-size:15.5px;line-height:2.15;font-weight:600;
   margin:6px auto 0;max-width:46ch;overflow-wrap:anywhere;
 }
 html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-actions{
@@ -69,55 +77,26 @@ html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-actions{
 }
 html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-save{
   display:inline-flex;align-items:center;gap:8px;min-height:48px;
-  padding:12px 26px;border-radius:999px;border:1px solid rgba(255,255,255,.35);
-  background:linear-gradient(120deg,#C2187A,#9333EA)!important;color:#fff!important;
-  font:inherit;font-size:15px;font-weight:800;line-height:1.6;cursor:pointer;
-  box-shadow:0 10px 24px rgba(194,24,122,.30);
-  max-width:100%;overflow-wrap:anywhere;
+  padding:12px 26px;border-radius:999px;border:1px solid rgba(255,255,255,.5);
+  background:linear-gradient(120deg,#C2187A,#E91E8C)!important;
+  color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;
+  font:inherit;font-size:15px;font-weight:850;line-height:1.6;cursor:pointer;
+  box-shadow:0 10px 24px rgba(236,72,153,.32);
+  max-width:100%;overflow-wrap:anywhere;opacity:1!important;
+}
+html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-save svg{
+  color:#FFFFFF!important;opacity:1!important;
 }
 html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-save:active{transform:scale(.98)}
-@media (prefers-reduced-motion:reduce){
+@media(max-width:480px){
+  html.theme-shared .app-shell.home-view .home-fortune-card.home-hafiz-banner:not([class*=kimia]),
+  html.theme-kimia .app-shell.home-view .home-fortune-card.home-hafiz-banner:not([class*=kimia]),
+  html.theme-ramin .app-shell.home-view .home-fortune-card.home-hafiz-banner:not([class*=kimia]){
+    border-radius:96px 96px 22px 22px!important;
+    padding-top:40px!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
   html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-save{transition:none!important}
   html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-save:active{transform:none}
-}
-/* Dark mode: the manuscript page stays ivory with dark ink so the
-   fal is identical and readable for both profiles at all times. */
-html.theme-shared[data-mode="dark"] .app-shell.home-view .home-fortune-card{
-  background:
-    radial-gradient(120% 90% at 85% -10%,rgba(251,191,36,.20),transparent 55%),
-    radial-gradient(110% 90% at 8% 112%,rgba(236,72,153,.14),transparent 55%),
-    linear-gradient(160deg,#FFFCF4 0%,#FFF6E8 55%,#FDEEF3 100%)!important;
-  color:#4A1030!important;
-}
-
-/* Hafez pastel gradient, v1.0.164.0 (Kimia's reference): soft
-   pink -> lilac -> sky-blue. Dark plum ink keeps it readable
-   (poem #3B1230 is 8.7-9.6:1 on the stops; reflection #5B3550
-   is 5.5-6.1:1) instead of low-contrast white on pale pink. */
-html.theme-shared .app-shell.home-view .home-fortune-card,
-html.theme-shared[data-mode="dark"] .app-shell.home-view .home-fortune-card{
-  background:linear-gradient(125deg,#F9A8D4 0%,#FBCFE8 26%,#C4B5FD 56%,#7DD3FC 100%)!important;
-  border:1px solid rgba(255,255,255,.75)!important;
-  box-shadow:0 18px 40px rgba(160,90,180,.22),inset 0 0 0 5px rgba(255,255,255,.28)!important;
-  color:#3B1230!important;
-}
-html.theme-shared .app-shell.home-view .home-fortune-card::before{color:rgba(255,255,255,.85)}
-html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-watermark{
-  width:118px!important;height:118px!important;bottom:-26px;inset-inline-end:-20px;
-  color:rgba(255,255,255,.38)!important;
-}
-html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-topline{border-bottom-color:rgba(255,255,255,.65)}
-html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-heading{color:#5B1039!important}
-html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-signature{color:#5B3550!important}
-html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-poem{color:#3B1230!important}
-html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-divider{
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),#B4235A,rgba(255,255,255,.95),transparent)!important;
-}
-html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-reflection-label{color:#7F1D4D!important}
-html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-reflection{color:#4A2438!important}
-html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-save{
-  background:rgba(255,255,255,.62)!important;color:#3B1230!important;
-  border:1px solid rgba(255,255,255,.9)!important;
-  box-shadow:0 10px 24px rgba(120,60,140,.20);
-  backdrop-filter:blur(6px);
 }
