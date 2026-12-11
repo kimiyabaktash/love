@@ -78,7 +78,11 @@ html.theme-shared .app-shell .dreams-redesign .dream-completed{
   background:linear-gradient(110deg,#ECFDF5,#FCE7F3)!important;border-color:#BFE8D2!important;
 }
 html.theme-shared .app-shell .dreams-redesign .dream-completed input[type="checkbox"]{accent-color:#0E9F6E}
-html.theme-shared .app-shell .dreams-redesign .dream-achieved{color:#14714C!important;font-weight:900}
+html.theme-shared .app-shell .dreams-redesign .dream-achieved{
+  background:linear-gradient(120deg,#FCE7F3,#FEF3C7)!important;border:1px solid #F3C6D7!important;
+  color:#9D174D!important;font-weight:900;padding:4px 10px;border-radius:99px;white-space:nowrap;
+}
+html.theme-shared .app-shell .dreams-redesign .dream-completed time{white-space:normal!important;line-height:1.8}
 html.theme-shared .app-shell .dreams-redesign .dream-completed time{color:#5B4B68!important}
 html.theme-shared .app-shell .dreams-redesign .dream-empty{color:#5B4266!important;font-size:13px;line-height:2}
 /* Overflow menu trigger + dropdown */
@@ -129,7 +133,7 @@ html.theme-shared .app-shell .dreams-redesign .dream-edit-inline button svg{colo
   background:#2A2136!important;border-color:#51405C!important;color:#F3EAF5!important;
 }
 :root[data-theme="dark"] .app-shell .dreams-redesign .dream-text{color:#F3EAF5!important}
-:root[data-theme="dark"] .app-shell .dreams-redesign .dream-achieved{color:#6EE7B7!important}
+:root[data-theme="dark"] .app-shell .dreams-redesign .dream-achieved{background:linear-gradient(120deg,#4A1F38,#4A3A1F)!important;border-color:#8A5A74!important;color:#FBCFE8!important}
 :root[data-theme="dark"] .app-shell .dreams-redesign .dream-completed time{color:#C9B8D4!important}
 :root[data-theme="dark"] .app-shell .dreams-redesign .inline-form input,
 :root[data-theme="dark"] .app-shell .dreams-redesign .dream-edit-inline input{
