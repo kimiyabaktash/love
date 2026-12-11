@@ -158,3 +158,13 @@ html body .app-shell section.calendar-card .calendar-legend .dot-today{
   background:linear-gradient(120deg,#2E2138,#241A30)!important}
 :root[data-theme="dark"] body .app-shell section.calendar-card .calendar-head h3{color:#F6EDFA!important;-webkit-text-fill-color:#F6EDFA!important}
 :root[data-theme="dark"] body .app-shell section.calendar-card .calendar-day.is-today:not(.selected){background:#3A2438!important}
+
+/* v1.0.197.0 — section-error retry button: pink-orange, never magenta-blue */
+html body .app-shell .section-error .primary-button{
+  background:linear-gradient(120deg,#EC4899,#F97316)!important;border:0!important;
+  color:#fff!important;-webkit-text-fill-color:#fff!important;font-weight:900!important;
+  box-shadow:0 6px 18px rgba(236,72,153,.32)!important;
+}
+html body .app-shell .section-error .soft-button{
+  background:#FFF0F6!important;color:#9D174D!important;border:1px solid #F9A8D4!important;font-weight:800!important;
+}

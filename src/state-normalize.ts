@@ -144,7 +144,7 @@ export const formatMoodDate = (v: unknown, language: 'fa' | 'en'): string => {
   const iso = safeInstant(v)
   if (!iso) return language === 'fa' ? 'بدون تاریخ' : 'No date'
   try {
-    return new Intl.DateTimeFormat(language === 'fa' ? 'fa-IR' : 'en-CA', { dateStyle: 'medium', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(iso))
+    return new Intl.DateTimeFormat(language === 'fa' ? 'fa-IR' : 'en-CA', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(iso))
   } catch { return iso.slice(0, 10) }
 }
 const MOOD_SCORES: Record<string, number> = { 'عاشق و خوشحال': 5, 'در فکر تو': 4, 'نیاز به آغوش / توجه': 2, 'بیا حرف بزنیم': 3, 'پرانرژی / ذوق‌زده': 5, 'خوب و سرحال': 4, 'آرام / شکرگزار': 5, 'در حال بهتر شدن': 3, 'مشغول / درگیر کار': 3, 'خواب‌آلود': 2, 'دلتنگ': 3, 'عصبانی': 1, 'ناراحت / غمگین': 1, 'خسته / بی‌حال': 2, 'کلافه / استرسی': 1, 'بیمار': 2 }

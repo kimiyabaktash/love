@@ -1,3 +1,6 @@
+## 1.0.197.0
+- Settings crash fix: Intl.DateTimeFormat combining dateStyle with hour/minute throws TypeError "Invalid option : option" when lastSynced exists — settings + sync-log modal crashed. Replaced with explicit day/month/year + 24h time via safe formatSyncStamp helper (try/catch, invalid dates show —); same invalid combo fixed in formatMoodDate. Section-error retry button pink-orange gradient. PWA cache v197.
+
 ## 1.0.196.0
 - Calendar jump-to-today: «📍 امروز» button in calendar header sets anchor month + selected date to device-local today; today cell highlighted with ring + «امروز» badge + legend entry + aria-current. Top box rebalanced (title / today / شمسی-میلادی switch one aligned grid row, mode-tinted month pill, equal tabs) and brand bar fixed so version next to logo never clips (version shown first). New src/calendar-today.css imported last. PWA cache v196.
 
