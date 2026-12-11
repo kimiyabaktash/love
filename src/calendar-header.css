@@ -1,0 +1,137 @@
+/* Calendar header compaction + per-mode surfaces, v1.0.173.0.
+   Kimia: redundant mode subtitle removed (JSX), شمسی/میلادی switch moved
+   to the top corner on the title row, and the card/header background must
+   follow the active mode — work was orange tabs on a blue background.
+   Imported last so it outranks the old sky-blue work surfaces. */
+html.theme-shared .app-shell .calendar-card.calendar-palette-events{
+  --cal-head-a:#EDE9FE;--cal-head-b:#F5F0FF;--cal-head-c:#FCE7F3;
+  --cal-card-a:#FBF9FF;--cal-card-b:#F7F2FF;--cal-line:#C9B8F2;
+  --cal-ink2:#4D287F;--cal-nav:#E9E2FF;
+}
+html.theme-shared .app-shell .calendar-card.calendar-palette-period{
+  --cal-head-a:#FCE7F3;--cal-head-b:#FFF0F6;--cal-head-c:#FDE8EF;
+  --cal-card-a:#FFFBFD;--cal-card-b:#FFF5F9;--cal-line:#F3B8CF;
+  --cal-ink2:#8F1748;--cal-nav:#FBDCE9;
+}
+html.theme-shared .app-shell .calendar-card.calendar-palette-work{
+  --cal-head-a:#FFEDD5;--cal-head-b:#FFF7E8;--cal-head-c:#FFE7C7;
+  --cal-card-a:#FFFCF6;--cal-card-b:#FFF8EE;--cal-line:#F0C48A;
+  --cal-ink2:#87400A;--cal-nav:#FFE3BC;
+}
+/* Whole card tint follows the mode (kills the blue work card). */
+html.theme-shared .app-shell .calendar-card:is(.calendar-palette-events,.calendar-palette-period,.calendar-palette-work){
+  background:linear-gradient(155deg,var(--cal-card-a),var(--cal-card-b))!important;
+  border-color:var(--cal-line)!important;
+  box-shadow:0 10px 28px color-mix(in srgb,var(--cal) 12%,transparent)!important;
+}
+html.theme-shared .app-shell .calendar-card>.calendar-head{
+  padding:10px 12px!important;gap:7px!important;
+  background:linear-gradient(120deg,var(--cal-head-a),var(--cal-head-b) 55%,var(--cal-head-c))!important;
+  border:1px solid var(--cal-line)!important;
+}
+/* Title right (RTL start), شمسی/میلادی switch top-left corner, one row. */
+html.theme-shared .app-shell .calendar-card .calendar-title-row{
+  display:flex!important;flex-wrap:nowrap!important;align-items:center!important;
+  justify-content:space-between!important;gap:10px!important;width:100%;
+}
+html.theme-shared .app-shell .calendar-card .calendar-head h3{
+  color:var(--cal-ink2)!important;-webkit-text-fill-color:var(--cal-ink2)!important;
+  font-size:19px!important;margin:0!important;line-height:1.5;white-space:nowrap;
+}
+html.theme-shared .app-shell .calendar-card .calendar-mode-switch{
+  margin:0!important;padding:3px!important;flex-shrink:0;
+  background:rgba(255,255,255,.85)!important;border:1px solid var(--cal-line)!important;
+}
+html.theme-shared .app-shell .calendar-card .calendar-mode-switch>button{
+  min-height:30px!important;padding:4px 13px!important;font-size:12.5px!important;
+  background:transparent!important;color:var(--cal-ink2)!important;
+  -webkit-text-fill-color:var(--cal-ink2)!important;
+}
+html.theme-shared .app-shell .calendar-card .calendar-mode-switch>button:is(.active,[aria-pressed="true"]){
+  background:linear-gradient(120deg,color-mix(in srgb,var(--cal-tab-start) 86%,black),var(--cal-tab-start))!important;
+  border-color:var(--cal-tab-start)!important;color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  box-shadow:0 3px 9px color-mix(in srgb,var(--cal-tab-start) 30%,transparent)!important;
+}
+/* Month nav full width under the title row, mode-tinted, chevrons visible. */
+html.theme-shared .app-shell .calendar-card .calendar-month-nav{
+  width:100%!important;background:color-mix(in srgb,var(--cal-nav) 72%,white)!important;
+  border:1px solid var(--cal-line)!important;padding:4px!important;gap:6px!important;
+}
+html.theme-shared .app-shell .calendar-card .calendar-month-nav strong,
+html.theme-shared .app-shell .calendar-card .calendar-month-nav strong small{
+  color:var(--cal-ink2)!important;-webkit-text-fill-color:var(--cal-ink2)!important;opacity:1!important;
+}
+html.theme-shared .app-shell .calendar-card .calendar-month-nav>button{
+  background:#fff!important;border:1px solid var(--cal-line)!important;
+  color:var(--cal-ink2)!important;width:34px!important;height:34px!important;min-width:34px!important;
+}
+html.theme-shared .app-shell .calendar-card .calendar-month-nav>button svg{
+  color:var(--cal-ink2)!important;stroke:var(--cal-ink2)!important;opacity:1!important;
+}
+/* Tabs row sits on the mode pastel; active keeps its solid mode colour. */
+html.theme-shared .app-shell .calendar-card .calendar-tabs-top{
+  margin-top:0!important;background:rgba(255,255,255,.55)!important;
+  border:1px solid var(--cal-line)!important;
+}
+/* Grid + selected-day summary harmonise with the mode. */
+html.theme-shared .app-shell .calendar-card .calendar-weekdays{color:var(--cal-ink2)!important;opacity:.85}
+html.theme-shared .app-shell .calendar-card .calendar-day{
+  background:rgba(255,255,255,.92)!important;border-color:color-mix(in srgb,var(--cal-line) 65%,white)!important;
+}
+html.theme-shared .app-shell .calendar-card .calendar-day.selected{
+  background:linear-gradient(145deg,color-mix(in srgb,var(--cal-tab-start) 88%,black),var(--cal-tab-start))!important;
+  border-color:var(--cal-tab-start)!important;color:#fff!important;
+}
+html.theme-shared .app-shell .calendar-card .calendar-day.selected :is(strong,span,small){
+  color:#fff!important;-webkit-text-fill-color:#fff!important;
+}
+html.theme-shared .app-shell .calendar-card>.calendar-selected-date{
+  background:linear-gradient(115deg,var(--cal-head-a),#fff 72%)!important;
+  border:1px solid var(--cal-line)!important;
+}
+html.theme-shared .app-shell .calendar-card .calendar-selected-date>strong{color:var(--cal-ink2)!important}
+/* Work form surfaces: peach/cream instead of the old blue. */
+html.theme-shared .app-shell .calendar-card.calendar-palette-work :is(.work-event-form,.work-event-item){
+  background:linear-gradient(135deg,#FFF8EC,#FFF1DC)!important;
+  border:1px solid #F0C48A!important;box-shadow:0 5px 16px rgba(217,108,18,.10)!important;
+}
+html.theme-shared .app-shell .calendar-card.calendar-palette-work .work-event-form :is(h4,label,.work-timezone-note,.work-time-human),
+html.theme-shared .app-shell .calendar-card.calendar-palette-work .work-event-item :is(strong,small,span){
+  color:#7A3E0C!important;opacity:1!important;
+}
+html.theme-shared .app-shell .calendar-card.calendar-palette-work .work-event-form .work-timezone-note{
+  background:linear-gradient(100deg,#FFEED3,#FFF6E6)!important;border-color:#F0C48A!important;
+}
+html.theme-shared .app-shell .calendar-card.calendar-palette-work .work-event-form :is(input,select,textarea){
+  border-color:#EBC08A!important;
+}
+html.theme-shared .app-shell .calendar-card.calendar-palette-work .work-quick-chips button{
+  background:linear-gradient(135deg,#FFEED3,#FFE3BC)!important;
+  border-color:#E8B877!important;color:#87400A!important;
+}
+html.theme-shared .app-shell .calendar-card.calendar-palette-work .work-event-icon{
+  background:linear-gradient(135deg,#FFE7C7,#FFD9A3)!important;
+  color:#9A520D!important;border-color:#EBC08A!important;
+}
+@media(max-width:560px){
+  html.theme-shared .app-shell .calendar-card .calendar-head h3{font-size:17px!important}
+  html.theme-shared .app-shell .calendar-card .calendar-mode-switch>button{padding:4px 10px!important}
+}
+/* Dark theme: keep mode identity, readable light ink. */
+:root[data-theme="dark"] .app-shell .calendar-card:is(.calendar-palette-events,.calendar-palette-period,.calendar-palette-work){
+  background:#21182B!important;
+}
+:root[data-theme="dark"] .app-shell .calendar-card>.calendar-head{
+  background:linear-gradient(120deg,color-mix(in srgb,var(--cal-tab-start) 34%,#21182B),#2A1F38)!important;
+}
+:root[data-theme="dark"] .app-shell .calendar-card .calendar-head h3,
+:root[data-theme="dark"] .app-shell .calendar-card .calendar-month-nav strong,
+:root[data-theme="dark"] .app-shell .calendar-card .calendar-month-nav strong small,
+:root[data-theme="dark"] .app-shell .calendar-card .calendar-selected-date>strong{
+  color:#F6EDFA!important;-webkit-text-fill-color:#F6EDFA!important;
+}
+:root[data-theme="dark"] .app-shell .calendar-card .calendar-day{background:#2A1F38!important}
+:root[data-theme="dark"] .app-shell .calendar-card>.calendar-selected-date{
+  background:linear-gradient(115deg,color-mix(in srgb,var(--cal-tab-start) 26%,#21182B),#2A1F38)!important;
+}
