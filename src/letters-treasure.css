@@ -163,3 +163,67 @@ html.theme-shared .app-shell .letter-compose-launch{
 
 /* No stray seal/stamp circle inside the opened letter sheet. */
 html.theme-shared .app-shell .letter-sheet-stamp{display:none!important}
+
+/* Letters softening, v1.0.163.0 (Kimia): rose envelope hero, softer
+   multi-colour pastels instead of intense dark magenta/blue surfaces.
+   She likes all colours — blush, lilac, sky, peach, mint and gold —
+   with dark plum ink on every light surface (eyebrow #7C2D4E is
+   7.5-8.2:1 on the hero stops; title ink #2B1230 is 14.4-15.5:1;
+   active-tab ink on its pastel stops is 12.3-12.9:1). */
+:root[data-section-theme="letters"]{
+  --section-gradient:linear-gradient(120deg,#FBCFE8 0%,#DDD6FE 52%,#BAE6FD 100%);
+  --section-on-gradient:#2B1230;
+  --section-accent:#B4235A;
+  --section-soft:#FFF5F8;--section-soft-2:#F3F0FF;
+  --section-border:rgba(196,120,160,.32);
+}
+html.theme-shared .app-shell .letters-reference-heading{
+  background:linear-gradient(120deg,#FFF1F2 0%,#FCE7F3 30%,#EDE9FE 62%,#E0F2FE 88%,#FEF3C7 100%)!important;
+  color:#2B1230!important;border:1px solid #F3C6D8!important;border-radius:26px;
+  padding:16px 18px 18px!important;
+  box-shadow:0 14px 32px rgba(180,90,140,.14)!important;
+}
+html.theme-shared .app-shell .letters-reference-heading :is(h3,strong){color:#2B1230!important}
+html.theme-shared .app-shell .letters-reference-heading :is(.letters-brandline,.eyebrow){
+  color:#7C2D4E!important;opacity:1!important;font-weight:800;
+}
+html.theme-shared .app-shell .letters-heading-envelope{
+  width:clamp(132px,34vw,188px);border-radius:16px;transform:rotate(-2deg);
+  border:3px solid rgba(255,255,255,.85);
+  box-shadow:0 12px 26px rgba(150,40,70,.28);
+}
+/* Tabs: soft pastel active state with dark ink, colourful but gentle. */
+html.theme-shared .app-shell .letters-envelope-experience :is(.letters-author-tabs,.letters-tabs){
+  background:linear-gradient(110deg,#FFF5F8,#F3F0FF 55%,#EFF9FF)!important;
+  border:1px solid #EBC9DA;border-radius:18px;padding:5px;
+}
+html.theme-shared .app-shell .letters-envelope-experience :is(.letters-author-tabs,.letters-tabs) button{
+  background:transparent!important;color:#4A3654!important;border:1px solid transparent!important;
+}
+html.theme-shared .app-shell .letters-envelope-experience :is(.letters-author-tabs,.letters-tabs) button.active{
+  background:linear-gradient(120deg,#FBCFE8,#DDD6FE 55%,#BAE6FD)!important;
+  color:#2B1230!important;border:1px solid #D8A7C3!important;
+  box-shadow:0 6px 16px rgba(180,90,140,.18)!important;font-weight:850;
+}
+/* Count badge + collection heading accents soften too. */
+html.theme-shared .app-shell .letters-envelope-experience .letter-count{
+  background:linear-gradient(120deg,#FCE7F3,#EDE9FE)!important;color:#7C2D4E!important;
+  border:1px solid #EBC9DA;
+}
+/* Letter cards: harmonious pastel tints, envelope stays focal. */
+html.theme-shared .app-shell .postcard-kimia{background:linear-gradient(160deg,#FFF7FA,#FCE7F3 60%,#FFF1E6)!important;border-color:#F3B8D4!important}
+html.theme-shared .app-shell .postcard-ramin{background:linear-gradient(160deg,#F5FBFF,#E0F2FE 55%,#ECFDF5)!important;border-color:#A8D8F0!important}
+html.theme-shared .app-shell .letter-envelope-card:nth-child(3n) .love-postcard{background:linear-gradient(160deg,#FFFBEB,#FCE7F3 55%,#EDE9FE)!important}
+html.theme-shared .app-shell .letter-envelope-card:nth-child(3n+1) .love-postcard{background:linear-gradient(160deg,#F0FDF9,#E0F2FE 55%,#FCE7F3)!important}
+/* Status pill, open hint, compose launch + primary: soft, dark ink. */
+html.theme-shared .app-shell .letters-envelope-experience :is(.postcard-status,.envelope-open-hint,.letter-compose-launch),
+html.theme-shared .app-shell .letters-envelope-experience .letter-compose-sheet .primary-button{
+  background:linear-gradient(120deg,#F9A8D4,#C4B5FD 55%,#7DD3FC)!important;
+  color:#2B1230!important;-webkit-text-fill-color:#2B1230!important;
+  border:1px solid rgba(180,90,140,.35)!important;
+  box-shadow:0 8px 18px rgba(180,90,140,.20)!important;
+}
+@media(max-width:480px){
+  html.theme-shared .app-shell .letters-heading-envelope{width:clamp(118px,36vw,150px)}
+  html.theme-shared .app-shell .letters-reference-heading{padding:14px!important}
+}
