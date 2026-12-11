@@ -1357,7 +1357,7 @@ export default function App() {
         <button type="button" role="tab" aria-selected={calendarTab==='period'} className={calendarTab==='period'?'active':''} onClick={()=>setCalendarTab('period')}><HeartPulse size={17}/><span>{tr('پریود و PMS','Period & PMS')}</span></button>
         <button type="button" role="tab" aria-selected={calendarTab==='work'} className={calendarTab==='work'?'active':''} onClick={()=>setCalendarTab('work')}><BriefcaseBusiness size={17}/><span>{tr('کار و جلسه','Work & meetings')}</span></button>
       </div></div>
-      <div className="calendar-weekdays" dir={calendarMode==='persian'?'rtl':'ltr'}>{(calendarMode==='persian'?['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه']:['Mon','Tue','Wed','Thu','Fri','Sat','Sun']).map((day,index)=><span key={index}>{calendarMode==='persian'?day.slice(0,1):day}</span>)}</div>
+      <div className="calendar-weekdays" dir={calendarMode==='persian'?'rtl':'ltr'}>{(calendarMode==='persian'?['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه']:['Mon','Tue','Wed','Thu','Fri','Sat','Sun']).map((day,index)=><span key={index}>{day}</span>)}</div>
       <div className="calendar-grid" dir={calendarMode==='persian'?'rtl':'ltr'}>
         {Array.from({ length: monthCells.offset }, (_, index) => <span className="calendar-blank" key={'blank-'+index}/>)}
         {monthCells.days.map((day) => {

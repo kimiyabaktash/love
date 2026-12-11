@@ -91,3 +91,26 @@ html body .app-shell section.calendar-card .work-event-item>div{flex:1 1 180px!i
   html body .app-shell section.calendar-card{padding:12px!important}
   html body .app-shell section.calendar-card .calendar-head{padding:10px!important}
 }
+
+/* Calendar tab icons (1.0.247.0, screenshot 1000069469): old overrides
+   set fill:currentColor on every child, turning Lucide outline icons
+   into solid white blobs. Force outline rendering in both states. */
+html body .app-shell section.calendar-card .calendar-tabs-top>button>svg,
+html body .app-shell section.calendar-card .calendar-tabs-top>button>svg *{
+  fill:none!important;stroke:currentColor!important;stroke-width:2!important;
+  stroke-linecap:round!important;stroke-linejoin:round!important;opacity:1!important;
+}
+html body .app-shell section.calendar-card .calendar-tabs-top>button:not(.active)>svg{
+  color:#6B3555!important;
+}
+html body .app-shell section.calendar-card .calendar-tabs-top>button:is(.active,[aria-selected="true"])>svg{
+  color:#FFFFFF!important;
+}
+
+/* Full weekday names (1.0.248.0): one line inside each column. */
+html body .app-shell section.calendar-card .calendar-weekdays>span{
+  display:block!important;min-width:0!important;text-align:center!important;
+  white-space:nowrap!important;overflow:visible!important;
+  font-size:clamp(9px,2.7vw,11.5px)!important;font-weight:800!important;
+  line-height:1.6!important;letter-spacing:-.02em!important;
+}
