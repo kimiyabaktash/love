@@ -1,0 +1,59 @@
+/* Couple-fun softening: no dark purple, wheel palette pastels, dark readable text. Imported last. */
+html.theme-shared body .app-shell .couple-fun .fun-hero{
+  background:linear-gradient(120deg,#FFF7ED,#FCE7F3 45%,#ECFDF5 80%,#E0F2FE)!important;
+  border:1.5px solid #F5D9A8!important;color:#2B1230!important;padding:14px 16px!important;
+}
+html.theme-shared body .app-shell .couple-fun .fun-hero :is(h3,p,span,small){color:#2B1230!important}
+html.theme-shared body .app-shell .couple-fun .fun-hero p{color:#5B4B68!important}
+html.theme-shared body .app-shell .couple-fun .quiz-hero{padding:16px!important}
+html.theme-shared body .app-shell .couple-fun .quiz-hero h3{font-size:1.35rem!important;line-height:1.5!important}
+/* Primary buttons in fun: saturated pink/orange with white, never purple */
+html.theme-shared body .app-shell .couple-fun .primary-button,
+html.theme-shared body .app-shell .couple-fun .wheel-spin-button,
+html.theme-shared body .app-shell .couple-fun .quiz-compare-button{
+  background:linear-gradient(110deg,#F472B6,#FB923C)!important;color:#fff!important;border:none!important;
+  font-weight:900!important;opacity:1!important;box-shadow:0 8px 20px rgba(244,114,182,.35)!important;
+}
+html.theme-shared body .app-shell .couple-fun .primary-button :is(svg,span){color:#fff!important;opacity:1!important}
+html.theme-shared body .app-shell .couple-fun .primary-button:disabled{
+  background:linear-gradient(110deg,#FBCFE8,#FED7AA)!important;color:#7C2D4E!important;box-shadow:none!important;
+}
+html.theme-shared body .app-shell .couple-fun .primary-button:disabled :is(svg,span){color:#7C2D4E!important}
+/* Wheel category tabs */
+html.theme-shared body .app-shell .couple-fun .wheel-category-tabs button{
+  background:#FFFDF5!important;color:#4A2B3F!important;border:1.5px solid #F5D9A8!important;font-weight:850!important;
+}
+html.theme-shared body .app-shell .couple-fun .wheel-category-tabs button.active{
+  background:linear-gradient(110deg,#FDE68A,#FDBA74 55%,#F9A8D4)!important;color:#431407!important;border-color:#F59E0B!important;
+}
+/* Dispute opinions: Kimia pink, Ramin real sky blue */
+html.theme-shared body .app-shell .couple-fun .dispute-editors .kimia-opinion,
+html.theme-shared body .app-shell .couple-fun .dispute-card .kimia-opinion{
+  background:linear-gradient(145deg,#FFF0F7,#FCE7F3)!important;border:1.5px solid #F3C6D8!important;color:#2B1230!important;
+}
+html.theme-shared body .app-shell .couple-fun .dispute-editors .ramin-opinion,
+html.theme-shared body .app-shell .couple-fun .dispute-card .ramin-opinion{
+  background:linear-gradient(145deg,#EFF9FF,#BAE6FD)!important;border:1.5px solid #7DD3FC!important;color:#0C2D48!important;
+}
+html.theme-shared body .app-shell .couple-fun .dispute-editors .ramin-opinion span,
+html.theme-shared body .app-shell .couple-fun .dispute-card .ramin-opinion b{color:#0369A1!important}
+html.theme-shared body .app-shell .couple-fun .dispute-editors .kimia-opinion span,
+html.theme-shared body .app-shell .couple-fun .dispute-card .kimia-opinion b{color:#BE185D!important}
+html.theme-shared body .app-shell .couple-fun .dispute-card.solved{
+  background:linear-gradient(145deg,#ECFDF5,#FCE7F3)!important;border:1.5px solid #6EE7B7!important;opacity:.92;
+}
+.dispute-solved-badge{background:#D1FAE5;color:#065F46;border:1px solid #6EE7B7;border-radius:99px;padding:3px 10px;font-size:.78rem;font-weight:900;white-space:nowrap}
+/* Quiz edit actions */
+.quiz-question-actions{display:inline-flex;gap:6px;margin-inline-start:auto}
+.quiz-question-actions button{width:32px;height:32px;border-radius:10px;border:1.5px solid #F3C6D8;background:#FFF0F7;color:#BE185D;display:grid;place-items:center;cursor:pointer}
+.quiz-question-actions button:last-child{border-color:#FECDD3;background:#FFF1F2;color:#E11D48}
+html.theme-shared body .app-shell .couple-fun .quiz-question-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+html.theme-shared body .app-shell .couple-fun .quiz-custom-toggle{display:flex;gap:8px;flex-wrap:wrap}
+/* Wheel legend full labels */
+.wheel-legend{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}
+.wheel-legend span{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1.5px solid #F1E6F5;border-radius:99px;padding:4px 10px;font-size:.8rem;font-weight:750;color:#2B1230}
+.wheel-legend i{width:12px;height:12px;border-radius:50%;flex:0 0 auto;border:1px solid rgba(0,0,0,.08)}
+/* Dark theme keep readable, no purple slabs */
+:root[data-theme="dark"] body .app-shell .couple-fun .fun-hero{background:linear-gradient(120deg,#3A2A20,#40243A 50%,#1E3448)!important}
+:root[data-theme="dark"] body .app-shell .couple-fun .fun-hero :is(h3,p,span,small){color:#FDF2F8!important}
+:root[data-theme="dark"] body .app-shell .couple-fun .wheel-legend span{background:#2A2136;color:#F3EAF5;border-color:#51405C}

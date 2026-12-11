@@ -1,7 +1,7 @@
 export type Mood = { id: string; owner: string; creator?: 'Kimia' | 'Ramin'; userId?: 'Kimia' | 'Ramin'; emoji: string; label: string; note: string; createdAt: string }
 export type RelationshipLog = { id: string; feeling: string; gratitude: string; plan: string; createdAt: string }
 export type Dream = { id: string; title: string; done: boolean; author?: 'Kimia' | 'Ramin'; createdAt: string; doneAt?: string }
-export type QuizQuestion = { id: string; packId: string; fa: string; en: string; optionsFa: string[]; optionsEn: string[] }
+export type QuizQuestion = { id: string; packId: string; fa: string; en: string; optionsFa: string[]; optionsEn: string[]; hidden?: boolean }
 export type MemoryAlbum = { id: string; title: string; createdAt: string }
 export type Memory = { id: string; title: string; note: string; author?: 'Kimia' | 'Ramin'; createdAt: string; albumId?: string; photos?: string[] }
 export type CalendarEvent = { id: string; title: string; note: string; date: string; startAt?: string; timeZone?: string; createdAt: string }
