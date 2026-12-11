@@ -1,99 +1,65 @@
-/* کشویی «قلب خانه و ده بخش» — collapsed: one row of 11 colorful icon
-   circles (خانه heart bigger, centre); tap handle slides panel up to
-   two rows of tiles. Attached to bottom, no backdrop. */
-html.theme-shared .app-shell{padding-bottom:calc(122px + env(safe-area-inset-bottom,0px))!important}
-html.theme-shared .app-shell .bottom-nav.bottom-nav-drawer{
-  display:block!important;flex-wrap:nowrap!important;overflow:visible!important;max-height:none!important;
+/* قلبِ منو — the pink heart itself is the menu toggle (no drawer handle).
+   Collapsed: only the heart button sits centred at the bottom.
+   Tap heart: tiles panel expands above it; tap heart again: collapses. */
+html.theme-shared .app-shell{padding-bottom:calc(118px + env(safe-area-inset-bottom,0px))!important}
+html.theme-shared .app-shell .nav-heart-backdrop{
+  position:fixed;inset:0;z-index:4;border:0;padding:0;cursor:pointer;
+  background:rgba(74,36,86,.16);backdrop-filter:blur(2px);
+  -webkit-tap-highlight-color:transparent;
+}
+html.theme-shared .app-shell .bottom-nav.bottom-nav-heartmenu{
+  display:flex!important;flex-direction:column;align-items:center;flex-wrap:nowrap!important;
+  overflow:visible!important;max-height:none!important;
   width:min(600px,calc(100% - 12px))!important;
   bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;
-  padding:12px 6px 7px!important;border-radius:24px!important;
-  background:linear-gradient(170deg,rgba(255,247,251,.97),rgba(245,240,255,.97) 55%,rgba(239,248,255,.97))!important;
-  border:1.5px solid rgba(236,72,153,.28)!important;
-  box-shadow:0 14px 38px rgba(90,50,120,.22)!important;
-  transition:padding .35s ease;
+  padding:0!important;border-radius:0!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  backdrop-filter:none!important;pointer-events:none;
 }
-html.theme-shared .app-shell .bottom-nav-drawer.is-open{padding-top:40px!important}
-html.theme-shared .app-shell .nav-drawer-handle{
-  position:absolute;top:-13px;left:50%;transform:translateX(-50%);z-index:3;
-  border:0;background:transparent;cursor:pointer;padding:4px 14px;font:inherit;
-  -webkit-tap-highlight-color:transparent;
-}
-html.theme-shared .app-shell .nav-handle-pill{
-  display:flex;align-items:center;justify-content:center;width:52px;height:20px;border-radius:99px;
-  background:linear-gradient(120deg,#fbcfe8,#ddd6fe);color:#9d174d;
-  border:1.5px solid rgba(255,255,255,.9);box-shadow:0 4px 12px rgba(219,39,119,.28);
-}
-html.theme-shared .app-shell .nav-mini-row{
-  display:grid;grid-template-columns:repeat(11,minmax(0,1fr));align-items:end;gap:1px;
-  max-height:96px;opacity:1;overflow:hidden;
-  transition:max-height .35s ease,opacity .25s ease;
-}
-html.theme-shared .app-shell .bottom-nav-drawer.is-open .nav-mini-row{max-height:0;opacity:0;pointer-events:none}
-html.theme-shared .app-shell .nav-mini{
-  min-width:0;border:0;background:transparent;cursor:pointer;font:inherit;padding:2px 0 0;
-  display:flex;flex-direction:column;align-items:center;gap:2px;
-  -webkit-tap-highlight-color:transparent;
-}
-html.theme-shared .app-shell .nav-mini-circle{
-  position:relative;width:31px;height:31px;border-radius:50%;display:grid;place-items:center;flex:none;
-  color:#4b2a5e;border:1.5px solid rgba(255,255,255,.9);
-  box-shadow:0 3px 8px rgba(90,50,120,.14);transition:transform .15s ease;
-}
-html.theme-shared .app-shell .nav-mini-label{
-  font-size:8.5px;font-weight:700;line-height:1.25;color:#33203f;text-align:center;
-  max-width:100%;overflow-wrap:break-word;
-}
-html.theme-shared .app-shell .nav-mini:active .nav-mini-circle{transform:scale(.92)}
-html.theme-shared .app-shell .nav-mini.active .nav-mini-circle{box-shadow:0 0 0 2.5px #ec4899,0 5px 12px rgba(219,39,119,.3)}
-html.theme-shared .app-shell .nav-mini.active .nav-mini-label{font-weight:900;color:#9d174d}
-html.theme-shared .app-shell .nav-mini-home .nav-mini-circle{
-  width:46px;height:46px;color:#fff;
-  background:linear-gradient(145deg,#fbcfe8,#f472b6 55%,#db2777)!important;
-  box-shadow:0 8px 20px rgba(219,39,119,.38),inset 0 0 0 2.5px rgba(255,255,255,.85);
-}
-html.theme-shared .app-shell .nav-mini-home .nav-mini-label{font-size:10px;font-weight:900;color:#9d174d}
-html.theme-shared .app-shell .nav-heart-home-icon{position:absolute;color:#be185d}
-html.theme-shared .app-shell .nav-mini-mood .nav-mini-circle{background:linear-gradient(150deg,#fde68a,#fbcfe8)}
-html.theme-shared .app-shell .nav-mini-memories .nav-mini-circle{background:linear-gradient(150deg,#fed7aa,#fbcfe8)}
-html.theme-shared .app-shell .nav-mini-fun .nav-mini-circle{background:linear-gradient(150deg,#fde68a,#a7f3d0)}
-html.theme-shared .app-shell .nav-mini-dreams .nav-mini-circle{background:linear-gradient(150deg,#ddd6fe,#bae6fd)}
-html.theme-shared .app-shell .nav-mini-love .nav-mini-circle{background:linear-gradient(150deg,#f9a8d4,#fde68a)}
-html.theme-shared .app-shell .nav-mini-music .nav-mini-circle{background:linear-gradient(150deg,#99f6e4,#bae6fd)}
-html.theme-shared .app-shell .nav-mini-dates .nav-mini-circle{background:linear-gradient(150deg,#ddd6fe,#fbcfe8)}
-html.theme-shared .app-shell .nav-mini-money .nav-mini-circle{background:linear-gradient(150deg,#a7f3d0,#fef08a)}
-html.theme-shared .app-shell .nav-mini-shared .nav-mini-circle{background:linear-gradient(150deg,#f9a8d4,#bae6fd)}
-html.theme-shared .app-shell .nav-mini-settings .nav-mini-circle{background:linear-gradient(150deg,#e0e7ff,#fbcfe8)}
-html.theme-shared .app-shell .nav-expanded-panel{
-  max-height:0;opacity:0;overflow:hidden;pointer-events:none;
-  transition:max-height .38s ease,opacity .28s ease;
-}
-html.theme-shared .app-shell .bottom-nav-drawer.is-open .nav-expanded-panel{max-height:240px;opacity:1;pointer-events:auto}
-html.theme-shared .app-shell .nav-home-heart{
-  position:absolute;top:-26px;left:50%;transform:translateX(-50%);z-index:2;
+html.theme-shared .app-shell .nav-heart-toggle{
+  position:relative;z-index:2;pointer-events:auto;
   display:flex;flex-direction:column;align-items:center;gap:1px;
   border:0;background:transparent;cursor:pointer;padding:0;font:inherit;
+  margin-bottom:-30px;
   -webkit-tap-highlight-color:transparent;
-  opacity:0;pointer-events:none;transition:opacity .25s ease;
 }
-html.theme-shared .app-shell .bottom-nav-drawer.is-open .nav-home-heart{opacity:1;pointer-events:auto}
+html.theme-shared .app-shell .bottom-nav-heartmenu.is-closed .nav-heart-toggle{margin-bottom:0}
 html.theme-shared .app-shell .nav-heart-badge{
-  position:relative;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;
+  position:relative;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;
   background:linear-gradient(145deg,#fbcfe8,#f472b6 55%,#db2777);
-  color:#fff;box-shadow:0 8px 20px rgba(219,39,119,.38),inset 0 0 0 2.5px rgba(255,255,255,.85);
-  transition:transform .15s ease;
+  color:#fff;box-shadow:0 10px 24px rgba(219,39,119,.42),inset 0 0 0 2.5px rgba(255,255,255,.85);
+  transition:transform .2s ease,box-shadow .2s ease;
 }
-html.theme-shared .app-shell .nav-home-label{
-  font-size:11px;font-weight:800;color:#9d174d;line-height:1.4;
-  background:rgba(255,255,255,.92);border-radius:99px;padding:0 10px;
-  box-shadow:0 2px 8px rgba(90,50,120,.14);
+html.theme-shared .app-shell .nav-heart-toggle:active .nav-heart-badge{transform:scale(.93)}
+html.theme-shared .app-shell .bottom-nav-heartmenu.is-open .nav-heart-badge{
+  transform:scale(1.06);
+  box-shadow:0 12px 28px rgba(219,39,119,.52),inset 0 0 0 2.5px #fff,0 0 0 3.5px rgba(236,72,153,.55);
 }
-html.theme-shared .app-shell .nav-home-heart.active .nav-heart-badge{
-  transform:scale(1.07);
-  box-shadow:0 10px 24px rgba(219,39,119,.5),inset 0 0 0 2.5px #fff,0 0 0 3px rgba(236,72,153,.55);
+html.theme-shared .app-shell .nav-heart-home-icon{position:absolute;color:#be185d}
+html.theme-shared .app-shell .nav-heart-label{
+  font-size:11px;font-weight:900;color:#9d174d;line-height:1.5;white-space:nowrap;
+  background:rgba(255,255,255,.94);border-radius:99px;padding:0 12px;
+  box-shadow:0 3px 10px rgba(90,50,120,.18);
 }
-html.theme-shared .app-shell .nav-tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+html.theme-shared .app-shell .nav-heart-panel{
+  pointer-events:auto;width:100%;
+  background:linear-gradient(170deg,rgba(255,247,251,.98),rgba(245,240,255,.98) 55%,rgba(239,248,255,.98));
+  border:1.5px solid rgba(236,72,153,.28);border-radius:24px;
+  box-shadow:0 14px 38px rgba(90,50,120,.22);
+  padding:38px 7px 8px;
+  max-height:0;opacity:0;overflow:hidden;visibility:hidden;
+  transform:translateY(18px) scale(.97);transform-origin:50% 100%;
+  transition:max-height .38s ease,opacity .28s ease,transform .38s ease,visibility 0s linear .38s;
+}
+html.theme-shared .app-shell .bottom-nav-heartmenu.is-open .nav-heart-panel{
+  max-height:260px;opacity:1;visibility:visible;
+  transform:translateY(0) scale(1);
+  transition:max-height .38s ease,opacity .28s ease,transform .38s ease;
+}
+html.theme-shared .app-shell .nav-tiles{display:flex;flex-wrap:wrap;gap:5px}
 html.theme-shared .app-shell .nav-tile{
-  min-width:0;min-height:52px;border:1.5px solid rgba(255,255,255,.85);border-radius:15px;
+  flex:1 1 calc(16.66% - 5px);min-width:0;min-height:54px;
+  border:1.5px solid rgba(255,255,255,.85);border-radius:15px;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
   padding:4px 1px;font:inherit;font-size:10px;font-weight:700;line-height:1.3;
   color:#33203f!important;cursor:pointer;box-shadow:0 3px 9px rgba(90,50,120,.10);
@@ -108,6 +74,7 @@ html.theme-shared .app-shell .nav-tile.active{
   transform:translateY(-1px);
 }
 html.theme-shared .app-shell .nav-tile.active svg{color:#9d174d!important}
+html.theme-shared .app-shell .nav-tile-home{background:linear-gradient(150deg,#f9a8d4,#fbcfe8)!important}
 html.theme-shared .app-shell .nav-tile-mood{background:linear-gradient(150deg,#fde68a,#fbcfe8)!important}
 html.theme-shared .app-shell .nav-tile-memories{background:linear-gradient(150deg,#fed7aa,#fbcfe8)!important}
 html.theme-shared .app-shell .nav-tile-fun{background:linear-gradient(150deg,#fde68a,#a7f3d0)!important}
@@ -118,19 +85,15 @@ html.theme-shared .app-shell .nav-tile-dates{background:linear-gradient(150deg,#
 html.theme-shared .app-shell .nav-tile-money{background:linear-gradient(150deg,#a7f3d0,#fef08a)!important}
 html.theme-shared .app-shell .nav-tile-shared{background:linear-gradient(150deg,#f9a8d4,#bae6fd)!important}
 html.theme-shared .app-shell .nav-tile-settings{background:linear-gradient(150deg,#e0e7ff,#fbcfe8)!important}
-html[data-theme="dark"] .app-shell .bottom-nav.bottom-nav-drawer{
-  background:linear-gradient(170deg,rgba(52,28,64,.97),rgba(38,24,58,.97) 55%,rgba(26,34,58,.97))!important;
-  border-color:rgba(244,114,182,.45)!important;
+html[data-theme="dark"] .app-shell .nav-heart-panel{
+  background:linear-gradient(170deg,rgba(52,28,64,.98),rgba(38,24,58,.98) 55%,rgba(26,34,58,.98));
+  border-color:rgba(244,114,182,.45);
 }
-html[data-theme="dark"] .app-shell .nav-mini-label{color:#f5e6f0}
-html[data-theme="dark"] .app-shell .nav-mini.active .nav-mini-label{color:#f9a8d4}
+html[data-theme="dark"] .app-shell .nav-heart-label{background:rgba(52,28,64,.95);color:#f9a8d4}
 @media(min-width:700px){
-  html.theme-shared .app-shell .nav-tile{min-height:54px;font-size:11px}
-  html.theme-shared .app-shell .nav-mini-circle{width:36px;height:36px}
-  html.theme-shared .app-shell .nav-mini-home .nav-mini-circle{width:50px;height:50px}
-  html.theme-shared .app-shell .nav-mini-label{font-size:9.5px}
+  html.theme-shared .app-shell .nav-tile{min-height:56px;font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){
-  html.theme-shared .app-shell .nav-mini-row,
-  html.theme-shared .app-shell .nav-expanded-panel{transition:none}
+  html.theme-shared .app-shell .nav-heart-panel,
+  html.theme-shared .app-shell .nav-heart-badge{transition:none}
 }

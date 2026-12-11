@@ -1,3 +1,6 @@
+## 1.0.184.0
+- Heart-as-menu bottom nav (Kimia: «روی قلبه بزنیم قلبه حکم منو رو داشته باشه»): drawer handle pill/chevron removed entirely; collapsed = only centred pink heart toggle button with «بخش‌ها» label (+ current section name when not home), no bar, content space freed. Tap heart expands tiles panel (all 11 sections incl. خانه tile + کارت‌های عشق, two rows 6+5, active ring) with smooth expand/fade from heart; tap heart again / select section / Escape / outside tap collapses back into heart. Heart stays visible above panel with open-state ring/scale, aria-expanded/labels, safe-area, dark theme, first visit expanded then preference remembered. PWA cache v184.
+
 ## 1.0.183.0
 - Collapsible drawer bottom nav (approved preview): collapsed = one row of 11 colorful icon circles + tiny labels, خانه pink heart bigger centre, handle pill + chevron on top edge; tap handle slides panel up (attached, no backdrop) to heart badge + 10 tiles in two rows (5+5), select/Escape/handle collapses. Smooth max-height/opacity transition, aria-expanded, safe-area, dark theme, first visit expanded then preference remembered (us-nav-drawer). New own tab «کارت‌های عشق» (Gift icon, pink/gold): love cards + scratch gift + private sticker vault moved from home into section 'love', activity deep link retargeted, all data/functionality preserved.
 
