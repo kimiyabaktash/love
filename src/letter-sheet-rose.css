@@ -14,9 +14,14 @@
   color:var(--sheet-ink)!important;text-align:center;
 }
 .app-shell .letters-envelope-experience .letter-sheet.letter-sheet-rose.sheet-ramin{--sheet-accent:#0284C7;--sheet-soft:#EFF8FF}
-.app-shell .letter-sheet-rose .letter-rose{position:absolute;width:118px;height:auto;pointer-events:none;opacity:.95;z-index:0}
+/* One clean rose crop serves both corners (the old bottom-right crop had
+   a shadow band and clipped gold frame lines baked into the image).
+   Feathered masks melt the crop edges into the paper. */
+.app-shell .letter-sheet-rose .letter-rose{position:absolute;width:118px;height:auto;pointer-events:none;opacity:.95;z-index:0;
+  -webkit-mask-image:radial-gradient(ellipse 115% 115% at 0% 0%,#000 58%,transparent 82%);
+  mask-image:radial-gradient(ellipse 115% 115% at 0% 0%,#000 58%,transparent 82%)}
 .app-shell .letter-sheet-rose .letter-rose-tl{top:0;left:0}
-.app-shell .letter-sheet-rose .letter-rose-br{bottom:0;right:0}
+.app-shell .letter-sheet-rose .letter-rose-br{bottom:0;right:0;transform:rotate(180deg)}
 .app-shell .letter-sheet-rose>*:not(.letter-rose){position:relative;z-index:1}
 .app-shell .letters-envelope-experience .letter-sheet-rose .letter-sheet-heading{
   display:flex;flex-direction:column;align-items:center;gap:10px;padding:0;color:#9A6B4F!important;

@@ -1,6 +1,6 @@
 import { ENVELOPE_EVERYDAY, ENVELOPE_FUTURE, ENVELOPE_KIMIA, ENVELOPE_RAMIN } from './envelope-assets'
 import { ENVELOPE_MODELS, envelopeModelById } from './envelope-models'
-import { LETTER_ROSE_BR, LETTER_ROSE_TL } from './letter-sheet-ornaments'
+import { LETTER_ROSE_TL } from './letter-sheet-ornaments'
 import { HAFEZ_FALS, dailyHafezIndex } from './hafez-fal'
 import { HAFEZ_ORNAMENTS } from './hafez-ornaments'
 import { STICKERS, STICKER_CATEGORIES, stickerById, type StickerCategoryId, type StickerDef } from './sticker-manifest'
@@ -1450,7 +1450,7 @@ export default function App() {
                 </button>}
                 {false&&<div className="letter-audio-teaser" aria-label={tr('پیام صوتی دونفره','A shared voice note')}><span className="letter-audio-wave" aria-hidden="true">{Array.from({length:23},(_,i)=><i key={i} style={{height:(7+((i*13)%17))+'px'}}/>)}</span><small>{tr('پیام صوتی دونفره','A shared voice note')}</small></div>}{isOpen&&<div className="letter-sheet-wrap letter-sheet-reveal" ref={el=>{if(el&&!el.dataset.shown){el.dataset.shown='1';setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'start'}),900)}}} dir={language==='fa'?'rtl':'ltr'}>
                   <div className={'letter-sheet letter-sheet-rose sheet-model-'+(item.sheetModel??'rose')+' '+(author==='Kimia'?'sheet-kimia':'sheet-ramin')}>
-                    {(item.sheetModel??'rose')==='rose'&&<><img className="letter-rose letter-rose-tl" src={LETTER_ROSE_TL} alt="" aria-hidden="true"/><img className="letter-rose letter-rose-br" src={LETTER_ROSE_BR} alt="" aria-hidden="true"/></>}
+                    {(item.sheetModel??'rose')==='rose'&&<><img className="letter-rose letter-rose-tl" src={LETTER_ROSE_TL} alt="" aria-hidden="true"/><img className="letter-rose letter-rose-br" src={LETTER_ROSE_TL} alt="" aria-hidden="true"/></>}
                                         <div className="letter-sheet-heading"><span>{tr('برای تو، با تمام عشق','FOR YOU, WITH LOVE')}</span><time>{letterWrittenLabel(item,language)}</time></div>
                     <h6>{item.title}</h6>
                     <p className="letter-sheet-body">{item.body}</p>
