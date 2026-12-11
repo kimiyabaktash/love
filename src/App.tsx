@@ -239,7 +239,9 @@ type Section = 'home' | 'mood' | 'memories' | 'fun' | 'dreams' | 'love' | 'music
 export default function App() {
   const [section, setSection] = useState<Section>('home')
   const [navOpen, setNavOpen] = useState<boolean>(() => localStorage.getItem('us-nav-drawer') !== 'collapsed')
-  const setNavDrawer = (open: boolean) => { setNavOpen(open); localStorage.setItem('us-nav-drawer', open ? 'expanded' : 'collapsed') }
+  const [heartTooltip, setHeartTooltip] = useState<'visible' | 'fading' | 'hidden'>('visible')
+  useEffect(() => { const fade = window.setTimeout(() => setHeartTooltip('fading'), 3000); const hide = window.setTimeout(() => setHeartTooltip('hidden'), 3400); return () => { window.clearTimeout(fade); window.clearTimeout(hide) } }, [])
+  const setNavDrawer = (open: boolean) => { setHeartTooltip('hidden'); setNavOpen(open); localStorage.setItem('us-nav-drawer', open ? 'expanded' : 'collapsed') }
   useEffect(() => { if (!navOpen) return; const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setNavDrawer(false) }; window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey) }, [navOpen])
   const [language, setLanguage] = useState<'fa' | 'en'>(() => (localStorage.getItem('us-language') as 'fa' | 'en') || 'fa')
   const [profile, setProfile] = useState<'Kimia'|'Ramin'>(() => localStorage.getItem('us-profile') === 'Ramin' ? 'Ramin' : 'Kimia')
@@ -1475,9 +1477,9 @@ export default function App() {
     {(() => { const goSection = (id: typeof section) => { if (id === 'shared') setSharedTab('letters'); setSection(id); setNavDrawer(false) }; return (<>
     {navOpen && <button type="button" className="nav-heart-backdrop" aria-hidden="true" tabIndex={-1} onClick={() => setNavDrawer(false)}/>}
     <nav className={'bottom-nav bottom-nav-heartmenu ' + (navOpen ? 'is-open' : 'is-closed')} aria-label={tr('بخش‌های برنامه','All app sections')}>
-      <button type="button" className={'nav-heart-toggle' + (section === 'home' ? ' is-home' : '')} aria-expanded={navOpen} aria-label={navOpen ? tr('بستن منوی عشق','Close love menu') : tr('باز کردن منوی عشق','Open love menu')} onClick={() => setNavDrawer(!navOpen)}>
+      <button type="button" className={'nav-heart-toggle' + (section === 'home' ? ' is-home' : '')} aria-expanded={navOpen} aria-label={tr('منوی عشق','Love menu')} onClick={() => setNavDrawer(!navOpen)}>
         <span className="nav-heart-badge" aria-hidden="true"><Heart size={44} fill="currentColor"/><Home size={16} className="nav-heart-home-icon"/></span>
-        <span className="nav-heart-label"><span className="nav-heart-label-text">{navOpen ? tr('بستن','Close') : tr('منوی عشق','Love menu')}</span><span className="nav-heart-label-emoji" aria-hidden="true">💗</span></span>
+        {heartTooltip !== 'hidden' && <span className={'nav-heart-label nav-heart-tooltip' + (heartTooltip === 'fading' ? ' is-fading' : '')} role="tooltip"><span className="nav-heart-label-text">{tr('منوی عشق','Love menu')}</span><span className="nav-heart-label-emoji" aria-hidden="true">💗</span></span>}
       </button>
       <div className="nav-heart-panel" aria-hidden={!navOpen}>
         <div className="nav-tiles">

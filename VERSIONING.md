@@ -1,3 +1,6 @@
+## 1.0.203.0
+- Heart-menu label is now a one-time entry tooltip: «منوی عشق 💗» shows for 3 seconds on app entry, fades and is removed (tap hides it sooner); no «بستن» label in any state, heart alone otherwise. Tooltip absolutely positioned so removal does not shift the heart. PWA cache v203.
+
 ## 1.0.202.0
 - Heart-menu label proportion/alignment fix: fixed-width (76px) pill exactly centered under the 62px heart badge in both states; label split into text + emoji flex group, centered with symmetric padding and 4px gap (no RTL separation). New src/heart-label.css imported last. PWA cache v201.
 

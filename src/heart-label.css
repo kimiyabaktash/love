@@ -1,4 +1,4 @@
-/* v1.0.201.0 — heart-menu label proportion (Kimia screenshot 22:24).
+/* v1.0.203.0 — heart-menu label proportion (Kimia screenshot 22:24).
    Imported last: outranks care-support/calendar-cleanup label rules.
    Problem: pill looked wider/offset and «بستن» sat right with the emoji far
    left — plain RTL inline text inside a fit-content pill.
@@ -33,3 +33,15 @@ html body .app-shell .bottom-nav-heartmenu .nav-heart-label-emoji{
   display:inline-block!important;flex:none!important;line-height:1!important;
   font-size:11px!important;
 }
+
+/* v1.0.203.0 — label is now a one-time entry tooltip: «منوی عشق 💗» shows
+   for 3s on app entry, fades out and is removed; no «بستن» label ever.
+   Absolutely positioned so its removal never shifts the heart. */
+html body .app-shell .bottom-nav-heartmenu .nav-heart-toggle{position:relative!important}
+html body .app-shell .bottom-nav-heartmenu .nav-heart-tooltip{
+  position:absolute!important;top:calc(100% + 1px)!important;left:50%!important;
+  transform:translateX(-50%)!important;margin:0!important;
+  pointer-events:none!important;opacity:1!important;
+  transition:opacity .4s ease!important;z-index:5!important;
+}
+html body .app-shell .bottom-nav-heartmenu .nav-heart-tooltip.is-fading{opacity:0!important}
