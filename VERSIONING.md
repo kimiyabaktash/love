@@ -1,3 +1,7 @@
+## 1.0.216.0
+
+- Full audit; softened dark purple couple calendar and added horizontal-overflow guard.
+
 ## 1.0.215.0
 
 - Simplified settings theme: removed quick swatches and free global accent/background pickers that could clash with per-section themes; kept four harmonious presets and dark mode. Legacy custom choices reset to balanced default. PWA cache v215.

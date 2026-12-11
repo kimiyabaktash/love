@@ -76,3 +76,11 @@
  .app-shell .memory-library .album-garden-arch h3{font-size:23px!important}
  .app-shell .album-season-scene{font-size:22px;letter-spacing:5px}
 }
+
+/* v1.0.216.0 full audit: soften dark purple couple-calendar, overflow guard */
+html,body{overflow-x:hidden!important}
+html body .app-shell section.calendar-card.calendar-palette-events .calendar-mode-switch>button.active,
+html body .app-shell section.calendar-card.calendar-palette-events .calendar-day.selected{
+ background:linear-gradient(120deg,#c4b5fd,#f9a8d4)!important;color:#4a1942!important;-webkit-text-fill-color:#4a1942!important;border-color:#d8b4fe!important}
+html body .app-shell .calendar-palette-events .event-dot{background:#a855f7!important}
+img,video{max-width:100%}
