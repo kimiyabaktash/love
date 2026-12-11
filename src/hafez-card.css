@@ -89,3 +89,35 @@ html.theme-shared[data-mode="dark"] .app-shell.home-view .home-fortune-card{
     linear-gradient(160deg,#FFFCF4 0%,#FFF6E8 55%,#FDEEF3 100%)!important;
   color:#4A1030!important;
 }
+
+/* Hafez pastel gradient, v1.0.164.0 (Kimia's reference): soft
+   pink -> lilac -> sky-blue. Dark plum ink keeps it readable
+   (poem #3B1230 is 8.7-9.6:1 on the stops; reflection #5B3550
+   is 5.5-6.1:1) instead of low-contrast white on pale pink. */
+html.theme-shared .app-shell.home-view .home-fortune-card,
+html.theme-shared[data-mode="dark"] .app-shell.home-view .home-fortune-card{
+  background:linear-gradient(125deg,#F9A8D4 0%,#FBCFE8 26%,#C4B5FD 56%,#7DD3FC 100%)!important;
+  border:1px solid rgba(255,255,255,.75)!important;
+  box-shadow:0 18px 40px rgba(160,90,180,.22),inset 0 0 0 5px rgba(255,255,255,.28)!important;
+  color:#3B1230!important;
+}
+html.theme-shared .app-shell.home-view .home-fortune-card::before{color:rgba(255,255,255,.85)}
+html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-watermark{
+  width:118px!important;height:118px!important;bottom:-26px;inset-inline-end:-20px;
+  color:rgba(255,255,255,.38)!important;
+}
+html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-topline{border-bottom-color:rgba(255,255,255,.65)}
+html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-heading{color:#5B1039!important}
+html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-signature{color:#5B3550!important}
+html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-poem{color:#3B1230!important}
+html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-divider{
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),#B4235A,rgba(255,255,255,.95),transparent)!important;
+}
+html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-reflection-label{color:#7F1D4D!important}
+html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-reflection{color:#4A2438!important}
+html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-save{
+  background:rgba(255,255,255,.62)!important;color:#3B1230!important;
+  border:1px solid rgba(255,255,255,.9)!important;
+  box-shadow:0 10px 24px rgba(120,60,140,.20);
+  backdrop-filter:blur(6px);
+}
