@@ -1,0 +1,87 @@
+/* Icon visibility + compact calendar, v1.0.166.0.
+   Root cause of faded icons: hero rules painted every descendant
+   svg with the on-gradient (white) colour, including white month-nav
+   buttons inside the calendar head — white chevrons on white.
+   This layer is imported last: icons inherit their control's ink,
+   light surfaces get dark plum/accent, coloured surfaces keep light. */
+html.theme-shared .app-shell svg{opacity:1}
+html.theme-shared .app-shell button svg,
+html.theme-shared .app-shell a svg{color:currentColor;stroke:currentColor;flex-shrink:0}
+/* Light controls nested inside coloured heroes keep dark icons. */
+html.theme-shared .app-shell :is(.calendar-month-nav,.calendar-mode-switch) button:not(.active),
+html.theme-shared .app-shell :is(.calendar-month-nav,.calendar-mode-switch) button:not(.active) svg{
+  color:#3D2A4D!important;-webkit-text-fill-color:#3D2A4D!important;opacity:1!important;
+}
+html.theme-shared .app-shell .calendar-month-nav>button{background:#fff!important;border:1px solid #D8C4E8!important}
+html.theme-shared .app-shell .calendar-month-nav>button svg{width:20px;height:20px;stroke-width:2.6}
+/* Tabs / nav / header / chips on white or pastel: dark, never faded. */
+html.theme-shared .app-shell :is(.calendar-tabs-top,.letters-tabs,.letters-author-tabs,.fun-main-tabs,.taste-tabs,.mood-main-tabs) button:not(.active),
+html.theme-shared .app-shell :is(.calendar-tabs-top,.letters-tabs,.letters-author-tabs,.fun-main-tabs,.taste-tabs,.mood-main-tabs) button:not(.active) svg,
+html.theme-shared .app-shell .bottom-nav .nav-item:not(.active),
+html.theme-shared .app-shell .bottom-nav .nav-item:not(.active) svg,
+html.theme-shared .app-shell .top-actions button,
+html.theme-shared .app-shell .top-actions button svg{color:#4A3654!important;opacity:1!important}
+html.theme-shared .app-shell .bottom-nav .nav-item.active,
+html.theme-shared .app-shell .bottom-nav .nav-item.active svg{color:var(--section-accent)!important;opacity:1!important}
+html.theme-shared .app-shell :is(.soft-button,.text-button,.icon-delete,.dream-icon-action,.home-activity-actions button) svg{color:currentColor!important;opacity:1!important}
+html.theme-shared .app-shell .icon-delete{color:#B4233A!important}
+html.theme-shared .app-shell :is(.icon-bubble,.music-icon,.cycle-icon,.home-relationship-icon) svg{color:var(--section-accent)!important;opacity:1!important}
+html.theme-shared .app-shell :is(.empty-state,.home-activity-empty,.music-empty,.letter-empty) svg{color:var(--section-accent)!important;opacity:1!important}
+/* Coloured/dark surfaces keep light icons. */
+html.theme-shared .app-shell :is(.primary-button,.postcard-status) svg{color:currentColor!important;opacity:1!important}
+html.theme-shared .app-shell .calendar-day.selected svg{color:#fff!important;opacity:1!important}
+/* Disabled stays perceptible, not invisible. */
+html.theme-shared .app-shell button:disabled{opacity:.62!important}
+html.theme-shared .app-shell button:disabled svg{opacity:1!important}
+
+/* ---- Compact couple calendar ---- */
+html.theme-shared .app-shell .calendar-card{padding:14px!important;border-radius:24px}
+html.theme-shared .app-shell .calendar-card>.calendar-head{
+  order:0;padding:12px 14px!important;gap:8px!important;border-radius:20px!important;
+  background:linear-gradient(120deg,var(--cal-soft),#fff 58%,#FFF5F8)!important;
+  border:1px solid color-mix(in srgb,var(--cal) 22%,white)!important;
+}
+html.theme-shared .app-shell .calendar-title-row{gap:8px!important;align-items:center!important}
+html.theme-shared .app-shell .calendar-head h3{font-size:19px!important;margin:0!important;line-height:1.5}
+html.theme-shared .app-shell .calendar-head .muted{font-size:12px!important;margin:1px 0 0!important;line-height:1.7}
+html.theme-shared .app-shell .calendar-mode-switch{margin-top:6px!important;padding:3px!important}
+html.theme-shared .app-shell .calendar-mode-switch>button{min-height:30px!important;padding:4px 12px!important;font-size:12.5px!important}
+html.theme-shared .app-shell .calendar-mode-switch>button.active{
+  background:linear-gradient(120deg,var(--cal-soft),#fff)!important;color:var(--cal-ink)!important;
+  -webkit-text-fill-color:var(--cal-ink)!important;border:1px solid color-mix(in srgb,var(--cal) 40%,white)!important;
+}
+html.theme-shared .app-shell .calendar-month-nav{padding:4px!important;gap:6px!important;border-radius:14px!important;background:rgba(255,255,255,.65)!important}
+html.theme-shared .app-shell .calendar-month-nav>button{width:34px!important;height:34px!important;min-width:34px!important;border-radius:10px!important}
+html.theme-shared .app-shell .calendar-month-nav strong{min-width:108px!important;gap:1px!important}
+html.theme-shared .app-shell .calendar-month-primary{font-size:13.5px!important}
+html.theme-shared .app-shell .calendar-month-nav strong small{font-size:9.5px!important}
+html.theme-shared .app-shell .calendar-tabs-top{margin-top:8px!important;gap:5px!important;padding:4px!important}
+html.theme-shared .app-shell .calendar-tabs-top>button{min-height:44px!important;padding:6px 4px!important;font-size:12.5px!important;border-radius:12px!important}
+html.theme-shared .app-shell .calendar-tabs-top>button>span{font-size:12.5px!important}
+html.theme-shared .app-shell .calendar-tabs-top>button:is(.active,[aria-selected="true"]){
+  background:linear-gradient(120deg,var(--cal-soft),#fff 70%)!important;
+  color:var(--cal-ink)!important;-webkit-text-fill-color:var(--cal-ink)!important;
+  border:1.5px solid var(--cal)!important;box-shadow:0 4px 12px color-mix(in srgb,var(--cal) 18%,transparent)!important;
+}
+html.theme-shared .app-shell .calendar-tabs-top>button:is(.active,[aria-selected="true"]) :is(span,svg){
+  color:var(--cal-ink)!important;-webkit-text-fill-color:var(--cal-ink)!important;opacity:1!important;
+}
+/* Day grid right after the head; selected-day summary slimmer, below grid. */
+html.theme-shared .app-shell .calendar-card>.calendar-weekdays{order:1;margin-top:10px!important}
+html.theme-shared .app-shell .calendar-card>.calendar-grid{order:2;gap:4px!important;margin-top:5px!important}
+html.theme-shared .app-shell .calendar-card>.calendar-legend{order:3;margin-top:7px!important}
+html.theme-shared .app-shell .calendar-card>.calendar-selected-date{
+  order:4;margin-top:10px!important;padding:10px 13px!important;border-radius:16px!important;
+  background:linear-gradient(115deg,var(--cal-soft),#fff 70%)!important;
+}
+html.theme-shared .app-shell .calendar-card>.calendar-tab-panel{order:5}
+html.theme-shared .app-shell .calendar-selected-date>strong{font-size:16px!important;margin-bottom:3px!important;line-height:1.7}
+html.theme-shared .app-shell .calendar-date-references{display:flex!important;flex-wrap:wrap;gap:2px 16px!important;margin-top:2px!important}
+html.theme-shared .app-shell .calendar-date-references span{flex-direction:row!important;gap:6px!important;font-size:11px!important;align-items:baseline}
+@media(max-width:560px){
+  html.theme-shared .app-shell .calendar-card{padding:11px!important}
+  html.theme-shared .app-shell .calendar-day,html.theme-shared .app-shell .calendar-blank{min-height:52px!important}
+  html.theme-shared .app-shell .calendar-tabs-top>button{min-height:44px!important}
+  html.theme-shared .app-shell .calendar-month-nav{width:100%}
+  html.theme-shared .app-shell .calendar-month-nav strong{flex:1}
+}

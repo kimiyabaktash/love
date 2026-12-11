@@ -16,6 +16,7 @@ import './text-contrast.css'
 import './letters-treasure.css'
 import './hafez-card.css'
 import './stickers.css'
+import './icon-calendar.css'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
