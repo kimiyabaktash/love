@@ -978,9 +978,9 @@ export default function App() {
     {section === 'fun' && <section className="content-card couple-fun">
 <div className="fun-hero fun-hero-compact"><span className="fun-hero-icon"><Dices size={25}/></span><div><span className="eyebrow">PLAY · TALK · FALL IN LOVE AGAIN</span><h3>{tr('چالش امروز و سرگرمی‌های دونفره','Daily Challenge & Couple Games')}</h3><p>{tr('هر روز یک بهانه تازه برای خندیدن، شناختن و نزدیک‌تر شدن.','A new reason every day to laugh, learn and feel closer.')}</p></div></div>
 <div className="fun-main-tabs" role="tablist" aria-label={tr('بخش‌های سرگرمی','Fun sections')}>
-<button type="button" role="tab" aria-selected={funTab==='quiz'} className={funTab==='quiz'?'active quiz-tab':''} onClick={()=>setFunTab('quiz')}><Gamepad2 size={17}/>{tr('کوییِز ما','Our quiz')}</button>
-<button type="button" role="tab" aria-selected={funTab==='wheel'} className={funTab==='wheel'?'active wheel-tab':''} onClick={()=>setFunTab('wheel')}><Dices size={17}/>{tr('گردونه شانس','Lucky wheel')}</button>
-<button type="button" role="tab" aria-selected={funTab==='dispute'} className={funTab==='dispute'?'active dispute-tab':''} onClick={()=>setFunTab('dispute')}><Heart size={17}/>{tr('اختلاف‌نظر','Disagreements')}</button></div>
+<button type="button" role="tab" aria-selected={funTab==='quiz'} className={'quiz-tab'+(funTab==='quiz'?' active':'')} onClick={()=>setFunTab('quiz')}><Gamepad2 size={17}/>{tr('کوییِز ما','Our quiz')}</button>
+<button type="button" role="tab" aria-selected={funTab==='wheel'} className={'wheel-tab'+(funTab==='wheel'?' active':'')} onClick={()=>setFunTab('wheel')}><Dices size={17}/>{tr('گردونه شانس','Lucky wheel')}</button>
+<button type="button" role="tab" aria-selected={funTab==='dispute'} className={'dispute-tab'+(funTab==='dispute'?' active':'')} onClick={()=>setFunTab('dispute')}><Heart size={17}/>{tr('اختلاف‌نظر','Disagreements')}</button></div>
 {funTab==='wheel' && <section className="wheel-section wheel-tab-panel">
 <div className="wheel-category-tabs"><button className={wheelCategory==='surprise'?'active':''} onClick={()=>{setWheelCategory('surprise');setWheelResult('')}}>{tr('بامزه و سوپرایز','Fun & surprise')}</button><button className={wheelCategory==='decision'?'active':''} onClick={()=>{setWheelCategory('decision');setWheelResult('')}}>{tr('تصمیم‌گیری','Decision')}</button></div>
 <div className="wheel-stage"><div className="wheel-pointer">▼</div><WheelGraphic items={(data.wheelItems??[]).filter(x=>x.category===wheelCategory)} spinning={wheelSpinning} rotation={wheelRotation}/></div>

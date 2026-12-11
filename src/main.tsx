@@ -19,6 +19,7 @@ import './stickers.css'
 import './icon-calendar.css'
 import './letters-nav.css'
 import './dreams-soft.css'
+import './fun-wheel.css'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
