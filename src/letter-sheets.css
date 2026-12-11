@@ -1,0 +1,61 @@
+/* Selectable letter sheets: rose / gol-o-morgh / pastel / pink night.
+   Imported last; no pasted-corner shadow, simple signature. */
+.app-shell .letters-envelope-experience .letter-sheet.letter-sheet-rose{box-shadow:0 10px 26px rgba(120,72,90,.10)!important}
+.app-shell .letter-sheet-rose .letter-rose-br{opacity:.75}
+/* simple signature: phrase, then small seal beside name */
+.app-shell .letters-envelope-experience .letter-sheet-rose .letter-sheet-signoff{align-items:flex-end!important;text-align:end}
+.app-shell .letter-sheet-rose .letter-signoff-phrase{font-size:.88rem;color:inherit}
+.app-shell .letter-sheet-rose .letter-signoff-name{display:inline-flex;align-items:center;gap:8px}
+.app-shell .letter-sheet-rose .letter-signoff-seal{width:30px!important;height:30px!important;font-size:15px!important;box-shadow:0 3px 8px rgba(180,120,40,.25)!important}
+.app-shell .letter-sheet-rose.sheet-ramin .letter-signoff-seal{background:radial-gradient(circle at 35% 30%,#BAE6FD,#38BDF8 60%,#0369A1)!important;color:#fff!important}
+/* gol-o-morgh */
+.app-shell .letters-envelope-experience .letter-sheet.sheet-model-golomorgh{
+  background:linear-gradient(165deg,#FFFEF8,#FFF8EC)!important;border:2px solid #2F766E!important;
+  box-shadow:inset 0 0 0 5px #FFFEF8,inset 0 0 0 7px rgba(212,175,55,.65),inset 0 0 0 12px rgba(47,118,110,.14),0 10px 26px rgba(47,118,110,.12)!important;color:#43302E!important}
+.app-shell .letter-sheet.sheet-model-golomorgh h6{color:#9D2C4A!important}
+.app-shell .letter-sheet.sheet-model-golomorgh .letter-sheet-body{color:#4A3532!important}
+.app-shell .letter-sheet.sheet-model-golomorgh .letter-sheet-heading time{background:#EFFAF5;border-color:#9CCFC2;color:#1F5C53!important}
+/* pastel modern */
+.app-shell .letters-envelope-experience .letter-sheet.sheet-model-pastel{
+  background:linear-gradient(160deg,#FDF2F8 0%,#F3E8FF 48%,#E0F2FE 100%)!important;border:1px solid #F9A8D4!important;
+  box-shadow:0 10px 26px rgba(219,39,119,.10)!important;color:#4A2C4A!important}
+.app-shell .letter-sheet.sheet-model-pastel .letter-sheet-body{color:#51384F!important}
+.app-shell .letter-sheet.sheet-model-pastel .letter-sheet-heading time{background:rgba(255,255,255,.8);border-color:#F9A8D4;color:#9D174D!important}
+/* pink night */
+.app-shell .letters-envelope-experience .letter-sheet.sheet-model-night{
+  background:radial-gradient(circle at 85% 6%,rgba(253,224,171,.35),transparent 26%),radial-gradient(circle at 12% 20%,rgba(255,255,255,.22) 0 1.5px,transparent 2.5px),radial-gradient(circle at 78% 34%,rgba(255,255,255,.2) 0 1.5px,transparent 2.5px),radial-gradient(circle at 25% 70%,rgba(255,255,255,.18) 0 1.5px,transparent 2.5px),linear-gradient(165deg,#4A1D52 0%,#7E2A63 55%,#B83A6E 100%)!important;
+  border:1px solid #E9B8D4!important;box-shadow:0 10px 26px rgba(74,29,82,.25)!important;color:#FFF7FB!important}
+.app-shell .letter-sheet.sheet-model-night :is(h6,.letter-sheet-body,.letter-sheet-signoff,.letter-sheet-heading){color:#FFF7FB!important}
+.app-shell .letter-sheet.sheet-model-night h6{color:#FDE68A!important}
+.app-shell .letter-sheet.sheet-model-night .letter-sheet-heading time{background:rgba(255,255,255,.16);border-color:rgba(253,230,138,.6);color:#FFF7FB!important}
+.app-shell .letter-sheet.sheet-model-night .letter-sheet-signoff{border-top-color:rgba(253,230,138,.45)}
+.app-shell .letter-sheet.sheet-model-night .letter-sheet-signoff b{color:#FDE68A!important}
+.app-shell .letter-sheet.sheet-model-night .letter-photo-open{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35);color:#FFF7FB}
+/* picker thumbnails */
+.sheet-model-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sheet-model-option{position:relative;display:grid;gap:6px;justify-items:center;padding:8px 4px;border-radius:16px;border:2px solid transparent;background:rgba(255,255,255,.65);font:inherit;font-size:.72rem;font-weight:800;color:#6B4257;cursor:pointer}
+.sheet-model-option.selected{border-color:#DB2777;background:#FDF2F8}
+.sheet-model-option>b{position:absolute;top:4px;inset-inline-end:6px;width:18px;height:18px;border-radius:50%;background:#DB2777;color:#fff;display:grid;place-items:center;font-size:11px}
+.sheet-thumb-paper{display:grid;justify-items:center;gap:4px;width:100%;padding:10px 8px;border-radius:10px;border:1px solid #E7C9A9;background:linear-gradient(165deg,#FFFDF7,#FFF3E4)}
+.sheet-thumb-paper i{font-style:normal;font-size:18px;line-height:1}
+.sheet-thumb-paper em{display:block;width:78%;height:4px;border-radius:99px;background:rgba(160,110,130,.35)}
+.sheet-thumb-golomorgh .sheet-thumb-paper{border:2px solid #2F766E;box-shadow:inset 0 0 0 3px rgba(212,175,55,.5)}
+.sheet-thumb-pastel .sheet-thumb-paper{background:linear-gradient(150deg,#FDF2F8,#EDE9FE,#E0F2FE);border-color:#F9A8D4}
+.sheet-thumb-night .sheet-thumb-paper{background:linear-gradient(160deg,#4A1D52,#B83A6E);border-color:#E9B8D4}
+.sheet-thumb-night .sheet-thumb-paper em{background:rgba(255,255,255,.55)}
+@media(max-width:420px){.sheet-model-grid{grid-template-columns:repeat(2,1fr)}}
+/* App-wide: no dark-purple primary buttons anywhere (cascade-proof, last import) */
+html body .app-shell button.primary-button,
+html body .app-shell .couple-fun button.primary-button,
+html body .app-shell .couple-fun .wheel-spin-button,
+html body .app-shell .couple-fun .quiz-compare-button{
+  background:linear-gradient(110deg,#EC4899,#F97316)!important;color:#fff!important;
+  -webkit-text-fill-color:#fff!important;border:none!important;font-weight:900!important;opacity:1!important;
+  box-shadow:0 8px 20px rgba(236,72,153,.32)!important}
+html body .app-shell button.primary-button :is(svg,span,b,strong){color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1!important}
+html body .app-shell button.primary-button:disabled{
+  background:linear-gradient(110deg,#FBCFE8,#FED7AA)!important;color:#7C2D4E!important;-webkit-text-fill-color:#7C2D4E!important;box-shadow:none!important}
+html body .app-shell button.primary-button:disabled :is(svg,span,b,strong){color:#7C2D4E!important;-webkit-text-fill-color:#7C2D4E!important}
+html body .app-shell .couple-fun .dispute-editors .ramin-opinion,
+html body .app-shell .couple-fun .dispute-card .ramin-opinion{
+  background:linear-gradient(145deg,#EFF9FF,#BAE6FD)!important;border:1.5px solid #7DD3FC!important;color:#0C2D48!important}

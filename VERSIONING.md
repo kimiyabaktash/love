@@ -1,3 +1,6 @@
+## 1.0.195.0
+- Four selectable letter sheet designs (rose cream, gol-o-morgh, pastel modern, pink night) with compose gallery «طرح برگه»; sheetModel persisted/synced per letter, legacy defaults rose. Removed bottom shadow and big gold heart/infinity seal stack; simple signature with small seal beside sender name. PWA cache v195.
+
 ## 1.0.194.0
 - Letter sheet model 1 (cream paper, pink rose corners, gold accents) implemented per Kimia choice; wide sheet, date pill, no heavy ruled lines, larger rounded photo, gold signature seal, sender accent pink/sky.
 
