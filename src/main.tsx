@@ -47,6 +47,7 @@ import './letter-signatures.css'
 import './dark-mode-contrast.css'
 import './album-hafez-frame.css'
 import './care-button-fix.css'
+import './album-book.css'
 
 class GlobalBoundary extends Component<{children:ReactNode},{failed:boolean;detail:string}>{
   state={failed:false,detail:''}
