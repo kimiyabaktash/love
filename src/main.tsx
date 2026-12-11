@@ -27,6 +27,7 @@ import './calendar-header.css'
 import './dual-time.css'
 import './calendar-date-boxes.css'
 import './calendar-cleanup.css'
+import './mood-soft.css'
 
 class GlobalBoundary extends Component<{children:ReactNode},{failed:boolean;detail:string}>{
   state={failed:false,detail:''}
