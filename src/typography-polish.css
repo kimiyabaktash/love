@@ -23,8 +23,8 @@ html body .app-shell.home-view .home-fortune-card .home-fortune-reflection-label
 }
 /* Letter sheet: beautiful readable Persian body */
 html body .app-shell .letter-sheet .letter-sheet-body{
-  font-family:'Vazirmatn',Tahoma,system-ui,sans-serif!important;
-  font-size:clamp(15.5px,4.2vw,17.5px)!important;font-weight:450!important;
+  font-family:'Scheherazade New','Amiri',serif!important;
+  font-size:clamp(18px,4.8vw,20px)!important;font-weight:500!important;
   line-height:2.35!important;letter-spacing:-.01em!important;
   text-align:justify!important;text-justify:inter-word;
   white-space:pre-wrap!important;overflow-wrap:anywhere!important;
@@ -39,3 +39,5 @@ html body .app-shell .letter-sheet .letter-sheet-heading span{
 html body .app-shell .letter-sheet.sheet-model-night .letter-sheet-body{
   color:#FFF3F8!important;-webkit-text-fill-color:#FFF3F8!important;
 }
+
+/* Interpretation + letter body share the elegant signature font (Scheherazade New); verse stays Nastaliq */

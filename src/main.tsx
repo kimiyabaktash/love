@@ -51,6 +51,7 @@ import './album-book.css'
 import './letter-frame.css'
 import './letters-filter-chips.css'
 import './typography-polish.css'
+import './album-season-themes.css'
 
 class GlobalBoundary extends Component<{children:ReactNode},{failed:boolean;detail:string}>{
   state={failed:false,detail:''}
