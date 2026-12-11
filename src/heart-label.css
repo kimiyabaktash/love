@@ -39,9 +39,11 @@ html body .app-shell .bottom-nav-heartmenu .nav-heart-label-emoji{
    Absolutely positioned so its removal never shifts the heart. */
 html body .app-shell .bottom-nav-heartmenu .nav-heart-toggle{position:relative!important}
 html body .app-shell .bottom-nav-heartmenu .nav-heart-tooltip{
-  position:absolute!important;top:calc(100% + 1px)!important;left:50%!important;
+  position:absolute!important;bottom:calc(100% + 6px)!important;top:auto!important;left:50%!important;
   transform:translateX(-50%)!important;margin:0!important;
   pointer-events:none!important;opacity:1!important;
   transition:opacity .4s ease!important;z-index:5!important;
 }
 html body .app-shell .bottom-nav-heartmenu .nav-heart-tooltip.is-fading{opacity:0!important}
+
+/* v1.0.204.0 — tooltip sits ABOVE the heart, not below. */

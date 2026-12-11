@@ -1,3 +1,6 @@
+## 1.0.204.0
+- Heart-menu entry tooltip moved above the heart icon; still shows once for 3 seconds on app entry, fades/removes, no «بستن» label. PWA cache v204.
+
 ## 1.0.203.0
 - Heart-menu label is now a one-time entry tooltip: «منوی عشق 💗» shows for 3 seconds on app entry, fades and is removed (tap hides it sooner); no «بستن» label in any state, heart alone otherwise. Tooltip absolutely positioned so removal does not shift the heart. PWA cache v203.
 
