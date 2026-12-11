@@ -1,3 +1,7 @@
+## 1.0.219.0
+
+- آلبوم از اول طراحی شد: سربرگ مینیمال بدون ایموجی و K+R، چهار فصل هم‌اندازه با عدد فارسی، انتخاب مدل فشرده و هر مدل با چیدمان واقعاً متفاوت.
+
 ## 1.0.218.0
 
 - Urgent blank-page/404 repair: stable Vite entry asset names (assets/index.js, assets/index.css), network-first no-store shell/assets in SW, asset-404 recovery that purges CacheStorage/unregisters SW only (never localStorage/IndexedDB), faster Persian rescue, and 404.html fallback. PWA cache v218.
