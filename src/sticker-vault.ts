@@ -1,0 +1,160 @@
+import { openDB } from 'idb'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
+import { STICKERS, type StickerCategoryId, type StickerDef, type StickerOwner } from './sticker-manifest'
+
+/* Private sticker vault.
+ *
+ * Cartoon-likeness sticker images are NEVER bundled in this public
+ * repository or on GitHub Pages. They live only in this device's
+ * IndexedDB and travel between the couple's phones as a pack file
+ * (.zip with manifest.json) that each phone imports once. Sent-sticker
+ * events sync only the sticker id + caption; each device resolves the
+ * image from its own vault, with an emoji placeholder as fallback. */
+
+export type VaultRecord = { id: string; blob: Blob; mime: string; updatedAt: string; custom?: StickerDef }
+export type VaultState = { urls: Record<string, string>; custom: StickerDef[]; ids: string[] }
+
+const DB = 'infinite-love-private-stickers'
+const STORE = 'stickers'
+const PACK_FORMAT = 'infinite-love-private-stickers'
+const MAX_IMAGE_BYTES = 8 * 1024 * 1024
+const MAX_PACK_BYTES = 40 * 1024 * 1024
+
+let dbPromise: ReturnType<typeof openDB> | null = null
+const getDb = () => (dbPromise ??= openDB(DB, 1, {
+  upgrade(database) { if (!database.objectStoreNames.contains(STORE)) database.createObjectStore(STORE, { keyPath: 'id' }) },
+}))
+
+const knownIds = new Set(STICKERS.map((s) => s.id))
+const CATEGORIES = new Set<string>(['greeting', 'romantic', 'fun', 'support', 'date'])
+const OWNERS = new Set<string>(['Kimia', 'Ramin', 'both'])
+
+/** Map an imported file name to a stable sticker id when possible. */
+export function stickerIdFromFileName(name: string): string {
+  const stem = name.split('/').pop()!.replace(/\.[a-z0-9]+$/i, '').toLowerCase()
+  if (knownIds.has(stem)) return stem
+  // Prepared assets are named like ramin-01-thumbs-up / kimia-02-salam.
+  const unnumbered = stem.replace(/^(kimia|ramin|both)-\d+-/, '$1-')
+  if (knownIds.has(unnumbered)) return unnumbered
+  const slug = stem.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+  return slug ? `custom-${slug}` : `custom-${crypto.randomUUID().slice(0, 8)}`
+}
+
+async function shrinkImage(file: Blob): Promise<{ blob: Blob; mime: string }> {
+  if (!file.type.startsWith('image/')) throw new Error('not-image')
+  if (file.size > MAX_IMAGE_BYTES) throw new Error('too-large')
+  try {
+    const bitmap = await createImageBitmap(file)
+    const scale = Math.min(1, 512 / Math.max(bitmap.width, bitmap.height))
+    if (scale === 1 && (file.type === 'image/webp' || file.type === 'image/png')) { bitmap.close(); return { blob: file, mime: file.type } }
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale))
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale))
+    const ctx = canvas.getContext('2d')
+    if (!ctx) throw new Error('canvas')
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+    bitmap.close()
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/webp', 0.9))
+    if (blob && blob.type === 'image/webp') return { blob, mime: 'image/webp' }
+    const png = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
+    if (png) return { blob: png, mime: 'image/png' }
+    return { blob: file, mime: file.type }
+  } catch (error) {
+    if (error instanceof Error && (error.message === 'not-image' || error.message === 'too-large')) throw error
+    return { blob: file, mime: file.type }
+  }
+}
+
+export async function loadVault(): Promise<VaultState> {
+  const records = (await (await getDb()).getAll(STORE)) as VaultRecord[]
+  const urls: Record<string, string> = {}
+  const custom: StickerDef[] = []
+  for (const record of records) {
+    urls[record.id] = URL.createObjectURL(record.blob)
+    if (record.custom && !knownIds.has(record.id)) custom.push(record.custom)
+  }
+  return { urls, custom, ids: records.map((r) => r.id) }
+}
+
+async function saveRecord(id: string, file: Blob, custom?: StickerDef): Promise<void> {
+  const { blob, mime } = await shrinkImage(file)
+  const record: VaultRecord = { id, blob, mime, updatedAt: new Date().toISOString(), ...(custom ? { custom } : {}) }
+  await (await getDb()).put(STORE, record)
+}
+
+export async function deleteVaultSticker(id: string): Promise<void> {
+  await (await getDb()).delete(STORE, id)
+}
+
+type PackEntry = { id: string; file: string; owner?: string; category?: string; labelFa?: string; labelEn?: string; captionFa?: string; captionEn?: string; emoji?: string }
+
+function defFromPackEntry(entry: PackEntry): StickerDef | undefined {
+  if (knownIds.has(entry.id)) return undefined
+  return {
+    id: entry.id,
+    owner: (OWNERS.has(entry.owner ?? '') ? entry.owner : 'both') as StickerOwner,
+    category: (CATEGORIES.has(entry.category ?? '') ? entry.category : 'romantic') as StickerCategoryId,
+    emoji: entry.emoji || '💗',
+    labelFa: entry.labelFa || entry.id,
+    labelEn: entry.labelEn || entry.id,
+    captionFa: entry.captionFa || entry.labelFa || '💗',
+    captionEn: entry.captionEn || entry.labelEn || '💗',
+  }
+}
+
+/** Import a private sticker pack (.zip with manifest.json). Returns count. */
+export async function importStickerPack(file: File): Promise<number> {
+  if (file.size > MAX_PACK_BYTES) throw new Error('pack-too-large')
+  const files = unzipSync(new Uint8Array(await file.arrayBuffer()))
+  const manifestRaw = files['manifest.json']
+  if (!manifestRaw) throw new Error('pack-no-manifest')
+  const manifest = JSON.parse(strFromU8(manifestRaw)) as { format?: string; stickers?: PackEntry[] }
+  if (manifest.format !== PACK_FORMAT || !Array.isArray(manifest.stickers)) throw new Error('pack-bad-format')
+  let count = 0
+  for (const entry of manifest.stickers) {
+    if (!entry || typeof entry.id !== 'string' || typeof entry.file !== 'string') continue
+    const bytes = files[entry.file]
+    if (!bytes) continue
+    const ext = entry.file.split('.').pop()?.toLowerCase()
+    const mime = ext === 'webp' ? 'image/webp' : ext === 'jpg' || ext === 'jpeg' ? 'image/jpeg' : ext === 'gif' ? 'image/gif' : 'image/png'
+    await saveRecord(entry.id, new Blob([bytes.buffer as ArrayBuffer], { type: mime }), defFromPackEntry(entry))
+    count++
+  }
+  if (!count) throw new Error('pack-empty')
+  return count
+}
+
+/** Import loose sticker images. Known file names map to known ids. */
+export async function importStickerImages(files: File[], category: StickerCategoryId, owner: StickerOwner): Promise<number> {
+  let count = 0
+  for (const file of files) {
+    const id = stickerIdFromFileName(file.name)
+    const custom = knownIds.has(id) ? undefined : {
+      id, owner, category, emoji: '💗',
+      labelFa: file.name.replace(/\.[a-z0-9]+$/i, ''), labelEn: file.name.replace(/\.[a-z0-9]+$/i, ''),
+      captionFa: '💗', captionEn: '💗',
+    } satisfies StickerDef
+    await saveRecord(id, file, custom)
+    count++
+  }
+  return count
+}
+
+/** Export the whole private vault as a pack file for backup / partner. */
+export async function exportStickerPack(allDefs: StickerDef[]): Promise<Blob> {
+  const records = (await (await getDb()).getAll(STORE)) as VaultRecord[]
+  if (!records.length) throw new Error('vault-empty')
+  const defs = new Map(allDefs.map((d) => [d.id, d]))
+  const files: Record<string, Uint8Array> = {}
+  const entries: PackEntry[] = []
+  for (const record of records) {
+    const ext = record.mime === 'image/webp' ? 'webp' : record.mime === 'image/jpeg' ? 'jpg' : record.mime === 'image/gif' ? 'gif' : 'png'
+    const path = `stickers/${record.id}.${ext}`
+    files[path] = new Uint8Array(await record.blob.arrayBuffer())
+    const def = record.custom ?? defs.get(record.id)
+    entries.push({ id: record.id, file: path, owner: def?.owner, category: def?.category, labelFa: def?.labelFa, labelEn: def?.labelEn, captionFa: def?.captionFa, captionEn: def?.captionEn, emoji: def?.emoji })
+  }
+  files['manifest.json'] = strToU8(JSON.stringify({ format: PACK_FORMAT, version: 1, exportedAt: new Date().toISOString(), stickers: entries }, null, 2))
+  const zip = zipSync(Object.fromEntries(Object.entries(files).map(([name, bytes]) => [name, [bytes, { level: name === 'manifest.json' ? 6 : 0 }]])))
+  return new Blob([zip], { type: 'application/zip' })
+}

@@ -45,3 +45,22 @@ html.theme-shared .app-shell.home-view .sticker-recent-row.author-ramin{border-c
 html.theme-shared .app-shell.home-view .sticker-recent-row small{margin-inline-start:auto;color:#5B3550;font-size:12px;white-space:nowrap}
 html.theme-shared[data-mode="dark"] .app-shell.home-view .sticker-tile-main{color:#3B1230}
 html.theme-shared[data-mode="dark"] .app-shell.home-view .sticker-composer{color:#3B1230}
+
+/* Private sticker vault + remote love cards (1.0.160.0) */
+html.theme-shared .app-shell.home-view .sticker-vault{margin-top:16px;background:linear-gradient(150deg,#FFF7FB,#EFF9FF);border:1.5px dashed #C98BB4;border-radius:20px;padding:16px;color:#3B1230}
+html.theme-shared .app-shell.home-view .sticker-vault-head{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;justify-content:space-between}
+html.theme-shared .app-shell.home-view .sticker-vault-head strong{font-size:15.5px;color:#4A1030}
+html.theme-shared .app-shell.home-view .sticker-vault-head span{font-size:12.5px;font-weight:800;color:#7F1D4D;background:#FCE7F3;border-radius:999px;padding:3px 10px}
+html.theme-shared .app-shell.home-view .sticker-vault p{font-size:13.5px;line-height:2;color:#5B3550;margin:8px 0 0}
+html.theme-shared .app-shell.home-view .sticker-vault-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px;align-items:center}
+html.theme-shared .app-shell.home-view .sticker-vault-btn{display:inline-flex;align-items:center;min-height:46px;font:inherit;font-size:13.5px;font-weight:800;color:#fff;background:linear-gradient(120deg,#C2187A,#9333EA);border:0;border-radius:14px;padding:10px 15px;cursor:pointer}
+html.theme-shared .app-shell.home-view .sticker-vault-btn.soft{color:#7F1D4D;background:#FCE7F3;border:1.5px solid #F3B8D4}
+html.theme-shared .app-shell.home-view .sticker-vault-btn:disabled{opacity:1;background:#EFE9F1;color:#5F536B;border-color:#D8CFE0;cursor:default}
+html.theme-shared .app-shell.home-view .sticker-vault-btn input{display:none}
+html.theme-shared .app-shell.home-view .sticker-vault-actions select{font:inherit;font-size:13.5px;font-weight:700;color:#3B1230;background:#fff;border:1.5px solid #E9C6DA;border-radius:14px;padding:10px;min-height:46px}
+html.theme-shared .app-shell.home-view .sticker-vault-notice{font-weight:800;color:#4A1030!important}
+html.theme-shared .app-shell.home-view .scratch-gift-img{display:block;width:110px;height:110px;object-fit:contain;margin:0 auto 8px}
+html.theme-shared .app-shell.home-view .sticker-composer-img{width:52px;height:52px;object-fit:contain}
+html.theme-shared .app-shell.home-view .sticker-recent-img{width:44px;height:44px;object-fit:contain;flex:0 0 auto}
+html.theme-shared .app-shell.home-view .sticker-missing-note{display:block;font-size:11.5px;color:#7A4A12}
+html.theme-shared .app-shell.home-view .sticker-action-soft.danger{color:#8F1D2C;background:#FDECEF;border-color:#F3B8C4}
