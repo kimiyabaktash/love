@@ -1,3 +1,6 @@
+## 1.0.188.0
+- Anti-blank hardening (Kimia still blank «حال ما» after 1.0.186, screenshot 19:55): mood render audited safe in current code (normalizeState + safe dates + section boundary), so remaining cause is stale PWA JS still running on phone / stale hashed chunk. SW registration now reloads once on controllerchange (sessionStorage guard), checks update every 60s + on visibility/focus; global error boundary in main.tsx with Persian recovery + cache-bust reload; inline index.html rescue after 9s if root empty (bundle never rendered) with same recovery; visible version in header next to app name. No data deletion. PWA cache v188.
+
 ## 1.0.187.0
 - Heart menu model 1 (Kimia chose preview): bigger pink heart (70px, soft glow) floating bottom-LEFT above safe area instead of centre, label pill «منوی عشق 💗» replacing «بخش‌ها» (EN “Love menu 💗”, open state «بستن 💗»). Tap toggles all 11 section tiles panel anchored bottom-left (transform-origin left), tap again/select/Escape/outside collapses; heart stays visible/accessible when open, focus-visible ring, aria-expanded/labels updated, content bottom padding increased so heart does not cover buttons, dark theme label/panel preserved. PWA cache v187.
 
