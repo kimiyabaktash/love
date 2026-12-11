@@ -29,3 +29,8 @@ html body .app-shell .memory-library .album-search input::placeholder{color:var(
 html body .app-shell .memory-library .album-search b{white-space:nowrap;color:var(--season-deep);font-size:.82rem}
 html body .app-shell .memory-library .album-search button{width:28px;height:28px;border:0;border-radius:50%;background:var(--season-mid);color:var(--season-ink);font-size:18px;line-height:1;cursor:pointer}
 :root[data-theme="dark"] html body .app-shell section.memory-library.album2{--season-page:#241A2E;--season-soft:#2E2138}
+
+/* Empty album: never show the dark cinematic frame or page controls as a black bar */
+html body .app-shell .memory-library .album2-grid:empty{display:none!important;padding:0!important;background:transparent!important}
+html body .app-shell .memory-library .album-book-nav{background:linear-gradient(120deg,#fff,var(--season-soft))!important;border:1px solid var(--season-border)!important;border-radius:999px!important;padding:6px!important}
+html body .app-shell .memory-library .album-book-nav button{background:linear-gradient(120deg,var(--season-soft),var(--season-mid))!important;color:var(--season-ink)!important;border-color:var(--season-border)!important}
