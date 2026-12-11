@@ -268,6 +268,7 @@ export default function App() {
     setQuoteIndex(dailyHafezIndex(new Date()))
   }, [])
   const [savedFortunes, setSavedFortunes] = useState<number[]>([])
+  const [loveTab, setLoveTab] = useState<'cards'|'gift'|'vault'>('cards')
   const [stickerCategory, setStickerCategory] = useState<StickerCategoryId|'favorites'|'recent'>('greeting')
   const [selectedStickerId, setSelectedStickerId] = useState<string|null>(null)
   const [stickerCaption, setStickerCaption] = useState('')
@@ -887,7 +888,12 @@ export default function App() {
     </>}
     {section === 'love' && <section className="love-sticker-studio love-cards-studio" id="love-sticker-studio" dir={language==='fa'?'rtl':'ltr'}>
         <div className="sticker-studio-heading"><div><span className="eyebrow">LITTLE TOKENS OF LOVE</span><h4>{tr(profile==='Kimia'?'کارت‌های عشق و استیکرهای اختصاصی برای رامین':'کارت‌های عشق و استیکرهای اختصاصی برای کیمیا',profile==='Kimia'?'Love Cards & Stickers for Ramin':'Love Cards & Stickers for Kimia')}</h4><p>{tr('نشانه‌های کوچک عشق از راه دور؛ همه‌ی پیشنهادها با تماس تصویری و آنلاین شدنی‌اند. استیکرهای کارتونی‌تان خصوصی و فقط داخل اپ خودتان می‌مانند.','Little long-distance love tokens; every idea works over video call or online. Your cartoon stickers stay private, only inside your app.')}</p></div><span aria-hidden="true">🎁</span></div>
-        {(() => { const gift = stickerDef(giftStickerId) ?? STICKERS[0]; return <>
+        <div className="love-subtabs" role="tablist" aria-label={tr('بخش‌های کارت‌های عشق','Love card sections')}>
+          <button type="button" role="tab" aria-selected={loveTab==='cards'} className={'love-subtab'+(loveTab==='cards'?' active':'')} onClick={()=>setLoveTab('cards')}>💗 {tr('کارت‌های عشق','Love cards')}</button>
+          <button type="button" role="tab" aria-selected={loveTab==='gift'} className={'love-subtab'+(loveTab==='gift'?' active':'')} onClick={()=>setLoveTab('gift')}>🎁 {tr('کارت هدیه خراش','Scratch gift')}</button>
+          <button type="button" role="tab" aria-selected={loveTab==='vault'} className={'love-subtab'+(loveTab==='vault'?' active':'')} onClick={()=>setLoveTab('vault')}>🔒 {tr('استیکرهای خصوصی','Private stickers')}</button>
+        </div>
+        {loveTab==='gift' && <>{(() => { const gift = stickerDef(giftStickerId) ?? STICKERS[0]; return <>
         <div className="sticker-gift-chooser" role="group" aria-label={tr('انتخاب هدیهٔ کارت خراش','Choose the scratch-card gift')}>
           <span>{tr('هدیهٔ کارت خراش:','Scratch gift:')}</span>
           {allStickers.filter(st=>st.category==='date').map(st=><button type="button" key={st.id} className={'sticker-gift-option'+(giftStickerId===st.id?' active':'')} aria-pressed={giftStickerId===st.id} onClick={()=>{setGiftStickerId(st.id);setGiftRevealed(false)}}>{st.emoji} {language==='fa'?st.labelFa:st.labelEn}</button>)}
@@ -900,19 +906,19 @@ export default function App() {
           <span className="scratch-hint">{giftRevealed?tr('برای پنهان کردن دوباره لمس کن','Tap to hide again'):tr('برای آشکار شدن پیام لمس کن','Tap to reveal')}</span>
         </button>
         {giftRevealed&&<button type="button" className="sticker-send-gift" onClick={()=>sendSticker(gift.id, language==='fa'?gift.captionFa:gift.captionEn, true)}>{tr('🎁 فرستادن این هدیه برای '+(profile==='Kimia'?'رامین':'کیمیا'),'🎁 Send this gift to '+(profile==='Kimia'?'Ramin':'Kimia'))}</button>}
-        </> })()}
-        <div className="sticker-vault">
+        </> })()}</>}
+        {loveTab==='vault' && <div className="sticker-vault">
           <div className="sticker-vault-head"><strong>🔒 {tr('صندوقچه‌ی خصوصی استیکرها','Private sticker vault')}</strong><span>{vaultCount ? tr(`${vaultCount} استیکر روی این گوشی` ,`${vaultCount} stickers on this phone`) : tr('هنوز خالی است','Still empty')}</span></div>
           <p>{vaultCount ? tr('عکس استیکرها فقط روی همین گوشی ذخیره شده و در سایت عمومی اپ نیست. برای گوشی همسرت، پک خصوصی را بساز و فقط برای خودش بفرست تا یک بار واردش کند.', 'Sticker images live only on this phone, never on the public app site. Export the private pack and send it only to your partner to import once.') : tr('جای استیکرهای کارتونی خودتان اینجاست؛ وقتی پک مشترک‌تان آماده شد، روی هر دو گوشی یک بار واردش می‌کنید و عکس‌ها فقط داخل اپ خودتان می‌مانند، نه در سایت عمومی. تا آن روز کارت‌های عشق با همین نشانه‌های کوچک کار می‌کنند. 💗','This is where your own cartoon stickers will live. When your shared pack is ready, you each import it once and the images stay only inside your app, never on the public site. Until then, love cards work with these little tokens. 💗')}</p>
           <div className="sticker-vault-actions">
-            <label className="sticker-vault-btn">{vaultBusy ? tr('در حال انجام…','Working…') : tr('وارد کردن پک خصوصی','Import private pack')}<input type="file" accept=".zip,application/zip" disabled={vaultBusy} onChange={e=>{void handleVaultImport(e.target.files,'pack');e.currentTarget.value=''}}/></label>
-            <label className="sticker-vault-btn soft">{tr('افزودن عکس استیکر','Add sticker images')}<input type="file" accept="image/*" multiple disabled={vaultBusy} onChange={e=>{void handleVaultImport(e.target.files,'images');e.currentTarget.value=''}}/></label>
+            <label className="sticker-vault-btn">{vaultBusy ? tr('در حال انجام…','Working…') : tr('📦 انتخاب فایل پک','📦 Choose pack file')}<input type="file" accept=".zip,application/zip" disabled={vaultBusy} onChange={e=>{void handleVaultImport(e.target.files,'pack');e.currentTarget.value=''}}/></label>
+            <label className="sticker-vault-btn soft">{tr('🖼️ انتخاب عکس‌ها','🖼️ Choose images')}<input type="file" accept="image/*" multiple disabled={vaultBusy} onChange={e=>{void handleVaultImport(e.target.files,'images');e.currentTarget.value=''}}/></label>
             <select aria-label={tr('دسته‌ی عکس‌های تازه','Category for new images')} value={importCategory} onChange={e=>setImportCategory(e.target.value as StickerCategoryId)}>{STICKER_CATEGORIES.filter(c=>c.id!=='favorites'&&c.id!=='recent').map(c=><option key={c.id} value={c.id}>{language==='fa'?c.fa:c.en}</option>)}</select>
             <button type="button" className="sticker-vault-btn soft" disabled={vaultBusy||!vaultCount} onClick={()=>void handleVaultExport()}>{tr('ساختن پک برای همسرم','Export pack for my partner')}</button>
           </div>
           {vaultNotice&&<p className="sticker-vault-notice" role="status">{vaultNotice}</p>}
-        </div>
-        <div className="sticker-category-tabs" role="tablist" aria-label={tr('دسته‌بندی استیکرها','Sticker categories')}>
+        </div>}
+        {loveTab==='cards' && <><div className="sticker-category-tabs" role="tablist" aria-label={tr('دسته‌بندی استیکرها','Sticker categories')}>
           {STICKER_CATEGORIES.map(cat=><button type="button" role="tab" key={cat.id} aria-selected={stickerCategory===cat.id} className={'sticker-category-tab'+(stickerCategory===cat.id?' active':'')} onClick={()=>setStickerCategory(cat.id)}>{cat.emoji} {language==='fa'?cat.fa:cat.en}</button>)}
         </div>
         {(() => { const visible = stickerCategory==='favorites' ? allStickers.filter(st=>stickerFavorites.includes(st.id)) : stickerCategory==='recent' ? stickerRecent.map(id=>stickerDef(id)).filter((st): st is StickerDef => !!st) : allStickers.filter(st=>st.category===stickerCategory); return visible.length ? <div className="sticker-grid">
@@ -940,7 +946,7 @@ export default function App() {
         {(data.stickerSends??[]).length>0&&<div className="sticker-recent"><h5>{tr('آخرین کارت‌های عشق','Latest love cards')}</h5>
           {(data.stickerSends??[]).slice(0,3).map(send=>{ const st=stickerDef(send.stickerId); return <p key={send.id} className={'sticker-recent-row author-'+send.author.toLowerCase()}>{vaultUrls[send.stickerId] ? <img className="sticker-recent-img" src={vaultUrls[send.stickerId]} alt=""/> : <span aria-hidden="true">{st?.emoji??'💗'}</span>}<span>{send.caption}{!vaultUrls[send.stickerId]&&<small className="sticker-missing-note">{tr('عکس خصوصی این استیکر هنوز روی این گوشی نیست','Private image not on this phone yet')}</small>}</span><small>{send.author==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin')} · {relativeActivityTime(send.createdAt,language)}</small></p> })}
         </div>}
-        <p className="sticker-send-hint">{tr('همه‌ی قرارهای این بخش از راه دور شدنی‌اند: تماس تصویری، آنلاین و با یک دل در دو شهر 💗','Every idea here works long-distance: video calls, online, one heart in two cities 💗')}</p>
+        <p className="sticker-send-hint">{tr('همه‌ی قرارهای این بخش از راه دور شدنی‌اند: تماس تصویری، آنلاین و با یک دل در دو شهر 💗','Every idea here works long-distance: video calls, online, one heart in two cities 💗')}</p></>}
       </section>}
     {section === 'mood' && <section className="content-card mood-dashboard">
       <div className="mood-dashboard-heading"><div><h3>{tr('حال ما','Our mood')}</h3><p className="muted">{tr('سه نمای ساده و جدا برای حال شخصی و مشترک‌مان.','Three clear views for your personal and shared mood.')}</p></div><span>♡</span></div>

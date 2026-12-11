@@ -1,70 +1,100 @@
 /* Love cards & stickers (home) — structure ready for cartoon assets.
    Kimia = pink/magenta, Ramin = sky blue, both = pink→sky.
    All text dark plum on pastel (≥7:1) or white on deep magenta. */
-html.theme-shared .app-shell.home-view .love-sticker-studio{color:#3B1230}
-html.theme-shared .app-shell.home-view .sticker-gift-chooser{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 10px}
-html.theme-shared .app-shell.home-view .sticker-gift-chooser>span{font-size:13px;font-weight:800;color:#5B3550}
-html.theme-shared .app-shell.home-view .sticker-gift-option{font:inherit;font-size:13px;font-weight:700;color:#3B1230;background:#FFF7FB;border:1.5px solid #F3B8D4;border-radius:999px;padding:7px 13px;cursor:pointer;min-height:38px}
-html.theme-shared .app-shell.home-view .sticker-gift-option.active{background:linear-gradient(120deg,#FCE7F3,#E0F2FE);border-color:#C2187A;box-shadow:0 4px 14px rgba(194,24,122,.18)}
-html.theme-shared .app-shell.home-view .scratch-gift-card.is-revealed{outline:2px solid rgba(194,24,122,.45);outline-offset:2px}
-html.theme-shared .app-shell.home-view .sticker-send-gift{display:block;width:100%;margin-top:10px;font:inherit;font-size:15px;font-weight:800;color:#fff;background:linear-gradient(120deg,#C2187A,#9333EA);border:0;border-radius:16px;padding:13px;cursor:pointer;min-height:50px;box-shadow:0 10px 24px rgba(194,24,122,.28)}
-html.theme-shared .app-shell.home-view .sticker-category-tabs{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 6px;scrollbar-width:none}
-html.theme-shared .app-shell.home-view .sticker-category-tabs::-webkit-scrollbar{display:none}
-html.theme-shared .app-shell.home-view .sticker-category-tab{flex:0 0 auto;font:inherit;font-size:13.5px;font-weight:800;color:#5B3550;background:rgba(255,255,255,.75);border:1.5px solid #E9C6DA;border-radius:999px;padding:8px 15px;cursor:pointer;min-height:40px}
-html.theme-shared .app-shell.home-view .sticker-category-tab.active{color:#fff;background:linear-gradient(120deg,#C2187A,#9333EA);border-color:transparent}
-html.theme-shared .app-shell.home-view .sticker-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
-@media (max-width:380px){html.theme-shared .app-shell.home-view .sticker-grid{grid-template-columns:repeat(2,1fr)}}
-html.theme-shared .app-shell.home-view .sticker-tile{position:relative;border-radius:20px;border:1.5px solid #F3B8D4;background:linear-gradient(160deg,#FFF0F7,#FFE4F0)}
-html.theme-shared .app-shell.home-view .sticker-tile.owner-ramin{border-color:#7DD3FC;background:linear-gradient(160deg,#EFF9FF,#DBF1FE)}
-html.theme-shared .app-shell.home-view .sticker-tile.owner-both{border-color:#D8B4FE;background:linear-gradient(140deg,#FFF0F7,#EDE9FE 55%,#E0F2FE)}
-html.theme-shared .app-shell.home-view .sticker-tile.selected{outline:2.5px solid #C2187A;outline-offset:2px}
-html.theme-shared .app-shell.home-view .sticker-tile.owner-ramin.selected{outline-color:#0284C7}
-html.theme-shared .app-shell.home-view .sticker-tile-main{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;font:inherit;background:none;border:0;padding:16px 8px 14px;cursor:pointer;color:#3B1230}
-html.theme-shared .app-shell.home-view .sticker-tile-emoji{font-size:34px;line-height:1.25;background:rgba(255,255,255,.8);border:1.5px dashed rgba(194,24,122,.35);border-radius:50%;width:72px;height:72px;display:grid;place-items:center}
-html.theme-shared .app-shell.home-view .sticker-tile.owner-ramin .sticker-tile-emoji{border-color:rgba(2,132,199,.4)}
-html.theme-shared .app-shell.home-view .sticker-tile-img{width:84px;height:84px;object-fit:contain}
-html.theme-shared .app-shell.home-view .sticker-tile-main b{font-size:13.5px;font-weight:800;line-height:1.7;text-align:center;overflow-wrap:anywhere}
-html.theme-shared .app-shell.home-view .sticker-fav{position:absolute;top:6px;inset-inline-end:6px;font-size:17px;line-height:1;background:rgba(255,255,255,.85);border:0;border-radius:50%;width:34px;height:34px;cursor:pointer;color:#7A4A12}
-html.theme-shared .app-shell.home-view .sticker-empty{color:#5B3550;font-size:14px;line-height:2;text-align:center;padding:18px 10px;background:rgba(255,255,255,.6);border:1.5px dashed #E9C6DA;border-radius:18px}
-html.theme-shared .app-shell.home-view .sticker-composer{margin-top:14px;background:#FFFBF4;border:1.5px solid #E3B76B;border-radius:20px;padding:16px;box-shadow:0 12px 30px rgba(122,74,18,.12)}
-html.theme-shared .app-shell.home-view .sticker-composer-head{display:flex;align-items:center;gap:10px;color:#4A1030}
-html.theme-shared .app-shell.home-view .sticker-composer-head span{font-size:26px}
-html.theme-shared .app-shell.home-view .sticker-composer-head strong{font-size:16px;flex:1}
-html.theme-shared .app-shell.home-view .sticker-composer-close{font-size:20px;background:none;border:0;cursor:pointer;color:#5B3550;width:38px;height:38px}
-html.theme-shared .app-shell.home-view .sticker-caption-label{display:block;margin-top:10px;font-size:13px;font-weight:800;color:#5B3550}
-html.theme-shared .app-shell.home-view .sticker-caption-label input{display:block;width:100%;box-sizing:border-box;margin-top:6px;font:inherit;font-size:15.5px;color:#3B1230;background:#fff;border:1.5px solid #E9C6DA;border-radius:14px;padding:12px 14px;min-height:50px}
-html.theme-shared .app-shell.home-view .sticker-composer-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:13px}
-html.theme-shared .app-shell.home-view .sticker-action-send{flex:1 1 150px;font:inherit;font-size:15px;font-weight:800;color:#fff;background:linear-gradient(120deg,#C2187A,#9333EA);border:0;border-radius:14px;padding:12px;cursor:pointer;min-height:50px}
-html.theme-shared .app-shell.home-view .sticker-action-send:disabled{opacity:1;background:#EFE9F1;color:#5F536B}
-html.theme-shared .app-shell.home-view .sticker-action-soft{font:inherit;font-size:14px;font-weight:800;color:#7F1D4D;background:#FCE7F3;border:1.5px solid #F3B8D4;border-radius:14px;padding:12px 16px;cursor:pointer;min-height:50px}
-html.theme-shared .app-shell.home-view .sticker-composer-note{font-size:12.5px;color:#5B3550;line-height:1.9;margin:10px 0 0}
-html.theme-shared .app-shell.home-view .sticker-recent{margin-top:16px}
-html.theme-shared .app-shell.home-view .sticker-recent h5{margin:0 0 8px;font-size:14px;color:#4A1030}
-html.theme-shared .app-shell.home-view .sticker-recent-row{display:flex;gap:9px;align-items:center;background:rgba(255,255,255,.7);border:1px solid #F0D3E2;border-radius:14px;padding:9px 13px;margin:0 0 7px;color:#3B1230;font-size:14px;line-height:1.8}
-html.theme-shared .app-shell.home-view .sticker-recent-row.author-ramin{border-color:#BAE6FD}
-html.theme-shared .app-shell.home-view .sticker-recent-row small{margin-inline-start:auto;color:#5B3550;font-size:12px;white-space:nowrap}
-html.theme-shared[data-mode="dark"] .app-shell.home-view .sticker-tile-main{color:#3B1230}
-html.theme-shared[data-mode="dark"] .app-shell.home-view .sticker-composer{color:#3B1230}
+html.theme-shared .app-shell .love-sticker-studio{color:#3B1230}
+html.theme-shared .app-shell .sticker-gift-chooser{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 10px}
+html.theme-shared .app-shell .sticker-gift-chooser>span{font-size:13px;font-weight:800;color:#5B3550}
+html.theme-shared .app-shell .sticker-gift-option{font:inherit;font-size:13px;font-weight:700;color:#3B1230;background:#FFF7FB;border:1.5px solid #F3B8D4;border-radius:999px;padding:7px 13px;cursor:pointer;min-height:38px}
+html.theme-shared .app-shell .sticker-gift-option.active{background:linear-gradient(120deg,#FCE7F3,#E0F2FE);border-color:#C2187A;box-shadow:0 4px 14px rgba(194,24,122,.18)}
+html.theme-shared .app-shell .scratch-gift-card.is-revealed{outline:2px solid rgba(194,24,122,.45);outline-offset:2px}
+html.theme-shared .app-shell .sticker-send-gift{display:block;width:100%;margin-top:10px;font:inherit;font-size:15px;font-weight:800;color:#fff;background:linear-gradient(120deg,#C2187A,#9333EA);border:0;border-radius:16px;padding:13px;cursor:pointer;min-height:50px;box-shadow:0 10px 24px rgba(194,24,122,.28)}
+html.theme-shared .app-shell .sticker-category-tabs{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 6px;scrollbar-width:none}
+html.theme-shared .app-shell .sticker-category-tabs::-webkit-scrollbar{display:none}
+html.theme-shared .app-shell .sticker-category-tab{flex:0 0 auto;font:inherit;font-size:13.5px;font-weight:800;color:#5B3550;background:rgba(255,255,255,.75);border:1.5px solid #E9C6DA;border-radius:999px;padding:8px 15px;cursor:pointer;min-height:40px}
+html.theme-shared .app-shell .sticker-category-tab.active{color:#fff;background:linear-gradient(120deg,#C2187A,#9333EA);border-color:transparent}
+html.theme-shared .app-shell .sticker-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+@media (max-width:380px){html.theme-shared .app-shell .sticker-grid{grid-template-columns:repeat(2,1fr)}}
+html.theme-shared .app-shell .sticker-tile{position:relative;border-radius:20px;border:1.5px solid #F3B8D4;background:linear-gradient(160deg,#FFF0F7,#FFE4F0)}
+html.theme-shared .app-shell .sticker-tile.owner-ramin{border-color:#7DD3FC;background:linear-gradient(160deg,#EFF9FF,#DBF1FE)}
+html.theme-shared .app-shell .sticker-tile.owner-both{border-color:#D8B4FE;background:linear-gradient(140deg,#FFF0F7,#EDE9FE 55%,#E0F2FE)}
+html.theme-shared .app-shell .sticker-tile.selected{outline:2.5px solid #C2187A;outline-offset:2px}
+html.theme-shared .app-shell .sticker-tile.owner-ramin.selected{outline-color:#0284C7}
+html.theme-shared .app-shell .sticker-tile-main{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;font:inherit;background:none;border:0;padding:16px 8px 14px;cursor:pointer;color:#3B1230}
+html.theme-shared .app-shell .sticker-tile-emoji{font-size:34px;line-height:1.25;background:rgba(255,255,255,.8);border:1.5px dashed rgba(194,24,122,.35);border-radius:50%;width:72px;height:72px;display:grid;place-items:center}
+html.theme-shared .app-shell .sticker-tile.owner-ramin .sticker-tile-emoji{border-color:rgba(2,132,199,.4)}
+html.theme-shared .app-shell .sticker-tile-img{width:84px;height:84px;object-fit:contain}
+html.theme-shared .app-shell .sticker-tile-main b{font-size:13.5px;font-weight:800;line-height:1.7;text-align:center;overflow-wrap:anywhere}
+html.theme-shared .app-shell .sticker-fav{position:absolute;top:6px;inset-inline-end:6px;font-size:17px;line-height:1;background:rgba(255,255,255,.85);border:0;border-radius:50%;width:34px;height:34px;cursor:pointer;color:#7A4A12}
+html.theme-shared .app-shell .sticker-empty{color:#5B3550;font-size:14px;line-height:2;text-align:center;padding:18px 10px;background:rgba(255,255,255,.6);border:1.5px dashed #E9C6DA;border-radius:18px}
+html.theme-shared .app-shell .sticker-composer{margin-top:14px;background:#FFFBF4;border:1.5px solid #E3B76B;border-radius:20px;padding:16px;box-shadow:0 12px 30px rgba(122,74,18,.12)}
+html.theme-shared .app-shell .sticker-composer-head{display:flex;align-items:center;gap:10px;color:#4A1030}
+html.theme-shared .app-shell .sticker-composer-head span{font-size:26px}
+html.theme-shared .app-shell .sticker-composer-head strong{font-size:16px;flex:1}
+html.theme-shared .app-shell .sticker-composer-close{font-size:20px;background:none;border:0;cursor:pointer;color:#5B3550;width:38px;height:38px}
+html.theme-shared .app-shell .sticker-caption-label{display:block;margin-top:10px;font-size:13px;font-weight:800;color:#5B3550}
+html.theme-shared .app-shell .sticker-caption-label input{display:block;width:100%;box-sizing:border-box;margin-top:6px;font:inherit;font-size:15.5px;color:#3B1230;background:#fff;border:1.5px solid #E9C6DA;border-radius:14px;padding:12px 14px;min-height:50px}
+html.theme-shared .app-shell .sticker-composer-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:13px}
+html.theme-shared .app-shell .sticker-action-send{flex:1 1 150px;font:inherit;font-size:15px;font-weight:800;color:#fff;background:linear-gradient(120deg,#C2187A,#9333EA);border:0;border-radius:14px;padding:12px;cursor:pointer;min-height:50px}
+html.theme-shared .app-shell .sticker-action-send:disabled{opacity:1;background:#EFE9F1;color:#5F536B}
+html.theme-shared .app-shell .sticker-action-soft{font:inherit;font-size:14px;font-weight:800;color:#7F1D4D;background:#FCE7F3;border:1.5px solid #F3B8D4;border-radius:14px;padding:12px 16px;cursor:pointer;min-height:50px}
+html.theme-shared .app-shell .sticker-composer-note{font-size:12.5px;color:#5B3550;line-height:1.9;margin:10px 0 0}
+html.theme-shared .app-shell .sticker-recent{margin-top:16px}
+html.theme-shared .app-shell .sticker-recent h5{margin:0 0 8px;font-size:14px;color:#4A1030}
+html.theme-shared .app-shell .sticker-recent-row{display:flex;gap:9px;align-items:center;background:rgba(255,255,255,.7);border:1px solid #F0D3E2;border-radius:14px;padding:9px 13px;margin:0 0 7px;color:#3B1230;font-size:14px;line-height:1.8}
+html.theme-shared .app-shell .sticker-recent-row.author-ramin{border-color:#BAE6FD}
+html.theme-shared .app-shell .sticker-recent-row small{margin-inline-start:auto;color:#5B3550;font-size:12px;white-space:nowrap}
+html.theme-shared[data-mode="dark"] .app-shell .sticker-tile-main{color:#3B1230}
+html.theme-shared[data-mode="dark"] .app-shell .sticker-composer{color:#3B1230}
 
 /* Private sticker vault + remote love cards (1.0.160.0) */
-html.theme-shared .app-shell.home-view .sticker-vault{margin-top:16px;background:linear-gradient(150deg,#FFF7FB,#EFF9FF);border:1.5px dashed #C98BB4;border-radius:20px;padding:16px;color:#3B1230}
-html.theme-shared .app-shell.home-view .sticker-vault-head{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;justify-content:space-between}
-html.theme-shared .app-shell.home-view .sticker-vault-head strong{font-size:15.5px;color:#4A1030}
-html.theme-shared .app-shell.home-view .sticker-vault-head span{font-size:12.5px;font-weight:800;color:#7F1D4D;background:#FCE7F3;border-radius:999px;padding:3px 10px}
-html.theme-shared .app-shell.home-view .sticker-vault p{font-size:13.5px;line-height:2;color:#5B3550;margin:8px 0 0}
-html.theme-shared .app-shell.home-view .sticker-vault-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px;align-items:center}
-html.theme-shared .app-shell.home-view .sticker-vault-btn{display:inline-flex;align-items:center;min-height:46px;font:inherit;font-size:13.5px;font-weight:800;color:#fff;background:linear-gradient(120deg,#C2187A,#9333EA);border:0;border-radius:14px;padding:10px 15px;cursor:pointer}
-html.theme-shared .app-shell.home-view .sticker-vault-btn.soft{color:#7F1D4D;background:#FCE7F3;border:1.5px solid #F3B8D4}
-html.theme-shared .app-shell.home-view .sticker-vault-btn:disabled{opacity:1;background:#EFE9F1;color:#5F536B;border-color:#D8CFE0;cursor:default}
-html.theme-shared .app-shell.home-view .sticker-vault-btn input{display:none}
-html.theme-shared .app-shell.home-view .sticker-vault-actions select{font:inherit;font-size:13.5px;font-weight:700;color:#3B1230;background:#fff;border:1.5px solid #E9C6DA;border-radius:14px;padding:10px;min-height:46px}
-html.theme-shared .app-shell.home-view .sticker-vault-notice{font-weight:800;color:#4A1030!important}
-html.theme-shared .app-shell.home-view .scratch-gift-img{display:block;width:110px;height:110px;object-fit:contain;margin:0 auto 8px}
-html.theme-shared .app-shell.home-view .sticker-composer-img{width:52px;height:52px;object-fit:contain}
-html.theme-shared .app-shell.home-view .sticker-recent-img{width:44px;height:44px;object-fit:contain;flex:0 0 auto}
-html.theme-shared .app-shell.home-view .sticker-missing-note{display:block;font-size:11.5px;color:#7A4A12}
-html.theme-shared .app-shell.home-view .sticker-action-soft.danger{color:#8F1D2C;background:#FDECEF;border-color:#F3B8C4}
+html.theme-shared .app-shell .sticker-vault{margin-top:16px;background:linear-gradient(150deg,#FFF7FB,#EFF9FF);border:1.5px dashed #C98BB4;border-radius:20px;padding:16px;color:#3B1230}
+html.theme-shared .app-shell .sticker-vault-head{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;justify-content:space-between}
+html.theme-shared .app-shell .sticker-vault-head strong{font-size:15.5px;color:#4A1030}
+html.theme-shared .app-shell .sticker-vault-head span{font-size:12.5px;font-weight:800;color:#7F1D4D;background:#FCE7F3;border-radius:999px;padding:3px 10px}
+html.theme-shared .app-shell .sticker-vault p{font-size:13.5px;line-height:2;color:#5B3550;margin:8px 0 0}
+html.theme-shared .app-shell .sticker-vault-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px;align-items:center}
+html.theme-shared .app-shell .sticker-vault-btn{display:inline-flex;align-items:center;min-height:46px;font:inherit;font-size:13.5px;font-weight:800;color:#fff;background:linear-gradient(120deg,#C2187A,#9333EA);border:0;border-radius:14px;padding:10px 15px;cursor:pointer}
+html.theme-shared .app-shell .sticker-vault-btn.soft{color:#7F1D4D;background:#FCE7F3;border:1.5px solid #F3B8D4}
+html.theme-shared .app-shell .sticker-vault-btn:disabled{opacity:1;background:#EFE9F1;color:#5F536B;border-color:#D8CFE0;cursor:default}
+html.theme-shared .app-shell .sticker-vault-btn input{display:none}
+html.theme-shared .app-shell .sticker-vault-actions select{font:inherit;font-size:13.5px;font-weight:700;color:#3B1230;background:#fff;border:1.5px solid #E9C6DA;border-radius:14px;padding:10px;min-height:46px}
+html.theme-shared .app-shell .sticker-vault-notice{font-weight:800;color:#4A1030!important}
+html.theme-shared .app-shell .scratch-gift-img{display:block;width:110px;height:110px;object-fit:contain;margin:0 auto 8px}
+html.theme-shared .app-shell .sticker-composer-img{width:52px;height:52px;object-fit:contain}
+html.theme-shared .app-shell .sticker-recent-img{width:44px;height:44px;object-fit:contain;flex:0 0 auto}
+html.theme-shared .app-shell .sticker-missing-note{display:block;font-size:11.5px;color:#7A4A12}
+html.theme-shared .app-shell .sticker-action-soft.danger{color:#8F1D2C;background:#FDECEF;border-color:#F3B8C4}
 
 /* کارت‌های عشق — own tab, pink/gold identity */
 .love-cards-studio{margin-top:4px!important;background:linear-gradient(150deg,#fff1f6,#fff7e6 55%,#fdf2f8)!important;border:1.5px solid rgba(236,72,153,.3)!important;box-shadow:0 14px 34px rgba(219,39,119,.13)!important}
 html[data-theme="dark"] .love-cards-studio{background:linear-gradient(150deg,#3b1d33,#3a2a1c 55%,#33182e)!important}
+
+/* بازطراحی تب کارت‌های عشق (1.0.185.0): زیرتب‌های روشن، کارت‌های
+   گرادیانی دو ستونه، چیپ‌های دسته‌بندی پاستیلی، ورودی فایل فارسی. */
+html.theme-shared .app-shell .love-cards-studio{padding:18px 14px!important;border-radius:26px}
+html.theme-shared .app-shell .sticker-studio-heading{display:flex;gap:10px;align-items:flex-start}
+html.theme-shared .app-shell .sticker-studio-heading h4{margin:4px 0 6px;font-size:19px;color:#4A1030}
+html.theme-shared .app-shell .sticker-studio-heading p{margin:0;font-size:13px;line-height:2;color:#5B3550}
+html.theme-shared .app-shell .sticker-studio-heading>span{font-size:34px;line-height:1}
+html.theme-shared .app-shell .love-subtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:16px 0 6px;background:rgba(255,255,255,.65);border:1.5px solid #F3B8D4;border-radius:18px;padding:5px}
+html.theme-shared .app-shell .love-subtab{font:inherit;font-size:12.5px;font-weight:800;color:#7F1D4D;background:transparent;border:0;border-radius:13px;padding:10px 2px;cursor:pointer;min-height:44px;line-height:1.5}
+html.theme-shared .app-shell .love-subtab.active{color:#fff;background:linear-gradient(120deg,#DB2777,#9333EA);box-shadow:0 6px 16px rgba(219,39,119,.3)}
+html.theme-shared .app-shell .sticker-category-tabs{flex-wrap:wrap;overflow:visible;padding:12px 0 4px}
+html.theme-shared .app-shell .sticker-category-tab{font-size:12.5px;padding:7px 12px;min-height:38px;background:linear-gradient(140deg,#FFF0F7,#FFF7E6)}
+html.theme-shared .app-shell .sticker-grid{grid-template-columns:repeat(2,1fr);gap:9px}
+html.theme-shared .app-shell .sticker-tile{border-radius:18px;box-shadow:0 5px 14px rgba(190,80,130,.10)}
+html.theme-shared .app-shell .sticker-tile-main{padding:14px 6px 12px;gap:6px}
+html.theme-shared .app-shell .sticker-tile-emoji{width:58px;height:58px;font-size:27px}
+html.theme-shared .app-shell .sticker-tile-img{width:64px;height:64px}
+html.theme-shared .app-shell .sticker-tile-main b{font-size:13px}
+html.theme-shared .app-shell .sticker-gift-chooser{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-top:14px}
+html.theme-shared .app-shell .sticker-gift-chooser>span{grid-column:1/-1}
+html.theme-shared .app-shell .sticker-gift-option{text-align:center;line-height:1.6;background:linear-gradient(140deg,#FFF0F7,#EFF9FF)}
+html.theme-shared .app-shell .sticker-vault{margin-top:14px}
+html.theme-shared .app-shell .sticker-vault-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html.theme-shared .app-shell .sticker-vault-btn{justify-content:center;text-align:center;line-height:1.6}
+html.theme-shared .app-shell .sticker-vault-actions select{width:100%}
+html[data-theme="dark"] .app-shell .sticker-studio-heading h4{color:#FCE7F3}
+html[data-theme="dark"] .app-shell .sticker-studio-heading p{color:#E9C6DA}
+html[data-theme="dark"] .app-shell .love-subtabs{background:rgba(255,255,255,.08)}
+html[data-theme="dark"] .app-shell .love-subtab{color:#F9A8D4}

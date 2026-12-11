@@ -8,7 +8,7 @@
  * Ids match the prepared cartoon asset names (ramin-*, kimia-*) so
  * a pack imported on both phones resolves sent events on both.
  */
-export type StickerCategoryId = 'greeting' | 'romantic' | 'fun' | 'support' | 'date'
+export type StickerCategoryId = 'greeting' | 'romantic' | 'fun' | 'support' | 'date' | 'music'
 export type StickerOwner = 'Kimia' | 'Ramin' | 'both'
 
 export type StickerDef = {
@@ -31,6 +31,7 @@ export const STICKER_CATEGORIES: { id: StickerCategoryId | 'favorites' | 'recent
   { id: 'fun', fa: 'خنده و شیطنت', en: 'Laughter & play', emoji: '😄' },
   { id: 'support', fa: 'حمایت و آرامش', en: 'Support & calm', emoji: '🫂' },
   { id: 'date', fa: 'قرار دونفره', en: 'Date ideas', emoji: '🍵' },
+  { id: 'music', fa: 'رقص و ساز', en: 'Dance & music', emoji: '🎶' },
 ]
 
 export const STICKERS: StickerDef[] = [
@@ -77,6 +78,14 @@ export const STICKERS: StickerDef[] = [
   { id: 'both-abgoosht', owner: 'both', category: 'date', emoji: '🍲💗', labelFa: 'آبگوشت با تماس تصویری', labelEn: 'Abgoosht over video call', captionFa: 'آبگوشت بپزیم و با تماس تصویری، مثل سر یک سفره، با هم بخوریم؟ 🍲💗', captionEn: 'Shall we cook abgoosht and eat together over a video call, like one table? 🍲💗' },
   { id: 'both-future-coop', owner: 'both', category: 'romantic', emoji: '🐓💗', labelFa: 'رؤیای مرغ و خروس خانه‌مان', labelEn: 'Our future chicken coop', captionFa: 'برای خانه‌ی آینده‌مون جای مرغ و خروس‌ها رو با هم طراحی کنیم؟ 🐓💗', captionEn: 'Shall we design the chicken coop corner for our future home together? 🐓💗' },
   { id: 'both-kawasaki-dream', owner: 'both', category: 'date', emoji: '🏍️🩵', labelFa: 'رؤیای موتورسواری دونفره', labelEn: 'Motorcycle ride dream', captionFa: 'یک روز با موتور سبزآبی‌ات، جاده و باد و ما دو نفر 🏍️💗', captionEn: 'One day: your green-blue motorcycle, the road, the wind, and us 🏍️💗' },
+  { id: 'both-dance-video', owner: 'both', category: 'music', emoji: '💃💗', labelFa: 'رقص دونفره با تماس تصویری', labelEn: 'Dance together on video call', captionFa: 'آهنگ موردعلاقه‌مون رو بذاریم و با تماس تصویری با هم برقصیم؟ 💃💗', captionEn: 'Shall we play our favourite song and dance together on a video call? 💃💗' },
+  { id: 'kimia-qanun', owner: 'Kimia', category: 'music', emoji: '🎼💗', labelFa: 'قانون‌نوازی کیمیا برای رامین', labelEn: 'Kimia plays qanun for Ramin', captionFa: 'امشب قانونم رو برای تو می‌زنم؛ هر نت، یک بوسه از اصفهان تا رجاینا 🎼💗', captionEn: 'Tonight I play my qanun for you; every note a kiss from Isfahan to Regina 🎼💗' },
+  { id: 'kimia-tombak', owner: 'Kimia', category: 'music', emoji: '🥁💗', labelFa: 'تنبک‌نوازی کیمیا', labelEn: 'Kimia plays tombak', captionFa: 'با تنبکم برات ریتم می‌زنم؛ تو هم با قلبت همراهش بزن 🥁💗', captionEn: 'I will play tombak rhythms for you; beat along with your heart 🥁💗' },
+  { id: 'both-qanun-santur', owner: 'both', category: 'music', emoji: '🎶🩵', labelFa: 'هم‌نوازی قانون و سنتور', labelEn: 'Qanun & santur duet', captionFa: 'قانون من و سنتور تو، از راه دور هم‌نوازی کنیم؟ سازهامون به هم می‌رسن، مثل دل‌هامون 🎶💗', captionEn: 'My qanun and your santur, a duet from afar? Our instruments will meet, like our hearts 🎶💗' },
+  { id: 'both-tombak-santur', owner: 'both', category: 'music', emoji: '🥁🩵', labelFa: 'ریتم تنبک و سنتور', labelEn: 'Tombak rhythm & santur', captionFa: 'تو سنتور بزن، من با تنبک ریتمش رو نگه می‌دارم؛ یک قطعه‌ی دونفره از دو شهر 🥁🎼💗', captionEn: 'You play santur, I keep the rhythm on tombak; a duet from two cities 🥁🎼💗' },
+  { id: 'both-dance-traditional', owner: 'both', category: 'music', emoji: '💃🎵', labelFa: 'رقص و موسیقی سنتی', labelEn: 'Dance & traditional music', captionFa: 'یک قطعه‌ی سنتی بذاریم و با تماس تصویری برقصیم و بخندیم؟ 💃🎵💗', captionEn: 'Shall we play a traditional piece and dance and laugh on a video call? 💃🎵💗' },
+  { id: 'both-play-together', owner: 'both', category: 'music', emoji: '🎻💗', labelFa: 'ساز زدن دونفره از راه دور', labelEn: 'Playing together from afar', captionFa: 'سازهامون رو بیاریم و از راه دور با هم ساز بزنیم؛ قانون، تنبک و سنتور، یک گروه عاشقانه 🎶💗', captionEn: 'Let’s bring our instruments and play together from afar; qanun, tombak and santur, one loving ensemble 🎶💗' },
+  { id: 'both-teach-rhythm', owner: 'both', category: 'music', emoji: '👏💗', labelFa: 'آموزش یک ریتم به هم', labelEn: 'Teach each other a rhythm', captionFa: 'امشب یک ریتم تازه به هم یاد بدیم؛ من تنبک، تو سنتور 👏🎶💗', captionEn: 'Tonight let’s teach each other a new rhythm; me on tombak, you on santur 👏🎶💗' },
 ]
 
 /* Ramin's own phrases: Kimia will send his exact sentences later.
