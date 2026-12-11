@@ -1,3 +1,7 @@
+## 1.0.208.0
+
+- Period history is now a collapsible accordion, collapsed by default with title + cycle count summary, in both Kimia's and Ramin's (when history sharing is enabled) period calendar views. PWA cache v208.
+
 ## 1.0.207.0
 
 - Optional separate «share period history with Ramin» permission, default off. Only when Kimia enables it, past cycles (start/end/period length) sync in careShare.history and Ramin sees the list; turning off removes shared history. Phase and mood permissions remain separate. PWA cache v207.
