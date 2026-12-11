@@ -30,7 +30,7 @@ export const STICKER_CATEGORIES: { id: StickerCategoryId | 'favorites' | 'recent
   { id: 'romantic', fa: 'عاشقانه', en: 'Romantic', emoji: '💗' },
   { id: 'fun', fa: 'خنده و شیطنت', en: 'Laughter & play', emoji: '😄' },
   { id: 'support', fa: 'حمایت و آرامش', en: 'Support & calm', emoji: '🫂' },
-  { id: 'date', fa: 'قرار دونفره', en: 'Date ideas', emoji: '☕' },
+  { id: 'date', fa: 'قرار دونفره', en: 'Date ideas', emoji: '🍵' },
 ]
 
 export const STICKERS: StickerDef[] = [
@@ -47,14 +47,14 @@ export const STICKERS: StickerDef[] = [
   { id: 'ramin-peace', owner: 'Ramin', category: 'support', emoji: '✌🏻🩵', labelFa: 'آرام باش عزیزم', labelEn: 'Stay calm, love', captionFa: 'آرام باش عزیزم، من کنارتم 🩵', captionEn: 'Stay calm, love. I am right here 🩵' },
   { id: 'kimia-support', owner: 'Kimia', category: 'support', emoji: '🫂💗', labelFa: 'بغل مجازی', labelEn: 'Virtual hug', captionFa: 'یه بغل محکم مجازی برایت 🫂💗', captionEn: 'A tight virtual hug for you 🫂💗' },
   { id: 'both-proud', owner: 'both', category: 'support', emoji: '🌟', labelFa: 'بهت افتخار می‌کنم', labelEn: 'Proud of you', captionFa: 'بهت افتخار می‌کنم، همیشه 🌟', captionEn: 'I am proud of you, always 🌟' },
-  { id: 'both-coffee', owner: 'both', category: 'date', emoji: '☕🥂', labelFa: 'قهوه دونفره آنلاین', labelEn: 'Online coffee together', captionFa: 'هرکدوم قهوه‌مون رو برداریم و با تماس تصویری قهوه دونفره بخوریم؟ ☕💗', captionEn: 'Shall we each grab a coffee and have it together on a video call? ☕💗' },
+  { id: 'both-coffee', owner: 'both', category: 'date', emoji: '🍵💗', labelFa: 'چای دونفره از راه دور', labelEn: 'Tea together from afar', captionFa: 'هرکدوم چای‌مون رو بریزیم و با تماس تصویری چای دونفره بخوریم؟ 🍵💗', captionEn: 'Shall we each pour a tea and drink it together on a video call? 🍵💗' },
   { id: 'both-dinner', owner: 'both', category: 'date', emoji: '🍕', labelFa: 'شام با تماس تصویری', labelEn: 'Dinner over video call', captionFa: 'امشب شاممون رو با هم و با تماس تصویری بخوریم؛ مهمان دل منی 🍕💗', captionEn: 'Let’s have dinner together over a video call tonight 🍕💗' },
   { id: 'both-video-call', owner: 'both', category: 'date', emoji: '📹💗', labelFa: 'تماس تصویری؟', labelEn: 'Video call?', captionFa: 'امشب تماس تصویری؟ دلم برای صدایت تنگ شده 📹💗', captionEn: 'Video call tonight? I miss your voice 📹💗' },
   { id: 'ramin-arms-crossed', owner: 'Ramin', category: 'fun', emoji: '😏🩵', labelFa: 'قهر الکی', labelEn: 'Pretend sulking', captionFa: 'قهر الکی نکن، دلم برات تنگ شده 😏💗', captionEn: 'No pretend sulking, I miss you 😏💗' },
   { id: 'ramin-thinking', owner: 'Ramin', category: 'support', emoji: '🤔🩵', labelFa: 'در فکر توام', labelEn: 'Thinking of you', captionFa: 'همه‌ی فکرم پیش توست 🤔💗', captionEn: 'All my thoughts are with you 🤔💗' },
   { id: 'ramin-barbecue', owner: 'Ramin', category: 'date', emoji: '🍢📹', labelFa: 'کباب و تماس تصویری', labelEn: 'Barbecue & video call', captionFa: 'کباب درست کن و با تماس تصویری با هم شام بخوریم؟ 🍢💗', captionEn: 'Make barbecue and let’s have dinner together on a video call? 🍢💗' },
   { id: 'ramin-video-call', owner: 'Ramin', category: 'greeting', emoji: '📹🩵', labelFa: 'تماس تصویری بگیریم؟', labelEn: 'Shall we video-call?', captionFa: 'تماس تصویری بگیریم؟ دلم برای دیدنت تنگ شده 📹💗', captionEn: 'Shall we video-call? I miss seeing you 📹💗' },
-  { id: 'ramin-coffee-lake', owner: 'Ramin', category: 'date', emoji: '☕🩵', labelFa: 'قهوه و حرف‌های قشنگ', labelEn: 'Coffee & sweet talk', captionFa: 'با یک قهوه و تماس تصویری، حرف‌های قشنگ بزنیم؟ ☕💗', captionEn: 'Coffee, a video call, and sweet talk? ☕💗' },
+  { id: 'ramin-coffee-lake', owner: 'Ramin', category: 'date', emoji: '🍵🩵', labelFa: 'چای و حرف‌های قشنگ', labelEn: 'Tea & sweet talk', captionFa: 'با یک استکان چای و تماس تصویری، حرف‌های قشنگ بزنیم؟ 🍵💗', captionEn: 'A glass of tea, a video call, and sweet talk? 🍵💗' },
   { id: 'ramin-laughing-2', owner: 'Ramin', category: 'fun', emoji: '🤣🩵', labelFa: 'بخند عشقم', labelEn: 'Laugh, my love', captionFa: 'بخند عشقم؛ خنده‌ات از راه دور هم به دلم می‌رسه 🤣💗', captionEn: 'Laugh, my love; it reaches my heart from far away 🤣💗' },
   { id: 'both-video-date', owner: 'both', category: 'date', emoji: '📹💗', labelFa: 'قرار تصویری امشب', labelEn: 'Video date tonight', captionFa: 'امشب قرار تصویری داریم؛ مثل یک قرار واقعی آماده شو 📹💗', captionEn: 'Video date tonight; get ready like a real date 📹💗' },
   { id: 'both-film-together', owner: 'both', category: 'date', emoji: '🎬💗', labelFa: 'فیلم هم‌زمان', labelEn: 'Film together', captionFa: 'یک فیلم انتخاب کنیم و هم‌زمان با تماس تصویری ببینیم؟ 🎬💗', captionEn: 'Shall we pick a film and watch it at the same time on a call? 🎬💗' },
@@ -69,6 +69,20 @@ export const STICKERS: StickerDef[] = [
   { id: 'both-voice-note', owner: 'both', category: 'romantic', emoji: '🎙️💗', labelFa: 'پیام صوتی', labelEn: 'Voice note', captionFa: 'یک پیام صوتی با صدای قشنگت برایم بفرست 🎙️💗', captionEn: 'Send me a voice note in your lovely voice 🎙️💗' },
   { id: 'both-poem-aloud', owner: 'both', category: 'date', emoji: '📖💗', labelFa: 'شعرخوانی در تماس', labelEn: 'Poem aloud on call', captionFa: 'در تماس امشب یک شعر عاشقانه برای هم بخوانیم؟ 📖💗', captionEn: 'Shall we read a love poem to each other on tonight’s call? 📖💗' },
   { id: 'both-plan-trip', owner: 'both', category: 'date', emoji: '✈️💗', labelFa: 'برنامه‌ی دیدار بعدی', labelEn: 'Plan our next meeting', captionFa: 'بیا برای دیدار بعدیمون با هم برنامه بچینیم ✈️💗', captionEn: 'Let’s plan our next meeting together ✈️💗' },
+  { id: 'both-tea-sweets', owner: 'both', category: 'date', emoji: '🍵🍰', labelFa: 'چای و شیرینی دونفره', labelEn: 'Tea & sweets together', captionFa: 'چای بریز و شیرینی موردعلاقه‌ات رو بیار؛ با تماس تصویری چای و شیرینی دونفره بخوریم 🍵🍰💗', captionEn: 'Pour some tea and bring your favourite sweets; tea and sweets together on a video call 🍵🍰💗' },
+  { id: 'ramin-santur', owner: 'Ramin', category: 'date', emoji: '🎼🩵', labelFa: 'سنتور رامین', labelEn: 'Ramin’s santur', captionFa: 'امشب با سنتورت برام بزن؛ دلم برای صدای سنتور و دست‌های تو تنگ شده 🎼💗', captionEn: 'Play your santur for me tonight; I miss its sound and your hands 🎼💗' },
+  { id: 'both-chaharmezrab-kimia', owner: 'both', category: 'romantic', emoji: '🎶💗', labelFa: 'چهارمضراب کیمیا', labelEn: 'Chaharmezrab Kimia', captionFa: 'چهارمضراب کیمیا رو دوباره برام بزن؛ هر مضرابش قلبم رو می‌لرزونه 🎶💗', captionEn: 'Play Chaharmezrab Kimia for me again; every stroke makes my heart tremble 🎶💗' },
+  { id: 'both-payvar-music', owner: 'both', category: 'date', emoji: '🎵🩵', labelFa: 'موسیقی سنتی و پایور', labelEn: 'Traditional music & Payvar', captionFa: 'یک قطعه از مکتب استاد پایور با هم گوش بدیم و درباره‌اش حرف بزنیم؟ 🎵💗', captionEn: 'Shall we listen to a piece from Master Payvar’s school and talk about it? 🎵💗' },
+  { id: 'both-poetry-calligraphy', owner: 'both', category: 'date', emoji: '✒️💗', labelFa: 'شعر و خوشنویسی', labelEn: 'Poetry & calligraphy', captionFa: 'یک شعر انتخاب کنیم؛ تو بخوان و من با خوشنویسی برات بنویسمش ✒️💗', captionEn: 'Let’s choose a poem; you read it and I will write it for you in calligraphy ✒️💗' },
+  { id: 'both-abgoosht', owner: 'both', category: 'date', emoji: '🍲💗', labelFa: 'آبگوشت با تماس تصویری', labelEn: 'Abgoosht over video call', captionFa: 'آبگوشت بپزیم و با تماس تصویری، مثل سر یک سفره، با هم بخوریم؟ 🍲💗', captionEn: 'Shall we cook abgoosht and eat together over a video call, like one table? 🍲💗' },
+  { id: 'both-future-coop', owner: 'both', category: 'romantic', emoji: '🐓💗', labelFa: 'رؤیای مرغ و خروس خانه‌مان', labelEn: 'Our future chicken coop', captionFa: 'برای خانه‌ی آینده‌مون جای مرغ و خروس‌ها رو با هم طراحی کنیم؟ 🐓💗', captionEn: 'Shall we design the chicken coop corner for our future home together? 🐓💗' },
+  { id: 'both-kawasaki-dream', owner: 'both', category: 'date', emoji: '🏍️🩵', labelFa: 'رؤیای موتورسواری دونفره', labelEn: 'Motorcycle ride dream', captionFa: 'یک روز با موتور سبزآبی‌ات، جاده و باد و ما دو نفر 🏍️💗', captionEn: 'One day: your green-blue motorcycle, the road, the wind, and us 🏍️💗' },
 ]
+
+/* Ramin's own phrases: Kimia will send his exact sentences later.
+ * Add them here verbatim (do not invent or paraphrase); UI can then
+ * surface them as romantic cards in his sky-blue identity. */
+export type RaminPhrase = { id: string; fa: string; en?: string }
+export const RAMIN_PHRASES: RaminPhrase[] = []
 
 export const stickerById = (id: string): StickerDef | undefined => STICKERS.find((s) => s.id === id)
