@@ -1,3 +1,6 @@
+## 1.0.180.0
+- Calendar header per-mode surfaces made explicit (no vars/theme-class dependency) and calendar-header.css imported last: work header/month-nav orange-peach pastel (no blue left), couple lilac, period/PMS pink; compact header (tight title + شمسی/میلادی row, month nav and category tabs close, empty top corner removed), chevrons visible, selected day orange, grid unchanged.
+
 ## 1.0.179.0
 - Bottom nav model «قلب خانه و نه بخش» (Kimia's choice): all 10 sections always visible, «همه بخش‌ها» tab/sheet removed; home is a raised pink heart overlapping the panel, other nine sections in two compact pastel tile rows (5+4) with clear labels and active ring. Hafez card border single clean line: inset ring removed, ornament crops pushed past card edge + mask-feathered so no double border/rectangle seams.
 

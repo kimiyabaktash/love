@@ -135,3 +135,45 @@ html.theme-shared .app-shell .calendar-card.calendar-palette-work .work-event-ic
 :root[data-theme="dark"] .app-shell .calendar-card>.calendar-selected-date{
   background:linear-gradient(115deg,color-mix(in srgb,var(--cal-tab-start) 26%,#21182B),#2A1F38)!important;
 }
+
+/* v1.0.180.0 — Kimia screenshot: work-mode header still pale blue and the
+   top corner looked empty. Explicit per-mode surfaces (no vars, no
+   theme-class dependency) with outranking selectors; calendar-header.css
+   is imported LAST in main.tsx so nothing overrides these. Compact head:
+   tight title/toggle row, month nav and tabs close together. */
+html body .app-shell section.calendar-card{padding:10px!important}
+html body .app-shell section.calendar-card>div.calendar-head{
+  padding:8px 10px!important;gap:6px!important;border-radius:18px!important;
+}
+html body .app-shell section.calendar-card.calendar-palette-events>div.calendar-head.calendar-head-events{
+  background:linear-gradient(120deg,#EDE9FE,#F5F0FF 55%,#FCE7F3)!important;border:1px solid #C9B8F2!important;
+}
+html body .app-shell section.calendar-card.calendar-palette-period>div.calendar-head.calendar-head-period{
+  background:linear-gradient(120deg,#FCE7F3,#FFF0F6 55%,#FDE8EF)!important;border:1px solid #F3B8CF!important;
+}
+html body .app-shell section.calendar-card.calendar-palette-work>div.calendar-head.calendar-head-work{
+  background:linear-gradient(120deg,#FFEDD5,#FFF7E8 55%,#FFE7C7)!important;border:1px solid #F0C48A!important;
+}
+html body .app-shell section.calendar-card .calendar-title-row{
+  display:flex!important;flex-wrap:nowrap!important;align-items:center!important;
+  justify-content:space-between!important;gap:8px!important;width:100%!important;margin:0!important;
+}
+html body .app-shell section.calendar-card .calendar-head h3{font-size:17px!important;line-height:1.4!important;margin:0!important}
+html body .app-shell section.calendar-card .calendar-mode-switch{margin:0!important;padding:2px!important;flex-shrink:0!important;background:rgba(255,255,255,.9)!important}
+html body .app-shell section.calendar-card .calendar-mode-switch>button{min-height:28px!important;padding:3px 11px!important;font-size:12px!important}
+html body .app-shell section.calendar-card.calendar-palette-events .calendar-month-nav{background:#EFE9FF!important;border:1px solid #C9B8F2!important}
+html body .app-shell section.calendar-card.calendar-palette-period .calendar-month-nav{background:#FDE3EE!important;border:1px solid #F3B8CF!important}
+html body .app-shell section.calendar-card.calendar-palette-work .calendar-month-nav{background:#FFE9C9!important;border:1px solid #F0C48A!important}
+html body .app-shell section.calendar-card .calendar-month-nav{width:100%!important;padding:3px!important;gap:6px!important;margin:0!important}
+html body .app-shell section.calendar-card .calendar-month-nav>button{width:32px!important;height:32px!important;min-width:32px!important;background:#fff!important}
+html body .app-shell section.calendar-card.calendar-palette-work .calendar-month-nav>button{color:#87400A!important;border:1px solid #F0C48A!important}
+html body .app-shell section.calendar-card.calendar-palette-work .calendar-month-nav>button svg{color:#87400A!important;stroke:#87400A!important;opacity:1!important}
+html body .app-shell section.calendar-card.calendar-palette-events .calendar-month-nav>button{color:#4D287F!important;border:1px solid #C9B8F2!important}
+html body .app-shell section.calendar-card.calendar-palette-events .calendar-month-nav>button svg{color:#4D287F!important;stroke:#4D287F!important;opacity:1!important}
+html body .app-shell section.calendar-card.calendar-palette-period .calendar-month-nav>button{color:#8F1748!important;border:1px solid #F3B8CF!important}
+html body .app-shell section.calendar-card.calendar-palette-period .calendar-month-nav>button svg{color:#8F1748!important;stroke:#8F1748!important;opacity:1!important}
+html body .app-shell section.calendar-card .calendar-tabs-top{margin:0!important;padding:4px!important;gap:5px!important;background:rgba(255,255,255,.55)!important}
+html body .app-shell section.calendar-card .calendar-tabs-top>button{min-height:44px!important;padding:5px 4px!important}
+:root[data-theme="dark"] body .app-shell section.calendar-card>div.calendar-head{
+  background:linear-gradient(120deg,color-mix(in srgb,var(--cal-tab-start) 34%,#21182B),#2A1F38)!important;
+}

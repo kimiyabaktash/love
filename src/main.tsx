@@ -20,9 +20,9 @@ import './icon-calendar.css'
 import './letters-nav.css'
 import './dreams-soft.css'
 import './fun-wheel.css'
-import './calendar-header.css'
 import './music-player.css'
 import './bottom-nav.css'
+import './calendar-header.css'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
