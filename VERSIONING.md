@@ -1,3 +1,7 @@
+## 1.0.210.0
+
+- Work save button vivid orange gradient (disabled soft peach, dark text), calendar header segments fill full width with no empty gap in all modes. PWA cache v210.
+
 ## 1.0.209.0
 
 - Shared period history for Ramin now renders inside the calendar grid exactly like Kimia's (pink period days/dots, lilac PMS, legend, شمسی/میلادی modes) instead of an English date list; the list is removed for Ramin and Kimia's collapsible history uses Jalali dates. PWA cache v209.
