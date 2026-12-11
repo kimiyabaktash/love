@@ -1,3 +1,7 @@
+## 1.0.213.0
+
+- Album redesign combining polaroid, heart timeline with month labels, gol-o-morgh, Shiraz garden arch and storybook page; collapsible memory form, album shelves. Data preserved. PWA cache v212.
+
 ## 1.0.211.0
 
 - Urgent repair of 210 header overflow: legacy auto margin reset, responsive minmax(0,...) grid, no off-screen switch; work save button orange both states. PWA cache v211.

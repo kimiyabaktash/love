@@ -1,0 +1,34 @@
+/* Album: polaroid + timeline + gol-o-morgh + Shiraz garden + storybook */
+.app-shell .memory-library{background:linear-gradient(165deg,#e9fbf2,#fff7ed 42%,#ffeef6 72%,#eaf6ff)!important;border:2px solid #f3c6d8!important;border-radius:28px!important;padding:14px!important}
+.app-shell .memory-library .album-garden-arch{position:relative;overflow:hidden;text-align:center;border-radius:150px 150px 24px 24px!important;padding:34px 22px 20px!important;background:linear-gradient(160deg,#b8f1d4,#ffd9e8 48%,#ffe3c2 78%,#cdeaff)!important;border:3px solid #2f9e8f!important;box-shadow:inset 0 0 0 5px #fff8ec,inset 0 0 0 8px #e7b958,0 12px 28px rgba(219,39,119,.14)!important;color:#5b2140!important}
+.app-shell .memory-library .album-garden-arch :is(h3,p,.eyebrow,span){color:#5b2140!important}
+.app-shell .memory-library .album-garden-arch h3{font-size:25px!important;margin:4px 0!important}
+.app-shell .memory-library .album-garden-arch p{margin:0!important;font-size:13px!important}
+.app-shell .album-arch-flower{position:absolute;font-size:26px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.15))}
+.app-shell .album-arch-flower-a{top:16px;inset-inline-start:18px;transform:rotate(-14deg)}
+.app-shell .album-arch-flower-b{top:16px;inset-inline-end:18px;transform:rotate(14deg)}
+.app-shell .memory-library .memory-heart{position:absolute;bottom:10px;inset-inline-end:16px;color:#db2777!important;font-size:24px}
+.app-shell .album-create-details{margin:12px 0 4px;background:#fffdf7;border:1.5px dashed #e7b958;border-radius:16px;padding:9px 13px}
+.app-shell .album-create-details summary{cursor:pointer;font-weight:800;color:#9a3412;list-style:none}
+.app-shell .album-create-details .album-create{margin-top:10px}
+.app-shell .memory-library .album-shelves{display:flex;gap:8px;overflow-x:auto;padding:10px 2px;scrollbar-width:none}
+.app-shell .memory-library .album-shelves .album-tab{flex:0 0 auto;border-radius:14px 14px 6px 6px!important;background:linear-gradient(145deg,#fff,#ffeef6)!important;border:1.5px solid #f3a8c6!important;color:#831843!important;font-weight:800;padding:9px 13px;box-shadow:0 4px 0 #e7b958}
+.app-shell .memory-library .album-shelves .album-tab.active{background:linear-gradient(135deg,#f472b6,#fb923c)!important;color:#fff!important;border-color:#fff!important}
+.app-shell .memory-library .album-shelves .album-tab span{background:rgba(255,255,255,.75);color:#9d174d;border-radius:99px;padding:1px 7px;margin-inline-start:5px}
+.app-shell .memory-form-toggle{width:100%;display:flex;justify-content:space-between;align-items:center;border:0;border-radius:18px;padding:14px 17px;margin:6px 0 12px;background:linear-gradient(135deg,#ec4899,#f97316);color:#fff;font:inherit;font-weight:900;font-size:16px;cursor:pointer;box-shadow:0 9px 20px rgba(236,72,153,.25)}
+.app-shell .memory-library .memory-form{background:#fffdf5!important;border:2px solid #f3d9a4!important;border-radius:22px!important;padding:16px!important;margin-bottom:16px}
+.app-shell .memory-library .album-timeline{display:block!important;position:relative;padding:6px 34px 10px 4px!important;overflow:visible!important}
+.app-shell .memory-library .album-timeline::before{content:"";position:absolute;top:8px;bottom:8px;right:17px;width:5px;border-radius:99px;background:linear-gradient(#ec4899,#fbbf24,#38bdf8)}
+.app-shell .album-month-label{position:relative;margin:16px 0 12px;font-weight:900;color:#831843;background:linear-gradient(90deg,#ffe4f1,#e0f2fe);border:1.5px solid #f3a8c6;border-radius:99px;padding:6px 14px;width:fit-content}
+.app-shell .album-month-label span{position:absolute;right:-30px;top:50%;transform:translateY(-50%);font-size:17px}
+.app-shell .memory-library .album-polaroid-page{position:relative;width:auto!important;max-width:520px;margin:0 auto 22px!important;background:linear-gradient(#fffdf5,#fff8ec)!important;border:1px solid #ecd9b8!important;border-radius:8px 8px 20px 20px!important;padding:12px 12px 8px!important;box-shadow:0 14px 28px rgba(120,53,15,.16)!important;transform:rotate(-1.2deg)}
+.app-shell .memory-library .album-polaroid-page:nth-of-type(even){transform:rotate(1.2deg)}
+.app-shell .album-heart-node{position:absolute;right:-43px;top:22px;font-size:19px;filter:drop-shadow(0 2px 3px rgba(219,39,119,.4));z-index:2}
+.app-shell .album-washi{position:absolute;top:-9px;right:50%;transform:translateX(50%) rotate(-3deg);width:92px;height:22px;background:repeating-linear-gradient(45deg,rgba(244,114,182,.55) 0 8px,rgba(125,211,252,.55) 8px 16px);border-radius:3px;z-index:2}
+.app-shell .memory-library .album-polaroid-page .memory-photo-cover{border-radius:6px!important;overflow:hidden;border:6px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.app-shell .memory-library .album-polaroid-page .memory-photo-cover img{width:100%;max-height:340px;object-fit:cover;display:block}
+.app-shell .memory-library .album-polaroid-page .memory-card-copy{background:repeating-linear-gradient(#fffdf5 0 27px,#f7e8d5 27px 28px);border-radius:0 0 14px 14px;padding:12px 14px!important;color:#4a2138!important}
+.app-shell .memory-library .album-polaroid-page .memory-card-copy :is(h4,p,time){color:#4a2138!important}
+.app-shell .memory-library .album-polaroid-page .memory-card-copy h4{font-size:19px!important;margin:5px 0!important}
+.app-shell .memory-library .album-polaroid-page .memory-actions{display:flex;gap:8px;justify-content:flex-start;padding:6px 2px}
+@media(max-width:420px){.app-shell .memory-library{padding:10px!important}.app-shell .memory-library .album-timeline{padding-right:30px!important}.app-shell .album-heart-node{right:-38px}}

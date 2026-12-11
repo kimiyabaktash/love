@@ -1,0 +1,45 @@
+/* Seasonal selectable album + food album */
+.app-shell .album-view-tabs,.app-shell .album-season-tabs{display:flex;gap:8px;overflow-x:auto;padding:10px 2px;scrollbar-width:none}
+.app-shell .album-view-tabs button,.app-shell .album-season-tabs button{flex:1 0 auto;border:1.5px solid #f3a8c6;background:#fff;color:#831843;border-radius:99px;padding:10px 14px;font:inherit;font-weight:900;cursor:pointer}
+.app-shell .album-view-tabs button.active{background:linear-gradient(135deg,#ec4899,#f97316);color:#fff}
+.app-shell .album-season-tabs .season-spring.active{background:linear-gradient(135deg,#6ee7b7,#f9a8d4);color:#5b2140}
+.app-shell .album-season-tabs .season-summer.active{background:linear-gradient(135deg,#38bdf8,#2dd4bf,#fde68a);color:#083344}
+.app-shell .album-season-tabs .season-autumn.active{background:linear-gradient(135deg,#f59e0b,#ea580c,#be123c);color:#fff}
+.app-shell .album-season-tabs .season-winter.active{background:linear-gradient(135deg,#a5b4fc,#f9a8d4,#e0f2fe);color:#312e81}
+.app-shell .album-model-gallery{background:#fffdf7;border:1.5px dashed #e7b958;border-radius:18px;padding:10px 13px;margin:4px 0 10px}
+.app-shell .album-model-gallery summary{cursor:pointer;font-weight:900;color:#9a3412}
+.app-shell .album-model-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:11px}
+.app-shell .album-model-card{border:2px solid #f3d9a4;background:linear-gradient(145deg,#fff,#fff7ed);border-radius:16px;padding:12px 8px;font:inherit;color:#5b2140;cursor:pointer;display:grid;gap:5px;justify-items:center}
+.app-shell .album-model-card.selected{border-color:#ec4899;box-shadow:0 0 0 3px #fbcfe8}
+.app-shell .album-model-art{font-size:28px;line-height:1.2;background:linear-gradient(135deg,#ffe4f1,#e0f2fe);border-radius:14px;padding:10px 14px}
+.app-shell .model-preview-cinematic .album-model-art{background:linear-gradient(135deg,#1e1b4b,#831843);color:#fde68a}
+.app-shell .model-preview-golomorgh .album-model-art{background:linear-gradient(135deg,#fef3c7,#fecdd3);border:2px solid #2f9e8f}
+.app-shell .memory-library.season-summer{background:linear-gradient(165deg,#e0f2fe,#ccfbf1 45%,#fef9c3)!important}
+.app-shell .memory-library.season-summer .album-garden-arch{background:linear-gradient(160deg,#7dd3fc,#5eead4 45%,#fde68a 80%,#fbcfe8)!important;border-color:#0284c7!important}
+.app-shell .memory-library.season-autumn{background:linear-gradient(165deg,#fff7ed,#ffedd5 45%,#ffe4e6)!important}
+.app-shell .memory-library.season-autumn .album-garden-arch{background:linear-gradient(160deg,#fde68a,#fdba74 42%,#fda4af 78%,#fef3c7)!important;border-color:#c2410c!important}
+.app-shell .memory-library.season-winter{background:linear-gradient(165deg,#eef2ff,#fdf2f8 50%,#e0f2fe)!important}
+.app-shell .memory-library.season-winter .album-garden-arch{background:linear-gradient(160deg,#c7d2fe,#fbcfe8 48%,#bae6fd)!important;border-color:#818cf8!important}
+.app-shell .memory-library.album-food-view{background:linear-gradient(165deg,#fff7ed,#ffe4e6 55%,#fef3c7)!important}
+.app-shell .memory-library.album-food-view .album-create-details,.app-shell .memory-library.album-food-view .album-shelves{display:none}
+.app-shell .food-rating{color:#e11d48;font-size:19px;letter-spacing:3px}
+.app-shell .food-rating-input{display:flex;align-items:center;gap:4px;margin:10px 0;font-weight:800;color:#831843}
+.app-shell .food-rating-input button{border:0;background:none;font-size:26px;color:#fda4af;cursor:pointer;padding:2px}
+.app-shell .food-rating-input button.on{color:#e11d48}
+.app-shell .memory-date-select{display:grid;gap:6px;font-weight:800;color:#831843;margin:10px 0}
+.app-shell .memory-date-select input{padding:11px;border:1.5px solid #f3a8c6;border-radius:14px;font:inherit;background:#fff}
+/* model variations */
+.app-shell .memory-library.model-masonry .album-timeline,.app-shell .memory-library.model-polaroid .album-timeline{display:grid!important;grid-template-columns:1fr 1fr;gap:14px;padding:8px!important}
+.app-shell .memory-library.model-masonry .album-timeline::before,.app-shell .memory-library.model-polaroid .album-timeline::before{display:none}
+.app-shell .memory-library.model-masonry .album-month-label,.app-shell .memory-library.model-polaroid .album-month-label{grid-column:1/-1}
+.app-shell .memory-library.model-masonry .album-polaroid-page,.app-shell .memory-library.model-polaroid .album-polaroid-page{margin:0!important}
+.app-shell .memory-library.model-masonry .album-heart-node,.app-shell .memory-library.model-polaroid .album-heart-node{display:none}
+.app-shell .memory-library.model-cinematic{background:linear-gradient(165deg,#17122e,#3b1032 55%,#111827)!important;border-color:#f59e0b!important}
+.app-shell .memory-library.model-cinematic .album-polaroid-page{background:#111827!important;border:6px dashed #f8fafc!important;transform:none}
+.app-shell .memory-library.model-cinematic .memory-card-copy{background:#1f2937!important}
+.app-shell .memory-library.model-cinematic .memory-card-copy :is(h4,p,time){color:#fef3c7!important}
+.app-shell .memory-library.model-golomorgh .album-polaroid-page{border:3px solid #2f9e8f!important;box-shadow:inset 0 0 0 4px #fff8ec,inset 0 0 0 7px #e7b958,0 14px 28px rgba(120,53,15,.18)!important}
+.app-shell .memory-library.model-storybook .album-polaroid-page{border-radius:6px 22px 22px 6px!important;border-inline-start:8px solid #ec4899!important}
+.app-shell .memory-library.model-garden .memory-photo-cover{border-radius:120px 120px 12px 12px!important}
+.app-shell .memory-library.model-timeline .album-polaroid-page{transform:none}
+@media(max-width:420px){.app-shell .album-model-grid{grid-template-columns:1fr 1fr}.app-shell .memory-library.model-masonry .album-timeline,.app-shell .memory-library.model-polaroid .album-timeline{grid-template-columns:1fr}}

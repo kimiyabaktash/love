@@ -39,6 +39,8 @@ import './heart-label.css'
 import './city-dropdown.css'
 import './calendar-header-fix.css'
 import './calendar-header-repair.css'
+import './album-redesign.css'
+import './album-seasons.css'
 
 class GlobalBoundary extends Component<{children:ReactNode},{failed:boolean;detail:string}>{
   state={failed:false,detail:''}
