@@ -1,0 +1,70 @@
+/* v1.0.189.0 — calendar cleanup + heart position (Kimia screenshots 20:31).
+   Imported last: outranks every older calendar/nav layer.
+   Root cause of heart-in-centre: base .bottom-nav left:50% + translateX(-50%)
+   was never overridden by bottom-nav.css. */
+
+/* ---- heart menu: bottom-CENTER horizontally, LOW near the edge (Kimia correction), panel opens above ---- */
+html body .app-shell{padding-bottom:calc(116px + env(safe-area-inset-bottom,0px))!important}
+html body .app-shell nav.bottom-nav.bottom-nav-heartmenu{
+  left:50%!important;right:auto!important;transform:translateX(-50%)!important;
+  bottom:calc(2px + env(safe-area-inset-bottom,0px))!important;
+  flex-direction:column-reverse!important;align-items:center!important;
+}
+html body .app-shell .bottom-nav-heartmenu .nav-heart-toggle{margin:0!important}
+html body .app-shell .bottom-nav-heartmenu.is-open .nav-heart-toggle{margin-top:-26px!important}
+html body .app-shell .bottom-nav-heartmenu .nav-heart-badge{width:62px!important;height:62px!important}
+html body .app-shell .bottom-nav-heartmenu .nav-heart-label{font-size:11px!important;padding:0 10px!important}
+html body .app-shell .bottom-nav-heartmenu .nav-heart-panel{padding:10px 7px 32px!important;transform-origin:50% 100%!important}
+
+/* ---- brand: version never clipped by logo ---- */
+html body .app-shell .topbar{gap:8px!important}
+html body .app-shell .brand{min-width:0!important;flex:1 1 auto!important}
+html body .app-shell .brand-copy{min-width:0!important}
+html body .app-shell .brand-copy>small{white-space:normal!important;overflow-wrap:anywhere;line-height:1.5!important}
+html body .app-shell .top-actions{flex:none!important}
+
+/* ---- calendar header: balanced title row, no empty corner ---- */
+html body .app-shell section.calendar-card>div.calendar-head{padding:9px 11px!important;gap:8px!important}
+html body .app-shell section.calendar-card .calendar-title-row{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;width:100%!important}
+html body .app-shell section.calendar-card .calendar-head h3{flex:1 1 auto!important;text-align:start!important}
+html body .app-shell section.calendar-card .calendar-mode-switch{flex:none!important;margin-inline-start:auto!important}
+/* month pill follows mode (work = orange/peach, never blue) */
+html body .app-shell section.calendar-card.calendar-palette-work .calendar-month-nav{
+  background:linear-gradient(100deg,#FFD9A3,#FFEDD5 55%,#FFF3DF)!important;border:1px solid #F0C48A!important}
+html body .app-shell section.calendar-card.calendar-palette-events .calendar-month-nav{
+  background:linear-gradient(100deg,#DDD0FF,#F3E8FF 55%,#FCE7F3)!important;border:1px solid #C9B8F2!important}
+html body .app-shell section.calendar-card.calendar-palette-period .calendar-month-nav{
+  background:linear-gradient(100deg,#F9C3D8,#FDE8EF 55%,#FFF0F6)!important;border:1px solid #F3B8CF!important}
+
+/* ---- work form: compact, uncrowded ---- */
+html body .app-shell .work-event-form{display:grid!important;gap:9px!important;padding:14px!important}
+html body .app-shell .work-event-form h4{margin:0!important}
+html body .app-shell .work-zone-label{margin:0!important;font-size:13px!important}
+html body .app-shell .work-city-presets{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important}
+html body .app-shell .work-city-presets>button{
+  min-height:34px!important;padding:4px 2px!important;font-size:11.5px!important;line-height:1.45!important;
+  white-space:normal!important;overflow-wrap:break-word}
+html body .app-shell .work-zone-search{margin:0!important}
+html body .app-shell .work-zone-search>input{min-height:40px!important;font-size:13px!important;text-align:start!important}
+html body .app-shell .work-zone-search>input::placeholder{text-align:start!important;opacity:.75}
+html body .app-shell .work-zone-hint{margin:0!important;font-size:12px!important;line-height:1.8!important}
+html body .app-shell .work-time-fields{margin:0!important;gap:8px!important}
+html body .app-shell .work-dual-preview{margin:0!important;padding:8px 10px!important;gap:6px!important}
+html body .app-shell .work-dual-preview>span{font-size:12px!important}
+html body .app-shell .work-dual-preview b{font-size:14.5px!important;white-space:nowrap}
+html body .app-shell .work-quick-chips{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important;margin:0!important}
+html body .app-shell .work-quick-chips button{min-height:34px!important;padding:4px 2px!important;font-size:12px!important;white-space:normal!important}
+html body .app-shell .work-event-form label{display:grid;gap:5px;font-size:13px}
+
+/* ---- custom 24-hour time selects (no AM/PM ever) ---- */
+html body .app-shell .time24-select{
+  display:flex;align-items:center;justify-content:center;gap:4px;
+  min-height:46px;padding:4px 8px;border:1px solid #EBC08A;border-radius:12px;background:#fff}
+html body .app-shell .time24-select select{
+  border:0!important;background:transparent!important;font:inherit;font-size:17px!important;font-weight:800;
+  color:#3B2410!important;text-align:center;appearance:none;-webkit-appearance:none;
+  padding:4px 2px!important;min-width:44px;cursor:pointer}
+html body .app-shell .time24-select b{font-size:17px;color:#B45309}
+:root[data-theme="dark"] body .app-shell .time24-select{background:#2A1F38;border-color:#6B4A2A}
+:root[data-theme="dark"] body .app-shell .time24-select select{color:#F6EDFA!important}

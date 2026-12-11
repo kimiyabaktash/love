@@ -26,10 +26,11 @@ import './bottom-nav.css'
 import './calendar-header.css'
 import './dual-time.css'
 import './calendar-date-boxes.css'
+import './calendar-cleanup.css'
 
-class GlobalBoundary extends Component<{children:ReactNode},{failed:boolean}>{
-  state={failed:false}
-  static getDerivedStateFromError(){return{failed:true}}
+class GlobalBoundary extends Component<{children:ReactNode},{failed:boolean;detail:string}>{
+  state={failed:false,detail:''}
+  static getDerivedStateFromError(error:unknown){const e=error as {name?:unknown;message?:unknown};const name=typeof e?.name==='string'?e.name:'Error';const message=typeof e?.message==='string'?e.message.replace(/\s+/g,' ').slice(0,140):'';return{failed:true,detail:message?name+': '+message:name}}
   componentDidCatch(error:unknown){console.error('App render failed',error)}
   render(){
     if(!this.state.failed)return this.props.children
@@ -39,7 +40,7 @@ class GlobalBoundary extends Component<{children:ReactNode},{failed:boolean}>{
         <h1 style={{fontSize:20,color:'#9d174d'}}>اپ موقتاً باز نشد</h1>
         <p style={{color:'#5b435f',lineHeight:2}}>اطلاعاتتان پاک نشده است. احتمالاً نسخه‌ی قدیمی در حافظه‌ی گوشی مانده؛ با دکمه‌ی زیر نسخه‌ی تازه را بگیرید.</p>
         <button type="button" onClick={()=>{const u=new URL(window.location.href);u.searchParams.set('v',String(Date.now()));window.location.replace(u.toString())}} style={{border:0,borderRadius:99,padding:'12px 26px',background:'linear-gradient(135deg,#f472b6,#db2777)',color:'#fff',fontWeight:900,cursor:'pointer'}}>گرفتن نسخه‌ی تازه و باز کردن اپ</button>
-        <p style={{color:'#8d8298',fontSize:12}}>نسخه {APP_VERSION}</p>
+        <p style={{color:'#8d8298',fontSize:12}}>نسخه {APP_VERSION}</p>{this.state.detail&&<p dir="ltr" style={{color:'#8d8298',fontSize:11,wordBreak:'break-word'}}>کد خطا: {this.state.detail}</p>}
       </section>
     </main>
   }
