@@ -1,3 +1,6 @@
+## 1.0.199.0
+- PMS/period romantic support («کنارتم»): separate Kimia-controlled share toggles (cycle phase snapshot only; feelings/energizers log), actual period-start correction, phase detection incl. approaching PMS, romantic message variants, Ramin in-app banner + care card with invitations, copy/share, browser Notification opt-in (true closed-app push needs a server — not claimed). Connected حال ما + calendar period mode. Heart-menu label centered. PWA cache v199.
+
 ## 1.0.198.0
 - Relationship mood recolor: dull purple removed; card gradient Kimia pink → peach → Ramin sky, active range tab pink-orange with white text, inactive pastel, joint score vivid soft gradient with dark text, pink heart icon, chart lines Kimia pink / Ramin sky. New src/relationship-mood.css imported last. PWA cache v198.
 
