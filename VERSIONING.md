@@ -1,3 +1,6 @@
+## 1.0.196.0
+- Calendar jump-to-today: «📍 امروز» button in calendar header sets anchor month + selected date to device-local today; today cell highlighted with ring + «امروز» badge + legend entry + aria-current. Top box rebalanced (title / today / شمسی-میلادی switch one aligned grid row, mode-tinted month pill, equal tabs) and brand bar fixed so version next to logo never clips (version shown first). New src/calendar-today.css imported last. PWA cache v196.
+
 ## 1.0.195.0
 - Four selectable letter sheet designs (rose cream, gol-o-morgh, pastel modern, pink night) with compose gallery «طرح برگه»; sheetModel persisted/synced per letter, legacy defaults rose. Removed bottom shadow and big gold heart/infinity seal stack; simple signature with small seal beside sender name. PWA cache v195.
 
