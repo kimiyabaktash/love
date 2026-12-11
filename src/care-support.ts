@@ -5,8 +5,6 @@ export type CareShare = {
   shareMood: boolean
   phase: CarePhase
   predicted?: boolean
-  phaseDate?: string
-  predictedStart?: string
   log?: CareLog
   updatedAt: string
 }
