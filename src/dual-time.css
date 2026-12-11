@@ -1,0 +1,45 @@
+/* v1.0.181.0 dual-timezone calendar: Isfahan (Asia/Tehran) + Regina. */
+html body .app-shell .dual-clock{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-top:8px;padding:7px 10px;border-radius:13px;background:rgba(255,255,255,.75)!important;border:1px solid var(--cal-line,#E5D9F2)!important;font-size:12.5px;font-weight:700}
+html body .app-shell .dual-clock-kimia{color:#9D174D!important}html body .app-shell .dual-clock-ramin{color:#0369A1!important}
+html body .app-shell .dual-clock-diff{color:#6B4F3F!important;font-size:11.5px;background:#FFF7E8;border:1px solid #F0C48A;border-radius:999px;padding:2px 9px}
+html body .app-shell .work-event-form{background:linear-gradient(150deg,#FFF8EC,#FFF1DC)!important;border:1px solid #F0C48A!important;border-radius:18px!important;padding:14px!important;box-shadow:0 6px 18px rgba(217,108,18,.10)!important}
+html body .app-shell .work-event-form h4{color:#7A3E0C!important;margin:0 0 10px!important;font-size:16px!important}
+html body .app-shell .work-zone-switch{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border-radius:14px;background:#fff!important;border:1px solid #F0C48A!important}
+html body .app-shell .work-zone-switch>button{min-height:42px;border-radius:11px;border:1px solid transparent;background:transparent!important;color:#7A3E0C!important;font:inherit;font-weight:800;font-size:13.5px;cursor:pointer}
+html body .app-shell .work-zone-switch>button.active.kimia{background:linear-gradient(120deg,#FCE7F3,#FBCFE8)!important;border-color:#F9A8D4!important;color:#9D174D!important}
+html body .app-shell .work-zone-switch>button.active.ramin{background:linear-gradient(120deg,#E0F2FE,#BAE6FD)!important;border-color:#7DD3FC!important;color:#075985!important}
+html body .app-shell .work-zone-hint{color:#87400A!important;font-size:12.5px;margin:8px 2px 0!important;line-height:1.8}
+html body .app-shell .work-time-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+html body .app-shell .work-time-fields label{color:#7A3E0C!important;font-weight:700;font-size:13px;display:grid;gap:5px}
+html body .app-shell .work-time-fields input{min-height:44px;border:1px solid #EBC08A!important;border-radius:12px!important;background:#fff!important;color:#3B2410!important;font-size:16px!important;padding:6px 10px!important}
+html body .app-shell .work-dual-preview{display:flex;align-items:center;gap:8px;margin-top:10px;padding:10px;border-radius:14px;background:#fff!important;border:1px dashed #E8B877!important}
+html body .app-shell .work-dual-preview>span{display:grid;gap:2px;flex:1;text-align:center;font-size:12.5px;font-weight:800}
+html body .app-shell .work-dual-preview b{font-size:15px}
+html body .app-shell .work-dual-preview .dual-eq{flex:0;color:#B45309;font-size:18px}
+html body .app-shell .dual-kimia{color:#9D174D!important}html body .app-shell .dual-ramin{color:#0369A1!important}
+html body .app-shell .work-quick-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+html body .app-shell .work-quick-chips button{min-height:36px;padding:6px 14px;border-radius:999px;background:linear-gradient(135deg,#FFEED3,#FFE3BC)!important;border:1px solid #E8B877!important;color:#7A3E0C!important;font:inherit;font-weight:700;font-size:13px;cursor:pointer}
+html body .app-shell .work-event-form>label{display:grid;gap:5px;margin-top:12px;color:#7A3E0C!important;font-weight:700;font-size:13px}
+html body .app-shell .work-event-form>label input{min-height:44px;border:1px solid #EBC08A!important;border-radius:12px!important;background:#fff!important;color:#3B2410!important;padding:8px 12px!important;font:inherit}
+html body .app-shell .work-save-button{width:100%;min-height:48px;margin-top:12px;border:0!important;border-radius:14px!important;background:linear-gradient(120deg,#EA580C,#F59E0B)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;font:inherit;font-weight:900;font-size:15.5px;box-shadow:0 8px 20px rgba(234,88,12,.35)!important;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px}
+html body .app-shell .work-save-button svg{color:#fff!important;stroke:#fff!important;opacity:1!important}
+html body .app-shell .work-save-button:disabled{opacity:.55!important;box-shadow:none!important}
+html body .app-shell .work-events-list{margin-top:14px}
+html body .app-shell .work-events-list h4{color:#7A3E0C!important;display:flex;align-items:center;gap:8px}
+html body .app-shell .work-events-list h4 span{background:#FFE3BC;color:#7A3E0C;border-radius:999px;padding:1px 10px;font-size:12px}
+html body .app-shell .work-events-list .muted{background:#FFF8EC!important;border:1px dashed #EBC08A!important;border-radius:14px;padding:16px!important;text-align:center;color:#87400A!important}
+html body .app-shell .work-event-item{background:linear-gradient(135deg,#FFF8EC,#FFF1DC)!important;border:1px solid #F0C48A!important;border-radius:16px!important;padding:12px!important;display:flex;gap:10px;align-items:flex-start;margin-top:8px}
+html body .app-shell .work-event-item strong{color:#5C2E06!important;display:block;margin-bottom:4px}
+html body .app-shell .work-event-item small{display:block;font-size:13px;font-weight:700;line-height:1.9}
+html body .app-shell .calendar-selected-date{background:linear-gradient(115deg,#FFEDD5,#fff 75%)!important}
+html body .app-shell section.calendar-card.calendar-palette-events .calendar-selected-date{background:linear-gradient(115deg,#EDE9FE,#fff 75%)!important}
+html body .app-shell section.calendar-card.calendar-palette-period .calendar-selected-date{background:linear-gradient(115deg,#FCE7F3,#fff 75%)!important}
+html body .app-shell .work-zone-label{color:#7A3E0C!important;font-weight:800;font-size:13.5px;display:block;margin-bottom:7px}
+html body .app-shell .work-city-presets{display:flex;flex-wrap:wrap;gap:6px}
+html body .app-shell .work-city-presets>button{min-height:38px;padding:6px 13px;border-radius:999px;background:#fff!important;border:1px solid #EBC08A!important;color:#7A3E0C!important;font:inherit;font-weight:700;font-size:13px;cursor:pointer}
+html body .app-shell .work-city-presets>button.active{background:linear-gradient(120deg,#EA580C,#F59E0B)!important;border-color:#EA580C!important;color:#fff!important}
+html body .app-shell .work-zone-search{position:relative;margin-top:8px}
+html body .app-shell .work-zone-search>input{width:100%;min-height:42px;border:1px solid #EBC08A!important;border-radius:12px!important;background:#fff!important;color:#3B2410!important;padding:8px 12px!important;font:inherit;box-sizing:border-box}
+html body .app-shell .work-zone-results{position:absolute;z-index:30;inset-inline:0;top:calc(100% + 4px);background:#fff;border:1px solid #EBC08A;border-radius:12px;box-shadow:0 12px 28px rgba(122,62,12,.18);overflow:hidden}
+html body .app-shell .work-zone-results>button{display:flex;justify-content:space-between;width:100%;padding:10px 12px;background:#fff!important;border:0;border-bottom:1px solid #FFF1DC;color:#5C2E06!important;font:inherit;font-weight:700;cursor:pointer;text-align:start}
+html body .app-shell .dual-city{color:#9A520D!important}

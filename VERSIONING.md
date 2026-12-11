@@ -1,3 +1,6 @@
+## 1.0.181.0
+- Dual-timezone calendar (Asia/Tehran Isfahan + America/Regina, Intl-computed, no hardcoded offsets): entry zone segmented selector defaulting by profile, live both-cities conversion preview with day-shift label, instant+creator-zone storage (legacy events display-derived, never shifted), event cards show both city times, dual clock strip with difference in selected-day card; lower calendar polish, solid orange save button. Calendar header per-mode fix from 1.0.180.0 included in this line.
+
 ## 1.0.180.0
 - Calendar header per-mode surfaces made explicit (no vars/theme-class dependency) and calendar-header.css imported last: work header/month-nav orange-peach pastel (no blue left), couple lilac, period/PMS pink; compact header (tight title + شمسی/میلادی row, month nav and category tabs close, empty top corner removed), chevrons visible, selected day orange, grid unchanged.
 
