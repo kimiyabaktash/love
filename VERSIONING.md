@@ -1,3 +1,6 @@
+## 1.0.187.0
+- Heart menu model 1 (Kimia chose preview): bigger pink heart (70px, soft glow) floating bottom-LEFT above safe area instead of centre, label pill «منوی عشق 💗» replacing «بخش‌ها» (EN “Love menu 💗”, open state «بستن 💗»). Tap toggles all 11 section tiles panel anchored bottom-left (transform-origin left), tap again/select/Escape/outside collapses; heart stays visible/accessible when open, focus-visible ring, aria-expanded/labels updated, content bottom padding increased so heart does not cover buttons, dark theme label/panel preserved. PWA cache v187.
+
 ## 1.0.186.0
 - Fix blank «حال ما»: invalid/missing createdAt in old or synced mood records threw RangeError in Intl date formatting (and unsafe localeCompare sorts), with no error boundary blanking whole app. Added normalizeState on local read/sync/restore (preserves records, defaults missing fields, ensures arrays incl nested trip/quiz/memory lists), safe mood date formatting, safe sorts, and per-section error boundary with retry/home fallback so one section never blanks the app. PWA cache v186.
 

@@ -1,14 +1,14 @@
 /* قلبِ منو — the pink heart itself is the menu toggle (no drawer handle).
-   Collapsed: only the heart button sits centred at the bottom.
+   Collapsed: only the bigger heart button floats bottom-LEFT (model 1, «منوی عشق»).
    Tap heart: tiles panel expands above it; tap heart again: collapses. */
-html.theme-shared .app-shell{padding-bottom:calc(118px + env(safe-area-inset-bottom,0px))!important}
+html.theme-shared .app-shell{padding-bottom:calc(134px + env(safe-area-inset-bottom,0px))!important}
 html.theme-shared .app-shell .nav-heart-backdrop{
   position:fixed;inset:0;z-index:4;border:0;padding:0;cursor:pointer;
   background:rgba(74,36,86,.16);backdrop-filter:blur(2px);
   -webkit-tap-highlight-color:transparent;
 }
 html.theme-shared .app-shell .bottom-nav.bottom-nav-heartmenu{
-  display:flex!important;flex-direction:column;align-items:center;flex-wrap:nowrap!important;
+  display:flex!important;flex-direction:column;align-items:flex-start;direction:ltr;flex-wrap:nowrap!important;
   overflow:visible!important;max-height:none!important;
   width:min(600px,calc(100% - 12px))!important;
   bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;
@@ -20,14 +20,14 @@ html.theme-shared .app-shell .nav-heart-toggle{
   position:relative;z-index:2;pointer-events:auto;
   display:flex;flex-direction:column;align-items:center;gap:1px;
   border:0;background:transparent;cursor:pointer;padding:0;font:inherit;
-  margin-bottom:-30px;
+  margin-bottom:-24px;margin-left:4px;
   -webkit-tap-highlight-color:transparent;
 }
 html.theme-shared .app-shell .bottom-nav-heartmenu.is-closed .nav-heart-toggle{margin-bottom:0}
 html.theme-shared .app-shell .nav-heart-badge{
-  position:relative;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;
+  position:relative;width:70px;height:70px;border-radius:50%;display:grid;place-items:center;
   background:linear-gradient(145deg,#fbcfe8,#f472b6 55%,#db2777);
-  color:#fff;box-shadow:0 10px 24px rgba(219,39,119,.42),inset 0 0 0 2.5px rgba(255,255,255,.85);
+  color:#fff;box-shadow:0 12px 30px rgba(219,39,119,.48),0 0 26px rgba(244,114,182,.55),inset 0 0 0 2.5px rgba(255,255,255,.9);
   transition:transform .2s ease,box-shadow .2s ease;
 }
 html.theme-shared .app-shell .nav-heart-toggle:active .nav-heart-badge{transform:scale(.93)}
@@ -37,7 +37,7 @@ html.theme-shared .app-shell .bottom-nav-heartmenu.is-open .nav-heart-badge{
 }
 html.theme-shared .app-shell .nav-heart-home-icon{position:absolute;color:#be185d}
 html.theme-shared .app-shell .nav-heart-label{
-  font-size:11px;font-weight:900;color:#9d174d;line-height:1.5;white-space:nowrap;
+  font-size:12px;font-weight:900;direction:rtl;color:#9d174d;line-height:1.5;white-space:nowrap;
   background:rgba(255,255,255,.94);border-radius:99px;padding:0 12px;
   box-shadow:0 3px 10px rgba(90,50,120,.18);
 }
@@ -46,9 +46,9 @@ html.theme-shared .app-shell .nav-heart-panel{
   background:linear-gradient(170deg,rgba(255,247,251,.98),rgba(245,240,255,.98) 55%,rgba(239,248,255,.98));
   border:1.5px solid rgba(236,72,153,.28);border-radius:24px;
   box-shadow:0 14px 38px rgba(90,50,120,.22);
-  padding:38px 7px 8px;
+  padding:34px 7px 8px;direction:rtl;
   max-height:0;opacity:0;overflow:hidden;visibility:hidden;
-  transform:translateY(18px) scale(.97);transform-origin:50% 100%;
+  transform:translateY(18px) scale(.97);transform-origin:8% 100%;
   transition:max-height .38s ease,opacity .28s ease,transform .38s ease,visibility 0s linear .38s;
 }
 html.theme-shared .app-shell .bottom-nav-heartmenu.is-open .nav-heart-panel{
@@ -99,3 +99,7 @@ html[data-theme="dark"] .app-shell .nav-heart-label{background:rgba(52,28,64,.95
 }
 
 .section-error{text-align:center;padding:28px 20px}.section-error-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+
+html.theme-shared .app-shell[dir="ltr"] .nav-heart-panel{direction:ltr}
+html.theme-shared .app-shell[dir="ltr"] .nav-heart-label{direction:ltr}
+html.theme-shared .app-shell .nav-heart-toggle:focus-visible{outline:3px solid #ec4899;outline-offset:3px;border-radius:24px}
