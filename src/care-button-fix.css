@@ -4,3 +4,7 @@
 .care-card .care-actions{display:block;width:100%}
 .care-card .care-actions .primary-button{display:flex!important;align-items:center;justify-content:center;width:100%!important;max-width:100%;margin:4px auto 0;padding:14px 20px;border:1px solid #f9a8d4!important;border-radius:999px!important;background:linear-gradient(120deg,#ffd6e8,#ffe4c7 55%,#ffd9c2)!important;color:#7a2148!important;font-weight:800;box-shadow:0 8px 20px rgba(236,72,153,.16)!important;text-align:center}
 .care-card .care-actions .primary-button:hover{filter:brightness(1.03)}
+/* Kimia chose idea 3 (1.0.235.0): this button must never fall back to the
+   harsh magenta-purple-blue section gradient. The long selector outranks
+   every earlier primary-button rule, including :is() hard overrides. */
+html body .app-shell section.content-card.mood-dashboard .care-card .care-actions button.primary-button.care-write-button{background:linear-gradient(120deg,#ffd6e8 0%,#ffe9d2 55%,#ffd9c2 100%)!important;background-image:linear-gradient(120deg,#ffd6e8 0%,#ffe9d2 55%,#ffd9c2 100%)!important;background-color:#ffe4d6!important;color:#7a2148!important;-webkit-text-fill-color:#7a2148!important;border:1px solid #f9a8d4!important;box-shadow:0 8px 20px rgba(236,72,153,.16)!important}
