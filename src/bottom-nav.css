@@ -97,3 +97,5 @@ html[data-theme="dark"] .app-shell .nav-heart-label{background:rgba(52,28,64,.95
   html.theme-shared .app-shell .nav-heart-panel,
   html.theme-shared .app-shell .nav-heart-badge{transition:none}
 }
+
+.section-error{text-align:center;padding:28px 20px}.section-error-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}

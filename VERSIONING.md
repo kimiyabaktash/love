@@ -1,3 +1,6 @@
+## 1.0.186.0
+- Fix blank «حال ما»: invalid/missing createdAt in old or synced mood records threw RangeError in Intl date formatting (and unsafe localeCompare sorts), with no error boundary blanking whole app. Added normalizeState on local read/sync/restore (preserves records, defaults missing fields, ensures arrays incl nested trip/quiz/memory lists), safe mood date formatting, safe sorts, and per-section error boundary with retry/home fallback so one section never blanks the app. PWA cache v186.
+
 ## 1.0.185.0
 - Love Cards tab redesign (Kimia: «خیلی شلوغ و بهم ریخته اس»): root cause was stickers.css scoped to .home-view after section moved to own tab, leaving native grey buttons. Scope fixed to .app-shell; three clear sub-tabs (کارت‌های عشق / کارت هدیه خراش / استیکرهای خصوصی), pastel gradient 2-col card tiles, wrapping category chips, gift chooser 2-col grid, vault actions grid with Persian custom file labels (انتخاب فایل پک / انتخاب عکس‌ها), no English native controls. New 'music' category رقص و ساز with 8 cards: dance on video call, Kimia qanun for Ramin, Kimia tombak, qanun+santur duet, tombak+santur rhythm, dance & traditional music, playing together from afar, teach each other a rhythm. Existing ids/favorites/sent/vault preserved. PWA cache v185.
 
