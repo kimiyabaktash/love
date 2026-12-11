@@ -1,3 +1,6 @@
+## 1.0.192.0
+- Scratch gift realism: dinner = each cooks own food on video call, kebab replaced by cooking the same dish together online, abgoosht = each cooks own + talk/eat on call, motorcycle = plan a future trip. Custom gift options: add (emoji+name+card text), edit any option, delete/hide, restore defaults; persisted/synced as giftOptions records. PWA cache v192.
+
 ## 1.0.191.0
 - Love cards cleanup: removed long description + eyebrow, one-line title «کارت‌های عشق 🎁», short one-row sub-tabs, smaller single-scroll category chips, shorter card tiles/less padding, harsh magenta-purple active states softened to pink, vault text shortened, brand version wrap reinforced. PWA cache v191.
 

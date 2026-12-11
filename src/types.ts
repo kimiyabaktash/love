@@ -10,7 +10,7 @@ export type PeriodCycle = { id: string; startDate: string; endDate: string; pmsD
 export type MusicTrack = { id: string; title: string; artist: string; mood: string; createdAt: string; memory: string; link?: string }
 export type WheelItem = { id: string; category: 'surprise' | 'decision'; text: string }
 export type Dispute = { id: string; topic: string; kimia: string; ramin: string; status: 'solved' | 'talking' | 'turns'; createdAt: string }
-export type LocalState = { wheelItems?: WheelItem[]; disputes?: Dispute[]; moods: Mood[]; dreams: Dream[]; memories: Memory[]; albums?: MemoryAlbum[]; events?: CalendarEvent[]; music?: MusicTrack[]; deletedMusicIds?: string[]; deletedEventIds?: string[]; deletedDreamIds?: string[]; deletedMemoryIds?: string[]; quizCustomQuestions?: QuizQuestion[]; quizResponses?: Record<string, Record<string, Partial<Record<'Kimia'|'Ramin', number>>>>; relationshipLogs?: RelationshipLog[]; workEvents?: WorkEvent[]; accountExpenses?: SharedExpense[]; shoppingItems?: ShoppingItem[]; trips?: SharedTrip[]; sharedMedia?: SharedMedia[]; timeCapsules?: TimeCapsule[]; letters?: LoveLetter[]; stickerSends?: StickerSend[]; syncMeta?: SyncMeta; lastSyncedAt?: string }
+export type LocalState = { wheelItems?: WheelItem[]; disputes?: Dispute[]; moods: Mood[]; dreams: Dream[]; memories: Memory[]; albums?: MemoryAlbum[]; events?: CalendarEvent[]; music?: MusicTrack[]; deletedMusicIds?: string[]; deletedEventIds?: string[]; deletedDreamIds?: string[]; deletedMemoryIds?: string[]; quizCustomQuestions?: QuizQuestion[]; quizResponses?: Record<string, Record<string, Partial<Record<'Kimia'|'Ramin', number>>>>; relationshipLogs?: RelationshipLog[]; workEvents?: WorkEvent[]; accountExpenses?: SharedExpense[]; shoppingItems?: ShoppingItem[]; trips?: SharedTrip[]; sharedMedia?: SharedMedia[]; timeCapsules?: TimeCapsule[]; letters?: LoveLetter[]; stickerSends?: StickerSend[]; giftOptions?: GiftOption[]; syncMeta?: SyncMeta; lastSyncedAt?: string }
 
 // Sync bookkeeping stored inside the shared state. Times are epoch ms.
 // modified: section → record id → last edit; deleted: section → record id → delete time;
@@ -27,3 +27,6 @@ export type TimeCapsule = { id:string; title:string; body:string; unlockDate:str
 export type LoveLetter = { id:string; title:string; body:string; author:'Kimia'|'Ramin'; date:string; unlockDate?:string; photo?:string; voiceNoteUrl?:string; envelopeStyle?:'blush'|'lavender'; waxSeal?:'glass'|'rose'|'pearl'; envelopeModel?:string; writtenAt?:string; unlockAt?:string; signature?:string; createdAt:string }
 
 export type StickerSend = { id:string; stickerId:string; caption:string; author:'Kimia'|'Ramin'; gift?:boolean; createdAt:string }
+// Scratch-gift option override/addition. Records matching a default sticker id
+// edit or hide that default; custom records are new options. Synced as records.
+export type GiftOption = { id:string; emoji?:string; labelFa?:string; labelEn?:string; captionFa?:string; captionEn?:string; hidden?:boolean; custom?:boolean; createdAt:string }

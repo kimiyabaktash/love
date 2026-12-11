@@ -98,3 +98,25 @@ html[data-theme="dark"] .app-shell .sticker-studio-heading h4{color:#FCE7F3}
 html[data-theme="dark"] .app-shell .sticker-studio-heading p{color:#E9C6DA}
 html[data-theme="dark"] .app-shell .love-subtabs{background:rgba(255,255,255,.08)}
 html[data-theme="dark"] .app-shell .love-subtab{color:#F9A8D4}
+html.theme-shared .app-shell .sticker-gift-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
+html.theme-shared .app-shell .sticker-gift-head>span{font-size:13px;font-weight:800;color:#5B3550}
+html.theme-shared .app-shell .gift-edit-toggle{font:inherit;font-size:12.5px;font-weight:800;color:#9D174D;background:#FDF2F8;border:1.5px solid #F3B8D4;border-radius:999px;padding:6px 12px;cursor:pointer;min-height:36px}
+html.theme-shared .app-shell .gift-edit-toggle.active{background:linear-gradient(120deg,#FBCFE8,#BAE6FD);border-color:#EC4899}
+html.theme-shared .app-shell .sticker-gift-chip{display:flex;align-items:stretch;gap:4px}
+html.theme-shared .app-shell .sticker-gift-chip .sticker-gift-option{flex:1}
+html.theme-shared .app-shell .sticker-gift-chip.active .sticker-gift-option{background:linear-gradient(120deg,#FCE7F3,#E0F2FE);border-color:#C2187A;box-shadow:0 4px 14px rgba(194,24,122,.18)}
+html.theme-shared .app-shell .gift-chip-action{font:inherit;font-size:14px;background:#FFF7FB;border:1.5px solid #F3B8D4;border-radius:999px;width:38px;cursor:pointer}
+html.theme-shared .app-shell .gift-edit-bar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+html.theme-shared .app-shell .gift-add,html.theme-shared .app-shell .gift-restore{font:inherit;font-size:13px;font-weight:800;border-radius:999px;padding:8px 14px;cursor:pointer;min-height:40px}
+html.theme-shared .app-shell .gift-add{color:#fff;background:linear-gradient(120deg,#EC4899,#F59E0B);border:0}
+html.theme-shared .app-shell .gift-restore{color:#9D174D;background:#FFF7FB;border:1.5px solid #F3B8D4}
+html.theme-shared .app-shell .gift-form{display:grid;grid-template-columns:84px 1fr;gap:8px;background:#FFF7FB;border:1.5px solid #F3B8D4;border-radius:18px;padding:12px;margin:10px 0}
+html.theme-shared .app-shell .gift-form label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:800;color:#5B3550}
+html.theme-shared .app-shell .gift-form input,html.theme-shared .app-shell .gift-form textarea{font:inherit;font-size:14px;color:#3B1230;background:#fff;border:1.5px solid #F3B8D4;border-radius:12px;padding:9px 11px}
+html.theme-shared .app-shell .gift-form-caption{grid-column:1/-1}
+html.theme-shared .app-shell .gift-form-actions{grid-column:1/-1;display:flex;gap:8px}
+html.theme-shared .app-shell .gift-save,html.theme-shared .app-shell .gift-cancel{font:inherit;font-size:14px;font-weight:800;border-radius:999px;padding:9px 20px;cursor:pointer;min-height:42px}
+html.theme-shared .app-shell .gift-save{color:#fff;background:linear-gradient(120deg,#EC4899,#F472B6);border:0}
+html.theme-shared .app-shell .gift-save:disabled{opacity:.45;cursor:default}
+html.theme-shared .app-shell .gift-cancel{color:#9D174D;background:#fff;border:1.5px solid #F3B8D4}
+html.theme-shared .app-shell .gift-empty{text-align:center;padding:18px 10px;color:#5B3550;font-weight:700}

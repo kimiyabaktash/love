@@ -277,6 +277,8 @@ export default function App() {
   const [stickerCaption, setStickerCaption] = useState('')
   const [giftStickerId, setGiftStickerId] = useState('both-video-date')
   const [giftRevealed, setGiftRevealed] = useState(false)
+  const [giftEditMode, setGiftEditMode] = useState(false)
+  const [giftForm, setGiftForm] = useState<{id:string|null;emoji:string;label:string;caption:string}|null>(null)
   const [stickerFavorites, setStickerFavorites] = useState<string[]>(() => { try { const v=JSON.parse(localStorage.getItem(`us-sticker-favorites-${profile.toLowerCase()}`) || '[]');return Array.isArray(v)?v.filter((x:unknown)=>typeof x==='string'):[] } catch { return [] } })
   useEffect(() => { try { const v=JSON.parse(localStorage.getItem(`us-sticker-favorites-${profile.toLowerCase()}`) || '[]'); setStickerFavorites(Array.isArray(v)?v.filter((x:unknown)=>typeof x==='string'):[]) } catch { setStickerFavorites([]) } }, [profile])
   useEffect(() => { localStorage.setItem(`us-sticker-favorites-${profile.toLowerCase()}`, JSON.stringify(stickerFavorites)) }, [profile, stickerFavorites])
@@ -289,6 +291,16 @@ export default function App() {
   useEffect(() => { try { setStickerRecent(JSON.parse(localStorage.getItem(`us-sticker-recent-${profile.toLowerCase()}`) || '[]')) } catch { setStickerRecent([]) } }, [profile])
   const allStickers = useMemo(() => [...STICKERS, ...customStickers.filter(c => !STICKERS.some(st => st.id === c.id))], [customStickers])
   const stickerDef = (id: string) => allStickers.find(st => st.id === id) ?? stickerById(id)
+  const giftOptionOverrides = data.giftOptions ?? []
+  const giftOptionsList = useMemo(() => {
+    const overrides = new Map(giftOptionOverrides.map(o => [o.id, o]))
+    const defaults = STICKERS.filter(st => st.category === 'date').map(st => { const o = overrides.get(st.id); return o ? { ...st, emoji: o.emoji || st.emoji, labelFa: o.labelFa || st.labelFa, labelEn: o.labelEn || st.labelEn, captionFa: o.captionFa || st.captionFa, captionEn: o.captionEn || st.captionEn, hidden: !!o.hidden, custom: false } : { ...st, hidden: false, custom: false } })
+    const customs = giftOptionOverrides.filter(o => o.custom && !STICKERS.some(st => st.id === o.id)).map(o => ({ id: o.id, owner: 'both' as const, category: 'date' as const, emoji: o.emoji || '🎁💗', labelFa: o.labelFa || 'هدیه‌ی ما', labelEn: o.labelEn || o.labelFa || 'Our gift', captionFa: o.captionFa || o.labelFa || 'یک هدیه‌ی عاشقانه برای تو 🎁💗', captionEn: o.captionEn || o.captionFa || o.labelFa || 'A loving gift for you 🎁💗', hidden: !!o.hidden, custom: true }))
+    return [...defaults, ...customs].filter(o => !o.hidden)
+  }, [data.giftOptions])
+  const saveGiftOption = () => { if (!giftForm || !giftForm.label.trim()) return; const label = giftForm.label.trim().slice(0, 60); const emoji = giftForm.emoji.trim().slice(0, 12) || '🎁💗'; const caption = giftForm.caption.trim().slice(0, 180) || label; const id = giftForm.id ?? ('gift-custom-' + crypto.randomUUID()); setData(old => { const list = old.giftOptions ?? []; const existing = list.find(o => o.id === id); const record = { ...(existing ?? { id, createdAt: new Date().toISOString() }), emoji, labelFa: label, labelEn: label, captionFa: caption, captionEn: caption, hidden: false, custom: existing ? !!existing.custom : !STICKERS.some(st => st.id === id) }; return { ...old, giftOptions: existing ? list.map(o => o.id === id ? record : o) : [...list, record] } }); setGiftStickerId(id); setGiftRevealed(false); setGiftForm(null) }
+  const deleteGiftOption = (id: string, custom: boolean) => { if (!window.confirm(tr('این گزینه‌ی هدیه حذف شود؟','Delete this gift option?'))) return; setData(old => { const list = old.giftOptions ?? []; if (custom) return { ...old, giftOptions: list.filter(o => o.id !== id) }; const existing = list.find(o => o.id === id); const record = { ...(existing ?? { id, createdAt: new Date().toISOString() }), hidden: true, custom: false }; return { ...old, giftOptions: existing ? list.map(o => o.id === id ? record : o) : [...list, record] } }); if (giftStickerId === id) { const next = giftOptionsList.find(o => o.id !== id); if (next) setGiftStickerId(next.id); setGiftRevealed(false) } }
+  const restoreGiftDefaults = () => { setData(old => ({ ...old, giftOptions: (old.giftOptions ?? []).filter(o => o.custom) })); setGiftForm(null) }
   const refreshVault = async () => { const vault = await loadVault(); setVaultUrls(old => { Object.values(old).forEach(u => URL.revokeObjectURL(u)); return vault.urls }); setCustomStickers(vault.custom) }
   useEffect(() => { void refreshVault().catch(() => setVaultNotice(tr('خواندن صندوقچه‌ی خصوصی استیکرها روی این گوشی ممکن نشد.','Could not read the private sticker vault on this phone.'))) }, [])
   const vaultCount = Object.keys(vaultUrls).length
@@ -897,19 +909,28 @@ export default function App() {
           <button type="button" role="tab" aria-selected={loveTab==='gift'} className={'love-subtab'+(loveTab==='gift'?' active':'')} onClick={()=>setLoveTab('gift')}>🎁 {tr('هدیه خراش','Scratch gift')}</button>
           <button type="button" role="tab" aria-selected={loveTab==='vault'} className={'love-subtab'+(loveTab==='vault'?' active':'')} onClick={()=>setLoveTab('vault')}>🔒 {tr('استیکرها','Stickers')}</button>
         </div>
-        {loveTab==='gift' && <>{(() => { const gift = stickerDef(giftStickerId) ?? STICKERS[0]; return <>
+        {loveTab==='gift' && <>{(() => { const gift = giftOptionsList.find(o => o.id === giftStickerId) ?? giftOptionsList[0]; return <>
+        <div className="sticker-gift-head"><span>{tr('هدیهٔ کارت خراش:','Scratch gift:')}</span><button type="button" className={'gift-edit-toggle'+(giftEditMode?' active':'')} aria-pressed={giftEditMode} onClick={()=>{setGiftEditMode(v=>!v);setGiftForm(null)}}>✏️ {giftEditMode?tr('تمام شد','Done'):tr('ویرایش گزینه‌ها','Edit options')}</button></div>
+        {giftOptionsList.length===0?<div className="gift-empty"><p>{tr('همه‌ی گزینه‌ها حذف شده‌اند.','All options are deleted.')}</p><button type="button" className="gift-restore" onClick={restoreGiftDefaults}>↩️ {tr('برگرداندن گزینه‌های پیش‌فرض','Restore default options')}</button></div>:<>
         <div className="sticker-gift-chooser" role="group" aria-label={tr('انتخاب هدیهٔ کارت خراش','Choose the scratch-card gift')}>
-          <span>{tr('هدیهٔ کارت خراش:','Scratch gift:')}</span>
-          {allStickers.filter(st=>st.category==='date').map(st=><button type="button" key={st.id} className={'sticker-gift-option'+(giftStickerId===st.id?' active':'')} aria-pressed={giftStickerId===st.id} onClick={()=>{setGiftStickerId(st.id);setGiftRevealed(false)}}>{st.emoji} {language==='fa'?st.labelFa:st.labelEn}</button>)}
+          {giftOptionsList.map(st=><span key={st.id} className={'sticker-gift-chip'+(gift&&gift.id===st.id?' active':'')}><button type="button" className="sticker-gift-option" aria-pressed={!!gift&&gift.id===st.id} onClick={()=>{setGiftStickerId(st.id);setGiftRevealed(false)}}>{st.emoji} {language==='fa'?st.labelFa:st.labelEn}</button>{giftEditMode&&<><button type="button" className="gift-chip-action" aria-label={tr('ویرایش ','Edit ')+(language==='fa'?st.labelFa:st.labelEn)} onClick={()=>setGiftForm({id:st.id,emoji:st.emoji,label:language==='fa'?st.labelFa:st.labelEn,caption:language==='fa'?st.captionFa:st.captionEn})}>✏️</button><button type="button" className="gift-chip-action" aria-label={tr('حذف ','Delete ')+(language==='fa'?st.labelFa:st.labelEn)} onClick={()=>deleteGiftOption(st.id,st.custom)}>🗑️</button></>}</span>)}
         </div>
-        <button type="button" className={'scratch-gift-card'+(giftRevealed?' is-revealed':'')} aria-expanded={giftRevealed} onClick={()=>setGiftRevealed(v=>!v)}>
+        {giftEditMode&&<div className="gift-edit-bar"><button type="button" className="gift-add" onClick={()=>setGiftForm({id:null,emoji:'🎁💗',label:'',caption:''})}>＋ {tr('افزودن هدیه','Add a gift')}</button><button type="button" className="gift-restore" onClick={restoreGiftDefaults}>↩️ {tr('برگرداندن پیش‌فرض‌ها','Restore defaults')}</button></div>}
+        {giftForm&&<div className="gift-form">
+          <label>{tr('ایموجی','Emoji')}<input value={giftForm.emoji} maxLength={12} onChange={e=>setGiftForm({...giftForm,emoji:e.target.value})} aria-label={tr('ایموجی هدیه','Gift emoji')}/></label>
+          <label>{tr('نام هدیه','Gift name')}<input value={giftForm.label} maxLength={60} onChange={e=>setGiftForm({...giftForm,label:e.target.value})} placeholder={tr('مثلاً چای و شعرخوانی دونفره','e.g. Tea and poetry together')} aria-label={tr('نام هدیه','Gift name')}/></label>
+          <label className="gift-form-caption">{tr('متن روی کارت (اختیاری)','Card text (optional)')}<textarea value={giftForm.caption} maxLength={180} rows={2} onChange={e=>setGiftForm({...giftForm,caption:e.target.value})} placeholder={tr('وقتی کارت باز شود چه بنویسد؟','What should the opened card say?')} aria-label={tr('متن روی کارت','Card text')}/></label>
+          <div className="gift-form-actions"><button type="button" className="gift-save" disabled={!giftForm.label.trim()} onClick={saveGiftOption}>{tr('ذخیره','Save')}</button><button type="button" className="gift-cancel" onClick={()=>setGiftForm(null)}>{tr('لغو','Cancel')}</button></div>
+        </div>}
+        {gift&&<><button type="button" className={'scratch-gift-card'+(giftRevealed?' is-revealed':'')} aria-expanded={giftRevealed} onClick={()=>setGiftRevealed(v=>!v)}>
           <span className="gift-ribbon" aria-hidden="true">♡∞</span>
           <small>{tr('کارت هدیه دونفره','A GIFT FOR TWO')}</small>
           {giftRevealed && vaultUrls[gift.id] && <img className="scratch-gift-img" src={vaultUrls[gift.id]} alt={language==='fa'?gift.labelFa:gift.labelEn}/>}<strong>{giftRevealed ? (language==='fa'?gift.captionFa:gift.captionEn) : tr('یک هدیهٔ پنهان برای تو 🎁','A hidden gift for you 🎁')}</strong>
           <em>{tr(profile==='Kimia'?'برای رامین':'برای کیمیا',profile==='Kimia'?'For Ramin':'For Kimia')}{giftRevealed?' · '+tr('با عشق، از طرف '+(profile==='Kimia'?'کیمیا':'رامین'),'with love from '+(profile==='Kimia'?'Kimia':'Ramin')):''}</em>
           <span className="scratch-hint">{giftRevealed?tr('برای پنهان کردن دوباره لمس کن','Tap to hide again'):tr('برای آشکار شدن پیام لمس کن','Tap to reveal')}</span>
         </button>
-        {giftRevealed&&<button type="button" className="sticker-send-gift" onClick={()=>sendSticker(gift.id, language==='fa'?gift.captionFa:gift.captionEn, true)}>{tr('🎁 فرستادن این هدیه برای '+(profile==='Kimia'?'رامین':'کیمیا'),'🎁 Send this gift to '+(profile==='Kimia'?'Ramin':'Kimia'))}</button>}
+        {giftRevealed&&<button type="button" className="sticker-send-gift" onClick={()=>sendSticker(gift.id, language==='fa'?gift.captionFa:gift.captionEn, true)}>{tr('🎁 فرستادن این هدیه برای '+(profile==='Kimia'?'رامین':'کیمیا'),'🎁 Send this gift to '+(profile==='Kimia'?'Ramin':'Kimia'))}</button>}</>}
+        </>}
         </> })()}</>}
         {loveTab==='vault' && <div className="sticker-vault">
           <div className="sticker-vault-head"><strong>🔒 {tr('صندوقچه‌ی خصوصی استیکرها','Private sticker vault')}</strong><span>{vaultCount ? tr(`${vaultCount} استیکر روی این گوشی` ,`${vaultCount} stickers on this phone`) : tr('هنوز خالی است','Still empty')}</span></div>
