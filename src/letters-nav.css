@@ -91,3 +91,51 @@ html.theme-shared .app-shell .letter-compose-mode button.active{
 :root[data-theme="dark"] .app-shell .letter-compose-mode{background:#2A2136;border-color:#51415C}
 :root[data-theme="dark"] .app-shell .letter-compose-mode button{color:#EDE3F2}
 :root[data-theme="dark"] .app-shell .letter-compose-mode button.active{color:#2B1230}
+
+/* 1.0.170.0 — compose entry on top, full date/time chips, one sender. */
+html.theme-shared .app-shell .letter-compose-launch-top{
+  display:flex;align-items:center;justify-content:center;gap:9px;width:100%;
+  margin:0 0 14px;padding:15px 18px;border-radius:19px;cursor:pointer;
+  background:linear-gradient(120deg,#F9A8D4,#DDD6FE 55%,#7DD3FC)!important;
+  color:#2B1230!important;-webkit-text-fill-color:#2B1230!important;
+  border:1px solid rgba(180,90,160,.4)!important;
+  font-size:15.5px;font-weight:900;box-shadow:0 12px 26px rgba(200,110,180,.28)!important;
+}
+html.theme-shared .app-shell .letter-compose-launch-top :is(span,svg){color:#2B1230!important;opacity:1!important}
+html.theme-shared .app-shell .postcard-chips{
+  display:flex;align-items:stretch;gap:8px;flex-wrap:wrap;
+}
+html.theme-shared .app-shell .postcard-chip{
+  display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;
+  padding:9px 12px;border-radius:16px;background:#FFFFFF!important;
+  border:1px solid var(--section-border);font-size:12.5px;font-weight:800;color:#4A3654!important;
+  white-space:normal!important;overflow:visible!important;text-overflow:clip!important;
+  line-height:1.8;text-align:center;opacity:1!important;
+}
+html.theme-shared .app-shell .postcard-chip-date{flex:1.7 1 170px}
+html.theme-shared .app-shell .postcard-chip-date time{
+  direction:inherit!important;unicode-bidi:plaintext;font-variant-numeric:tabular-nums;
+  white-space:normal;overflow-wrap:break-word;
+}
+html.theme-shared .app-shell .postcard-chip-sender{flex:1 1 110px}
+html.theme-shared .app-shell .postcard-chip-sender.sender-kimia{
+  background:#FCE7F3!important;border-color:#F3B8D4;color:#8F1457!important;
+}
+html.theme-shared .app-shell .postcard-chip-sender.sender-ramin{
+  background:#E0F2FE!important;border-color:#A8D8F0;color:#075985!important;
+}
+html.theme-shared .app-shell .letter-envelope-footer{
+  display:flex;align-items:center;justify-content:flex-end;margin-top:9px;
+}
+html.theme-shared .app-shell .letter-envelope-footer .icon-delete{
+  display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:12px;cursor:pointer;
+  background:#FFF0F3!important;color:#B4233F!important;border:1px solid #F3C6D8!important;
+  font-size:12.5px;font-weight:850;opacity:1!important;
+}
+html.theme-shared .app-shell .letter-envelope-footer .icon-delete svg{color:#B4233F!important;opacity:1!important}
+html.theme-shared .app-shell .letter-sheet-heading{flex-wrap:wrap}
+html.theme-shared .app-shell .letter-sheet-heading time{
+  padding:5px 12px;border-radius:99px;background:#FFF3E2;border:1px solid #F0D9C8;
+  color:#6B4A2F!important;white-space:normal;line-height:1.8;text-align:center;
+}
+html.theme-shared .app-shell .letter-locked-note{overflow-wrap:break-word;line-height:2}

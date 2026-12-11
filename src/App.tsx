@@ -1178,6 +1178,7 @@ export default function App() {
             <button type="button" role="tab" aria-selected={letterTab==='future'} className={letterTab==='future'?'active':''} onClick={()=>{setLetterTab('future');setOpenLetterId(null)}}>{letterTab==='future'&&<span className="letters-tab-check" aria-hidden="true">✓</span>}🔒 {tr('آینده و قفل‌دار','Future & sealed')}<span className="letters-tab-count">{letterCounts.future}</span></button>
           </div>
         </div>
+        <button type="button" className="letter-compose-launch letter-compose-launch-top" onClick={()=>{setLetterComposeMode(letterTab==='future'?'future':'past');setLetterComposeOpen(true)}}><Feather size={19}/><span>{tr('نوشتن نامه‌ی جدید','Write a new letter')}</span><span className="compose-launch-heart" aria-hidden="true">💌</span></button>
         <div className="letter-collection">
           <div className="letter-collection-heading letters-summary-heading"><p className="letters-summary" aria-live="polite">💌 {letterSummary}</p><span className="letter-count">{letterVisibleCount} 💌</span></div>
           {(() => {
@@ -1205,9 +1206,8 @@ export default function App() {
                   {item.voiceNoteUrl&&<span className="postcard-voice"><span className="postcard-wave" aria-hidden="true">{Array.from({length:21},(_,i)=><i key={i} style={{height:(6+((i*13)%17))+'px'}}/>)}</span><span>🎙 {tr('پیام صوتی دونفره','Voice note')}</span></span>}
                   <span className="postcard-status">{locked?'🔒 '+tr('تا روز موعود مهر و موم است','Sealed until its day'):isOpen?tr('بستن نامه ×','Close letter ×'):tr('برای باز کردن لمس کن','Tap to open')}</span>
                   <span className="postcard-chips">
-                    <span className="postcard-chip">🗓 <time>{locked?letterUnlockLabel(item,language):letterWrittenLabel(item,language)}</time></span>
-                    <span className="postcard-heart" aria-hidden="true">♥</span>
-                    <span className="postcard-chip">👤 {tr('از طرف ','From ')}{author==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin')}</span>
+                    <span className="postcard-chip postcard-chip-date">🗓 <time>{locked?letterUnlockLabel(item,language):letterWrittenLabel(item,language)}</time></span>
+                    <span className={'postcard-chip postcard-chip-sender '+(author==='Kimia'?'sender-kimia':'sender-ramin')}>{author==='Kimia'?'🩷':'🩵'} {tr('از طرف ','From ')}{author==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin')}</span>
                   </span>
                 </button>
                 {false&&<button type="button" className={'love-envelope '+(envelopeStyle==='blush'?'envelope-blush':'envelope-lavender')+(isOpen?' is-open':'')+(locked?' is-locked':'')} aria-expanded={isOpen} onClick={()=>{if(!locked)setOpenLetterId(current=>current===item.id?null:item.id)}}>
@@ -1231,13 +1231,12 @@ export default function App() {
                   </div>
                 </div>}
                 {locked&&<div className="letter-locked-note">🔐 {tr('زمان باز شدن:','Opens at:')} {letterUnlockLabel(item,language)}</div>}
-                <div className="letter-envelope-footer"><small>{tr('فرستنده:','From:')} {author==='Kimia'?'کیمیا':'رامین'}</small><button className="icon-delete" aria-label={tr('حذف نامه','Delete letter')} onClick={()=>{if(window.confirm(tr('این نامه حذف شود؟','Delete this letter?')))setData(old=>({...old,letters:(old.letters??[]).filter(x=>x.id!==item.id),timeCapsules:(old.timeCapsules??[]).filter(x=>x.id!==item.id)}))}}><Trash2 size={15}/></button></div>
+                <div className="letter-envelope-footer"><button className="icon-delete" aria-label={tr('حذف نامه','Delete letter')} onClick={()=>{if(window.confirm(tr('این نامه حذف شود؟','Delete this letter?')))setData(old=>({...old,letters:(old.letters??[]).filter(x=>x.id!==item.id),timeCapsules:(old.timeCapsules??[]).filter(x=>x.id!==item.id)}))}}><Trash2 size={15}/><span>{tr('حذف نامه','Delete letter')}</span></button></div>
               </article>
             })}</div>:<div className="letter-empty"><img src={ENVELOPE_EVERYDAY} alt={tr('پاکت صورتی با پاپیون، منتظر اولین نامه','Pink bow envelope waiting for the first letter')} loading="lazy"/><p className="muted">{letterAuthorFilter==='all'&&letterTab==='all'?tr('هنوز نامه‌ای در این صندوقچه نیست؛ اولین پاکت عاشقانه را بسازید.','No letters here yet. Create your first little love letter.'):tr('در این نمایش نامه‌ای نیست: ','No letters in this view: ')+letterSummary}</p>{(letterAuthorFilter!=='all'||letterTab!=='all')&&<button type="button" className="letters-empty-reset" onClick={()=>{setLetterAuthorFilter('all');setLetterTab('all');setOpenLetterId(null)}}>💌 {tr('دیدن همه‌ی نامه‌ها','See all letters')}</button>}</div>
           })()}
         </div>
         
-        <button type="button" className="letter-compose-launch" onClick={()=>{setLetterComposeMode(letterTab==='future'?'future':'past');setLetterComposeOpen(true)}}><Feather size={18}/><span>{tr('نوشتن نامه جدید','Write a new letter')}</span><span className="compose-launch-heart" aria-hidden="true">💌</span></button>
         {letterComposeOpen&&<div className="letter-compose-overlay" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)setLetterComposeOpen(false)}}><section className="letter-compose-sheet" role="dialog" aria-modal="true" aria-labelledby="letter-compose-title" dir={language==='fa'?'rtl':'ltr'}>
           <div className="letter-compose-sheet-head"><div><span className="eyebrow">{tr('یک حرفِ ماندنی','A NOTE TO KEEP')}</span><h4 id="letter-compose-title">{tr('نامه‌ی تازه برای عشق من','A new letter for my love')}</h4></div><button type="button" className="letter-compose-close" onClick={()=>setLetterComposeOpen(false)} aria-label={tr('بستن','Close')}><X size={19}/></button></div>
           <div className="letter-compose">
