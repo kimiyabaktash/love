@@ -1,5 +1,6 @@
 import { ENVELOPE_EVERYDAY, ENVELOPE_FUTURE, ENVELOPE_KIMIA, ENVELOPE_RAMIN } from './envelope-assets'
 import { ENVELOPE_MODELS, envelopeModelById } from './envelope-models'
+import { LETTER_ROSE_BR, LETTER_ROSE_TL } from './letter-sheet-ornaments'
 import { HAFEZ_FALS, dailyHafezIndex } from './hafez-fal'
 import { HAFEZ_ORNAMENTS } from './hafez-ornaments'
 import { STICKERS, STICKER_CATEGORIES, stickerById, type StickerCategoryId, type StickerDef } from './sticker-manifest'
@@ -1271,13 +1272,15 @@ export default function App() {
                   </span>
                 </button>}
                 {false&&<div className="letter-audio-teaser" aria-label={tr('پیام صوتی دونفره','A shared voice note')}><span className="letter-audio-wave" aria-hidden="true">{Array.from({length:23},(_,i)=><i key={i} style={{height:(7+((i*13)%17))+'px'}}/>)}</span><small>{tr('پیام صوتی دونفره','A shared voice note')}</small></div>}{isOpen&&<div className="letter-sheet-wrap letter-sheet-reveal" ref={el=>{if(el&&!el.dataset.shown){el.dataset.shown='1';setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'start'}),900)}}} dir={language==='fa'?'rtl':'ltr'}>
-                  <div className="letter-sheet">
+                  <div className={'letter-sheet letter-sheet-rose '+(author==='Kimia'?'sheet-kimia':'sheet-ramin')}>
+                    <img className="letter-rose letter-rose-tl" src={LETTER_ROSE_TL} alt="" aria-hidden="true"/>
+                    <img className="letter-rose letter-rose-br" src={LETTER_ROSE_BR} alt="" aria-hidden="true"/>
                                         <div className="letter-sheet-heading"><span>{tr('برای تو، با تمام عشق','FOR YOU, WITH LOVE')}</span><time>{letterWrittenLabel(item,language)}</time></div>
                     <h6>{item.title}</h6>
                     <p className="letter-sheet-body">{item.body}</p>
                     {item.photo&&<button type="button" className="letter-photo-open" onClick={()=>setLetterViewer(item.photo!)}><img src={item.photo} alt={item.title}/><span>{tr('مشاهده عکس در اندازه کامل','View full size')}</span></button>}
                     {item.voiceNoteUrl&&<div className="letter-voice-note"><span>🎧 {tr('صدای همراه نامه','A voice note')}</span><audio controls preload="none" src={item.voiceNoteUrl}/></div>}
-                    <div className="letter-sheet-signoff">{(item.signature?.trim()||tr('با مهرِ بی‌نهایت','With infinite love'))}، <b>{author==='Kimia'?'کیمیا':'رامین'} ♡∞</b></div>
+                    <div className="letter-sheet-signoff"><span className="letter-signoff-seal" aria-hidden="true">♡</span>{(item.signature?.trim()||tr('با مهرِ بی‌نهایت','With infinite love'))}، <b>{author==='Kimia'?'کیمیا':'رامین'} ♡∞</b></div>
                   </div>
                 </div>}
                 {locked&&<div className="letter-locked-note">🔐 {tr('زمان باز شدن:','Opens at:')} {letterUnlockLabel(item,language)}</div>}

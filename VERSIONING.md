@@ -1,3 +1,6 @@
+## 1.0.193.0
+- Letter sheet model 1 (cream paper, pink rose corners, gold accents) implemented per Kimia choice; wide sheet, date pill, no heavy ruled lines, larger rounded photo, gold signature seal, sender accent pink/sky.
+
 ## 1.0.192.0
 - Scratch gift realism: dinner = each cooks own food on video call, kebab replaced by cooking the same dish together online, abgoosht = each cooks own + talk/eat on call, motorcycle = plan a future trip. Custom gift options: add (emoji+name+card text), edit any option, delete/hide, restore defaults; persisted/synced as giftOptions records. PWA cache v192.
 
