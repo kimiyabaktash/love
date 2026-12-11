@@ -1,3 +1,7 @@
+## 1.0.211.0
+
+- Urgent repair of 210 header overflow: legacy auto margin reset, responsive minmax(0,...) grid, no off-screen switch; work save button orange both states. PWA cache v211.
+
 ## 1.0.210.0
 
 - Work save button vivid orange gradient (disabled soft peach, dark text), calendar header segments fill full width with no empty gap in all modes. PWA cache v210.
