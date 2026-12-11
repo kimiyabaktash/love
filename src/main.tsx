@@ -56,6 +56,7 @@ import './calendar-top-box.css'
 import './nastaliq-full.css'
 import './work-recurrence.css'
 import './icons-outline-fix.css'
+import './calendar-mobile-fit.css'
 
 class GlobalBoundary extends Component<{children:ReactNode},{failed:boolean;detail:string}>{
   state={failed:false,detail:''}
