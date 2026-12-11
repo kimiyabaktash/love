@@ -1,3 +1,7 @@
+## 1.0.239.0
+
+- فونت فال حافظ و متن داخل نامه بهتر و خواناتر شد.
+
 ## 1.0.238.0
 
 - Letters filter boxes redesigned as compact one-row chips with inline Persian-digit counts; duplicate summary removed.
