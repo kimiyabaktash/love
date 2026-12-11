@@ -1,0 +1,93 @@
+/* Letters navigation redesign (1.0.167.0) — last layer.
+   One clear card: whose letters (همه / من / رامین) + show filter
+   (همه / بازشده و گذشته / آینده و قفل‌دار), counts, check + ring on
+   the active choice, one-line summary above the list. Soft pastel
+   multi-colour, dark plum ink on light surfaces. */
+html.theme-shared .app-shell .letters-nav-card{
+  display:grid;gap:7px;margin:2px 0 12px;padding:12px;
+  background:linear-gradient(120deg,#FFF5F8,#F3F0FF 55%,#EFF9FF)!important;
+  border:1px solid #EBC9DA;border-radius:20px;
+  box-shadow:0 8px 22px rgba(180,90,140,.10);
+}
+html.theme-shared .app-shell .letters-nav-caption{
+  color:#7C2D4E!important;font-size:12px;font-weight:850;opacity:1!important;
+}
+html.theme-shared .app-shell .letters-nav-card :is(.letters-author-tabs-3,.letters-tabs-3){
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;
+  margin:0!important;padding:4px!important;border-radius:16px;
+  background:rgba(255,255,255,.55)!important;border:1px solid rgba(216,167,195,.45)!important;
+}
+html.theme-shared .app-shell .letters-nav-card :is(.letters-author-tabs-3,.letters-tabs-3) button{
+  display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;
+  min-height:46px;min-width:0;padding:7px 4px;border-radius:12px;
+  background:transparent!important;color:#4A3654!important;
+  border:1px solid transparent!important;font-size:12.5px;font-weight:750;line-height:1.5;
+  -webkit-text-fill-color:#4A3654!important;opacity:1!important;
+}
+html.theme-shared .app-shell .letters-nav-card :is(.letters-author-tabs-3,.letters-tabs-3) button.active{
+  background:linear-gradient(120deg,#FBCFE8,#DDD6FE 55%,#BAE6FD)!important;
+  color:#2B1230!important;-webkit-text-fill-color:#2B1230!important;
+  border:1.5px solid #C77CA6!important;
+  box-shadow:0 0 0 2px rgba(199,124,166,.35),0 6px 16px rgba(180,90,140,.20)!important;
+  font-weight:900;
+}
+html.theme-shared .app-shell .letters-tab-check{
+  display:grid;place-items:center;width:17px;height:17px;border-radius:50%;flex:0 0 auto;
+  background:#B4235A;color:#fff!important;-webkit-text-fill-color:#fff!important;
+  font-size:11px;font-weight:900;line-height:1;
+}
+html.theme-shared .app-shell .letters-tab-count{
+  display:inline-grid;place-items:center;min-width:21px;height:21px;padding:0 6px;
+  border-radius:99px;background:rgba(255,255,255,.85);color:#7C2D4E!important;
+  -webkit-text-fill-color:#7C2D4E!important;border:1px solid #EBC9DA;
+  font-size:11.5px;font-weight:900;line-height:1;
+}
+html.theme-shared .app-shell .letters-summary-heading{margin:0 0 4px}
+html.theme-shared .app-shell .letters-summary{
+  margin:0;color:#5B3550!important;font-size:13.5px;font-weight:850;line-height:1.9;opacity:1!important;
+}
+html.theme-shared .app-shell .letters-empty-reset{
+  margin-top:10px;padding:10px 18px;border-radius:99px;cursor:pointer;
+  background:linear-gradient(120deg,#F9A8D4,#C4B5FD 55%,#7DD3FC)!important;
+  color:#2B1230!important;-webkit-text-fill-color:#2B1230!important;
+  border:1px solid rgba(180,90,140,.35)!important;font-size:13px;font-weight:900;
+  box-shadow:0 8px 18px rgba(180,90,140,.20);
+}
+/* Compose kind toggle: past keepsake vs future letter, explicit. */
+html.theme-shared .app-shell .letter-compose-mode{
+  display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border-radius:16px;
+  background:linear-gradient(110deg,#FFF5F8,#F3F0FF 55%,#EFF9FF);
+  border:1px solid #EBC9DA;
+}
+html.theme-shared .app-shell .letter-compose-mode button{
+  min-height:44px;padding:8px 6px;border-radius:12px;cursor:pointer;
+  background:transparent;color:#4A3654;border:1px solid transparent;
+  font-size:13px;font-weight:800;opacity:1;
+}
+html.theme-shared .app-shell .letter-compose-mode button.active{
+  background:linear-gradient(120deg,#FBCFE8,#DDD6FE 55%,#BAE6FD);
+  color:#2B1230;border:1.5px solid #C77CA6;
+  box-shadow:0 0 0 2px rgba(199,124,166,.35),0 6px 16px rgba(180,90,140,.20);
+  font-weight:900;
+}
+@media(max-width:480px){
+  html.theme-shared .app-shell .letters-nav-card{padding:10px;gap:6px}
+  html.theme-shared .app-shell .letters-nav-card :is(.letters-author-tabs-3,.letters-tabs-3) button{font-size:11.5px;min-height:48px;padding:6px 2px}
+}
+:root[data-theme="dark"] .app-shell .letters-nav-card{
+  background:linear-gradient(120deg,#3A2438,#2E2745 55%,#22344A)!important;border-color:#5C4260;
+}
+:root[data-theme="dark"] .app-shell .letters-nav-caption{color:#F3C6D8!important}
+:root[data-theme="dark"] .app-shell .letters-nav-card :is(.letters-author-tabs-3,.letters-tabs-3){
+  background:rgba(0,0,0,.25)!important;border-color:#5C4260!important;
+}
+:root[data-theme="dark"] .app-shell .letters-nav-card :is(.letters-author-tabs-3,.letters-tabs-3) button{
+  color:#EDE3F2!important;-webkit-text-fill-color:#EDE3F2!important;
+}
+:root[data-theme="dark"] .app-shell .letters-nav-card :is(.letters-author-tabs-3,.letters-tabs-3) button.active{
+  color:#2B1230!important;-webkit-text-fill-color:#2B1230!important;
+}
+:root[data-theme="dark"] .app-shell .letters-summary{color:#E8DDED!important}
+:root[data-theme="dark"] .app-shell .letter-compose-mode{background:#2A2136;border-color:#51415C}
+:root[data-theme="dark"] .app-shell .letter-compose-mode button{color:#EDE3F2}
+:root[data-theme="dark"] .app-shell .letter-compose-mode button.active{color:#2B1230}

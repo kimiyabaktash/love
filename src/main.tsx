@@ -17,6 +17,7 @@ import './letters-treasure.css'
 import './hafez-card.css'
 import './stickers.css'
 import './icon-calendar.css'
+import './letters-nav.css'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
