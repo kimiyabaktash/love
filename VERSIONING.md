@@ -1,6 +1,6 @@
-## 1.0.208.0
+## 1.0.209.0
 
-- Period history is now a collapsible accordion, collapsed by default with title + cycle count summary, in both Kimia's and Ramin's (when history sharing is enabled) period calendar views. PWA cache v208.
+- Shared period history for Ramin now renders inside the calendar grid exactly like Kimia's (pink period days/dots, lilac PMS, legend, شمسی/میلادی modes) instead of an English date list; the list is removed for Ramin and Kimia's collapsible history uses Jalali dates. PWA cache v209.
 
 ## 1.0.207.0
 
