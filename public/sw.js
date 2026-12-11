@@ -1,4 +1,4 @@
-/* Infinite Love PWA service worker — v1.0.204.0
+/* Infinite Love PWA service worker — v1.0.205.0
  * Network-first for same-origin assets, cache fallback for offline/5xx.
  * Pre-caches the hashed JS/CSS referenced by the deployed index.html.
  */

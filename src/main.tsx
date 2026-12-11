@@ -84,3 +84,4 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
       })
   })
 }
+import './cycle-import.css'

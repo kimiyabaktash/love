@@ -1,3 +1,7 @@
+## 1.0.205.0
+
+- Private cycle-history JSON import with preview and de-duplication; full dates stay local.
+
 ## 1.0.204.0
 - Heart-menu entry tooltip moved above the heart icon; still shows once for 3 seconds on app entry, fades/removes, no «بستن» label. PWA cache v204.
 

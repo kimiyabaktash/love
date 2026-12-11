@@ -1,0 +1,5 @@
+.cycle-import{margin-top:14px;padding:14px;border:1px dashed #f3a8c6;border-radius:18px;background:linear-gradient(135deg,#fff5f9,#fffaf2)}
+.cycle-import h4{margin:0 0 6px;color:#8a2453}.cycle-import p{margin:0 0 10px;color:#6b4a5a;line-height:1.9}
+.cycle-import-file{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;background:#fff;border:1px solid #f3a8c6;color:#8a2453;font-weight:700;cursor:pointer}
+.cycle-import-file input{display:none}.cycle-import-preview{margin-top:10px;padding:10px 12px;border-radius:14px;background:#fff;color:#5b3547}
+.cycle-import .care-actions{margin-top:10px}
