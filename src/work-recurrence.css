@@ -1,0 +1,93 @@
+/* 1.0.246.0 — weekly recurring work calendar controls.
+   Orange work-calendar identity, compact chips, readable text. */
+html body .app-shell .work-repeat-box{
+  display:flex;flex-direction:column;gap:10px;
+  padding:12px;border-radius:16px;
+  background:linear-gradient(135deg,#FFF7ED,#FFEDD5);
+  border:1px solid #FDBA74;
+}
+html body .app-shell .work-repeat-toggle{
+  align-self:flex-start;min-height:40px;padding:8px 16px;border-radius:999px;
+  border:1.5px solid #FB923C;background:#FFFFFF;color:#9A3412;
+  font:inherit;font-size:14px;font-weight:800;cursor:pointer;
+}
+html body .app-shell .work-repeat-toggle.active{
+  background:linear-gradient(120deg,#F97316,#FB923C);color:#FFFFFF;
+  border-color:#EA580C;box-shadow:0 6px 16px rgba(249,115,22,.28);
+}
+html body .app-shell .work-repeat-toggle:disabled{opacity:1;cursor:default}
+html body .app-shell .work-weekday-chips{
+  display:flex;flex-wrap:wrap;gap:6px;
+}
+html body .app-shell .work-weekday-chips button{
+  flex:1 1 auto;min-height:38px;padding:6px 10px;border-radius:999px;
+  border:1.5px solid #FDBA74;background:#FFFFFF;color:#7C2D12;
+  font:inherit;font-size:13px;font-weight:750;cursor:pointer;white-space:nowrap;
+}
+html body .app-shell .work-weekday-chips button.active{
+  background:linear-gradient(120deg,#F97316,#FBBF24);color:#FFFFFF;border-color:#EA580C;
+}
+html body .app-shell .work-until-label{
+  display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:750;color:#7C2D12;
+}
+html body .app-shell .work-until-label input{
+  min-height:42px;padding:8px 12px;border-radius:12px;
+  border:1.5px solid #FDBA74;background:#FFFFFF;color:#431407;font:inherit;
+}
+html body .app-shell .work-repeat-hint{
+  margin:0;font-size:12.5px;line-height:1.9;color:#9A3412;
+}
+html body .app-shell .work-editing-note{
+  margin:0;padding:10px 12px;border-radius:12px;
+  background:#FFF7ED;border:1px dashed #FB923C;
+  font-size:13px;line-height:1.9;color:#7C2D12;font-weight:700;
+}
+html body .app-shell .work-cancel-edit{
+  min-height:42px;padding:8px 16px;border-radius:999px;
+  border:1.5px solid #FDBA74;background:#FFFFFF;color:#9A3412;
+  font:inherit;font-size:14px;font-weight:800;cursor:pointer;
+}
+html body .app-shell .work-recurring-badge{
+  display:block;margin-top:2px;font-size:12.5px;font-weight:800;color:#C2410C;
+}
+html body .app-shell .work-event-actions{
+  display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end;
+}
+html body .app-shell .work-event-actions button{
+  min-height:34px;padding:5px 11px;border-radius:999px;
+  border:1.5px solid #FDBA74;background:#FFF7ED;color:#9A3412;
+  font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap;
+}
+html body .app-shell .work-event-actions .work-delete-button{
+  border-color:#FCA5A5;background:#FEF2F2;color:#B91C1C;padding:5px 9px;
+}
+
+/* Calendar overflow guard (screenshot 1000069468): every box/button
+   stays inside the card width; no horizontal scroll or giant gaps. */
+html,body{overflow-x:clip!important;max-width:100%!important}
+html body .app-shell{width:100%!important;max-width:min(1050px,100%)!important;box-sizing:border-box!important}
+html body .app-shell section.calendar-card{
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  box-sizing:border-box!important;overflow-x:clip!important;
+}
+html body .app-shell section.calendar-card *{box-sizing:border-box!important;max-width:100%!important}
+html body .app-shell section.calendar-card :is(.calendar-head,.calendar-title-row,.calendar-month-nav,.calendar-tabs-top,.calendar-weekdays,.calendar-grid,.calendar-selected-date,.work-event-form,.work-events-list,.work-dual-preview,.work-time-fields,.work-quick-chips){
+  width:100%!important;min-width:0!important;
+}
+html body .app-shell section.calendar-card :is(.calendar-weekdays,.calendar-grid){
+  display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;
+}
+html body .app-shell section.calendar-card .calendar-day{min-width:0!important;width:auto!important}
+html body .app-shell section.calendar-card :is(button,input,select,textarea){min-width:0!important}
+html body .app-shell section.calendar-card .work-time-fields{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;
+}
+html body .app-shell section.calendar-card .work-dual-preview{flex-wrap:wrap!important}
+html body .app-shell section.calendar-card .work-dual-preview>*{flex:1 1 120px!important;min-width:0!important}
+html body .app-shell section.calendar-card .work-event-item{min-width:0!important;flex-wrap:wrap!important}
+html body .app-shell section.calendar-card .work-event-item>div{flex:1 1 180px!important;min-width:0!important}
+@media(max-width:420px){
+  html body .app-shell{padding-inline:10px!important}
+  html body .app-shell section.calendar-card{padding:12px!important}
+  html body .app-shell section.calendar-card .calendar-head{padding:10px!important}
+}
