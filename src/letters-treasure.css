@@ -1,0 +1,150 @@
+/* Letters treasure-box redesign, v1.0.157.0.
+   Real envelope artwork (models 02/11/13/14) replaces the CSS/3D envelope.
+   Kimia = vivid magenta, Ramin = vivid sky, future = night-pink,
+   everyday/heading/empty = pink bow. Tapping an envelope fades it away
+   and reveals the letter sheet; tapping again closes it.
+   All text colors follow the 1.0.156.0 contrast rules. */
+
+/* Heading: envelope artwork instead of the old heart-infinity medallion. */
+html.theme-shared .app-shell .letters-heading-envelope{
+  width:clamp(96px,26vw,140px);height:auto;flex:0 0 auto;
+  transform:rotate(-4deg);
+  filter:drop-shadow(0 10px 18px rgba(194,24,122,.28));
+}
+html.theme-shared .app-shell .letters-infinity-medallion{display:none!important}
+
+html.theme-shared .app-shell .letter-envelope-grid{
+  display:grid;grid-template-columns:1fr;gap:18px;
+}
+@media(min-width:720px){
+  html.theme-shared .app-shell .letter-envelope-grid{grid-template-columns:1fr 1fr}
+}
+html.theme-shared .app-shell .letter-envelope-card{
+  background:linear-gradient(160deg,#fff,var(--section-soft))!important;
+  border:1px solid var(--section-border)!important;border-radius:26px;
+  padding:14px;box-shadow:0 12px 30px rgba(120,40,90,.10);
+}
+html.theme-shared .app-shell .love-postcard{
+  display:flex;flex-direction:column;align-items:stretch;gap:12px;width:100%;
+  padding:16px 14px 14px;border-radius:22px;cursor:pointer;font:inherit;
+  color:#2B1230!important;text-align:center;
+}
+html.theme-shared .app-shell .postcard-kimia{background:linear-gradient(160deg,#FFF5FA,#FFE0EF)!important;border:1px solid #FFB3D4!important}
+html.theme-shared .app-shell .postcard-ramin{background:linear-gradient(160deg,#F2FAFF,#E0F2FE)!important;border:1px solid #9ADCFB!important}
+html.theme-shared .app-shell .love-postcard.is-locked{background:linear-gradient(160deg,#EEF0FF,#FFF0F7)!important;border:1px solid #C4B5FD!important;cursor:default}
+html.theme-shared .app-shell .postcard-pill{
+  align-self:center;display:inline-flex;align-items:center;gap:8px;
+  padding:7px 18px;border-radius:999px;background:#fff!important;
+  border:1px solid var(--section-border);font-weight:800;font-size:14px;color:#4A3654!important;
+}
+html.theme-shared .app-shell .envelope-photo-wrap{
+  position:relative;display:block;overflow:hidden;border-radius:18px;
+  max-height:420px;opacity:1;transform:none;
+  transition:opacity .65s ease,transform .65s ease,max-height .65s ease,margin .65s ease;
+}
+html.theme-shared .app-shell .envelope-photo{
+  display:block;width:100%;height:auto;border-radius:18px;
+  filter:drop-shadow(0 14px 22px rgba(90,30,80,.25));
+}
+html.theme-shared .app-shell .envelope-lock-badge{
+  position:absolute;inset-inline-end:12px;top:12px;display:grid;place-items:center;
+  width:42px;height:42px;border-radius:50%;background:rgba(43,18,48,.72);
+  font-size:19px;box-shadow:0 6px 16px rgba(43,18,48,.35);
+}
+/* Open: the envelope fades away, the letter sheet takes its place. */
+html.theme-shared .app-shell .love-postcard.is-open .envelope-photo-wrap{
+  opacity:0;transform:scale(.94) translateY(14px);max-height:0;margin:-6px 0;
+  pointer-events:none;
+}
+html.theme-shared .app-shell .envelope-card-title{
+  font-size:17px;font-weight:850;line-height:1.7;color:#2B1230!important;
+}
+html.theme-shared .app-shell .postcard-status{
+  align-self:center;padding:8px 20px;border-radius:999px;
+  background:var(--section-gradient)!important;color:var(--section-on-gradient)!important;
+  font-size:13px;font-weight:850;box-shadow:0 8px 18px rgba(150,40,110,.22);
+}
+html.theme-shared .app-shell .postcard-chips{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+html.theme-shared .app-shell .postcard-chip{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;
+  padding:9px 10px;border-radius:999px;background:#fff!important;
+  border:1px solid var(--section-border);font-size:13px;font-weight:700;color:#4A3654!important;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+html.theme-shared .app-shell .postcard-heart{color:#C2187A!important;font-size:20px}
+html.theme-shared .app-shell .postcard-voice{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  font-size:13px;font-weight:700;color:#4A3654!important;
+}
+html.theme-shared .app-shell .letter-locked-note{
+  margin-top:12px;padding:11px 14px;border-radius:14px;text-align:center;
+  background:#EEF0FF!important;border:1px solid #C4B5FD;color:#4A3654!important;
+  font-size:13px;font-weight:700;
+}
+html.theme-shared .app-shell .letter-envelope-footer{
+  display:flex;align-items:center;justify-content:space-between;margin-top:12px;
+}
+html.theme-shared .app-shell .letter-envelope-footer small{color:#5B4B68!important;font-weight:700}
+
+/* The revealed letter sheet: cream lined paper, romantic and readable. */
+html.theme-shared .app-shell .letter-sheet-reveal{animation:letterReveal .7s ease both}
+html.theme-shared .app-shell .letter-sheet{
+  position:relative;margin-top:14px;padding:26px 22px 20px!important;border-radius:22px;
+  background-color:#FFFBF4!important;
+  background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 33px,rgba(194,24,122,.10) 33px,rgba(194,24,122,.10) 34px)!important;
+  border:1px solid #F3D9C8!important;color:#2B1230!important;
+  box-shadow:0 16px 36px rgba(120,60,60,.14);
+}
+html.theme-shared .app-shell .letter-sheet-stamp{
+  position:absolute;top:16px;inset-inline-end:16px;display:grid;place-items:center;
+  width:44px;height:44px;border-radius:50%;background:var(--gradient-letters)!important;
+  color:#fff!important;font-size:20px;box-shadow:0 8px 18px rgba(194,24,122,.30);
+}
+html.theme-shared .app-shell .letter-sheet-heading{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  font-size:12px;font-weight:800;letter-spacing:.4px;color:#5B4B68!important;
+}
+html.theme-shared .app-shell .letter-sheet-heading time{color:#5B4B68!important}
+html.theme-shared .app-shell .letter-sheet h6{
+  margin:14px 0 8px;font-size:20px;font-weight:900;line-height:1.7;color:#2B1230!important;
+}
+html.theme-shared .app-shell .letter-sheet-body{
+  margin:0;font-size:16.5px;line-height:2.15;color:#35203A!important;
+  white-space:pre-wrap;overflow-wrap:anywhere;
+}
+html.theme-shared .app-shell .letter-sheet-signoff{
+  margin-top:18px;font-size:15px;color:#4A3654!important;
+}
+html.theme-shared .app-shell .letter-kimia .letter-sheet-signoff b{color:#9D174D!important}
+html.theme-shared .app-shell .letter-ramin .letter-sheet-signoff b{color:#075985!important}
+html.theme-shared .app-shell .letter-photo-open img{border-radius:16px;max-width:100%}
+html.theme-shared .app-shell .letter-voice-note{margin-top:14px;color:#4A3654!important;font-weight:700}
+
+/* Romantic empty state + compose launch. */
+html.theme-shared .app-shell .letter-empty{text-align:center;padding:26px 18px}
+html.theme-shared .app-shell .letter-empty img{
+  width:min(240px,70vw);height:auto;transform:rotate(-3deg);
+  filter:drop-shadow(0 12px 20px rgba(194,24,122,.25));
+}
+html.theme-shared .app-shell .letter-empty p{color:#5B4B68!important;font-size:14px;line-height:2}
+html.theme-shared .app-shell .letter-compose-launch{
+  background:var(--section-gradient)!important;color:var(--section-on-gradient)!important;
+}
+
+/* Dark mode: card darkens, the letter paper stays cream with dark ink. */
+:root[data-theme="dark"] .app-shell .letter-envelope-card{background:#21182B!important;border-color:#51405C!important}
+:root[data-theme="dark"] .app-shell .envelope-card-title{color:#2B1230!important}
+:root[data-theme="dark"] .app-shell .letter-sheet{background-color:#FFFBF4!important;color:#2B1230!important}
+:root[data-theme="dark"] .app-shell .letter-sheet :is(h6,.letter-sheet-body){color:#35203A!important}
+:root[data-theme="dark"] .app-shell .letter-sheet :is(.letter-sheet-heading,.letter-sheet-heading time,.letter-sheet-signoff){color:#5B4B68!important}
+:root[data-theme="dark"] .app-shell .letter-locked-note{background:#2A2136!important;color:#EDE3F2!important;border-color:#51405C!important}
+:root[data-theme="dark"] .app-shell .letter-empty p{color:#D8C9DE!important}
+
+@media(prefers-reduced-motion:reduce){
+  html.theme-shared .app-shell .envelope-photo-wrap{transition:none!important}
+  html.theme-shared .app-shell .letter-sheet-reveal{animation:none!important}
+  html.theme-shared .app-shell .letters-heading-envelope,
+  html.theme-shared .app-shell .letter-empty img{transform:none!important}
+}
