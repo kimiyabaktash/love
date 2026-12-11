@@ -1,3 +1,7 @@
+## 1.0.217.0
+
+- Fixed PWA update path: controllerchange reload throttled to 10s instead of once per session, navigations bypass HTTP cache (Pages max-age=600 pinned old releases), settings gained a manual update-check button. PWA cache v217.
+
 ## 1.0.216.0
 
 - Full audit; softened dark purple couple calendar and added horizontal-overflow guard.

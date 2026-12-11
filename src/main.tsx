@@ -73,8 +73,12 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
     // so the phone never keeps running stale JS (the blank «حال ما» cause).
     let reloading=false
     navigator.serviceWorker.addEventListener('controllerchange',()=>{
-      if(reloading||sessionStorage.getItem('us-sw-reloaded'))return
-      reloading=true;sessionStorage.setItem('us-sw-reloaded','1');window.location.reload()
+      // Throttle only against reload loops (10s), never block later updates
+      // in the same session: several releases can land minutes apart and
+      // each new controller must reload the page onto its fresh assets.
+      const last=Number(sessionStorage.getItem('us-sw-reloaded-at')||0)
+      if(reloading||Date.now()-last<10000)return
+      reloading=true;sessionStorage.setItem('us-sw-reloaded-at',String(Date.now()));window.location.reload()
     })
     navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' })
       .then((registration) => {
@@ -83,6 +87,7 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
         window.setInterval(check,60000)
         document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()})
         window.addEventListener('focus',check)
+        window.addEventListener('pageshow',check)
       })
       .catch((error) => {
         console.error('Service worker registration failed:', error)

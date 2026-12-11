@@ -1,8 +1,8 @@
-/* Infinite Love PWA service worker — v1.0.216.0
+/* Infinite Love PWA service worker — v1.0.217.0
  * Network-first for same-origin assets, cache fallback for offline/5xx.
  * Pre-caches the hashed JS/CSS referenced by the deployed index.html.
  */
-const CACHE_NAME = 'infinite-love-pwa-v215';
+const CACHE_NAME = 'infinite-love-pwa-v217';
 const APP_BASE = new URL('./', self.registration.scope);
 const assetUrl = (path) => new URL(path, APP_BASE).toString();
 const CORE_ASSETS = [
@@ -76,7 +76,12 @@ self.addEventListener('fetch', (event) => {
     const cache = await caches.open(CACHE_NAME);
     const cacheKey = request.mode === 'navigate' ? assetUrl('./index.html') : request;
     try {
-      const response = await fetch(request);
+      // Navigations and the shell must bypass the HTTP cache: GitHub Pages
+      // serves HTML with max-age=600, which otherwise pins phones to the
+      // previous release for up to ten minutes after each publish.
+      const response = request.mode === 'navigate'
+        ? await fetch(request, {cache:'no-store'})
+        : await fetch(request);
       // GitHub Pages/CDN may return a transient 5xx while the previous
       // deployment is being replaced. Prefer a known-good cached response.
       if (response.ok) {
