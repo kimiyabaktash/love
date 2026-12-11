@@ -1476,7 +1476,7 @@ export default function App() {
     <nav className={'bottom-nav bottom-nav-heartmenu ' + (navOpen ? 'is-open' : 'is-closed')} aria-label={tr('بخش‌های برنامه','All app sections')}>
       <button type="button" className={'nav-heart-toggle' + (section === 'home' ? ' is-home' : '')} aria-expanded={navOpen} aria-label={navOpen ? tr('بستن منوی عشق','Close love menu') : tr('باز کردن منوی عشق','Open love menu')} onClick={() => setNavDrawer(!navOpen)}>
         <span className="nav-heart-badge" aria-hidden="true"><Heart size={44} fill="currentColor"/><Home size={16} className="nav-heart-home-icon"/></span>
-        <span className="nav-heart-label">{navOpen ? tr('بستن 💗','Close 💗') : tr('منوی عشق 💗','Love menu 💗')}</span>
+        <span className="nav-heart-label"><span className="nav-heart-label-text">{navOpen ? tr('بستن','Close') : tr('منوی عشق','Love menu')}</span><span className="nav-heart-label-emoji" aria-hidden="true">💗</span></span>
       </button>
       <div className="nav-heart-panel" aria-hidden={!navOpen}>
         <div className="nav-tiles">

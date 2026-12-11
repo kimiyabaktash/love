@@ -1,3 +1,6 @@
+## 1.0.201.0
+- Heart-menu label proportion/alignment fix: fixed-width (76px) pill exactly centered under the 62px heart badge in both states; label split into text + emoji flex group, centered with symmetric padding and 4px gap (no RTL separation). New src/heart-label.css imported last. PWA cache v201.
+
 ## 1.0.200.0
 - Home «مشاهده جزئیات و نمودار» button recolored from harsh magenta-purple-blue to pink-orange gradient with white text; audited similar home primary buttons and album view-all. New src/home-buttons.css imported last. PWA cache v200.
 
