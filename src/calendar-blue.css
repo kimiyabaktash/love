@@ -1,0 +1,192 @@
+/* 1.0.253.0 — couple calendar sky-blue (Kimia screenshots 1000069480/79):
+   the events calendar was messy purple with dark-on-dark text. It is now
+   clean pastel sky blue end to end. The written "today" badge inside the
+   day cell is removed (App.tsx); today itself is a distinct pink-peach
+   cell with a strong pink ring in every tab, so the "today" button lands
+   on a clearly marked day. Period stays pink, work stays orange-peach.
+   Imported last; specificity beats buttons-soft.css and the old purple
+   calendar layers (7041b5 / 7C3AED gradients). */
+
+html:root:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-events{
+  background:linear-gradient(160deg,#F0F9FF,#EFF6FF 55%,#FFFFFF)!important;
+  background-image:linear-gradient(160deg,#F0F9FF,#EFF6FF 55%,#FFFFFF)!important;
+  border-color:#BAE6FD!important;
+}
+html:root:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-events
+  >div.calendar-head.calendar-head-events{
+  background:linear-gradient(135deg,#E0F2FE,#BFDBFE 60%,#EFF6FF)!important;
+  background-image:linear-gradient(135deg,#E0F2FE,#BFDBFE 60%,#EFF6FF)!important;
+  border:1px solid #7DD3FC!important;
+  box-shadow:0 10px 26px rgba(56,189,248,.18)!important;
+}
+html:root:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-events .calendar-head h3{
+  color:#0C4A6E!important;-webkit-text-fill-color:#0C4A6E!important;
+}
+/* Today button: soft pink-to-sky, readable plum text. */
+html:root:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-events .calendar-today-button{
+  background:linear-gradient(120deg,#FBCFE8,#BAE6FD)!important;
+  background-image:linear-gradient(120deg,#FBCFE8,#BAE6FD)!important;
+  border:1.5px solid #F472B6!important;
+  color:#831843!important;-webkit-text-fill-color:#831843!important;
+  font-weight:900!important;opacity:1!important;
+}
+/* Solar/gregorian switch */
+html:root:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-events .calendar-mode-switch{
+  background:#FFFFFF!important;border:1px solid #7DD3FC!important;
+}
+html:root:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-events .calendar-mode-switch>button{
+  background:transparent!important;color:#075985!important;-webkit-text-fill-color:#075985!important;
+  font-weight:800!important;opacity:1!important;
+}
+html:root:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-events .calendar-mode-switch>button.active{
+  background:linear-gradient(120deg,#BAE6FD,#7DD3FC)!important;
+  background-image:linear-gradient(120deg,#BAE6FD,#7DD3FC)!important;
+  color:#082F49!important;-webkit-text-fill-color:#082F49!important;font-weight:900!important;
+}
+/* Month/year bar */
+html:root:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-events .calendar-month-nav{
+  background:rgba(255,255,255,.78)!important;border:1px solid #BAE6FD!important;
+}
+html:root:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-events .calendar-month-nav strong,
+html:root:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-events .calendar-month-primary{
+  color:#0C4A6E!important;-webkit-text-fill-color:#0C4A6E!important;
+}
+html:root:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-events .calendar-month-nav>button{
+  background:#FFFFFF!important;border:1px solid #7DD3FC!important;
+  color:#0369A1!important;-webkit-text-fill-color:#0369A1!important;
+}
+html:root:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-events .calendar-month-nav>button svg{
+  color:#0369A1!important;stroke:#0369A1!important;fill:none!important;opacity:1!important;
+}
+/* Tabs */
+html:root:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-events .calendar-tabs-top>button{
+  background:#FFFFFF!important;border:1px solid #BAE6FD!important;
+  color:#334155!important;-webkit-text-fill-color:#334155!important;opacity:1!important;
+}
+html:root:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-events .calendar-tabs-top>button svg{
+  color:#0369A1!important;stroke:#0369A1!important;fill:none!important;opacity:1!important;
+}
+html:root:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-events .calendar-tabs-top>button.active{
+  background:linear-gradient(120deg,#BAE6FD,#7DD3FC 60%,#38BDF8)!important;
+  background-image:linear-gradient(120deg,#BAE6FD,#7DD3FC 60%,#38BDF8)!important;
+  border:1px solid #0284C7!important;
+  color:#082F49!important;-webkit-text-fill-color:#082F49!important;font-weight:900!important;
+}
+html:root:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-events .calendar-tabs-top>button.active svg{
+  color:#082F49!important;stroke:#082F49!important;fill:none!important;
+}
+/* Weekdays + day cells */
+html:root:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-events .calendar-weekdays,
+html:root:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-events .calendar-weekdays>span{
+  color:#0369A1!important;-webkit-text-fill-color:#0369A1!important;
+}
+html:root:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-events .calendar-day{
+  background:#FFFFFF!important;border:1px solid #DBEAFE!important;
+  color:#1E3A5F!important;-webkit-text-fill-color:#1E3A5F!important;
+}
+html:root:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-events .calendar-day strong{
+  color:#1E3A5F!important;-webkit-text-fill-color:#1E3A5F!important;
+}
+html:root:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-events .calendar-day .calendar-secondary-date{
+  color:#0369A1!important;-webkit-text-fill-color:#0369A1!important;
+}
+html:root:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-events .calendar-day.selected:not(.is-today){
+  background:linear-gradient(145deg,#BAE6FD,#7DD3FC)!important;
+  background-image:linear-gradient(145deg,#BAE6FD,#7DD3FC)!important;
+  border:1.5px solid #0284C7!important;
+  box-shadow:0 6px 16px rgba(2,132,199,.28)!important;
+  color:#082F49!important;-webkit-text-fill-color:#082F49!important;
+}
+html:root:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-events .calendar-day.selected:not(.is-today) :is(strong,span){
+  color:#082F49!important;-webkit-text-fill-color:#082F49!important;
+}
+/* Selected-date panel + weekday chip + references */
+html:root:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-events>.calendar-selected-date,
+html:root:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-events .calendar-selected-date{
+  background:linear-gradient(120deg,#E0F2FE,#EFF6FF 70%,#FFFFFF)!important;
+  background-image:linear-gradient(120deg,#E0F2FE,#EFF6FF 70%,#FFFFFF)!important;
+  border:1px solid #BAE6FD!important;
+}
+html:root:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-events .calendar-weekday-chip{
+  background:linear-gradient(120deg,#BAE6FD,#7DD3FC)!important;
+  background-image:linear-gradient(120deg,#BAE6FD,#7DD3FC)!important;
+  border:1px solid #38BDF8!important;
+  color:#082F49!important;-webkit-text-fill-color:#082F49!important;font-weight:900!important;
+}
+html:root:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-events .calendar-selected-head>strong{
+  color:#0C4A6E!important;-webkit-text-fill-color:#0C4A6E!important;
+}
+html:root:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-events .calendar-date-references>span>b{
+  color:#0284C7!important;-webkit-text-fill-color:#0284C7!important;
+}
+/* Event dots + panel buttons */
+html:root:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-events :is(.dot-event,.event-dot){
+  background:#0284C7!important;
+}
+html:root:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-events .calendar-tab-panel .primary-button:not(:disabled){
+  background:linear-gradient(120deg,#BAE6FD,#7DD3FC 60%,#38BDF8)!important;
+  background-image:linear-gradient(120deg,#BAE6FD,#7DD3FC 60%,#38BDF8)!important;
+  border:1px solid #0284C7!important;
+  color:#082F49!important;-webkit-text-fill-color:#082F49!important;font-weight:900!important;opacity:1!important;
+}
+html:root:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-events .calendar-tab-panel .primary-button:not(:disabled) svg{
+  color:#082F49!important;stroke:#082F49!important;fill:none!important;
+}
+
+/* ---- Today cell: no written badge, the day itself is marked ----
+   Pink-peach fill + strong pink ring in all three tabs; distinct from
+   ordinary days and from the blue selected day. */
+html:root:root:root body .app-shell.app-shell section.calendar-card[class*="calendar-palette-"] .calendar-day.is-today{
+  background:linear-gradient(145deg,#FBCFE8,#FDBA74)!important;
+  background-image:linear-gradient(145deg,#FBCFE8,#FDBA74)!important;
+  border:2px solid #EC4899!important;
+  box-shadow:inset 0 0 0 2px #FFFFFF,0 6px 16px rgba(236,72,153,.35)!important;
+  color:#831843!important;-webkit-text-fill-color:#831843!important;
+}
+html:root:root:root body .app-shell.app-shell section.calendar-card[class*="calendar-palette-"] .calendar-day.is-today :is(strong,span){
+  color:#831843!important;-webkit-text-fill-color:#831843!important;
+}
+/* Today + selected: pink-peach into sky, pink ring kept, numbers readable. */
+html:root:root:root body .app-shell.app-shell section.calendar-card[class*="calendar-palette-"] .calendar-day.is-today.selected{
+  background:linear-gradient(135deg,#F9A8D4,#FDBA74 55%,#7DD3FC)!important;
+  background-image:linear-gradient(135deg,#F9A8D4,#FDBA74 55%,#7DD3FC)!important;
+  border:2px solid #DB2777!important;
+  box-shadow:inset 0 0 0 2px #FFFFFF,0 8px 20px rgba(219,39,119,.38)!important;
+  color:#831843!important;-webkit-text-fill-color:#831843!important;
+}
+html:root:root:root body .app-shell.app-shell section.calendar-card[class*="calendar-palette-"] .calendar-day.is-today.selected :is(strong,span){
+  color:#831843!important;-webkit-text-fill-color:#831843!important;
+}
+/* Legend keeps explaining the pink ring. */
+html:root:root:root body .app-shell.app-shell section.calendar-card .calendar-legend .dot-today{
+  background:linear-gradient(145deg,#FBCFE8,#FDBA74)!important;
+  border:2px solid #EC4899!important;
+}
+
+/* ---- Dark mode: deep blue surfaces, light text; today stays marked ---- */
+:root[data-theme="dark"] body .app-shell.app-shell section.calendar-card.calendar-palette-events{
+  background:linear-gradient(160deg,#0B2537,#0E2F47 60%,#123650)!important;
+  background-image:linear-gradient(160deg,#0B2537,#0E2F47 60%,#123650)!important;
+  border-color:#155E82!important;
+}
+:root[data-theme="dark"] body .app-shell.app-shell section.calendar-card.calendar-palette-events
+  >div.calendar-head.calendar-head-events{
+  background:linear-gradient(135deg,#0C4A6E,#075985 60%,#0E3A56)!important;
+  background-image:linear-gradient(135deg,#0C4A6E,#075985 60%,#0E3A56)!important;
+  border-color:#38BDF8!important;
+}
+:root[data-theme="dark"] body .app-shell.app-shell section.calendar-card.calendar-palette-events .calendar-head h3,
+:root[data-theme="dark"] body .app-shell.app-shell section.calendar-card.calendar-palette-events .calendar-month-primary,
+:root[data-theme="dark"] body .app-shell.app-shell section.calendar-card.calendar-palette-events .calendar-selected-head>strong{
+  color:#E0F2FE!important;-webkit-text-fill-color:#E0F2FE!important;
+}
+:root[data-theme="dark"] body .app-shell.app-shell section.calendar-card.calendar-palette-events .calendar-day:not(.is-today):not(.selected){
+  background:#123650!important;border-color:#155E82!important;
+  color:#E0F2FE!important;-webkit-text-fill-color:#E0F2FE!important;
+}
+:root[data-theme="dark"] body .app-shell.app-shell section.calendar-card.calendar-palette-events .calendar-day:not(.is-today):not(.selected) :is(strong,span){
+  color:#E0F2FE!important;-webkit-text-fill-color:#E0F2FE!important;
+}
+:root[data-theme="dark"] body .app-shell.app-shell section.calendar-card.calendar-palette-events .calendar-weekdays>span{
+  color:#7DD3FC!important;-webkit-text-fill-color:#7DD3FC!important;
+}

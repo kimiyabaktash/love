@@ -137,15 +137,7 @@ html body .app-shell section.calendar-card .calendar-day.is-today{
 }
 html body .app-shell section.calendar-card .calendar-day.is-today:not(.selected){
   background:linear-gradient(150deg,#FFF0F6,#FCE7F3)!important;
-}
-html body .app-shell section.calendar-card .calendar-today-badge{
-  display:block!important;font-size:9px!important;font-weight:900!important;line-height:1.5!important;
-  color:#DB2777!important;-webkit-text-fill-color:#DB2777!important;
-}
-html body .app-shell section.calendar-card .calendar-day.selected .calendar-today-badge{
-  color:#fff!important;-webkit-text-fill-color:#fff!important;
-}
-html body .app-shell section.calendar-card .calendar-legend .dot-today{
+}html body .app-shell section.calendar-card .calendar-legend .dot-today{
   display:inline-block;width:10px;height:10px;border-radius:50%;
   background:#fff;border:2px solid #EC4899;vertical-align:-1px;
 }
