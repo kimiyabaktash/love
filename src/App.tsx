@@ -1,4 +1,5 @@
 import { ENVELOPE_EVERYDAY, ENVELOPE_FUTURE, ENVELOPE_KIMIA, ENVELOPE_RAMIN } from './envelope-assets'
+import { HAFEZ_FALS, dailyHafezIndex } from './hafez-fal'
 import { useEffect, useMemo, useRef, useState, type SetStateAction } from 'react'
 import { Heart, Home, Smile, Images, Music2, Sparkles, Check, CalendarDays, Wallet, Settings, HeartPulse, Copy, MessageCircle, Plus, Cloud, CloudOff, Send, BookHeart, Trash2, Pencil, X, ChevronLeft, ChevronRight, FolderPlus, ImagePlus, Gamepad2, Sparkles as SparklesIcon, BriefcaseBusiness, Dices, RotateCw, MoreVertical, Feather } from 'lucide-react'
 import { openDB } from 'idb'
@@ -10,8 +11,6 @@ import { syncSharedData } from './google-drive'
 import { mergeStates, restoreBackup, stampChanges } from './sync-merge'
 
 const localDateKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`
-const tehranDateKey = (date: Date) => { const parts = new Intl.DateTimeFormat('en-CA', { timeZone:'Asia/Tehran', year:'numeric', month:'2-digit', day:'2-digit' }).formatToParts(date); const values = Object.fromEntries(parts.map(part=>[part.type,part.value])); return `${values.year}-${values.month}-${values.day}` }
-const dailyPoemIndexForTehran = (date: Date) => Math.floor(Date.parse(tehranDateKey(date)+'T12:00:00Z')/86400000) % dailyPoems.length
 const persianDate = (date: Date, options: Intl.DateTimeFormatOptions = {}) => new Intl.DateTimeFormat('fa-IR-u-ca-persian', options).format(date)
 const calendarParts = (date: Date, calendar: string) => {
   const parts = new Intl.DateTimeFormat('en-US-u-ca-' + calendar, { year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(date)
@@ -215,14 +214,6 @@ const moods: { emoji: string; label: string; en: string }[] = [
   { emoji:'🤒', label:'بیمار', en:'Unwell' },
 ]
 
-const dailyPoems = [
-  { source: 'حافظ', fa: 'دوش وقت سحر از غصه نجاتم دادند\nو اندر آن ظلمت شب آب حیاتم دادند', en: 'At dawn, they freed my heart from sorrow\nand gave me the water of life in the dark of night.', reflectionFa: 'گاهی حتی در دورترین شب‌ها، یک دلگرمی کوچک راه را روشن می‌کند؛ همین که هوای دل هم را داشته باشید، خودش یک اتفاق قشنگ است.', reflectionEn: 'Even the longest night can soften with a little kindness. Looking after each other is its own kind of light.' },
-  { source: 'حافظ', fa: 'درخت دوستی بنشان که کام دل به بار آرد\nنهال دشمنی برکن که رنج بی‌شمار آرد', en: 'Plant the tree of friendship, and it will bear the fruit of joy;\nuproot resentment, for it brings endless sorrow.', reflectionFa: 'رابطه با توجه‌های کوچک جان می‌گیرد؛ با شنیدن، مهربانی و دوباره کنار هم ایستادن.', reflectionEn: 'A relationship grows through small acts of care, listening, and choosing to stand beside each other again.' },
-  { source: 'سعدی', fa: 'به جهان خرم از آنم که جهان خرم از اوست\nعاشقم بر همه عالم که همه عالم از اوست', en: 'The world is joyful to me because it holds the one I love;\nI cherish all the world, for all the world is from that source.', reflectionFa: 'چه خوب است که شادیِ یک نفر، در دل دیگری هم چراغی روشن کند؛ سهم شما از امروز، همین روشنایی‌های کوچک باشد.', reflectionEn: 'May one person’s joy light a little lamp in the other’s heart. Let today be made of those small bright moments.' },
-  { source: 'مولانا', fa: 'از محبت تلخ‌ها شیرین شود\nاز محبت مس‌ها زرین شود', en: 'Through love, bitter things become sweet;\nthrough love, copper turns to gold.', reflectionFa: 'قرار نیست همه روزها آسان باشند؛ گاهی همین لحن نرم و محبت است که روز سخت را قابل‌تحمل‌تر می‌کند.', reflectionEn: 'Not every day has to be easy. Sometimes a gentle voice and a little affection make a hard day softer.' },
-  { source: 'حافظ', fa: 'یوسف گمگشته بازآید به کنعان غم مخور\nکلبه احزان شود روزی گلستان غم مخور', en: 'The lost Joseph will return to Canaan; do not grieve.\nThe house of sorrow will one day bloom; do not grieve.', reflectionFa: 'برای روزهای دوری و انتظار، امید را آرام و مهربان نگه دارید؛ هر قدم کوچک، شما را به روزهای روشن نزدیک‌تر می‌کند.', reflectionEn: 'For days of distance and waiting, keep hope gentle. Every small step can bring brighter days closer.' },
-  { source: 'سعدی', fa: 'من آن مرغ سخندانم که در خاکم رود صورت\nهنوز آواز می‌آید به معنی از گلستانم', en: 'Though the shape may rest beneath the earth,\nthe song of meaning still rises from my garden.', reflectionFa: 'حرف‌های قشنگ و خاطره‌های مشترک می‌مانند؛ آن‌ها را بنویسید تا روزی دوباره به دلتان برگردند.', reflectionEn: 'Beautiful words and shared memories stay with us. Write them down, so they can find their way back to your hearts.' }
-]
 
 type Section = 'home' | 'mood' | 'memories' | 'fun' | 'dreams' | 'music' | 'dates' | 'money' | 'shared' | 'settings'
 
@@ -254,10 +245,10 @@ export default function App() {
   const [moodLabel, setMoodLabel] = useState<Record<string,string>>({Kimia:'عاشق و خوشحال',Ramin:'خوبم'})
   const [moodNotes, setMoodNotes] = useState<Record<string,string>>({Kimia:'',Ramin:''})
   const [moodSavedNotice, setMoodSavedNotice] = useState('')
-  const [quoteIndex, setQuoteIndex] = useState(() => dailyPoemIndexForTehran(new Date()))
+  const [quoteIndex, setQuoteIndex] = useState(() => dailyHafezIndex(new Date()))
   useEffect(() => {
     // Daily poem is derived only from the Tehran calendar date, never device-local storage.
-    setQuoteIndex(dailyPoemIndexForTehran(new Date()))
+    setQuoteIndex(dailyHafezIndex(new Date()))
   }, [])
   const [savedFortunes, setSavedFortunes] = useState<number[]>([])
   const [relationshipView, setRelationshipView] = useState<'day'|'week'|'month'|'year'>('day')
@@ -798,19 +789,19 @@ export default function App() {
     {syncNotice && <div className={syncNotice.startsWith('✓') ? 'sync-notice success' : 'sync-notice'} role="status"><span>{syncNotice}</span><button type="button" aria-label="بستن پیام" onClick={() => setSyncNotice('')}>×</button></div>}
     {section === 'home' && <>
       <section className="welcome-card home-welcome-banner home-hafiz-banner home-fortune-card">
-        <Heart className="home-fortune-watermark" size={150} fill="currentColor" aria-hidden="true"/>
+        <Heart className="home-fortune-watermark" size={64} fill="currentColor" aria-hidden="true"/>
         <div className="home-fortune-topline">
           <div className="home-fortune-heading">{tr('فال امروز ما','Our daily fortune')}</div>
           <div className="home-fortune-signature">{tr('کیمیا ♥ رامین','Kimia ♥ Ramin')}</div>
         </div>
         <div className="home-fortune-content" key={quoteIndex}>
-          <div className="home-fortune-poem" dir={language==='fa'?'rtl':'ltr'}>{language==='fa'?dailyPoems[quoteIndex].fa:dailyPoems[quoteIndex].en}</div>
+          <div className="home-fortune-poem" dir={language==='fa'?'rtl':'ltr'}>{language==='fa'?HAFEZ_FALS[quoteIndex].fa:HAFEZ_FALS[quoteIndex].en}</div>
           <div className="home-fortune-divider"/>
           <div className="home-fortune-reflection-label">{tr('تفسیر فال','Fortune interpretation')}</div>
-          <p className="home-fortune-reflection" dir={language==='fa'?'rtl':'ltr'}>{language==='fa'?dailyPoems[quoteIndex].reflectionFa:dailyPoems[quoteIndex].reflectionEn}</p>
+          <p className="home-fortune-reflection" dir={language==='fa'?'rtl':'ltr'}>{language==='fa'?HAFEZ_FALS[quoteIndex].reflectionFa:HAFEZ_FALS[quoteIndex].reflectionEn}</p>
         </div>
         <div className="home-fortune-actions">
-          <button type="button" className="home-fortune-save" onClick={()=>{const savedKey=quoteIndex;if(savedFortunes.includes(savedKey))return;const poem=dailyPoems[quoteIndex];const body=(language==='fa'?poem.fa:poem.en)+'\n\n'+tr('تفسیر فال حافظ','Hafez fortune interpretation')+'\n'+(language==='fa'?poem.reflectionFa:poem.reflectionEn);setData(old=>({...old,letters:[{id:crypto.randomUUID(),title:tr('فال حافظ · '+poem.source,'Hafez fortune · '+poem.source),body,author:profile==='Ramin'?'Ramin':'Kimia',date:localDateKey(new Date()),createdAt:new Date().toISOString()},...(old.letters??[])]}));setSavedFortunes(old=>[...old,savedKey])}}>{savedFortunes.includes(quoteIndex)?<><Check size={15}/>{tr('منتقل شد','Saved')}</>:<><BookHeart size={15}/>{tr('انتقال به دلنوشته','Save to letters')}</>}</button>
+          <button type="button" className="home-fortune-save" onClick={()=>{const savedKey=quoteIndex;if(savedFortunes.includes(savedKey))return;const poem=HAFEZ_FALS[quoteIndex];const body=(language==='fa'?poem.fa:poem.en)+'\n\n'+tr('تفسیر فال حافظ','Hafez fortune interpretation')+'\n'+(language==='fa'?poem.reflectionFa:poem.reflectionEn);setData(old=>({...old,letters:[{id:crypto.randomUUID(),title:tr('فال حافظ','Hafez fortune'),body,author:profile==='Ramin'?'Ramin':'Kimia',date:localDateKey(new Date()),createdAt:new Date().toISOString()},...(old.letters??[])]}));setSavedFortunes(old=>[...old,savedKey])}}>{savedFortunes.includes(quoteIndex)?<><Check size={15}/>{tr('منتقل شد','Saved')}</>:<><BookHeart size={15}/>{tr('انتقال به دلنوشته','Save to letters')}</>}</button>
         </div>
       </section>
       <div className="section-heading home-page-heading"><div><h2>{nav.find((item) => item.id === section)?.label}</h2></div><span className="today">{new Intl.DateTimeFormat(language === 'fa' ? 'fa-IR' : 'en-CA', { dateStyle: 'full', timeZone:'Asia/Tehran' }).format(new Date())}</span></div>

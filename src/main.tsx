@@ -14,6 +14,7 @@ import './accessibility-overrides.css'
 import './calendar-navigation-layout.css'
 import './text-contrast.css'
 import './letters-treasure.css'
+import './hafez-card.css'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
