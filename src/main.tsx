@@ -36,6 +36,7 @@ import './relationship-mood.css'
 import './care-support.css'
 import './home-buttons.css'
 import './heart-label.css'
+import './city-dropdown.css'
 
 class GlobalBoundary extends Component<{children:ReactNode},{failed:boolean;detail:string}>{
   state={failed:false,detail:''}

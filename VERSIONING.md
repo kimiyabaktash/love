@@ -1,4 +1,4 @@
-## 1.0.201.0
+## 1.0.202.0
 - Heart-menu label proportion/alignment fix: fixed-width (76px) pill exactly centered under the 62px heart badge in both states; label split into text + emoji flex group, centered with symmetric padding and 4px gap (no RTL separation). New src/heart-label.css imported last. PWA cache v201.
 
 ## 1.0.200.0
