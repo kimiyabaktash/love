@@ -1,8 +1,8 @@
-/* Infinite Love PWA service worker — v1.0.219.0
+/* Infinite Love PWA service worker — v1.0.220.0
  * Network-first for same-origin assets, cache fallback for offline/5xx.
  * Pre-caches the hashed JS/CSS referenced by the deployed index.html.
  */
-const CACHE_NAME = 'infinite-love-pwa-v219';
+const CACHE_NAME = 'infinite-love-pwa-v220';
 const APP_BASE = new URL('./', self.registration.scope);
 const assetUrl = (path) => new URL(path, APP_BASE).toString();
 const CORE_ASSETS = [
@@ -108,7 +108,7 @@ self.addEventListener('fetch', (event) => {
         if (/\.js$/.test(url.pathname)) {
           // Recovery script: purge CacheStorage + unregister SW only.
           // localStorage/IndexedDB (couple data, stickers) are untouched.
-          const recovery = "(function(){var k='love-recover-219';try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}var jobs=[];try{if('caches' in window)jobs.push(caches.keys().then(function(keys){return Promise.all(keys.filter(function(x){return x.indexOf('infinite-love-')===0}).map(function(x){return caches.delete(x)}))}))}catch(e){}try{if('serviceWorker' in navigator)jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}))}catch(e){}Promise.all(jobs).then(function(){var u=new URL('./',location.href);u.searchParams.set('v',Date.now());u.searchParams.set('recover','219');location.replace(u.toString())})})();";
+          const recovery = "(function(){var k='love-recover-220';try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}var jobs=[];try{if('caches' in window)jobs.push(caches.keys().then(function(keys){return Promise.all(keys.filter(function(x){return x.indexOf('infinite-love-')===0}).map(function(x){return caches.delete(x)}))}))}catch(e){}try{if('serviceWorker' in navigator)jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}))}catch(e){}Promise.all(jobs).then(function(){var u=new URL('./',location.href);u.searchParams.set('v',Date.now());u.searchParams.set('recover','220');location.replace(u.toString())})})();";
           return new Response(recovery, {
             status:200, headers:{'Content-Type':'text/javascript; charset=utf-8','Cache-Control':'no-store'}
           });

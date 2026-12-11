@@ -1004,7 +1004,7 @@ export default function App() {
           <div className="home-fortune-signature"><span className="fortune-name-kimia">{tr('کیمیا','Kimia')} 🩷</span><span className="fortune-name-sep" aria-hidden="true">·</span><span className="fortune-name-ramin">🩵 {tr('رامین','Ramin')}</span></div>
         </div>
         <div className="home-fortune-content" key={quoteIndex}>
-          <div className="home-fortune-poem" dir={language==='fa'?'rtl':'ltr'}>{language==='fa'?HAFEZ_FALS[quoteIndex].fa:HAFEZ_FALS[quoteIndex].en}</div>
+          <div className="home-fortune-poem" dir={language==='fa'?'rtl':'ltr'}>{(language==='fa'?HAFEZ_FALS[quoteIndex].fa:HAFEZ_FALS[quoteIndex].en).split('\n').map((line,i)=><span key={i} className="hafez-hemistich">{line}</span>)}</div>
           <div className="home-fortune-divider"/>
           <div className="home-fortune-reflection-label">{tr('تفسیر فال','Fortune interpretation')}</div>
           <p className="home-fortune-reflection" dir={language==='fa'?'rtl':'ltr'}>{language==='fa'?HAFEZ_FALS[quoteIndex].reflectionFa:HAFEZ_FALS[quoteIndex].reflectionEn}</p>

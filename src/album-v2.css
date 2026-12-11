@@ -110,3 +110,7 @@
 .layout-storybook .album2-card{background:repeating-linear-gradient(180deg,#fdf8ea,#fdf8ea 27px,#f3e7c8 28px);border:1px solid #e8d9ae;border-radius:4px 18px 18px 4px;box-shadow:inset 6px 0 0 #e8b7c8,0 6px 16px rgba(150,120,60,.14);padding:10px}
 .layout-storybook .album2-photo img{aspect-ratio:16/9;border:5px solid #fff;box-shadow:0 3px 10px rgba(120,90,60,.2)}
 @media(max-width:380px){.album2-season{font-size:12px}.layout-polaroid,.layout-combined{gap:9px}.album2-head h3{font-size:18px}}
+
+/* Hafez: each hemistich exactly one line (longest of 40 verses = 38 chars) */
+.home-fortune-card .home-fortune-poem{max-width:100%!important;white-space:normal!important;overflow-wrap:normal!important}
+.home-fortune-card .hafez-hemistich{display:block;white-space:nowrap;text-align:center;font-size:clamp(13px,4.55vw,25px);line-height:2.05;letter-spacing:-.01em}
