@@ -43,6 +43,7 @@ import './album-redesign.css'
 import './album-seasons.css'
 import './album-preview-fix.css'
 import './album-v2.css'
+import './letter-signatures.css'
 
 class GlobalBoundary extends Component<{children:ReactNode},{failed:boolean;detail:string}>{
   state={failed:false,detail:''}

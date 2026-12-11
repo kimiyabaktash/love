@@ -1,0 +1,88 @@
+/* Letter signature models: wax seal / ribbon rose / minimal.
+   Imported last so old signoff rules cannot flatten the chosen model. */
+html body .app-shell .letter-sheet .letter-sheet-signoff{
+  display:flex!important;flex-direction:column!important;gap:2px!important;
+  align-items:flex-end!important;text-align:end!important;margin-top:18px!important}
+html body .app-shell .letter-sheet .letter-signoff-phrase{
+  font-size:.9rem!important;font-weight:700!important;color:inherit!important;opacity:.92}
+html body .app-shell .letter-sheet .letter-signoff-name{
+  display:inline-flex!important;align-items:center!important;gap:10px!important;position:relative}
+html body .app-shell .letter-sheet .letter-signoff-hand{
+  font-size:1.35rem!important;font-weight:900!important;line-height:1.5!important;
+  transform:rotate(-2deg);display:inline-block}
+html body .app-shell .letter-sheet.sheet-kimia .letter-signoff-hand{color:#BE185D!important}
+html body .app-shell .letter-sheet.sheet-ramin .letter-signoff-hand{color:#0369A1!important}
+html body .app-shell .letter-sheet.sheet-model-night .letter-signoff-hand{color:#FDE68A!important}
+
+/* 1 — wax seal, overlapping the handwritten name */
+html body .app-shell .letter-wax-seal{
+  width:42px!important;height:42px!important;flex:0 0 42px;display:grid!important;place-items:center;
+  border-radius:48% 52% 55% 45%/52% 46% 54% 48%!important;
+  font-size:19px!important;font-style:normal;line-height:1;color:#FFF7ED!important;
+  background:radial-gradient(circle at 34% 28%,#F9A8D4,#EC4899 48%,#9D174D 82%)!important;
+  border:2px solid rgba(212,175,55,.9)!important;
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.22),inset 0 -5px 9px rgba(80,7,36,.35),0 5px 12px rgba(157,23,77,.35)!important;
+  text-shadow:0 1px 2px rgba(80,7,36,.55)}
+html body .app-shell .sheet-ramin .letter-wax-seal,
+html body .app-shell .preview-ramin .letter-wax-seal{
+  background:radial-gradient(circle at 34% 28%,#E0F2FE,#38BDF8 48%,#075985 84%)!important;
+  border-color:rgba(203,213,225,.95)!important;color:#F8FAFC!important;
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.3),inset 0 -5px 9px rgba(8,47,73,.35),0 5px 12px rgba(3,105,161,.32)!important}
+html body .app-shell .letter-sheet .signoff-model-wax .letter-wax-seal{margin-inline-start:-14px;transform:rotate(7deg)}
+
+/* 2 — ribbon with a rose */
+html body .app-shell .letter-signoff-ribbon{
+  position:relative;display:inline-grid!important;place-items:center;width:58px;height:30px;flex:0 0 58px;
+  border-radius:99px;font-style:normal;
+  background:linear-gradient(110deg,#FBCFE8,#EC4899 55%,#BE185D)!important;
+  box-shadow:0 4px 10px rgba(190,24,93,.28),inset 0 1px 0 rgba(255,255,255,.65)}
+html body .app-shell .letter-signoff-ribbon::before,
+html body .app-shell .letter-signoff-ribbon::after{
+  content:"";position:absolute;top:50%;width:16px;height:22px;z-index:-1;
+  background:linear-gradient(160deg,#F9A8D4,#DB2777)}
+html body .app-shell .letter-signoff-ribbon::before{inset-inline-start:-8px;transform:translateY(-50%) rotate(24deg);clip-path:polygon(0 0,100% 18%,100% 82%,0 100%,28% 50%)}
+html body .app-shell .letter-signoff-ribbon::after{inset-inline-end:-8px;transform:translateY(-50%) rotate(-24deg);clip-path:polygon(100% 0,0 18%,0 82%,100% 100%,72% 50%)}
+html body .app-shell .letter-signoff-ribbon>i{font-style:normal;font-size:19px;line-height:1;filter:drop-shadow(0 1px 1px rgba(80,7,36,.35))}
+html body .app-shell .sheet-ramin .letter-signoff-ribbon,
+html body .app-shell .preview-ramin .letter-signoff-ribbon{
+  background:linear-gradient(110deg,#E0F2FE,#38BDF8 55%,#0369A1)!important;
+  box-shadow:0 4px 10px rgba(3,105,161,.28),inset 0 1px 0 rgba(255,255,255,.75)}
+html body .app-shell .sheet-ramin .letter-signoff-ribbon::before,
+html body .app-shell .sheet-ramin .letter-signoff-ribbon::after,
+html body .app-shell .preview-ramin .letter-signoff-ribbon::before,
+html body .app-shell .preview-ramin .letter-signoff-ribbon::after{background:linear-gradient(160deg,#BAE6FD,#0284C7)}
+
+/* 3 — minimal, no circle: flourish line + tiny heart */
+html body .app-shell .letter-sheet .signoff-model-minimal .letter-signoff-name{gap:7px!important}
+html body .app-shell .letter-sheet .signoff-model-minimal .letter-signoff-hand{
+  border-bottom:2px solid rgba(212,175,55,.85);border-radius:0 0 18px 4px;padding:0 4px 1px}
+html body .app-shell .sheet-ramin .signoff-model-minimal .letter-signoff-hand{border-bottom-color:rgba(148,163,184,.9)}
+html body .app-shell .letter-signoff-minimal{
+  font-style:normal;font-size:17px;line-height:1;color:#DB2777!important;background:none!important;
+  border:none!important;box-shadow:none!important;width:auto!important;height:auto!important}
+html body .app-shell .sheet-ramin .letter-signoff-minimal,
+html body .app-shell .preview-ramin .letter-signoff-minimal{color:#0284C7!important}
+html body .app-shell .letter-sheet.sheet-model-night .letter-signoff-minimal{color:#F9A8D4!important}
+
+/* Compose picker with live mini previews in the author's colors */
+.signature-model-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.signature-model-option{position:relative;display:grid;gap:7px;justify-items:center;padding:9px 5px;border-radius:16px;
+  border:2px solid transparent;background:rgba(255,255,255,.7);font:inherit;font-size:.72rem;font-weight:800;color:#6B4257;cursor:pointer}
+.signature-model-option.selected{border-color:#DB2777;background:#FDF2F8;box-shadow:0 6px 16px rgba(219,39,119,.16)}
+.signature-model-option.preview-ramin.selected{border-color:#0284C7;background:#EFF9FF}
+.signature-model-option>b{position:absolute;top:4px;inset-inline-end:6px;width:18px;height:18px;border-radius:50%;
+  background:#DB2777;color:#fff;display:grid;place-items:center;font-size:11px;z-index:2}
+.signature-model-option.preview-ramin>b{background:#0284C7}
+.signature-preview-paper{display:grid;justify-items:end;gap:3px;width:100%;min-height:64px;padding:9px 10px;
+  border-radius:11px;border:1px solid #E7C9A9;background:linear-gradient(165deg,#FFFDF7,#FFF3E4);text-align:end}
+.signature-preview-paper em{font-style:normal;font-size:.68rem;font-weight:700;color:#8A5A6B}
+.signature-preview-name{display:inline-flex;align-items:center;gap:8px}
+.signature-preview-name>b{font-size:1rem;font-weight:900;transform:rotate(-2deg);color:#BE185D}
+.preview-ramin .signature-preview-name>b{color:#0369A1}
+.signature-preview-name .letter-wax-seal{width:32px!important;height:32px!important;flex-basis:32px;font-size:15px!important;margin-inline-start:-10px}
+.signature-preview-name .letter-signoff-ribbon{width:46px;height:24px;flex-basis:46px}
+.signature-preview-name .letter-signoff-ribbon>i{font-size:15px}
+.signoff-preview-minimal .signature-preview-name>b{border-bottom:2px solid rgba(212,175,55,.85);border-radius:0 0 14px 4px;padding:0 3px}
+.preview-ramin.signoff-preview-minimal .signature-preview-name>b{border-bottom-color:rgba(148,163,184,.9)}
+@media(max-width:420px){.signature-model-grid{grid-template-columns:repeat(3,1fr);gap:6px}
+  .signature-model-option{font-size:.66rem;padding:8px 3px}.signature-preview-paper{padding:8px 6px}}
