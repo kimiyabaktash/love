@@ -96,6 +96,11 @@ const addDateDays = (key: string, days: number) => { const date = dateFromKey(ke
 const dayNumber = (key: string) => { const [year, month, day] = key.split('-').map(Number); return Math.floor(Date.UTC(year, month - 1, day) / 86400000) }
 const dayBetween = (key: string, start: string, end: string) => dayNumber(key) >= dayNumber(start) && dayNumber(key) <= dayNumber(end)
 const dateLabel = (key: string, language: string = 'fa') => { const d = dateFromKey(key); if (!Number.isFinite(d.getTime())) return key; const locale = language === 'fa' ? 'fa-IR-u-ca-gregory' : 'en-CA-u-ca-gregory'; return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' }).format(d) }
+const dateTimeLabel = (iso: string, language: string = 'fa') => { const d = new Date(iso); if (!Number.isFinite(d.getTime())) return iso; const locale = language === 'fa' ? 'fa-IR-u-ca-gregory' : 'en-CA-u-ca-gregory'; return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(d) }
+const letterIsLocked = (item: { unlockDate?: string; unlockAt?: string }) => item.unlockAt ? Date.parse(item.unlockAt) > Date.now() : !!item.unlockDate && item.unlockDate > localDateKey(new Date())
+const letterWrittenLabel = (item: { date: string; writtenAt?: string; createdAt: string }, language: string) => item.writtenAt ? dateTimeLabel(item.writtenAt, language) : item.createdAt.slice(0,10) === item.date ? dateTimeLabel(item.createdAt, language) : dateLabel(item.date, language)
+const letterUnlockLabel = (item: { unlockDate?: string; unlockAt?: string }, language: string) => item.unlockAt ? dateTimeLabel(item.unlockAt, language) : item.unlockDate ? dateLabel(item.unlockDate, language) : ''
+const localTimeKey = (date: Date) => `${String(date.getHours()).padStart(2,'0')}:${String(date.getMinutes()).padStart(2,'0')}`
 const wheelColor = (index: number, count: number) => {
   // Evenly distribute hues across the full color wheel so no two slices reuse a palette entry.
   const hue = Math.round((index * 360 / Math.max(count, 1) + 8) % 360)
@@ -367,7 +372,7 @@ export default function App() {
   const [openLetterId,setOpenLetterId]=useState<string|null>(null)
   const [letterEnvelopeModel,setLetterEnvelopeModel]=useState<string>('auto')
   const [letterVoiceNoteUrl,setLetterVoiceNoteUrl]=useState('')
-  const [letterTitle,setLetterTitle]=useState(''); const [letterBody,setLetterBody]=useState(''); const [letterDate,setLetterDate]=useState(localDateKey(new Date())); const [letterPhoto,setLetterPhoto]=useState('')
+  const [letterTitle,setLetterTitle]=useState(''); const [letterBody,setLetterBody]=useState(''); const [letterDate,setLetterDate]=useState(localDateKey(new Date())); const [letterTime,setLetterTime]=useState(localTimeKey(new Date())); const [letterSignature,setLetterSignature]=useState('با مهرِ بی‌نهایت'); const [letterSignatureCustom,setLetterSignatureCustom]=useState(''); const [letterPhoto,setLetterPhoto]=useState('')
   const [letterPhotoBusy,setLetterPhotoBusy]=useState(false); const [letterError,setLetterError]=useState(''); const [letterViewer,setLetterViewer]=useState<string|null>(null)
   const [backupNotice,setBackupNotice]=useState('')
   const [accountTitle,setAccountTitle]=useState('')
@@ -787,10 +792,10 @@ export default function App() {
   ]
   const recentActivities = useMemo(() => {
     const other = profile === 'Kimia' ? 'Ramin' : 'Kimia'
-    const items: { id:string; recordId:string; section:Section; kind:'dream'|'memory'|'letter'|'mood'|'sticker'; title:string; author:string; createdAt:string; destination:string; targetId:string; albumId?:string; unlockDate?:string }[] = [
+    const items: { id:string; recordId:string; section:Section; kind:'dream'|'memory'|'letter'|'mood'|'sticker'; title:string; author:string; createdAt:string; destination:string; targetId:string; albumId?:string; unlockDate?:string; unlockAt?:string }[] = [
       ...(data.dreams ?? []).filter(item => item.author === other).map(item => ({ id:'dream:'+item.id, recordId:item.id, section:'dreams' as Section, kind:'dream' as const, title:item.title, author:other, createdAt:item.createdAt, destination:tr('رؤیاها','Dreams'), targetId:'activity-dream-'+item.id })),
       ...(data.memories ?? []).filter(item => item.author === other).map(item => ({ id:'memory:'+item.id, recordId:item.id, section:'memories' as Section, kind:'memory' as const, title:item.title, author:other, createdAt:item.createdAt, destination:tr('خاطرات','Memories'), targetId:'activity-memory-'+item.id, albumId:item.albumId })),
-      ...(data.letters ?? []).filter(item => item.author === other).map(item => ({ id:'letter:'+item.id, recordId:item.id, section:'shared' as Section, kind:'letter' as const, title:item.title, author:other, createdAt:item.createdAt, destination:tr('دلنوشته','Letters'), targetId:'activity-letter-'+item.id, unlockDate:item.unlockDate })),
+      ...(data.letters ?? []).filter(item => item.author === other).map(item => ({ id:'letter:'+item.id, recordId:item.id, section:'shared' as Section, kind:'letter' as const, title:item.title, author:other, createdAt:item.createdAt, destination:tr('دلنوشته','Letters'), targetId:'activity-letter-'+item.id, unlockDate:item.unlockDate, unlockAt:item.unlockAt })),
       ...(data.stickerSends ?? []).filter(item => item.author === other).map(item => ({ id:'sticker:'+item.id, recordId:item.id, section:'home' as Section, kind:'sticker' as const, title:(stickerById(item.stickerId)?.emoji ?? '💗')+' '+item.caption, author:other, createdAt:item.createdAt, destination:tr('کارت‌های عشق','Love cards'), targetId:'love-sticker-studio' })),
       ...(data.moods ?? []).filter(item => item.owner === other).map(item => ({ id:'mood:'+item.id, recordId:item.id, section:'mood' as Section, kind:'mood' as const, title:item.emoji+' '+item.label, author:other, createdAt:item.createdAt, destination:tr('حال ما','Our mood'), targetId:'activity-mood-'+item.id })),
     ]
@@ -801,7 +806,7 @@ export default function App() {
     setActivityReadIds(old => old.includes(item.id) ? old : [...old,item.id])
     if (item.kind === 'memory') setActiveAlbumId(item.albumId || 'all')
     if (item.kind === 'mood') setMoodTab('partner')
-    if (item.kind === 'letter') { setSharedTab('letters'); setLetterTab(item.unlockDate && item.unlockDate > localDateKey(new Date()) ? 'future' : 'past') }
+    if (item.kind === 'letter') { setSharedTab('letters'); setLetterTab(letterIsLocked(item) ? 'future' : 'past') }
     setActivityTarget(item.targetId)
     setSection(item.section)
   }
@@ -1164,12 +1169,11 @@ export default function App() {
         <div className="letter-collection">
           <div className="letter-collection-heading"><div><span className="eyebrow">{tr('نامه‌هایی با مهرِ عشق','SEALED WITH LOVE')}</span><h5>{letterTab==='future'?tr('نامه‌های منتظرِ روز موعود','Waiting for their day'):tr('یادگاری‌های بازشده و گذشته','Opened letters & past moments')}</h5></div><span className="letter-count">{(data.letters??[]).filter(item=>letterAuthorFilter==='mine'?item.author===profile:item.author==='Ramin').length} 💌</span></div>
           {(() => {
-            const today=localDateKey(new Date());
-            const legacy=(data.timeCapsules??[]).map(item=>({id:item.id,title:item.title,body:item.body,author:'Kimia' as const,date:item.createdAt.slice(0,10),unlockDate:item.unlockDate,photo:undefined,voiceNoteUrl:undefined,envelopeStyle:'blush' as const,waxSeal:'glass' as const,envelopeModel:'model-11',createdAt:item.createdAt}));
+            const legacy=(data.timeCapsules??[]).map(item=>({id:item.id,title:item.title,body:item.body,author:'Kimia' as const,date:item.createdAt.slice(0,10),unlockDate:item.unlockDate,photo:undefined,voiceNoteUrl:undefined,envelopeStyle:'blush' as const,waxSeal:'glass' as const,envelopeModel:'model-11',writtenAt:undefined,unlockAt:undefined,signature:undefined,createdAt:item.createdAt}));
             const all=[...(data.letters??[]),...legacy];
-            const visible=all.filter(item=>(letterTab==='future'?!!item.unlockDate&&item.unlockDate>today:!item.unlockDate||item.unlockDate<=today)&&(letterAuthorFilter==='mine'?item.author===profile:item.author==='Ramin')).sort((a,b)=>(letterTab==='future'?(a.unlockDate??'').localeCompare(b.unlockDate??''):b.date.localeCompare(a.date)));
+            const visible=all.filter(item=>(letterTab==='future'?letterIsLocked(item):!letterIsLocked(item))&&(letterAuthorFilter==='mine'?item.author===profile:item.author==='Ramin')).sort((a,b)=>(letterTab==='future'?((a.unlockAt??a.unlockDate??'').localeCompare(b.unlockAt??b.unlockDate??'')):((b.writtenAt??b.date).localeCompare(a.writtenAt??a.date))));
             return visible.length?<div className="letter-envelope-grid">{visible.map(item=>{
-              const locked=!!item.unlockDate&&item.unlockDate>today;
+              const locked=letterIsLocked(item);
               const author=item.author==='Ramin'?'Ramin':'Kimia';
               const isOpen=openLetterId===item.id&&!locked;
               const envelopeStyle=item.envelopeStyle||(author==='Kimia'?'blush':'lavender');
@@ -1189,7 +1193,7 @@ export default function App() {
                   {item.voiceNoteUrl&&<span className="postcard-voice"><span className="postcard-wave" aria-hidden="true">{Array.from({length:21},(_,i)=><i key={i} style={{height:(6+((i*13)%17))+'px'}}/>)}</span><span>🎙 {tr('پیام صوتی دونفره','Voice note')}</span></span>}
                   <span className="postcard-status">{locked?'🔒 '+tr('تا روز موعود مهر و موم است','Sealed until its day'):isOpen?tr('بستن نامه ×','Close letter ×'):tr('برای باز کردن لمس کن','Tap to open')}</span>
                   <span className="postcard-chips">
-                    <span className="postcard-chip">🗓 <time>{dateLabel(item.unlockDate??item.date,language)}</time></span>
+                    <span className="postcard-chip">🗓 <time>{locked?letterUnlockLabel(item,language):letterWrittenLabel(item,language)}</time></span>
                     <span className="postcard-heart" aria-hidden="true">♥</span>
                     <span className="postcard-chip">👤 {tr('از طرف ','From ')}{author==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin')}</span>
                   </span>
@@ -1206,15 +1210,15 @@ export default function App() {
                 </button>}
                 {false&&<div className="letter-audio-teaser" aria-label={tr('پیام صوتی دونفره','A shared voice note')}><span className="letter-audio-wave" aria-hidden="true">{Array.from({length:23},(_,i)=><i key={i} style={{height:(7+((i*13)%17))+'px'}}/>)}</span><small>{tr('پیام صوتی دونفره','A shared voice note')}</small></div>}{isOpen&&<div className="letter-sheet-wrap letter-sheet-reveal" ref={el=>{if(el&&!el.dataset.shown){el.dataset.shown='1';setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'start'}),900)}}} dir={language==='fa'?'rtl':'ltr'}>
                   <div className="letter-sheet">
-                                        <div className="letter-sheet-heading"><span>{tr('برای تو، با تمام عشق','FOR YOU, WITH LOVE')}</span><time>{dateLabel(item.date,language)}</time></div>
+                                        <div className="letter-sheet-heading"><span>{tr('برای تو، با تمام عشق','FOR YOU, WITH LOVE')}</span><time>{letterWrittenLabel(item,language)}</time></div>
                     <h6>{item.title}</h6>
                     <p className="letter-sheet-body">{item.body}</p>
                     {item.photo&&<button type="button" className="letter-photo-open" onClick={()=>setLetterViewer(item.photo!)}><img src={item.photo} alt={item.title}/><span>{tr('مشاهده عکس در اندازه کامل','View full size')}</span></button>}
                     {item.voiceNoteUrl&&<div className="letter-voice-note"><span>🎧 {tr('صدای همراه نامه','A voice note')}</span><audio controls preload="none" src={item.voiceNoteUrl}/></div>}
-                    <div className="letter-sheet-signoff">{tr('با مهرِ بی‌نهایت،','With infinite love,')} <b>{author==='Kimia'?'کیمیا':'رامین'} ♡∞</b></div>
+                    <div className="letter-sheet-signoff">{(item.signature?.trim()||tr('با مهرِ بی‌نهایت','With infinite love'))}، <b>{author==='Kimia'?'کیمیا':'رامین'} ♡∞</b></div>
                   </div>
                 </div>}
-                {locked&&<div className="letter-locked-note">🔐 {tr('تاریخ باز شدن:','Opens on:')} {dateLabel(item.unlockDate!,language)}</div>}
+                {locked&&<div className="letter-locked-note">🔐 {tr('زمان باز شدن:','Opens at:')} {letterUnlockLabel(item,language)}</div>}
                 <div className="letter-envelope-footer"><small>{tr('فرستنده:','From:')} {author==='Kimia'?'کیمیا':'رامین'}</small><button className="icon-delete" aria-label={tr('حذف نامه','Delete letter')} onClick={()=>{if(window.confirm(tr('این نامه حذف شود؟','Delete this letter?')))setData(old=>({...old,letters:(old.letters??[]).filter(x=>x.id!==item.id),timeCapsules:(old.timeCapsules??[]).filter(x=>x.id!==item.id)}))}}><Trash2 size={15}/></button></div>
               </article>
             })}</div>:<div className="letter-empty"><img src={ENVELOPE_EVERYDAY} alt={tr('پاکت صورتی با پاپیون، منتظر اولین نامه','Pink bow envelope waiting for the first letter')} loading="lazy"/><p className="muted">{tr('هنوز نامه‌ای در این صندوقچه نیست؛ اولین پاکت عاشقانه را بسازید.','No letters here yet. Create your first little love letter.')}</p></div>
@@ -1228,6 +1232,8 @@ export default function App() {
             <input value={letterTitle} onChange={e=>setLetterTitle(e.target.value)} placeholder={tr('عنوان نامه؛ مثلاً دلتنگی‌های امشب…','Letter title…')}/>
             <textarea value={letterBody} onChange={e=>setLetterBody(e.target.value)} placeholder={letterTab==='future'?tr('برای روزی که این نامه را باز می‌کنیم، چه می‌خواهی بنویسی؟','Write a message for the day this letter is opened…'):tr('از آن روز، حس‌وحال یا خاطره‌ای که می‌خواهی نگه داری بنویس…','Write the memory or feeling you want to keep…')}/>
             <label className="letter-date-label">{letterTab==='future'?tr('تاریخ باز شدن نامه','Unlock date'):tr('تاریخ این خاطره','Date of this memory')}<input type="date" min={letterTab==='future'?localDateKey(new Date()):undefined} max={letterTab==='past'?localDateKey(new Date()):undefined} value={letterDate} onChange={e=>setLetterDate(e.target.value)}/><small>{letterTab==='future'?tr('نامه تا این تاریخ مهر و موم می‌ماند.','This letter stays sealed until this date.'):tr('تاریخی را انتخاب کن که این یادگاری به آن مربوط است.','Choose the date this keepsake belongs to.')}</small></label>
+            <label className="letter-date-label">{letterTab==='future'?tr('ساعت باز شدن نامه','Unlock time'):tr('ساعت نوشته شدن نامه','Time this letter was written')}<input type="time" value={letterTime} onChange={e=>setLetterTime(e.target.value)}/><small>{letterTab==='future'?tr('نامه دقیقاً در همین تاریخ و ساعت، به وقت گوشی تو، باز می‌شود.','The letter opens at exactly this date and time, in your phone timezone.'):tr('ساعتی را انتخاب کن که این نامه یا خاطره نوشته شده است.','Choose the time this letter or memory was written.')}</small></label>
+            <label className="letter-date-label">{tr('مهر و امضای پایان نامه','Signature at the end of the letter')}<select value={letterSignature} onChange={e=>setLetterSignature(e.target.value)}><option value="با مهرِ بی‌نهایت">{tr('با مهرِ بی‌نهایت','With infinite love')}</option><option value="با تمام عشقم">{tr('با تمام عشقم','With all my love')}</option><option value="دلتنگ تو">{tr('دلتنگ تو','Missing you')}</option><option value="تا ابد کنارتم">{tr('تا ابد کنارتم','Beside you forever')}</option><option value="__custom">{tr('متن دلخواه خودم…','My own words…')}</option></select>{letterSignature==='__custom'&&<input value={letterSignatureCustom} maxLength={60} onChange={e=>setLetterSignatureCustom(e.target.value)} placeholder={tr('مثلاً: عاشقانه‌ترین سلام من','e.g. My most loving hello')}/>}<small>{tr('این جمله پایین نامه، کنار اسمت دیده می‌شود.','This phrase appears at the bottom of the letter, beside your name.')}</small></label>
             <div className="envelope-model-picker">
               <div className="envelope-model-head"><strong>{tr('مدل پاکت نامه‌ات را انتخاب کن 💌','Choose your envelope model 💌')}</strong><small>{tr('هر مدلی را که دوست داری بزن؛ همان پاکت در صندوقچه دیده می‌شود.','Tap the model you love; that envelope will show in the letter box.')}</small></div>
               <div className="envelope-model-grid" role="radiogroup" aria-label={tr('مدل پاکت نامه','Envelope model')}>
@@ -1248,7 +1254,7 @@ export default function App() {
             {letterPhoto&&<div className="letter-photo-preview"><img src={letterPhoto} alt="Letter preview"/><button type="button" onClick={()=>setLetterPhoto('')}>{tr('حذف عکس','Remove photo')} ×</button></div>}
             {letterError&&<p className="letter-error">{letterError}</p>}
             <small className="letter-author-note">{tr('نویسنده:','Written by:')} <b className={profile==='Kimia'?'letter-author-kimia':'letter-author-ramin'}>{profile==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin')}</b></small>
-            <button className="primary-button" disabled={!letterTitle.trim()||(!letterBody.trim()&&!letterPhoto)||!letterDate||letterPhotoBusy||(!!letterVoiceNoteUrl.trim()&&!/^https?:\/\//i.test(letterVoiceNoteUrl.trim()))} onClick={()=>{const now=new Date().toISOString();const future=letterTab==='future';const author=profile==='Ramin'?'Ramin':'Kimia';const envelopeModel=letterEnvelopeModel==='auto'?(future?'model-11':author==='Kimia'?'model-13':'model-14'):letterEnvelopeModel;const envelopeStyle=(author==='Kimia'?'blush':'lavender') as 'blush'|'lavender';setData(old=>({...old,letters:[{id:crypto.randomUUID(),title:letterTitle.trim(),body:letterBody.trim(),author,date:future?now.slice(0,10):letterDate,unlockDate:future?letterDate:undefined,photo:letterPhoto||undefined,voiceNoteUrl:letterVoiceNoteUrl.trim()||undefined,envelopeStyle,waxSeal:'rose' as const,envelopeModel,createdAt:now},...(old.letters??[])]}));setLetterTitle('');setLetterBody('');setLetterPhoto('');setLetterVoiceNoteUrl('');setLetterEnvelopeModel('auto');setLetterDate(localDateKey(new Date()));setLetterComposeOpen(false);setOpenLetterId(null)}}><Plus size={16}/>{letterPhotoBusy?tr('در حال فشرده‌سازی عکس…','Compressing photo…'):letterTab==='future'?tr('مهر و موم برای آینده','Seal for the future'):tr('ثبت در یادگاری‌های گذشته','Save to the past')}</button>
+            <button className="primary-button" disabled={!letterTitle.trim()||(!letterBody.trim()&&!letterPhoto)||!letterDate||!letterTime||(letterTab==='future'&&new Date(letterDate+'T'+letterTime).getTime()<=Date.now())||(letterTab==='past'&&new Date(letterDate+'T'+letterTime).getTime()>Date.now())||letterPhotoBusy||(!!letterVoiceNoteUrl.trim()&&!/^https?:\/\//i.test(letterVoiceNoteUrl.trim()))} onClick={()=>{const now=new Date().toISOString();const future=letterTab==='future';const author=profile==='Ramin'?'Ramin':'Kimia';const envelopeModel=letterEnvelopeModel==='auto'?(future?'model-11':author==='Kimia'?'model-13':'model-14'):letterEnvelopeModel;const envelopeStyle=(author==='Kimia'?'blush':'lavender') as 'blush'|'lavender';setData(old=>({...old,letters:[{id:crypto.randomUUID(),title:letterTitle.trim(),body:letterBody.trim(),author,date:future?now.slice(0,10):letterDate,unlockDate:future?letterDate:undefined,writtenAt:future?now:new Date(letterDate+'T'+letterTime).toISOString(),unlockAt:future?new Date(letterDate+'T'+letterTime).toISOString():undefined,signature:((letterSignature==='__custom'?letterSignatureCustom.trim():letterSignature)||'با مهرِ بی‌نهایت').slice(0,60),photo:letterPhoto||undefined,voiceNoteUrl:letterVoiceNoteUrl.trim()||undefined,envelopeStyle,waxSeal:'rose' as const,envelopeModel,createdAt:now},...(old.letters??[])]}));setLetterTitle('');setLetterBody('');setLetterPhoto('');setLetterVoiceNoteUrl('');setLetterEnvelopeModel('auto');setLetterDate(localDateKey(new Date()));setLetterTime(localTimeKey(new Date()));setLetterSignature('با مهرِ بی‌نهایت');setLetterSignatureCustom('');setLetterComposeOpen(false);setOpenLetterId(null)}}><Plus size={16}/>{letterPhotoBusy?tr('در حال فشرده‌سازی عکس…','Compressing photo…'):letterTab==='future'?tr('مهر و موم برای آینده','Seal for the future'):tr('ثبت در یادگاری‌های گذشته','Save to the past')}</button>
           </div>
         </section></div>}
         </div>}
