@@ -1,0 +1,20 @@
+/* Dark-mode contrast audit: imported last. Pastel cards keep dark ink;
+   neutral/dark surfaces get light ink; inputs and tabs always readable. */
+:root[data-theme="dark"] body{background:#12101C!important;color:#F5EFF7}
+:root[data-theme="dark"] body .app-shell{color:#F5EFF7}
+:root[data-theme="dark"] body .app-shell :is(input,textarea,select){background:#241D33!important;color:#F7F0FA!important;-webkit-text-fill-color:#F7F0FA!important;border-color:#5B4A6E!important;color-scheme:dark}
+:root[data-theme="dark"] body .app-shell :is(input,textarea)::placeholder{color:#CDBFD8!important;-webkit-text-fill-color:#CDBFD8!important;opacity:1}
+:root[data-theme="dark"] body .app-shell select option{background:#241D33;color:#F7F0FA}
+:root[data-theme="dark"] body .app-shell :is(.content-card,.feature-card,.theme-settings-panel,.sync-modal,.modal-card,.settings-card){background:#1D182B!important;color:#F5EFF7!important;border-color:#443654!important}
+:root[data-theme="dark"] body .app-shell :is(.content-card,.feature-card,.theme-settings-panel,.sync-modal,.modal-card,.settings-card) :is(h2,h3,h4,h5,strong,b,label){color:#F7F0FA!important}
+:root[data-theme="dark"] body .app-shell :is(.content-card,.feature-card,.theme-settings-panel,.sync-modal,.modal-card,.settings-card) :is(p,small,.muted){color:#D9CCDF!important}
+:root[data-theme="dark"] body .app-shell :is([role="tab"],.tab-button,.section-tab,.calendar-mode-tabs button,.letters-tabs-3 button,.letters-author-tabs-3 button,.fun-main-tabs button,.mood-main-tabs button):not(.active){color:#EDE3F2!important;-webkit-text-fill-color:#EDE3F2!important}
+:root[data-theme="dark"] body .app-shell button:disabled{opacity:.78}
+:root[data-theme="dark"] body .app-shell :is(.signature-model-option,.sheet-model-option,.envelope-model-option){background:#2A2138!important;color:#F3EAF5!important}
+:root[data-theme="dark"] body .app-shell .signature-model-option.selected{background:#3D2440!important;border-color:#F472B6!important}
+:root[data-theme="dark"] body .app-shell .nav-heart-panel{background:rgba(29,22,43,.97)!important;border-color:#5B4266!important}
+:root[data-theme="dark"] body .app-shell .nav-heart-panel button{color:#2B1230!important}
+:root[data-theme="dark"] body .app-shell :is(.letter-sheet.sheet-model-rose,.letter-sheet.sheet-model-golomorgh,.letter-sheet.sheet-model-pastel){color:#35203A!important}
+:root[data-theme="dark"] body .app-shell .letter-sheet.sheet-model-night :is(.letter-sheet-heading span,.letter-sheet-body,.letter-signoff-phrase){color:#FFF3F8!important;-webkit-text-fill-color:#FFF3F8!important}
+:root[data-theme="dark"] body .app-shell :is(.calendar-card,.mood-dashboard,.couple-fun,.dreams-redesign) :is(input,textarea,select){background:#241D33!important;color:#F7F0FA!important}
+:root[data-theme="dark"] body .app-shell a{color:#F9A8D4}

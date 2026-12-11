@@ -24,7 +24,7 @@ export type SharedTrip = { id:string; title:string; destination:string; dateRang
 export type SharedMedia = { id:string; kind:'فیلم'|'سریال'|'کتاب'; title:string; note?:string; status:'در نوبت'|'در حال تجربه'|'در حال دیدن یا خواندن'|'تمام‌شده'; kimiaRating:number; kimiaNote:string; raminRating:number; raminNote:string; createdAt:string }
 export type TimeCapsule = { id:string; title:string; body:string; unlockDate:string; createdAt:string }
 
-export type LoveLetter = { id:string; title:string; body:string; author:'Kimia'|'Ramin'; date:string; unlockDate?:string; photo?:string; voiceNoteUrl?:string; envelopeStyle?:'blush'|'lavender'; waxSeal?:'glass'|'rose'|'pearl'; envelopeModel?:string; sheetModel?:'rose'|'golomorgh'|'pastel'|'night'; writtenAt?:string; unlockAt?:string; signature?:string; signatureModel?:'gold'|'rose'|'wax'|'satin'|'ribbon'|'minimal'; createdAt:string }
+export type LoveLetter = { id:string; title:string; body:string; author:'Kimia'|'Ramin'; date:string; unlockDate?:string; photo?:string; voiceNoteUrl?:string; envelopeStyle?:'blush'|'lavender'; waxSeal?:'glass'|'rose'|'pearl'; envelopeModel?:string; sheetModel?:'rose'|'golomorgh'|'pastel'|'night'; writtenAt?:string; unlockAt?:string; signature?:string; signatureModel?:'rose'|'ribbon'|'gold'|'golomorgh'|'heart'|'wax'|'satin'|'minimal'; createdAt:string }
 
 export type StickerSend = { id:string; stickerId:string; caption:string; author:'Kimia'|'Ramin'; gift?:boolean; createdAt:string }
 // Scratch-gift option override/addition. Records matching a default sticker id

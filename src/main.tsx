@@ -44,6 +44,7 @@ import './album-seasons.css'
 import './album-preview-fix.css'
 import './album-v2.css'
 import './letter-signatures.css'
+import './dark-mode-contrast.css'
 
 class GlobalBoundary extends Component<{children:ReactNode},{failed:boolean;detail:string}>{
   state={failed:false,detail:''}
