@@ -64,3 +64,7 @@ html.theme-shared .app-shell.home-view .sticker-composer-img{width:52px;height:5
 html.theme-shared .app-shell.home-view .sticker-recent-img{width:44px;height:44px;object-fit:contain;flex:0 0 auto}
 html.theme-shared .app-shell.home-view .sticker-missing-note{display:block;font-size:11.5px;color:#7A4A12}
 html.theme-shared .app-shell.home-view .sticker-action-soft.danger{color:#8F1D2C;background:#FDECEF;border-color:#F3B8C4}
+
+/* کارت‌های عشق — own tab, pink/gold identity */
+.love-cards-studio{margin-top:4px!important;background:linear-gradient(150deg,#fff1f6,#fff7e6 55%,#fdf2f8)!important;border:1.5px solid rgba(236,72,153,.3)!important;box-shadow:0 14px 34px rgba(219,39,119,.13)!important}
+html[data-theme="dark"] .love-cards-studio{background:linear-gradient(150deg,#3b1d33,#3a2a1c 55%,#33182e)!important}

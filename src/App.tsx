@@ -5,7 +5,7 @@ import { HAFEZ_ORNAMENTS } from './hafez-ornaments'
 import { STICKERS, STICKER_CATEGORIES, stickerById, type StickerCategoryId, type StickerDef } from './sticker-manifest'
 import { deleteVaultSticker, exportStickerPack, importStickerImages, importStickerPack, loadVault } from './sticker-vault'
 import { useEffect, useMemo, useRef, useState, type SetStateAction } from 'react'
-import { Heart, Home, Smile, Images, Music2, Sparkles, Check, CalendarDays, Wallet, Settings, HeartPulse, Copy, MessageCircle, Plus, Cloud, CloudOff, Send, BookHeart, Trash2, Pencil, X, ChevronLeft, ChevronRight, FolderPlus, ImagePlus, Gamepad2, Sparkles as SparklesIcon, BriefcaseBusiness, Dices, RotateCw, MoreVertical, Feather } from 'lucide-react'
+import { Heart, Home, Smile, Images, Music2, Sparkles, Check, CalendarDays, Wallet, Settings, HeartPulse, Copy, MessageCircle, Plus, Cloud, CloudOff, Send, BookHeart, Trash2, Pencil, X, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, Gift, FolderPlus, ImagePlus, Gamepad2, Sparkles as SparklesIcon, BriefcaseBusiness, Dices, RotateCw, MoreVertical, Feather } from 'lucide-react'
 import { openDB } from 'idb'
 import type { LocalState, PeriodCycle, QuizQuestion, WorkEvent } from './types'
 import { APP_VERSION } from './version'
@@ -229,10 +229,13 @@ const moods: { emoji: string; label: string; en: string }[] = [
 ]
 
 
-type Section = 'home' | 'mood' | 'memories' | 'fun' | 'dreams' | 'music' | 'dates' | 'money' | 'shared' | 'settings'
+type Section = 'home' | 'mood' | 'memories' | 'fun' | 'dreams' | 'love' | 'music' | 'dates' | 'money' | 'shared' | 'settings'
 
 export default function App() {
   const [section, setSection] = useState<Section>('home')
+  const [navOpen, setNavOpen] = useState<boolean>(() => localStorage.getItem('us-nav-drawer') !== 'collapsed')
+  const setNavDrawer = (open: boolean) => { setNavOpen(open); localStorage.setItem('us-nav-drawer', open ? 'expanded' : 'collapsed') }
+  useEffect(() => { if (!navOpen) return; const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setNavDrawer(false) }; window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey) }, [navOpen])
   const [language, setLanguage] = useState<'fa' | 'en'>(() => (localStorage.getItem('us-language') as 'fa' | 'en') || 'fa')
   const [profile, setProfile] = useState<'Kimia'|'Ramin'>(() => localStorage.getItem('us-profile') === 'Ramin' ? 'Ramin' : 'Kimia')
   const [showProfileModal, setShowProfileModal] = useState(false)
@@ -426,6 +429,7 @@ export default function App() {
   const sectionTheme = section === 'memories' ? 'album'
     : section === 'dreams' ? 'dreams'
     : section === 'fun' ? (funTab === 'quiz' ? 'questions' : funTab === 'dispute' ? 'conflict' : 'games')
+    : section === 'love' ? 'letters'
     : section === 'music' ? 'music'
     : section === 'money' ? 'finance'
     : section === 'dates' ? (calendarTab === 'period' ? 'period' : calendarTab === 'work' ? 'work' : 'calendar')
@@ -800,7 +804,7 @@ export default function App() {
   const nav = [
     { id: 'home' as const, label: tr('خانه','Home'), icon: Home }, { id: 'mood' as const, label: tr('حال ما','Our Mood'), icon: Smile },
     { id: 'memories' as const, label: tr('آلبوم لحظه‌های ما','Our Album'), icon: Images }, { id: 'fun' as const, label: tr('سرگرمی دونفره','Fun & Quiz'), icon: Dices }, { id: 'dreams' as const, label: tr('رؤیاها','Dreams'), icon: Sparkles },
-    { id: 'music' as const, label: tr('دنیای ما','Our World'), icon: Music2 }, { id: 'dates' as const, label: tr('تقویم','Calendar'), icon: CalendarDays },
+    { id: 'love' as const, label: tr('کارت‌های عشق','Love Cards'), icon: Gift }, { id: 'music' as const, label: tr('دنیای ما','Our World'), icon: Music2 }, { id: 'dates' as const, label: tr('تقویم','Calendar'), icon: CalendarDays },
     { id: 'money' as const, label: tr('حساب ما','Our Finances'), icon: Wallet }, { id: 'shared' as const, label: tr('صندوقچه نامه‌ها','Love Letters'), icon: BookHeart }, { id: 'settings' as const, label: tr('تنظیمات','Settings'), icon: Settings },
   ]
   const recentActivities = useMemo(() => {
@@ -809,7 +813,7 @@ export default function App() {
       ...(data.dreams ?? []).filter(item => item.author === other).map(item => ({ id:'dream:'+item.id, recordId:item.id, section:'dreams' as Section, kind:'dream' as const, title:item.title, author:other, createdAt:item.createdAt, destination:tr('رؤیاها','Dreams'), targetId:'activity-dream-'+item.id })),
       ...(data.memories ?? []).filter(item => item.author === other).map(item => ({ id:'memory:'+item.id, recordId:item.id, section:'memories' as Section, kind:'memory' as const, title:item.title, author:other, createdAt:item.createdAt, destination:tr('خاطرات','Memories'), targetId:'activity-memory-'+item.id, albumId:item.albumId })),
       ...(data.letters ?? []).filter(item => item.author === other).map(item => ({ id:'letter:'+item.id, recordId:item.id, section:'shared' as Section, kind:'letter' as const, title:item.title, author:other, createdAt:item.createdAt, destination:tr('دلنوشته','Letters'), targetId:'activity-letter-'+item.id, unlockDate:item.unlockDate, unlockAt:item.unlockAt })),
-      ...(data.stickerSends ?? []).filter(item => item.author === other).map(item => ({ id:'sticker:'+item.id, recordId:item.id, section:'home' as Section, kind:'sticker' as const, title:(stickerById(item.stickerId)?.emoji ?? '💗')+' '+item.caption, author:other, createdAt:item.createdAt, destination:tr('کارت‌های عشق','Love cards'), targetId:'love-sticker-studio' })),
+      ...(data.stickerSends ?? []).filter(item => item.author === other).map(item => ({ id:'sticker:'+item.id, recordId:item.id, section:'love' as Section, kind:'sticker' as const, title:(stickerById(item.stickerId)?.emoji ?? '💗')+' '+item.caption, author:other, createdAt:item.createdAt, destination:tr('کارت‌های عشق','Love cards'), targetId:'love-sticker-studio' })),
       ...(data.moods ?? []).filter(item => item.owner === other).map(item => ({ id:'mood:'+item.id, recordId:item.id, section:'mood' as Section, kind:'mood' as const, title:item.emoji+' '+item.label, author:other, createdAt:item.createdAt, destination:tr('حال ما','Our mood'), targetId:'activity-mood-'+item.id })),
     ]
     return items.filter(item => !activityDismissedIds.includes(item.id)).sort((a,b)=>new Date(b.createdAt).getTime()-new Date(a.createdAt).getTime()).slice(0,8)
@@ -878,7 +882,10 @@ export default function App() {
         <div className="letters-album-heading"><div><span className="eyebrow">{tr('لحظه‌های دوست‌داشتنی ما','OUR LITTLE MOMENTS')}</span><h5>{tr('آلبوم لحظه‌های ما','Our shared album')}</h5></div><Images size={19}/></div>
         {(data.memories??[]).filter(memory=>memory.photos?.length).slice(0,4).length?<div className="letters-polaroid-strip">{(data.memories??[]).filter(memory=>memory.photos?.length).slice(0,4).map((memory,index)=><article className={'letters-polaroid polaroid-tone-'+(index%4)} key={memory.id}><img src={memory.photos![0]} alt={memory.title}/><span>{memory.title}</span></article>)}</div>:<p className="letters-album-empty">{tr('اولین عکس‌های دونفره‌تان را در آلبوم ثبت کنید تا اینجا نمایش داده شوند.','Add your first shared photos to see them featured here.')}</p>}
         <button type="button" className="home-album-view-all" onClick={()=>setSection('memories')}>{tr('مشاهده همه','View all')} <ChevronLeft size={15}/></button>
-      </section><section className="love-sticker-studio home-love-sticker-studio" id="love-sticker-studio" dir={language==='fa'?'rtl':'ltr'}>
+      </section>
+      
+    </>}
+    {section === 'love' && <section className="love-sticker-studio love-cards-studio" id="love-sticker-studio" dir={language==='fa'?'rtl':'ltr'}>
         <div className="sticker-studio-heading"><div><span className="eyebrow">LITTLE TOKENS OF LOVE</span><h4>{tr(profile==='Kimia'?'کارت‌های عشق و استیکرهای اختصاصی برای رامین':'کارت‌های عشق و استیکرهای اختصاصی برای کیمیا',profile==='Kimia'?'Love Cards & Stickers for Ramin':'Love Cards & Stickers for Kimia')}</h4><p>{tr('نشانه‌های کوچک عشق از راه دور؛ همه‌ی پیشنهادها با تماس تصویری و آنلاین شدنی‌اند. استیکرهای کارتونی‌تان خصوصی و فقط داخل اپ خودتان می‌مانند.','Little long-distance love tokens; every idea works over video call or online. Your cartoon stickers stay private, only inside your app.')}</p></div><span aria-hidden="true">🎁</span></div>
         {(() => { const gift = stickerDef(giftStickerId) ?? STICKERS[0]; return <>
         <div className="sticker-gift-chooser" role="group" aria-label={tr('انتخاب هدیهٔ کارت خراش','Choose the scratch-card gift')}>
@@ -934,9 +941,7 @@ export default function App() {
           {(data.stickerSends??[]).slice(0,3).map(send=>{ const st=stickerDef(send.stickerId); return <p key={send.id} className={'sticker-recent-row author-'+send.author.toLowerCase()}>{vaultUrls[send.stickerId] ? <img className="sticker-recent-img" src={vaultUrls[send.stickerId]} alt=""/> : <span aria-hidden="true">{st?.emoji??'💗'}</span>}<span>{send.caption}{!vaultUrls[send.stickerId]&&<small className="sticker-missing-note">{tr('عکس خصوصی این استیکر هنوز روی این گوشی نیست','Private image not on this phone yet')}</small>}</span><small>{send.author==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin')} · {relativeActivityTime(send.createdAt,language)}</small></p> })}
         </div>}
         <p className="sticker-send-hint">{tr('همه‌ی قرارهای این بخش از راه دور شدنی‌اند: تماس تصویری، آنلاین و با یک دل در دو شهر 💗','Every idea here works long-distance: video calls, online, one heart in two cities 💗')}</p>
-      </section>
-      
-    </>}
+      </section>}
     {section === 'mood' && <section className="content-card mood-dashboard">
       <div className="mood-dashboard-heading"><div><h3>{tr('حال ما','Our mood')}</h3><p className="muted">{tr('سه نمای ساده و جدا برای حال شخصی و مشترک‌مان.','Three clear views for your personal and shared mood.')}</p></div><span>♡</span></div>
       <div className="mood-main-tabs" role="tablist" aria-label={tr('نمای حال','Mood views')}>
@@ -1300,14 +1305,22 @@ export default function App() {
       <p className="account-ledger-footnote">{tr('هر خرید یا مورد سفر با شناسه منبع یکتا ثبت می‌شود؛ انتقال دوباره همان مورد، هزینه تکراری ایجاد نمی‌کند. حذف از این صفحه فقط رکورد حساب را حذف می‌کند و آیتم اصلی در سبد یا سفر باقی می‌ماند.','Each source item can be transferred only once. Deleting an account entry leaves the original shopping/trip item intact.')}</p>
     </section>}
     {section === 'settings' && <section className="content-card"><h3>{tr('تنظیمات و حریم خصوصی','Settings & privacy')}</h3><div className="profile-settings-row"><div><strong>{tr('کاربر فعلی','Current user')}</strong><small>{profile==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin')}</small></div><button type="button" className="soft-button" onClick={()=>setShowProfileModal(true)}>{tr('تغییر کاربر فعلی','Change current user')}</button></div><div className="profile-settings-row language-settings-row"><div><strong>{tr('زبان برنامه','App language')}</strong><small>{tr('زبان نمایش منوها و بخش‌های اپ را انتخاب کن.','Choose the display language for the app.')}</small></div><select aria-label={tr('زبان برنامه','App language')} value={language} onChange={(event)=>changeLanguage(event.target.value as 'fa'|'en')}><option value="fa">فارسی</option><option value="en">English</option></select></div><ThemeSettings language={language}/><div className="backup-tools"><h4>پشتیبان‌گیری و بازیابی کامل اطلاعات</h4><p className="muted">فایل پشتیبان شامل اطلاعات اپ و تاریخچه چرخه شخصی همین دستگاه است. آن را در جای امن نگه دارید.</p><button className="soft-button" onClick={()=>{const blob=createBackupZip({format:'us-couple-backup',version:APP_VERSION,createdAt:new Date().toISOString(),data,periodCycles});const url=URL.createObjectURL(blob);const anchor=document.createElement('a');anchor.href=url;anchor.download=`us-backup-${localDateKey(new Date())}.zip`;anchor.click();window.setTimeout(()=>URL.revokeObjectURL(url),2000);setBackupNotice('✓ فایل ZIP پشتیبان شامل همهٔ متن‌ها، عکس‌ها و اطلاعات ساخته شد.')}}>دریافت پشتیبان کامل (ZIP) <Send size={16}/></button><label className="restore-file">بازیابی از فایل پشتیبان<input type="file" accept=".zip,application/zip,application/json,.json" onChange={async e=>{const input=e.currentTarget;const file=e.target.files?.[0];if(!file)return;try{const parsed=await readBackupFile(file) as {data?:LocalState;periodCycles?:PeriodCycle[]}&LocalState;const payload=parsed.data??parsed;if(!payload||!Array.isArray(payload.moods)||!Array.isArray(payload.memories))throw new Error('invalid');if(!window.confirm('اطلاعات فایل به اطلاعات فعلی اضافه می‌شود و چیزی از اطلاعات فعلی پاک نمی‌شود. ادامه می‌دهید؟'))return;setDataRaw((current)=>restoreBackup(current,payload));if(Array.isArray(parsed.periodCycles)){const restored=parsed.periodCycles;setPeriodCycles((current)=>{const ids=new Set(current.map((c)=>c.id));return [...current,...restored.filter((c)=>c&&!ids.has(c.id))].sort((a,b)=>a.startDate.localeCompare(b.startDate))})}setBackupNotice('اطلاعات از فایل پشتیبان بازیابی شد. برای اشتراک با دستگاه دیگر، همگام‌سازی Google Drive را انجام دهید.')}catch{setBackupNotice('فایل انتخاب‌شده معتبر نیست یا ساختار پشتیبان را ندارد.')}input.value=''}}/></label>{backupNotice&&<p className="muted" role="status">{backupNotice}</p>}</div><label className="oauth-field"><span>آدرس اسکریپت گوگل (Web App URL)</span><input type="url" dir="ltr" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={driveUrl} onChange={(event) => { const value = event.target.value; setDriveUrl(value); localStorage.setItem('us-drive-script-url', value) }} placeholder="https://script.google.com/macros/s/.../exec"/></label><label className="oauth-field"><span>کلید مخفی</span><input type="password" dir="ltr" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={driveKey} onChange={(event) => { const value = event.target.value; setDriveKey(value); localStorage.setItem('us-drive-script-key', value) }}/><small>یک بار اسکریپت را با جیمیل مشترک در script.google.com منتشر کن (راهنما: docs/apps-script/README.md) و همین آدرس و کلید را روی هر دو گوشی وارد کن.</small></label><div className="drive-status-panel"><div className="drive-status-title"><Cloud size={18}/><strong>{tr('وضعیت کامل اتصال به Google Drive','Google Drive connection status')}</strong></div><div className="setting-row"><span>{tr('اتصال اینترنت','Internet connection')}</span><strong className={online ? 'status-good' : 'status-bad'}>{online ? '● برقرار' : '● قطع'}</strong></div><div className="setting-row"><span>{tr('آدرس و کلید اسکریپت','Script URL & key')}</span><strong className={driveUrl.trim() && driveKey.trim() ? 'status-good' : 'status-bad'}>{driveUrl.trim() && driveKey.trim() ? '● ثبت شده' : '● وارد نشده'}</strong></div><div className="setting-row"><span>{tr('وضعیت ذخیره‌سازی ابری','Cloud storage status')}</span><strong className={lastSynced ? 'status-good' : 'status-wait'}>{lastSynced ? '● ذخیره موفق تأیید شده' : '● هنوز آزمایش نشده'}</strong></div><div className="setting-row"><span>{tr('آخرین نتیجه','Last result')}</span><strong>{driveStatus}</strong></div><div className="setting-row"><span>{tr('آخرین همگام‌سازی موفق','Last successful sync')}</span><strong>{lastSynced ? new Intl.DateTimeFormat('fa-IR', { dateStyle: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(lastSynced)) : '—'}</strong></div></div><p className="muted">نیازی به ورود به گوگل روی گوشی نیست؛ اطلاعات در Drive همان جیمیلی ذخیره می‌شود که اسکریپت را منتشر کرده است.</p>{driveError && <p className="error-text">{driveError}</p>}<button className="primary-button" disabled={syncing} onClick={() => void syncWithDrive(true)}>{syncing ? 'در حال همگام‌سازی…' : driveSession ? 'همگام‌سازی اکنون' : 'اتصال و همگام‌سازی'} <Cloud size={16}/></button><button className="soft-button" onClick={() => { const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const anchor = document.createElement('a'); anchor.href = url; anchor.download = 'us-backup.json'; anchor.click(); URL.revokeObjectURL(url) }}>دریافت نسخه پشتیبان <Send size={16}/></button></section>}
-    {(() => { const homeItem = nav[0]; const tileItems = nav.slice(1); const goSection = (id: typeof section) => { if (id === 'shared') setSharedTab('letters'); setSection(id) }; return (
-    <nav className="bottom-nav bottom-nav-heart" aria-label={tr('بخش‌های برنامه','All app sections')}>
-      <button type="button" aria-current={section === 'home' ? 'page' : undefined} aria-label={homeItem.label} className={'nav-home-heart' + (section === 'home' ? ' active' : '')} onClick={() => goSection('home')}>
-        <span className="nav-heart-badge" aria-hidden="true"><Heart size={34} fill="currentColor"/><Home size={15} className="nav-heart-home-icon"/></span>
-        <span className="nav-home-label">{homeItem.label}</span>
+    {(() => { const homeItem = nav[0]; const tileItems = nav.slice(1); const goSection = (id: typeof section) => { if (id === 'shared') setSharedTab('letters'); setSection(id); setNavDrawer(false) }; const miniOrder = [...tileItems.slice(0,5), homeItem, ...tileItems.slice(5)]; return (
+    <nav className={'bottom-nav bottom-nav-drawer ' + (navOpen ? 'is-open' : 'is-closed')} aria-label={tr('بخش‌های برنامه','All app sections')}>
+      <button type="button" className="nav-drawer-handle" aria-expanded={navOpen} aria-label={navOpen ? tr('بستن بخش‌های اپ','Close app sections') : tr('باز کردن بخش‌های اپ','Open app sections')} onClick={() => setNavDrawer(!navOpen)}>
+        <span className="nav-handle-pill" aria-hidden="true">{navOpen ? <ChevronDown size={15}/> : <ChevronUp size={15}/>}</span>
       </button>
-      <div className="nav-tiles">
-        {tileItems.map((item) => { const Icon = item.icon; return <button type="button" key={item.id} aria-current={section === item.id ? 'page' : undefined} className={'nav-tile nav-tile-' + item.id + (section === item.id ? ' active' : '')} onClick={() => goSection(item.id)}><Icon size={19}/><span>{item.label}</span></button> })}
+      <div className="nav-mini-row" aria-hidden={navOpen}>
+        {miniOrder.map((item) => { const Icon = item.icon; const isHome = item.id === 'home'; return <button type="button" key={item.id} tabIndex={navOpen ? -1 : 0} aria-current={section === item.id ? 'page' : undefined} aria-label={item.label} className={'nav-mini nav-mini-' + item.id + (isHome ? ' nav-mini-home' : '') + (section === item.id ? ' active' : '')} onClick={() => goSection(item.id)}><span className="nav-mini-circle">{isHome ? <><Heart size={30} fill="currentColor"/><Home size={13} className="nav-heart-home-icon"/></> : <Icon size={16}/>}</span><span className="nav-mini-label">{item.label}</span></button> })}
+      </div>
+      <div className="nav-expanded-panel" aria-hidden={!navOpen}>
+        <button type="button" tabIndex={navOpen ? 0 : -1} aria-current={section === 'home' ? 'page' : undefined} aria-label={homeItem.label} className={'nav-home-heart' + (section === 'home' ? ' active' : '')} onClick={() => goSection('home')}>
+          <span className="nav-heart-badge" aria-hidden="true"><Heart size={34} fill="currentColor"/><Home size={15} className="nav-heart-home-icon"/></span>
+          <span className="nav-home-label">{homeItem.label}</span>
+        </button>
+        <div className="nav-tiles">
+          {tileItems.map((item) => { const Icon = item.icon; return <button type="button" key={item.id} tabIndex={navOpen ? 0 : -1} aria-current={section === item.id ? 'page' : undefined} className={'nav-tile nav-tile-' + item.id + (section === item.id ? ' active' : '')} onClick={() => goSection(item.id)}><Icon size={19}/><span>{item.label}</span></button> })}
+        </div>
       </div>
     </nav>) })()}
     {section === 'settings' && <footer>نسخه {APP_VERSION} · ساخته‌شده با عشق، برای دنیای دونفره شما <Heart size={12} fill="currentColor"/> · قدرت گرفته از ایلیا</footer>}
