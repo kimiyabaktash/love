@@ -891,11 +891,11 @@ export default function App() {
       
     </>}
     {section === 'love' && <section className="love-sticker-studio love-cards-studio" id="love-sticker-studio" dir={language==='fa'?'rtl':'ltr'}>
-        <div className="sticker-studio-heading"><div><span className="eyebrow">LITTLE TOKENS OF LOVE</span><h4>{tr(profile==='Kimia'?'کارت‌های عشق و استیکرهای اختصاصی برای رامین':'کارت‌های عشق و استیکرهای اختصاصی برای کیمیا',profile==='Kimia'?'Love Cards & Stickers for Ramin':'Love Cards & Stickers for Kimia')}</h4><p>{tr('نشانه‌های کوچک عشق از راه دور؛ همه‌ی پیشنهادها با تماس تصویری و آنلاین شدنی‌اند. استیکرهای کارتونی‌تان خصوصی و فقط داخل اپ خودتان می‌مانند.','Little long-distance love tokens; every idea works over video call or online. Your cartoon stickers stay private, only inside your app.')}</p></div><span aria-hidden="true">🎁</span></div>
+        <div className="sticker-studio-heading sticker-studio-heading-compact"><h4>{tr('کارت‌های عشق 🎁','Love Cards 🎁')}</h4></div>
         <div className="love-subtabs" role="tablist" aria-label={tr('بخش‌های کارت‌های عشق','Love card sections')}>
-          <button type="button" role="tab" aria-selected={loveTab==='cards'} className={'love-subtab'+(loveTab==='cards'?' active':'')} onClick={()=>setLoveTab('cards')}>💗 {tr('کارت‌های عشق','Love cards')}</button>
-          <button type="button" role="tab" aria-selected={loveTab==='gift'} className={'love-subtab'+(loveTab==='gift'?' active':'')} onClick={()=>setLoveTab('gift')}>🎁 {tr('کارت هدیه خراش','Scratch gift')}</button>
-          <button type="button" role="tab" aria-selected={loveTab==='vault'} className={'love-subtab'+(loveTab==='vault'?' active':'')} onClick={()=>setLoveTab('vault')}>🔒 {tr('استیکرهای خصوصی','Private stickers')}</button>
+          <button type="button" role="tab" aria-selected={loveTab==='cards'} className={'love-subtab'+(loveTab==='cards'?' active':'')} onClick={()=>setLoveTab('cards')}>💗 {tr('کارت‌ها','Cards')}</button>
+          <button type="button" role="tab" aria-selected={loveTab==='gift'} className={'love-subtab'+(loveTab==='gift'?' active':'')} onClick={()=>setLoveTab('gift')}>🎁 {tr('هدیه خراش','Scratch gift')}</button>
+          <button type="button" role="tab" aria-selected={loveTab==='vault'} className={'love-subtab'+(loveTab==='vault'?' active':'')} onClick={()=>setLoveTab('vault')}>🔒 {tr('استیکرها','Stickers')}</button>
         </div>
         {loveTab==='gift' && <>{(() => { const gift = stickerDef(giftStickerId) ?? STICKERS[0]; return <>
         <div className="sticker-gift-chooser" role="group" aria-label={tr('انتخاب هدیهٔ کارت خراش','Choose the scratch-card gift')}>
@@ -913,7 +913,7 @@ export default function App() {
         </> })()}</>}
         {loveTab==='vault' && <div className="sticker-vault">
           <div className="sticker-vault-head"><strong>🔒 {tr('صندوقچه‌ی خصوصی استیکرها','Private sticker vault')}</strong><span>{vaultCount ? tr(`${vaultCount} استیکر روی این گوشی` ,`${vaultCount} stickers on this phone`) : tr('هنوز خالی است','Still empty')}</span></div>
-          <p>{vaultCount ? tr('عکس استیکرها فقط روی همین گوشی ذخیره شده و در سایت عمومی اپ نیست. برای گوشی همسرت، پک خصوصی را بساز و فقط برای خودش بفرست تا یک بار واردش کند.', 'Sticker images live only on this phone, never on the public app site. Export the private pack and send it only to your partner to import once.') : tr('جای استیکرهای کارتونی خودتان اینجاست؛ وقتی پک مشترک‌تان آماده شد، روی هر دو گوشی یک بار واردش می‌کنید و عکس‌ها فقط داخل اپ خودتان می‌مانند، نه در سایت عمومی. تا آن روز کارت‌های عشق با همین نشانه‌های کوچک کار می‌کنند. 💗','This is where your own cartoon stickers will live. When your shared pack is ready, you each import it once and the images stay only inside your app, never on the public site. Until then, love cards work with these little tokens. 💗')}</p>
+          <p>{tr('عکس‌ها فقط روی همین گوشی می‌مانند؛ برای گوشی همسرت پک خصوصی را بفرست تا یک بار واردش کند.','Images stay only on this phone; send the private pack to your partner to import once.')}</p>
           <div className="sticker-vault-actions">
             <label className="sticker-vault-btn">{vaultBusy ? tr('در حال انجام…','Working…') : tr('📦 انتخاب فایل پک','📦 Choose pack file')}<input type="file" accept=".zip,application/zip" disabled={vaultBusy} onChange={e=>{void handleVaultImport(e.target.files,'pack');e.currentTarget.value=''}}/></label>
             <label className="sticker-vault-btn soft">{tr('🖼️ انتخاب عکس‌ها','🖼️ Choose images')}<input type="file" accept="image/*" multiple disabled={vaultBusy} onChange={e=>{void handleVaultImport(e.target.files,'images');e.currentTarget.value=''}}/></label>

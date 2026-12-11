@@ -16,3 +16,27 @@ html body .app-shell section.mood-dashboard .relationship-person-summary.kimia .
 html body .app-shell section.mood-dashboard .relationship-person-summary.ramin .relationship-score-track i{background:linear-gradient(90deg,#7DD3FC,#0EA5E9)!important}
 :root[data-theme="dark"] body .app-shell section.mood-dashboard .mood-main-tabs{background:linear-gradient(120deg,#3B2136,#2E2745 55%,#1E3448)!important;border-color:#5B4266!important}
 :root[data-theme="dark"] body .app-shell section.mood-dashboard .mood-main-tabs button:not(.active){color:#EDE3F2!important;-webkit-text-fill-color:#EDE3F2!important}
+
+/* Love cards compact cleanup */
+html body .app-shell section.love-cards-studio{padding:12px 11px!important;border-radius:22px!important}
+html body .app-shell .sticker-studio-heading-compact{display:block!important;margin:0 2px 8px!important}
+html body .app-shell .sticker-studio-heading-compact h4{margin:0!important;font-size:18px!important;line-height:1.5!important;color:#831843!important}
+html body .app-shell section.love-cards-studio .love-subtabs{margin:0 0 8px!important;padding:4px!important;gap:4px!important;border-radius:15px!important}
+html body .app-shell section.love-cards-studio .love-subtab{min-height:38px!important;padding:7px 2px!important;font-size:12px!important;border-radius:11px!important;white-space:nowrap!important;color:#831843!important;-webkit-text-fill-color:#831843!important}
+html body .app-shell section.love-cards-studio .love-subtab.active{background:linear-gradient(120deg,#F9A8D4,#F472B6)!important;color:#831843!important;-webkit-text-fill-color:#831843!important;box-shadow:0 4px 12px rgba(244,114,182,.32)!important}
+html body .app-shell section.love-cards-studio .sticker-category-tabs{flex-wrap:nowrap!important;overflow-x:auto!important;gap:5px!important;padding:4px 1px 7px!important;scrollbar-width:none}
+html body .app-shell section.love-cards-studio .sticker-category-tabs::-webkit-scrollbar{display:none}
+html body .app-shell section.love-cards-studio .sticker-category-tab{flex:0 0 auto!important;min-height:32px!important;padding:5px 10px!important;font-size:11.5px!important}
+html body .app-shell section.love-cards-studio .sticker-category-tab.active{background:linear-gradient(120deg,#F9A8D4,#F472B6)!important;color:#831843!important;-webkit-text-fill-color:#831843!important;border-color:transparent!important;box-shadow:0 4px 11px rgba(244,114,182,.3)!important}
+html body .app-shell section.love-cards-studio .sticker-grid{gap:7px!important;margin-top:2px!important}
+html body .app-shell section.love-cards-studio .sticker-tile{border-radius:15px!important}
+html body .app-shell section.love-cards-studio .sticker-tile-main{padding:9px 5px 8px!important;gap:4px!important}
+html body .app-shell section.love-cards-studio .sticker-tile-emoji{width:44px!important;height:44px!important;font-size:22px!important}
+html body .app-shell section.love-cards-studio .sticker-tile-img{width:50px!important;height:50px!important}
+html body .app-shell section.love-cards-studio .sticker-tile-main b{font-size:12px!important;line-height:1.55!important}
+html body .app-shell section.love-cards-studio .sticker-fav{width:28px!important;height:28px!important;font-size:14px!important;top:4px!important}
+html body .app-shell section.love-cards-studio :is(.sticker-action-send,.sticker-send-gift,.sticker-vault-btn:not(.soft)){background:linear-gradient(120deg,#F472B6,#EC4899)!important;box-shadow:0 6px 16px rgba(236,72,153,.28)!important}
+html body .app-shell .brand-logo{flex:none!important}
+html body .app-shell .brand-copy>small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+@media(max-width:420px){html body .app-shell .brand-copy>strong{font-size:15px!important}html body .app-shell .brand-copy>small{font-size:10px!important}}
+:root[data-theme="dark"] body .app-shell .sticker-studio-heading-compact h4{color:#FCE7F3!important}

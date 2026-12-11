@@ -1,3 +1,6 @@
+## 1.0.191.0
+- Love cards cleanup: removed long description + eyebrow, one-line title «کارت‌های عشق 🎁», short one-row sub-tabs, smaller single-scroll category chips, shorter card tiles/less padding, harsh magenta-purple active states softened to pink, vault text shortened, brand version wrap reinforced. PWA cache v191.
+
 ## 1.0.190.0
 - Soft mood identity colors (Kimia screenshot): removed harsh magenta→blue active «حال من» tab and magenta→purple «ثبت حال جدید» CTA. Tabs are profile-aware (Kimia soft pink, Ramin sky blue, relationship lilac pink→sky), CTA matches owner profile, selected mood tile ring clear, relationship period tabs and score tracks softened. New src/mood-soft.css imported last. PWA cache v190.
 
