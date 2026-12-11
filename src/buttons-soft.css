@@ -1,0 +1,242 @@
+/* 1.0.252.0 — no dark/dull purple buttons anywhere (Kimia screenshots
+   1000069476-78): wheel category tab, spin button and dispute submit were
+   dark purple with low-contrast text. Root cause: older layers
+   (text-contrast.css section-gradient forcing, styles.css #704C98 rules,
+   stickers/calendar purple gradients) repainted buttons purple and their
+   text dark-on-dark. This final layer wins the cascade and gives every
+   section its own sharp pastel gradient with dark readable ink.
+   Good buttons (care کنارتم pink-peach, work orange, period pink) keep
+   their identity. Layout/logic untouched. */
+
+html:root:root body .app-shell.app-shell{
+  --btn-ink:#3B1230; --btn-ink-soft:#5B2144;
+}
+
+/* ---- Generic primary: soft pink-peach, dark plum ink, centered ---- */
+html:root:root body .app-shell.app-shell button.primary-button{
+  background:linear-gradient(115deg,#F9A8D4,#FBCFE8 45%,#FED7AA)!important;
+  background-image:linear-gradient(115deg,#F9A8D4,#FBCFE8 45%,#FED7AA)!important;
+  color:var(--btn-ink)!important;-webkit-text-fill-color:var(--btn-ink)!important;
+  border:1px solid #F472B6!important;font-weight:850!important;opacity:1!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  gap:7px!important;text-align:center!important;line-height:1.6!important;
+  box-shadow:0 8px 20px rgba(244,114,182,.28)!important;
+}
+html:root:root body .app-shell.app-shell button.primary-button:disabled{
+  background:linear-gradient(115deg,#FCE7F3,#FFF1E6)!important;
+  background-image:linear-gradient(115deg,#FCE7F3,#FFF1E6)!important;
+  color:#7C2D4E!important;-webkit-text-fill-color:#7C2D4E!important;
+  border-color:#F3C6D8!important;box-shadow:none!important;opacity:1!important;
+  cursor:not-allowed!important;
+}
+
+/* Button children (text spans + outline icons) always match the ink */
+html:root:root body .app-shell.app-shell :is(
+  button.primary-button,.wheel-spin-button,.wheel-category-tabs button,
+  .quiz-role-picker button,.quiz-save-answer,.quiz-compare-button,
+  .fun-main-tabs button,.dispute-section button,.sticker-send-gift,
+  .sticker-category-tab,.sticker-action-send,.sticker-vault-btn,.love-subtab,
+  .calendar-tabs-top>button,.calendar-mode-switch>button,
+  .relationship-range button,.taste-tabs button,.letters-tabs button,
+  .letters-author-tabs button,.mood-main-tabs button,.theme-preset,
+  .letter-compose-launch,.envelope-open-hint,.nav-item
+) :is(span,small,strong,b){
+  color:inherit!important;-webkit-text-fill-color:currentColor!important;opacity:1!important;
+}
+html:root:root body .app-shell.app-shell :is(
+  button.primary-button,.wheel-spin-button,.fun-main-tabs button,
+  .calendar-tabs-top>button,.sticker-vault-btn,.nav-item
+) svg{
+  color:inherit!important;fill:none!important;stroke:currentColor!important;opacity:1!important;flex:0 0 auto!important;
+}
+
+/* ---- بازی و سرگرمی / گردونه: rainbow pastel ---- */
+html:root:root body .app-shell.app-shell .couple-fun .wheel-spin-button{
+  background:linear-gradient(115deg,#FBCFE8,#FDE68A 35%,#A7F3D0 65%,#BAE6FD)!important;
+  background-image:linear-gradient(115deg,#FBCFE8,#FDE68A 35%,#A7F3D0 65%,#BAE6FD)!important;
+  color:var(--btn-ink)!important;-webkit-text-fill-color:var(--btn-ink)!important;
+  border:1px solid #F59E0B!important;font-size:15px!important;font-weight:900!important;
+  min-height:52px!important;box-shadow:0 10px 24px rgba(245,158,11,.30)!important;
+}
+html:root:root body .app-shell.app-shell .couple-fun .wheel-spin-button:disabled{
+  background:linear-gradient(115deg,#FCE7F3,#FEF3C7 50%,#ECFDF5)!important;
+  background-image:linear-gradient(115deg,#FCE7F3,#FEF3C7 50%,#ECFDF5)!important;
+  color:#7C4A12!important;-webkit-text-fill-color:#7C4A12!important;box-shadow:none!important;
+}
+html:root:root body .app-shell.app-shell .couple-fun .wheel-category-tabs button.active{
+  background:linear-gradient(115deg,#FDE68A,#FDBA74 55%,#F9A8D4)!important;
+  background-image:linear-gradient(115deg,#FDE68A,#FDBA74 55%,#F9A8D4)!important;
+  color:#431407!important;-webkit-text-fill-color:#431407!important;
+  border:1.5px solid #F59E0B!important;font-weight:900!important;opacity:1!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;
+  box-shadow:0 6px 16px rgba(245,158,11,.30)!important;
+}
+html:root:root body .app-shell.app-shell .couple-fun .fun-main-tabs .quiz-tab.active{
+  background:linear-gradient(115deg,#F9A8D4,#FBCFE8 60%,#DDD6FE)!important;
+  background-image:linear-gradient(115deg,#F9A8D4,#FBCFE8 60%,#DDD6FE)!important;
+  color:var(--btn-ink)!important;-webkit-text-fill-color:var(--btn-ink)!important;border-color:#D66AA5!important;
+}
+html:root:root body .app-shell.app-shell .couple-fun .fun-main-tabs .wheel-tab.active{
+  background:linear-gradient(115deg,#FDE68A,#FDBA74 60%,#F9A8D4)!important;
+  background-image:linear-gradient(115deg,#FDE68A,#FDBA74 60%,#F9A8D4)!important;
+  color:var(--btn-ink)!important;-webkit-text-fill-color:var(--btn-ink)!important;border-color:#E59A4B!important;
+}
+html:root:root body .app-shell.app-shell .couple-fun .fun-main-tabs .dispute-tab.active{
+  background:linear-gradient(115deg,#6EE7B7,#A7F3D0 45%,#7DD3FC)!important;
+  background-image:linear-gradient(115deg,#6EE7B7,#A7F3D0 45%,#7DD3FC)!important;
+  color:#12312E!important;-webkit-text-fill-color:#12312E!important;border-color:#3DBE9B!important;
+}
+
+/* ---- همدیگر را بهتر بشناسیم: Kimia pink / Ramin sky ---- */
+html:root:root body .app-shell.app-shell .couple-fun .quiz-role-picker button.kimia-active{
+  background:linear-gradient(115deg,#F9A8D4,#FBCFE8)!important;
+  background-image:linear-gradient(115deg,#F9A8D4,#FBCFE8)!important;
+  color:#831843!important;-webkit-text-fill-color:#831843!important;
+  border:1.5px solid #EC4899!important;font-weight:900!important;opacity:1!important;
+  box-shadow:0 5px 14px rgba(236,72,153,.30)!important;
+}
+html:root:root body .app-shell.app-shell .couple-fun .quiz-role-picker button.ramin-active{
+  background:linear-gradient(115deg,#7DD3FC,#BAE6FD)!important;
+  background-image:linear-gradient(115deg,#7DD3FC,#BAE6FD)!important;
+  color:#075985!important;-webkit-text-fill-color:#075985!important;
+  border:1.5px solid #38BDF8!important;font-weight:900!important;opacity:1!important;
+  box-shadow:0 5px 14px rgba(56,189,248,.30)!important;
+}
+html:root:root body .app-shell.app-shell .couple-fun :is(.quiz-save-answer,.quiz-compare-button){
+  background:linear-gradient(115deg,#F9A8D4,#DDD6FE 55%,#BAE6FD)!important;
+  background-image:linear-gradient(115deg,#F9A8D4,#DDD6FE 55%,#BAE6FD)!important;
+  color:var(--btn-ink)!important;-webkit-text-fill-color:var(--btn-ink)!important;
+  border:1px solid #D8A7C3!important;font-weight:900!important;opacity:1!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  gap:7px!important;text-align:center!important;
+  box-shadow:0 7px 18px rgba(217,70,160,.22)!important;
+}
+html:root:root body .app-shell.app-shell .couple-fun .quiz-save-answer:disabled{
+  background:linear-gradient(115deg,#FCE7F3,#EFF6FF)!important;
+  background-image:linear-gradient(115deg,#FCE7F3,#EFF6FF)!important;
+  color:#7C2D4E!important;-webkit-text-fill-color:#7C2D4E!important;box-shadow:none!important;opacity:1!important;
+}
+
+/* ---- آشتی و گفت‌وگو: mint-peach, disabled stays readable ---- */
+html:root:root body .app-shell.app-shell .couple-fun .dispute-form .primary-button,
+html:root:root body .app-shell.app-shell .couple-fun .dispute-section button:is(.active,[aria-selected="true"],[aria-pressed="true"],.selected){
+  background:linear-gradient(115deg,#A7F3D0,#FDE68A 60%,#FED7AA)!important;
+  background-image:linear-gradient(115deg,#A7F3D0,#FDE68A 60%,#FED7AA)!important;
+  color:#12312E!important;-webkit-text-fill-color:#12312E!important;
+  border:1px solid #34D399!important;font-weight:900!important;opacity:1!important;
+  box-shadow:0 8px 20px rgba(52,211,153,.28)!important;
+}
+html:root:root body .app-shell.app-shell .couple-fun .dispute-form .primary-button:disabled{
+  background:linear-gradient(115deg,#ECFDF5,#FFF7ED)!important;
+  background-image:linear-gradient(115deg,#ECFDF5,#FFF7ED)!important;
+  color:#166534!important;-webkit-text-fill-color:#166534!important;
+  border-color:#A7F3D0!important;box-shadow:none!important;opacity:1!important;
+}
+
+/* ---- استیکر و کارت‌های عشق: pink-peach ---- */
+html:root:root body .app-shell.app-shell :is(
+  .sticker-send-gift,.sticker-action-send,.sticker-vault-btn:not(.soft),
+  .sticker-category-tab.active,.love-subtab.active
+){
+  background:linear-gradient(115deg,#F9A8D4,#FDBA74)!important;
+  background-image:linear-gradient(115deg,#F9A8D4,#FDBA74)!important;
+  color:#831843!important;-webkit-text-fill-color:#831843!important;
+  border:1px solid #F472B6!important;font-weight:900!important;opacity:1!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  gap:7px!important;text-align:center!important;line-height:1.6!important;
+  box-shadow:0 8px 20px rgba(244,114,182,.30)!important;
+}
+html:root:root body .app-shell.app-shell :is(.sticker-send-gift,.sticker-action-send){
+  display:flex!important;width:100%!important;
+}
+html:root:root body .app-shell.app-shell :is(.sticker-action-send,.sticker-vault-btn):disabled{
+  background:linear-gradient(115deg,#FCE7F3,#FFF1E6)!important;
+  background-image:linear-gradient(115deg,#FCE7F3,#FFF1E6)!important;
+  color:#7C2D4E!important;-webkit-text-fill-color:#7C2D4E!important;
+  border-color:#F3C6D8!important;box-shadow:none!important;opacity:1!important;
+}
+
+/* ---- تقویم: events lilac-pink / period pink / work orange ---- */
+html:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-events
+  :is(.calendar-tabs-top>button.active,.calendar-mode-switch>button.active,.calendar-tab-panel .primary-button){
+  background:linear-gradient(115deg,#DDD6FE,#FBCFE8)!important;
+  background-image:linear-gradient(115deg,#DDD6FE,#FBCFE8)!important;
+  color:#581C87!important;-webkit-text-fill-color:#581C87!important;
+  border:1px solid #C4B5FD!important;font-weight:900!important;opacity:1!important;
+}
+html:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-period
+  :is(.calendar-tabs-top>button.active,.calendar-mode-switch>button.active,.calendar-tab-panel .primary-button){
+  background:linear-gradient(115deg,#FBCFE8,#FDA4AF)!important;
+  background-image:linear-gradient(115deg,#FBCFE8,#FDA4AF)!important;
+  color:#881337!important;-webkit-text-fill-color:#881337!important;
+  border:1px solid #F472B6!important;font-weight:900!important;opacity:1!important;
+}
+html:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-work
+  :is(.calendar-tabs-top>button.active,.calendar-mode-switch>button.active,.calendar-tab-panel .primary-button){
+  background:linear-gradient(115deg,#FED7AA,#FDBA74)!important;
+  background-image:linear-gradient(115deg,#FED7AA,#FDBA74)!important;
+  color:#7C2D12!important;-webkit-text-fill-color:#7C2D12!important;
+  border:1px solid #FB923C!important;font-weight:900!important;opacity:1!important;
+}
+html:root:root body .app-shell.app-shell section.calendar-card
+  .calendar-tab-panel .primary-button:disabled{
+  background:linear-gradient(115deg,#FFF7ED,#FCE7F3)!important;
+  background-image:linear-gradient(115deg,#FFF7ED,#FCE7F3)!important;
+  color:#7C2D4E!important;-webkit-text-fill-color:#7C2D4E!important;
+  border-color:#F3C6D8!important;box-shadow:none!important;opacity:1!important;
+}
+
+/* ---- حال دل ما: Kimia pink / Ramin sky / together pink-lilac-sky ---- */
+html:root:root body .app-shell.app-shell .mood-main-tabs button.mood-tab-kimia.active,
+html:root:root body .app-shell.app-shell .personal-mood-card.kimia .primary-button{
+  background:linear-gradient(115deg,#F9A8D4,#F472B6)!important;
+  background-image:linear-gradient(115deg,#F9A8D4,#F472B6)!important;
+  color:#831843!important;-webkit-text-fill-color:#831843!important;border:1px solid #EC4899!important;
+}
+html:root:root body .app-shell.app-shell .mood-main-tabs button.mood-tab-ramin.active,
+html:root:root body .app-shell.app-shell .personal-mood-card.ramin .primary-button{
+  background:linear-gradient(115deg,#BAE6FD,#7DD3FC 60%,#A7F3D0)!important;
+  background-image:linear-gradient(115deg,#BAE6FD,#7DD3FC 60%,#A7F3D0)!important;
+  color:#075985!important;-webkit-text-fill-color:#075985!important;border:1px solid #38BDF8!important;
+}
+html:root:root body .app-shell.app-shell .mood-main-tabs button.mood-tab-relationship.active{
+  background:linear-gradient(115deg,#FBCFE8,#DDD6FE 55%,#BAE6FD)!important;
+  background-image:linear-gradient(115deg,#FBCFE8,#DDD6FE 55%,#BAE6FD)!important;
+  color:#581C87!important;-webkit-text-fill-color:#581C87!important;border:1px solid #C4B5FD!important;
+}
+
+/* ---- نامه، کتابخانه، تنظیمات، روند رابطه، ناوبری ---- */
+html:root:root body .app-shell.app-shell :is(
+  .letters-tabs button.active,.letters-author-tabs button.active,
+  .letter-compose-launch,.envelope-open-hint
+){
+  background:linear-gradient(115deg,#FBCFE8,#DDD6FE 55%,#BAE6FD)!important;
+  background-image:linear-gradient(115deg,#FBCFE8,#DDD6FE 55%,#BAE6FD)!important;
+  color:var(--btn-ink)!important;-webkit-text-fill-color:var(--btn-ink)!important;
+  border:1px solid #D8A7C3!important;font-weight:900!important;opacity:1!important;
+}
+html:root:root body .app-shell.app-shell .taste-tabs button.active{
+  background:linear-gradient(115deg,#A7F3D0,#BAE6FD 55%,#FBCFE8)!important;
+  background-image:linear-gradient(115deg,#A7F3D0,#BAE6FD 55%,#FBCFE8)!important;
+  color:#12312E!important;-webkit-text-fill-color:#12312E!important;
+  border:1px solid #6EE7B7!important;font-weight:900!important;opacity:1!important;
+}
+html:root:root body .app-shell.app-shell :is(.relationship-range button.active,.theme-preset.active){
+  background:linear-gradient(115deg,#FBCFE8,#BAE6FD)!important;
+  background-image:linear-gradient(115deg,#FBCFE8,#BAE6FD)!important;
+  color:var(--btn-ink)!important;-webkit-text-fill-color:var(--btn-ink)!important;
+  border:1px solid #F3C6D8!important;font-weight:900!important;opacity:1!important;
+}
+html:root:root body .app-shell.app-shell .nav-item.active{
+  background:linear-gradient(115deg,#FCE7F3,#E0F2FE)!important;
+  background-image:linear-gradient(115deg,#FCE7F3,#E0F2FE)!important;
+  color:#9D174D!important;-webkit-text-fill-color:#9D174D!important;opacity:1!important;
+}
+
+/* Dark mode: pastel buttons keep dark ink; nothing goes dark-on-dark */
+:root[data-theme="dark"] body .app-shell.app-shell :is(
+  button.primary-button,.wheel-spin-button,.wheel-category-tabs button.active,
+  .quiz-save-answer,.quiz-compare-button,.sticker-send-gift,.love-subtab.active
+){
+  color:var(--btn-ink)!important;-webkit-text-fill-color:var(--btn-ink)!important;opacity:1!important;
+}
