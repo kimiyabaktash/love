@@ -1,0 +1,151 @@
+/* Dreams section softening (1.0.168.0) — last layer.
+   Was: whole section deep saturated purple (--gradient-dreams) with
+   white ink forced on every descendant, incl. white dream cards
+   (white-on-white titles), dark muted subtitle on purple, white
+   group heading on pale lilac, faint menu dots.
+   Now: dreamy pastel multi-colour (lilac → pink → sky → peach),
+   dark plum ink on every light surface, varied pastel dream cards. */
+:root[data-section-theme="dreams"]{
+  --section-gradient:linear-gradient(120deg,#DDD6FE 0%,#FBCFE8 45%,#BAE6FD 80%,#FED7AA 100%);
+  --section-on-gradient:#2B1230;
+  --section-accent:#7C4DBE;
+  --section-soft:#F5F0FF;--section-soft-2:#FFF0F7;
+  --section-border:rgba(160,120,210,.32);
+}
+html.theme-shared .app-shell .dreams-redesign{
+  background:linear-gradient(140deg,#F5F0FF 0%,#FCE7F3 42%,#E0F2FE 78%,#FFF7E8 100%)!important;
+  color:#2B1230!important;border:1px solid #E3CFF2!important;border-radius:26px;
+  box-shadow:0 14px 32px rgba(150,100,200,.14)!important;
+}
+html.theme-shared .app-shell .dreams-redesign :is(h3,h4,p,span,small,strong,b,time,div,em){
+  color:#2B1230!important;opacity:1!important;
+}
+html.theme-shared .app-shell .dreams-redesign > h3{color:#4C2A6E!important;font-weight:900}
+html.theme-shared .app-shell .dreams-redesign > p.muted{color:#5B4266!important;font-size:13px}
+/* Add-dream form */
+html.theme-shared .app-shell .dreams-redesign .inline-form input{
+  background:#FFFFFF!important;color:#2B1230!important;
+  border:1.5px solid #DCC3EE!important;border-radius:14px;
+}
+html.theme-shared .app-shell .dreams-redesign .inline-form input::placeholder{
+  color:#7A6884!important;opacity:1!important;
+}
+html.theme-shared .app-shell .dreams-redesign .inline-form .primary-button{
+  background:linear-gradient(120deg,#C4B5FD,#F9A8D4 55%,#7DD3FC)!important;
+  color:#2B1230!important;-webkit-text-fill-color:#2B1230!important;
+  border:1px solid rgba(150,90,200,.35)!important;font-weight:900;
+  box-shadow:0 8px 18px rgba(160,100,210,.22)!important;
+}
+html.theme-shared .app-shell .dreams-redesign .inline-form .primary-button svg{color:#2B1230!important}
+/* Groups + count badges */
+html.theme-shared .app-shell .dreams-redesign .dream-group{
+  background:rgba(255,255,255,.66)!important;border:1px solid #E3CFF2!important;border-radius:20px;
+}
+html.theme-shared .app-shell .dreams-redesign .dream-group h4{
+  color:#4C2A6E!important;font-weight:900;display:flex;align-items:center;gap:8px;
+}
+html.theme-shared .app-shell .dreams-redesign .dream-group h4 span{
+  display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 8px;
+  border-radius:99px;background:linear-gradient(120deg,#EDE9FE,#FCE7F3)!important;
+  color:#6D348F!important;border:1px solid #DCC3EE;font-size:12.5px;font-weight:900;
+}
+html.theme-shared .app-shell .dreams-redesign .completed-dream-group{
+  background:linear-gradient(140deg,rgba(236,253,245,.85),rgba(252,231,243,.85))!important;
+  border-color:#BFE8D2!important;
+}
+/* Dream cards: white/pastel varied tints, dark readable text */
+html.theme-shared .app-shell .dreams-redesign .dream-entry{
+  background:linear-gradient(110deg,#FFFFFF,#F5F0FF)!important;
+  border:1px solid #E3CFF2!important;color:#2B1230!important;border-radius:15px;
+  box-shadow:0 4px 14px rgba(150,100,200,.08);
+}
+html.theme-shared .app-shell .dreams-redesign .dream-entry:nth-child(3n){
+  background:linear-gradient(110deg,#FFFFFF,#FCE7F3 70%,#FFF7E8)!important;border-color:#F3C6D8!important;
+}
+html.theme-shared .app-shell .dreams-redesign .dream-entry:nth-child(3n+1){
+  background:linear-gradient(110deg,#FFFFFF,#E0F2FE 70%,#ECFDF5)!important;border-color:#BFE0F2!important;
+}
+html.theme-shared .app-shell .dreams-redesign .dream-text{
+  color:#2B1230!important;font-weight:750;line-height:1.9;opacity:1!important;
+}
+html.theme-shared .app-shell .dreams-redesign .dream-entry input[type="checkbox"]{
+  width:21px;height:21px;flex:0 0 auto;cursor:pointer;accent-color:#9333EA;
+}
+html.theme-shared .app-shell .dreams-redesign .dream-entry.dream-held{
+  outline:2px solid #C77CA6!important;outline-offset:1px;
+}
+html.theme-shared .app-shell .dreams-redesign .dream-completed{
+  background:linear-gradient(110deg,#ECFDF5,#FCE7F3)!important;border-color:#BFE8D2!important;
+}
+html.theme-shared .app-shell .dreams-redesign .dream-completed input[type="checkbox"]{accent-color:#0E9F6E}
+html.theme-shared .app-shell .dreams-redesign .dream-achieved{color:#14714C!important;font-weight:900}
+html.theme-shared .app-shell .dreams-redesign .dream-completed time{color:#5B4B68!important}
+html.theme-shared .app-shell .dreams-redesign .dream-empty{color:#5B4266!important;font-size:13px;line-height:2}
+/* Overflow menu trigger + dropdown */
+html.theme-shared .app-shell .dreams-redesign .dream-icon-action{
+  width:34px;height:34px;border-radius:11px;flex:0 0 auto;
+  background:rgba(255,255,255,.9)!important;border:1px solid #DCC3EE!important;
+  color:#6D348F!important;opacity:1!important;
+}
+html.theme-shared .app-shell .dreams-redesign .dream-icon-action svg{color:#6D348F!important;opacity:1!important}
+html.theme-shared .app-shell .dreams-redesign .dream-action-menu{
+  background:#FFFFFF!important;border:1px solid #E3CFF2!important;border-radius:15px;
+  box-shadow:0 14px 34px rgba(90,50,130,.20)!important;
+}
+html.theme-shared .app-shell .dreams-redesign .dream-action-menu button{
+  color:#3D2A4A!important;background:transparent!important;font-weight:700;opacity:1!important;
+}
+html.theme-shared .app-shell .dreams-redesign .dream-action-menu button svg{color:#7C4DBE!important;opacity:1!important}
+html.theme-shared .app-shell .dreams-redesign .dream-action-menu button:hover{background:#F5F0FF!important}
+html.theme-shared .app-shell .dreams-redesign .dream-action-menu .delete-action{color:#B4233F!important}
+html.theme-shared .app-shell .dreams-redesign .dream-action-menu .delete-action svg{color:#B4233F!important}
+html.theme-shared .app-shell .dreams-redesign .dream-action-menu button:disabled{
+  color:#8A7A94!important;opacity:.75!important;
+}
+/* Inline edit */
+html.theme-shared .app-shell .dreams-redesign .dream-edit-inline input{
+  background:#FFFFFF!important;color:#2B1230!important;border:1.5px solid #DCC3EE!important;
+}
+html.theme-shared .app-shell .dreams-redesign .dream-edit-inline button{
+  background:linear-gradient(120deg,#EDE9FE,#FCE7F3)!important;
+  color:#6D348F!important;border:1px solid #DCC3EE!important;opacity:1!important;
+}
+html.theme-shared .app-shell .dreams-redesign .dream-edit-inline button svg{color:#6D348F!important;opacity:1!important}
+/* Dark theme: deep plum, still readable, not saturated purple */
+:root[data-theme="dark"] .app-shell .dreams-redesign{
+  background:linear-gradient(140deg,#2E2440,#3A2438 55%,#22344A)!important;
+  color:#F3EAF5!important;border-color:#51405C!important;
+}
+:root[data-theme="dark"] .app-shell .dreams-redesign :is(h3,h4,p,span,small,strong,b,time,div,em){color:#F3EAF5!important}
+:root[data-theme="dark"] .app-shell .dreams-redesign > h3,
+:root[data-theme="dark"] .app-shell .dreams-redesign .dream-group h4{color:#E9D5FF!important}
+:root[data-theme="dark"] .app-shell .dreams-redesign > p.muted,
+:root[data-theme="dark"] .app-shell .dreams-redesign .dream-empty{color:#D8C9DE!important}
+:root[data-theme="dark"] .app-shell .dreams-redesign .dream-group,
+:root[data-theme="dark"] .app-shell .dreams-redesign .completed-dream-group{
+  background:rgba(0,0,0,.22)!important;border-color:#51405C!important;
+}
+:root[data-theme="dark"] .app-shell .dreams-redesign .dream-entry{
+  background:#2A2136!important;border-color:#51405C!important;color:#F3EAF5!important;
+}
+:root[data-theme="dark"] .app-shell .dreams-redesign .dream-text{color:#F3EAF5!important}
+:root[data-theme="dark"] .app-shell .dreams-redesign .dream-achieved{color:#6EE7B7!important}
+:root[data-theme="dark"] .app-shell .dreams-redesign .dream-completed time{color:#C9B8D4!important}
+:root[data-theme="dark"] .app-shell .dreams-redesign .inline-form input,
+:root[data-theme="dark"] .app-shell .dreams-redesign .dream-edit-inline input{
+  background:#21182B!important;color:#F3EAF5!important;border-color:#51405C!important;
+}
+:root[data-theme="dark"] .app-shell .dreams-redesign .inline-form input::placeholder{color:#B9A6C6!important}
+:root[data-theme="dark"] .app-shell .dreams-redesign .dream-icon-action{
+  background:#342A44!important;border-color:#51405C!important;color:#E9D5FF!important;
+}
+:root[data-theme="dark"] .app-shell .dreams-redesign .dream-icon-action svg{color:#E9D5FF!important}
+:root[data-theme="dark"] .app-shell .dreams-redesign .dream-action-menu{
+  background:#2A2136!important;border-color:#51405C!important;
+}
+:root[data-theme="dark"] .app-shell .dreams-redesign .dream-action-menu button{color:#EDE3F2!important}
+:root[data-theme="dark"] .app-shell .dreams-redesign .dream-action-menu button:hover{background:#342A44!important}
+:root[data-theme="dark"] .app-shell .dreams-redesign .dream-action-menu .delete-action{color:#FDA4AF!important}
+:root[data-theme="dark"] .app-shell .dreams-redesign .dream-group h4 span{
+  background:#342A44!important;color:#E9D5FF!important;border-color:#51405C;
+}
