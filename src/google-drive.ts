@@ -17,24 +17,56 @@ export type DriveConfig = { url: string; key: string }
 
 type ScriptResult<T> = { ok: boolean; error?: string; data?: T; rev?: string }
 
-async function callScript<T>(config: DriveConfig, payload: Record<string, unknown>): Promise<ScriptResult<T>> {
-  if (!config.url.trim() || !config.key.trim()) throw new Error('آدرس اسکریپت و کلید مخفی را در تنظیمات وارد کن.')
-  // text/plain avoids a CORS preflight, which Apps Script does not answer.
+// Retry only transport failures / transient Google responses. A push is
+// revision-guarded on the script side, so retrying it cannot overwrite the
+// other phone; a pull is read-only.
+const RETRY_DELAYS = [1500, 4000]
+const sleep = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms))
+
+function scriptUrl(raw: string): string {
+  let url: URL
+  try { url = new URL(raw.trim()) } catch { throw new Error('آدرس اسکریپت گوگل درست نیست؛ آدرس کامل Web App را در تنظیمات وارد کن.') }
+  if (url.protocol !== 'https:' || url.hostname !== 'script.google.com' || !url.pathname.endsWith('/exec')) {
+    throw new Error('آدرس اسکریپت باید آدرس Web App گوگل و پایانش ‎/exec باشد؛ آدرس ‎/dev یا لینک ویرایش اسکریپت کار نمی‌کند.')
+  }
+  url.hash = ''
+  return url.toString()
+}
+
+async function callScriptOnce<T>(config: DriveConfig, payload: Record<string, unknown>): Promise<ScriptResult<T>> {
   let response: Response
   try {
-    response = await fetch(config.url.trim(), {
-    method: 'POST',
-    signal: AbortSignal.timeout(45000),
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ ...payload, key: config.key.trim(), deviceId: getDeviceId(), profile: localStorage.getItem('us-profile') || '' }),
+    // A "simple" CORS request: text/plain means no preflight (Apps Script
+    // does not answer OPTIONS), redirect:'follow' walks the script.google.com
+    // -> script.googleusercontent.com hop Apps Script always makes, and
+    // credentials:'omit' keeps the request anonymous like the Anyone web app.
+    response = await fetch(scriptUrl(config.url), {
+      method: 'POST',
+      mode: 'cors',
+      credentials: 'omit',
+      redirect: 'follow',
+      cache: 'no-store',
+      signal: AbortSignal.timeout(45000),
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ ...payload, key: config.key.trim(), deviceId: getDeviceId(), profile: localStorage.getItem('us-profile') || '' }),
     })
   } catch (error) {
-    if (error instanceof DOMException && (error.name === 'TimeoutError' || error.name === 'AbortError')) throw new Error('پاسخی از اسکریپت گوگل نیامد (بیش از ۴۵ ثانیه). اینترنت یا اسکریپت را بررسی کن.')
-    throw new Error('ارسال درخواست به اسکریپت گوگل ممکن نشد. آدرس اسکریپت یا اینترنت را بررسی کن.')
+    if (error instanceof DOMException && (error.name === 'TimeoutError' || error.name === 'AbortError')) throw new Error('پاسخی از اسکریپت گوگل نیامد (بیش از ۴۵ ثانیه). اینترنت یا VPN را بررسی کن؛ اطلاعات روی گوشی امن است.')
+    throw new Error('درخواست به اسکریپت گوگل نرسید؛ اینترنت، VPN یا آدرس اسکریپت را بررسی کن. اطلاعات روی گوشی امن است و پاک نشده.')
   }
-  if (!response.ok) throw new Error(`اسکریپت گوگل خطا داد (کد ${response.status}). مطمئن شو Web App با دسترسی Anyone منتشر شده است.`)
-  let result: ScriptResult<T>
-  try { result = await response.json() } catch { throw new Error('پاسخ اسکریپت قابل خواندن نبود؛ احتمالاً آدرس اسکریپت اشتباه است یا دسترسی Anyone نیست.') }
+  // Read as text first: Apps Script replies can arrive with a JSON or plain
+  // content type depending on the redirect hop, and an HTML sign-in/error
+  // page must be classified as a deployment problem, not "no internet".
+  const text = await response.text().catch(() => '')
+  let result: ScriptResult<T> | null = null
+  try { result = JSON.parse(text) as ScriptResult<T> } catch { /* classified below */ }
+  if (!response.ok) {
+    if (response.status === 429 || response.status >= 500) throw new Error(`گوگل موقتاً پاسخ نداد (کد ${response.status})؛ خودکار دوباره تلاش می‌شود. اطلاعات روی گوشی امن است.`)
+    throw new Error(`اسکریپت گوگل خطا داد (کد ${response.status}). مطمئن شو Web App با دسترسی Anyone منتشر شده است.`)
+  }
+  if (!result || typeof result.ok !== 'boolean') {
+    throw new Error('پاسخ اسکریپت قابل خواندن نبود؛ احتمالاً آدرس اسکریپت اشتباه است یا دسترسی Anyone نیست. اطلاعات روی گوشی امن است.')
+  }
   if (!result.ok) {
     if (result.error === 'unauthorized') throw new Error('کلید مخفی اشتباه است.')
     if (result.error === 'conflict') throw new ConflictError()
@@ -42,6 +74,21 @@ async function callScript<T>(config: DriveConfig, payload: Record<string, unknow
     throw new Error(`خطای اسکریپت: ${result.error ?? 'نامشخص'}`)
   }
   return result
+}
+
+async function callScript<T>(config: DriveConfig, payload: Record<string, unknown>): Promise<ScriptResult<T>> {
+  if (!config.url.trim() || !config.key.trim()) throw new Error('آدرس اسکریپت و کلید مخفی را در تنظیمات وارد کن.')
+  let lastError: unknown
+  for (let attempt = 0; attempt <= RETRY_DELAYS.length; attempt++) {
+    try { return await callScriptOnce<T>(config, payload) } catch (error) {
+      lastError = error
+      const message = error instanceof Error ? error.message : ''
+      const transient = /نرسید|پاسخی از اسکریپت گوگل نیامد|موقتاً پاسخ نداد/.test(message)
+      if (!transient || attempt === RETRY_DELAYS.length) throw error
+      await sleep(RETRY_DELAYS[attempt] + Math.random() * 500)
+    }
+  }
+  throw lastError
 }
 
 class ConflictError extends Error { constructor() { super('conflict') } }

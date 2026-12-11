@@ -145,21 +145,6 @@ const initial: LocalState = { moods: [], dreams: [], memories: [], music: [], de
   { id: 'decision-4', category: 'decision', text: 'هر کدام یک دلیل بگویید و باهم تصمیم بگیرید' },
 ] }
 
-// navigator.onLine can be inaccurate on some Android browsers and installed PWAs.
-// Confirm reachability against the app's own origin instead of trusting that flag alone.
-async function checkInternet(): Promise<boolean> {
-  // Right after the phone wakes up or the PWA returns to the foreground the
-  // network is often not ready yet, so retry a few times before reporting offline.
-  for (let attempt = 0; attempt < 3; attempt++) {
-    try {
-      const response = await fetch(`${import.meta.env.BASE_URL}?connectivity=${Date.now()}`, { method: 'HEAD', cache: 'no-store', signal: AbortSignal.timeout(6000) })
-      if (response.ok) return true
-    } catch { /* retry */ }
-    await new Promise((resolve) => window.setTimeout(resolve, 1200))
-  }
-  return false
-}
-
 const UPLOAD_INTERVAL = 7 * 60 * 1000
 const DOWNLOAD_INTERVAL = 5 * 60 * 1000
 
@@ -520,19 +505,16 @@ export default function App() {
     void load()
     localStorage.removeItem('us-drive-known-ids')
     void navigator.storage?.persist?.().catch(() => undefined)
-    let active = true
-    const update = async () => {
-      const reachable = await checkInternet()
-      if (active) setOnline(reachable)
-    }
-    void update()
+    // navigator.onLine is only a hint for the badge; the Apps Script
+    // request itself decides whether sync can reach Google.
+    const update = () => setOnline(navigator.onLine)
+    update()
     window.addEventListener('online', update)
     window.addEventListener('offline', update)
     window.addEventListener('focus', update)
     const onVisibility = () => { if (document.visibilityState === 'visible') void update() }
     document.addEventListener('visibilitychange', onVisibility)
     return () => {
-      active = false
       window.removeEventListener('online', update)
       window.removeEventListener('offline', update)
       window.removeEventListener('focus', update)
@@ -804,6 +786,9 @@ export default function App() {
     if (editingMemoryId === id) cancelMemoryEdit()
   }
   const syncLock = useRef(false)
+  const syncFailures = useRef(0)
+  const nextAutoSyncAt = useRef(0)
+  const lastAutoAttemptAt = useRef(0)
   const latestData = useRef(data)
   latestData.current = data
   const dataHash = useMemo(() => hashState(data), [data])
@@ -815,7 +800,9 @@ export default function App() {
   const [syncKind, setSyncKind] = useState<'upload' | 'download' | null>(null)
   const [nextUploadAt, setNextUploadAt] = useState(() => Date.now() + UPLOAD_INTERVAL)
   const [clock, setClock] = useState(Date.now())
-  const addSyncLog = (entry: Omit<SyncLog, 'at'>) => setSyncLogs((current) => { const next = [{ ...entry, at: new Date().toISOString() }, ...current].slice(0, 50); localStorage.setItem('us-sync-logs', JSON.stringify(next)); return next })
+  // Collapse repeated identical failures so a flaky network does not spam
+  // the log; the newest occurrence replaces the older identical one.
+  const addSyncLog = (entry: Omit<SyncLog, 'at'>) => setSyncLogs((current) => { const rest = entry.ok ? current : current.filter((log) => log.ok || log.kind !== entry.kind || log.message !== entry.message); const next = [{ ...entry, at: new Date().toISOString() }, ...rest].slice(0, 50); localStorage.setItem('us-sync-logs', JSON.stringify(next)); return next })
 
   // upload = pull + merge + push; download = pull + merge only (no upload).
   const syncWithDrive = async (showNotice = false, kind: 'upload' | 'download' = 'upload'): Promise<boolean> => {
@@ -826,21 +813,28 @@ export default function App() {
       const message = 'آدرس اسکریپت و کلید مخفی وارد نشده است؛ از تنظیمات وارد کن.'
       setDriveError(message); addSyncLog({ kind, ok: false, message }); if (showNotice) setSyncNotice(`${label} انجام نشد: ${message}`); return false
     }
+    if (!showNotice) {
+      const now = Date.now()
+      // Focus/online/interval can fire together; one auto attempt per
+      // minute at most, and exponential backoff after failures.
+      if (now < nextAutoSyncAt.current || now - lastAutoAttemptAt.current < 60_000) return false
+      lastAutoAttemptAt.current = now
+    }
     syncLock.current = true
     setSyncing(true); setSyncKind(kind)
     setDriveError('')
     try {
       setDriveStatus(kind === 'upload' ? 'در حال آپلود اطلاعات…' : 'در حال دریافت اطلاعات جدید…')
-      const reachable = await checkInternet()
-      setOnline(reachable)
-      if (!reachable) throw new Error('ارتباط با اینترنت برقرار نشد.')
+      // No connectivity preflight: probing our own origin proved nothing
+      // about Apps Script and blocked sync when only the probe failed.
+      // The script request itself is the reachability test.
       // Sync the latest local state, then re-apply anything typed while the
       // request was in flight so nothing entered during sync is lost.
       const snapshot = latestData.current
       try { await savePreSyncBackup(snapshot) } catch { throw new Error('نسخه‌ی پشتیبان روی گوشی ذخیره نشد؛ برای امنیت اطلاعات، همگام‌سازی متوقف شد و چیزی پاک یا بازنویسی نشد.') }
       const merged = await syncSharedData({ url: driveUrl, key: driveKey }, snapshot, kind === 'upload')
       localStorage.setItem('us-drive-connected', 'true')
-      setDriveConnected(true)
+      setDriveConnected(true); setOnline(true); syncFailures.current = 0; nextAutoSyncAt.current = 0
       if (kind === 'upload') {
         const newHash = hashState(merged)
         setSyncedHash(newHash)
@@ -860,6 +854,9 @@ export default function App() {
       return true
     } catch (error) {
       const message = error instanceof Error ? error.message : 'اتصال به Google Drive ناموفق بود'
+      if (/نرسید|پاسخی از اسکریپت|موقتاً پاسخ نداد/.test(message)) setOnline(false)
+      syncFailures.current += 1
+      nextAutoSyncAt.current = Date.now() + Math.min(15 * 60_000, 60_000 * 2 ** Math.min(syncFailures.current - 1, 4))
       setDriveError(message)
       setDriveStatus(`${label} انجام نشد`)
       addSyncLog({ kind, ok: false, message })
