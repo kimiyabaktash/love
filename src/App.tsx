@@ -390,11 +390,11 @@ export default function App() {
   const activeTheme = 'theme-shared'
   const sectionTheme = section === 'memories' ? 'album'
     : section === 'dreams' ? 'dreams'
-    : section === 'fun' ? 'games'
+    : section === 'fun' ? (funTab === 'quiz' ? 'questions' : funTab === 'dispute' ? 'conflict' : 'games')
     : section === 'music' ? 'music'
     : section === 'money' ? 'finance'
     : section === 'dates' ? (calendarTab === 'period' ? 'period' : calendarTab === 'work' ? 'work' : 'calendar')
-    : section === 'shared' ? (sharedTab === 'shopping' ? 'finance' : sharedTab === 'trips' ? 'travel' : sharedTab === 'media' ? 'music' : 'letters')
+    : section === 'shared' ? (sharedTab === 'shopping' ? 'finance' : sharedTab === 'trips' ? 'travel' : sharedTab === 'media' ? 'music' : letterTab === 'future' ? 'time-capsule' : 'letters')
     : 'us'
   useEffect(() => {
     const root = document.documentElement
@@ -404,7 +404,7 @@ export default function App() {
     // The calendar is a shared surface: do not attach either personal profile class
     // while it is mounted, so profile-scoped theme rules cannot leak into its UI.
     // All section-level styling is profile-neutral; personal data uses explicit owner classes.
-    const themeColor = sectionTheme === 'us' ? '#FFF4FA' : sectionTheme === 'period' ? '#FFF0F4' : sectionTheme === 'work' ? '#FFF5E9' : sectionTheme === 'album' ? '#FFF2EE' : sectionTheme === 'letters' ? '#FFF0F5' : sectionTheme === 'dreams' ? '#F1EFFF' : sectionTheme === 'finance' ? '#ECFBF6' : sectionTheme === 'music' ? '#ECFAFA' : sectionTheme === 'games' ? '#FFF8E8' : sectionTheme === 'travel' ? '#EAF9FC' : '#F5F0FF'
+    const themeColor = sectionTheme === 'us' ? '#FFF4FA' : sectionTheme === 'period' ? '#FFF0F4' : sectionTheme === 'work' ? '#FFF4E5' : sectionTheme === 'album' ? '#FFF2EE' : sectionTheme === 'letters' ? '#FFF0F5' : sectionTheme === 'time-capsule' ? '#F9EDFF' : sectionTheme === 'dreams' ? '#F1EFFF' : sectionTheme === 'finance' ? '#ECFBF6' : sectionTheme === 'music' ? '#ECFAFA' : sectionTheme === 'games' ? '#FFF7D6' : sectionTheme === 'questions' ? '#F5EEFF' : sectionTheme === 'conflict' ? '#ECFBF6' : sectionTheme === 'travel' ? '#EAF9FC' : '#F5F0FF'
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColor)
   }, [activeTheme, profile, section, sectionTheme])
   useEffect(() => { document.documentElement.lang = language; document.documentElement.dir = language === 'fa' ? 'rtl' : 'ltr' }, [language])
