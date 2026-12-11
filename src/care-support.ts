@@ -3,6 +3,8 @@ export type CareLog = { date: string; feelings: string[]; energy: string; helps:
 export type CareShare = {
   shareCycle: boolean
   shareMood: boolean
+  shareHistory?: boolean
+  history?: { startDate: string; endDate: string; pmsDays: number }[]
   phase: CarePhase
   predicted?: boolean
   log?: CareLog

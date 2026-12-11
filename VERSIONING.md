@@ -1,3 +1,7 @@
+## 1.0.207.0
+
+- Optional separate «share period history with Ramin» permission, default off. Only when Kimia enables it, past cycles (start/end/period length) sync in careShare.history and Ramin sees the list; turning off removes shared history. Phase and mood permissions remain separate. PWA cache v207.
+
 ## 1.0.206.0
 
 - Removed cycle-history import card/UI; stored cycle dates untouched. Full dates/history/forecast gated to Kimia only and stripped from synced careShare (no predictedStart/phaseDate); Ramin sees only phase/message with cycle permission and feelings/energizers with separate mood permission. PWA cache v206.

@@ -583,11 +583,12 @@ export default function App() {
   const careShare = data.careShare
   const careDaySeed = dayNumber(careToday)
   const publishCare = (patch: Partial<NonNullable<LocalState['careShare']>>) => setData((old) => {
-    const base = old.careShare ?? { shareCycle: false, shareMood: false, phase: 'none' as CarePhase, updatedAt: new Date().toISOString() }
+    const base = old.careShare ?? { shareCycle: false, shareMood: false, shareHistory: false, phase: 'none' as CarePhase, updatedAt: new Date().toISOString() }
     const next = { ...base, ...patch, updatedAt: new Date().toISOString() }
     if (!next.shareCycle) { next.phase = 'none'; next.predicted = false }
     delete (next as Record<string, unknown>).predictedStart; delete (next as Record<string, unknown>).phaseDate
     if (!next.shareMood) next.log = undefined
+    if (!next.shareHistory) next.history = undefined
     return { ...old, careShare: next }
   })
   // Kimia's phone publishes only the phase snapshot, and only with her toggle on.
@@ -597,6 +598,14 @@ export default function App() {
     publishCare({ phase: carePhaseInfo.phase, predicted: carePhaseInfo.predicted })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isKimia, careShare?.shareCycle, carePhaseInfo.phase, carePhaseInfo.predicted, careToday, forecastStart])
+  // Only with Kimia's separate history permission: publish past cycles; off removes them (publishCare).
+  useEffect(() => {
+    if (!isKimia || !careShare?.shareHistory) return
+    const history = sortedPeriodCycles.map((c) => ({ startDate: c.startDate, endDate: c.endDate, pmsDays: c.pmsDays }))
+    if (JSON.stringify(careShare.history ?? []) === JSON.stringify(history)) return
+    publishCare({ history })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isKimia, careShare?.shareHistory, periodCycles])
   const saveCareLog = () => {
     const log: CareLog = { ...careLogLocal, date: careToday, updatedAt: new Date().toISOString() }
     setCareLogLocal(log); localStorage.setItem('us-care-log-private', JSON.stringify(log))
@@ -1284,6 +1293,7 @@ export default function App() {
               <div className="care-toggles">
                 <div className="care-toggle"><div><b>{tr('نمایش وضعیت چرخه به رامین','Share cycle status with Ramin')}</b><small>{tr('فقط فاز امروز (نزدیک PMS، PMS یا پریود) و پیام عاشقانه نمایش داده می‌شود؛ تاریخ‌های کامل چرخه روی گوشی خودت می‌ماند.','Only today’s phase and the loving message are shared; full cycle dates stay on your phone.')}</small></div><button type="button" role="switch" aria-checked={!!careShare?.shareCycle} aria-label={tr('نمایش وضعیت چرخه به رامین','Share cycle status')} className="care-switch" onClick={()=>publishCare({ shareCycle: !careShare?.shareCycle, phase: carePhaseInfo.phase, predicted: carePhaseInfo.predicted })}/></div>
                 <div className="care-toggle"><div><b>{tr('نمایش حال و چیزهای انرژی‌بخش به رامین','Share feelings & energizers with Ramin')}</b><small>{tr('جدا از اجازه‌ی بالا؛ ثبت امروزت فقط با روشن بودن این گزینه برای رامین دیده می‌شود.','Separate from the toggle above; today’s log is shown to Ramin only while this is on.')}</small></div><button type="button" role="switch" aria-checked={!!careShare?.shareMood} aria-label={tr('نمایش حال به رامین','Share feelings')} className="care-switch" onClick={()=>publishCare({ shareMood: !careShare?.shareMood, log: !careShare?.shareMood && careLogLocal.updatedAt ? careLogLocal : undefined })}/></div>
+                <div className="care-toggle"><div><b>{tr('نمایش تاریخچه‌ی دوره‌ها به رامین','Share period history with Ramin')}</b><small>{tr('اختیاری و جدا از اجازه‌های بالا؛ فقط اگر روشنش کنی، فهرست دوره‌های گذشته (شروع، پایان و طول دوره) برای رامین همگام و نمایش داده می‌شود. با خاموش کردنش نسخه‌ی اشتراکی پاک می‌شود و تاریخچه فقط روی گوشی خودت می‌ماند.','Optional and separate; only if you turn this on, past cycles (start, end, length) sync and show for Ramin. Turning it off removes the shared copy; history stays only on your phone.')}</small></div><button type="button" role="switch" aria-checked={!!careShare?.shareHistory} aria-label={tr('نمایش تاریخچه‌ی دوره‌ها به رامین','Share period history')} className="care-switch" onClick={()=>publishCare({ shareHistory: !careShare?.shareHistory, history: !careShare?.shareHistory ? sortedPeriodCycles.map((c)=>({startDate:c.startDate,endDate:c.endDate,pmsDays:c.pmsDays})) : undefined })}/></div>
               </div>
               <b>{tr('امروز چه حسی داری؟','How do you feel today?')}</b>
               <div className="care-chips">{CARE_FEELINGS.map(f=><button type="button" key={f} aria-pressed={careLogLocal.feelings.includes(f)} className={'care-chip'+(careLogLocal.feelings.includes(f)?' selected':'')} onClick={()=>setCareLogLocal(old=>({...old,feelings:old.feelings.includes(f)?old.feelings.filter(x=>x!==f):[...old.feelings,f]}))}>{f}</button>)}</div>
@@ -1300,6 +1310,7 @@ export default function App() {
             </> : <>
               {careShare?.shareCycle && careShare.phase!=='none' ? <><p><b>{carePhaseLabel(careShare.phase, language)}{careShare.predicted?tr(' (پیش‌بینی)',' (estimated)'):''}</b></p><p>{careMessage(careShare.phase, language, careDaySeed)}</p></> : <p>{tr('کیمیا هنوز اجازه‌ی نمایش وضعیت چرخه‌اش را نداده است؛ یک احوال‌پرسی عاشقانه همیشه قشنگ است 💗','Kimia has not enabled cycle sharing yet; a loving check-in is always beautiful 💗')}</p>}
               {careShare?.shareMood && careShare.log && <div className="care-log-summary"><b>{tr('حال امروز کیمیا 🩷','Kimia today 🩷')}</b>{careShare.log.feelings.length>0&&<div>{careShare.log.feelings.join('، ')}</div>}{careShare.log.energy&&<div>{tr('انرژی: ','Energy: ')}{careShare.log.energy}</div>}{careShare.log.helps.length>0&&<div>{tr('به او انرژی می‌دهد: ','Energizes her: ')}{careShare.log.helps.join('، ')}</div>}{careShare.log.wish&&<div>{tr('دوست دارد: ','She would love: ')}{careShare.log.wish}</div>}</div>}
+              {careShare?.shareHistory && careShare.history && careShare.history.length>0 && <div className="care-log-summary"><b>{tr('تاریخچه‌ی دوره‌های کیمیا 🌸','Kimia’s period history 🌸')}</b>{[...careShare.history].reverse().map((h,i)=><div key={h.startDate+'-'+i}>{dateLabel(h.startDate,language==='fa'?'fa-IR':'en-CA')} – {dateLabel(h.endDate,language==='fa'?'fa-IR':'en-CA')} · {tr('مدت پریود','Period length')}: {dayNumber(h.endDate)-dayNumber(h.startDate)+1} {tr('روز','days')}</div>)}</div>}
               <b>{tr('ایده‌های مهربانانه، اگر دلت خواست:','Gentle ideas, if you would like:')}</b>
               <ul className="care-invitations">{CARE_INVITATIONS.map(x=><li key={x}>{x}</li>)}</ul>
               <div className="care-actions"><button type="button" className="primary-button" onClick={()=>{const msg=tr('کیمیا جان، کنارتم 💗 ','Kimia, I’m here for you 💗 ')+careMessage(careShare?.shareCycle?careShare.phase:'none',language,careDaySeed);setPreparedPeriodMessage(msg);void navigator.clipboard?.writeText(msg).catch(()=>undefined)}}>{tr('کپی پیام برای کیمیا','Copy message for Kimia')}</button><button type="button" className="soft-button" onClick={()=>void enableCareNotifications()}>{tr('فعال کردن اعلان کنارتم 🔔','Enable care notifications 🔔')}</button></div>
