@@ -1,5 +1,6 @@
 import { ENVELOPE_EVERYDAY, ENVELOPE_FUTURE, ENVELOPE_KIMIA, ENVELOPE_RAMIN } from './envelope-assets'
 import { HAFEZ_FALS, dailyHafezIndex } from './hafez-fal'
+import { STICKERS, STICKER_CATEGORIES, stickerById, type StickerCategoryId } from './sticker-manifest'
 import { useEffect, useMemo, useRef, useState, type SetStateAction } from 'react'
 import { Heart, Home, Smile, Images, Music2, Sparkles, Check, CalendarDays, Wallet, Settings, HeartPulse, Copy, MessageCircle, Plus, Cloud, CloudOff, Send, BookHeart, Trash2, Pencil, X, ChevronLeft, ChevronRight, FolderPlus, ImagePlus, Gamepad2, Sparkles as SparklesIcon, BriefcaseBusiness, Dices, RotateCw, MoreVertical, Feather } from 'lucide-react'
 import { openDB } from 'idb'
@@ -251,6 +252,15 @@ export default function App() {
     setQuoteIndex(dailyHafezIndex(new Date()))
   }, [])
   const [savedFortunes, setSavedFortunes] = useState<number[]>([])
+  const [stickerCategory, setStickerCategory] = useState<StickerCategoryId|'favorites'>('greeting')
+  const [selectedStickerId, setSelectedStickerId] = useState<string|null>(null)
+  const [stickerCaption, setStickerCaption] = useState('')
+  const [giftStickerId, setGiftStickerId] = useState('both-dinner')
+  const [giftRevealed, setGiftRevealed] = useState(false)
+  const [stickerFavorites, setStickerFavorites] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem(`us-sticker-favorites-${profile.toLowerCase()}`) || '[]') as string[] } catch { return [] } })
+  useEffect(() => { try { setStickerFavorites(JSON.parse(localStorage.getItem(`us-sticker-favorites-${profile.toLowerCase()}`) || '[]')) } catch { setStickerFavorites([]) } }, [profile])
+  useEffect(() => { localStorage.setItem(`us-sticker-favorites-${profile.toLowerCase()}`, JSON.stringify(stickerFavorites)) }, [profile, stickerFavorites])
+  const sendSticker = (stickerId: string, caption: string, gift = false) => { setData(old => ({ ...old, stickerSends: [{ id: crypto.randomUUID(), stickerId, caption, author: profile, gift, createdAt: new Date().toISOString() }, ...(old.stickerSends ?? [])] })); setSyncNotice(tr('💗 کارت عشق برای '+(profile==='Kimia'?'رامین':'کیمیا')+' فرستاده شد','💗 Love card sent to '+(profile==='Kimia'?'Ramin':'Kimia'))) }
   const [relationshipView, setRelationshipView] = useState<'day'|'week'|'month'|'year'>('day')
   const [moodTab, setMoodTab] = useState<'mine'|'partner'|'relationship'>('mine')
   const [selectedMoodIds, setSelectedMoodIds] = useState<string[]>([])
@@ -761,14 +771,15 @@ export default function App() {
   ]
   const recentActivities = useMemo(() => {
     const other = profile === 'Kimia' ? 'Ramin' : 'Kimia'
-    const items: { id:string; recordId:string; section:Section; kind:'dream'|'memory'|'letter'|'mood'; title:string; author:string; createdAt:string; destination:string; targetId:string; albumId?:string; unlockDate?:string }[] = [
+    const items: { id:string; recordId:string; section:Section; kind:'dream'|'memory'|'letter'|'mood'|'sticker'; title:string; author:string; createdAt:string; destination:string; targetId:string; albumId?:string; unlockDate?:string }[] = [
       ...(data.dreams ?? []).filter(item => item.author === other).map(item => ({ id:'dream:'+item.id, recordId:item.id, section:'dreams' as Section, kind:'dream' as const, title:item.title, author:other, createdAt:item.createdAt, destination:tr('رؤیاها','Dreams'), targetId:'activity-dream-'+item.id })),
       ...(data.memories ?? []).filter(item => item.author === other).map(item => ({ id:'memory:'+item.id, recordId:item.id, section:'memories' as Section, kind:'memory' as const, title:item.title, author:other, createdAt:item.createdAt, destination:tr('خاطرات','Memories'), targetId:'activity-memory-'+item.id, albumId:item.albumId })),
       ...(data.letters ?? []).filter(item => item.author === other).map(item => ({ id:'letter:'+item.id, recordId:item.id, section:'shared' as Section, kind:'letter' as const, title:item.title, author:other, createdAt:item.createdAt, destination:tr('دلنوشته','Letters'), targetId:'activity-letter-'+item.id, unlockDate:item.unlockDate })),
+      ...(data.stickerSends ?? []).filter(item => item.author === other).map(item => ({ id:'sticker:'+item.id, recordId:item.id, section:'home' as Section, kind:'sticker' as const, title:(stickerById(item.stickerId)?.emoji ?? '💗')+' '+item.caption, author:other, createdAt:item.createdAt, destination:tr('کارت‌های عشق','Love cards'), targetId:'love-sticker-studio' })),
       ...(data.moods ?? []).filter(item => item.owner === other).map(item => ({ id:'mood:'+item.id, recordId:item.id, section:'mood' as Section, kind:'mood' as const, title:item.emoji+' '+item.label, author:other, createdAt:item.createdAt, destination:tr('حال ما','Our mood'), targetId:'activity-mood-'+item.id })),
     ]
     return items.filter(item => !activityDismissedIds.includes(item.id)).sort((a,b)=>new Date(b.createdAt).getTime()-new Date(a.createdAt).getTime()).slice(0,8)
-  }, [data.dreams,data.memories,data.letters,data.moods,profile,language,activityDismissedIds])
+  }, [data.dreams,data.memories,data.letters,data.moods,data.stickerSends,profile,language,activityDismissedIds])
   const unreadActivityCount = recentActivities.filter(item => !activityReadIds.includes(item.id)).length
   const openActivity = (item: typeof recentActivities[number]) => {
     setActivityReadIds(old => old.includes(item.id) ? old : [...old,item.id])
@@ -808,7 +819,7 @@ export default function App() {
 
         <section className="home-activity-card" aria-label={tr('فعالیت‌های اخیر','Recent activity')}>
         <div className="home-activity-heading"><div><span className="home-activity-icon"><Sparkles size={16}/></span><div><h3>{tr('فعالیت‌های اخیر','Recent activity')}</h3><p>{tr('تازه چه خبر؟ آخرین چیزهایی که طرف مقابل ثبت کرده','A little update from your partner')}</p></div></div><span className="home-activity-count">{unreadActivityCount ? tr(`${unreadActivityCount} جدید`,`${unreadActivityCount} new`) : tr('به‌روز','Up to date')}</span>{unreadActivityCount>0&&<button type="button" className="home-activity-mark-all" onClick={()=>setActivityReadIds(old=>[...new Set([...old,...recentActivities.map(item=>item.id)])])}>{tr('همه خوانده شد','Mark all read')}</button>}</div>
-        {recentActivities.length ? <div className="home-activity-list">{recentActivities.map(item=>{const read=activityReadIds.includes(item.id);const kindIcon=item.kind==='dream'?'✨':item.kind==='memory'?'📷':item.kind==='letter'?'💌':'💗';return <article key={item.id} className={'home-activity-item '+(item.author==='Kimia'?'author-kimia':'author-ramin')+' '+(read?'is-read':'is-unread')}><button type="button" className="home-activity-open" onClick={()=>openActivity(item)}><span className="home-activity-kind">{kindIcon}</span><span className="home-activity-copy"><strong>{item.title}</strong><small>{item.author==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin')} · {item.kind==='dream'?tr('رؤیا','Dream'):item.kind==='memory'?tr('خاطره','Memory'):item.kind==='letter'?tr('دلنوشته','Letter'):tr('ثبت حال','Mood check-in')} · {item.destination}</small></span><time>{relativeActivityTime(item.createdAt,language)}</time></button><div className="home-activity-actions">{!read&&<button type="button" aria-label={tr('علامت‌گذاری به‌عنوان خوانده‌شده','Mark as read')} title={tr('خوانده شد','Mark read')} onClick={()=>setActivityReadIds(old=>old.includes(item.id)?old:[...old,item.id])}><Check size={14}/></button>}<button type="button" aria-label={tr('بستن اعلان','Dismiss notification')} title={tr('بستن','Dismiss')} onClick={()=>setActivityDismissedIds(old=>[...old,item.id])}><X size={14}/></button></div></article>})}</div> : <div className="home-activity-empty"><Heart size={17}/><span>{tr('فعلاً خبر تازه‌ای از طرف مقابل ثبت نشده. همین که چیزی به اشتراک بگذارد، اینجا می‌بینی.','No new updates from your partner yet. Their next shared moment will appear here.')}</span></div>}
+        {recentActivities.length ? <div className="home-activity-list">{recentActivities.map(item=>{const read=activityReadIds.includes(item.id);const kindIcon=item.kind==='dream'?'✨':item.kind==='memory'?'📷':item.kind==='letter'?'💌':item.kind==='sticker'?'🎁':'💗';return <article key={item.id} className={'home-activity-item '+(item.author==='Kimia'?'author-kimia':'author-ramin')+' '+(read?'is-read':'is-unread')}><button type="button" className="home-activity-open" onClick={()=>openActivity(item)}><span className="home-activity-kind">{kindIcon}</span><span className="home-activity-copy"><strong>{item.title}</strong><small>{item.author==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin')} · {item.kind==='dream'?tr('رؤیا','Dream'):item.kind==='memory'?tr('خاطره','Memory'):item.kind==='letter'?tr('دلنوشته','Letter'):item.kind==='sticker'?tr('کارت عشق','Love card'):tr('ثبت حال','Mood check-in')} · {item.destination}</small></span><time>{relativeActivityTime(item.createdAt,language)}</time></button><div className="home-activity-actions">{!read&&<button type="button" aria-label={tr('علامت‌گذاری به‌عنوان خوانده‌شده','Mark as read')} title={tr('خوانده شد','Mark read')} onClick={()=>setActivityReadIds(old=>old.includes(item.id)?old:[...old,item.id])}><Check size={14}/></button>}<button type="button" aria-label={tr('بستن اعلان','Dismiss notification')} title={tr('بستن','Dismiss')} onClick={()=>setActivityDismissedIds(old=>[...old,item.id])}><X size={14}/></button></div></article>})}</div> : <div className="home-activity-empty"><Heart size={17}/><span>{tr('فعلاً خبر تازه‌ای از طرف مقابل ثبت نشده. همین که چیزی به اشتراک بگذارد، اینجا می‌بینی.','No new updates from your partner yet. Their next shared moment will appear here.')}</span></div>}
       </section>
       <section className="home-relationship-summary" aria-label={tr('حال رابطه','Relationship mood')}>
         {(()=>{const latest=(owner:'Kimia'|'Ramin')=>data.moods.filter(m=>m.owner===owner).sort((a,b)=>b.createdAt.localeCompare(a.createdAt))[0];const k=latest('Kimia'),r=latest('Ramin');const today=localDateKey(new Date());const kToday=k&&localDateKey(new Date(k.createdAt))===today;const rToday=r&&localDateKey(new Date(r.createdAt))===today;const score=k&&r?Math.round(((moodScore(k.label)+moodScore(r.label))/2-1)*25):null;const status=score===null?tr('هنوز برای جمع‌بندی حال رابطه داده کافی نداریم','Not enough shared check-ins yet'):score>=80?tr('حال رابطه‌تان خوب و پرانرژی است','Feeling good together'):score>=60?tr('حال رابطه‌تان متعادل و خوب است','A steady, positive connection'):score>=40?tr('کمی بیشتر مراقب حال هم باشید','A little extra care may help'):tr('وقت مکث و گفت‌وگوی مهربانانه است','A gentle check-in may help');return <>
@@ -824,13 +835,51 @@ export default function App() {
         <div className="letters-album-heading"><div><span className="eyebrow">{tr('لحظه‌های دوست‌داشتنی ما','OUR LITTLE MOMENTS')}</span><h5>{tr('آلبوم لحظه‌های ما','Our shared album')}</h5></div><Images size={19}/></div>
         {(data.memories??[]).filter(memory=>memory.photos?.length).slice(0,4).length?<div className="letters-polaroid-strip">{(data.memories??[]).filter(memory=>memory.photos?.length).slice(0,4).map((memory,index)=><article className={'letters-polaroid polaroid-tone-'+(index%4)} key={memory.id}><img src={memory.photos![0]} alt={memory.title}/><span>{memory.title}</span></article>)}</div>:<p className="letters-album-empty">{tr('اولین عکس‌های دونفره‌تان را در آلبوم ثبت کنید تا اینجا نمایش داده شوند.','Add your first shared photos to see them featured here.')}</p>}
         <button type="button" className="home-album-view-all" onClick={()=>setSection('memories')}>{tr('مشاهده همه','View all')} <ChevronLeft size={15}/></button>
-      </section><section className="love-sticker-studio home-love-sticker-studio" dir={language==='fa'?'rtl':'ltr'}><div className="sticker-studio-heading"><div><span className="eyebrow">LITTLE TOKENS OF LOVE</span><h4>{tr(profile==='Kimia'?'کارت‌های عشق و استیکرهای اختصاصی برای رامین':'کارت‌های عشق و استیکرهای اختصاصی برای کیمیا',profile==='Kimia'?'Love Cards & Stickers for Ramin':'Love Cards & Stickers for Kimia')}</h4><p>{tr('یک یادگاری کوچک برای فرستادن وسط روزهای شلوغ.','Tiny reminders of love for the middle of a busy day.')}</p></div><span>🎁</span></div>
-<button type="button" className="scratch-gift-card" onClick={()=>setSyncNotice(tr('🎁 این کارت هدیه برای رامین آماده است: یک شام مهمان من 🍕','🎁 Gift card ready for Ramin: Dinner is on me 🍕'))}><span className="gift-ribbon">♡∞</span><small>{tr('کارت هدیه دونفره','A GIFT FOR TWO')}</small><strong>{tr('یک شام مهمان من 🍕','Dinner is on me 🍕')}</strong><em>{tr(profile==='Kimia'?'برای رامین · برای یک شب خوشمزه':'برای کیمیا · برای یک شب خوشمزه',profile==='Kimia'?'For Ramin · for a lovely night':'For Kimia · for a lovely night')}</em><span className="scratch-hint">{tr('برای آشکار شدن پیام لمس کن','Tap to reveal')}</span></button>
-<h5 className="sticker-section-title">{tr(profile==='Kimia'?'استیکرهای اختصاصی برای رامین':'استیکرهای اختصاصی برای کیمیا',profile==='Kimia'?'Custom stickers for Ramin':'Custom stickers for Kimia')}</h5><div className="ramin-sticker-grid">
-<button type="button" className="ramin-sticker sticker-blue" onClick={()=>{void navigator.clipboard?.writeText('سلام عشق دلم 🩵');setSyncNotice('سلام عشق دلم 🩵')}}><span>👨🏻‍🦱👋</span><b>سلام عشق دلم 🩵</b></button>
-<button type="button" className="ramin-sticker sticker-pink" onClick={()=>{void navigator.clipboard?.writeText(profile==='Kimia'?'دلتنگتم رامین 💗':'دلتنگتم کیمیا 💗');setSyncNotice(profile==='Kimia'?'دلتنگتم رامین 💗':'دلتنگتم کیمیا 💗')}}><span>💗∞</span><b>دلتنگتم رامین</b></button>
-<button type="button" className="ramin-sticker sticker-lilac" onClick={()=>{void navigator.clipboard?.writeText('چشم، رو جفت چشام!');setSyncNotice('چشم، رو جفت چشام!')}}><span>👍🏻✨</span><b>چشم، رو جفت چشام!</b></button>
-<button type="button" className="ramin-sticker sticker-peach" onClick={()=>{void navigator.clipboard?.writeText('قهوه دونفره ☕');setSyncNotice('قهوه دونفره ☕')}}><span>☕🥂</span><b>قهوه دونفره</b></button></div><p className="sticker-send-hint">{tr('برای ارسال سریع، روی هر استیکر بزن تا متنش کپی شود.','Tap a sticker to copy its message for quick sharing.')}</p></section>
+      </section><section className="love-sticker-studio home-love-sticker-studio" id="love-sticker-studio" dir={language==='fa'?'rtl':'ltr'}>
+        <div className="sticker-studio-heading"><div><span className="eyebrow">LITTLE TOKENS OF LOVE</span><h4>{tr(profile==='Kimia'?'کارت‌های عشق و استیکرهای اختصاصی برای رامین':'کارت‌های عشق و استیکرهای اختصاصی برای کیمیا',profile==='Kimia'?'Love Cards & Stickers for Ramin':'Love Cards & Stickers for Kimia')}</h4><p>{tr('یک یادگاری کوچک برای فرستادن وسط روزهای شلوغ؛ روی هر کارت بزن، متنش را اگر خواستی عوض کن و بفرست.','Tiny reminders of love for the middle of a busy day. Tap a card, tweak its words, and send it.')}</p></div><span aria-hidden="true">🎁</span></div>
+        {(() => { const gift = stickerById(giftStickerId) ?? STICKERS[0]; return <>
+        <div className="sticker-gift-chooser" role="group" aria-label={tr('انتخاب هدیهٔ کارت خراش','Choose the scratch-card gift')}>
+          <span>{tr('هدیهٔ کارت خراش:','Scratch gift:')}</span>
+          {STICKERS.filter(st=>st.category==='date').map(st=><button type="button" key={st.id} className={'sticker-gift-option'+(giftStickerId===st.id?' active':'')} aria-pressed={giftStickerId===st.id} onClick={()=>{setGiftStickerId(st.id);setGiftRevealed(false)}}>{st.emoji} {language==='fa'?st.labelFa:st.labelEn}</button>)}
+        </div>
+        <button type="button" className={'scratch-gift-card'+(giftRevealed?' is-revealed':'')} aria-expanded={giftRevealed} onClick={()=>setGiftRevealed(v=>!v)}>
+          <span className="gift-ribbon" aria-hidden="true">♡∞</span>
+          <small>{tr('کارت هدیه دونفره','A GIFT FOR TWO')}</small>
+          <strong>{giftRevealed ? (language==='fa'?gift.captionFa:gift.captionEn) : tr('یک هدیهٔ پنهان برای تو 🎁','A hidden gift for you 🎁')}</strong>
+          <em>{tr(profile==='Kimia'?'برای رامین':'برای کیمیا',profile==='Kimia'?'For Ramin':'For Kimia')}{giftRevealed?' · '+tr('با عشق، از طرف '+(profile==='Kimia'?'کیمیا':'رامین'),'with love from '+(profile==='Kimia'?'Kimia':'Ramin')):''}</em>
+          <span className="scratch-hint">{giftRevealed?tr('برای پنهان کردن دوباره لمس کن','Tap to hide again'):tr('برای آشکار شدن پیام لمس کن','Tap to reveal')}</span>
+        </button>
+        {giftRevealed&&<button type="button" className="sticker-send-gift" onClick={()=>sendSticker(gift.id, language==='fa'?gift.captionFa:gift.captionEn, true)}>{tr('🎁 فرستادن این هدیه برای '+(profile==='Kimia'?'رامین':'کیمیا'),'🎁 Send this gift to '+(profile==='Kimia'?'Ramin':'Kimia'))}</button>}
+        </> })()}
+        <div className="sticker-category-tabs" role="tablist" aria-label={tr('دسته‌بندی استیکرها','Sticker categories')}>
+          {STICKER_CATEGORIES.map(cat=><button type="button" role="tab" key={cat.id} aria-selected={stickerCategory===cat.id} className={'sticker-category-tab'+(stickerCategory===cat.id?' active':'')} onClick={()=>setStickerCategory(cat.id)}>{cat.emoji} {language==='fa'?cat.fa:cat.en}</button>)}
+        </div>
+        {(() => { const visible = stickerCategory==='favorites' ? STICKERS.filter(st=>stickerFavorites.includes(st.id)) : STICKERS.filter(st=>st.category===stickerCategory); return visible.length ? <div className="sticker-grid">
+          {visible.map(st=>{ const fav = stickerFavorites.includes(st.id); return <div key={st.id} className={'sticker-tile owner-'+st.owner.toLowerCase()+(selectedStickerId===st.id?' selected':'')}>
+            <button type="button" className="sticker-tile-main" aria-pressed={selectedStickerId===st.id} aria-label={(language==='fa'?st.labelFa:st.labelEn)+' — '+tr('انتخاب برای فرستادن','select to send')} onClick={()=>{setSelectedStickerId(st.id);setStickerCaption(language==='fa'?st.captionFa:st.captionEn)}}>
+              {st.image?.src ? <img className="sticker-tile-img" src={st.image.src} alt={language==='fa'?st.image.altFa:st.image.altEn}/> : <span className="sticker-tile-emoji" aria-hidden="true">{st.emoji}</span>}
+              <b>{language==='fa'?st.labelFa:st.labelEn}</b>
+            </button>
+            <button type="button" className={'sticker-fav'+(fav?' active':'')} aria-pressed={fav} aria-label={tr(fav?'حذف از علاقه‌مندی‌ها':'افزودن به علاقه‌مندی‌ها',fav?'Remove from favorites':'Add to favorites')} onClick={()=>setStickerFavorites(old=>fav?old.filter(id=>id!==st.id):[...old,st.id])}>{fav?'⭐':'☆'}</button>
+          </div> })}
+        </div> : <p className="sticker-empty">{tr('⭐ هنوز کارتی را ستاره‌دار نکرده‌ای؛ روی ☆ هر کارت بزن تا اینجا جمع شوند.','⭐ No favorites yet. Tap ☆ on any card to keep it here.')}</p> })()}
+        {selectedStickerId && (() => { const st = stickerById(selectedStickerId); if (!st) return null; return <div className="sticker-composer">
+          <div className="sticker-composer-head"><span aria-hidden="true">{st.emoji}</span><strong>{language==='fa'?st.labelFa:st.labelEn}</strong>
+            <button type="button" className="sticker-composer-close" aria-label={tr('بستن','Close')} onClick={()=>setSelectedStickerId(null)}>×</button></div>
+          <label className="sticker-caption-label">{tr('متن کارت (قابل ویرایش)','Card message (editable)')}
+            <input value={stickerCaption} onChange={e=>setStickerCaption(e.target.value)} maxLength={140}/></label>
+          <div className="sticker-composer-actions">
+            <button type="button" className="sticker-action-send" disabled={!stickerCaption.trim()} onClick={()=>{sendSticker(st.id, stickerCaption.trim());setSelectedStickerId(null)}}>{tr('💗 فرستادن در اپ','💗 Send in app')}</button>
+            <button type="button" className="sticker-action-soft" onClick={()=>{void navigator.clipboard?.writeText(stickerCaption);setSyncNotice(tr('متن کارت کپی شد ✓','Card text copied ✓'))}}>{tr('کپی متن','Copy text')}</button>
+            <button type="button" className="sticker-action-soft" onClick={()=>{ if (navigator.share) { void navigator.share({ text: stickerCaption }).catch(()=>{}) } else { void navigator.clipboard?.writeText(stickerCaption); setSyncNotice(tr('متن کارت کپی شد ✓','Card text copied ✓')) } }}>{tr('اشتراک‌گذاری','Share')}</button>
+          </div>
+          <p className="sticker-composer-note">{tr('«فرستادن در اپ» کارت را در فعالیت‌های اخیر '+(profile==='Kimia'?'رامین':'کیمیا')+' نشان می‌دهد.','“Send in app” shows the card in '+(profile==='Kimia'?'Ramin':'Kimia')+'’s recent activity.')}</p>
+        </div> })()}
+        {(data.stickerSends??[]).length>0&&<div className="sticker-recent"><h5>{tr('آخرین کارت‌های عشق','Latest love cards')}</h5>
+          {(data.stickerSends??[]).slice(0,3).map(send=>{ const st=stickerById(send.stickerId); return <p key={send.id} className={'sticker-recent-row author-'+send.author.toLowerCase()}><span aria-hidden="true">{st?.emoji??'💗'}</span><span>{send.caption}</span><small>{send.author==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin')} · {relativeActivityTime(send.createdAt,language)}</small></p> })}
+        </div>}
+        <p className="sticker-send-hint">{tr('به‌زودی همین کارت‌ها با استیکرهای کارتونی اختصاصی خودتان زیباتر می‌شوند 💗','Soon these cards will shine with your own cartoon stickers 💗')}</p>
+      </section>
       
     </>}
     {section === 'mood' && <section className="content-card mood-dashboard">
