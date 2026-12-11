@@ -1,0 +1,39 @@
+/* All Lucide icons outline-only (1.0.249.0, screenshot 1000069472).
+   Old calendar overrides used high-specificity `* { fill:#fff !important }`
+   on selected tabs, turning briefcase/calendar outline icons into solid
+   white blobs; the 1.0.247.0 rule lost on specificity. This layer is
+   imported last with deliberately outranking selectors and covers every
+   Lucide icon app-wide, selected or not. Intentionally filled glyphs
+   (nav heart badge, play triangle, decorative hearts) are restored below.
+   Non-Lucide SVGs (mood chart, wheel, sync arrows) are untouched. */
+html:root:root body .app-shell.app-shell svg.lucide.lucide,
+html:root:root body .app-shell.app-shell svg.lucide.lucide * {
+  fill: none !important;
+  stroke: currentColor !important;
+  stroke-width: 2 !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+  opacity: 1 !important;
+}
+/* Selected calendar tabs: white outline on the coloured tab, never filled. */
+html:root:root body .app-shell.app-shell .calendar-card.calendar-card .calendar-tabs-top > button:is(.active, [aria-selected="true"]) > svg.lucide.lucide {
+  color: #FFFFFF !important;
+}
+html:root:root body .app-shell.app-shell .calendar-card.calendar-card .calendar-tabs-top > button:not(.active):not([aria-selected="true"]) > svg.lucide.lucide {
+  color: #6B3555 !important;
+}
+/* Intentionally filled glyphs keep their fill. */
+html:root:root body .app-shell.app-shell .nav-heart-badge svg.lucide-heart.lucide-heart,
+html:root:root body .app-shell.app-shell .nav-heart-badge svg.lucide-heart.lucide-heart *,
+html:root:root body .app-shell.app-shell svg.lucide-heart.home-fortune-watermark,
+html:root:root body .app-shell.app-shell svg.lucide-heart.home-fortune-watermark *,
+html:root:root body .app-shell.app-shell svg.lucide-heart.music-card-heart,
+html:root:root body .app-shell.app-shell svg.lucide-heart.music-card-heart *,
+html:root:root body .app-shell.app-shell .profile-welcome-heart svg.lucide-heart.lucide-heart,
+html:root:root body .app-shell.app-shell .profile-welcome-heart svg.lucide-heart.lucide-heart *,
+html:root:root body .app-shell.app-shell footer svg.lucide-heart.lucide-heart,
+html:root:root body .app-shell.app-shell footer svg.lucide-heart.lucide-heart *,
+html:root:root body .app-shell.app-shell .music-play-button svg.lucide-play.lucide-play,
+html:root:root body .app-shell.app-shell .music-play-button svg.lucide-play.lucide-play * {
+  fill: currentColor !important;
+}
