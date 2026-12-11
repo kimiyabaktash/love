@@ -31,11 +31,6 @@ html.theme-shared .app-shell .letters-nav-card :is(.letters-author-tabs-3,.lette
   box-shadow:0 0 0 2px rgba(199,124,166,.35),0 6px 16px rgba(180,90,140,.20)!important;
   font-weight:900;
 }
-html.theme-shared .app-shell .letters-tab-check{
-  display:grid;place-items:center;width:17px;height:17px;border-radius:50%;flex:0 0 auto;
-  background:#B4235A;color:#fff!important;-webkit-text-fill-color:#fff!important;
-  font-size:11px;font-weight:900;line-height:1;
-}
 html.theme-shared .app-shell .letters-tab-count{
   display:inline-grid;place-items:center;min-width:21px;height:21px;padding:0 6px;
   border-radius:99px;background:rgba(255,255,255,.85);color:#7C2D4E!important;
