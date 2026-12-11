@@ -1,3 +1,6 @@
+## 1.0.200.0
+- Home «مشاهده جزئیات و نمودار» button recolored from harsh magenta-purple-blue to pink-orange gradient with white text; audited similar home primary buttons and album view-all. New src/home-buttons.css imported last. PWA cache v200.
+
 ## 1.0.199.0
 - PMS/period romantic support («کنارتم»): separate Kimia-controlled share toggles (cycle phase snapshot only; feelings/energizers log), actual period-start correction, phase detection incl. approaching PMS, romantic message variants, Ramin in-app banner + care card with invitations, copy/share, browser Notification opt-in (true closed-app push needs a server — not claimed). Connected حال ما + calendar period mode. Heart-menu label centered. PWA cache v199.
 

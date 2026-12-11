@@ -1,0 +1,21 @@
+/* Home buttons: warm pink-to-orange instead of harsh magenta-purple-blue. */
+html.theme-shared .app-shell.home-view :is(.home-relationship-link,.primary-button){
+  background:linear-gradient(120deg,#ec4899 0%,#f472b6 45%,#fb923c 100%)!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  border:0!important;
+  box-shadow:0 10px 24px rgba(236,72,153,.28)!important;
+}
+html.theme-shared .app-shell.home-view :is(.home-relationship-link,.primary-button) :is(span,small,strong,b,svg){
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+}
+html.theme-shared .app-shell.home-view .home-album-view-all{
+  background:linear-gradient(120deg,#fff1f2,#ffedd5)!important;
+  color:#be185d!important;
+  -webkit-text-fill-color:#be185d!important;
+  border:1px solid #f9a8d4!important;
+}
+html.theme-shared .app-shell.home-view .home-album-view-all svg{
+  color:#be185d!important;
+}
