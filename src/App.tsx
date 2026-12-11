@@ -957,9 +957,9 @@ export default function App() {
 
   const nav = [
     { id: 'home' as const, label: tr('خانه','Home'), icon: Home }, { id: 'mood' as const, label: tr('حال ما','Our Mood'), icon: Smile },
-    { id: 'memories' as const, label: tr('آلبوم لحظه‌های ما','Our Album'), icon: Images }, { id: 'fun' as const, label: tr('سرگرمی دونفره','Fun & Quiz'), icon: Dices }, { id: 'dreams' as const, label: tr('رؤیاها','Dreams'), icon: Sparkles },
-    { id: 'love' as const, label: tr('کارت‌های عشق','Love Cards'), icon: Gift }, { id: 'music' as const, label: tr('دنیای ما','Our World'), icon: Music2 }, { id: 'dates' as const, label: tr('تقویم','Calendar'), icon: CalendarDays },
-    { id: 'money' as const, label: tr('حساب ما','Our Finances'), icon: Wallet }, { id: 'shared' as const, label: tr('صندوقچه نامه‌ها','Love Letters'), icon: BookHeart }, { id: 'settings' as const, label: tr('تنظیمات','Settings'), icon: Settings },
+    { id: 'memories' as const, label: tr('آلبوم ما','Our Album'), icon: Images }, { id: 'fun' as const, label: tr('سرگرمی ما','Fun & Quiz'), icon: Dices }, { id: 'dreams' as const, label: tr('رؤیاها','Dreams'), icon: Sparkles },
+    { id: 'love' as const, label: tr('کارت عشق','Love Cards'), icon: Gift }, { id: 'music' as const, label: tr('دنیای ما','Our World'), icon: Music2 }, { id: 'dates' as const, label: tr('تقویم','Calendar'), icon: CalendarDays },
+    { id: 'money' as const, label: tr('حساب ما','Our Finances'), icon: Wallet }, { id: 'shared' as const, label: tr('صندوقچه','Love Letters'), icon: BookHeart }, { id: 'settings' as const, label: tr('تنظیمات','Settings'), icon: Settings },
   ]
   const recentActivities = useMemo(() => {
     const other = profile === 'Kimia' ? 'Ramin' : 'Kimia'
