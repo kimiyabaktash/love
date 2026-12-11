@@ -53,6 +53,7 @@ import './letters-filter-chips.css'
 import './typography-polish.css'
 import './album-season-themes.css'
 import './calendar-top-box.css'
+import './nastaliq-full.css'
 
 class GlobalBoundary extends Component<{children:ReactNode},{failed:boolean;detail:string}>{
   state={failed:false,detail:''}
