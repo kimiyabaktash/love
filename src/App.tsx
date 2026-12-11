@@ -841,8 +841,6 @@ export default function App() {
       <section className="welcome-card home-welcome-banner home-hafiz-banner home-fortune-card">
         <img className="hafez-ornament hafez-ornament-top-start" src={HAFEZ_ORNAMENTS.topStart} alt="" aria-hidden="true" draggable={false}/>
         <img className="hafez-ornament hafez-ornament-top-end" src={HAFEZ_ORNAMENTS.topEnd} alt="" aria-hidden="true" draggable={false}/>
-        <img className="hafez-ornament hafez-ornament-side-start" src={HAFEZ_ORNAMENTS.sideStart} alt="" aria-hidden="true" draggable={false}/>
-        <img className="hafez-ornament hafez-ornament-side-end" src={HAFEZ_ORNAMENTS.sideEnd} alt="" aria-hidden="true" draggable={false}/>
         <img className="hafez-ornament hafez-ornament-bottom-start" src={HAFEZ_ORNAMENTS.bottomStart} alt="" aria-hidden="true" draggable={false}/>
         <img className="hafez-ornament hafez-ornament-bottom-end" src={HAFEZ_ORNAMENTS.bottomEnd} alt="" aria-hidden="true" draggable={false}/>
         <Heart className="home-fortune-watermark" size={64} fill="currentColor" aria-hidden="true"/>
