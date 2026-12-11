@@ -1,3 +1,6 @@
+## 1.0.182.0
+- Calendar date boxes merged into one (Kimia: «اصلا دو تاش باهم لازم نیست میشه یکی باشه»): month-range box removed from header, only compact month name + prev/next chevrons pill remains; single selected-day card below grid with Persian date in words + weekday chip, قمری/میلادی side-by-side labeled chips, dual clock as اصفهان pink / رجاینا sky mini-cards with centre اختلاف badge, fa time in correct RTL order. Mode gradients (lilac/pink/orange). All displayed times 24-hour (formatLocalTime hourCycle h23; calendar, event cards, preview, letters), no AM/PM/ق.ظ./ب.ظ. Nav home heart shrunk (50px) + panel top padding raised so it no longer covers سرگرمی دونفره tile. New src/calendar-date-boxes.css imported last. PWA cache v182.
+
 ## 1.0.181.0
 - Dual-timezone calendar (Asia/Tehran Isfahan + America/Regina, Intl-computed, no hardcoded offsets): entry zone segmented selector defaulting by profile, live both-cities conversion preview with day-shift label, instant+creator-zone storage (legacy events display-derived, never shifted), event cards show both city times, dual clock strip with difference in selected-day card; lower calendar polish, solid orange save button. Calendar header per-mode fix from 1.0.180.0 included in this line.
 

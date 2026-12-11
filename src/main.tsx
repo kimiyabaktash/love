@@ -24,6 +24,7 @@ import './music-player.css'
 import './bottom-nav.css'
 import './calendar-header.css'
 import './dual-time.css'
+import './calendar-date-boxes.css'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
