@@ -1,8 +1,8 @@
-/* Infinite Love PWA service worker — v1.0.222.0
+/* Infinite Love PWA service worker — v1.0.223.0
  * Network-first for same-origin assets, cache fallback for offline/5xx.
  * Pre-caches the hashed JS/CSS referenced by the deployed index.html.
  */
-const CACHE_NAME = 'infinite-love-pwa-v222';
+const CACHE_NAME = 'infinite-love-pwa-v223';
 const APP_BASE = new URL('./', self.registration.scope);
 const assetUrl = (path) => new URL(path, APP_BASE).toString();
 const CORE_ASSETS = [
@@ -15,7 +15,8 @@ const CORE_ASSETS = [
   assetUrl('./favicon.png'),
   assetUrl('./assets/index.js'),
   assetUrl('./assets/index.css'),
-  assetUrl('./404.html')
+  assetUrl('./404.html'),
+  assetUrl('./version.json')
 ];
 const isAppRequest = (url, request) =>
   request.method === 'GET' &&
@@ -79,7 +80,7 @@ self.addEventListener('fetch', (event) => {
     const cache = await caches.open(CACHE_NAME);
     const cacheKey = request.mode === 'navigate' ? assetUrl('./index.html') : request;
     const isShellOrAsset = request.mode === 'navigate' ||
-      /\/(?:index\.html|sw\.js|service-worker\.js)$/.test(url.pathname) ||
+      /\/(?:index\.html|sw\.js|service-worker\.js|version\.json)$/.test(url.pathname) ||
       /\/assets\/[^/]+\.(?:js|css)$/.test(url.pathname);
     try {
       // Shell + entry assets bypass HTTP cache. Entry names are stable, so
@@ -89,7 +90,7 @@ self.addEventListener('fetch', (event) => {
         ? await fetch(request, {cache:'no-store'})
         : await fetch(request);
       if (response.ok) {
-        await cacheSuccessful(cache, cacheKey, response);
+        if (!/\/version\.json$/.test(url.pathname)) await cacheSuccessful(cache, cacheKey, response);
         return response;
       }
       if (response.status === 404 && isShellOrAsset && request.mode !== 'navigate') {

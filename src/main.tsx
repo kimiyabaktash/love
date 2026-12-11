@@ -68,15 +68,52 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
   </React.StrictMode>,
 )
 
+// Permanent update watchdog: compare the live version.json (always no-store)
+// with the running bundle. This works even if an old service worker is stuck,
+// because version.json is fetched with a cache-busting query and the SW is
+// told never to cache it. Reload at most once per target version.
+if (import.meta.env.PROD) {
+  let checking = false
+  const checkLiveVersion = async () => {
+    if (checking || !navigator.onLine) return
+    checking = true
+    try {
+      const url = new URL('./version.json', window.location.href)
+      url.searchParams.set('t', String(Date.now()))
+      const response = await fetch(url.toString(), { cache: 'no-store', headers: { 'Cache-Control': 'no-cache' } })
+      if (!response.ok) return
+      const live = await response.json() as { version?: unknown }
+      const liveVersion = typeof live.version === 'string' ? live.version : ''
+      if (!liveVersion || liveVersion === APP_VERSION) return
+      const key = 'us-update-reloaded-' + liveVersion
+      if (sessionStorage.getItem(key)) return
+      sessionStorage.setItem(key, String(Date.now()))
+      try {
+        if ('serviceWorker' in navigator) {
+          const registration = await navigator.serviceWorker.getRegistration()
+          await registration?.update().catch(() => {})
+        }
+      } catch {}
+      const target = new URL('./', window.location.href)
+      target.searchParams.set('v', liveVersion.replace(/\./g, ''))
+      target.searchParams.set('t', String(Date.now()))
+      window.location.replace(target.toString())
+    } catch {} finally { checking = false }
+  }
+  const scheduleCheck = () => { void checkLiveVersion() }
+  window.addEventListener('load', scheduleCheck)
+  window.addEventListener('focus', scheduleCheck)
+  window.addEventListener('pageshow', scheduleCheck)
+  window.addEventListener('online', scheduleCheck)
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') scheduleCheck() })
+  window.setInterval(scheduleCheck, 30000)
+  scheduleCheck()
+}
+
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
-    // Aggressive update: when a new service worker takes control, reload once
-    // so the phone never keeps running stale JS (the blank «حال ما» cause).
     let reloading=false
     navigator.serviceWorker.addEventListener('controllerchange',()=>{
-      // Throttle only against reload loops (10s), never block later updates
-      // in the same session: several releases can land minutes apart and
-      // each new controller must reload the page onto its fresh assets.
       const last=Number(sessionStorage.getItem('us-sw-reloaded-at')||0)
       if(reloading||Date.now()-last<10000)return
       reloading=true;sessionStorage.setItem('us-sw-reloaded-at',String(Date.now()));window.location.reload()
@@ -85,13 +122,12 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
       .then((registration) => {
         const check=()=>{registration.update().catch(()=>{})}
         check()
-        window.setInterval(check,60000)
+        window.setInterval(check,30000)
         document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()})
         window.addEventListener('focus',check)
         window.addEventListener('pageshow',check)
+        window.addEventListener('online',check)
       })
-      .catch((error) => {
-        console.error('Service worker registration failed:', error)
-      })
+      .catch((error) => { console.error('Service worker registration failed:', error) })
   })
 }
