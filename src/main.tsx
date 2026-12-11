@@ -32,6 +32,7 @@ import './letter-sheet-rose.css'
 import './fun-soft.css'
 import './letter-sheets.css'
 import './calendar-today.css'
+import './relationship-mood.css'
 
 class GlobalBoundary extends Component<{children:ReactNode},{failed:boolean;detail:string}>{
   state={failed:false,detail:''}

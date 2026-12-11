@@ -1,3 +1,6 @@
+## 1.0.198.0
+- Relationship mood recolor: dull purple removed; card gradient Kimia pink → peach → Ramin sky, active range tab pink-orange with white text, inactive pastel, joint score vivid soft gradient with dark text, pink heart icon, chart lines Kimia pink / Ramin sky. New src/relationship-mood.css imported last. PWA cache v198.
+
 ## 1.0.197.0
 - Settings crash fix: Intl.DateTimeFormat combining dateStyle with hour/minute throws TypeError "Invalid option : option" when lastSynced exists — settings + sync-log modal crashed. Replaced with explicit day/month/year + 24h time via safe formatSyncStamp helper (try/catch, invalid dates show —); same invalid combo fixed in formatMoodDate. Section-error retry button pink-orange gradient. PWA cache v197.
 

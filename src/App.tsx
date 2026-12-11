@@ -79,10 +79,10 @@ function MoodTrendChart({ records, view, language }: { records: LocalState['mood
  return <div className="mood-trend-wrap">
   <div className="mood-trend-legend"><span><i className="kimia-line"/> {language==='fa'?'کیمیا':'Kimia'}</span><span><i className="ramin-line"/> {language==='fa'?'رامین':'Ramin'}</span><small>{language==='fa'?'مقیاس حال: ۰ تا ۱۰۰':'Mood scale: 0–100'}</small></div>
   <svg className="mood-trend-svg" viewBox="0 0 320 150" role="img" aria-label={language==='fa'?'نمودار روند حال کیمیا و رامین':'Kimia and Ramin mood trend chart'}>
-   {[24,49,75,100,126].map((yy,i)=><g key={yy}><line x1="18" x2="302" y1={yy} y2={yy} stroke="#d9d0e2" strokeDasharray="3 4"/><text x="13" y={yy+3} textAnchor="end" fontSize="8" fill="#8d8298">{100-i*25}</text></g>)}
-   <path d={pathFor('kimia')} fill="none" stroke="#D83E91" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
-   <path d={pathFor('ramin')} fill="none" stroke="#398F9D" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
-   {points.map((p,i)=><g key={p.label+'-'+i}>{p.kimia!==null&&<circle cx={x(i)} cy={y(p.kimia)} r="3.1" fill="#D83E91" stroke="#fff" strokeWidth="1.3"/>}{p.ramin!==null&&<circle cx={x(i)} cy={y(p.ramin)} r="3.1" fill="#398F9D" stroke="#fff" strokeWidth="1.3"/>}</g>)}
+   {[24,49,75,100,126].map((yy,i)=><g key={yy}><line x1="18" x2="302" y1={yy} y2={yy} stroke="#F3C9D8" strokeDasharray="3 4"/><text x="13" y={yy+3} textAnchor="end" fontSize="8" fill="#8A6474">{100-i*25}</text></g>)}
+   <path d={pathFor('kimia')} fill="none" stroke="#EC4899" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
+   <path d={pathFor('ramin')} fill="none" stroke="#0284C7" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
+   {points.map((p,i)=><g key={p.label+'-'+i}>{p.kimia!==null&&<circle cx={x(i)} cy={y(p.kimia)} r="3.1" fill="#EC4899" stroke="#fff" strokeWidth="1.3"/>}{p.ramin!==null&&<circle cx={x(i)} cy={y(p.ramin)} r="3.1" fill="#0284C7" stroke="#fff" strokeWidth="1.3"/>}</g>)}
   </svg>
   <div className="mood-trend-axis">{labels.map(p=><span key={p.label}>{p.label}</span>)}</div>
  </div>

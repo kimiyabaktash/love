@@ -1,0 +1,92 @@
+/* Relationship mood — Kimia pink → peach → Ramin sky. Imported last. */
+html body .app-shell section.mood-dashboard .relationship-card.relationship-engine{
+  background:linear-gradient(145deg,#FFF1F7 0%,#FFE9DC 48%,#E3F4FF 100%)!important;
+  border:1.5px solid #F6C6DA!important;
+  box-shadow:0 12px 30px rgba(244,114,182,.16),0 4px 14px rgba(56,189,248,.10)!important;
+  color:#4A2438!important;
+}
+html body .app-shell section.mood-dashboard .relationship-heading{color:#EC4899!important}
+html body .app-shell section.mood-dashboard .relationship-heading h3{color:#831843!important}
+html body .app-shell section.mood-dashboard .relationship-heading p{color:#7A4A5E!important;opacity:1!important}
+html body .app-shell section.mood-dashboard .relationship-heading>svg{
+  color:#EC4899!important;stroke:#EC4899!important;fill:rgba(244,114,182,.18)!important;
+  filter:drop-shadow(0 3px 7px rgba(236,72,153,.35));
+}
+/* Range tabs */
+html body .app-shell section.mood-dashboard .relationship-period-tabs{
+  background:linear-gradient(120deg,#FCE7F3,#FFEDD5 52%,#E0F2FE)!important;
+  border:1px solid #F3C9D8!important;border-radius:16px!important;padding:4px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8)!important;
+}
+html body .app-shell section.mood-dashboard .relationship-period-tabs button{
+  background:transparent!important;color:#7A4A5E!important;-webkit-text-fill-color:#7A4A5E!important;
+  opacity:1!important;border:0!important;border-radius:12px!important;font-weight:800!important;
+}
+html body .app-shell section.mood-dashboard .relationship-period-tabs button.active{
+  background:linear-gradient(120deg,#F472B6,#FB923C)!important;
+  color:#fff!important;-webkit-text-fill-color:#fff!important;font-weight:900!important;
+  box-shadow:0 6px 16px rgba(244,114,182,.38),inset 0 1px 0 rgba(255,255,255,.45)!important;
+}
+/* Main mood tab for relationship */
+html body .app-shell section.mood-dashboard .mood-main-tabs button.mood-tab-relationship.active{
+  background:linear-gradient(120deg,#F9A8D4,#FDBA74 52%,#7DD3FC)!important;
+  color:#5B2139!important;-webkit-text-fill-color:#5B2139!important;
+  box-shadow:0 5px 15px rgba(251,146,60,.30),inset 0 0 0 1px rgba(255,255,255,.65)!important;
+}
+/* Period top + joint score */
+html body .app-shell section.mood-dashboard .relationship-period-top{color:#831843!important}
+html body .app-shell section.mood-dashboard .relationship-period-top>span{color:#9D174D!important}
+html body .app-shell section.mood-dashboard .relationship-period-top small{color:#7A4A5E!important;opacity:1!important}
+html body .app-shell section.mood-dashboard .relationship-joint-score{
+  background:linear-gradient(120deg,#FBCFE8 0%,#FED7AA 50%,#BAE6FD 100%)!important;
+  border:1px solid rgba(255,255,255,.75)!important;
+  box-shadow:0 8px 20px rgba(244,114,182,.22),inset 0 1px 0 rgba(255,255,255,.8)!important;
+  color:#5B2139!important;
+}
+html body .app-shell section.mood-dashboard .relationship-joint-score>strong{color:#831843!important}
+html body .app-shell section.mood-dashboard .relationship-joint-score>strong small{color:#9D4A6B!important}
+html body .app-shell section.mood-dashboard .relationship-joint-score>span{color:#5B2139!important}
+/* Person summaries */
+html body .app-shell section.mood-dashboard .relationship-person-summary.kimia{
+  background:linear-gradient(145deg,#FFF7FB,#FCE7F3)!important;border:1.5px solid #F9A8D4!important;
+}
+html body .app-shell section.mood-dashboard .relationship-person-summary.ramin{
+  background:linear-gradient(145deg,#F7FCFF,#E0F2FE)!important;border:1.5px solid #7DD3FC!important;
+}
+html body .app-shell section.mood-dashboard .relationship-person-summary.kimia .relationship-person-name :is(b,strong){color:#9D174D!important}
+html body .app-shell section.mood-dashboard .relationship-person-summary.ramin .relationship-person-name :is(b,strong){color:#075985!important}
+html body .app-shell section.mood-dashboard .relationship-person-summary .relationship-score-track{background:rgba(255,255,255,.85)!important;box-shadow:inset 0 1px 3px rgba(90,40,70,.12)!important}
+html body .app-shell section.mood-dashboard .relationship-person-summary.kimia .relationship-score-track i{background:linear-gradient(90deg,#F9A8D4,#EC4899)!important}
+html body .app-shell section.mood-dashboard .relationship-person-summary.ramin .relationship-score-track i{background:linear-gradient(90deg,#7DD3FC,#0284C7)!important}
+html body .app-shell section.mood-dashboard .relationship-person-meta,
+html body .app-shell section.mood-dashboard .relationship-trend{color:#7A4A5E!important;opacity:1!important}
+/* Trend chart */
+html body .app-shell section.mood-dashboard .relationship-trend-panel{
+  background:linear-gradient(160deg,rgba(255,255,255,.94),rgba(255,241,247,.92) 55%,rgba(224,242,254,.92))!important;
+  border:1.5px solid #F3C9D8!important;box-shadow:0 7px 18px rgba(244,114,182,.12)!important;
+}
+html body .app-shell section.mood-dashboard .relationship-trend-title{color:#831843!important}
+html body .app-shell section.mood-dashboard .relationship-trend-title b{color:#831843!important}
+html body .app-shell section.mood-dashboard .relationship-trend-title small{color:#7A4A5E!important;opacity:1!important}
+html body .app-shell section.mood-dashboard .mood-trend-legend{color:#5B3A4A!important}
+html body .app-shell section.mood-dashboard .mood-trend-legend small{color:#8A6474!important;opacity:1!important}
+html body .app-shell section.mood-dashboard .mood-trend-legend .kimia-line{background:#EC4899!important;height:4px!important}
+html body .app-shell section.mood-dashboard .mood-trend-legend .ramin-line{background:#0284C7!important;height:4px!important}
+html body .app-shell section.mood-dashboard .mood-trend-axis{color:#8A6474!important;opacity:1!important}
+html body .app-shell section.mood-dashboard .mood-trend-empty{color:#7A4A5E!important}
+html body .app-shell section.mood-dashboard .relationship-data-note{
+  background:linear-gradient(120deg,#FFF7ED,#FCE7F3)!important;border:1px solid #FDBA74!important;color:#7C3F21!important;
+}
+/* Dark theme: keep vivid identity, readable */
+:root[data-theme="dark"] body .app-shell section.mood-dashboard .relationship-card.relationship-engine{
+  background:linear-gradient(145deg,#3A1F33,#3D2A24 50%,#17334A)!important;border-color:#7A435F!important;color:#FCE7F3!important;
+}
+:root[data-theme="dark"] body .app-shell section.mood-dashboard .relationship-heading h3{color:#FBCFE8!important}
+:root[data-theme="dark"] body .app-shell section.mood-dashboard .relationship-heading p{color:#F3C9D8!important}
+:root[data-theme="dark"] body .app-shell section.mood-dashboard .relationship-period-tabs{background:linear-gradient(120deg,#4A2740,#4A3428 52%,#1E3A52)!important;border-color:#7A435F!important}
+:root[data-theme="dark"] body .app-shell section.mood-dashboard .relationship-period-tabs button:not(.active){color:#FCE7F3!important;-webkit-text-fill-color:#FCE7F3!important}
+:root[data-theme="dark"] body .app-shell section.mood-dashboard .relationship-joint-score{background:linear-gradient(120deg,#9D3A6E,#B45A32 52%,#2477A8)!important;color:#fff!important}
+:root[data-theme="dark"] body .app-shell section.mood-dashboard .relationship-joint-score :is(strong,span,small){color:#fff!important}
+:root[data-theme="dark"] body .app-shell section.mood-dashboard .relationship-trend-panel{background:rgba(35,24,38,.92)!important;border-color:#7A435F!important}
+:root[data-theme="dark"] body .app-shell section.mood-dashboard :is(.relationship-trend-title b,.relationship-period-top>span){color:#FBCFE8!important}
+:root[data-theme="dark"] body .app-shell section.mood-dashboard :is(.relationship-period-top small,.relationship-trend-title small,.mood-trend-legend,.mood-trend-axis,.relationship-person-meta,.relationship-trend){color:#EBC9D8!important}
