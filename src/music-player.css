@@ -1,0 +1,16 @@
+/* Link-based song player (streams from source site; nothing uploaded) */
+.music-player{display:grid;gap:8px;margin:12px 0 4px}
+.music-play-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;justify-self:center;padding:11px 26px;border:0;border-radius:999px;background:linear-gradient(135deg,#14b8a6,#38bdf8 55%,#a78bfa);color:#102a33;font:inherit;font-size:13px;font-weight:800;text-decoration:none;cursor:pointer;box-shadow:0 8px 20px rgba(56,189,248,.30)}
+.music-play-button:hover{filter:brightness(1.05)}
+.music-play-button:active{transform:scale(.98)}
+.music-stream-note{text-align:center;color:#7c6a8f;font-size:10px;line-height:1.8}
+.music-embed{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#1c1426;box-shadow:0 8px 22px rgba(60,30,90,.22)}
+.music-embed-fixed{aspect-ratio:auto;background:transparent;box-shadow:none}
+.music-embed iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.music-embed-fixed iframe{position:static;border-radius:14px}
+.music-audio{width:100%;height:42px}
+.music-player-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.music-player-actions a{color:#745b8c;font-size:11px;font-weight:700;text-decoration:none}
+.music-player-actions button{display:inline-flex;align-items:center;gap:4px;border:0;background:transparent;color:#928393;font:inherit;font-size:11px;cursor:pointer;padding:4px}
+.music-no-link{margin:12px 0 4px;padding:10px 12px;border:1px dashed #e3d3ee;border-radius:12px;background:rgba(255,255,255,.55);color:#7c6a8f;font-size:11px;line-height:1.9;text-align:center}
+.music-link-help{display:block;margin-top:2px;color:#8e73ae;font-size:10px;font-weight:500;line-height:1.9}

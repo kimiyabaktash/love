@@ -9,6 +9,7 @@ import { openDB } from 'idb'
 import type { LocalState, PeriodCycle, QuizQuestion, WorkEvent } from './types'
 import { APP_VERSION } from './version'
 import ThemeSettings from './ThemeSettings'
+import MusicPlayer from './MusicPlayer'
 import { createBackupZip, readBackupFile } from './backup'
 import { syncSharedData } from './google-drive'
 import { mergeStates, restoreBackup, stampChanges } from './sync-merge'
@@ -1038,13 +1039,13 @@ export default function App() {
       <div className="taste-page-head"><div className="music-intro"><span className="music-icon"><Sparkles size={22}/></span><div><h3>{tr('سلیقه و دنیای مشترک ما','Our shared taste & world')}</h3><p className="muted">{tr('آهنگ‌ها، فیلم‌ها، سریال‌ها و کتاب‌هایی که بخشی از دنیای دونفره‌مان هستند.','Music, films, series and books that make up our shared world.')}</p></div></div><div className="taste-tabs" role="tablist" aria-label={tr('دسته‌بندی سلیقه مشترک','Shared taste categories')}><button role="tab" aria-selected={tasteTab==='music'} className={tasteTab==='music'?'active':''} onClick={()=>setTasteTab('music')}>♫ {tr('موسیقی','Music')}</button><button role="tab" aria-selected={tasteTab==='فیلم'} className={tasteTab==='فیلم'?'active':''} onClick={()=>setTasteTab('فیلم')}>🎬 {tr('فیلم','Films')}</button><button role="tab" aria-selected={tasteTab==='سریال'} className={tasteTab==='سریال'?'active':''} onClick={()=>setTasteTab('سریال')}>📺 {tr('سریال','Series')}</button><button role="tab" aria-selected={tasteTab==='کتاب'} className={tasteTab==='کتاب'?'active':''} onClick={()=>setTasteTab('کتاب')}>📚 {tr('کتاب','Books')}</button></div></div>
       {tasteTab==='music' && <>
       <div className="music-intro"><span className="music-icon"><Music2 size={22}/></span><div><h3>{tr('موسیقی مشترک ما','Our shared music')}</h3><p className="muted">{tr('از سنتور رامین و چهارمضراب کیمیا تا قطعه‌های مکتب استاد پایور؛ آهنگ‌هایی که بخشی از داستان دونفرهٔ ما شده‌اند.','From Ramin’s santur and Chaharmezrab Kimia to Master Payvar’s school — songs that became part of our story.')}</p></div></div>
-      <div className="music-privacy">♡ {tr('فقط اطلاعات متنی ذخیره می‌شود؛ هیچ فایل صوتی آپلود نمی‌شود.','Only text details are stored. No audio files are uploaded.')}</div>
+      <div className="music-privacy">♡ {tr('فقط اطلاعات متنی و لینک آهنگ ذخیره می‌شود؛ هیچ فایل صوتی آپلود نمی‌شود و آهنگ از سایت خودش پخش می‌شود.','Only text details and the song link are stored. No audio is uploaded; songs stream from their source site.')}</div>
       <div className="music-form"><h4>{tr('ثبت یک آهنگ تازه','Add a song')}</h4>
         <label>{tr('نام آهنگ','Song title')}<input value={musicTitle} onChange={(e) => setMusicTitle(e.target.value)} placeholder={tr('نام آهنگ','Song title')}/></label>
         <label>{tr('هنرمند / آهنگساز','Artist / Composer')}<input value={musicArtist} onChange={(e) => setMusicArtist(e.target.value)} placeholder={tr('نام هنرمند یا آهنگساز','Artist or composer')}/></label>
         <label>{tr('حس‌وحال','Mood')}<select value={musicMood} onChange={(e) => setMusicMood(e.target.value)}>{musicMoods.map((mood) => <option key={mood} value={mood}>{language === 'fa' ? mood : ({'عاشقانه':'Romantic','دلتنگی':'Longing','آرامش':'Calm','خاطره‌انگیز':'Nostalgic','امید':'Hopeful','شادی':'Joyful','سفر':'Travel','سایر':'Other'} as Record<string,string>)[mood]}</option>)}</select></label>
         <label>{tr('خاطرهٔ مشترک ما از این آهنگ','Our shared memory of this song')}<textarea value={musicMemory} onChange={(e) => setMusicMemory(e.target.value)} placeholder={tr('این آهنگ ما را یاد کدام لحظه می‌اندازد؟','Which moment does this song remind us of?')}/></label>
-        <label>{tr('لینک خارجی (اختیاری)','External link (optional)')}<input type="url" inputMode="url" value={musicLink} onChange={(e) => setMusicLink(e.target.value)} placeholder="https://youtu.be/... یا https://open.spotify.com/..." dir="ltr"/></label>
+        <label>{tr('لینک آهنگ برای پخش (اختیاری)','Song link for playback (optional)')}<input type="url" inputMode="url" value={musicLink} onChange={(e) => setMusicLink(e.target.value)} placeholder="https://youtu.be/... یا https://open.spotify.com/..." dir="ltr"/><small className="music-link-help">{tr('لینک یوتیوب، اسپاتیفای، ساندکلاود یا آپارات را بچسبانید؛ آهنگ از همان سایت داخل کارت پخش می‌شود. چیزی آپلود نمی‌شود و فضای گوگل درایو استفاده نمی‌شود.','Paste a YouTube, Spotify, SoundCloud or Aparat link; the song plays inside the card from that site. Nothing is uploaded and no Google Drive space is used.')}</small></label>
         <button type="button" className="primary-button" disabled={!musicTitle.trim() || !musicArtist.trim() || !musicMemory.trim() || (!!musicLink.trim() && !/^https?:\/\//i.test(musicLink.trim()))} onClick={addMusicTrack}><Plus size={16}/>{tr('ذخیره در موسیقی ما','Save to our music')}</button>
       </div>
       <div className="music-tools"><label className="music-search"><span>{tr('جستجو','Search')}</span><input value={musicSearch} onChange={(e) => setMusicSearch(e.target.value)} placeholder={tr('نام آهنگ، هنرمند یا خاطره…','Song, artist or memory…')}/></label><label className="music-filter"><span>{tr('فیلتر حس‌وحال','Filter by mood')}</span><select value={musicMoodFilter} onChange={(e) => setMusicMoodFilter(e.target.value)}><option value="all">{tr('همهٔ حس‌وحال‌ها','All moods')}</option>{musicMoods.map((mood) => <option key={mood} value={mood}>{language === 'fa' ? mood : ({'عاشقانه':'Romantic','دلتنگی':'Longing','آرامش':'Calm','خاطره‌انگیز':'Nostalgic','امید':'Hopeful','شادی':'Joyful','سفر':'Travel','سایر':'Other'} as Record<string,string>)[mood]}</option>)}</select></label></div>
@@ -1059,11 +1060,8 @@ export default function App() {
         <div className="music-waveform" aria-hidden="true">{Array.from({length:39},(_,i)=><i key={i} style={{height:(7+((i*17+index*11)%22))+'px'}}/>)}</div>
         <div className="music-memory-label">{tr('خاطرهٔ مشترک ما','Our shared memory')}</div>
         <p className="music-memory">“{track.memory}”</p>
-        <div className="music-timeline" aria-label={tr('نمایش تزئینی زمان آهنگ؛ پخش درون‌برنامه‌ای فعال نیست','Decorative track timeline; in-app playback is not available')}>
-          <input className="music-progress-slider" type="range" min="0" max="100" value="0" readOnly tabIndex={-1} aria-hidden="true"/>
-          <div className="music-time-labels"><time>00:00</time><time>—:—</time></div>
-        </div>
-        <div className="music-track-bottom"><time>{tr('ثبت‌شده در','Added')}: {new Intl.DateTimeFormat(language === 'fa' ? 'fa-IR' : 'en-CA', { dateStyle: 'medium' }).format(new Date(track.createdAt))}</time>{track.link && <a href={track.link} target="_blank" rel="noopener noreferrer">{tr('لینک آهنگ','Song link')} ↗</a>}</div>
+        <MusicPlayer link={track.link} title={track.title} language={language} tr={tr}/>
+        <div className="music-track-bottom"><time>{tr('ثبت‌شده در','Added')}: {new Intl.DateTimeFormat(language === 'fa' ? 'fa-IR' : 'en-CA', { dateStyle: 'medium' }).format(new Date(track.createdAt))}</time></div>
       </article>)}</div> : <div className="music-empty"><Music2 size={28}/><strong>{(data.music ?? []).length ? tr('آهنگی با این جستجو پیدا نشد.','No songs match this search.') : tr('هنوز آهنگی ثبت نکرده‌ایم.','No songs saved yet.')}</strong><span>{tr('اولین آهنگ خاطره‌انگیزتان را ثبت کنید.','Add the first song that means something to you.')}</span></div>}
 
       </>}
