@@ -1,3 +1,7 @@
+## 1.0.238.0
+
+- Letters filter boxes redesigned as compact one-row chips with inline Persian-digit counts; duplicate summary removed.
+
 ## 1.0.237.0
 
 - حاشیه‌های تزئینی از امضا به دور کل برگه‌ی نامه منتقل و قابل انتخاب شدند؛ امضا فقط متن با فونت زیبا و یک استیکر کوچک است، بدون قاب.
