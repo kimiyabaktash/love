@@ -22,37 +22,61 @@ html body .app-shell .letter-sheet *{
   font-family:'Noto Nastaliq Urdu','Scheherazade New',serif!important;
   letter-spacing:0!important;
 }
-/* ---- Hafez fal: title, names, verse, interpretation, button ---- */
+/* ---- Hafez fal: compact card (1.0.245.0, Kimia: «خیلی کش اومده و
+   بزرگ شده»). IranNastaliq kept, but sizes/line-heights/padding/gaps
+   tightened so the card is no longer stretched tall; verse stays one
+   line per hemistich, overflow visible so nothing clips, and bottom
+   margin keeps the button clear of the fixed heart menu. ---- */
+html body .app-shell.home-view.home-view .home-fortune-card.home-hafiz-banner:not([class*=kimia]){
+  padding:20px clamp(26px,8vw,40px) 24px!important;
+  border-radius:84px 84px 22px 22px!important;
+  margin-bottom:88px!important;
+}
+html body .app-shell.home-view .home-fortune-card .hafez-ornament-top-start,
+html body .app-shell.home-view .home-fortune-card .hafez-ornament-top-end,
+html body .app-shell.home-view .home-fortune-card .hafez-ornament-bottom-start,
+html body .app-shell.home-view .home-fortune-card .hafez-ornament-bottom-end{
+  width:min(36%,150px)!important;
+}
+html body .app-shell.home-view .home-fortune-card .home-fortune-topline{
+  gap:0!important;padding-bottom:0!important;
+}
 html body .app-shell.home-view .home-fortune-card .home-fortune-heading{
-  font-size:clamp(26px,7vw,32px)!important;font-weight:400!important;
-  line-height:2.4!important;padding-block:6px!important;overflow:visible!important;
+  font-size:clamp(22px,6vw,26px)!important;font-weight:400!important;
+  line-height:1.9!important;padding-block:2px!important;overflow:visible!important;
 }
 html body .app-shell.home-view .home-fortune-card .home-fortune-signature{
-  font-size:clamp(18px,5vw,21px)!important;font-weight:400!important;
-  line-height:2.4!important;padding-block:4px!important;overflow:visible!important;
+  font-size:clamp(15px,4.2vw,17px)!important;font-weight:400!important;
+  line-height:1.9!important;padding-block:0!important;overflow:visible!important;
 }
 html body .app-shell.home-view .home-fortune-card .home-fortune-poem{
-  max-width:100%!important;margin:10px auto 2px!important;padding-block:8px!important;overflow:visible!important;
+  max-width:100%!important;margin:2px auto 0!important;padding-block:2px!important;overflow:visible!important;
 }
 html body .app-shell.home-view .home-fortune-card .home-fortune-poem .hafez-hemistich{
   display:block!important;white-space:nowrap!important;text-align:center!important;
-  font-size:clamp(17px,5.2vw,25px)!important;font-weight:400!important;
-  line-height:2.7!important;padding-block:6px!important;
+  font-size:clamp(16px,4.8vw,21px)!important;font-weight:400!important;
+  line-height:2.2!important;padding-block:2px!important;
   color:#3B1230!important;-webkit-text-fill-color:#3B1230!important;
   overflow:visible!important;text-overflow:clip!important;
 }
+html body .app-shell.home-view .home-fortune-card .home-fortune-divider{
+  margin:8px auto 4px!important;
+}
 html body .app-shell.home-view .home-fortune-card .home-fortune-reflection-label{
-  font-size:clamp(20px,5.6vw,23px)!important;font-weight:400!important;
-  line-height:2.4!important;padding-block:4px!important;overflow:visible!important;
+  font-size:clamp(17px,4.8vw,19px)!important;font-weight:400!important;
+  line-height:1.9!important;padding-block:0!important;overflow:visible!important;
 }
 html body .app-shell.home-view .home-fortune-card .home-fortune-reflection{
-  font-size:clamp(18px,5vw,21px)!important;font-weight:400!important;
-  line-height:2.8!important;text-align:center!important;
-  margin:4px auto 0!important;padding-block:4px!important;overflow:visible!important;
+  font-size:clamp(15.5px,4.3vw,17.5px)!important;font-weight:400!important;
+  line-height:2.25!important;text-align:center!important;
+  margin:0 auto!important;padding-block:0!important;overflow:visible!important;
+}
+html body .app-shell.home-view .home-fortune-card .home-fortune-actions{
+  margin-top:12px!important;
 }
 html body .app-shell.home-view .home-fortune-card .home-fortune-save{
-  font-size:19px!important;font-weight:400!important;line-height:2.1!important;
-  min-height:60px!important;padding:8px 28px!important;overflow:visible!important;
+  font-size:17px!important;font-weight:400!important;line-height:1.9!important;
+  min-height:50px!important;padding:5px 26px!important;overflow:visible!important;
 }
 /* ---- Letter sheet: heading, title, body, signature ---- */
 html body .app-shell .letter-sheet .letter-sheet-heading span,
@@ -91,7 +115,7 @@ html body .app-shell .letter-sheet .letter-signoff-hand{
   white-space:nowrap!important;
 }
 @media(max-width:420px){
-  html body .app-shell.home-view .home-fortune-card .home-fortune-poem .hafez-hemistich{font-size:clamp(16px,5vw,21px)!important}
+  html body .app-shell.home-view .home-fortune-card .home-fortune-poem .hafez-hemistich{font-size:clamp(15px,4.6vw,19px)!important}
   html body .app-shell .letter-sheet .letter-signoff-phrase{font-size:15px!important}
   html body .app-shell .letter-sheet .letter-signoff-hand{font-size:23px!important}
 }
