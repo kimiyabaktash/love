@@ -1,4 +1,4 @@
-/* Love cards show the private cartoon sticker big and clear (1.0.282.0).
+/* Love cards show the private cartoon sticker big and clear (1.0.283.0).
    Kimia pink, Ramin sky blue; emoji stays only until the private
    image is imported on this phone. */
 html body .app-shell .love-cards-studio .sticker-tile.has-sticker .sticker-tile-main{padding:12px 6px 12px;gap:4px}
@@ -15,3 +15,11 @@ html[data-theme="dark"] body .app-shell .love-cards-studio .sticker-tile.owner-r
 html[data-theme="dark"] body .app-shell .love-cards-studio .sticker-tile.owner-kimia{background:linear-gradient(160deg,#4A1735,#3A1229);border-color:#F472B6}
 html[data-theme="dark"] body .app-shell .love-cards-studio .sticker-tile.owner-kimia .sticker-tile-main{color:#FCE7F3}
 html[data-theme="dark"] body .app-shell .love-cards-studio .sticker-tile-img{filter:drop-shadow(0 6px 12px rgba(0,0,0,.45))}
+
+/* Transparent stickers: no white square/frame behind the image (1.0.283.0) */
+html body .app-shell .love-cards-studio .sticker-tile-img,
+html body .app-shell .love-cards-studio .sticker-composer-img,
+html body .app-shell .love-cards-studio .sticker-recent-img,
+html body .app-shell .love-cards-studio .scratch-gift-img{background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;border-radius:0!important;filter:none!important}
+html body .app-shell section.love-cards-studio .sticker-tile-img{width:124px!important;height:118px!important;max-width:100%!important}
+html body .app-shell section.love-cards-studio .sticker-composer-img{width:96px!important;height:92px!important}

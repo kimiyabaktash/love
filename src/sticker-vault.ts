@@ -85,13 +85,29 @@ async function shrinkImage(file: Blob): Promise<{ blob: Blob; mime: string }> {
   }
 }
 
+const GENERIC_LABEL_FA = 'استیکر عاشقانه'
+const GENERIC_LABEL_EN = 'Love sticker'
+/* Imported photos saved from chats often carry numeric/file-like names
+ * (e.g. 1000069523). Never show a file name as a card title. */
+function cleanStickerLabel(label: string | undefined, fallback: string): string {
+  const value = (label ?? '').trim()
+  if (!value) return fallback
+  if (/^[\d\s._-]+$/.test(value)) return fallback
+  if (/^[A-Za-z0-9]+(?:[-_][A-Za-z0-9]+)+$/.test(value)) return fallback
+  if (/\.(png|jpe?g|webp|gif)$/i.test(value)) return fallback
+  return value
+}
+function cleanCustomDef(def: StickerDef): StickerDef {
+  return { ...def, labelFa: cleanStickerLabel(def.labelFa, GENERIC_LABEL_FA), labelEn: cleanStickerLabel(def.labelEn, GENERIC_LABEL_EN) }
+}
+
 export async function loadVault(): Promise<VaultState> {
   const records = (await (await getDb()).getAll(STORE)) as VaultRecord[]
   const urls: Record<string, string> = {}
   const custom: StickerDef[] = []
   for (const record of records) {
     urls[record.id] = URL.createObjectURL(record.blob)
-    if (record.custom && !knownIds.has(record.id)) custom.push(record.custom)
+    if (record.custom && !knownIds.has(record.id)) custom.push(cleanCustomDef(record.custom))
   }
   return { urls, custom, ids: records.map((r) => r.id) }
 }
@@ -115,10 +131,10 @@ function defFromPackEntry(entry: PackEntry): StickerDef | undefined {
     owner: (OWNERS.has(entry.owner ?? '') ? entry.owner : 'both') as StickerOwner,
     category: (CATEGORIES.has(entry.category ?? '') ? entry.category : 'romantic') as StickerCategoryId,
     emoji: entry.emoji || '💗',
-    labelFa: entry.labelFa || entry.id,
-    labelEn: entry.labelEn || entry.id,
-    captionFa: entry.captionFa || entry.labelFa || '💗',
-    captionEn: entry.captionEn || entry.labelEn || '💗',
+    labelFa: cleanStickerLabel(entry.labelFa, GENERIC_LABEL_FA),
+    labelEn: cleanStickerLabel(entry.labelEn, GENERIC_LABEL_EN),
+    captionFa: entry.captionFa || cleanStickerLabel(entry.labelFa, GENERIC_LABEL_FA),
+    captionEn: entry.captionEn || cleanStickerLabel(entry.labelEn, GENERIC_LABEL_EN),
   }
 }
 
@@ -151,7 +167,7 @@ export async function importStickerImages(files: File[], category: StickerCatego
     const id = stickerIdFromFileName(file.name)
     const custom = knownIds.has(id) ? undefined : {
       id, owner, category, emoji: '💗',
-      labelFa: file.name.replace(/\.[a-z0-9]+$/i, ''), labelEn: file.name.replace(/\.[a-z0-9]+$/i, ''),
+      labelFa: GENERIC_LABEL_FA, labelEn: GENERIC_LABEL_EN,
       captionFa: '💗', captionEn: '💗',
     } satisfies StickerDef
     await saveRecord(id, file, custom)
