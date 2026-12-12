@@ -1,0 +1,176 @@
+/* 1.0.260.0 — فعالیت‌ها و اعلان‌ها: separate tab in the love menu with an
+   unread badge, plus a small home card showing at most the three latest
+   partner activities. Pastel, no dull lilac. Imported last. */
+
+html:root:root:root body .app-shell.app-shell .nav-tile-activity{
+  background:linear-gradient(135deg,#FFF7ED,#FCE7F3)!important;border-color:#F5C6A8!important;
+  color:#831843!important;-webkit-text-fill-color:#831843!important;position:relative!important;
+}
+html:root:root:root body .app-shell.app-shell .nav-tile-activity.active{
+  background:linear-gradient(135deg,#F9A8D4,#FDBA74)!important;border-color:#EC4899!important;
+  box-shadow:0 0 0 2px rgba(236,72,153,.35),0 8px 18px rgba(244,114,182,.30)!important;
+}
+html:root:root:root body .app-shell.app-shell :is(.nav-tile-badge,.nav-unread-badge){
+  position:absolute!important;top:-6px!important;inset-inline-end:-6px!important;z-index:3!important;
+  display:grid!important;place-items:center!important;min-width:20px!important;height:20px!important;
+  padding:0 5px!important;border-radius:999px!important;font-style:normal!important;
+  background:linear-gradient(135deg,#EC4899,#F97316)!important;color:#FFFFFF!important;
+  -webkit-text-fill-color:#FFFFFF!important;border:2px solid #FFFFFF!important;
+  font-size:11px!important;font-weight:900!important;line-height:1!important;
+  box-shadow:0 4px 10px rgba(219,39,119,.35)!important;
+}
+html:root:root:root body .app-shell.app-shell .nav-heart-badge{position:relative!important}
+html:root:root:root body .app-shell.app-shell .nav-unread-badge{top:-2px!important;inset-inline-end:-8px!important}
+
+/* ---- Home mini card: max three, compact ---- */
+html:root:root:root body .app-shell.app-shell .home-activity-card{
+  background:linear-gradient(145deg,#FFFBEB,#FFF1F7 55%,#EFF9FF)!important;
+  background-image:linear-gradient(145deg,#FFFBEB,#FFF1F7 55%,#EFF9FF)!important;
+  border:1.5px solid #F3C6D8!important;border-radius:22px!important;
+  padding:14px!important;margin:0 0 14px!important;
+  box-shadow:0 8px 22px rgba(219,39,119,.08)!important;
+}
+html:root:root:root body .app-shell.app-shell .home-activity-heading{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;
+}
+html:root:root:root body .app-shell.app-shell .home-activity-heading>div{
+  display:flex!important;align-items:center!important;gap:9px!important;min-width:0!important;
+}
+html:root:root:root body .app-shell.app-shell .home-activity-icon{
+  display:grid!important;place-items:center!important;width:36px!important;height:36px!important;flex:0 0 auto!important;
+  border-radius:13px!important;background:linear-gradient(135deg,#F9A8D4,#FDBA74)!important;color:#831843!important;
+}
+html:root:root:root body .app-shell.app-shell .home-activity-heading h3{
+  margin:0!important;font-size:16.5px!important;font-weight:900!important;color:#831843!important;
+  -webkit-text-fill-color:#831843!important;line-height:1.5!important;
+}
+html:root:root:root body .app-shell.app-shell .home-activity-heading p{
+  margin:0!important;font-size:11.5px!important;color:#9D3B63!important;-webkit-text-fill-color:#9D3B63!important;line-height:1.7!important;
+}
+html:root:root:root body .app-shell.app-shell .home-activity-count{
+  flex:0 0 auto!important;padding:4px 10px!important;border-radius:999px!important;
+  background:linear-gradient(135deg,#EC4899,#F97316)!important;color:#FFFFFF!important;
+  -webkit-text-fill-color:#FFFFFF!important;font-size:11.5px!important;font-weight:900!important;
+}
+html:root:root:root body .app-shell.app-shell .home-activity-list{
+  display:grid!important;gap:7px!important;margin-top:11px!important;
+}
+html:root:root:root body .app-shell.app-shell :is(.home-activity-item,.activity-item){
+  border-radius:15px!important;border:1.5px solid #F3C6D8!important;background:rgba(255,255,255,.88)!important;
+  overflow:hidden!important;
+}
+html:root:root:root body .app-shell.app-shell :is(.home-activity-item,.activity-item).author-kimia{border-color:#F9A8D4!important}
+html:root:root:root body .app-shell.app-shell :is(.home-activity-item,.activity-item).author-ramin{border-color:#7DD3FC!important}
+html:root:root:root body .app-shell.app-shell :is(.home-activity-item,.activity-item).author-shared{border-color:#F5D9A8!important}
+html:root:root:root body .app-shell.app-shell :is(.home-activity-item,.activity-item).is-unread{
+  box-shadow:0 0 0 1.5px rgba(236,72,153,.30),0 6px 16px rgba(219,39,119,.12)!important;
+}
+html:root:root:root body .app-shell.app-shell :is(.home-activity-open,.activity-open){
+  display:flex!important;align-items:center!important;gap:9px!important;width:100%!important;
+  padding:9px 11px!important;background:transparent!important;border:none!important;cursor:pointer!important;
+  text-align:start!important;font:inherit!important;min-width:0!important;
+}
+html:root:root:root body .app-shell.app-shell :is(.home-activity-kind,.activity-kind-icon){
+  display:grid!important;place-items:center!important;width:34px!important;height:34px!important;flex:0 0 auto!important;
+  border-radius:12px!important;background:linear-gradient(135deg,#FFF1F7,#FFF7ED)!important;font-size:16px!important;
+}
+html:root:root:root body .app-shell.app-shell :is(.home-activity-copy,.activity-copy){
+  flex:1 1 auto!important;min-width:0!important;display:grid!important;gap:1px!important;
+}
+html:root:root:root body .app-shell.app-shell :is(.home-activity-copy,.activity-copy) strong{
+  font-size:13.5px!important;font-weight:850!important;color:#4A2438!important;-webkit-text-fill-color:#4A2438!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;line-height:1.7!important;
+}
+html:root:root:root body .app-shell.app-shell :is(.home-activity-copy,.activity-copy) small{
+  font-size:11.5px!important;color:#8A5A74!important;-webkit-text-fill-color:#8A5A74!important;line-height:1.7!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+}
+html:root:root:root body .app-shell.app-shell .who-kimia{color:#BE185D!important;-webkit-text-fill-color:#BE185D!important}
+html:root:root:root body .app-shell.app-shell .who-ramin{color:#0369A1!important;-webkit-text-fill-color:#0369A1!important}
+html:root:root:root body .app-shell.app-shell .who-shared{color:#B45309!important;-webkit-text-fill-color:#B45309!important}
+html:root:root:root body .app-shell.app-shell :is(.home-activity-open,.activity-open) time{
+  flex:0 0 auto!important;font-size:11px!important;color:#A87A90!important;-webkit-text-fill-color:#A87A90!important;white-space:nowrap!important;
+}
+html:root:root:root body .app-shell.app-shell .activity-unread-dot{
+  flex:0 0 auto!important;width:9px!important;height:9px!important;border-radius:50%!important;
+  background:linear-gradient(135deg,#EC4899,#F97316)!important;box-shadow:0 0 0 3px rgba(236,72,153,.18)!important;
+}
+html:root:root:root body .app-shell.app-shell .home-activity-empty{
+  display:flex!important;align-items:center!important;gap:8px!important;margin-top:11px!important;
+  padding:12px!important;border-radius:15px!important;background:rgba(255,255,255,.75)!important;
+  border:1.5px dashed #F3C6D8!important;color:#9D3B63!important;font-size:12.5px!important;line-height:1.9!important;
+}
+html:root:root:root body .app-shell.app-shell .home-activity-view-all{
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;
+  width:100%!important;min-height:42px!important;margin-top:11px!important;padding:9px 14px!important;
+  border-radius:14px!important;cursor:pointer!important;
+  background:linear-gradient(120deg,#F9A8D4,#FDBA74)!important;border:1.5px solid #F472B6!important;
+  color:#831843!important;-webkit-text-fill-color:#831843!important;
+  font-size:13.5px!important;font-weight:900!important;line-height:1.6!important;
+  box-shadow:0 8px 18px rgba(244,114,182,.24)!important;
+}
+
+/* ---- Activity page ---- */
+html:root:root:root body .app-shell.app-shell .activity-page{
+  background:linear-gradient(155deg,#FFFBEB,#FFF1F7 50%,#EFF9FF)!important;
+  background-image:linear-gradient(155deg,#FFFBEB,#FFF1F7 50%,#EFF9FF)!important;
+  border:1.5px solid #F3C6D8!important;border-radius:24px!important;padding:16px!important;
+}
+html:root:root:root body .app-shell.app-shell .activity-page-head{
+  display:flex!important;align-items:center!important;gap:11px!important;margin-bottom:6px!important;
+}
+html:root:root:root body .app-shell.app-shell .activity-page-icon{
+  display:grid!important;place-items:center!important;width:46px!important;height:46px!important;flex:0 0 auto!important;
+  border-radius:16px!important;background:linear-gradient(135deg,#F9A8D4,#FDBA74)!important;color:#831843!important;
+  box-shadow:0 8px 18px rgba(244,114,182,.28)!important;
+}
+html:root:root:root body .app-shell.app-shell .activity-page-head h3{
+  margin:0!important;font-size:20px!important;font-weight:900!important;color:#831843!important;
+  -webkit-text-fill-color:#831843!important;line-height:1.5!important;
+}
+html:root:root:root body .app-shell.app-shell .activity-page-head p{
+  margin:0!important;font-size:12.5px!important;color:#9D3B63!important;-webkit-text-fill-color:#9D3B63!important;line-height:1.8!important;
+}
+html:root:root:root body .app-shell.app-shell .activity-unread-badge{
+  margin-inline-start:auto!important;display:grid!important;place-items:center!important;
+  min-width:26px!important;height:26px!important;padding:0 7px!important;border-radius:999px!important;
+  background:linear-gradient(135deg,#EC4899,#F97316)!important;color:#FFFFFF!important;
+  -webkit-text-fill-color:#FFFFFF!important;font-size:13px!important;font-weight:900!important;
+}
+html:root:root:root body .app-shell.app-shell .activity-group h4{
+  margin:16px 2px 8px!important;font-size:13.5px!important;font-weight:900!important;
+  color:#9D3B63!important;-webkit-text-fill-color:#9D3B63!important;
+}
+html:root:root:root body .app-shell.app-shell .activity-list{display:grid!important;gap:8px!important}
+html:root:root:root body .app-shell.app-shell .activity-empty{
+  display:grid!important;place-items:center!important;gap:7px!important;text-align:center!important;
+  padding:34px 18px!important;color:#9D3B63!important;
+}
+html:root:root:root body .app-shell.app-shell .activity-empty strong{font-size:15.5px!important;color:#831843!important}
+html:root:root:root body .app-shell.app-shell .activity-empty span{font-size:12.5px!important;line-height:1.9!important}
+
+/* ---- Dark ---- */
+:root[data-theme="dark"] body .app-shell.app-shell :is(.home-activity-card,.activity-page){
+  background:linear-gradient(150deg,#38202C,#33231C 55%,#1D3049)!important;
+  background-image:linear-gradient(150deg,#38202C,#33231C 55%,#1D3049)!important;
+  border-color:#DB2777!important;
+}
+:root[data-theme="dark"] body .app-shell.app-shell :is(.home-activity-heading h3,.activity-page-head h3,.activity-empty strong){
+  color:#FCE7F3!important;-webkit-text-fill-color:#FCE7F3!important;
+}
+:root[data-theme="dark"] body .app-shell.app-shell :is(.home-activity-heading p,.activity-page-head p,.activity-group h4){
+  color:#F9A8D4!important;-webkit-text-fill-color:#F9A8D4!important;
+}
+:root[data-theme="dark"] body .app-shell.app-shell :is(.home-activity-item,.activity-item){
+  background:#2E211C!important;border-color:#8A4A62!important;
+}
+:root[data-theme="dark"] body .app-shell.app-shell :is(.home-activity-item,.activity-item).author-ramin{border-color:#0284C7!important}
+:root[data-theme="dark"] body .app-shell.app-shell :is(.home-activity-copy,.activity-copy) strong{
+  color:#FFF7ED!important;-webkit-text-fill-color:#FFF7ED!important;
+}
+:root[data-theme="dark"] body .app-shell.app-shell :is(.home-activity-copy,.activity-copy) small{
+  color:#D8B8C8!important;-webkit-text-fill-color:#D8B8C8!important;
+}
+:root[data-theme="dark"] body .app-shell.app-shell .home-activity-empty{
+  background:#2E211C!important;border-color:#8A4A62!important;color:#F9A8D4!important;
+}
