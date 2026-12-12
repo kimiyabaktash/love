@@ -64,6 +64,7 @@ import './calendar-palette-scope.css'
 import './calendar-date-top.css'
 import './calendar-vivid.css'
 import './fun-no-lilac.css'
+import './letters-compact.css'
 
 class GlobalBoundary extends Component<{children:ReactNode},{failed:boolean;detail:string}>{
   state={failed:false,detail:''}
