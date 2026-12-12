@@ -1420,7 +1420,7 @@ export default function App() {
             <span><b>{tr('میلادی','Gregorian')}</b>{new Intl.DateTimeFormat('en-US-u-ca-gregory',{dateStyle:'full',timeZone:calendarTab==='work'&&workOwner==='Kimia'?'Asia/Tehran':'Asia/Tehran'}).format(selectedDateObj)}</span>
           </>}
         </div>
-        </div><button type="button" className="calendar-month-arrow" aria-label={tr('ماه بعد','Next month')} onClick={() => moveCalendarMonth(1)}><ChevronLeft size={19} aria-hidden="true"/></button></div><small className="calendar-swipe-hint">{tr('برای ماه قبل و بعد، تقویم را بکشید','Swipe the calendar for the previous or next month')}</small>
+        </div><button type="button" className="calendar-month-arrow" aria-label={tr('ماه بعد','Next month')} onClick={() => moveCalendarMonth(1)}><ChevronLeft size={19} aria-hidden="true"/></button></div>
       <div className="calendar-tabs calendar-tabs-top" role="tablist" aria-label={tr('انتخاب تقویم','Choose calendar')}>
         <button type="button" role="tab" aria-selected={calendarTab==='events'} className={calendarTab==='events'?'active':''} onClick={()=>setCalendarTab('events')}><CalendarDays size={17}/><span>{tr('رویداد دونفره','Couple events')}</span></button>
         <button type="button" role="tab" aria-selected={calendarTab==='period'} className={calendarTab==='period'?'active':''} onClick={()=>setCalendarTab('period')}><HeartPulse size={17}/><span>{tr('پریود و PMS','Period & PMS')}</span></button>
