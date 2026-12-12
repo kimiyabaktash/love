@@ -1,0 +1,20 @@
+/* Period & PMS sharing permissions live inside a collapsed settings accordion */
+.care-settings{margin:12px 0;border:1.5px solid #f9a8d4;border-radius:18px;background:linear-gradient(120deg,rgba(255,255,255,.72),rgba(255,241,246,.9));padding:0 14px;box-sizing:border-box;max-width:100%}
+.care-settings>summary{display:flex;align-items:center;gap:9px;cursor:pointer;list-style:none;padding:13px 2px;color:#9d174d;min-width:0}
+.care-settings>summary::-webkit-details-marker{display:none}
+.care-settings>summary b{flex:0 0 auto;font-size:15px}
+.care-settings-icon{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;flex:0 0 auto;border-radius:50%;background:linear-gradient(135deg,#fce7f3,#ffedd5);color:#be185d;border:1px solid #fbcfe8}
+.care-settings-count{flex:1;min-width:0;text-align:end;color:#9d4a6d;font-size:12px;font-weight:700;line-height:1.7}
+.care-settings-chevron{flex:0 0 auto;color:#db2777;font-size:18px;line-height:1;transition:transform .2s}
+.care-settings[open] .care-settings-chevron{transform:rotate(180deg)}
+.care-settings .care-toggles{margin:2px 0 14px}
+.care-settings .care-toggle{box-sizing:border-box;max-width:100%}
+.care-settings .care-toggle>div{min-width:0}
+.care-settings .care-switch{flex:0 0 auto}
+:root[data-theme="dark"] .care-settings{background:linear-gradient(120deg,rgba(70,32,52,.92),rgba(58,36,48,.92));border-color:#9d4a6d}
+:root[data-theme="dark"] .care-settings>summary{color:#fbcfe8}
+:root[data-theme="dark"] .care-settings-count{color:#f9a8d4}
+:root[data-theme="dark"] .care-settings-icon{background:rgba(255,255,255,.1);color:#f9a8d4;border-color:#9d4a6d}
+:root[data-theme="dark"] .care-settings .care-toggle{background:rgba(255,255,255,.08);border-color:#9d4a6d;color:#fdf2f8}
+:root[data-theme="dark"] .care-settings .care-toggle small{color:#f5c6da}
+@media (max-width:480px){.care-settings{padding:0 10px}.care-settings>summary{gap:7px}.care-settings-count{font-size:11px}}

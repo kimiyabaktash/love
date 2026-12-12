@@ -68,6 +68,7 @@ import './letters-compact.css'
 import './activity.css'
 import './calendar-no-color-shadow.css'
 import './letter-fonts.css'
+import './care-settings.css'
 
 class GlobalBoundary extends Component<{children:ReactNode},{failed:boolean;detail:string}>{
   state={failed:false,detail:''}

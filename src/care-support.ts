@@ -72,3 +72,44 @@ export function carePhaseLabel(phase: CarePhase, language: 'fa' | 'en'): string 
   if (language === 'en') return phase === 'period' ? 'Period days' : phase === 'pms' ? 'PMS days' : phase === 'approaching-pms' ? 'Approaching PMS' : 'Calm days'
   return phase === 'period' ? 'روزهای پریود 🌸' : phase === 'pms' ? 'روزهای PMS 🌷' : phase === 'approaching-pms' ? 'نزدیک شدن به PMS 🌿' : 'روزهای آرام 💗'
 }
+const KIMIA_MESSAGES: Record<Exclude<CarePhase, 'none'>, { fa: string[]; en: string[] }> = {
+  'approaching-pms': {
+    fa: [
+      'کیمیا جان، روزهای لطیف‌ترت نزدیک است 🌷 با خودت مهربان باش؛ رامین کنارت است و دلش پیش توست 💗',
+      'عزیزم، کم‌کم به روزهای PMS نزدیک می‌شوی؛ هر وقت دلت خواست استراحت کن و بدان تنها نیستی، رامین کنارت است 🌸',
+      'کیمیا جان، این روزها دلت لطیف‌تر می‌شود و اشکالی ندارد؛ یک چای گرم و کمی آرامش حق توست، رامین هم کنارت است 🍵💗',
+    ],
+    en: [
+      'Kimia, your more tender days are near 🌷 Be gentle with yourself; Ramin is right here with you 💗',
+      'You are approaching your PMS days; rest whenever you wish and know you are not alone — Ramin is with you 🌸',
+    ],
+  },
+  pms: {
+    fa: [
+      'کیمیا جان، روزهای PMS توست و دلت لطیف‌تر از همیشه است 🌷 با خودت مهربان باش؛ رامین کنارت است و دوستت دارد 💗',
+      'عزیزم، اگر امروز خسته‌تر یا حساس‌تری، هیچ اشکالی ندارد؛ استراحت کن و بدان رامین کنارت است 🌸',
+      'کیمیا جان، این روزها آرام‌تر پیش برو و به دلت گوش بده؛ یک چای و شیرینی و حسِ «کنارتم» رامین برای توست 🍵💞',
+    ],
+    en: [
+      'Kimia, these are your PMS days and your heart is extra tender 🌷 Be kind to yourself; Ramin is here and loves you 💗',
+      'If you feel more tired or sensitive today, that is completely okay; rest and know Ramin is with you 🌸',
+    ],
+  },
+  period: {
+    fa: [
+      'روزهای پریودت رسیده کیمیا جان 🌸 استراحت کن و به خودت مهربان باش؛ رامین کنارت است 💗',
+      'کیمیا جان، بدنت این روزها به استراحت نیاز دارد و دلت به مهربانی؛ هر دو حق توست و رامین کنارت است 🌹',
+      'عزیزم، در روزهای پریودت آرام‌تر پیش برو؛ یک چای گرم، کمی سکوت و حسِ «کنارتم» رامین برای توست 🍵💞',
+    ],
+    en: [
+      'Your period days are here, Kimia 🌸 Rest and be gentle with yourself; Ramin is right here with you 💗',
+      'Your body needs rest these days and your heart deserves kindness; both are yours, and Ramin is with you 🌹',
+    ],
+  },
+}
+
+export function careMessageForKimia(phase: CarePhase, language: 'fa' | 'en', daySeed: number): string {
+  if (phase === 'none') return language === 'fa' ? 'امروز خارج از بازه‌ی PMS و پریودی کیمیا جان 🌸 رامین کنارت است 💗' : 'You are outside your PMS and period window today, Kimia 🌸 Ramin is with you 💗'
+  const list = KIMIA_MESSAGES[phase][language]
+  return list[Math.abs(daySeed) % list.length]
+}
