@@ -1,0 +1,89 @@
+/* 1.0.262.0 — Kimia: «فونت داخل نامه امضای آخر نستعلیق باشه و بقیه
+   فونت نامه شبیه عکس باشه فونت های دیگه رو در متن نامه حذف کن».
+   Letter body/title/heading and the compose fields use bold Vazirmatn
+   (like her screenshot); the closing signature is always IranNastaliq.
+   No per-letter font choice: signature frame models keep their artwork
+   but no longer change the font, and old letters render the same way. */
+
+/* ---- Letter text: bold Vazirmatn everywhere ---- */
+html body .app-shell .letter-sheet .letter-sheet-heading span,
+html body .app-shell .letter-sheet .letter-sheet-heading time,
+html body .app-shell .letter-sheet h6,
+html body .app-shell .letter-sheet .letter-sheet-body,
+html body .app-shell .letter-sheet .letter-voice-note,
+html body .app-shell .letter-sheet .letter-photo-open span,
+html body .app-shell .letter-compose > input,
+html body .app-shell .letter-compose > textarea{
+  font-family:'Vazirmatn',Tahoma,sans-serif!important;
+  letter-spacing:0!important;
+}
+html body .app-shell .letter-sheet .letter-sheet-heading span,
+html body .app-shell .letter-sheet .letter-sheet-heading time{
+  font-size:clamp(12.5px,3.6vw,14px)!important;font-weight:800!important;
+  line-height:2!important;padding-block:2px!important;overflow:visible!important;
+}
+html body .app-shell .letter-sheet h6{
+  font-size:clamp(19px,5.4vw,23px)!important;font-weight:800!important;
+  line-height:1.9!important;padding-block:4px!important;margin-block:6px!important;
+  overflow:visible!important;overflow-wrap:anywhere!important;
+}
+html body .app-shell .letter-sheet .letter-sheet-body{
+  font-size:clamp(16px,4.5vw,17.5px)!important;font-weight:700!important;
+  line-height:2.15!important;text-align:justify!important;text-justify:inter-word;
+  white-space:pre-wrap!important;overflow-wrap:anywhere!important;overflow:visible!important;
+  background-image:none!important;padding-block:6px!important;
+}
+html body .app-shell .letter-sheet:not(.sheet-model-night) .letter-sheet-body{
+  color:#3B1230!important;-webkit-text-fill-color:#3B1230!important;opacity:1!important;
+}
+html body .app-shell .letter-sheet.sheet-model-night .letter-sheet-body{
+  color:#FFF3F8!important;-webkit-text-fill-color:#FFF3F8!important;opacity:1!important;
+}
+html body .app-shell .letter-sheet .letter-voice-note,
+html body .app-shell .letter-sheet .letter-photo-open span{
+  font-size:14px!important;font-weight:700!important;line-height:2!important;overflow:visible!important;
+}
+html body .app-shell .letter-compose > input{
+  font-size:16px!important;font-weight:800!important;line-height:1.9!important;
+}
+html body .app-shell .letter-compose > textarea{
+  font-size:16.5px!important;font-weight:700!important;line-height:2.1!important;
+}
+
+/* ---- Closing signature: IranNastaliq only, every frame model ---- */
+html body .app-shell .letter-sheet .letter-signoff-phrase,
+html body .app-shell .letter-sheet .letter-signoff-hand,
+html body .app-shell .signature-preview-paper em,
+html body .app-shell .signature-preview-paper .signature-preview-hand{
+  font-family:'IranNastaliq','Noto Nastaliq Urdu',serif!important;
+  letter-spacing:0!important;font-weight:400!important;
+}
+html body .app-shell .letter-sheet .letter-sheet-signoff{
+  overflow:visible!important;padding-block:6px!important;
+}
+html body .app-shell .letter-sheet .letter-signoff-inner{
+  overflow:visible!important;align-items:center!important;
+  padding-block:10px!important;
+}
+html body .app-shell .letter-sheet .letter-signoff-phrase{
+  font-size:clamp(18px,5vw,21px)!important;line-height:2.3!important;
+  padding-block:4px!important;overflow:visible!important;overflow-wrap:anywhere!important;
+}
+html body .app-shell .letter-sheet .letter-signoff-hand{
+  font-size:clamp(26px,7.2vw,32px)!important;line-height:2.3!important;
+  padding-block:4px!important;overflow:visible!important;white-space:nowrap!important;
+}
+html body .app-shell .signature-preview-paper{overflow:visible!important}
+html body .app-shell .signature-preview-inner{overflow:visible!important;padding-block:8px!important}
+html body .app-shell .signature-preview-paper em{
+  font-size:15px!important;line-height:2.2!important;overflow:visible!important;
+}
+html body .app-shell .signature-preview-paper .signature-preview-hand{
+  font-size:21px!important;line-height:2.2!important;overflow:visible!important;white-space:nowrap!important;
+}
+@media(max-width:420px){
+  html body .app-shell .letter-sheet .letter-signoff-phrase{font-size:17px!important}
+  html body .app-shell .letter-sheet .letter-signoff-hand{font-size:25px!important}
+  html body .app-shell .signature-preview-paper em{font-size:14px!important}
+  html body .app-shell .signature-preview-paper .signature-preview-hand{font-size:19px!important}
+}
