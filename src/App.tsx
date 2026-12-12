@@ -6,7 +6,7 @@ import { HAFEZ_FALS, dailyHafezIndex } from './hafez-fal'
 import { HAFEZ_ORNAMENTS } from './hafez-ornaments'
 import { STICKERS, STICKER_CATEGORIES, stickerById, type StickerCategoryId, type StickerDef } from './sticker-manifest'
 import { deleteVaultSticker, exportStickerPack, importStickerImages, importStickerPack, loadVault } from './sticker-vault'
-import { Component, Fragment, useEffect, useMemo, useRef, useState, type ReactNode, type SetStateAction } from 'react'
+import { Component, Fragment, useEffect, useMemo, useRef, useState, type ReactNode, type SetStateAction, type TouchEvent as ReactTouchEvent, type MouseEvent as ReactMouseEvent } from 'react'
 import { Heart, Home, Smile, Images, Music2, Sparkles, Check, CalendarDays, Wallet, Settings, HeartPulse, Copy, MessageCircle, Plus, Cloud, CloudOff, Send, BookHeart, Trash2, Pencil, X, ChevronLeft, ChevronRight, Gift, ImagePlus, Gamepad2, Sparkles as SparklesIcon, BriefcaseBusiness, Dices, RotateCw, MoreVertical, Feather } from 'lucide-react'
 import { openDB } from 'idb'
 import type { LocalState, PeriodCycle, QuizQuestion, WorkEvent } from './types'
@@ -367,6 +367,8 @@ export default function App() {
   const [memorySearch, setMemorySearch] = useState('')
   const [albumFlip, setAlbumFlip] = useState<'next'|'prev'>('next')
   const albumTouch = useRef<number | null>(null)
+  const calendarTouchStart = useRef<{ x: number; y: number } | null>(null)
+  const calendarSwipeSuppressUntil = useRef(0)
   const [activeSeason, setActiveSeason] = useState<AlbumSeason>(()=>albumSeasonOf(new Date().toISOString()))
   const [memoryRating, setMemoryRating] = useState(5)
   const [memoryDate, setMemoryDate] = useState(()=>new Date().toISOString().slice(0,10))
@@ -748,11 +750,43 @@ export default function App() {
     if (series.timeZone) setWorkEntryZone(series.timeZone)
   }
   const moveCalendarMonth = (direction: number) => {
-    const next = new Date(monthStart)
-    next.setDate(next.getDate() + (direction > 0 ? 40 : -1))
+    // Land in the neighbouring displayed month (Persian or Gregorian) and
+    // keep the same day number selected, capped at that month's length, so
+    // the date box at the top always matches the grid below it.
+    const calendar = calendarMode === 'persian' ? 'persian' : 'gregory'
+    const probe = new Date(monthStart)
+    probe.setDate(probe.getDate() + (direction > 0 ? 40 : -1))
+    const targetStart = calendarMode === 'persian' ? getPersianMonthStart(probe) : new Date(probe.getFullYear(), probe.getMonth(), 1)
+    const first = calendarParts(targetStart, calendar)
+    let monthLength = 0
+    const cursor = new Date(targetStart)
+    while (calendarParts(cursor, calendar).month === first.month && calendarParts(cursor, calendar).year === first.year) { monthLength += 1; cursor.setDate(cursor.getDate() + 1) }
+    const desiredDay = Math.min(calendarParts(selectedDateObj, calendar).day, monthLength)
+    const next = new Date(targetStart)
+    next.setDate(next.getDate() + desiredDay - 1)
     setCalendarAnchor(next)
     setSelectedCalendarDate(localDateKey(next))
   }
+  // Swipe on the calendar itself changes the month: in RTL a leftward
+  // swipe goes to the next month and a rightward swipe to the previous
+  // one, matching the arrow buttons. Vertical scrolling stays free
+  // (touch-action: pan-y) and the click after a swipe is suppressed so
+  // no day gets selected by accident.
+  const calendarSwipeStart = (event: ReactTouchEvent) => { const touch = event.touches[0]; if (touch) calendarTouchStart.current = { x: touch.clientX, y: touch.clientY } }
+  const calendarSwipeEnd = (event: ReactTouchEvent) => {
+    const start = calendarTouchStart.current
+    calendarTouchStart.current = null
+    const touch = event.changedTouches[0]
+    if (!start || !touch) return
+    const dx = touch.clientX - start.x, dy = touch.clientY - start.y
+    if (Math.abs(dx) >= 56 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      calendarSwipeSuppressUntil.current = Date.now() + 450
+      moveCalendarMonth(dx < 0 ? 1 : -1)
+    }
+  }
+  const calendarSwipeCancel = () => { calendarTouchStart.current = null }
+  const calendarSwipeClickGuard = (event: ReactMouseEvent) => { if (Date.now() < calendarSwipeSuppressUntil.current) { event.preventDefault(); event.stopPropagation() } }
+  const calendarSwipeHandlers = { onTouchStart: calendarSwipeStart, onTouchEnd: calendarSwipeEnd, onTouchCancel: calendarSwipeCancel, onClickCapture: calendarSwipeClickGuard }
   const todayCalendarKey = localDateKey(new Date(nowTick))
   const jumpToToday = () => { const now = new Date(); setCalendarAnchor(now); setSelectedCalendarDate(localDateKey(now)); setNowTick(now.getTime()) }
   const addMood = (owner: 'Kimia'|'Ramin', emoji: string, label: string) => {
@@ -1351,14 +1385,25 @@ export default function App() {
     </div>}
     </section>}
     {section === 'dates' && <section className={`content-card calendar-card calendar-palette-${calendarTab}`}>
-      <div className={`calendar-head calendar-head-${calendarTab}`}><div className="calendar-title-row"><h3>{tr('تقویم ما','Our Calendar')}</h3><button type="button" className={'calendar-today-button'+(selectedCalendarDate===todayCalendarKey?' is-today':'')} onClick={jumpToToday} aria-label={tr('پرش به امروز','Jump to today')} title={tr('پرش به امروز','Jump to today')}>📍 {tr('امروز','Today')}</button><div className="calendar-mode-switch" role="group" aria-label={tr('مبنای تقویم','Calendar system')}><button type="button" className={calendarMode==='persian'?'active':''} aria-pressed={calendarMode==='persian'} onClick={()=>changeCalendarMode('persian')}>شمسی</button><button type="button" className={calendarMode==='gregorian'?'active':''} aria-pressed={calendarMode==='gregorian'} onClick={()=>changeCalendarMode('gregorian')}>میلادی</button></div></div><div className="calendar-month-nav"><button type="button" aria-label={tr('ماه قبل','Previous month')} onClick={() => moveCalendarMonth(-1)}><ChevronRight size={19} aria-hidden="true"/></button><strong><span className="calendar-month-primary">{calendarMode==='persian'?persianDate(monthStart,{month:'long',year:'numeric'}):new Intl.DateTimeFormat(language==='fa'?'fa-IR-u-ca-gregory-nu-latn':'en-US-u-ca-gregory',{month:'long',year:'numeric'}).format(monthStart)}</span></strong><button type="button" aria-label={tr('ماه بعد','Next month')} onClick={() => moveCalendarMonth(1)}><ChevronLeft size={19} aria-hidden="true"/></button></div>
+      <div className={`calendar-head calendar-head-${calendarTab}`}><div className="calendar-title-row"><h3>{tr('تقویم ما','Our Calendar')}</h3><button type="button" className={'calendar-today-button'+(selectedCalendarDate===todayCalendarKey?' is-today':'')} onClick={jumpToToday} aria-label={tr('پرش به امروز','Jump to today')} title={tr('پرش به امروز','Jump to today')}>📍 {tr('امروز','Today')}</button><div className="calendar-mode-switch" role="group" aria-label={tr('مبنای تقویم','Calendar system')}><button type="button" className={calendarMode==='persian'?'active':''} aria-pressed={calendarMode==='persian'} onClick={()=>changeCalendarMode('persian')}>شمسی</button><button type="button" className={calendarMode==='gregorian'?'active':''} aria-pressed={calendarMode==='gregorian'} onClick={()=>changeCalendarMode('gregorian')}>میلادی</button></div></div><div className="calendar-date-top"><button type="button" className="calendar-month-arrow" aria-label={tr('ماه قبل','Previous month')} onClick={() => moveCalendarMonth(-1)}><ChevronRight size={19} aria-hidden="true"/></button><div className="calendar-selected-date calendar-selected-date-top">
+        <div className="calendar-selected-head"><span className="calendar-weekday-chip">{calendarTab==='work'&&workOwner==='Ramin'?new Intl.DateTimeFormat('en-CA',{weekday:'long',timeZone:'America/Regina'}).format(selectedDateObj):calendarMode==='gregorian'?new Intl.DateTimeFormat(language==='fa'?'fa-IR-u-ca-gregory-nu-latn':'en-CA-u-ca-gregory',{weekday:'long'}).format(selectedDateObj):persianDate(selectedDateObj,{weekday:'long'})}</span><strong>{calendarTab==='work'&&workOwner==='Ramin'?new Intl.DateTimeFormat('en-CA-u-ca-gregory',{month:'long',day:'numeric',year:'numeric',timeZone:'America/Regina'}).format(selectedDateObj):calendarMode==='gregorian'?new Intl.DateTimeFormat(language==='fa'?'fa-IR-u-ca-gregory-nu-latn':'en-CA-u-ca-gregory',{month:'long',day:'numeric',year:'numeric'}).format(selectedDateObj):persianDate(selectedDateObj,{day:'numeric',month:'long',year:'numeric'})}</strong></div>
+        <div className="calendar-date-references">
+          {(calendarTab==='work'&&workOwner==='Ramin')||calendarMode==='gregorian'?<>
+            <span><b>{tr('شمسی','Solar Hijri')}</b>{persianDate(selectedDateObj,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</span>
+            <span><b>{tr('قمری','Lunar')}</b>{new Intl.DateTimeFormat('fa-IR-u-ca-islamic-umalqura',{dateStyle:'full'}).format(selectedDateObj)}</span>
+          </>:<>
+            <span><b>{tr('قمری','Lunar')}</b>{new Intl.DateTimeFormat('fa-IR-u-ca-islamic-umalqura',{dateStyle:'full'}).format(selectedDateObj)}</span>
+            <span><b>{tr('میلادی','Gregorian')}</b>{new Intl.DateTimeFormat('en-US-u-ca-gregory',{dateStyle:'full',timeZone:calendarTab==='work'&&workOwner==='Kimia'?'Asia/Tehran':'Asia/Tehran'}).format(selectedDateObj)}</span>
+          </>}
+        </div>
+        </div><button type="button" className="calendar-month-arrow" aria-label={tr('ماه بعد','Next month')} onClick={() => moveCalendarMonth(1)}><ChevronLeft size={19} aria-hidden="true"/></button></div><small className="calendar-swipe-hint">{tr('برای ماه قبل و بعد، تقویم را بکشید','Swipe the calendar for the previous or next month')}</small>
       <div className="calendar-tabs calendar-tabs-top" role="tablist" aria-label={tr('انتخاب تقویم','Choose calendar')}>
         <button type="button" role="tab" aria-selected={calendarTab==='events'} className={calendarTab==='events'?'active':''} onClick={()=>setCalendarTab('events')}><CalendarDays size={17}/><span>{tr('رویداد دونفره','Couple events')}</span></button>
         <button type="button" role="tab" aria-selected={calendarTab==='period'} className={calendarTab==='period'?'active':''} onClick={()=>setCalendarTab('period')}><HeartPulse size={17}/><span>{tr('پریود و PMS','Period & PMS')}</span></button>
         <button type="button" role="tab" aria-selected={calendarTab==='work'} className={calendarTab==='work'?'active':''} onClick={()=>setCalendarTab('work')}><BriefcaseBusiness size={17}/><span>{tr('کار و جلسه','Work & meetings')}</span></button>
       </div></div>
-      <div className="calendar-weekdays" dir={calendarMode==='persian'?'rtl':'ltr'}>{(calendarMode==='persian'?['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه']:['Mon','Tue','Wed','Thu','Fri','Sat','Sun']).map((day,index)=><span key={index}>{day}</span>)}</div>
-      <div className="calendar-grid" dir={calendarMode==='persian'?'rtl':'ltr'}>
+      <div className="calendar-weekdays" dir={calendarMode==='persian'?'rtl':'ltr'} {...calendarSwipeHandlers}>{(calendarMode==='persian'?['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه']:['Mon','Tue','Wed','Thu','Fri','Sat','Sun']).map((day,index)=><span key={index}>{day}</span>)}</div>
+      <div className="calendar-grid" dir={calendarMode==='persian'?'rtl':'ltr'} {...calendarSwipeHandlers}>
         {Array.from({ length: monthCells.offset }, (_, index) => <span className="calendar-blank" key={'blank-'+index}/>)}
         {monthCells.days.map((day) => {
           const iso=localDateKey(day), selected=iso===selectedCalendarDate, isToday=iso===todayCalendarKey, hasEvents=calendarTab==='events'&&(data.events??[]).some((event)=>eventLocalDate(event)===iso), hasWork=calendarTab==='work'&&(data.workEvents??[]).some((event)=>!!workOccurrence(event,iso))
@@ -1371,17 +1416,7 @@ export default function App() {
         })}
       </div>
       <div className="calendar-legend"><span className="legend-today"><i className="dot-today"/> {tr('امروز','Today')}</span>{calendarTab==='events'?<span><i className="dot-event"/> {tr('رویداد','Event')}</span>:calendarTab==='work'?<span><i className="dot-work"/> {tr('کار/جلسه','Work')}</span>:displayPeriodCycles.length?<><span><i className="dot-period"/> {tr('پریود','Period')}</span><span><i className="dot-pms"/> PMS</span></>:null}</div>
-      <div className="calendar-selected-date">
-        <div className="calendar-selected-head"><span className="calendar-weekday-chip">{calendarTab==='work'&&workOwner==='Ramin'?new Intl.DateTimeFormat('en-CA',{weekday:'long',timeZone:'America/Regina'}).format(selectedDateObj):calendarMode==='gregorian'?new Intl.DateTimeFormat(language==='fa'?'fa-IR-u-ca-gregory-nu-latn':'en-CA-u-ca-gregory',{weekday:'long'}).format(selectedDateObj):persianDate(selectedDateObj,{weekday:'long'})}</span><strong>{calendarTab==='work'&&workOwner==='Ramin'?new Intl.DateTimeFormat('en-CA-u-ca-gregory',{month:'long',day:'numeric',year:'numeric',timeZone:'America/Regina'}).format(selectedDateObj):calendarMode==='gregorian'?new Intl.DateTimeFormat(language==='fa'?'fa-IR-u-ca-gregory-nu-latn':'en-CA-u-ca-gregory',{month:'long',day:'numeric',year:'numeric'}).format(selectedDateObj):persianDate(selectedDateObj,{day:'numeric',month:'long',year:'numeric'})}</strong></div>
-        <div className="calendar-date-references">
-          {(calendarTab==='work'&&workOwner==='Ramin')||calendarMode==='gregorian'?<>
-            <span><b>{tr('شمسی','Solar Hijri')}</b>{persianDate(selectedDateObj,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</span>
-            <span><b>{tr('قمری','Lunar')}</b>{new Intl.DateTimeFormat('fa-IR-u-ca-islamic-umalqura',{dateStyle:'full'}).format(selectedDateObj)}</span>
-          </>:<>
-            <span><b>{tr('قمری','Lunar')}</b>{new Intl.DateTimeFormat('fa-IR-u-ca-islamic-umalqura',{dateStyle:'full'}).format(selectedDateObj)}</span>
-            <span><b>{tr('میلادی','Gregorian')}</b>{new Intl.DateTimeFormat('en-US-u-ca-gregory',{dateStyle:'full',timeZone:calendarTab==='work'&&workOwner==='Kimia'?'Asia/Tehran':'Asia/Tehran'}).format(selectedDateObj)}</span>
-          </>}
-        </div>
+      <div className="calendar-selected-date calendar-clocks-only">
         <div className="dual-clock" aria-label={tr('ساعت هر دو شهر','Time in both cities')}><span className="dual-clock-city dual-clock-kimia"><small>🩷 {tr('اصفهان','Isfahan')}</small><b dir={language==='fa'?'rtl':'ltr'}>{formatLocalTime(new Date(nowTick).toISOString(),'',TEHRAN_TZ,language==='fa'?'fa-IR':'en-CA')}</b></span><span className="dual-clock-diff">{tr('اختلاف','Difference')} {Math.abs(tzOffsetHours(TEHRAN_TZ,new Date(nowTick))-tzOffsetHours(REGINA_TZ,new Date(nowTick))).toLocaleString(language==='fa'?'fa-IR':'en-CA')} {tr('ساعت','hours')}</span><span className="dual-clock-city dual-clock-ramin"><small>🩵 {tr('رجاینا','Regina')}</small><b dir={language==='fa'?'rtl':'ltr'}>{formatLocalTime(new Date(nowTick).toISOString(),'',REGINA_TZ,language==='fa'?'fa-IR':'en-CA')}</b></span></div>
       </div>
       {calendarTab==='events' && <div className="calendar-tab-panel" role="tabpanel">
