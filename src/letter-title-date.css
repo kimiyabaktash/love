@@ -1,0 +1,71 @@
+/* 1.0.265.0 — Kimia: title at the top of the letter sheet where the big
+   date capsule was; small Jalali + Gregorian date with the time under
+   the signature, e.g. «۲۱ آذر ۱۴۰۵ · 12 December 2026 · ساعت ۰۲:۳۴».
+   Imported last so it outranks the older heading/date-capsule layers.
+   Body stays bold Vazirmatn and the signature IranNastaliq (1.0.262.0). */
+
+/* Romantic sheet header stays, without the date capsule. */
+html body .app-shell .letter-sheet .letter-sheet-heading{
+  display:flex!important;flex-direction:column!important;align-items:center!important;
+  justify-content:center!important;gap:2px!important;text-align:center!important;
+  padding-inline:44px!important;box-sizing:border-box!important;min-height:0!important;
+}
+html body .app-shell .letter-sheet .letter-sheet-heading span{
+  text-align:center!important;overflow-wrap:anywhere!important;
+}
+
+/* Letter title: top of the sheet, clear of the corner ornaments. */
+html body .app-shell .letter-sheet h6.letter-sheet-title{
+  font-family:'Vazirmatn',Tahoma,sans-serif!important;
+  font-size:clamp(20px,5.6vw,24px)!important;font-weight:800!important;
+  line-height:1.9!important;letter-spacing:0!important;
+  text-align:center!important;margin:8px auto 12px!important;
+  padding-inline:44px!important;box-sizing:border-box!important;
+  max-width:100%!important;overflow:visible!important;overflow-wrap:anywhere!important;
+}
+html body .app-shell .letter-sheet:not(.sheet-model-night) h6.letter-sheet-title{
+  color:#9D174D!important;-webkit-text-fill-color:#9D174D!important;opacity:1!important;
+}
+html body .app-shell .letter-sheet.sheet-ramin:not(.sheet-model-night) h6.letter-sheet-title{
+  color:#075985!important;-webkit-text-fill-color:#075985!important;
+}
+html body .app-shell .letter-sheet.sheet-model-night h6.letter-sheet-title{
+  color:#FFF3F8!important;-webkit-text-fill-color:#FFF3F8!important;opacity:1!important;
+}
+
+/* Small date + time under the signature — delicate, no big capsule. */
+html body .app-shell .letter-sheet .letter-sheet-date{
+  display:block!important;text-align:center!important;
+  font-family:'Vazirmatn',Tahoma,sans-serif!important;
+  font-size:clamp(11px,3.2vw,12.5px)!important;font-weight:600!important;line-height:1.9!important;white-space:nowrap!important;
+  letter-spacing:0!important;margin:2px auto 0!important;
+  padding:0 8px!important;box-sizing:border-box!important;max-width:100%!important;
+  background:none!important;border:0!important;box-shadow:none!important;
+  overflow-wrap:anywhere!important;
+}
+html body .app-shell .letter-sheet:not(.sheet-model-night) .letter-sheet-date{
+  color:#8A6B78!important;-webkit-text-fill-color:#8A6B78!important;opacity:1!important;
+}
+html body .app-shell .letter-sheet.sheet-model-night .letter-sheet-date{
+  color:#FDE8F3!important;-webkit-text-fill-color:#FDE8F3!important;opacity:1!important;
+}
+
+/* Dark mode: the sheet stays light paper with dark ink (night sheet
+   keeps its light text), so title and footer date stay readable. */
+:root[data-theme="dark"] body .app-shell .letter-sheet:not(.sheet-model-night) h6.letter-sheet-title{
+  color:#9D174D!important;-webkit-text-fill-color:#9D174D!important;
+}
+:root[data-theme="dark"] body .app-shell .letter-sheet.sheet-ramin:not(.sheet-model-night) h6.letter-sheet-title{
+  color:#075985!important;-webkit-text-fill-color:#075985!important;
+}
+:root[data-theme="dark"] body .app-shell .letter-sheet:not(.sheet-model-night) .letter-sheet-date{
+  color:#8A6B78!important;-webkit-text-fill-color:#8A6B78!important;
+}
+:root[data-theme="dark"] body .app-shell .letter-sheet.sheet-model-night :is(h6.letter-sheet-title,.letter-sheet-date){
+  color:#FFF3F8!important;-webkit-text-fill-color:#FFF3F8!important;
+}
+
+@media(max-width:420px){
+  html body .app-shell .letter-sheet .letter-sheet-heading,
+  html body .app-shell .letter-sheet h6.letter-sheet-title{padding-inline:32px!important}
+}
