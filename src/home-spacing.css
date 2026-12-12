@@ -33,3 +33,18 @@ html:root:root body .app-shell.app-shell.home-view .home-dual-clock{
   margin:0 0 10px!important}
 html:root:root body .app-shell.app-shell.home-view :is(.home-activity-card,.home-relationship-summary,.home-album-preview){
   margin-top:0!important;margin-bottom:12px!important}
+
+/* 1.0.271.0 — Kimia: «الان زیادی چسبیده شد». Balanced gap: fal card to
+   «خانه‌ی عشق» heading back to ~17px (between the old distant 29px and
+   the too-tight 8px of 1.0.270.0); clocks/activity keep a tidy rhythm.
+   Same ultra-specific selectors so it wins in every theme. */
+html:root:root body .app-shell.app-shell.home-view .section-heading.home-page-heading{
+  margin:17px 2px 10px!important}
+html:root:root body .app-shell.app-shell.home-view .home-page-heading h2{
+  line-height:1.5!important}
+html:root:root body .app-shell.app-shell.home-view .home-page-heading .today{
+  margin-top:3px!important}
+html:root:root body .app-shell.app-shell.home-view .home-dual-clock{
+  margin:0 0 12px!important}
+html:root:root body .app-shell.app-shell.home-view :is(.home-activity-card,.home-relationship-summary,.home-album-preview){
+  margin-bottom:14px!important}
