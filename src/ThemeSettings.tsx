@@ -38,14 +38,14 @@ function applyTheme(theme:ThemeConfig) {
   const root=document.documentElement
   const dark=theme.darkMode
   const values={
-    '--bg-app':dark?'#12101C':theme.bgApp,
-    '--bg-surface':dark?'#1A1728':theme.bgSurface,
-    '--bg-subtle':dark?'#282238':theme.bgSubtle,
+    '--bg-app':dark?'#1C111D':theme.bgApp,
+    '--bg-surface':dark?'#2B1C2E':theme.bgSurface,
+    '--bg-subtle':dark?'#35243A':theme.bgSubtle,
     '--accent-primary':theme.accentPrimary,
     '--accent-secondary':theme.accentSecondary,
-    '--border-soft':dark?'#393149':theme.borderSoft,
-    '--text-primary':dark?'#F3EDF5':theme.textPrimary,
-    '--text-muted':dark?'#B9AFBE':theme.textMuted,
+    '--border-soft':dark?'#553D57':theme.borderSoft,
+    '--text-primary':dark?'#FFF6F9':theme.textPrimary,
+    '--text-muted':dark?'#E9D2E0':theme.textMuted,
   }
   Object.entries(values).forEach(([key,value])=>root.style.setProperty(key,value))
   // Section palettes are global design tokens, never derived from the active profile or local accent picker.
