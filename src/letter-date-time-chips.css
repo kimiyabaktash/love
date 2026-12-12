@@ -1,0 +1,67 @@
+/* 1.0.274.0 — Kimia: «تاریخ و ساعت رو متناسب تنظیم کن تاریخ جدا و
+   ساعت بخش جدا نوشته بشه». On the closed envelope card the date and
+   the time are two separate, balanced chips side by side instead of
+   one giant capsule with an ugly broken line. Imported last. */
+
+html body .app-shell .love-postcard .postcard-chips{
+  display:flex!important;flex-wrap:wrap!important;align-items:stretch!important;
+  justify-content:center!important;gap:8px!important;width:100%!important;
+  box-sizing:border-box!important;
+}
+html body .app-shell .love-postcard .postcard-chip-date,
+html body .app-shell .love-postcard .postcard-chip-time{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  gap:6px!important;min-width:0!important;min-height:40px!important;
+  padding:8px 12px!important;border-radius:999px!important;
+  background:#FFFFFF!important;border:1.5px solid #F3C6D8!important;
+  color:#831843!important;-webkit-text-fill-color:#831843!important;
+  font-size:clamp(12px,3.4vw,13.5px)!important;font-weight:850!important;
+  line-height:1.5!important;white-space:nowrap!important;
+  overflow:hidden!important;text-overflow:clip!important;
+  opacity:1!important;box-shadow:none!important;box-sizing:border-box!important;
+}
+html body .app-shell .love-postcard .postcard-chip-date{
+  flex:1.7 1 190px!important;order:1!important;
+}
+html body .app-shell .love-postcard .postcard-chip-time{
+  flex:1 1 112px!important;order:2!important;
+  background:linear-gradient(120deg,#FFF7ED,#FFEDD5)!important;
+  border-color:#FDBA74!important;
+  color:#9A3412!important;-webkit-text-fill-color:#9A3412!important;
+}
+html body .app-shell .love-postcard.postcard-ramin .postcard-chip-date{
+  border-color:#9ADCFB!important;color:#075985!important;
+  -webkit-text-fill-color:#075985!important;
+}
+html body .app-shell .love-postcard .postcard-chip-date time,
+html body .app-shell .love-postcard .postcard-chip-time time{
+  direction:rtl!important;unicode-bidi:isolate!important;
+  font-variant-numeric:tabular-nums!important;text-align:center!important;
+  color:inherit!important;-webkit-text-fill-color:inherit!important;opacity:1!important;
+}
+html body .app-shell .love-postcard .postcard-chip-sender{
+  flex:0 1 auto!important;order:3!important;min-height:40px!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+}
+/* Very narrow phones: two compact stacked rows, still separate. */
+@media(max-width:360px){
+  html body .app-shell .love-postcard .postcard-chip-date,
+  html body .app-shell .love-postcard .postcard-chip-time{
+    flex:1 1 100%!important;
+  }
+}
+
+/* Dark mode: both chips stay readable. */
+:root[data-theme="dark"] body .app-shell .love-postcard .postcard-chip-date{
+  background:#2E211C!important;border-color:#DB2777!important;
+  color:#FCE7F3!important;-webkit-text-fill-color:#FCE7F3!important;
+}
+:root[data-theme="dark"] body .app-shell .love-postcard.postcard-ramin .postcard-chip-date{
+  border-color:#0284C7!important;color:#E0F2FE!important;
+  -webkit-text-fill-color:#E0F2FE!important;
+}
+:root[data-theme="dark"] body .app-shell .love-postcard .postcard-chip-time{
+  background:linear-gradient(120deg,#431407,#7C2D12)!important;
+  border-color:#FB923C!important;
+  color:#FFEDD5!important;-webkit-text-fill-color:#FFEDD5!important;
+}
