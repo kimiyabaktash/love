@@ -1,0 +1,299 @@
+/* 1.0.258.0 — no dull purple/lilac anywhere in بازی و سرگرمی (Kimia
+   screenshot 1000069486): the lilac strip behind «نظر رامین», lilac frames
+   around the writing boxes and every dull lilac layer in the three fun
+   sub-sections are removed. Each sub-section keeps its own sharp pastel
+   identity: quiz pink-peach, wheel cream-rainbow, dispute mint-sky.
+   Kimia's opinion stays pink, Ramin's sky blue, with no lilac bar or frame
+   between them. Imported last; specificity beats the old lilac layers
+   (fun-soft, fun-wheel, opinion-themes, generated themes). Logic untouched. */
+
+:root[data-section-theme="questions"]{
+  --section-gradient:linear-gradient(120deg,#FBCFE8 0%,#FED7AA 55%,#FDE68A 100%)!important;
+  --section-soft:#FFF0F7!important;--section-soft-2:#FFF7ED!important;
+  --section-border:rgba(244,114,182,.35)!important;
+}
+:root[data-section-theme="games"]{
+  --section-gradient:linear-gradient(120deg,#FDE68A 0%,#FDBA74 45%,#F9A8D4 100%)!important;
+  --section-soft:#FFFBEB!important;--section-soft-2:#FFF0F7!important;
+  --section-border:rgba(245,158,11,.35)!important;
+}
+:root[data-section-theme="conflict"]{
+  --section-gradient:linear-gradient(120deg,#A7F3D0 0%,#BAE6FD 100%)!important;
+  --section-soft:#ECFDF5!important;--section-soft-2:#EFF9FF!important;
+  --section-border:rgba(52,211,153,.38)!important;
+}
+
+/* ---- Whole fun container + hero + sub-tabs ---- */
+html:root:root:root body .app-shell.app-shell section.couple-fun{
+  background:linear-gradient(150deg,#FFFBEB 0%,#FFF1F7 34%,#ECFDF5 68%,#EFF9FF 100%)!important;
+  background-image:linear-gradient(150deg,#FFFBEB 0%,#FFF1F7 34%,#ECFDF5 68%,#EFF9FF 100%)!important;
+  border:1.5px solid #F5D9A8!important;color:#3A2430!important;
+}
+html:root:root:root body .app-shell.app-shell .couple-fun .fun-hero{
+  background:linear-gradient(115deg,#FBCFE8 0%,#FED7AA 34%,#FEF3C7 54%,#BBF7D0 76%,#BAE6FD 100%)!important;
+  background-image:linear-gradient(115deg,#FBCFE8 0%,#FED7AA 34%,#FEF3C7 54%,#BBF7D0 76%,#BAE6FD 100%)!important;
+  border:1.5px solid #F5C6A8!important;color:#3A2430!important;
+}
+html:root:root:root body .app-shell.app-shell .couple-fun .fun-main-tabs{
+  background:rgba(255,255,255,.72)!important;border:1.5px solid #F5D9A8!important;
+}
+html:root:root:root body .app-shell.app-shell .couple-fun .fun-main-tabs .quiz-tab{
+  background:linear-gradient(120deg,#FFF0F7,#FCE7F3)!important;border-color:#F3C6D8!important;
+  color:#831843!important;-webkit-text-fill-color:#831843!important;
+}
+html:root:root:root body .app-shell.app-shell .couple-fun .fun-main-tabs .quiz-tab.active{
+  background:linear-gradient(120deg,#F9A8D4,#FDBA74)!important;
+  background-image:linear-gradient(120deg,#F9A8D4,#FDBA74)!important;
+  border-color:#EC4899!important;color:#831843!important;-webkit-text-fill-color:#831843!important;
+  box-shadow:0 0 0 2px rgba(236,72,153,.35),0 8px 18px rgba(244,114,182,.30)!important;
+}
+html:root:root:root body .app-shell.app-shell .couple-fun .fun-main-tabs .wheel-tab.active{
+  background:linear-gradient(120deg,#FDE68A,#FDBA74 60%,#F9A8D4)!important;
+  background-image:linear-gradient(120deg,#FDE68A,#FDBA74 60%,#F9A8D4)!important;
+  border-color:#F59E0B!important;color:#7C2D12!important;-webkit-text-fill-color:#7C2D12!important;
+}
+html:root:root:root body .app-shell.app-shell .couple-fun .fun-main-tabs .dispute-tab.active{
+  background:linear-gradient(120deg,#6EE7B7,#7DD3FC)!important;
+  background-image:linear-gradient(120deg,#6EE7B7,#7DD3FC)!important;
+  border-color:#10B981!important;color:#064E3B!important;-webkit-text-fill-color:#064E3B!important;
+}
+
+/* ---- Panels: each sub-section its own pastel ---- */
+html:root:root:root body .app-shell.app-shell .couple-fun .couples-quiz{
+  background:linear-gradient(155deg,#FFF5F9,#FFF1F7 55%,#FFF7ED)!important;
+  background-image:linear-gradient(155deg,#FFF5F9,#FFF1F7 55%,#FFF7ED)!important;
+  border:1.5px solid #F3C6D8!important;border-radius:22px!important;
+}
+html:root:root:root body .app-shell.app-shell .couple-fun .wheel-section{
+  background:linear-gradient(155deg,#FFFBEB,#FFF7ED 45%,#FFF1F7 80%,#ECFDF5)!important;
+  background-image:linear-gradient(155deg,#FFFBEB,#FFF7ED 45%,#FFF1F7 80%,#ECFDF5)!important;
+  border:1.5px solid #F5D9A8!important;border-radius:22px!important;
+}
+html:root:root:root body .app-shell.app-shell .couple-fun .dispute-section{
+  background:linear-gradient(155deg,#ECFDF5,#EFF9FF 70%,#E0F2FE)!important;
+  background-image:linear-gradient(155deg,#ECFDF5,#EFF9FF 70%,#E0F2FE)!important;
+  border:1.5px solid #A7E8C8!important;border-radius:22px!important;
+}
+
+/* ---- بهتر بشناسیم: pink-peach ---- */
+html:root:root:root body .app-shell.app-shell .couple-fun .quiz-hero{
+  background:linear-gradient(125deg,#FCE7F3 0%,#FBCFE8 38%,#FED7AA 78%,#FDE68A 100%)!important;
+  background-image:linear-gradient(125deg,#FCE7F3 0%,#FBCFE8 38%,#FED7AA 78%,#FDE68A 100%)!important;
+  border:1.5px solid #F3A8C8!important;color:#831843!important;
+}
+html:root:root:root body .app-shell.app-shell .couple-fun .quiz-hero :is(h3,p,span,small,strong,div){
+  color:#831843!important;-webkit-text-fill-color:#831843!important;opacity:1!important;
+}
+html:root:root:root body .app-shell.app-shell .couple-fun .quiz-hero p{color:#9D3B63!important;-webkit-text-fill-color:#9D3B63!important}
+html:root:root:root body .app-shell.app-shell .couple-fun .quiz-pack{
+  border-color:#F3C6D8!important;color:#3A2430!important;
+}
+html:root:root:root body .app-shell.app-shell .couple-fun .quiz-pack.active{
+  border-color:#EC4899!important;box-shadow:0 0 0 2px rgba(236,72,153,.40),0 10px 22px rgba(244,114,182,.25)!important;
+}
+html:root:root:root body .app-shell.app-shell .couple-fun .quiz-custom-toggle .soft-button{
+  background:linear-gradient(120deg,#FCE7F3,#FED7AA)!important;color:#831843!important;
+  -webkit-text-fill-color:#831843!important;border:1.5px solid #F3A8C8!important;font-weight:900!important;
+}
+html:root:root:root body .app-shell.app-shell .couple-fun .quiz-custom-form{
+  background:rgba(255,255,255,.88)!important;border:1.5px solid #F3C6D8!important;
+}
+html:root:root:root body .app-shell.app-shell .couple-fun :is(.quiz-custom-form input,.quiz-custom-options input){
+  background:#FFFFFF!important;border:1.5px solid #F9A8D4!important;color:#831843!important;
+  -webkit-text-fill-color:#831843!important;
+}
+html:root:root:root body .app-shell.app-shell .couple-fun :is(.quiz-custom-form input,.quiz-custom-options input):focus{
+  border-color:#EC4899!important;outline:none!important;box-shadow:0 0 0 3px rgba(236,72,153,.25)!important;
+}
+html:root:root:root body .app-shell.app-shell .couple-fun .quiz-independent-question{
+  background:rgba(255,255,255,.92)!important;border:1.5px solid #F3C6D8!important;
+  box-shadow:0 6px 18px rgba(244,114,182,.12)!important;
+}
+html:root:root:root body .app-shell.app-shell .couple-fun .quiz-options button{border-color:#F3C6D8!important}
+html:root:root:root body .app-shell.app-shell .couple-fun :is(.quiz-save-answer,.quiz-compare-button){
+  background:linear-gradient(115deg,#F9A8D4,#FDBA74 60%,#FDE68A)!important;
+  background-image:linear-gradient(115deg,#F9A8D4,#FDBA74 60%,#FDE68A)!important;
+  border:1.5px solid #F472B6!important;color:#831843!important;-webkit-text-fill-color:#831843!important;
+  font-weight:900!important;opacity:1!important;
+  box-shadow:0 8px 20px rgba(244,114,182,.28)!important;
+}
+html:root:root:root body .app-shell.app-shell .couple-fun .quiz-save-answer:disabled{
+  background:linear-gradient(115deg,#FCE7F3,#FFF7ED)!important;color:#9D3B63!important;
+  -webkit-text-fill-color:#9D3B63!important;border-color:#F3C6D8!important;box-shadow:none!important;
+}
+html:root:root:root body .app-shell.app-shell .couple-fun .quiz-compare-results{
+  background:rgba(255,255,255,.92)!important;border:1.5px solid #F3C6D8!important;
+}
+html:root:root:root body .app-shell.app-shell .couple-fun .quiz-match-bar{background:#FDEBD2!important}
+
+/* ---- گردونه شانس: cream-rainbow ---- */
+html:root:root:root body .app-shell.app-shell .couple-fun .wheel-category-tabs{
+  background:rgba(255,255,255,.72)!important;border:1.5px solid #F5D9A8!important;
+}
+html:root:root:root body .app-shell.app-shell .couple-fun .wheel-stage{
+  background:transparent!important;border-color:transparent!important;
+}
+html:root:root:root body .app-shell.app-shell .couple-fun .wheel-legend span{
+  background:#FFFFFF!important;border:1.5px solid #F5D9A8!important;color:#7C2D12!important;
+  -webkit-text-fill-color:#7C2D12!important;
+}
+html:root:root:root body .app-shell.app-shell .couple-fun .wheel-result{
+  background:linear-gradient(120deg,#ECFDF5,#FEF3C7 55%,#FCE7F3)!important;
+  border:1.5px solid #F5D9A8!important;
+}
+html:root:root:root body .app-shell.app-shell .couple-fun .wheel-item-details{
+  background:rgba(255,255,255,.82)!important;border:1.5px solid #F5D9A8!important;
+}
+html:root:root:root body .app-shell.app-shell .couple-fun .wheel-add-row input{
+  background:#FFFFFF!important;border:1.5px solid #FDBA74!important;color:#7C2D12!important;
+  -webkit-text-fill-color:#7C2D12!important;
+}
+html:root:root:root body .app-shell.app-shell .couple-fun .wheel-add-row input:focus{
+  border-color:#F59E0B!important;outline:none!important;box-shadow:0 0 0 3px rgba(245,158,11,.25)!important;
+}
+html:root:root:root body .app-shell.app-shell .couple-fun .wheel-items-list>div{border-color:#F5D9A8!important}
+html:root:root:root body .app-shell.app-shell .couple-fun .wheel-items-list>div:nth-child(3n+2){
+  background:linear-gradient(110deg,#FFFFFF,#E0F2FE)!important;border-color:#BAE6FD!important;
+}
+html:root:root:root body .app-shell.app-shell .couple-fun .wheel-items-list button{
+  background:#FFF7ED!important;border:1.5px solid #F5D9A8!important;color:#B45309!important;
+}
+html:root:root:root body .app-shell.app-shell .couple-fun .wheel-items-list button svg{color:#B45309!important;opacity:1!important}
+
+/* ---- آشتی و گفت‌وگو: mint-sky, opinions pink/blue, no lilac ---- */
+html:root:root:root body .app-shell.app-shell .couple-fun .fun-section-title{
+  background:linear-gradient(120deg,#ECFDF5,#E0F2FE)!important;
+  background-image:linear-gradient(120deg,#ECFDF5,#E0F2FE)!important;
+  border:1.5px solid #A7E8C8!important;color:#064E3B!important;
+}
+html:root:root:root body .app-shell.app-shell .couple-fun .dispute-form{
+  background:rgba(255,255,255,.82)!important;
+  background-image:none!important;
+  border:1.5px solid #A7E8C8!important;
+}
+html:root:root:root body .app-shell.app-shell .couple-fun .dispute-form>label{
+  color:#065F46!important;-webkit-text-fill-color:#065F46!important;background:transparent!important;
+}
+html:root:root:root body .app-shell.app-shell .couple-fun .dispute-form>label input{
+  background:linear-gradient(110deg,#FFFBEB,#FFFFFF)!important;border:1.5px solid #F5D9A8!important;
+  color:#3A2430!important;-webkit-text-fill-color:#3A2430!important;
+}
+html:root:root:root body .app-shell.app-shell .couple-fun .dispute-form>label input:focus{
+  border-color:#10B981!important;outline:none!important;box-shadow:0 0 0 3px rgba(16,185,129,.25)!important;
+}
+/* Opinion boxes: title on transparent, frame in owner's colour only */
+html:root:root:root body .app-shell.app-shell .couple-fun :is(
+  .dispute-editors .kimia-opinion,.dispute-card .kimia-opinion){
+  background:linear-gradient(150deg,#FFF1F7,#FCE7F3 55%,#FBCFE8)!important;
+  background-image:linear-gradient(150deg,#FFF1F7,#FCE7F3 55%,#FBCFE8)!important;
+  border:1.5px solid #F472B6!important;color:#831843!important;-webkit-text-fill-color:#831843!important;
+  box-shadow:0 8px 20px rgba(236,72,153,.14)!important;
+}
+html:root:root:root body .app-shell.app-shell .couple-fun :is(
+  .dispute-editors .ramin-opinion,.dispute-card .ramin-opinion){
+  background:linear-gradient(150deg,#F0F9FF,#E0F2FE 55%,#BAE6FD)!important;
+  background-image:linear-gradient(150deg,#F0F9FF,#E0F2FE 55%,#BAE6FD)!important;
+  border:1.5px solid #38BDF8!important;color:#0C4A6E!important;-webkit-text-fill-color:#0C4A6E!important;
+  box-shadow:0 8px 20px rgba(56,189,248,.16)!important;
+}
+html:root:root:root body .app-shell.app-shell .couple-fun :is(
+  .dispute-editors .kimia-opinion>span,.dispute-editors .ramin-opinion>span,
+  .dispute-card .kimia-opinion>b,.dispute-card .ramin-opinion>b){
+  background:transparent!important;background-image:none!important;
+  border:none!important;box-shadow:none!important;
+}
+html:root:root:root body .app-shell.app-shell .couple-fun .dispute-editors .kimia-opinion>span{
+  color:#BE185D!important;-webkit-text-fill-color:#BE185D!important;font-weight:900!important;
+}
+html:root:root:root body .app-shell.app-shell .couple-fun .dispute-editors .ramin-opinion>span{
+  color:#0369A1!important;-webkit-text-fill-color:#0369A1!important;font-weight:900!important;
+}
+html:root:root:root body .app-shell.app-shell .couple-fun .dispute-editors .kimia-opinion textarea{
+  background:#FFFFFF!important;border:1.5px solid #F9A8D4!important;
+  color:#831843!important;-webkit-text-fill-color:#831843!important;
+}
+html:root:root:root body .app-shell.app-shell .couple-fun .dispute-editors .ramin-opinion textarea{
+  background:#FFFFFF!important;border:1.5px solid #7DD3FC!important;
+  color:#0C4A6E!important;-webkit-text-fill-color:#0C4A6E!important;
+}
+html:root:root:root body .app-shell.app-shell .couple-fun .dispute-editors .kimia-opinion textarea:focus{
+  border-color:#EC4899!important;outline:none!important;box-shadow:0 0 0 3px rgba(236,72,153,.28)!important;
+}
+html:root:root:root body .app-shell.app-shell .couple-fun .dispute-editors .ramin-opinion textarea:focus{
+  border-color:#0284C7!important;outline:none!important;box-shadow:0 0 0 3px rgba(56,189,248,.32)!important;
+}
+html:root:root:root body .app-shell.app-shell .couple-fun .dispute-card{
+  background:rgba(255,255,255,.94)!important;border:1.5px solid #A7E8C8!important;color:#3A2430!important;
+}
+html:root:root:root body .app-shell.app-shell .couple-fun .dispute-card.solved{
+  background:linear-gradient(145deg,#ECFDF5,#FCE7F3)!important;border-color:#34D399!important;
+}
+html:root:root:root body .app-shell.app-shell .couple-fun .dispute-card-head select{
+  background:#ECFDF5!important;border:1.5px solid #6EE7B7!important;color:#065F46!important;
+  -webkit-text-fill-color:#065F46!important;
+}
+
+/* Generic fun inputs/labels: no lilac frame or strip anywhere */
+html:root:root:root body .app-shell.app-shell .couple-fun :is(label>span){
+  background:transparent!important;background-image:none!important;
+}
+html:root:root:root body .app-shell.app-shell .couple-fun :is(input,textarea,select){
+  border-color:#F5C6A8;
+}
+
+/* ---- Dark mode: warm/teal/navy, no dull purple ---- */
+:root[data-theme="dark"] body .app-shell.app-shell section.couple-fun{
+  background:linear-gradient(150deg,#33231C,#38202C 38%,#1E332C 72%,#1D3049)!important;
+  background-image:linear-gradient(150deg,#33231C,#38202C 38%,#1E332C 72%,#1D3049)!important;
+  border-color:#8A5A44!important;color:#FFF7ED!important;
+}
+:root[data-theme="dark"] body .app-shell.app-shell .couple-fun .couples-quiz{
+  background:linear-gradient(155deg,#38202C,#33231C)!important;border-color:#DB2777!important;
+}
+:root[data-theme="dark"] body .app-shell.app-shell .couple-fun .wheel-section{
+  background:linear-gradient(155deg,#332A1C,#33231C 60%,#2A2E1E)!important;border-color:#D97706!important;
+}
+:root[data-theme="dark"] body .app-shell.app-shell .couple-fun .dispute-section{
+  background:linear-gradient(155deg,#1E332C,#1D3049)!important;border-color:#10B981!important;
+}
+:root[data-theme="dark"] body .app-shell.app-shell .couple-fun :is(
+  .quiz-hero,.quiz-custom-form,.quiz-independent-question,.quiz-compare-results,
+  .wheel-item-details,.dispute-form,.dispute-card,.fun-section-title){
+  background:#2E211C!important;background-image:none!important;
+  border-color:#8A5A44!important;color:#FFF7ED!important;-webkit-text-fill-color:#FFF7ED!important;
+}
+:root[data-theme="dark"] body .app-shell.app-shell .couple-fun .quiz-hero{
+  background:linear-gradient(125deg,#4A1832,#4A2C18)!important;
+}
+:root[data-theme="dark"] body .app-shell.app-shell .couple-fun :is(
+  .quiz-pack,.quiz-options button,.wheel-items-list>div,.wheel-legend span){
+  background:#2E211C!important;background-image:none!important;
+  border-color:#8A5A44!important;color:#FFF7ED!important;-webkit-text-fill-color:#FFF7ED!important;
+}
+:root[data-theme="dark"] body .app-shell.app-shell .couple-fun :is(
+  .quiz-pack :is(strong,small,span),.quiz-question-title strong,
+  .wheel-items-list span,.dispute-card-head strong,.fun-section-title :is(h4,p)){
+  color:#FFF7ED!important;-webkit-text-fill-color:#FFF7ED!important;opacity:1!important;
+}
+:root[data-theme="dark"] body .app-shell.app-shell .couple-fun :is(input,textarea,select){
+  background:#241A16!important;border-color:#8A5A44!important;
+  color:#FFF7ED!important;-webkit-text-fill-color:#FFF7ED!important;
+}
+:root[data-theme="dark"] body .app-shell.app-shell .couple-fun .dispute-editors .kimia-opinion{
+  background:linear-gradient(150deg,#3B1226,#5C1D3E)!important;border-color:#EC4899!important;
+  color:#FCE7F3!important;-webkit-text-fill-color:#FCE7F3!important;
+}
+:root[data-theme="dark"] body .app-shell.app-shell .couple-fun .dispute-editors .ramin-opinion{
+  background:linear-gradient(150deg,#0B2537,#0C4A6E)!important;border-color:#38BDF8!important;
+  color:#E0F2FE!important;-webkit-text-fill-color:#E0F2FE!important;
+}
+:root[data-theme="dark"] body .app-shell.app-shell .couple-fun .dispute-editors .kimia-opinion textarea{
+  background:#2A0E1E!important;border-color:#DB2777!important;color:#FCE7F3!important;-webkit-text-fill-color:#FCE7F3!important;
+}
+:root[data-theme="dark"] body .app-shell.app-shell .couple-fun .dispute-editors .ramin-opinion textarea{
+  background:#082238!important;border-color:#0284C7!important;color:#E0F2FE!important;-webkit-text-fill-color:#E0F2FE!important;
+}
+:root[data-theme="dark"] body .app-shell.app-shell .couple-fun :is(
+  .dispute-editors .kimia-opinion>span,.dispute-editors .ramin-opinion>span){
+  background:transparent!important;background-image:none!important;
+}
