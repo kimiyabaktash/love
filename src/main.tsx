@@ -80,6 +80,7 @@ import './letter-heading-nastaliq.css'
 import './letter-gold-dividers.css'
 import './letter-sheets-v2.css'
 import './dark-contrast-v2.css'
+import './sticker-cards-ramin.css'
 
 class GlobalBoundary extends Component<{children:ReactNode},{failed:boolean;detail:string}>{
   state={failed:false,detail:''}

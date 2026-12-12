@@ -1202,8 +1202,8 @@ export default function App() {
         </>}
         </> })()}</>}
         {loveTab==='vault' && <div className="sticker-vault">
-          <div className="sticker-vault-head"><strong>🔒 {tr('صندوقچه‌ی خصوصی استیکرها','Private sticker vault')}</strong><span>{vaultCount ? tr(`${vaultCount} استیکر روی این گوشی` ,`${vaultCount} stickers on this phone`) : tr('هنوز خالی است','Still empty')}</span></div>
-          <p>{tr('عکس‌ها فقط روی همین گوشی می‌مانند؛ برای گوشی همسرت پک خصوصی را بفرست تا یک بار واردش کند.','Images stay only on this phone; send the private pack to your partner to import once.')}</p>
+          <div className="sticker-vault-head"><strong>🔒 {tr('صندوقچه‌ی خصوصی استیکرها','Private sticker vault')}</strong><span>{vaultCount ? tr(`${vaultCount.toLocaleString('fa-IR')} استیکر روی این گوشی` ,`${vaultCount} stickers on this phone`) : tr('هنوز استیکری روی این گوشی نیست','No stickers on this phone yet')}</span></div>
+          <p>{tr('برای دیدن استیکرها روی کارت‌ها، عکس‌ها را یک بار با «انتخاب عکس‌ها» وارد کن؛ هر عکس روی کارت خودش در تب «کارت‌ها» دیده می‌شود. عکس‌ها فقط روی همین گوشی می‌مانند و عمومی نمی‌شوند؛ برای گوشی همسرت پک خصوصی را بفرست تا او هم یک بار واردش کند.','To see stickers on the cards, import the images once with “Choose images”; each image appears on its own card in the Cards tab. Images stay only on this phone and are never made public; send the private pack to your partner to import once too.')}</p>
           <div className="sticker-vault-actions">
             <label className="sticker-vault-btn">{vaultBusy ? tr('در حال انجام…','Working…') : tr('📦 انتخاب فایل پک','📦 Choose pack file')}<input type="file" accept=".zip,application/zip" disabled={vaultBusy} onChange={e=>{void handleVaultImport(e.target.files,'pack');e.currentTarget.value=''}}/></label>
             <label className="sticker-vault-btn soft">{tr('🖼️ انتخاب عکس‌ها','🖼️ Choose images')}<input type="file" accept="image/*" multiple disabled={vaultBusy} onChange={e=>{void handleVaultImport(e.target.files,'images');e.currentTarget.value=''}}/></label>
@@ -1216,7 +1216,7 @@ export default function App() {
           {STICKER_CATEGORIES.map(cat=><button type="button" role="tab" key={cat.id} aria-selected={stickerCategory===cat.id} className={'sticker-category-tab'+(stickerCategory===cat.id?' active':'')} onClick={()=>setStickerCategory(cat.id)}>{cat.emoji} {language==='fa'?cat.fa:cat.en}</button>)}
         </div>
         {(() => { const visible = stickerCategory==='favorites' ? allStickers.filter(st=>stickerFavorites.includes(st.id)) : stickerCategory==='recent' ? stickerRecent.map(id=>stickerDef(id)).filter((st): st is StickerDef => !!st) : allStickers.filter(st=>st.category===stickerCategory); return visible.length ? <div className="sticker-grid">
-          {visible.map(st=>{ const fav = stickerFavorites.includes(st.id); return <div key={st.id} className={'sticker-tile owner-'+st.owner.toLowerCase()+(selectedStickerId===st.id?' selected':'')}>
+          {visible.map(st=>{ const fav = stickerFavorites.includes(st.id); return <div key={st.id} className={'sticker-tile owner-'+st.owner.toLowerCase()+(vaultUrls[st.id]?' has-sticker':'')+(selectedStickerId===st.id?' selected':'')}>
             <button type="button" className="sticker-tile-main" aria-pressed={selectedStickerId===st.id} aria-label={(language==='fa'?st.labelFa:st.labelEn)+' — '+tr('انتخاب برای فرستادن','select to send')} onClick={()=>{setSelectedStickerId(st.id);setStickerCaption(language==='fa'?st.captionFa:st.captionEn)}}>
               {vaultUrls[st.id] ? <img className="sticker-tile-img" src={vaultUrls[st.id]} alt={language==='fa'?st.labelFa:st.labelEn}/> : <span className="sticker-tile-emoji" aria-hidden="true">{st.emoji}</span>}
               <b>{language==='fa'?st.labelFa:st.labelEn}</b>

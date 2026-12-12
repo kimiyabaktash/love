@@ -30,11 +30,31 @@ const CATEGORIES = new Set<string>(['greeting', 'romantic', 'fun', 'support', 'd
 const OWNERS = new Set<string>(['Kimia', 'Ramin', 'both'])
 
 /** Map an imported file name to a stable sticker id when possible. */
+/* The 12 prepared Ramin cartoon files map to their love cards, so
+ * importing the photos/pack puts each sticker on its own card. */
+const RAMIN_FILE_IDS: Record<string, string> = {
+  'ramin-01-thumbs-up': 'ramin-thumbs-up',
+  'ramin-02-arms-crossed': 'ramin-arms-crossed',
+  'ramin-03-thinking-yellow': 'ramin-thinking-yellow',
+  'ramin-04-barbecue': 'ramin-barbecue',
+  'ramin-05-video-call': 'ramin-video-call',
+  'ramin-06-coffee-lake': 'ramin-coffee-lake',
+  'ramin-07-hello-hearts': 'ramin-hello-hearts',
+  'ramin-08-laughing': 'ramin-laughing',
+  'ramin-09-thinking-red': 'ramin-thinking-red',
+  'ramin-10-heart': 'ramin-heart',
+  'ramin-11-laughing-2': 'ramin-laughing-2',
+  'ramin-12-peace': 'ramin-peace',
+}
+
 export function stickerIdFromFileName(name: string): string {
   const stem = name.split('/').pop()!.replace(/\.[a-z0-9]+$/i, '').toLowerCase()
+    .replace(/[\s_]+/g, '-').replace(/-\(\d+\)$/, '').replace(/-+$/, '')
+  if (RAMIN_FILE_IDS[stem]) return RAMIN_FILE_IDS[stem]
   if (knownIds.has(stem)) return stem
   // Prepared assets are named like ramin-01-thumbs-up / kimia-02-salam.
   const unnumbered = stem.replace(/^(kimia|ramin|both)-\d+-/, '$1-')
+  if (RAMIN_FILE_IDS[unnumbered]) return RAMIN_FILE_IDS[unnumbered]
   if (knownIds.has(unnumbered)) return unnumbered
   const slug = stem.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
   return slug ? `custom-${slug}` : `custom-${crypto.randomUUID().slice(0, 8)}`
