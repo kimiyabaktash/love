@@ -1,0 +1,18 @@
+/* Home spacing (1.0.269.0): the legacy .section-heading top margin
+   (29px in styles.css / theme-ramin.css) left a big empty gap between
+   the Hafez fal card and the «خانه‌ی عشق» heading. Bring home gaps to
+   the usual 12–16px rhythm without cards touching each other. */
+html body .app-shell.home-view .home-fortune-card{
+  margin-bottom:0!important}
+html body .app-shell.home-view .section-heading.home-page-heading{
+  margin:14px 2px 10px!important;padding:0!important}
+html body .app-shell.home-view .home-page-heading h2{
+  margin:0!important;line-height:1.5!important}
+html body .app-shell.home-view .home-page-heading .today{
+  margin-top:3px!important}
+html body .app-shell.home-view .home-dual-clock{
+  margin:0 0 12px!important}
+html body .app-shell.home-view :is(.home-activity-card,.home-relationship-summary){
+  margin-top:0!important;margin-bottom:14px!important}
+html body .app-shell.home-view .home-album-preview{
+  margin-top:0!important;margin-bottom:14px!important}
