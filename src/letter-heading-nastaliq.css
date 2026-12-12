@@ -1,38 +1,24 @@
-/* 1.0.276.0 — Kimia: «این دو تا متن فال حافظ و برای تو این دو بخش
-   هم نستعلیق بشه» + «سایزش متفاوت باشه». The sheet header («برای تو،
-   با تمام عشق») and the letter title («فال حافظ») join the body and
-   signature in IranNastaliq, at clearly different sizes: the header
-   smaller and more delicate, the title larger and more prominent.
-   Imported last with strong selectors so it outranks the older
-   Vazirmatn heading/title layers (letter-fonts.css,
-   letter-title-date.css, typography-polish.css). Colors stay as each
-   sheet model defines them. */
+/* 1.0.277.0 — Kimia: «برای تو با تمام عشقم بیا داخل امضا به جای با
+   تمام عشقم و فال حافظ بره به جای برای تو با تمام عشقم». The sheet
+   header («برای تو، با تمام عشق») is removed from App.tsx and the
+   letter title («فال حافظ») now sits at the top of the sheet in its
+   place, large IranNastaliq with enough top margin and side padding
+   so the corner ornaments never cover it. The sign-off phrase
+   «با تمام عشقم» (stored or default) displays as «برای تو، با تمام
+   عشقم» beside the author's name; other stored phrases are kept. */
 
-/* ---- Sheet header: Nastaliq, smaller and delicate ---- */
-html body .app-shell .letter-sheet-wrap .letter-sheet .letter-sheet-heading span{
-  font-family:'IranNastaliq','Noto Nastaliq Urdu',serif!important;
-  font-size:clamp(17px,4.8vw,20px)!important;font-weight:400!important;
-  line-height:2.2!important;letter-spacing:0!important;
-  padding-block:4px!important;overflow:visible!important;
-  overflow-wrap:anywhere!important;text-align:center!important;
-}
-
-/* ---- Letter title: Nastaliq, larger and prominent ---- */
 html body .app-shell .letter-sheet-wrap .letter-sheet h6.letter-sheet-title{
   font-family:'IranNastaliq','Noto Nastaliq Urdu',serif!important;
   font-size:clamp(30px,8.4vw,36px)!important;font-weight:400!important;
   line-height:2.2!important;letter-spacing:0!important;
-  text-align:center!important;margin:2px auto 8px!important;
-  padding-block:6px!important;padding-inline:36px!important;
+  text-align:center!important;margin:14px auto 8px!important;
+  padding-block:6px!important;padding-inline:40px!important;
   box-sizing:border-box!important;max-width:100%!important;
   overflow:visible!important;overflow-wrap:anywhere!important;
 }
 
 @media(max-width:420px){
-  html body .app-shell .letter-sheet-wrap .letter-sheet .letter-sheet-heading span{
-    font-size:17px!important;
-  }
   html body .app-shell .letter-sheet-wrap .letter-sheet h6.letter-sheet-title{
-    font-size:29px!important;padding-inline:28px!important;
+    font-size:29px!important;padding-inline:32px!important;margin-top:10px!important;
   }
 }
