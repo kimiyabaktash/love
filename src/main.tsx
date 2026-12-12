@@ -78,6 +78,7 @@ import './letter-date-time-chips.css'
 import './letter-body-nastaliq.css'
 import './letter-heading-nastaliq.css'
 import './letter-gold-dividers.css'
+import './letter-sheets-v2.css'
 
 class GlobalBoundary extends Component<{children:ReactNode},{failed:boolean;detail:string}>{
   state={failed:false,detail:''}
