@@ -1,0 +1,47 @@
+/* Home dual clock (Isfahan / Regina) — same look as the calendar dual-clock,
+   compact row under the home heading/date, before the activity card. */
+html body .app-shell .home-dual-clock{
+  display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  align-items:stretch;gap:7px!important;
+  width:100%;max-width:100%;box-sizing:border-box;
+  margin:2px 0 12px!important;padding:0!important;
+  background:transparent!important;border:0!important}
+html body .app-shell .home-dual-clock .dual-clock-city{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+  min-width:0;border-radius:14px;padding:6px 8px 7px;line-height:1.65;
+  box-shadow:0 3px 10px rgba(90,50,120,.08)}
+html body .app-shell .home-dual-clock .dual-clock-kimia{
+  background:linear-gradient(140deg,#FCE7F3,#FBCFE8)!important;border:1px solid #F9A8D4!important}
+html body .app-shell .home-dual-clock .dual-clock-ramin{
+  background:linear-gradient(140deg,#E0F2FE,#BAE6FD)!important;border:1px solid #7DD3FC!important}
+html body .app-shell .home-dual-clock .dual-clock-city small{
+  font-size:11.5px;font-weight:800;white-space:nowrap}
+html body .app-shell .home-dual-clock .dual-clock-kimia small{color:#9D174D!important}
+html body .app-shell .home-dual-clock .dual-clock-ramin small{color:#075985!important}
+html body .app-shell .home-dual-clock .dual-clock-city b{
+  font-size:16.5px;font-weight:900;line-height:1.5;white-space:nowrap}
+html body .app-shell .home-dual-clock .dual-clock-kimia b{color:#831843!important}
+html body .app-shell .home-dual-clock .dual-clock-ramin b{color:#0C4A6E!important}
+html body .app-shell .home-dual-clock .dual-clock-diff{
+  align-self:center;text-align:center;font-size:11px!important;font-weight:900;
+  color:#6B4F3F!important;background:#FFF7E8!important;border:1px solid #F0C48A!important;
+  border-radius:999px;padding:4px 10px!important;line-height:1.7;white-space:nowrap}
+@media (max-width:380px){
+  html body .app-shell .home-dual-clock{gap:5px!important}
+  html body .app-shell .home-dual-clock .dual-clock-city{padding:5px 4px 6px}
+  html body .app-shell .home-dual-clock .dual-clock-city b{font-size:15px}
+  html body .app-shell .home-dual-clock .dual-clock-diff{font-size:10px!important;padding:3px 7px!important}
+}
+/* Dark mode: deep pink / deep sky cards with light readable text. */
+:root[data-theme="dark"] body .app-shell .home-dual-clock .dual-clock-city{
+  box-shadow:none}
+:root[data-theme="dark"] body .app-shell .home-dual-clock .dual-clock-kimia{
+  background:linear-gradient(140deg,#4A1F33,#5B2740)!important;border-color:#9D4E73!important}
+:root[data-theme="dark"] body .app-shell .home-dual-clock .dual-clock-ramin{
+  background:linear-gradient(140deg,#17344A,#1D4258)!important;border-color:#3E7CA6!important}
+:root[data-theme="dark"] body .app-shell .home-dual-clock .dual-clock-kimia small{color:#F9A8D4!important}
+:root[data-theme="dark"] body .app-shell .home-dual-clock .dual-clock-ramin small{color:#7DD3FC!important}
+:root[data-theme="dark"] body .app-shell .home-dual-clock .dual-clock-kimia b{color:#FDF2F8!important}
+:root[data-theme="dark"] body .app-shell .home-dual-clock .dual-clock-ramin b{color:#F0F9FF!important}
+:root[data-theme="dark"] body .app-shell .home-dual-clock .dual-clock-diff{
+  color:#FDE8C8!important;background:#3D2C1C!important;border-color:#8A6A3B!important}
