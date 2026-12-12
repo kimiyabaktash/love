@@ -1,8 +1,8 @@
-/* Infinite Love PWA service worker — v1.0.269.0
+/* Infinite Love PWA service worker — v1.0.270.0
  * Network-first for same-origin assets, cache fallback for offline/5xx.
  * Pre-caches the hashed JS/CSS referenced by the deployed index.html.
  */
-const CACHE_NAME = 'infinite-love-pwa-v266';
+const CACHE_NAME = 'infinite-love-pwa-v267';
 const APP_BASE = new URL('./', self.registration.scope);
 const assetUrl = (path) => new URL(path, APP_BASE).toString();
 const CORE_ASSETS = [

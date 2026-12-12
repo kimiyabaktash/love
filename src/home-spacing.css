@@ -16,3 +16,20 @@ html body .app-shell.home-view :is(.home-activity-card,.home-relationship-summar
   margin-top:0!important;margin-bottom:14px!important}
 html body .app-shell.home-view .home-album-preview{
   margin-top:0!important;margin-bottom:14px!important}
+
+/* 1.0.270.0 — Kimia: «خانه عشق بیاد بالاتر». The theme-ramin legacy
+   heading rule (margin-top:29px) outranked the 1.0.269.0 layer, so the
+   gap stayed. Ultra-specific selectors now win in every theme: fal card
+   to «خانه‌ی عشق» heading is 8px, clocks/activity move up with it. */
+html:root:root body .app-shell.app-shell.home-view .home-fortune-card{
+  margin-bottom:0!important}
+html:root:root body .app-shell.app-shell.home-view .section-heading.home-page-heading{
+  margin:8px 2px 6px!important;padding:0!important;gap:0!important}
+html:root:root body .app-shell.app-shell.home-view .home-page-heading h2{
+  margin:0!important;line-height:1.4!important}
+html:root:root body .app-shell.app-shell.home-view .home-page-heading .today{
+  margin-top:2px!important}
+html:root:root body .app-shell.app-shell.home-view .home-dual-clock{
+  margin:0 0 10px!important}
+html:root:root body .app-shell.app-shell.home-view :is(.home-activity-card,.home-relationship-summary,.home-album-preview){
+  margin-top:0!important;margin-bottom:12px!important}
