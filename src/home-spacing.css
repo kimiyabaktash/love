@@ -48,3 +48,12 @@ html:root:root body .app-shell.app-shell.home-view .home-dual-clock{
   margin:0 0 12px!important}
 html:root:root body .app-shell.app-shell.home-view :is(.home-activity-card,.home-relationship-summary,.home-album-preview){
   margin-bottom:14px!important}
+
+/* 1.0.273.0 — Kimia: «فعالیتهای اخیر و ساعت هم در بخش خانه یکم با هم
+   فاصله داشته باشن». Balanced ~15px gap between the dual-city clock row
+   and the recent-activity card (was 12px and felt stuck together);
+   heading/clock and activity/next-card rhythm stays tidy in every theme. */
+html:root:root body .app-shell.app-shell.home-view .home-dual-clock{
+  margin:0 0 15px!important}
+html:root:root body .app-shell.app-shell.home-view .home-activity-card{
+  margin-top:0!important;margin-bottom:14px!important}
