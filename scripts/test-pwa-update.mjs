@@ -8,6 +8,10 @@ import assert from 'node:assert'
 
 const BASE = 'https://kimiyabaktash.github.io/love/'
 const code = fs.readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8')
+const currentCache = code.match(/const CACHE_NAME = '([^']+)'/)?.[1]
+assert.ok(currentCache, 'current cache name found')
+const currentVersionQuery = code.match(/const APP_VERSION = '([^']+)'/)?.[1]?.replace(/\./g, '')
+assert.ok(currentVersionQuery, 'current app version found')
 
 function makeWorld({ failShell = false } = {}) {
   const stores = new Map()
@@ -42,7 +46,7 @@ function makeWorld({ failShell = false } = {}) {
     skipWaiting: async () => { self.skipped = true },
     clients: {
       claim: async () => { self.claimed = true },
-      matchAll: async () => [{ url: BASE + '?v=103000&t=1', navigate: async (u) => navigated.push(u) }],
+      matchAll: async () => [{ url: BASE + '?v=' + currentVersionQuery + '&t=1', navigate: async (u) => navigated.push(u) }],
     },
   }
   const fetchMock = async (input) => {
@@ -75,7 +79,7 @@ function makeWorld({ failShell = false } = {}) {
   assert.equal(w.self.skipped, true, 'skipWaiting after complete shell')
   await w.fire('activate')
   assert.equal(w.self.claimed, true)
-  assert.deepEqual([...w.stores.keys()], ['infinite-love-pwa-v300'], 'old cache dropped')
+  assert.deepEqual([...w.stores.keys()], [currentCache], 'old cache dropped')
   const banner = await w.doFetch(BASE + 'assets/home-love-header.webp.b64.txt')
   assert.equal(await banner.text(), 'QkFOTkVS', 'banner migrated, not re-downloaded')
   const nav = await w.doFetch(BASE, 'navigate')

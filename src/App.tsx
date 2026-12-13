@@ -18,6 +18,7 @@ import { syncSharedData } from './google-drive'
 import { mergeStates, restoreBackup, stampChanges } from './sync-merge'
 import { deleteWorkEvent as deleteWorkRecord, editWorkEvent as editWorkRecord, workOccurrence, workOccurrencesOn, type WorkEditScope } from './work-recurrence'
 import { CARE_FEELINGS, CARE_HELPS, CARE_INVITATIONS, careLogFeelings, careLogHelps, careMessage, careMessageForKimia, carePhaseLabel, type CareLog, type CarePhase } from './care-support'
+import { correctActualPeriodStart, cyclePhaseSegments, cycleStats, periodDuration, periodHistoryRows, selectedCycleMarkerPercent, toggleSuggestion, upsertPeriodCycle, type PeriodEntryError } from './period-care'
 import { buildMoodTrend, formatMoodDate, moodPeriodRange, moodScore, normalizeMoods, normalizePeriodCycles, normalizeState as normalizeStateRaw, safeText, summarizeMoodRange } from './state-normalize'
 
 const localDateKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`
@@ -453,6 +454,17 @@ export default function App() {
   const [pmsDaysInput, setPmsDaysInput] = useState('5')
   const [preparedPeriodMessage, setPreparedPeriodMessage] = useState('')
   const [actualStartInput, setActualStartInput] = useState('')
+  const [showFeelingSuggestions, setShowFeelingSuggestions] = useState(false)
+  const [showHelpSuggestions, setShowHelpSuggestions] = useState(false)
+  const [periodEntryTab, setPeriodEntryTab] = useState<'actual' | 'past'>('actual')
+  const [periodEntryFeedback, setPeriodEntryFeedback] = useState<{ kind: 'success' | 'error'; text: string } | null>(null)
+  const [historyVisibleCount, setHistoryVisibleCount] = useState(5)
+  const [openHistoryMenu, setOpenHistoryMenu] = useState<string | null>(null)
+  const [editingCycleId, setEditingCycleId] = useState<string | null>(null)
+  const [editCycleStart, setEditCycleStart] = useState('')
+  const [editCycleEnd, setEditCycleEnd] = useState('')
+  const [editCyclePmsDays, setEditCyclePmsDays] = useState('5')
+  const [historyFeedback, setHistoryFeedback] = useState<{ kind: 'success' | 'error'; text: string } | null>(null)
   const [careLogLocal, setCareLogLocal] = useState<CareLog>(() => { try { const v = JSON.parse(localStorage.getItem('us-care-log-private') || 'null'); if (v && typeof v === 'object') return { date: String(v.date||''), feelings: Array.isArray(v.feelings)?v.feelings:[], customFeeling: String(v.customFeeling||''), energy: String(v.energy||''), helps: Array.isArray(v.helps)?v.helps:[], customHelp: String(v.customHelp||''), wish: String(v.wish||''), updatedAt: String(v.updatedAt||'') } } catch {} return { date:'', feelings:[], customFeeling:'', energy:'', helps:[], customHelp:'', wish:'', updatedAt:'' } })
   const [careNotice, setCareNotice] = useState('')
   const [careBannerDismissed, setCareBannerDismissed] = useState(() => localStorage.getItem('us-care-banner-dismissed') || '')
@@ -626,20 +638,48 @@ export default function App() {
   const sortedPeriodCycles = [...periodCycles].sort((a,b) => String(a.startDate??'').localeCompare(String(b.startDate??'')))
   const sharedHistoryCycles = (data.careShare?.shareHistory && Array.isArray(data.careShare.history) ? data.careShare.history : []).map((h,i)=>({id:'shared-'+i,startDate:h.startDate,endDate:h.endDate,pmsDays:h.pmsDays,createdAt:''})).sort((a,b)=>a.startDate.localeCompare(b.startDate))
   const displayPeriodCycles = profile==='Kimia' ? sortedPeriodCycles : sharedHistoryCycles
-  const cycleIntervals = displayPeriodCycles.slice(1).map((cycle,index) => dayNumber(cycle.startDate) - dayNumber(displayPeriodCycles[index].startDate)).filter((n) => n >= 15 && n <= 60)
-  const averageCycleLength = cycleIntervals.length ? Math.round(cycleIntervals.reduce((sum,n) => sum+n,0) / cycleIntervals.length) : null
-  const bleedLengths = displayPeriodCycles.map((cycle) => dayNumber(cycle.endDate) - dayNumber(cycle.startDate) + 1).filter((n) => n > 0 && n <= 15)
-  const averageBleedLength = bleedLengths.length ? Math.round(bleedLengths.reduce((sum,n) => sum+n,0) / bleedLengths.length) : 5
-  const latestCycle = displayPeriodCycles[displayPeriodCycles.length - 1]
-  const forecastStart = latestCycle && averageCycleLength ? addDateDays(latestCycle.startDate, averageCycleLength) : null
-  const forecastEnd = forecastStart ? addDateDays(forecastStart, averageBleedLength - 1) : null
+  const periodStats = cycleStats(displayPeriodCycles)
+  const averageCycleLength = periodStats.averageCycleLength
+  const averageBleedLength = periodStats.averageBleedLength ?? 5
+  const latestCycle = periodStats.latest ?? undefined
+  const forecastStart = periodStats.forecastStart
+  const forecastEnd = periodStats.forecastEnd
+  const periodErrorText = (error: PeriodEntryError) => error === 'missing-date' ? tr('تاریخ شروع و پایان را کامل انتخاب کن 🌸','Choose both the start and end dates 🌸')
+    : error === 'invalid-date' ? tr('این تاریخ معتبر نیست؛ یک بار دیگر انتخابش کن.','That date is not valid; please choose it again.')
+    : error === 'end-before-start' ? tr('تاریخ پایان نمی‌تواند قبل از تاریخ شروع باشد.','The end date cannot be before the start date.')
+    : error === 'too-long' ? tr('مدت این دوره بیشتر از ۱۵ روز شده؛ تاریخ‌ها را بررسی کن تا اشتباهی ثبت نشود.','This period is longer than 15 days; please check the dates.')
+    : error === 'future-date' ? tr('برای ثبت دوره‌ی گذشته، تاریخ آینده انتخاب نکن؛ شروع امروز را از تب «شروع واقعی این دوره» ثبت کن 🌸','For a past period, do not choose a future date; use the actual-start tab for today 🌸')
+    : error === 'duplicate-start' ? tr('دوره‌ای با همین تاریخ شروع قبلاً ثبت شده است؛ چیزی تغییر نکرد.','A period with this start date is already saved; nothing changed.')
+    : tr('این بازه با یک دوره‌ی ثبت‌شده هم‌پوشانی دارد؛ چیزی تغییر نکرد تا تاریخچه‌ات خراب نشود.','This range overlaps a saved period; nothing changed so your history stays safe.')
   const selectedIsPeriod = displayPeriodCycles.some((cycle) => dayBetween(selectedCalendarDate, cycle.startDate, cycle.endDate))
   const selectedIsPms = displayPeriodCycles.some((cycle) => dayBetween(selectedCalendarDate, addDateDays(cycle.startDate, -cycle.pmsDays), addDateDays(cycle.startDate, -1)))
   const selectedForecastPeriod = !!forecastStart && !!forecastEnd && dayBetween(selectedCalendarDate, forecastStart, forecastEnd)
   const selectedForecastPms = !!forecastStart && !!latestCycle && dayBetween(selectedCalendarDate, addDateDays(forecastStart, -latestCycle.pmsDays), addDateDays(forecastStart, -1))
   const selectedCyclePhase = selectedIsPeriod || selectedIsPms || selectedForecastPeriod || selectedForecastPms
-  const savePeriodCycle = () => { const pmsDays = Math.min(14, Math.max(0, Number(pmsDaysInput) || 0)); if (!periodStartInput || !periodEndInput || periodEndInput < periodStartInput) return; setPeriodCycles((current) => [...current.filter((cycle) => cycle.startDate !== periodStartInput), { id: crypto.randomUUID(), startDate: periodStartInput, endDate: periodEndInput, pmsDays, createdAt: new Date().toISOString() }].sort((a,b) => String(a.startDate??'').localeCompare(String(b.startDate??'')))); setPeriodStartInput(''); setPeriodEndInput(''); setPmsDaysInput('5'); setPreparedPeriodMessage('') }
-  const deletePeriodCycle = (id: string) => setPeriodCycles((current) => current.filter((cycle) => cycle.id !== id))
+  const periodPhaseSegments = cyclePhaseSegments(periodStats, latestCycle?.pmsDays ?? 5)
+  const periodMarkerPercent = selectedCycleMarkerPercent(selectedCalendarDate, periodStats)
+  const savePeriodCycle = () => {
+    const result = upsertPeriodCycle(periodCycles, { id: crypto.randomUUID(), startDate: periodStartInput, endDate: periodEndInput, pmsDays: Number(pmsDaysInput) || 0, createdAt: new Date().toISOString() }, { today: localDateKey(new Date()) })
+    if (!result.ok) { setPeriodEntryFeedback({ kind: 'error', text: periodErrorText(result.error) }); return }
+    setPeriodCycles(result.cycles); setPeriodStartInput(''); setPeriodEndInput(''); setPmsDaysInput('5'); setPreparedPeriodMessage('')
+    setPeriodEntryFeedback({ kind: 'success', text: tr('دوره‌ی گذشته با مهربانی به تاریخچه اضافه شد 💗','The past period was added to your history 💗') })
+  }
+  const deletePeriodCycle = (id: string) => { setPeriodCycles((current) => current.filter((cycle) => cycle.id !== id)); setOpenHistoryMenu(null); if (editingCycleId === id) setEditingCycleId(null); setHistoryFeedback({ kind: 'success', text: tr('آن دوره از تاریخچه حذف شد.','That period was removed from history.') }) }
+  const startEditPeriodCycle = (cycle: PeriodCycle) => { setEditingCycleId(cycle.id); setEditCycleStart(cycle.startDate); setEditCycleEnd(cycle.endDate); setEditCyclePmsDays(String(cycle.pmsDays)); setOpenHistoryMenu(null); setHistoryFeedback(null) }
+  const saveEditedPeriodCycle = () => {
+    const existing = periodCycles.find((cycle) => cycle.id === editingCycleId)
+    if (!existing) return
+    const result = upsertPeriodCycle(periodCycles, { ...existing, startDate: editCycleStart, endDate: editCycleEnd, pmsDays: Number(editCyclePmsDays) || 0 }, { today: localDateKey(new Date()), allowFuture: editCycleEnd > localDateKey(new Date()) && existing.endDate > localDateKey(new Date()) })
+    if (!result.ok) { setHistoryFeedback({ kind: 'error', text: periodErrorText(result.error) }); return }
+    setPeriodCycles(result.cycles); setEditingCycleId(null); setHistoryFeedback({ kind: 'success', text: tr('تاریخ‌های این دوره اصلاح شد 💗','This period’s dates were updated 💗') })
+  }
+  useEffect(() => {
+    if (!openHistoryMenu) return
+    const close = (event: MouseEvent) => { if (!(event.target as HTMLElement | null)?.closest('.cycle-history-menu-wrap')) setOpenHistoryMenu(null) }
+    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpenHistoryMenu(null) }
+    document.addEventListener('click', close); document.addEventListener('keydown', escape)
+    return () => { document.removeEventListener('click', close); document.removeEventListener('keydown', escape) }
+  }, [openHistoryMenu])
   const preparePeriodMessage = () => { const message = selectedIsPeriod ? tr('رامین جان، در این روزها در بازه پریودم هستم و ممکنه کمی خسته‌تر یا حساس‌تر باشم. اگر با مهربونی و صبوری کنارم باشی خیلی بهم آرامش می‌ده. ❤️', "Ramin, I'm on my period around this date and may feel a little more tired or sensitive. Your gentleness and patience would mean a lot. ❤️") : selectedIsPms ? tr('رامین جان، در این روزها در بازه PMS هستم و ممکنه کمی حساس‌تر یا کم‌انرژی‌تر باشم. کمی محبت و همراهی‌ات خیلی بهم آرامش می‌ده. 💗', "Ramin, I'm in my PMS days around this date and may feel more sensitive or low on energy. A little extra care would mean a lot. 💗") : selectedForecastPeriod ? tr('رامین جان، طبق پیش‌بینی تقویم ممکنه در این تاریخ شروع پریودم باشه؛ هنوز قطعی نیست، ولی مهربونی و همراهی‌ات برام دلگرم‌کننده‌ست. 💗', "Ramin, my tracker estimates my period may start around this date; it isn't confirmed, but your kindness would mean a lot. 💗") : tr('رامین جان، طبق پیش‌بینی ممکنه در این تاریخ در بازه PMS باشم. اگر کمی بیشتر هوام رو داشته باشی خوشحال می‌شم. 🌷', "Ramin, my tracker estimates I may be in the days before my period. A little extra care would mean a lot. 🌷"); setPreparedPeriodMessage(message); if (navigator.clipboard?.writeText) void navigator.clipboard.writeText(message).catch(() => undefined) }
   const isKimia = profile === 'Kimia'
   const prepareSupportiveMessage = () => {
@@ -694,15 +734,11 @@ export default function App() {
     setCareNotice(careShare?.shareMood ? tr('ثبت شد و با اجازه‌ی خودت برای رامین هم نمایش داده می‌شود 💗','Saved and, with your permission, shown to Ramin 💗') : tr('فقط روی گوشی خودت ثبت شد و برای رامین نمایش داده نمی‌شود 🌸','Saved only on your phone; not shown to Ramin 🌸'))
   }
   const correctActualStart = (start: string) => {
-    if (!start) return
-    setPeriodCycles((current) => {
-      const sorted = [...current].sort((a,b)=>a.startDate.localeCompare(b.startDate))
-      const near = sorted.find((c) => Math.abs(dayNumber(c.startDate) - dayNumber(start)) <= 10)
-      const bleed = near ? Math.max(1, dayNumber(near.endDate) - dayNumber(near.startDate) + 1) : averageBleedLength
-      const rest = sorted.filter((c) => c !== near && c.startDate !== start)
-      return [...rest, { id: near?.id ?? crypto.randomUUID(), startDate: start, endDate: addDateDays(start, bleed - 1), pmsDays: near?.pmsDays ?? 5, createdAt: near?.createdAt ?? new Date().toISOString() }].sort((a,b)=>a.startDate.localeCompare(b.startDate))
-    })
-    setActualStartInput(''); setCareNotice(tr('شروع واقعی ثبت شد؛ پیش‌بینی‌ها با همین تاریخ تازه حساب می‌شوند 💗','Actual start saved; predictions now use this date 💗'))
+    const result = correctActualPeriodStart(periodCycles, start, { today: careToday, fallbackBleedDays: averageBleedLength, newId: crypto.randomUUID(), createdAt: new Date().toISOString() })
+    if (!result.ok) { setPeriodEntryFeedback({ kind: 'error', text: periodErrorText(result.error) }); return }
+    setPeriodCycles(result.cycles); setActualStartInput('')
+    const text = result.changed ? tr('شروع واقعی ثبت شد؛ پیش‌بینی‌ها با همین تاریخ تازه حساب می‌شوند 💗','Actual start saved; predictions now use this date 💗') : tr('همین تاریخ قبلاً به‌عنوان شروع دوره ثبت شده بود 🌸','This date was already saved as the period start 🌸')
+    setPeriodEntryFeedback({ kind: 'success', text }); setCareNotice(text)
   }
   const careBannerKey = careShare?.shareCycle && careShare.phase !== 'none' ? careShare.phase + ':' + (careShare.updatedAt || '') : ''
   // Ramin: browser notification on phase change while the app/SW can run.
@@ -721,6 +757,55 @@ export default function App() {
     if (!('Notification' in window)) { setCareNotice(tr('این مرورگر اعلان را پشتیبانی نمی‌کند؛ بنر داخل اپ را می‌بینی 💗','This browser does not support notifications; you will see the in-app banner 💗')); return }
     const result = await Notification.requestPermission().catch(() => 'denied')
     setCareNotice(result === 'granted' ? tr('اعلان فعال شد؛ وقتی اپ باز است یا تازه همگام می‌شود، پیام «کنارتم» می‌رسد 💗','Notifications on; the care message arrives when the app is open or freshly synced 💗') : tr('اجازه‌ی اعلان داده نشد؛ بنر داخل اپ همچنان نمایش داده می‌شود 🌸','Notification permission not granted; the in-app banner still shows 🌸'))
+  }
+  const periodDateText = (key: string) => language === 'fa' ? jalaliDateLabel(key) : dateLabel(key, 'en')
+  const periodNumberText = (value: number) => value.toLocaleString(language === 'fa' ? 'fa-IR' : 'en-CA')
+  const renderPeriodHistory = (editable: boolean) => {
+    const rows = periodHistoryRows(displayPeriodCycles, careToday)
+    const visibleRows = rows.slice(0, historyVisibleCount)
+    return <details className="cycle-history cycle-history-accordion period-history-panel">
+      <summary><b>{tr('تاریخچه دوره‌ها 🌸','Period history 🌸')}</b><span className="cycle-history-count">{periodNumberText(rows.length)} {tr('دوره','cycles')}</span><span className="cycle-history-chevron" aria-hidden="true">⌄</span></summary>
+      <div className="cycle-history-body">
+        {rows.length ? <>
+          <div className="cycle-history-summary">
+            <span><small>{tr('ثبت‌شده','Saved')}</small><strong>{periodNumberText(rows.length)} {tr('دوره','cycles')}</strong></span>
+            <span><small>{tr('میانگین چرخه','Average cycle')}</small><strong>{periodStats.averageCycleLength ? periodNumberText(periodStats.averageCycleLength)+' '+tr('روز','days') : '—'}</strong></span>
+            <span><small>{tr('میانگین پریود','Average period')}</small><strong>{periodStats.averageBleedLength ? periodNumberText(periodStats.averageBleedLength)+' '+tr('روز','days') : '—'}</strong></span>
+          </div>
+          {editable && historyFeedback && <p className={'period-feedback '+historyFeedback.kind} role="status">{historyFeedback.text}</p>}
+          <div className="cycle-history-rows">
+            {visibleRows.map((row) => <article className={'cycle-history-card'+(row.isCurrent?' is-current':'')} key={row.cycle.id}>
+              <div className="cycle-history-main">
+                <div className="cycle-history-title"><strong>{periodDateText(row.cycle.startDate)} – {periodDateText(row.cycle.endDate)}</strong>{row.isCurrent ? <span className="cycle-history-badge current">{tr('دوره‌ی جاری','Current period')}</span> : row.isLatest ? <span className="cycle-history-badge">{tr('آخرین دوره','Latest period')}</span> : null}</div>
+                <div className="cycle-history-meta">
+                  <span>{tr('مدت پریود','Period length')}: <b>{periodNumberText(row.duration)} {tr('روز','days')}</b></span>
+                  <span>PMS: <b>{periodNumberText(row.cycle.pmsDays)} {tr('روز','days')}</b></span>
+                  <span>{row.cycleLengthToNext ? <>{tr('طول این چرخه تا شروع بعدی','Cycle until next start')}: <b>{periodNumberText(row.cycleLengthToNext)} {tr('روز','days')}</b></> : tr('شروع بعدی هنوز ثبت نشده','Next start not saved yet')}</span>
+                </div>
+                {editable && editingCycleId === row.cycle.id && <div className="cycle-history-edit">
+                  <div className="cycle-date-fields">
+                    <label>{tr('تاریخ شروع','Start date')}<input lang={language==='fa'?'fa-IR':'en-CA'} type="date" value={editCycleStart} onChange={(event)=>setEditCycleStart(event.target.value)}/>{editCycleStart&&<small className="care-date-label">{periodDateText(editCycleStart)}</small>}</label>
+                    <label>{tr('تاریخ پایان','End date')}<input lang={language==='fa'?'fa-IR':'en-CA'} type="date" min={editCycleStart||undefined} value={editCycleEnd} onChange={(event)=>setEditCycleEnd(event.target.value)}/>{editCycleEnd&&<small className="care-date-label">{periodDateText(editCycleEnd)}</small>}</label>
+                    <label>{tr('مدت PMS (روز)','PMS days')}<input type="number" min="0" max="14" value={editCyclePmsDays} onChange={(event)=>setEditCyclePmsDays(event.target.value)}/></label>
+                  </div>
+                  <div className="care-actions"><button type="button" className="primary-button" onClick={saveEditedPeriodCycle}>{tr('ذخیره‌ی اصلاح','Save changes')}</button><button type="button" className="soft-button" onClick={()=>setEditingCycleId(null)}>{tr('انصراف','Cancel')}</button></div>
+                </div>}
+              </div>
+              {editable && <div className="cycle-history-menu-wrap">
+                <button type="button" className="cycle-history-menu-button" aria-haspopup="menu" aria-expanded={openHistoryMenu===row.cycle.id} aria-label={tr('گزینه‌های این دوره','Options for this period')} onClick={()=>setOpenHistoryMenu(openHistoryMenu===row.cycle.id?null:row.cycle.id)}><MoreVertical size={19}/></button>
+                {openHistoryMenu===row.cycle.id && <div className="cycle-history-menu" role="menu">
+                  <button type="button" role="menuitem" onClick={()=>startEditPeriodCycle(row.cycle)}><Pencil size={15}/>{tr('ویرایش دوره','Edit period')}</button>
+                  <button type="button" role="menuitem" className="danger" onClick={()=>{if(window.confirm(tr('این دوره از تاریخچه حذف شود؟ این کار فقط همین دوره را حذف می‌کند.','Remove this period from history? Only this period will be removed.')))deletePeriodCycle(row.cycle.id)}}><Trash2 size={15}/>{tr('حذف دوره','Delete period')}</button>
+                </div>}
+              </div>}
+            </article>)}
+          </div>
+          {rows.length > 5 && <div className="cycle-history-more">
+            {historyVisibleCount < rows.length ? <button type="button" className="soft-button" onClick={()=>setHistoryVisibleCount((count)=>Math.min(rows.length,count+5))}>{tr('نمایش دوره‌های قدیمی‌تر','Show older periods')} ({periodNumberText(rows.length-historyVisibleCount)})</button> : <button type="button" className="soft-button" onClick={()=>setHistoryVisibleCount(5)}>{tr('نمایش کمتر','Show less')}</button>}
+          </div>}
+        </> : <p className="muted">{tr('هنوز دوره‌ای ثبت نشده است.','No periods recorded yet.')}</p>}
+      </div>
+    </details>
   }
   const musicMoods = ['عاشقانه', 'دلتنگی', 'آرامش', 'خاطره‌انگیز', 'امید', 'شادی', 'سفر', 'سایر']
   const visibleMusic = (data.music ?? []).filter((track) => (musicMoodFilter === 'all' || track.mood === musicMoodFilter) && `${track.title} ${track.artist} ${track.mood} ${track.memory}`.toLocaleLowerCase().includes(musicSearch.trim().toLocaleLowerCase())).sort((a,b) => String(b.createdAt??'').localeCompare(String(a.createdAt??'')))
@@ -1536,17 +1621,32 @@ export default function App() {
             </>}
             {careNotice && <p role="status">{careNotice}</p>}
           </div>
+          {!isKimia&&careShare?.shareHistory&&renderPeriodHistory(false)}
           {isKimia&&<>
           <section className="care-card care-log-card" aria-label={tr('ثبت حال امروز','Save today’s feelings')}>
             <h4>{tr('ثبت حال امروز 💗','Today’s feelings 💗')}</h4>
-            <p className="care-log-intro">{tr('هرچه امروز در دلت هست، با انتخاب‌های آماده یا با جمله‌ی خودت بنویس 🌸','Choose from the suggestions, write in your own words, or do both 🌸')}</p>
+            <p className="care-log-intro">{tr('اول با جمله‌ی خودت بنویس؛ اگر خواستی، پیشنهادها را باز کن و چندتا هم انتخاب کن 🌸','Write in your own words first; open suggestions only if you would like to add a few 🌸')}</p>
             <b>{tr('امروز چه حسی داری؟','How do you feel today?')}</b>
-            <div className="care-chips">{CARE_FEELINGS.map(f=><button type="button" key={f} aria-pressed={careLogLocal.feelings.includes(f)} className={'care-chip'+(careLogLocal.feelings.includes(f)?' selected':'')} onClick={()=>setCareLogLocal(old=>({...old,feelings:old.feelings.includes(f)?old.feelings.filter(x=>x!==f):[...old.feelings,f]}))}>{f}</button>)}</div>
-            <label className="care-manual-field">{tr('حس دیگری داری؟ خودت بنویس','Another feeling? Write it yourself')}<input type="text" value={careLogLocal.customFeeling||''} maxLength={120} onChange={e=>setCareLogLocal(old=>({...old,customFeeling:e.target.value.slice(0,120)}))} placeholder={tr('مثلاً: دلم کمی گرفته، ولی امیدوارم…','e.g. A little heavy-hearted, but hopeful…')}/></label>
+            <div className="care-manual-row">
+              <label className="care-manual-field">{tr('حس امروزت را خودت بنویس','Write today’s feeling yourself')}<input type="text" value={careLogLocal.customFeeling||''} maxLength={120} onChange={e=>setCareLogLocal(old=>({...old,customFeeling:e.target.value.slice(0,120)}))} placeholder={tr('مثلاً: دلم کمی گرفته، ولی امیدوارم…','e.g. A little heavy-hearted, but hopeful…')}/></label>
+              <button type="button" className={'care-suggestions-toggle'+(showFeelingSuggestions?' open':'')} aria-expanded={showFeelingSuggestions} aria-controls="care-feeling-suggestions" onClick={()=>setShowFeelingSuggestions((open)=>!open)}>✨ {tr('پیشنهادها','Suggestions')}{careLogLocal.feelings.length>0&&<span className="care-suggestions-count">{periodNumberText(careLogLocal.feelings.length)}</span>}<span aria-hidden="true">{showFeelingSuggestions?'⌃':'⌄'}</span></button>
+            </div>
+            {!showFeelingSuggestions && careLogLocal.feelings.length>0 && <p className="care-selected-summary">{tr('از پیشنهادها انتخاب کرده‌ای:','Selected from suggestions:')} {careLogLocal.feelings.join('، ')}</p>}
+            {showFeelingSuggestions && <div className="care-suggestions-panel" id="care-feeling-suggestions">
+              <div className="care-suggestions-head"><span>{tr('هر چندتا که به حالت نزدیک است انتخاب کن','Choose as many as feel close to you')}</span><button type="button" onClick={()=>setShowFeelingSuggestions(false)}>{tr('بستن','Close')} <X size={14}/></button></div>
+              <div className="care-chips">{CARE_FEELINGS.map(f=><button type="button" key={f} aria-pressed={careLogLocal.feelings.includes(f)} className={'care-chip'+(careLogLocal.feelings.includes(f)?' selected':'')} onClick={()=>setCareLogLocal(old=>({...old,feelings:toggleSuggestion(old.feelings,f)}))}>{f}</button>)}</div>
+            </div>}
             <label>{tr('انرژی امروزت چطور است؟','Your energy today?')}<select value={careLogLocal.energy} onChange={e=>setCareLogLocal(old=>({...old,energy:e.target.value}))}><option value="">{tr('انتخاب کن…','Choose…')}</option><option>{tr('خیلی کم','Very low')}</option><option>{tr('کم','Low')}</option><option>{tr('معمولی','Okay')}</option><option>{tr('خوب','Good')}</option></select></label>
             <b>{tr('چه چیزی به تو انرژی می‌دهد؟','What energizes you?')}</b>
-            <div className="care-chips">{CARE_HELPS.map(f=><button type="button" key={f} aria-pressed={careLogLocal.helps.includes(f)} className={'care-chip'+(careLogLocal.helps.includes(f)?' selected':'')} onClick={()=>setCareLogLocal(old=>({...old,helps:old.helps.includes(f)?old.helps.filter(x=>x!==f):[...old.helps,f]}))}>{f}</button>)}</div>
-            <label className="care-manual-field">{tr('چیز دیگری به تو انرژی می‌دهد؟','Anything else that energizes you?')}<input type="text" value={careLogLocal.customHelp||''} maxLength={120} onChange={e=>setCareLogLocal(old=>({...old,customHelp:e.target.value.slice(0,120)}))} placeholder={tr('مثلاً: قدم زدن کوتاه و هوای تازه…','e.g. A short walk and fresh air…')}/></label>
+            <div className="care-manual-row">
+              <label className="care-manual-field">{tr('انرژی‌بخش امروزت را خودت بنویس','Write what energizes you today')}<input type="text" value={careLogLocal.customHelp||''} maxLength={120} onChange={e=>setCareLogLocal(old=>({...old,customHelp:e.target.value.slice(0,120)}))} placeholder={tr('مثلاً: قدم زدن کوتاه و هوای تازه…','e.g. A short walk and fresh air…')}/></label>
+              <button type="button" className={'care-suggestions-toggle'+(showHelpSuggestions?' open':'')} aria-expanded={showHelpSuggestions} aria-controls="care-help-suggestions" onClick={()=>setShowHelpSuggestions((open)=>!open)}>✨ {tr('پیشنهادها','Suggestions')}{careLogLocal.helps.length>0&&<span className="care-suggestions-count">{periodNumberText(careLogLocal.helps.length)}</span>}<span aria-hidden="true">{showHelpSuggestions?'⌃':'⌄'}</span></button>
+            </div>
+            {!showHelpSuggestions && careLogLocal.helps.length>0 && <p className="care-selected-summary">{tr('از پیشنهادها انتخاب کرده‌ای:','Selected from suggestions:')} {careLogLocal.helps.join('، ')}</p>}
+            {showHelpSuggestions && <div className="care-suggestions-panel" id="care-help-suggestions">
+              <div className="care-suggestions-head"><span>{tr('هر چندتا که امروز به دلت می‌نشیند انتخاب کن','Choose whatever would feel good today')}</span><button type="button" onClick={()=>setShowHelpSuggestions(false)}>{tr('بستن','Close')} <X size={14}/></button></div>
+              <div className="care-chips">{CARE_HELPS.map(f=><button type="button" key={f} aria-pressed={careLogLocal.helps.includes(f)} className={'care-chip'+(careLogLocal.helps.includes(f)?' selected':'')} onClick={()=>setCareLogLocal(old=>({...old,helps:toggleSuggestion(old.helps,f)}))}>{f}</button>)}</div>
+            </div>}
             <label>{tr('دوست داری رامین چطور کنارت باشد؟','How would you love Ramin to be there for you?')}<textarea value={careLogLocal.wish} onChange={e=>setCareLogLocal(old=>({...old,wish:e.target.value.slice(0,300)}))} placeholder={tr('مثلاً: امشب فقط گوش بده و برام شعر بخون…','e.g. Just listen tonight and read me a poem…')}/></label>
             <div className="care-actions care-log-actions"><button type="button" className="primary-button" onClick={saveCareLog}>{tr('ثبت حال امروز 💗','Save today’s feelings 💗')}</button><button type="button" className="soft-button" onClick={()=>{const details=[careLogFeelings(careLogLocal).length?tr('حس امروزم: ','Today I feel: ')+careLogFeelings(careLogLocal).join('، '):'',careLogLocal.energy?tr('انرژی‌ام: ','My energy: ')+careLogLocal.energy:'',careLogHelps(careLogLocal).length?tr('به من انرژی می‌دهد: ','What energizes me: ')+careLogHelps(careLogLocal).join('، '):'',careLogLocal.wish?tr('دوست دارم: ','I would love: ')+careLogLocal.wish:''].filter(Boolean).join('\n');const msg=careMessage(carePhaseInfo.phase,language,careDaySeed)+(details?'\n'+details:'');setPreparedPeriodMessage(msg);void navigator.clipboard?.writeText(msg).catch(()=>undefined)}}>{tr('کپی پیام عاشقانه','Copy loving message')}</button></div>
           </section>
@@ -1558,29 +1658,61 @@ export default function App() {
                 <div className="care-toggle"><div><b>{tr('نمایش تاریخچه‌ی دوره‌ها به رامین','Share period history with Ramin')}</b><small>{tr('اختیاری و جدا از اجازه‌های بالا؛ فقط اگر روشنش کنی، دوره‌های گذشته داخل تقویم رامین مثل تقویم خودت رنگی نمایش داده می‌شود. با خاموش کردنش نسخه‌ی اشتراکی پاک می‌شود و تاریخچه فقط روی گوشی خودت می‌ماند.','Optional and separate; only if you turn this on, past cycles show in Ramin’s calendar grid like yours. Turning it off removes the shared copy; history stays only on your phone.')}</small></div><button type="button" role="switch" aria-checked={!!careShare?.shareHistory} aria-label={tr('نمایش تاریخچه‌ی دوره‌ها به رامین','Share period history')} className="care-switch" onClick={()=>publishCare({ shareHistory: !careShare?.shareHistory, history: !careShare?.shareHistory ? sortedPeriodCycles.map((c)=>({startDate:c.startDate,endDate:c.endDate,pmsDays:c.pmsDays})) : undefined })}/></div>
               </div>
               </details>
-          <details className="care-accordion"><summary><b>{tr('شروع واقعی پریود 🌸','Actual period start 🌸')}</b><span className="care-accordion-chevron" aria-hidden="true">⌄</span></summary>
+          <details className="care-accordion period-entry-accordion"><summary><b>{tr('ثبت و اصلاح دوره 🌸','Log & correct a period 🌸')}</b><span className="care-accordion-chevron" aria-hidden="true">⌄</span></summary>
             <div className="care-accordion-body">
-              <div className="care-actions"><button type="button" className="primary-button" onClick={()=>correctActualStart(careToday)}>{tr('امروز پریودم شروع شد 🌸','My period started today 🌸')}</button></div>
-              <label>{tr('یا تاریخ واقعی شروع (زودتر یا دیرتر از پیش‌بینی)','Or the actual start date (earlier or later than predicted)')}<input lang={language==='fa'?'fa-IR':'en-CA'} type="date" value={actualStartInput} onChange={e=>setActualStartInput(e.target.value)}/>{actualStartInput&&<small className="care-date-label">{language==='fa'?jalaliDateLabel(actualStartInput):dateLabel(actualStartInput,'en')}</small>}</label>
-              <div className="care-actions"><button type="button" className="soft-button" disabled={!actualStartInput} onClick={()=>correctActualStart(actualStartInput)}>{tr('اصلاح شروع واقعی','Correct actual start')}</button></div>
-            </div>
-          </details>
-          <details className="care-accordion"><summary><b>{tr('جزئیات چرخه و تاریخ انتخاب‌شده 🌷','Cycle details & selected date 🌷')}</b><span className="care-accordion-chevron" aria-hidden="true">⌄</span></summary>
-            <div className="care-accordion-body">
-              <div className="cycle-status-grid cycle-status-grid-compact">
-                <div className="cycle-status-card"><small>{tr('وضعیت تاریخ انتخاب‌شده','Selected date status')}</small><strong>{selectedIsPeriod?tr('🌸 روزهای پریود','🌸 Period days'):selectedIsPms?tr('🌷 روزهای PMS','🌷 PMS days'):selectedForecastPeriod?tr('🌸 احتمال پریود','🌸 Period may be approaching'):selectedForecastPms?tr('🌷 احتمال PMS','🌷 PMS may be approaching'):tr('💗 خارج از بازه ثبت‌شده','💗 Outside tracked dates')}</strong><span>{selectedIsPeriod?tr('با خودت مهربان‌تر باش؛ استراحت و مراقبت حق توست.','Be extra gentle with yourself; rest and care are yours.'):selectedIsPms?tr('ممکن است انرژی یا حوصله‌ات تغییر کند؛ آرام پیش برو.','Your energy or patience may shift; move gently.'):selectedForecastPeriod||selectedForecastPms?tr('این فقط تخمینی بر اساس چرخه‌های قبلی است و قطعی نیست.','This is only an estimate based on previous cycles.'):tr('برای این تاریخ بازه‌ای ثبت نشده است.','No phase is recorded for this date.')}</span></div>
-                <div className="cycle-status-card"><small>{tr('میانگین طول چرخه','Average cycle length')}</small><strong>{averageCycleLength?averageCycleLength.toLocaleString(language==='fa'?'fa-IR':'en-CA')+' '+tr('روز','days'):tr('پس از ۲ شروع','After 2 starts')}</strong><span>{tr('فاصله‌ی بین تاریخ شروع دوره‌ها.','Distance between period start dates.')}</span></div>
-                <div className="cycle-status-card"><small>{tr('شروع احتمالی بعدی','Next estimated start')}</small><strong>{forecastStart?(language==='fa'?jalaliDateLabel(forecastStart):dateLabel(forecastStart,'en')):tr('پس از ثبت ۲ دوره','After 2 periods')}</strong><span>{forecastStart&&forecastEnd?tr('تا ','to ')+(language==='fa'?jalaliDateLabel(forecastEnd):dateLabel(forecastEnd,'en')):tr('برای پیش‌بینی دست‌کم دو تاریخ شروع لازم است.','At least two start dates are needed.')}</span></div>
+              <div className="period-entry-tabs" role="tablist" aria-label={tr('نوع ثبت دوره','Period entry type')}>
+                <button type="button" role="tab" aria-selected={periodEntryTab==='actual'} className={periodEntryTab==='actual'?'active':''} onClick={()=>{setPeriodEntryTab('actual');setPeriodEntryFeedback(null)}}>{tr('شروع واقعی این دوره','Actual start')}</button>
+                <button type="button" role="tab" aria-selected={periodEntryTab==='past'} className={periodEntryTab==='past'?'active':''} onClick={()=>{setPeriodEntryTab('past');setPeriodEntryFeedback(null)}}>{tr('ثبت دوره‌ی گذشته','Log a past period')}</button>
               </div>
-              {selectedCyclePhase&&<div className="cycle-gentle-message"><span>{selectedIsPeriod||selectedForecastPeriod?'🌸':'🌷'}</span><p>{selectedIsPeriod?tr('در این تاریخ در بازه پریود ثبت‌شده هستی. لازم نیست از خودت بیشتر از توانت انتظار داشته باشی.','You are within your logged period window. You do not need to expect more of yourself than you can give.'):selectedIsPms?tr('در این تاریخ در بازه PMS ثبت‌شده هستی. کمی مراقبت و مهربانی با خودت می‌تواند کمک‌کننده باشد.','You are within your logged PMS window. A little extra care may help.'):tr('این بازه فقط پیش‌بینی است و ممکن است با زمان واقعی تفاوت داشته باشد.','This is only an estimate and may differ from the actual timing.')}</p><button type="button" onClick={preparePeriodMessage}><MessageCircle size={16}/>{tr('آماده کردن پیام برای رامین','Prepare a message for Ramin')}</button></div>}
-              {preparedPeriodMessage&&<div className="period-message-preview"><p>{preparedPeriodMessage}</p><button type="button" onClick={()=>void navigator.clipboard?.writeText(preparedPeriodMessage)}><Copy size={15}/>{tr('کپی پیام','Copy message')}</button></div>}
-              <div className="cycle-legend"><span><i className="legend-period"/> {tr('پریود','Period')}</span><span><i className="legend-pms"/> PMS</span></div>
+              {periodEntryTab==='actual' ? <div className="period-entry-panel" role="tabpanel">
+                <p className="period-entry-hint">{tr('اگر پریودت امروز یا چند روز زودتر/دیرتر از پیش‌بینی شروع شده، تاریخ واقعی را اینجا ثبت کن تا پیش‌بینی بعدی با همان حساب شود.','If your period started today or a few days earlier/later than estimated, save the actual date here so the next estimate uses it.')}</p>
+                <div className="care-actions period-entry-actions"><button type="button" className="primary-button" onClick={()=>correctActualStart(careToday)}>{tr('امروز پریودم شروع شد 🌸','My period started today 🌸')}</button></div>
+                <label>{tr('یا تاریخ واقعی شروع','Or choose the actual start date')}<input lang={language==='fa'?'fa-IR':'en-CA'} type="date" max={careToday} value={actualStartInput} onChange={e=>setActualStartInput(e.target.value)}/>{actualStartInput&&<small className="care-date-label">{periodDateText(actualStartInput)}</small>}</label>
+                <div className="care-actions period-entry-actions"><button type="button" className="soft-button" disabled={!actualStartInput} onClick={()=>correctActualStart(actualStartInput)}>{tr('ثبت اصلاح شروع واقعی','Save actual-start correction')}</button></div>
+              </div> : <div className="period-entry-panel cycle-entry" role="tabpanel">
+                <p className="period-entry-hint">{tr('برای دوره‌ای که قبلاً تمام شده، شروع و پایانش را وارد کن. اگر با دوره‌ی دیگری هم‌پوشانی داشته باشد، چیزی ثبت نمی‌شود تا تاریخچه‌ات سالم بماند.','Enter the start and end of a finished period. If it overlaps another period, nothing is saved so your history stays safe.')}</p>
+                <div className="cycle-date-fields">
+                  <label>{tr('تاریخ شروع','Start date')}<input lang={language==='fa'?'fa-IR':'en-CA'} type="date" max={careToday} value={periodStartInput} onChange={event=>setPeriodStartInput(event.target.value)}/>{periodStartInput&&<small className="care-date-label">{periodDateText(periodStartInput)}</small>}</label>
+                  <label>{tr('تاریخ پایان','End date')}<input lang={language==='fa'?'fa-IR':'en-CA'} type="date" min={periodStartInput||undefined} max={careToday} value={periodEndInput} onChange={event=>setPeriodEndInput(event.target.value)}/>{periodEndInput&&<small className="care-date-label">{periodDateText(periodEndInput)}</small>}</label>
+                  <label>{tr('مدت PMS پیش از شروع (روز)','PMS days before start')}<input type="number" min="0" max="14" value={pmsDaysInput} onChange={event=>setPmsDaysInput(event.target.value)}/></label>
+                </div>
+                {periodStartInput&&periodEndInput&&periodEndInput>=periodStartInput&&<p className="period-duration-preview">{tr('مدت این دوره','This period lasts')}: <b>{periodNumberText(periodDuration({startDate:periodStartInput,endDate:periodEndInput}))} {tr('روز','days')}</b></p>}
+                <button type="button" className="primary-button period-entry-save" disabled={!periodStartInput||!periodEndInput} onClick={savePeriodCycle}><Plus size={16}/>{tr('ذخیره دوره در تاریخچه','Save period to history')}</button>
+                <p className="cycle-note">{tr('پیش‌فرض PMS پنج روز است؛ برای هر دوره می‌توانی آن را از صفر تا ۱۴ روز تغییر بدهی.','PMS defaults to five days and can be adjusted per cycle from 0 to 14 days.')}</p>
+              </div>}
+              {periodEntryFeedback&&<p className={'period-feedback '+periodEntryFeedback.kind} role="status">{periodEntryFeedback.text}</p>}
             </div>
           </details>
-          <details className="care-accordion"><summary><b>{tr('ثبت دستی یک دوره 🌸','Log a period manually 🌸')}</b><span className="care-accordion-chevron" aria-hidden="true">⌄</span></summary>
-            <div className="cycle-entry care-accordion-body"><div className="cycle-date-fields"><label>{tr('تاریخ شروع','Start date')}<input lang={language==='fa'?'fa-IR':'en-CA'} type="date" value={periodStartInput} onChange={event=>setPeriodStartInput(event.target.value)}/>{periodStartInput&&<small className="care-date-label">{language==='fa'?jalaliDateLabel(periodStartInput):dateLabel(periodStartInput,'en')}</small>}</label><label>{tr('تاریخ پایان','End date')}<input lang={language==='fa'?'fa-IR':'en-CA'} type="date" min={periodStartInput||undefined} value={periodEndInput} onChange={event=>setPeriodEndInput(event.target.value)}/>{periodEndInput&&<small className="care-date-label">{language==='fa'?jalaliDateLabel(periodEndInput):dateLabel(periodEndInput,'en')}</small>}</label><label>{tr('مدت PMS پیش از شروع (روز)','PMS days before start')}<input type="number" min="0" max="14" value={pmsDaysInput} onChange={event=>setPmsDaysInput(event.target.value)}/></label></div><button type="button" className="primary-button" disabled={!periodStartInput||!periodEndInput||periodEndInput<periodStartInput} onClick={savePeriodCycle}><Plus size={16}/>{tr('ذخیره دوره در تاریخچه','Save period to history')}</button><p className="cycle-note">{tr('پیش‌فرض PMS پنج روز است؛ می‌توانی برای هر دوره جداگانه آن را از صفر تا ۱۴ روز تغییر بدهی.','PMS defaults to five days and can be adjusted per cycle from 0 to 14 days.')}</p></div>
+          <details className="care-accordion period-details-accordion"><summary><b>{tr('جزئیات چرخه و تاریخ انتخاب‌شده 🌷','Cycle details & selected date 🌷')}</b><span className="care-accordion-chevron" aria-hidden="true">⌄</span></summary>
+            <div className="care-accordion-body period-details-body">
+              <div className={'period-selected-status '+(selectedIsPeriod||selectedForecastPeriod?'is-period':selectedIsPms||selectedForecastPms?'is-pms':'is-calm')}>
+                <span className="period-selected-icon" aria-hidden="true">{selectedIsPeriod||selectedForecastPeriod?'🌸':selectedIsPms||selectedForecastPms?'🌷':'💗'}</span>
+                <div><small>{periodDateText(selectedCalendarDate)}</small><strong>{selectedIsPeriod?tr('روزهای پریود','Period days'):selectedIsPms?tr('روزهای PMS','PMS days'):selectedForecastPeriod?tr('احتمال شروع پریود','Period may start around here'):selectedForecastPms?tr('احتمال PMS','PMS may be around here'):tr('خارج از بازه‌ی ثبت‌شده','Outside tracked dates')}</strong><p>{selectedIsPeriod?tr('با خودت مهربان‌تر باش؛ استراحت و مراقبت حق توست.','Be extra gentle with yourself; rest and care are yours.'):selectedIsPms?tr('ممکن است انرژی یا حوصله‌ات تغییر کند؛ آرام و بدون فشار پیش برو.','Your energy or patience may shift; move gently and without pressure.'):selectedForecastPeriod||selectedForecastPms?tr('این فقط تخمینی بر اساس ثبت‌های توست و قطعی نیست.','This is only an estimate based on your records, not a certainty.'):tr('برای این تاریخ فاز خاصی ثبت نشده است.','No particular phase is recorded for this date.')}</p></div>
+              </div>
+              <div className="period-phase-map" aria-label={tr('نقشه‌ی فازهای چرخه','Cycle phase map')}>
+                <div className="period-phase-bar" dir="ltr">
+                  {periodPhaseSegments.map((segment)=><span key={segment.key} className={'period-phase-segment '+segment.key} style={{width:segment.percent+'%'}}/>)}
+                  {periodMarkerPercent!==null&&<i className="period-phase-marker" style={{left:periodMarkerPercent+'%'}} aria-hidden="true"/>}
+                </div>
+                <div className="period-phase-legend">
+                  <span><i className="legend-period"/>{tr('پریود','Period')} · {periodNumberText(periodPhaseSegments[0].days)} {tr('روز','days')}</span>
+                  <span><i className="legend-calm"/>{tr('روزهای عادی','Calm days')} · {periodNumberText(periodPhaseSegments[1].days)} {tr('روز','days')}</span>
+                  <span><i className="legend-pms"/>PMS · {periodNumberText(periodPhaseSegments[2].days)} {tr('روز','days')}</span>
+                </div>
+                <small>{periodMarkerPercent!==null?tr('قلب روی نوار، جای تقریبی تاریخ انتخاب‌شده در چرخه‌ی فعلی یا بعدی است.','The heart marks the selected date’s approximate place in the current or next cycle.'):tr('نوار، ترتیب معمول فازها را بر اساس میانگین ثبت‌های تو نشان می‌دهد.','The bar shows the usual phase order based on your recorded averages.')}</small>
+              </div>
+              <div className="period-stats-grid">
+                <div><small>{tr('میانگین طول چرخه','Average cycle')}</small><strong>{averageCycleLength?periodNumberText(averageCycleLength)+' '+tr('روز','days'):tr('پس از ۲ شروع','After 2 starts')}</strong></div>
+                <div><small>{tr('میانگین مدت پریود','Average period')}</small><strong>{periodStats.bleedLengths.length>=2&&periodStats.averageBleedLength?periodNumberText(periodStats.averageBleedLength)+' '+tr('روز','days'):tr('با ثبت بیشتر دقیق‌تر می‌شود','More records help')}</strong></div>
+                <div><small>{tr('دامنه‌ی معمول چرخه','Usual cycle range')}</small><strong>{periodStats.usualCycleRange?periodNumberText(periodStats.usualCycleRange.min)+'–'+periodNumberText(periodStats.usualCycleRange.max)+' '+tr('روز','days'):tr('هنوز داده کافی نیست','Not enough data yet')}</strong></div>
+                <div><small>{tr('شروع احتمالی بعدی','Next likely start')}</small><strong>{periodStats.likelyStartWindow?(periodStats.likelyStartWindow.start===periodStats.likelyStartWindow.end?periodDateText(periodStats.likelyStartWindow.start):periodDateText(periodStats.likelyStartWindow.start)+' '+tr('تا','to')+' '+periodDateText(periodStats.likelyStartWindow.end)):tr('پس از ثبت ۲ دوره','After 2 periods')}</strong></div>
+              </div>
+              <p className="period-estimate-note">{tr('همه‌ی این عددها احتمالی و فقط بر اساس ثبت‌های توست؛ بدن تو ممکن است بعضی ماه‌ها ریتم خودش را داشته باشد 🌸','All of these numbers are estimates based only on your records; your body may follow its own rhythm some months 🌸')}</p>
+              {selectedCyclePhase&&<div className="cycle-gentle-message period-gentle-message"><span>{selectedIsPeriod||selectedForecastPeriod?'🌸':'🌷'}</span><p>{selectedIsPeriod?tr('در این تاریخ در بازه‌ی پریود ثبت‌شده هستی. لازم نیست از خودت بیشتر از توانت انتظار داشته باشی.','You are within your logged period window. You do not need to expect more of yourself than you can give.'):selectedIsPms?tr('در این تاریخ در بازه‌ی PMS ثبت‌شده هستی. کمی مراقبت و مهربانی با خودت می‌تواند کمک‌کننده باشد.','You are within your logged PMS window. A little extra care may help.'):tr('این بازه فقط پیش‌بینی است و ممکن است با زمان واقعی تفاوت داشته باشد.','This is only an estimate and may differ from the actual timing.')}</p><button type="button" onClick={preparePeriodMessage}><MessageCircle size={16}/>{tr('آماده کردن پیام برای رامین','Prepare a message for Ramin')}</button></div>}
+              {preparedPeriodMessage&&<div className="period-message-preview"><p>{preparedPeriodMessage}</p><button type="button" onClick={()=>void navigator.clipboard?.writeText(preparedPeriodMessage)}><Copy size={15}/>{tr('کپی پیام','Copy message')}</button></div>}
+            </div>
           </details>
-          <details className="cycle-history cycle-history-accordion"><summary><b>{tr('تاریخچه دوره‌ها 🌸','Period history 🌸')}</b><span className="cycle-history-count">{displayPeriodCycles.length} {tr('دوره','cycles')}</span><span className="cycle-history-chevron" aria-hidden="true">⌄</span></summary><div className="cycle-history-rows">{displayPeriodCycles.length?[...displayPeriodCycles].reverse().map(cycle=><article key={cycle.id}><div><strong>{language==='fa'?jalaliDateLabel(cycle.startDate):dateLabel(cycle.startDate,'en')} – {language==='fa'?jalaliDateLabel(cycle.endDate):dateLabel(cycle.endDate,'en')}</strong><small>{tr('PMS:','PMS:')} {cycle.pmsDays} {tr('روز','days')}</small></div>{isKimia&&<button type="button" aria-label={tr('حذف دوره','Delete period')} onClick={()=>{if(window.confirm(tr('این دوره از تاریخچه حذف شود؟','Remove this period from history?')))deletePeriodCycle(cycle.id)}}><Trash2 size={15}/></button>}</article>):<p className="muted">{tr('هنوز دوره‌ای ثبت نشده است.','No periods recorded yet.')}</p>}</div></details>
+          {renderPeriodHistory(true)}
           </>}
           {!isKimia&&<p className="cycle-note">{tr('تاریخ‌های چرخه فقط با اجازه‌ی جدا‌ی کیمیا برای رامین نمایش داده می‌شود؛ بدون آن اجازه، تاریخچه فقط روی گوشی کیمیا می‌ماند.','Cycle dates are shown to Ramin only with Kimia’s separate permission; without it, history stays only on Kimia’s phone.')}</p>}
         </section>

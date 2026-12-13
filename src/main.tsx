@@ -90,6 +90,7 @@ import './album-header-photo.css'
 import './section-headers-photo.css'
 import './ios-install.css'
 import './period-compact.css'
+import './period-care-v2.css'
 
 class GlobalBoundary extends Component<{children:ReactNode},{failed:boolean;detail:string}>{
   state={failed:false,detail:''}
