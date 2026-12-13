@@ -1,6 +1,7 @@
 import { openDB } from 'idb'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { STICKERS, type StickerCategoryId, type StickerDef, type StickerOwner } from './sticker-manifest'
+import { isKimiaArtId, isPrivateStickerArtId, parseKimiaArtId } from './sticker-card-art'
 
 /* Private sticker vault.
  *
@@ -26,7 +27,7 @@ const getDb = () => (dbPromise ??= openDB(DB, 1, {
 }))
 
 const knownIds = new Set(STICKERS.map((s) => s.id))
-const CATEGORIES = new Set<string>(['greeting', 'romantic', 'fun', 'support', 'date'])
+const CATEGORIES = new Set<string>(['greeting', 'romantic', 'fun', 'support', 'date', 'music'])
 const OWNERS = new Set<string>(['Kimia', 'Ramin', 'both'])
 
 /** Map an imported file name to a stable sticker id when possible. */
@@ -51,6 +52,7 @@ export function stickerIdFromFileName(name: string): string {
   const stem = name.split('/').pop()!.replace(/\.[a-z0-9]+$/i, '').toLowerCase()
     .replace(/[\s_]+/g, '-').replace(/-\(\d+\)$/, '').replace(/-+$/, '')
   if (RAMIN_FILE_IDS[stem]) return RAMIN_FILE_IDS[stem]
+  if (isKimiaArtId(stem)) return stem
   if (knownIds.has(stem)) return stem
   // Prepared assets are named like ramin-01-thumbs-up / kimia-02-salam.
   const unnumbered = stem.replace(/^(kimia|ramin|both)-\d+-/, '$1-')
@@ -107,7 +109,7 @@ export async function loadVault(): Promise<VaultState> {
   const custom: StickerDef[] = []
   for (const record of records) {
     urls[record.id] = URL.createObjectURL(record.blob)
-    if (record.custom && !knownIds.has(record.id)) custom.push(cleanCustomDef(record.custom))
+    if (record.custom && !knownIds.has(record.id) && !isPrivateStickerArtId(record.id)) custom.push(cleanCustomDef(record.custom))
   }
   return { urls, custom, ids: records.map((r) => r.id) }
 }
@@ -122,10 +124,10 @@ export async function deleteVaultSticker(id: string): Promise<void> {
   await (await getDb()).delete(STORE, id)
 }
 
-type PackEntry = { id: string; file: string; owner?: string; category?: string; labelFa?: string; labelEn?: string; captionFa?: string; captionEn?: string; emoji?: string }
+type PackEntry = { id: string; file: string; owner?: string; category?: string; labelFa?: string; labelEn?: string; captionFa?: string; captionEn?: string; emoji?: string; person?: string; set?: number; mood?: string; style?: string }
 
 function defFromPackEntry(entry: PackEntry): StickerDef | undefined {
-  if (knownIds.has(entry.id)) return undefined
+  if (knownIds.has(entry.id) || isPrivateStickerArtId(entry.id)) return undefined
   return {
     id: entry.id,
     owner: (OWNERS.has(entry.owner ?? '') ? entry.owner : 'both') as StickerOwner,
@@ -143,11 +145,22 @@ export async function importStickerPack(file: File): Promise<number> {
   if (file.size > MAX_PACK_BYTES) throw new Error('pack-too-large')
   const files = unzipSync(new Uint8Array(await file.arrayBuffer()))
   const manifestRaw = files['manifest.json']
-  if (!manifestRaw) throw new Error('pack-no-manifest')
-  const manifest = JSON.parse(strFromU8(manifestRaw)) as { format?: string; stickers?: PackEntry[] }
-  if (manifest.format !== PACK_FORMAT || !Array.isArray(manifest.stickers)) throw new Error('pack-bad-format')
+  let entries: PackEntry[]
+  if (manifestRaw) {
+    const manifest = JSON.parse(strFromU8(manifestRaw)) as { format?: string; stickers?: PackEntry[] }
+    if (manifest.format !== PACK_FORMAT || !Array.isArray(manifest.stickers)) throw new Error('pack-bad-format')
+    entries = manifest.stickers
+  } else {
+    /* Legacy private packs were plain zips of named images. Their stable
+     * file names (kimia-p3-03-hello-faithful, ramin-07-hello-hearts)
+     * still identify the artwork, so import them without a manifest. */
+    entries = Object.keys(files)
+      .filter((name) => /\.(png|jpe?g|webp|gif)$/i.test(name) && !name.startsWith('__MACOSX/'))
+      .map((name) => ({ id: stickerIdFromFileName(name), file: name }))
+    if (!entries.length) throw new Error('pack-no-manifest')
+  }
   let count = 0
-  for (const entry of manifest.stickers) {
+  for (const entry of entries) {
     if (!entry || typeof entry.id !== 'string' || typeof entry.file !== 'string') continue
     const bytes = files[entry.file]
     if (!bytes) continue
@@ -165,7 +178,7 @@ export async function importStickerImages(files: File[], category: StickerCatego
   let count = 0
   for (const file of files) {
     const id = stickerIdFromFileName(file.name)
-    const custom = knownIds.has(id) ? undefined : {
+    const custom = knownIds.has(id) || isPrivateStickerArtId(id) ? undefined : {
       id, owner, category, emoji: '💗',
       labelFa: GENERIC_LABEL_FA, labelEn: GENERIC_LABEL_EN,
       captionFa: '💗', captionEn: '💗',
@@ -188,7 +201,8 @@ export async function exportStickerPack(allDefs: StickerDef[]): Promise<Blob> {
     const path = `stickers/${record.id}.${ext}`
     files[path] = new Uint8Array(await record.blob.arrayBuffer())
     const def = record.custom ?? defs.get(record.id)
-    entries.push({ id: record.id, file: path, owner: def?.owner, category: def?.category, labelFa: def?.labelFa, labelEn: def?.labelEn, captionFa: def?.captionFa, captionEn: def?.captionEn, emoji: def?.emoji })
+    const art = parseKimiaArtId(record.id)
+    entries.push({ id: record.id, file: path, owner: def?.owner ?? (art ? 'Kimia' : undefined), category: def?.category, labelFa: def?.labelFa, labelEn: def?.labelEn, captionFa: def?.captionFa, captionEn: def?.captionEn, emoji: def?.emoji, ...(art ? { person: 'Kimia', set: art.set, mood: art.mood, style: art.style } : {}) })
   }
   files['manifest.json'] = strToU8(JSON.stringify({ format: PACK_FORMAT, version: 1, exportedAt: new Date().toISOString(), stickers: entries }, null, 2))
   const zip = zipSync(Object.fromEntries(Object.entries(files).map(([name, bytes]) => [name, [bytes, { level: name === 'manifest.json' ? 6 : 0 }]])))
