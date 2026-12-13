@@ -82,6 +82,7 @@ import './letter-sheets-v2.css'
 import './dark-contrast-v2.css'
 import './sticker-cards-ramin.css'
 import './home-sticker.css'
+import './section-art.css'
 
 class GlobalBoundary extends Component<{children:ReactNode},{failed:boolean;detail:string}>{
   state={failed:false,detail:''}
