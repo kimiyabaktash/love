@@ -86,6 +86,7 @@ import './section-art.css'
 import './home-header-photo.css'
 import './season-photos.css'
 import './album-header-photo.css'
+import './section-headers-photo.css'
 
 class GlobalBoundary extends Component<{children:ReactNode},{failed:boolean;detail:string}>{
   state={failed:false,detail:''}

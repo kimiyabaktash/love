@@ -4,7 +4,7 @@
 
 export type SectionArtKind =
   | 'home' | 'mood' | 'fun' | 'know' | 'peace' | 'dreams' | 'gifts' | 'library'
-  | 'calendar' | 'special' | 'money' | 'letters' | 'table' | 'trips' | 'activity'
+  | 'calendar' | 'special' | 'money' | 'letters' | 'future' | 'table' | 'trips' | 'activity'
   | 'settings' | 'spring' | 'summer' | 'autumn' | 'winter'
 
 const PALETTES: Record<SectionArtKind, [string, string, string]> = {
@@ -15,7 +15,7 @@ const PALETTES: Record<SectionArtKind, [string, string, string]> = {
   calendar: ['#e3f2fd', '#e8f6ff', '#1565c0'], special: ['#fff8e1', '#ffe3ee', '#b8860b'],
   money: ['#e6fcf5', '#fff8e1', '#087f5b'], letters: ['#fff0f3', '#ffe8d6', '#b03060'],
   table: ['#fff3e0', '#ffe3ee', '#c05621'], trips: ['#e3f2fd', '#e6fcf5', '#1971c2'],
-  activity: ['#fff8e1', '#ffe3ee', '#e67700'], settings: ['#f3e8ff', '#e3f0ff', '#6d4fa1'],
+  activity: ['#fff8e1', '#ffe3ee', '#e67700'], settings: ['#f3e8ff', '#e3f0ff', '#6d4fa1'], future: ['#e5dbff', '#ffe3ee', '#7048b6'],
   spring: ['#e6f9ec', '#ffe9f1', '#2b8a3e'], summer: ['#d8f3f7', '#fff3d6', '#0b7285'],
   autumn: ['#ffe8cc', '#ffd8a8', '#c05621'], winter: ['#e7f5ff', '#f1f5ff', '#1971c2'],
 }
@@ -111,11 +111,17 @@ function motif(kind: SectionArtKind, ink: string) {
   }
 }
 
+const PHOTO_KINDS = new Set<SectionArtKind>([
+  'mood', 'fun', 'know', 'peace', 'dreams', 'gifts', 'library', 'calendar',
+  'special', 'money', 'letters', 'future', 'trips', 'activity', 'settings',
+])
+
 export default function SectionArt({ kind, className = '' }: { kind: SectionArtKind; className?: string }) {
-  if (kind === 'home') {
-    // Kimia's chosen model-7 photo (courtyard pool + sunset orosi + two
-    // chairs, no instruments) is the banner background in home-header-photo.css.
-    return <div className={`section-art section-art-home ${className}`} aria-hidden="true" />
+  if (kind === 'home' || PHOTO_KINDS.has(kind)) {
+    // Kimia's approved watercolor/Pinterest photo banners: home model 7 in
+    // home-header-photo.css, every other tab in section-headers-photo.css.
+    // Text stays separate from the photo; no title or overlay on the image.
+    return <div className={`section-art section-art-photo section-art-${kind} ${className}`} aria-hidden="true" />
   }
   const [from, to, ink] = PALETTES[kind]
   const gid = `section-art-${kind}`

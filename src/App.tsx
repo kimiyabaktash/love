@@ -1183,7 +1183,7 @@ export default function App() {
       
     </>}
     {section === 'love' && <section className="love-sticker-studio love-cards-studio" id="love-sticker-studio" dir={language==='fa'?'rtl':'ltr'}>
-        <div className="sticker-studio-heading sticker-studio-heading-compact"><h4>🎁 {tr('هدیه‌های عاشقانه','Love Gifts')}</h4></div>
+        <div className="sticker-studio-heading sticker-studio-heading-compact"><h4>{tr('هدیه‌های عاشقانه','Love Gifts')}</h4></div><SectionArt kind="gifts"/>
         <div className="love-subtabs" role="tablist" aria-label={tr('بخش‌های کارت‌های عشق','Love card sections')}>
           <button type="button" role="tab" aria-selected={loveTab==='cards'} className={'love-subtab'+(loveTab==='cards'?' active':'')} onClick={()=>setLoveTab('cards')}>💗 {tr('کارت‌ها','Cards')}</button>
           <button type="button" role="tab" aria-selected={loveTab==='gift'} className={'love-subtab'+(loveTab==='gift'?' active':'')} onClick={()=>setLoveTab('gift')}>🎁 {tr('هدیه خراش','Scratch gift')}</button>
@@ -1568,7 +1568,7 @@ export default function App() {
             <button type="button" role="tab" aria-selected={letterTab==='future'} className={letterTab==='future'?'active':''} onClick={()=>{setLetterTab('future');setOpenLetterId(null)}}>🔒 {tr('نامه‌ای برای آینده','A Letter for the Future')}<span className="letters-tab-count">{language==='fa'?toFaDigits(letterCounts.future):letterCounts.future}</span></button>
           </div>
         </div>
-        <button type="button" className="letter-compose-launch letter-compose-launch-top" onClick={()=>{setLetterComposeMode(letterTab==='future'?'future':'past');setLetterComposeOpen(true)}}><Feather size={19}/><span>{tr('نوشتن نامه‌ی جدید','Write a new letter')}</span><span className="compose-launch-heart" aria-hidden="true">💌</span></button>
+        {letterTab==='future'&&<SectionArt kind="future"/>}<button type="button" className="letter-compose-launch letter-compose-launch-top" onClick={()=>{setLetterComposeMode(letterTab==='future'?'future':'past');setLetterComposeOpen(true)}}><Feather size={19}/><span>{tr('نوشتن نامه‌ی جدید','Write a new letter')}</span><span className="compose-launch-heart" aria-hidden="true">💌</span></button>
         <div className="letter-collection">
           {(() => {
             const legacy=(data.timeCapsules??[]).map(item=>({id:item.id,title:item.title,body:item.body,author:'Kimia' as const,date:item.createdAt.slice(0,10),unlockDate:item.unlockDate,photo:undefined,voiceNoteUrl:undefined,envelopeStyle:'blush' as const,waxSeal:'glass' as const,envelopeModel:'model-11',sheetModel:undefined,writtenAt:undefined,unlockAt:undefined,signature:undefined,createdAt:item.createdAt}));
