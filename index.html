@@ -16,7 +16,7 @@
     <title>Infinite Love | عشق بی‌نهایت</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><main dir="rtl" data-love-boot="1" style="min-height:100vh;display:grid;place-items:center;padding:24px;background:linear-gradient(160deg,#fff4fa,#f3efff 55%,#eef8ff);font-family:system-ui,Tahoma,sans-serif"><section style="text-align:center"><img src="./icon-192.png" alt="" width="112" height="112" style="border-radius:28px"><p style="color:#9d174d;font-weight:800;line-height:2">در حال باز شدن عشق بی‌نهایت…</p><p style="color:#5b435f;line-height:2">اگر چند ثانیه طول کشید، اپ خودش نسخه‌ی تازه را می‌گیرد؛ اطلاعاتتان پاک نمی‌شود.</p></section></main></div>
     <script>
       // Rescue for stale shells / missing assets. Recovery deletes only
       // CacheStorage and the service-worker registration; it never touches
@@ -29,7 +29,7 @@
         function booted(){return window.__loveBooted===true}
         window.__loveRecover=function(){
           if(recovering)return;recovering=true;
-          var done=function(){var u=new URL('./',location.href);u.searchParams.set('v',Date.now());u.searchParams.set('recover','285');location.replace(u.toString())};
+          var done=function(){var u=new URL('./',location.href);u.searchParams.set('v',Date.now());u.searchParams.set('recover','287');location.replace(u.toString())};
           var jobs=[];
           try{if('caches' in window)jobs.push(caches.keys().then(function(keys){return Promise.all(keys.filter(function(k){return k.indexOf('infinite-love-')===0}).map(function(k){return caches.delete(k)}))}))}catch(e){}
           try{if('serviceWorker' in navigator)jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}))}catch(e){}
@@ -46,21 +46,27 @@
           // One automatic self-recovery per browser session for a stale
           // shell whose assets are gone; after that, show the manual screen
           // instead of looping.
-          var key='love-auto-recover-285',tried=false;
+          var key='love-auto-recover-287',tried=false;
           try{tried=sessionStorage.getItem(key)==='1';if(!tried)sessionStorage.setItem(key,'1')}catch(e){}
           if(!tried){window.__loveRecover();return}
           window.setTimeout(show,600);
         }
         window.addEventListener('error',function(e){
+          if(booted())return;
           var t=e&&e.target;
-          if(!t||(t.tagName!=='SCRIPT'&&t.tagName!=='LINK'))return;
-          var url=t.src||t.href||'';
-          try{if(new URL(url,location.href).origin!==location.origin)return}catch(err){return}
-          assetFailed();
+          if(t&&(t.tagName==='SCRIPT'||t.tagName==='LINK')){
+            var url=t.src||t.href||'';
+            try{if(new URL(url,location.href).origin!==location.origin)return}catch(err){return}
+            assetFailed();return;
+          }
+          // A bundle that throws while importing never sets __loveBooted.
+          if(e&&e.message)assetFailed();
         },true);
-        // Slow mobile/VPN connections need far more than a few seconds for
-        // the bundle; only conclude failure after a generous wait.
-        window.setTimeout(show,15000);
+        window.addEventListener('unhandledrejection',function(){if(!booted())assetFailed()});
+        // Never sit on the splash forever: after 8s without a real boot,
+        // recover once automatically; on the next attempt show the button.
+        window.setTimeout(function(){if(!booted())assetFailed()},8000);
+        window.setTimeout(show,20000);
       })();
     </script>
     <script type="module" src="./src/main.tsx"></script>

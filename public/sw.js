@@ -1,8 +1,8 @@
-/* Infinite Love PWA service worker — v1.0.286.0
+/* Infinite Love PWA service worker — v1.0.287.0
  * Network-first for same-origin assets, cache fallback for offline/5xx.
  * Pre-caches the hashed JS/CSS referenced by the deployed index.html.
  */
-const CACHE_NAME = 'infinite-love-pwa-v286';
+const CACHE_NAME = 'infinite-love-pwa-v287';
 const APP_BASE = new URL('./', self.registration.scope);
 const assetUrl = (path) => new URL(path, APP_BASE).toString();
 const CORE_ASSETS = [
@@ -22,6 +22,15 @@ const isAppRequest = (url, request) =>
   request.method === 'GET' &&
   url.origin === APP_BASE.origin &&
   url.pathname.startsWith(APP_BASE.pathname);
+function fetchWithTimeout(input, init, ms) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  return fetch(input, {...init, signal: controller.signal}).finally(() => clearTimeout(timer));
+}
+function rescuePage() {
+  const html = '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Infinite Love</title></head><body style="margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;box-sizing:border-box;background:linear-gradient(160deg,#fff4fa,#f3efff 55%,#eef8ff);font-family:system-ui,Tahoma,sans-serif"><main style="max-width:420px;text-align:center;background:rgba(255,255,255,.96);border-radius:24px;padding:28px 22px;box-shadow:0 14px 38px rgba(90,50,120,.18)"><div style="font-size:40px">💗</div><h1 style="font-size:20px;color:#9d174d">اپ موقتاً باز نشد</h1><p style="color:#5b435f;line-height:2">اطلاعاتتان پاک نشده است. با دکمه‌ی زیر فقط حافظه‌ی موقت فایل‌های اپ پاک و نسخه‌ی تازه گرفته می‌شود.</p><button id="recover" type="button" style="border:0;border-radius:99px;padding:12px 26px;background:linear-gradient(135deg,#f472b6,#db2777);color:#fff;font-weight:900;cursor:pointer">گرفتن نسخه‌ی تازه و باز کردن اپ</button></main><script>document.getElementById("recover").onclick=function(){var jobs=[];try{if("caches" in window)jobs.push(caches.keys().then(function(keys){return Promise.all(keys.filter(function(k){return k.indexOf("infinite-love-")===0}).map(function(k){return caches.delete(k)}))}))}catch(e){}try{if("serviceWorker" in navigator)jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}))}catch(e){}Promise.race([Promise.all(jobs),new Promise(function(r){setTimeout(r,4000)})]).then(function(){var u=new URL("./",location.href);u.searchParams.set("v",Date.now());u.searchParams.set("recover","287");location.replace(u.toString())})};<\/script></body></html>';
+  return new Response(html, {status:200, headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}});
+}
 async function cacheSuccessful(cache, request, response) {
   if (response && response.ok && (response.type === 'basic' || response.type === 'default')) {
     await cache.put(request, response.clone());
@@ -31,7 +40,7 @@ async function cacheSuccessful(cache, request, response) {
 async function warmAppShell(cache) {
   let html = '';
   try {
-    const response = await fetch(assetUrl('./index.html'), {cache:'no-store'});
+    const response = await fetchWithTimeout(assetUrl('./index.html'), {cache:'no-store'}, 8000);
     if (response.ok) {
       html = await response.clone().text();
       await cacheSuccessful(cache, assetUrl('./index.html'), response);
@@ -39,7 +48,7 @@ async function warmAppShell(cache) {
   } catch {}
   await Promise.all(CORE_ASSETS.map(async (url) => {
     try {
-      const response = await fetch(url, {cache:'no-store'});
+      const response = await fetchWithTimeout(url, {cache:'no-store'}, 8000);
       if (response.ok) await cacheSuccessful(cache, url, response);
     } catch {}
   }));
@@ -51,7 +60,7 @@ async function warmAppShell(cache) {
       new URL(url).pathname.startsWith(APP_BASE.pathname));
   await Promise.all([...new Set(references)].map(async (url) => {
     try {
-      const response = await fetch(url, {cache:'no-store'});
+      const response = await fetchWithTimeout(url, {cache:'no-store'}, 8000);
       if (response.ok) await cacheSuccessful(cache, url, response);
     } catch {}
   }));
@@ -94,8 +103,8 @@ self.addEventListener('fetch', (event) => {
       // no-store is what guarantees a new release replaces the old files;
       // a stale index can no longer reference a deleted hashed asset.
       const response = isShellOrAsset
-        ? await fetch(url.toString(), {cache:'no-store', credentials:'same-origin'})
-        : await fetch(request);
+        ? await fetchWithTimeout(url.toString(), {cache:'no-store', credentials:'same-origin'}, request.mode === 'navigate' ? 3500 : 7000)
+        : await fetchWithTimeout(request, {}, 10000);
       if (response.ok) {
         if (!/\/version\.json$/.test(url.pathname)) await cacheSuccessful(cache, cacheKey, response);
         return response;
@@ -105,7 +114,7 @@ self.addEventListener('fetch', (event) => {
         if (cached) return cached;
         // One direct retry in case Pages was mid-deployment.
         try {
-          const retry = await fetch(url.toString(), {cache:'no-store', credentials:'same-origin'});
+          const retry = await fetchWithTimeout(url.toString(), {cache:'no-store', credentials:'same-origin'}, 7000);
           if (retry.ok) { await cacheSuccessful(cache, cacheKey, retry); return retry; }
         } catch {}
         if (/\.css$/.test(url.pathname)) {
@@ -116,7 +125,7 @@ self.addEventListener('fetch', (event) => {
         if (/\.js$/.test(url.pathname)) {
           // Recovery script: purge CacheStorage + unregister SW only.
           // localStorage/IndexedDB (couple data, stickers) are untouched.
-          const recovery = "(function(){var k='love-recover-286';try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}var jobs=[];try{if('caches' in window)jobs.push(caches.keys().then(function(keys){return Promise.all(keys.filter(function(x){return x.indexOf('infinite-love-')===0}).map(function(x){return caches.delete(x)}))}))}catch(e){}try{if('serviceWorker' in navigator)jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}))}catch(e){}Promise.all(jobs).then(function(){var u=new URL('./',location.href);u.searchParams.set('v',Date.now());u.searchParams.set('recover','286');location.replace(u.toString())})})();";
+          const recovery = "(function(){var k='love-recover-287';try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}var jobs=[];try{if('caches' in window)jobs.push(caches.keys().then(function(keys){return Promise.all(keys.filter(function(x){return x.indexOf('infinite-love-')===0}).map(function(x){return caches.delete(x)}))}))}catch(e){}try{if('serviceWorker' in navigator)jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}))}catch(e){}Promise.all(jobs).then(function(){var u=new URL('./',location.href);u.searchParams.set('v',Date.now());u.searchParams.set('recover','287');location.replace(u.toString())})})();";
           return new Response(recovery, {
             status:200, headers:{'Content-Type':'text/javascript; charset=utf-8','Cache-Control':'no-store'}
           });
@@ -133,6 +142,14 @@ self.addEventListener('fetch', (event) => {
       if (request.mode === 'navigate') {
         const shell = await caches.match(assetUrl('./index.html'));
         if (shell) return shell;
+        // Network hung and no cached shell: serve a working rescue page
+        // instead of leaving the phone on the splash screen forever.
+        return rescuePage();
+      }
+      if (/\.css$/.test(url.pathname)) return new Response('/* recovered: stylesheet timed out */',{status:200,headers:{'Content-Type':'text/css; charset=utf-8','Cache-Control':'no-store'}});
+      if (/\.js$/.test(url.pathname)) {
+        const recovery = "(function(){var k='love-recover-287';try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}var jobs=[];try{if('caches' in window)jobs.push(caches.keys().then(function(keys){return Promise.all(keys.filter(function(x){return x.indexOf('infinite-love-')===0}).map(function(x){return caches.delete(x)}))}))}catch(e){}try{if('serviceWorker' in navigator)jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}))}catch(e){}Promise.all(jobs).then(function(){var u=new URL('./',location.href);u.searchParams.set('v',Date.now());u.searchParams.set('recover','287');location.replace(u.toString())})})();";
+        return new Response(recovery,{status:200,headers:{'Content-Type':'text/javascript; charset=utf-8','Cache-Control':'no-store'}});
       }
       return new Response('این فایل هنوز در حافظهٔ آفلاین موجود نیست. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.', {
         status:503, headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}

@@ -2,7 +2,20 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    {
+      // The 1.2MB stylesheet must not block first paint (or the rescue
+      // screen) if its fetch hangs through an old service worker.
+      name: 'async-app-css',
+      transformIndexHtml(html) {
+        return html.replace(
+          /<link rel="stylesheet" crossorigin href="([^"]+)">/,
+          '<link rel="preload" as="style" crossorigin href="$1" onload="this.onload=null;this.rel=\'stylesheet\'">',
+        )
+      },
+    },
+  ],
   base: '/love/',
   build: {
     // Stable entry names prevent a stale cached index.html (or a Pages
