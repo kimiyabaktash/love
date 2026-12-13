@@ -133,7 +133,9 @@ requestAnimationFrame(() => requestAnimationFrame(() => {
 if (import.meta.env.PROD) {
   let checking = false
   const checkLiveVersion = async () => {
-    if (checking || !navigator.onLine) return
+    // Never compete with (or interrupt) the boot download on a slow link:
+    // update checks start only after the styled app has revealed.
+    if (checking || !navigator.onLine || !document.documentElement.classList.contains('love-ready')) return
     checking = true
     try {
       const url = new URL('./version.json', window.location.href)
@@ -170,15 +172,9 @@ if (import.meta.env.PROD) {
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
-    let reloading=false
-    // First install claims the page too; reloading then would bounce a
-    // first visit. Only reload when an older worker is being replaced.
-    const hadController=Boolean(navigator.serviceWorker.controller)
-    navigator.serviceWorker.addEventListener('controllerchange',()=>{
-      const last=Number(sessionStorage.getItem('us-sw-reloaded-at')||0)
-      if(!hadController||reloading||Date.now()-last<10000)return
-      reloading=true;sessionStorage.setItem('us-sw-reloaded-at',String(Date.now()));window.location.reload()
-    })
+    // No reload on controllerchange: a new worker activating mid-boot
+    // must not restart a slow download. It serves the next navigation,
+    // and the version check above reloads once after reveal if needed.
     navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' })
       .then((registration) => {
         const check=()=>{registration.update().catch(()=>{})}
