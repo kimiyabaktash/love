@@ -16,6 +16,7 @@ import SectionArt from './SectionArt'
 import { createBackupZip, readBackupFile } from './backup'
 import { syncSharedData } from './google-drive'
 import { mergeStates, restoreBackup, stampChanges } from './sync-merge'
+import { deleteWorkEvent as deleteWorkRecord, editWorkEvent as editWorkRecord, workOccurrence, workOccurrencesOn, type WorkEditScope } from './work-recurrence'
 import { CARE_FEELINGS, CARE_HELPS, CARE_INVITATIONS, careLogFeelings, careLogHelps, careMessage, careMessageForKimia, carePhaseLabel, type CareLog, type CarePhase } from './care-support'
 import { buildMoodTrend, formatMoodDate, moodPeriodRange, moodScore, normalizeMoods, normalizePeriodCycles, normalizeState as normalizeStateRaw, safeText, summarizeMoodRange } from './state-normalize'
 
@@ -46,17 +47,8 @@ const localDateTimeToUtc = (dateKey: string, time: string, timeZone = Intl.DateT
   return new Date(guess).toISOString()
 }
 const eventLocalDate = (event: { date: string; startAt?: string }) => event.startAt ? localDateKey(new Date(event.startAt)) : event.date
-// Weekly recurring work series (1.0.246.0): one record, occurrences expanded
-// per date; exceptions skip or retime a single week without touching the rest.
-const workOccurrence = (event: WorkEvent, dateKey: string): WorkEvent | null => {
-  const rec = event.recurrence
-  if (!rec || !rec.weekdays?.length) return eventLocalDate(event) === dateKey ? event : null
-  if (dateKey < event.date || (rec.until && dateKey > rec.until)) return null
-  if (!rec.weekdays.includes(dateFromKey(dateKey).getDay())) return null
-  const ex = rec.exceptions?.[dateKey]
-  if (ex?.skipped) return null
-  return { ...event, date: dateKey, occurrenceDate: dateKey, startTime: ex?.startTime || event.startTime, endTime: ex?.endTime || event.endTime, note: ex?.note || event.note, startAt: undefined, endAt: undefined }
-}
+// Weekly work series live in work-recurrence.ts: one stored record expands
+// into every later month unless the user explicitly chooses an end date.
 const WEEKDAY_ORDER = [6, 0, 1, 2, 3, 4, 5] // Saturday-first, JS getDay() values
 const WEEKDAY_FA = ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه', 'شنبه']
 const WEEKDAY_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
@@ -442,7 +434,9 @@ export default function App() {
   const [workRepeat, setWorkRepeat] = useState(false)
   const [workWeekdays, setWorkWeekdays] = useState<number[]>([])
   const [workUntil, setWorkUntil] = useState('')
-  const [workEditing, setWorkEditing] = useState<{ id: string; occurrenceDate: string; scope: 'one' | 'future' } | null>(null)
+  const [workEndMode, setWorkEndMode] = useState<'none' | 'date'>('none')
+  const [workEditing, setWorkEditing] = useState<{ id: string; occurrenceDate: string; scope: WorkEditScope } | null>(null)
+  const [openWorkMenu, setOpenWorkMenu] = useState<string | null>(null)
   const [workEntryZone, setWorkEntryZoneState] = useState<string>(() => localStorage.getItem(`us-entry-zone-${profile.toLowerCase()}`)||(profile==='Kimia'?TEHRAN_TZ:REGINA_TZ))
   const setWorkEntryZone=(tz:string)=>{setWorkEntryZoneState(tz);localStorage.setItem(`us-entry-zone-${profile.toLowerCase()}`,tz)}
   useEffect(()=>{setWorkEntryZoneState(localStorage.getItem(`us-entry-zone-${profile.toLowerCase()}`)||(profile==='Kimia'?TEHRAN_TZ:REGINA_TZ))},[profile])
@@ -609,7 +603,15 @@ export default function App() {
     return { days, offset: calendarMode === 'persian' ? (monthStart.getDay() + 1) % 7 : (monthStart.getDay() + 6) % 7 }
   }, [monthStart, calendarMode])
   const selectedEvents = (data.events ?? []).filter((event) => eventLocalDate(event) === selectedCalendarDate).sort((a, b) => String(a.startAt ?? a.createdAt ?? '').localeCompare(String(b.startAt ?? b.createdAt ?? '')))
-  const selectedWorkEvents = (data.workEvents ?? []).map((event) => workOccurrence(event, selectedCalendarDate)).filter((event): event is WorkEvent => !!event).sort((a,b) => a.startTime.localeCompare(b.startTime))
+  const selectedWorkEvents = workOccurrencesOn(data.workEvents, selectedCalendarDate)
+  useEffect(() => {
+    if (!openWorkMenu) return
+    const close = (event: MouseEvent) => { if (!(event.target as HTMLElement | null)?.closest('.work-event-menu-wrap')) setOpenWorkMenu(null) }
+    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpenWorkMenu(null) }
+    document.addEventListener('click', close)
+    document.addEventListener('keydown', escape)
+    return () => { document.removeEventListener('click', close); document.removeEventListener('keydown', escape) }
+  }, [openWorkMenu])
   const selectedDateObj = dateFromKey(selectedCalendarDate)
   const hijriParts = calendarParts(selectedDateObj, 'islamic-umalqura')
   const selectedOccasions = (() => {
@@ -739,52 +741,62 @@ export default function App() {
     setEventNote('')
   }
   const deleteCalendarEvent = (id: string) => setData((current) => ({ ...current, events: (current.events ?? []).filter((event) => event.id !== id), deletedEventIds: [...new Set([...(current.deletedEventIds ?? []), id])] }))
-  const resetWorkForm = () => { setWorkNote(''); setWorkRepeat(false); setWorkWeekdays([]); setWorkUntil(''); setWorkEditing(null) }
+  const resetWorkForm = () => { setWorkNote(''); setWorkRepeat(false); setWorkWeekdays([]); setWorkUntil(''); setWorkEndMode('none'); setWorkEditing(null); setOpenWorkMenu(null) }
   const addWorkEvent = () => {
     if (!workNote.trim() || workEnd <= workStart) return
     const timeZone = workEntryZone
     const note = workNote.trim()
+    const until = workEndMode === 'date' ? workUntil || undefined : undefined
+    if (workEndMode === 'date' && !until) return
     if (workEditing) {
       const { id, occurrenceDate, scope } = workEditing
-      setData((current) => {
-        const list = current.workEvents ?? []
-        const series = list.find((event) => event.id === id)
-        if (!series?.recurrence) return current
-        if (scope === 'one') {
-          const exceptions = { ...(series.recurrence.exceptions ?? {}), [occurrenceDate]: { startTime: workStart, endTime: workEnd, note } }
-          return { ...current, workEvents: list.map((event) => event.id === id ? { ...event, recurrence: { ...series.recurrence!, exceptions } } : event) }
-        }
-        if (!workWeekdays.length) return current
-        const recurrence = { weekdays: [...workWeekdays].sort(), until: workUntil || undefined, exceptions: Object.fromEntries(Object.entries(series.recurrence.exceptions ?? {}).filter(([day]) => day >= occurrenceDate)) }
-        if (occurrenceDate <= series.date) {
-          return { ...current, workEvents: list.map((event) => event.id === id ? { ...event, startTime: workStart, endTime: workEnd, note, timeZone, startAt: localDateTimeToUtc(event.date, workStart, timeZone), endAt: localDateTimeToUtc(event.date, workEnd, timeZone), recurrence } : event) }
-        }
-        const dayBefore = addDateDays(occurrenceDate, -1)
-        const oldSeries: WorkEvent = { ...series, recurrence: { ...series.recurrence, until: dayBefore, exceptions: Object.fromEntries(Object.entries(series.recurrence.exceptions ?? {}).filter(([day]) => day < occurrenceDate)) } }
-        const newSeries: WorkEvent = { ...series, id: crypto.randomUUID(), date: occurrenceDate, startTime: workStart, endTime: workEnd, note, timeZone, startAt: localDateTimeToUtc(occurrenceDate, workStart, timeZone), endAt: localDateTimeToUtc(occurrenceDate, workEnd, timeZone), recurrence, createdAt: new Date().toISOString() }
-        return { ...current, workEvents: [...list.map((event) => event.id === id ? oldSeries : event), newSeries] }
-      })
+      if (scope === 'all' && !workWeekdays.length && (data.workEvents ?? []).some((event) => event.id === id && event.recurrence)) return
+      setData((current) => ({
+        ...current,
+        workEvents: editWorkRecord(current.workEvents, id, occurrenceDate, scope, {
+          startTime: workStart,
+          endTime: workEnd,
+          note,
+          weekdays: workWeekdays,
+          until,
+        }).map((event) => event.id === id && scope === 'all'
+          ? { ...event, timeZone, startAt: localDateTimeToUtc(event.date, workStart, timeZone), endAt: localDateTimeToUtc(event.date, workEnd, timeZone) }
+          : event),
+      }))
       resetWorkForm()
       return
     }
     if (workRepeat && !workWeekdays.length) return
-    const item: WorkEvent = { id: crypto.randomUUID(), date: selectedCalendarDate, owner: workOwner, startTime: workStart, endTime: workEnd, startAt: localDateTimeToUtc(selectedCalendarDate, workStart, timeZone), endAt: localDateTimeToUtc(selectedCalendarDate, workEnd, timeZone), timeZone, note, createdAt: new Date().toISOString(), ...(workRepeat ? { recurrence: { weekdays: [...workWeekdays].sort(), until: workUntil || undefined, exceptions: {} } } : {}) }
+    const item: WorkEvent = { id: crypto.randomUUID(), date: selectedCalendarDate, owner: workOwner, startTime: workStart, endTime: workEnd, startAt: localDateTimeToUtc(selectedCalendarDate, workStart, timeZone), endAt: localDateTimeToUtc(selectedCalendarDate, workEnd, timeZone), timeZone, note, createdAt: new Date().toISOString(), ...(workRepeat ? { recurrence: { weekdays: [...workWeekdays].sort(), until, exceptions: {} } } : {}) }
     setData((current) => ({ ...current, workEvents: [...(current.workEvents ?? []), item] }))
     resetWorkForm()
   }
-  const deleteWorkEvent = (id: string) => setData((current) => ({ ...current, workEvents: (current.workEvents ?? []).filter((event) => event.id !== id) }))
-  const skipWorkOccurrence = (id: string, occurrenceDate: string) => setData((current) => ({ ...current, workEvents: (current.workEvents ?? []).map((event) => event.id === id && event.recurrence ? { ...event, recurrence: { ...event.recurrence, exceptions: { ...(event.recurrence.exceptions ?? {}), [occurrenceDate]: { ...(event.recurrence.exceptions?.[occurrenceDate] ?? {}), skipped: true } } } } : event) }))
-  const startEditWork = (item: WorkEvent, scope: 'one' | 'future') => {
+  const deleteWorkEvent = (item: WorkEvent, scope: WorkEditScope) => {
+    const occurrenceDate = item.occurrenceDate ?? item.date
+    const message = !item.recurrence
+      ? tr('این جلسه‌ی کاری حذف شود؟','Delete this work meeting?')
+      : scope === 'one'
+        ? tr('فقط همین جلسه حذف شود؟ بقیه‌ی تکرارهای هفتگی می‌مانند.','Delete only this meeting? The other weekly repeats will remain.')
+        : tr('همه‌ی تکرارهای این برنامه‌ی هفتگی حذف شوند؟ این کار همه‌ی هفته‌ها را پاک می‌کند.','Delete all repeats of this weekly schedule? This removes every week.')
+    if (!window.confirm(message)) return
+    setData((current) => ({ ...current, workEvents: deleteWorkRecord(current.workEvents, item.id, occurrenceDate, scope) }))
+    setOpenWorkMenu(null)
+    if (workEditing?.id === item.id) resetWorkForm()
+  }
+  const startEditWork = (item: WorkEvent, scope: WorkEditScope) => {
     const series = (data.workEvents ?? []).find((event) => event.id === item.id)
-    if (!series?.recurrence || !item.occurrenceDate) return
-    setWorkEditing({ id: item.id, occurrenceDate: item.occurrenceDate, scope })
+    if (!series) return
+    const occurrenceDate = item.occurrenceDate ?? item.date
+    setWorkEditing({ id: item.id, occurrenceDate, scope })
     setWorkNote(scope === 'one' ? item.note : series.note)
     setWorkStart(scope === 'one' ? item.startTime : series.startTime)
     setWorkEnd(scope === 'one' ? item.endTime : series.endTime)
-    setWorkRepeat(true)
-    setWorkWeekdays(series.recurrence.weekdays)
-    setWorkUntil(series.recurrence.until ?? '')
+    setWorkRepeat(Boolean(series.recurrence))
+    setWorkWeekdays(series.recurrence?.weekdays ?? [])
+    setWorkUntil(series.recurrence?.until ?? '')
+    setWorkEndMode(series.recurrence?.until ? 'date' : 'none')
     if (series.timeZone) setWorkEntryZone(series.timeZone)
+    setOpenWorkMenu(null)
   }
   const moveCalendarMonth = (direction: number) => {
     // Land in the neighbouring displayed month (Persian or Gregorian) and
@@ -1486,7 +1498,7 @@ export default function App() {
           const isPms=calendarTab==='period'&&!isPeriod&&displayPeriodCycles.some((cycle)=>dayBetween(iso,addDateDays(cycle.startDate,-cycle.pmsDays),addDateDays(cycle.startDate,-1)))
           const isForecast=calendarTab==='period'&&!isPeriod&&!!forecastStart&&!!forecastEnd&&dayBetween(iso,forecastStart,forecastEnd)
           const isForecastPms=calendarTab==='period'&&!isPeriod&&!isPms&&!!forecastStart&&!!latestCycle&&dayBetween(iso,addDateDays(forecastStart,-latestCycle.pmsDays),addDateDays(forecastStart,-1))
-          const classes=['calendar-day',selected?'selected':'',isToday?'is-today':'',isPeriod||isForecast?'cycle-period-day':'',isPms||isForecastPms?'cycle-pms-day':''].filter(Boolean).join(' ')
+          const classes=['calendar-day',selected?'selected':'',isToday?'is-today':'',hasWork?'has-work':'',isPeriod||isForecast?'cycle-period-day':'',isPms||isForecastPms?'cycle-pms-day':''].filter(Boolean).join(' ')
           return <button type="button" key={iso} className={classes} onClick={()=>setSelectedCalendarDate(iso)} aria-current={isToday?'date':undefined} aria-label={new Intl.DateTimeFormat(calendarMode==='persian'?'fa-IR-u-ca-persian':language==='fa'?'fa-IR-u-ca-gregory-nu-latn':'en-US-u-ca-gregory',{dateStyle:'full'}).format(day)}><strong>{calendarMode==='persian'?persianDate(day,{day:'numeric'}):new Intl.DateTimeFormat(language==='fa'?'fa-IR-u-ca-gregory-nu-latn':'en-US-u-ca-gregory',{day:'numeric'}).format(day)}</strong><span className="calendar-secondary-date">{calendarMode==='persian'?new Intl.DateTimeFormat('en-US-u-ca-gregory',{day:'numeric'}).format(day):persianDate(day,{day:'numeric'})}</span><span className="calendar-day-dots">{(isPeriod||isForecast)&&<i className="dot-period"/>}{(isPms||isForecastPms)&&<i className="dot-pms"/>}{hasEvents&&<i className="dot-event"/>}{hasWork&&<i className="dot-work"/>}</span></button>
         })}
       </div>
@@ -1575,21 +1587,34 @@ export default function App() {
       </div>}
       {calendarTab==='work' && <div className="calendar-tab-panel" role="tabpanel">
         <div className="work-event-form" data-owner={workOwner} dir={language==='fa'?'rtl':'ltr'}><h4>{tr('ثبت کار یا جلسه','Add work or meeting')}</h4><label className="work-zone-label">{tr('ساعت را به وقت کدام شهر وارد می‌کنی؟','Which city time are you entering?')}</label><div className="work-city-dropdown"><button type="button" className="work-city-toggle" aria-expanded={cityMenuOpen} aria-haspopup="listbox" onClick={()=>setCityMenuOpen(v=>!v)}><span>{workEntryZone===TEHRAN_TZ?'🩷 ':workEntryZone===REGINA_TZ?'🩵 ':'📍 '}{cityLabel(workEntryZone,language)}</span><span className="work-city-chevron" aria-hidden="true">{cityMenuOpen?'▴':'▾'}</span></button>{cityMenuOpen&&<div className="work-city-panel"><div className="work-city-presets" role="listbox" aria-label={tr('شهرهای پرکاربرد','Common cities')}>{CITY_PRESETS.map(c=><button type="button" role="option" aria-selected={workEntryZone===c.tz} key={c.tz} className={workEntryZone===c.tz?'active':''} onClick={()=>{setWorkEntryZone(c.tz);setCityMenuOpen(false)}}>{c.tz===TEHRAN_TZ?'🩷 ':c.tz===REGINA_TZ?'🩵 ':''}{language==='fa'?c.fa:c.en}{workEntryZone===c.tz?' ✓':''}</button>)}</div><div className="work-zone-search"><input value={zoneSearch} onChange={e=>setZoneSearch(e.target.value)} placeholder={tr('شهر دیگری؟ جست‌وجو کن…','Another city? Search…')} aria-label={tr('جست‌وجوی شهر','Search city')}/>{zoneSearch.trim()&&<div className="work-zone-results">{allTimeZones().filter(tz=>(tz+' '+(CITY_FA[tz]||'')).toLowerCase().includes(zoneSearch.trim().toLowerCase())).slice(0,8).map(tz=><button type="button" key={tz} onClick={()=>{setWorkEntryZone(tz);setZoneSearch('');setCityMenuOpen(false)}}>{cityLabel(tz,language)} <small dir="ltr">{tz}</small></button>)}</div>}</div></div>}</div><p className="work-zone-hint">{tr('اصفهان و رجاینا خودکار حساب می‌شود.','Isfahan & Regina auto-calculated.')}</p><div className="work-time-fields"><label>{tr('ساعت شروع','Start time')}<Time24Select value={workStart} onChange={setWorkStart} language={language} label={tr('ساعت شروع','Start time')}/></label><label>{tr('ساعت پایان','End time')}<Time24Select value={workEnd} onChange={setWorkEnd} language={language} label={tr('ساعت پایان','End time')}/></label></div>{(()=>{const st=localDateTimeToUtc(selectedCalendarDate,workStart,workEntryZone),en=localDateTimeToUtc(selectedCalendarDate,workEnd,workEntryZone),loc=language==='fa'?'fa-IR':'en-CA';return <div className="work-dual-preview" aria-live="polite">{workEntryZone!==TEHRAN_TZ&&workEntryZone!==REGINA_TZ&&<span className="dual-city">📍 {cityLabel(workEntryZone,language)}<b dir="ltr">{cityTimeRange(st,en,workEntryZone,loc)}</b><small>{dayShiftLabel(st,workEntryZone,selectedCalendarDate,language)}</small></span>}<span className="dual-kimia">🩷 {tr('کیمیا · اصفهان','Kimia · Isfahan')}<b dir="ltr">{cityTimeRange(st,en,TEHRAN_TZ,loc)}</b><small>{dayShiftLabel(st,TEHRAN_TZ,selectedCalendarDate,language)}</small></span><span className="dual-ramin">🩵 {tr('رامین · رجاینا','Ramin · Regina')}<b dir="ltr">{cityTimeRange(st,en,REGINA_TZ,loc)}</b><small>{dayShiftLabel(st,REGINA_TZ,selectedCalendarDate,language)}</small></span></div>})()}<div className="work-quick-chips" aria-label={tr('انتخاب سریع نوع برنامه','Quick schedule type')}><button type="button" onClick={()=>setWorkNote(tr('جلسه','Meeting'))}>{tr('جلسه','Meeting')}</button><button type="button" onClick={()=>setWorkNote(tr('کلاس','Class'))}>{tr('کلاس','Class')}</button><button type="button" onClick={()=>setWorkNote(tr('شیفت کاری','Work shift'))}>{tr('شیفت کاری','Work shift')}</button><button type="button" onClick={()=>setWorkNote(tr('کار شخصی','Personal task'))}>{tr('کار شخصی','Personal task')}</button></div><label>{tr('توضیح کوتاه','Short note')}<input value={workNote} onChange={event=>setWorkNote(event.target.value)} onKeyDown={event=>{if(event.key==='Enter')addWorkEvent()}} placeholder={tr('مثلاً جلسه، شیفت کاری، کلاس…','e.g. meeting, work shift, class…')}/></label>{workEditing?.scope!=='one'&&<div className="work-repeat-box">
-          <button type="button" className={'work-repeat-toggle'+((workEditing||workRepeat)?' active':'')} aria-pressed={!!workEditing||workRepeat} disabled={!!workEditing} onClick={()=>{const next=!workRepeat;setWorkRepeat(next);if(next&&!workWeekdays.length)setWorkWeekdays([dateFromKey(selectedCalendarDate).getDay()])}}>🔁 {tr('هر هفته تکرار شود','Repeat weekly')}</button>
+          <button type="button" className={'work-repeat-toggle'+((workEditing||workRepeat)?' active':'')} aria-pressed={!!workEditing||workRepeat} disabled={!!workEditing} onClick={()=>{const next=!workRepeat;setWorkRepeat(next);if(next){setWorkEndMode('none');setWorkUntil('');if(!workWeekdays.length)setWorkWeekdays([dateFromKey(selectedCalendarDate).getDay()])}}}>🔁 {tr('هر هفته تکرار شود','Repeat weekly')}</button>
           {(workEditing||workRepeat)&&<>
             <div className="work-weekday-chips" role="group" aria-label={tr('روزهای هفته','Weekdays')}>{WEEKDAY_ORDER.map(day=><button type="button" key={day} aria-pressed={workWeekdays.includes(day)} className={workWeekdays.includes(day)?'active':''} onClick={()=>setWorkWeekdays(current=>current.includes(day)?current.filter(d=>d!==day):[...current,day])}>{language==='fa'?WEEKDAY_FA[day]:WEEKDAY_EN[day].slice(0,3)}</button>)}</div>
-            <label className="work-until-label">{tr('تاریخ پایان (اختیاری)','End date (optional)')}<input type="date" value={workUntil} min={selectedCalendarDate} onChange={event=>setWorkUntil(event.target.value)}/></label>
-            <p className="work-repeat-hint">{workUntil?tr('تا این تاریخ هر هفته در روزهای انتخابی دیده می‌شود.','Shown every week on the selected days until this date.'):tr('بدون تاریخ پایان، تا وقتی خودت متوقفش کنی ادامه دارد.','No end date: continues until you stop it.')}</p>
+            <div className="work-end-mode" role="group" aria-label={tr('پایان تکرار هفتگی','Weekly repeat end')}>
+              <button type="button" aria-pressed={workEndMode==='none'} className={workEndMode==='none'?'active':''} onClick={()=>{setWorkEndMode('none');setWorkUntil('')}}>{tr('بدون پایان؛ همه‌ی ماه‌ها','No end; every month')}</button>
+              <button type="button" aria-pressed={workEndMode==='date'} className={workEndMode==='date'?'active':''} onClick={()=>setWorkEndMode('date')}>{tr('تا تاریخ مشخص','Until a date')}</button>
+            </div>
+            {workEndMode==='date'&&<label className="work-until-label">{tr('تاریخ پایان تکرار','Repeat end date')}<input type="date" value={workUntil} min={selectedCalendarDate} onChange={event=>setWorkUntil(event.target.value)}/></label>}
+            <p className="work-repeat-hint">{workEndMode==='date'&&workUntil?tr('تا این تاریخ، هر هفته در روزهای انتخابی و در همه‌ی ماه‌های بین راه دیده می‌شود.','Shown every week on the selected days, in every month until this date.'):tr('بدون تاریخ پایان، در ماه‌های بعد هم هر هفته دیده می‌شود تا وقتی خودت حذفش کنی.','With no end date, it appears every week in later months too, until you delete it.')}</p>
           </>}
         </div>}
-        {workEditing&&<p className="work-editing-note">{workEditing.scope==='one'?tr('در حال ویرایش فقط همین هفته هستی؛ بقیه‌ی هفته‌ها عوض نمی‌شوند.','Editing only this week; other weeks stay unchanged.'):tr('در حال ویرایش از این هفته به بعد هستی؛ هفته‌های قبل دست نخورده می‌مانند.','Editing from this week onward; earlier weeks stay unchanged.')}</p>}
-        <button type="button" className="primary-button work-save-button" disabled={!workNote.trim()||workEnd<=workStart||((workRepeat||workEditing?.scope==='future')&&!workWeekdays.length)} onClick={addWorkEvent}><Plus size={16}/>{workEditing?tr('ذخیره‌ی ویرایش','Save edit'):tr('ثبت برنامه','Save schedule')}</button>
+        {workEditing&&<p className="work-editing-note">{workEditing.scope==='one'?tr('در حال ویرایش فقط همین جلسه هستی؛ بقیه‌ی تکرارها عوض نمی‌شوند.','Editing only this meeting; the other repeats stay unchanged.'):tr('در حال ویرایش همه‌ی تکرارهای این برنامه‌ی هفتگی هستی.','Editing all repeats of this weekly schedule.')}</p>}
+        <button type="button" className="primary-button work-save-button" disabled={!workNote.trim()||workEnd<=workStart||((workRepeat||workEditing?.scope==='all')&&!workWeekdays.length)||(workEndMode==='date'&&!workUntil)} onClick={addWorkEvent}><Plus size={16}/>{workEditing?tr('ذخیره‌ی ویرایش','Save edit'):tr('ثبت برنامه','Save schedule')}</button>
         {workEditing&&<button type="button" className="work-cancel-edit" onClick={resetWorkForm}>{tr('لغو ویرایش','Cancel edit')}</button>}</div>
-        <div className="work-events-list"><h4>{tr('برنامه‌های این روز','Schedules for this day')} <span>{selectedWorkEvents.length}</span></h4>{selectedWorkEvents.length?selectedWorkEvents.map(item=>{const zone=item.timeZone||(item.owner==='Kimia'?TEHRAN_TZ:REGINA_TZ);const st=item.startAt||localDateTimeToUtc(item.date,item.startTime,zone),en=item.endAt||localDateTimeToUtc(item.date,item.endTime,zone),loc=language==='fa'?'fa-IR':'en-CA';return <article className="work-event-item" key={item.id+'-'+(item.occurrenceDate??item.date)}><span className="work-event-icon"><BriefcaseBusiness size={17}/></span><div><strong>{item.owner==='Kimia'?'🩷 '+tr('کیمیا','Kimia'):'🩵 '+tr('رامین','Ramin')} · {item.note}</strong>{item.recurrence&&<small className="work-recurring-badge">🔁 {tr('هر هفته','Weekly')}: {item.recurrence.weekdays.map(day=>language==='fa'?WEEKDAY_FA[day]:WEEKDAY_EN[day].slice(0,3)).join('، ')}{item.recurrence.until?` · ${tr('تا','until')} ${item.recurrence.until}`:''}</small>}{zone!==TEHRAN_TZ&&zone!==REGINA_TZ&&<small className="dual-city">📍 {cityLabel(zone,language)}: <b dir="ltr">{cityTimeRange(st,en,zone,loc)}</b>{dayShiftLabel(st,zone,item.date,language)}</small>}<small className="dual-kimia">🩷 {tr('اصفهان','Isfahan')}: <b dir="ltr">{cityTimeRange(st,en,TEHRAN_TZ,loc)}</b>{dayShiftLabel(st,TEHRAN_TZ,item.date,language)}</small><small className="dual-ramin">🩵 {tr('رجاینا','Regina')}: <b dir="ltr">{cityTimeRange(st,en,REGINA_TZ,loc)}</b>{dayShiftLabel(st,REGINA_TZ,item.date,language)}</small></div><div className="work-event-actions">{item.recurrence&&item.occurrenceDate&&<>
-            <button type="button" onClick={()=>startEditWork(item,'one')}>{tr('ویرایش این هفته','Edit this week')}</button>
-            <button type="button" onClick={()=>startEditWork(item,'future')}>{tr('ویرایش از این هفته به بعد','Edit from this week on')}</button>
-            <button type="button" onClick={()=>{if(window.confirm(tr('فقط همین هفته حذف شود؟ بقیه‌ی هفته‌ها می‌مانند.','Skip only this week? Other weeks remain.')))skipWorkOccurrence(item.id,item.occurrenceDate!)}}>{tr('حذف این هفته','Skip this week')}</button>
-          </>}<button type="button" className="work-delete-button" onClick={()=>{if(window.confirm(item.recurrence?tr('کل برنامه‌ی هفتگی حذف شود؟ همه‌ی هفته‌ها پاک می‌شوند.','Delete the whole weekly series? All weeks will be removed.'):tr('این برنامه حذف شود؟','Delete this schedule?')))deleteWorkEvent(item.id)}} aria-label={tr('حذف برنامه','Delete schedule')}><Trash2 size={16}/></button></div></article>}) : <p className="muted">{tr('برای این روز برنامه کاری ثبت نشده است.','No work or meetings saved for this day.')}</p>}</div>
+        <div className="work-events-list"><h4>{tr('برنامه‌های این روز','Schedules for this day')} <span>{selectedWorkEvents.length}</span></h4>{selectedWorkEvents.length?selectedWorkEvents.map(item=>{const zone=item.timeZone||(item.owner==='Kimia'?TEHRAN_TZ:REGINA_TZ);const st=item.startAt||localDateTimeToUtc(item.date,item.startTime,zone),en=item.endAt||localDateTimeToUtc(item.date,item.endTime,zone),loc=language==='fa'?'fa-IR':'en-CA';return <article className="work-event-item" key={item.id+'-'+(item.occurrenceDate??item.date)}><span className="work-event-icon"><BriefcaseBusiness size={17}/></span><div><strong>{item.owner==='Kimia'?'🩷 '+tr('کیمیا','Kimia'):'🩵 '+tr('رامین','Ramin')} · {item.note}</strong>{item.recurrence&&<small className="work-recurring-badge">🔁 {tr('هر هفته','Weekly')}: {item.recurrence.weekdays.map(day=>language==='fa'?WEEKDAY_FA[day]:WEEKDAY_EN[day].slice(0,3)).join('، ')}{item.recurrence.until?` · ${tr('تا','until')} ${item.recurrence.until}`:''}</small>}{zone!==TEHRAN_TZ&&zone!==REGINA_TZ&&<small className="dual-city">📍 {cityLabel(zone,language)}: <b dir="ltr">{cityTimeRange(st,en,zone,loc)}</b>{dayShiftLabel(st,zone,item.date,language)}</small>}<small className="dual-kimia">🩷 {tr('اصفهان','Isfahan')}: <b dir="ltr">{cityTimeRange(st,en,TEHRAN_TZ,loc)}</b>{dayShiftLabel(st,TEHRAN_TZ,item.date,language)}</small><small className="dual-ramin">🩵 {tr('رجاینا','Regina')}: <b dir="ltr">{cityTimeRange(st,en,REGINA_TZ,loc)}</b>{dayShiftLabel(st,REGINA_TZ,item.date,language)}</small></div><div className="work-event-menu-wrap">
+              <button type="button" className="work-event-menu-button" aria-haspopup="menu" aria-expanded={openWorkMenu===item.id+'-'+(item.occurrenceDate??item.date)} aria-label={tr('گزینه‌های این جلسه‌ی کاری','Options for this work meeting')} onClick={()=>setOpenWorkMenu(openWorkMenu===item.id+'-'+(item.occurrenceDate??item.date)?null:item.id+'-'+(item.occurrenceDate??item.date))}><MoreVertical size={20}/></button>
+              {openWorkMenu===item.id+'-'+(item.occurrenceDate??item.date)&&<div className="work-event-menu" role="menu" aria-label={tr('ویرایش و حذف جلسه‌ی کاری','Edit and delete work meeting')}>
+                {item.recurrence?<>
+                  <button type="button" role="menuitem" onClick={()=>startEditWork(item,'one')}><Pencil size={16}/>{tr('ویرایش فقط همین جلسه','Edit only this meeting')}</button>
+                  <button type="button" role="menuitem" onClick={()=>startEditWork(item,'all')}><Pencil size={16}/>{tr('ویرایش همه‌ی تکرارها','Edit all repeats')}</button>
+                  <button type="button" role="menuitem" className="danger" onClick={()=>deleteWorkEvent(item,'one')}><Trash2 size={16}/>{tr('حذف فقط همین جلسه','Delete only this meeting')}</button>
+                  <button type="button" role="menuitem" className="danger" onClick={()=>deleteWorkEvent(item,'all')}><Trash2 size={16}/>{tr('حذف همه‌ی تکرارها','Delete all repeats')}</button>
+                </>:<>
+                  <button type="button" role="menuitem" onClick={()=>startEditWork(item,'all')}><Pencil size={16}/>{tr('ویرایش جلسه','Edit meeting')}</button>
+                  <button type="button" role="menuitem" className="danger" onClick={()=>deleteWorkEvent(item,'all')}><Trash2 size={16}/>{tr('حذف جلسه','Delete meeting')}</button>
+                </>}
+              </div>}
+            </div></article>}) : <p className="muted">{tr('برای این روز برنامه کاری ثبت نشده است.','No work or meetings saved for this day.')}</p>}</div>
       </div>}
     </section>}
     {section === 'shared' && <section className="content-card shared-hub">
