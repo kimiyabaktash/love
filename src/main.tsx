@@ -101,11 +101,18 @@ class GlobalBoundary extends Component<{children:ReactNode},{failed:boolean;deta
   }
 }
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
+const rootElement = document.getElementById('root')!
+// If the rescue screen was shown while this bundle was still downloading,
+// clear it so React starts from an empty container.
+if (rootElement.querySelector('[data-love-rescue]')) rootElement.replaceChildren()
+ReactDOM.createRoot(rootElement).render(
   <React.StrictMode>
     <GlobalBoundary><App /></GlobalBoundary>
   </React.StrictMode>,
 )
+// Tell the index.html watchdog the bundle executed, so a slow connection
+// never triggers the rescue screen after the app has actually started.
+;(window as unknown as { __loveBooted?: boolean }).__loveBooted = true
 
 // Permanent update watchdog: compare the live version.json (always no-store)
 // with the running bundle. This works even if an old service worker is stuck,

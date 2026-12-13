@@ -8,7 +8,11 @@
     <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
     <link rel="apple-touch-icon" href="./icon-192.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="./favicon.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Noto+Nastaliq+Urdu:wght@400;700&family=Rakkas&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Fonts load asynchronously: a slow/blocked Google Fonts response must
+         never block the app bundle from executing. -->
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Noto+Nastaliq+Urdu:wght@400;700&family=Rakkas&family=Scheherazade+New:wght@400;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Noto+Nastaliq+Urdu:wght@400;700&family=Rakkas&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet"></noscript>
     <title>Infinite Love | عشق بی‌نهایت</title>
   </head>
   <body>
@@ -17,25 +21,46 @@
       // Rescue for stale shells / missing assets. Recovery deletes only
       // CacheStorage and the service-worker registration; it never touches
       // localStorage or IndexedDB, where the couple's data and stickers live.
+      // The rescue screen must not appear just because the (large) bundle is
+      // still downloading on a slow connection, so it waits generously and
+      // only reacts to same-origin app asset failures, never to fonts.
       (function(){
-        var shown=false;
+        var shown=false,recovering=false;
+        function booted(){return window.__loveBooted===true}
         window.__loveRecover=function(){
-          var done=function(){var u=new URL('./',location.href);u.searchParams.set('v',Date.now());u.searchParams.set('recover','218');location.replace(u.toString())};
+          if(recovering)return;recovering=true;
+          var done=function(){var u=new URL('./',location.href);u.searchParams.set('v',Date.now());u.searchParams.set('recover','285');location.replace(u.toString())};
           var jobs=[];
           try{if('caches' in window)jobs.push(caches.keys().then(function(keys){return Promise.all(keys.filter(function(k){return k.indexOf('infinite-love-')===0}).map(function(k){return caches.delete(k)}))}))}catch(e){}
           try{if('serviceWorker' in navigator)jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}))}catch(e){}
-          Promise.all(jobs).then(done,done);
+          // Never hang on a stuck cache/SW job: navigate anyway after 4s.
+          Promise.race([Promise.all(jobs),new Promise(function(r){setTimeout(r,4000)})]).then(done,done);
         };
         function show(){
           var root=document.getElementById('root');
-          if(shown||!root||root.childElementCount!==0)return;shown=true;
-          root.innerHTML='<main dir="rtl" style="min-height:100vh;display:grid;place-items:center;padding:24px;background:linear-gradient(160deg,#fff4fa,#f3efff 55%,#eef8ff);font-family:system-ui,Tahoma,sans-serif"><section style="max-width:420px;text-align:center;background:rgba(255,255,255,.96);border-radius:24px;padding:28px 22px;box-shadow:0 14px 38px rgba(90,50,120,.18)"><div style="font-size:40px">💗</div><h1 style="font-size:20px;color:#9d174d">اپ موقتاً باز نشد</h1><p style="color:#5b435f;line-height:2">اطلاعاتتان پاک نشده است. نسخه‌ی قدیمی در حافظه‌ی موقت گوشی مانده؛ با دکمه‌ی زیر فقط همان حافظه‌ی موقت پاک و نسخه‌ی تازه گرفته می‌شود.</p><button type="button" onclick="window.__loveRecover()" style="border:0;border-radius:99px;padding:12px 26px;background:linear-gradient(135deg,#f472b6,#db2777);color:#fff;font-weight:900;cursor:pointer">گرفتن نسخه‌ی تازه و باز کردن اپ</button></section></main>';
+          if(shown||booted()||!root)return;shown=true;
+          root.innerHTML='<main dir="rtl" data-love-rescue="1" style="min-height:100vh;display:grid;place-items:center;padding:24px;background:linear-gradient(160deg,#fff4fa,#f3efff 55%,#eef8ff);font-family:system-ui,Tahoma,sans-serif"><section style="max-width:420px;text-align:center;background:rgba(255,255,255,.96);border-radius:24px;padding:28px 22px;box-shadow:0 14px 38px rgba(90,50,120,.18)"><div style="font-size:40px">💗</div><h1 style="font-size:20px;color:#9d174d">اپ موقتاً باز نشد</h1><p style="color:#5b435f;line-height:2">اطلاعاتتان پاک نشده است. نسخه‌ی قدیمی در حافظه‌ی موقت گوشی مانده؛ با دکمه‌ی زیر فقط همان حافظه‌ی موقت پاک و نسخه‌ی تازه گرفته می‌شود.</p><button type="button" onclick="window.__loveRecover()" style="border:0;border-radius:99px;padding:12px 26px;background:linear-gradient(135deg,#f472b6,#db2777);color:#fff;font-weight:900;cursor:pointer">گرفتن نسخه‌ی تازه و باز کردن اپ</button></section></main>';
+        }
+        function assetFailed(){
+          if(booted())return;
+          // One automatic self-recovery per browser session for a stale
+          // shell whose assets are gone; after that, show the manual screen
+          // instead of looping.
+          var key='love-auto-recover-285',tried=false;
+          try{tried=sessionStorage.getItem(key)==='1';if(!tried)sessionStorage.setItem(key,'1')}catch(e){}
+          if(!tried){window.__loveRecover();return}
+          window.setTimeout(show,600);
         }
         window.addEventListener('error',function(e){
           var t=e&&e.target;
-          if(t&&(t.tagName==='SCRIPT'||t.tagName==='LINK'))window.setTimeout(show,300);
+          if(!t||(t.tagName!=='SCRIPT'&&t.tagName!=='LINK'))return;
+          var url=t.src||t.href||'';
+          try{if(new URL(url,location.href).origin!==location.origin)return}catch(err){return}
+          assetFailed();
         },true);
-        window.setTimeout(show,3500);
+        // Slow mobile/VPN connections need far more than a few seconds for
+        // the bundle; only conclude failure after a generous wait.
+        window.setTimeout(show,15000);
       })();
     </script>
     <script type="module" src="./src/main.tsx"></script>
