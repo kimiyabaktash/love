@@ -95,7 +95,7 @@ assert.ok(appSource.includes('stickerArtUrlFor(st, send.author)'), 'home/recent 
 assert.ok(appSource.includes('stickerArtUrlFor(gift, profile)'), 'scratch gift resolves private artwork')
 assert.ok(appSource.includes('پک خصوصی استیکرها را فقط یک بار روی یک گوشی وارد کن'), 'one-time private pack guidance')
 assert.ok(appSource.includes('renderStickerSyncStatus'), 'private sync status is visible')
-assert.ok(appSource.includes('کارت‌های مشترک فعلاً با استیکر فرستنده'), 'shared cards note future couple sticker')
+assert.ok(appSource.includes('استیکر دونفره بعداً ساخته می‌شود'), 'shared cards note future couple sticker')
 assert.ok(appSource.includes('sticker-art-import-hint'), 'cards explain the missing private pack')
 assert.ok(!appSource.includes('kimia-p3-03-hello-faithful.png'), 'no private image bundled in app code')
 

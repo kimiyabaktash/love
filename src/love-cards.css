@@ -1,6 +1,6 @@
 /* 1.0.305.0 — simple ready cards + card builder. Uncluttered, RTL,
    pink Kimia / sky-blue Ramin / soft shared gradients, readable text. */
-html body .app-shell .love-subtabs{grid-template-columns:repeat(4,1fr)}
+html body .app-shell .love-subtabs{grid-template-columns:repeat(3,1fr)}
 html body .app-shell .ready-card-rows{display:grid;gap:8px;margin:10px 0 2px}
 html body .app-shell .ready-card-row{display:grid;gap:6px}
 html body .app-shell .ready-card-row>small{font-size:12px;font-weight:900;color:#9D174D}
@@ -78,3 +78,12 @@ html body .app-shell .love-cards-studio .sticker-tile-main{gap:6px!important;pad
 html body .app-shell .love-cards-studio .sticker-tile-caption{font-size:13.5px!important;font-weight:900!important;line-height:1.75!important;text-align:center;overflow-wrap:anywhere}
 html body .app-shell .love-cards-studio .sticker-grid{padding-bottom:150px}
 html body .app-shell .love-cards-studio .sticker-composer-head{justify-content:flex-end!important}
+
+/* 1.0.309.0 — one Cards section, short sync badge, no category picker */
+html body .app-shell .sticker-sync-badge{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;padding:7px 10px;border-radius:12px;background:#FFF7ED;border:1px solid #FDBA74;color:#9A3412;font-size:12px;font-weight:800}
+html body .app-shell .sticker-sync-badge button{font:inherit;font-size:11.5px;font-weight:900;border:0;border-radius:999px;padding:5px 12px;background:#fff;color:#9A3412;cursor:pointer}
+html body .app-shell .builder-open-button{display:block;width:100%;margin:14px 0 4px;padding:13px;border:0;border-radius:16px;background:linear-gradient(120deg,#F9A8D4,#F472B6);color:#831843;font:inherit;font-size:15px;font-weight:900;cursor:pointer;box-shadow:0 6px 16px rgba(244,114,182,.28)}
+html body .app-shell .card-builder{scroll-margin-top:12px;padding-bottom:120px}
+html body .app-shell .sticker-vault-steps{font-size:12.5px;line-height:2;color:#6D28D9;background:#F5F3FF;border:1px solid #DDD6FE;border-radius:14px;padding:10px 12px;overflow-wrap:anywhere}
+html[data-theme="dark"] body .app-shell .sticker-sync-badge{background:rgba(251,146,60,.14);border-color:rgba(253,186,116,.4);color:#FED7AA}
+html[data-theme="dark"] body .app-shell .sticker-vault-steps{background:rgba(139,92,246,.14);border-color:rgba(196,181,253,.35);color:#DDD6FE}

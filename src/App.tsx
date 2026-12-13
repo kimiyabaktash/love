@@ -3,7 +3,7 @@ import { ENVELOPE_MODELS, envelopeModelById } from './envelope-models'
 import { LETTER_ROSE_TL } from './letter-sheet-ornaments'
 import { HAFEZ_FALS, dailyHafezIndex } from './hafez-fal'
 import { HAFEZ_ORNAMENTS } from './hafez-ornaments'
-import { STICKERS, STICKER_CATEGORIES, stickerById, type StickerCategoryId, type StickerDef } from './sticker-manifest'
+import { STICKERS, stickerById, type StickerDef } from './sticker-manifest'
 import { applyStickerManifest, deleteVaultSticker, exportStickerPack, importStickerImages, importStickerPack, loadVault, localStickerSyncData, saveSyncedSticker } from './sticker-vault'
 import { availableKimiaArtSets, availableRaminArtSets, availableRaminArtStyles, isPrivateStickerArtId, normalizeKimiaArtPreference, normalizeRaminArtPreference, resolveBothArtId, resolveKimiaArtId, resolveRaminArtId, resolveStickerCardArtId, type KimiaArtPreference, type RaminArtPreference, type StickerArtPerson, type StickerArtStyle, type StickerMood } from './sticker-card-art'
 import { BUILDER_MOODS, BUILDER_TEXTS, READY_CARDS, backgroundsFor, cardBackground, customCardDef, makeCustomLoveCard, readyCardsInSection } from './love-cards'
@@ -343,7 +343,8 @@ export default function App() {
     setQuoteIndex(dailyHafezIndex(new Date()))
   }, [])
   const [savedFortunes, setSavedFortunes] = useState<number[]>([])
-  const [loveTab, setLoveTab] = useState<'ready'|'build'|'gift'|'vault'>('ready')
+  const [loveTab, setLoveTab] = useState<'cards'|'gift'|'vault'>('cards')
+  const [builderOpen, setBuilderOpen] = useState(false)
   const [builderOwner, setBuilderOwner] = useState<StickerSection>(() => defaultStickerSection(profile))
   const [builderMood, setBuilderMood] = useState<StickerMood>('hello')
   const [builderText, setBuilderText] = useState('')
@@ -374,7 +375,6 @@ export default function App() {
   const [customStickers, setCustomStickers] = useState<StickerDef[]>([])
   const [vaultNotice, setVaultNotice] = useState('')
   const [vaultBusy, setVaultBusy] = useState(false)
-  const [importCategory, setImportCategory] = useState<StickerCategoryId>('romantic')
   const [stickerRecent, setStickerRecent] = useState<string[]>(() => { try { const v=JSON.parse(localStorage.getItem(`us-sticker-recent-${profile.toLowerCase()}`) || '[]');return Array.isArray(v)?v.filter((x:unknown)=>typeof x==='string'):[] } catch { return [] } })
   useEffect(() => { try { setStickerRecent(JSON.parse(localStorage.getItem(`us-sticker-recent-${profile.toLowerCase()}`) || '[]')) } catch { setStickerRecent([]) } }, [profile])
   const allStickers = useMemo(() => [...READY_CARDS, ...(data.customLoveCards ?? []).map(customCardDef), ...STICKERS, ...customStickers.filter(c => !STICKERS.some(st => st.id === c.id) && !isPrivateStickerArtId(c.id))].map(st => applyStickerText(st, data.stickerTexts)), [customStickers, data.stickerTexts, data.customLoveCards])
@@ -421,6 +421,7 @@ export default function App() {
     return tr('🔒 همگام‌سازی خصوصی استیکرها به‌زودی خودکار انجام می‌شود.','🔒 Private sticker sync will run automatically shortly.')
   }
   const renderStickerSyncStatus = () => <div className={'sticker-sync-status phase-'+stickerSyncUi.phase} role="status"><span>{stickerSyncText()}</span>{(!driveUrl.trim() || !driveKey.trim()) ? <button type="button" onClick={()=>setSection('settings')}>{tr('اتصال خصوصی','Connect privately')}</button> : (stickerSyncUi.phase==='error'||stickerSyncUi.phase==='upgrade') ? <button type="button" onClick={()=>runStickerSyncRef.current()}>{tr('تلاش دوباره','Retry')}</button> : null}</div>
+  const renderStickerSyncBadge = () => stickerSyncUi.phase==='done' && driveUrl.trim() && driveKey.trim() ? null : <div className="sticker-sync-badge" role="status"><span>{stickerSyncUi.phase==='syncing' ? tr('در حال همگام‌سازی…','Syncing…') : tr('در انتظار همگام‌سازی','Waiting to sync')}</span><button type="button" onClick={()=>setLoveTab('vault')}>{tr('استیکرها','Stickers')}</button></div>
   const openStickerTextEditor = (st: StickerDef) => setStickerTextEdit({ cardId: st.id, value: language==='fa'?st.captionFa:st.captionEn })
   const saveStickerText = () => { if (!stickerTextEdit || !stickerTextEdit.value.trim()) return; const version = makeStickerTextVersion(stickerTextEdit.cardId, stickerTextEdit.value, language, profile); setData(old => ({ ...old, stickerTexts: [...(old.stickerTexts ?? []), version] })); setStickerTextEdit(null); setSyncNotice(tr('✏️ متن زیر استیکر ذخیره شد و خصوصی برای همسرت همگام می‌شود.','✏️ Card text saved; it syncs privately to your partner.')) }
   const resetStickerText = (cardId: string) => { const version = makeStickerTextReset(cardId, profile); setData(old => ({ ...old, stickerTexts: [...(old.stickerTexts ?? []), version] })); setStickerTextEdit(null); setSyncNotice(tr('↩️ متن اصلی کارت برگشت.','↩️ Original card text restored.')) }
@@ -434,7 +435,7 @@ export default function App() {
       {custom && <button type="button" onClick={()=>resetStickerText(stickerTextEdit.cardId)}>{tr('بازگرداندن متن اصلی','Restore original text')}</button>}
     </div>
   </div> }
-  const handleVaultImport = async (files: FileList | null, kind: 'pack'|'images') => { if (!files?.length) return; setVaultBusy(true); setVaultNotice(''); try { const count = kind === 'pack' ? await importStickerPack(files[0]) : await importStickerImages([...files], importCategory, profile); await refreshVault(); setVaultNotice(tr(`🔒 ${count} استیکر خصوصی روی همین گوشی ذخیره شد؛ هیچ تصویری عمومی نشد.`,`🔒 ${count} private stickers saved on this phone; nothing was made public.`)) } catch { setVaultNotice(tr('وارد کردن استیکرها ممکن نشد؛ فایل پک یا عکس‌ها را بررسی کن.','Import failed; please check the pack or image files.')) } finally { setVaultBusy(false) } }
+  const handleVaultImport = async (files: FileList | null, kind: 'pack'|'images') => { if (!files?.length) return; setVaultBusy(true); setVaultNotice(''); try { const count = kind === 'pack' ? await importStickerPack(files[0]) : await importStickerImages([...files], 'romantic', profile); await refreshVault(); setVaultNotice(tr(`🔒 ${count} استیکر خصوصی روی همین گوشی ذخیره شد؛ هیچ تصویری عمومی نشد.`,`🔒 ${count} private stickers saved on this phone; nothing was made public.`)) } catch { setVaultNotice(tr('وارد کردن استیکرها ممکن نشد؛ فایل پک یا عکس‌ها را بررسی کن.','Import failed; please check the pack or image files.')) } finally { setVaultBusy(false) } }
   const handleVaultExport = async () => { setVaultBusy(true); try { const blob = await exportStickerPack(allStickers); const url = URL.createObjectURL(blob); const anchor = document.createElement('a'); anchor.href = url; anchor.download = 'infinite-love-private-stickers.zip'; anchor.click(); window.setTimeout(() => URL.revokeObjectURL(url), 2000); setVaultNotice(tr('فایل پشتیبان خصوصی ساخته شد؛ برای رسیدن استیکرها به همسرت لازم نیست آن را بفرستی، همگام‌سازی خصوصی خودکار انجام می‌شود.','Private backup pack created; your partner does not need it — private sync delivers the stickers automatically.')) } catch { setVaultNotice(tr('هنوز استیکر خصوصی روی این گوشی نیست که پک شود.','No private stickers on this phone to pack yet.')) } finally { setVaultBusy(false) } }
   const handleVaultDelete = async (id: string) => { if (!window.confirm(tr('این استیکر خصوصی از هر دو گوشی حذف شود؟ حذفش خصوصی همگام می‌شود و با واردکردن دوباره‌ی پک برمی‌گردد.','Delete this private sticker from both phones? The deletion syncs privately and re-importing the pack restores it.'))) return; await deleteVaultSticker(id); await refreshVault(); setSelectedStickerId(null); runStickerSyncRef.current() }
   const sendSticker = (stickerId: string, caption: string, gift = false, snapshot?: { artId?: string; owner?: StickerSection; background?: string }) => { setData(old => ({ ...old, stickerSends: [{ id: crypto.randomUUID(), stickerId, caption, author: profile, gift, ...(snapshot?.artId ? { artId: snapshot.artId } : {}), ...(snapshot?.owner ? { owner: snapshot.owner } : {}), ...(snapshot?.background ? { background: snapshot.background } : {}), createdAt: new Date().toISOString() }, ...(old.stickerSends ?? [])] })); setStickerRecent(old => { const next = [stickerId, ...old.filter(id => id !== stickerId)].slice(0, 12); localStorage.setItem(`us-sticker-recent-${profile.toLowerCase()}`, JSON.stringify(next)); return next }); setSyncNotice(tr('💗 کارت عشق برای '+(profile==='Kimia'?'رامین':'کیمیا')+' فرستاده شد','💗 Love card sent to '+(profile==='Kimia'?'Ramin':'Kimia'))) }
@@ -1419,10 +1420,10 @@ export default function App() {
         {(() => { const send=(data.stickerSends??[])[0]; if(!send) return <div className="home-sticker-empty"><span aria-hidden="true">🩷🩵</span><p>{tr('هنوز استیکری برای هم نفرستاده‌ایم؛ اولین استیکر عاشقانه‌ات رو با جمله‌ی خودت بفرست تا اینجا، جلوی چشم عشقت، دیده بشه 🌸','No sticker sent yet; send your first love sticker with your own words and it will appear here for your love 🌸')}</p></div>; const st=stickerDef(send.stickerId); return <figure className={'home-sticker-figure author-'+(send.author==='Ramin'?'ramin':'kimia')} style={send.background ? { background: cardBackground(send.background).css } : undefined}>
           {(() => { const artUrl = (send.artId ? vaultUrls[send.artId] : undefined) ?? (st ? stickerArtUrlFor(st, send.author) : vaultUrls[send.stickerId]); return artUrl ? <img className="home-sticker-img" src={artUrl} alt={st?(language==='fa'?st.labelFa:st.labelEn):tr('استیکر عاشقانه','Love sticker')}/> : <span className="home-sticker-emoji" aria-hidden="true">{st?.emoji??'💗'}</span> })()}
           <figcaption className="home-sticker-caption">{send.caption}</figcaption>
-          {!((send.artId ? vaultUrls[send.artId] : undefined) ?? (st ? stickerArtUrlFor(st, send.author) : vaultUrls[send.stickerId]))&&<><small className="home-sticker-missing">{tr('عکس خصوصی این استیکر هنوز روی این گوشی نیست؛ تا رسیدنش ایموجی جایگزین دیده می‌شود و بعد خودش به استیکر تبدیل می‌شود.','The private image is not on this phone yet; an emoji shows until it arrives, then it becomes the sticker automatically.')}</small>{renderStickerSyncStatus()}</>}
+          {!((send.artId ? vaultUrls[send.artId] : undefined) ?? (st ? stickerArtUrlFor(st, send.author) : vaultUrls[send.stickerId]))&&<><small className="home-sticker-missing">{tr('عکس خصوصی این استیکر هنوز روی این گوشی نیست؛ تا رسیدنش ایموجی جایگزین دیده می‌شود و بعد خودش به استیکر تبدیل می‌شود.','The private image is not on this phone yet; an emoji shows until it arrives, then it becomes the sticker automatically.')}</small>{renderStickerSyncBadge()}</>}
           <small className="home-sticker-meta"><b className={send.author==='Kimia'?'home-sticker-who-kimia':'home-sticker-who-ramin'}>{send.author==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin')}</b> · {relativeActivityTime(send.createdAt,language)}</small>
         </figure> })()}
-        <button type="button" className="home-sticker-send" onClick={()=>{setLoveTab('ready');setSection('love')}}>{tr('💗 فرستادن استیکر تازه','💗 Send a new sticker')}</button>
+        <button type="button" className="home-sticker-send" onClick={()=>{setLoveTab('cards');setSection('love')}}>{tr('💗 فرستادن استیکر تازه','💗 Send a new sticker')}</button>
       </section>
         <section className="home-activity-card" aria-label={tr('فعالیت‌های اخیر','Recent activity')}>
         <div className="home-activity-heading"><div><span className="home-activity-icon"><Bell size={16}/></span><div><h3>{tr('فعالیت‌های اخیر','Recent activity')}</h3><p>{tr('تازه‌ترین خبرها از طرف مقابل','The latest from your partner')}</p></div></div>{unreadActivityCount>0&&<span className="home-activity-count">{language==='fa'?toFaDigits(unreadActivityCount):unreadActivityCount} {tr('فعالیت جدید','new activities')}</span>}</div>
@@ -1449,8 +1450,7 @@ export default function App() {
     {section === 'love' && <section className="love-sticker-studio love-cards-studio" id="love-sticker-studio" dir={language==='fa'?'rtl':'ltr'}>
         <div className="sticker-studio-heading sticker-studio-heading-compact"><h4>{tr('هدیه‌های عاشقانه','Love Gifts')}</h4></div><SectionArt kind="gifts"/>
         <div className="love-subtabs" role="tablist" aria-label={tr('بخش‌های کارت‌های عشق','Love card sections')}>
-          <button type="button" role="tab" aria-selected={loveTab==='ready'} className={'love-subtab'+(loveTab==='ready'?' active':'')} onClick={()=>setLoveTab('ready')}>💗 {tr('کارت آماده','Ready cards')}</button>
-          <button type="button" role="tab" aria-selected={loveTab==='build'} className={'love-subtab'+(loveTab==='build'?' active':'')} onClick={()=>setLoveTab('build')}>✨ {tr('ساخت کارت','Make a card')}</button>
+          <button type="button" role="tab" aria-selected={loveTab==='cards'} className={'love-subtab'+(loveTab==='cards'?' active':'')} onClick={()=>setLoveTab('cards')}>💗 {tr('کارت‌ها','Cards')}</button>
           <button type="button" role="tab" aria-selected={loveTab==='vault'} className={'love-subtab'+(loveTab==='vault'?' active':'')} onClick={()=>setLoveTab('vault')}>🔒 {tr('استیکرها','Stickers')}</button>
           <button type="button" role="tab" aria-selected={loveTab==='gift'} className={'love-subtab'+(loveTab==='gift'?' active':'')} onClick={()=>setLoveTab('gift')}>🎁 {tr('هدیه خراش','Scratch gift')}</button>
         </div>
@@ -1482,23 +1482,23 @@ export default function App() {
           <div className="sticker-vault-head"><strong>🔒 {tr('صندوقچه‌ی خصوصی استیکرها','Private sticker vault')}</strong><span>{vaultCount ? tr(`${vaultCount.toLocaleString('fa-IR')} استیکر روی این گوشی` ,`${vaultCount} stickers on this phone`) : tr('هنوز استیکری روی این گوشی نیست','No stickers on this phone yet')}</span></div>
           <p>{tr('پک خصوصی استیکرها را فقط یک بار روی یک گوشی وارد کن؛ بعد از آن، استیکرها از فضای خصوصی مشترک خودکار و امن به گوشی همسرت می‌رسند و او لازم نیست فایل پک را وارد کند. هیچ تصویری وارد سایت یا فضای عمومی نمی‌شود. اگر اتصال خصوصی هنوز فعال نیست، استیکرها روی همین گوشی امن می‌مانند و پس از اتصال، بارگذاری خودکار ادامه پیدا می‌کند.','Import the private sticker pack once on one phone; after that, stickers reach your partner automatically and safely through your private shared space, with no pack import needed. No image ever enters the public site. If the private connection is not active yet, stickers stay safe on this phone and upload automatically once connected.')}</p>
           {renderStickerSyncStatus()}
+          <p className="sticker-vault-steps">{tr('اگر همگام‌سازی کامل نشد، صاحب اسکریپت گوگل فقط یک بار کد تازه‌ی docs/apps-script/Code.gs را جایگزین کند و بعد Deploy ← Manage deployments ← Edit ← Version: New version را بزند. آدرس و کلید عوض نمی‌شوند؛ بعد «تلاش دوباره» را بزن.','If sync does not finish, the Google script owner replaces the code with the new docs/apps-script/Code.gs once, then chooses Deploy ← Manage deployments ← Edit ← Version: New version. The address and key stay the same; then tap Retry.')}</p>
           <div className="sticker-vault-actions">
             <label className="sticker-vault-btn">{vaultBusy ? tr('در حال انجام…','Working…') : tr('📦 انتخاب فایل پک','📦 Choose pack file')}<input type="file" accept=".zip,application/zip" disabled={vaultBusy} onChange={e=>{void handleVaultImport(e.target.files,'pack');e.currentTarget.value=''}}/></label>
             <label className="sticker-vault-btn soft">{tr('🖼️ انتخاب عکس‌ها','🖼️ Choose images')}<input type="file" accept="image/*" multiple disabled={vaultBusy} onChange={e=>{void handleVaultImport(e.target.files,'images');e.currentTarget.value=''}}/></label>
-            <select aria-label={tr('دسته‌ی عکس‌های تازه','Category for new images')} value={importCategory} onChange={e=>setImportCategory(e.target.value as StickerCategoryId)}>{STICKER_CATEGORIES.filter(c=>c.id!=='favorites'&&c.id!=='recent').map(c=><option key={c.id} value={c.id}>{language==='fa'?c.fa:c.en}</option>)}</select>
             <button type="button" className="sticker-vault-btn soft" disabled={vaultBusy||!vaultCount} onClick={()=>void handleVaultExport()}>{tr('ساختن پشتیبان خصوصی پک','Export private backup pack')}</button>
           </div>
           {vaultNotice&&<p className="sticker-vault-notice" role="status">{vaultNotice}</p>}
           {renderKimiaArtPicker()}{renderRaminArtPicker()}
         </div>}
-        {loveTab==='ready' && <>
+        {loveTab==='cards' && <>
         <div className="sticker-section-tabs" role="tablist" aria-label={tr('بخش فرستنده‌ی کارت‌ها','Card sender sections')}>
           {STICKER_SECTIONS.map(sec=><button type="button" role="tab" key={sec.id} aria-selected={stickerSection===sec.id} className={'sticker-section-tab section-'+sec.id.toLowerCase()+(stickerSection===sec.id?' active':'')} onClick={()=>{setStickerSection(sec.id);setSelectedStickerId(null)}}>{sec.emoji} {language==='fa'?sec.fa:sec.en}</button>)}
         </div>
-        {renderStickerSyncStatus()}
-        {stickerSection==='both' && <p className="sticker-shared-note">{tr('💗 کارت‌های مشترک فعلاً با استیکر فرستنده دیده می‌شوند؛ استیکر دونفره‌ی کیمیا و رامین بعداً با هم ساخته می‌شود و همان‌جا جایگزین خواهد شد، بدون اینکه متن‌ها و داده‌ها عوض شوند.','💗 Shared cards currently show the sender’s sticker; a couple sticker of Kimia and Ramin together will be created later and will replace it here, without changing texts or data.')}</p>}
-        {(stickerSection==='Kimia' || (stickerSection==='both' && profile==='Kimia')) ? (hasKimiaArt ? renderKimiaArtPicker() : <div className="sticker-art-import-hint"><span>{tr('استیکرهای خصوصی کیمیا هنوز روی این گوشی نرسیده‌اند؛ اگر اتصال خصوصی فعال باشد خودکار دانلود می‌شوند و تا آن وقت ایموجی جایگزین دیده می‌شود. فقط اگر هنوز هیچ گوشی‌ای پک را وارد نکرده، یک بار در تب «استیکرها» واردش کن.','Kimia’s private stickers have not reached this phone yet; with the private connection they download automatically and emoji placeholders show until then. Only if no phone has imported the pack yet, import it once in the Stickers tab.')}</span><button type="button" onClick={()=>setLoveTab('vault')}>{tr('تب استیکرها','Stickers tab')}</button></div>) : null}
-        {(stickerSection==='Ramin' || (stickerSection==='both' && profile==='Ramin')) ? (hasRaminArt ? renderRaminArtPicker() : <div className="sticker-art-import-hint sticker-art-import-hint-ramin"><span>{tr('استیکرهای خصوصی رامین هنوز روی این گوشی نرسیده‌اند؛ با اتصال خصوصی خودکار دانلود می‌شوند و روی کارت‌های آبی می‌نشینند. تا آن وقت ایموجی جایگزین دیده می‌شود و لازم نیست پکی وارد کنی.','Ramin’s private stickers have not reached this phone yet; they download automatically through the private connection and land on the blue cards. Emoji placeholders show until then — no pack import needed.')}</span></div>) : null}
+        {renderStickerSyncBadge()}
+        {stickerSection==='both' && <p className="sticker-shared-note">{tr('💗 استیکر دونفره بعداً ساخته می‌شود.','💗 The couple sticker will be made later.')}</p>}
+        {(stickerSection==='Kimia' || (stickerSection==='both' && profile==='Kimia')) ? (hasKimiaArt ? renderKimiaArtPicker() : <div className="sticker-art-import-hint"><span>{tr('استیکرهای کیمیا هنوز نرسیده‌اند.','Kimia’s stickers have not arrived yet.')}</span><button type="button" onClick={()=>setLoveTab('vault')}>{tr('تب استیکرها','Stickers tab')}</button></div>) : null}
+        {(stickerSection==='Ramin' || (stickerSection==='both' && profile==='Ramin')) ? (hasRaminArt ? renderRaminArtPicker() : <div className="sticker-art-import-hint sticker-art-import-hint-ramin"><span>{tr('استیکرهای رامین هنوز نرسیده‌اند.','Ramin’s stickers have not arrived yet.')}</span></div>) : null}
         {renderStickerTextEditor()}
                 {(() => { const favChips = stickerFavorites.map(id=>stickerDef(id)).filter((st): st is StickerDef => !!st).slice(0,8); const recentChips = stickerRecent.map(id=>stickerDef(id)).filter((st): st is StickerDef => !!st).slice(0,6); return (favChips.length||recentChips.length) ? <div className="ready-card-rows">
           {favChips.length>0&&<div className="ready-card-row"><small>⭐ {tr('علاقه‌مندی‌های ما','Our favorites')}</small><div>{favChips.map(st=><button type="button" key={st.id} aria-label={language==='fa'?st.captionFa:st.captionEn} onClick={()=>{setStickerSection(st.owner);setSelectedStickerId(st.id);setStickerCaption(language==='fa'?st.captionFa:st.captionEn)}}>{st.emoji} {language==='fa'?st.captionFa:st.captionEn}</button>)}</div></div>}
@@ -1513,7 +1513,7 @@ export default function App() {
             <button type="button" className="sticker-edit-text" aria-label={tr('ویرایش متن زیر استیکر ','Edit text under sticker ')+(language==='fa'?st.labelFa:st.labelEn)} title={tr('ویرایش متن زیر استیکر','Edit text under sticker')} onClick={()=>openStickerTextEditor(st)}>✏️</button>
             <button type="button" className={'sticker-fav'+(fav?' active':'')} aria-pressed={fav} aria-label={tr(fav?'حذف از علاقه‌مندی‌ها':'افزودن به علاقه‌مندی‌ها',fav?'Remove from favorites':'Add to favorites')} onClick={()=>setStickerFavorites(old=>fav?old.filter(id=>id!==st.id):[...old,st.id])}>{fav?'⭐':'☆'}</button>
           </div> })}
-        </div> : <p className="sticker-empty">{tr('در این بخش هنوز کارت آماده‌ای نیست؛ از «ساخت کارت» اولین کارتت را بساز ✨','No ready card in this section yet; make your first in “Make a card” ✨')}</p> })()}
+        </div> : <p className="sticker-empty">{tr('هنوز کارتی نیست؛ با «ساخت کارت تازه» بساز ✨','No cards yet; make one with “Make a new card” ✨')}</p> })()}
         {selectedStickerId && (() => { const st = stickerDef(selectedStickerId); if (!st) return null; const artId = stickerArtIdFor(st, st.owner==='both' ? profile : st.owner); const artUrl = artId ? vaultUrls[artId] : undefined; return <div className="sticker-composer">
           <div className="sticker-composer-head">
             <button type="button" className="sticker-composer-close" aria-label={tr('بستن','Close')} onClick={()=>setSelectedStickerId(null)}>×</button></div>
@@ -1530,27 +1530,26 @@ export default function App() {
             <button type="button" className="sticker-action-soft" onClick={async ()=>{ const url=artUrl; if (url && navigator.share) { try { const blob=await (await fetch(url)).blob(); const file=new File([blob], (artId ?? st.id)+'.'+(blob.type==='image/webp'?'webp':'png'), {type:blob.type}); if (navigator.canShare?.({files:[file]})) { await navigator.share({files:[file], text:stickerCaption}); return } } catch { /* fall through */ } } if (navigator.share) { void navigator.share({ text: stickerCaption }).catch(()=>{}) } else { void navigator.clipboard?.writeText(stickerCaption); setSyncNotice(tr('متن کارت کپی شد ✓','Card text copied ✓')) } }}>{tr('اشتراک‌گذاری','Share')}</button>
             {artId&&<button type="button" className="sticker-action-soft danger" onClick={()=>void handleVaultDelete(artId)}>{tr('حذف این استیکر از هر دو گوشی','Delete this sticker from both phones')}</button>}
           </div>
-          <p className="sticker-composer-note">{tr('«فرستادن در اپ» استیکر و جمله‌ات رو در صفحه‌ی اصلی «خانه‌ی عشق» '+(profile==='Kimia'?'رامین':'کیمیا')+' نشان می‌دهد؛ جمله‌ات زیر خود استیکر دیده می‌شه.','“Send in app” shows the sticker and your words on '+(profile==='Kimia'?'Ramin':'Kimia')+'’s Love Home, with your words under the sticker.')}</p>
         </div> })()}
         {(data.stickerSends??[]).length>0&&<div className="sticker-recent"><h5>{tr('آخرین کارت‌های عشق','Latest love cards')}</h5>
           {(data.stickerSends??[]).slice(0,3).map(send=>{ const st=stickerDef(send.stickerId); const artUrl = (send.artId ? vaultUrls[send.artId] : undefined) ?? (st ? stickerArtUrlFor(st, send.author) : vaultUrls[send.stickerId]); return <p key={send.id} className={'sticker-recent-row author-'+send.author.toLowerCase()}>{artUrl ? <img className="sticker-recent-img" src={artUrl} alt=""/> : <span aria-hidden="true">{st?.emoji??'💗'}</span>}<span>{send.caption}{!artUrl&&<small className="sticker-missing-note">{tr('عکس خصوصی این استیکر هنوز روی این گوشی نیست','Private image not on this phone yet')}</small>}</span><small>{send.author==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin')} · {relativeActivityTime(send.createdAt,language)}</small></p> })}
         </div>}
-        <p className="sticker-send-hint">{tr('همه‌ی قرارهای این بخش از راه دور شدنی‌اند: تماس تصویری، آنلاین و با یک دل در دو شهر 💗','Every idea here works long-distance: video calls, online, one heart in two cities 💗')}</p></>}
+        <button type="button" className="builder-open-button" aria-expanded={builderOpen} aria-controls="card-builder" onClick={()=>{const next=!builderOpen;setBuilderOpen(next);if(next)window.setTimeout(()=>document.getElementById('card-builder')?.scrollIntoView({behavior:'smooth',block:'start'}),60)}}>{builderOpen?tr('بستن ساخت کارت','Close card maker'):tr('ساخت کارت تازه ✨','Make a new card ✨')}</button>
+        </>}
 
-        {loveTab==='build' && <div className="card-builder">
-          {renderStickerSyncStatus()}
+        {loveTab==='cards' && builderOpen && <div className="card-builder" id="card-builder">
           <div className="builder-step"><strong>۱ · {tr('کارت از طرف کیست؟','Who is the card from?')}</strong>
             <div className="sticker-section-tabs" role="tablist" aria-label={tr('فرستنده‌ی کارت','Card sender')}>
               {STICKER_SECTIONS.map(sec=><button type="button" role="tab" key={sec.id} aria-selected={builderOwner===sec.id} className={'sticker-section-tab section-'+sec.id.toLowerCase()+(builderOwner===sec.id?' active':'')} onClick={()=>{setBuilderOwner(sec.id);setBuilderBackground(sec.id==='Kimia'?'kimia-pink':sec.id==='Ramin'?'ramin-sky':'both-love')}}>{sec.emoji} {sec.id==='both'?tr('مشترک','Shared'):language==='fa'?sec.fa.replace('کارت‌های ',''):sec.en.replace('’s cards','')}</button>)}
             </div>
-            {builderOwner==='both' && <p className="sticker-shared-note">{tr('💗 استیکر دونفره‌ی کیمیا و رامین بعداً با هم ساخته می‌شود؛ فعلاً کارت مشترک با استیکر فرستنده دیده می‌شود و هیچ تصویر تازه‌ای ساخته نمی‌شود.','💗 A couple sticker of Kimia and Ramin will be created later; for now the shared card uses the sender’s sticker and no new image is made.')}</p>}
+            {builderOwner==='both' && <p className="sticker-shared-note">{tr('💗 استیکر دونفره بعداً ساخته می‌شود.','💗 The couple sticker will be made later.')}</p>}
           </div>
           <div className="builder-step"><strong>۲ · {tr('استیکر را انتخاب کن','Choose the sticker')}</strong>
             {(builderOwner==='Kimia'||(builderOwner==='both'&&profile==='Kimia')) ? renderKimiaArtPicker() : renderRaminArtPicker()}
             <div className="builder-moods" role="group" aria-label={tr('حالت استیکر','Sticker mood')}>
               {BUILDER_MOODS.map(m=>{ const artId=builderArtId(builderOwner,m.id); const url=artId?vaultUrls[artId]:undefined; return <button type="button" key={m.id} aria-pressed={builderMood===m.id} className={'builder-mood'+(builderMood===m.id?' active':'')} onClick={()=>setBuilderMood(m.id)}>{url?<img src={url} alt=""/>:<span aria-hidden="true">{m.emoji}</span>}<small>{language==='fa'?m.fa:m.en}</small></button> })}
             </div>
-            {!builderArtId(builderOwner,builderMood) && <p className="builder-missing">{tr('استیکر این شخص هنوز روی این گوشی نرسیده؛ فعلاً ایموجی موقت دیده می‌شود و پس از همگام‌سازی خصوصی خودش به استیکر تبدیل می‌شود.','This person’s sticker has not reached this phone yet; a temporary emoji shows and becomes the sticker automatically after private sync.')}</p>}
+            {!builderArtId(builderOwner,builderMood) && <p className="builder-missing">{tr('استیکر هنوز نرسیده؛ فعلاً ایموجی دیده می‌شود.','The sticker has not arrived yet; an emoji shows for now.')}</p>}
           </div>
           <div className="builder-step"><strong>۳ · {tr('متن زیر استیکر','Text under the sticker')}</strong>
             <div className="builder-texts">
@@ -1570,7 +1569,6 @@ export default function App() {
               {(() => { const artId=builderArtId(builderOwner,builderMood); const url=artId?vaultUrls[artId]:undefined; return url?<img src={url} alt=""/>:<span className="builder-preview-emoji" aria-hidden="true">{BUILDER_MOODS.find(m=>m.id===builderMood)?.emoji}</span> })()}
               <figcaption>{builderCaption||tr('متنت اینجا، زیر استیکر، دیده می‌شود…','Your text will appear here, under the sticker…')}</figcaption>
             </figure>
-            {!builderCaption && <p className="builder-missing">{tr('برای ارسال، اول یک متن آماده انتخاب کن یا متن دلخواهت را بنویس.','To send, first pick a ready text or write your own.')}</p>}
             <div className="builder-actions">
               <button type="button" className="builder-send" disabled={!builderCaption} onClick={()=>saveBuilderCard(true)}>💗 {tr('ارسال برای '+(profile==='Kimia'?'رامین':'کیمیا'),'Send to '+(profile==='Kimia'?'Ramin':'Kimia'))}</button>
               <button type="button" disabled={!builderCaption} onClick={()=>saveBuilderCard(false)}>⭐ {tr('ذخیره در علاقه‌مندی‌ها','Save to favorites')}</button>

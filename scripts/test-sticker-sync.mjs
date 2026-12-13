@@ -237,7 +237,7 @@ const runSync = (drive, entries, blobs, saved = new Map(), applied = []) =>
   assert.equal(mergedCards.savedCardTexts.length, 1)
   assert.equal(mergedCards.stickerSends.length, 1, 'old send history preserved')
   const app = readFileSync('src/App.tsx', 'utf8')
-  for (const tab of ['کارت آماده', 'ساخت کارت', 'استیکرها', 'هدیه خراش']) {
+  for (const tab of ['کارت‌ها', 'استیکرها', 'هدیه خراش', 'ساخت کارت تازه ✨']) {
     assert.ok(app.includes(tab), 'clear tab: ' + tab)
   }
   assert.ok(!app.includes('sticker-category-tabs'), 'confusing category tabs removed from main view')
