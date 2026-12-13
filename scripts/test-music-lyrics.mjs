@@ -83,5 +83,7 @@ assert.ok(musicAppSource.includes("tr('ویرایش آهنگ'") && musicAppSourc
 assert.ok(musicAppSource.includes('تاریخ ارسال/خاطره‌ی آهنگ'), 'sent/memory date labelled clearly')
 assert.ok(musicAppSource.includes('musicDate') && musicAppSource.includes('DualDatePicker'), 'dual Shamsi/Gregorian date picker in form')
 assert.ok(musicAppSource.includes('sortMusicBySentDate'), 'list sorted by sent date')
+assert.ok(!musicAppSource.includes('اگر آهنگ قبلاً برایت فرستاده شده'), 'no explanatory text under the song date')
+assert.ok(!musicAppSource.includes('music-date-help'), 'song date help element removed')
 assert.ok(!musicAppSource.includes('music-waveform'), 'decorative wave removed')
 console.log('music date + unified edit tests passed')

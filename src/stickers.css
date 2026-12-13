@@ -120,3 +120,6 @@ html.theme-shared .app-shell .gift-save{color:#fff;background:linear-gradient(12
 html.theme-shared .app-shell .gift-save:disabled{opacity:.45;cursor:default}
 html.theme-shared .app-shell .gift-cancel{color:#9D174D;background:#fff;border:1.5px solid #F3B8D4}
 html.theme-shared .app-shell .gift-empty{text-align:center;padding:18px 10px;color:#5B3550;font-weight:700}
+
+/* 1.0.310.0 — surprise card: room above the home heart */
+html.theme-shared .app-shell .surprise-card-section{padding-bottom:150px}

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { MoreVertical } from 'lucide-react'
 
 /* Shared three-dot menu for the whole app (Kimia, 2026-12-14).
@@ -6,8 +6,17 @@ import { MoreVertical } from 'lucide-react'
  * inset-inline-end/left inside RTL cards, so panels near the physical
  * left edge opened out of the viewport and ancestors with overflow-x
  * clip cut the labels. This component renders one fixed panel clamped
- * inside the viewport, flips upward near the bottom nav, and closes on
- * outside tap, Escape, scroll or resize. Only one menu opens at a time. */
+ * inside the visual viewport.
+ *
+ * Root cause of the later "menu floats far above the button" bug: the
+ * position math assumed every panel was 240px tall. A two-item menu is
+ * only about 110px, so it flipped upward unnecessarily and its top was
+ * calculated from the imaginary 240px height. The panel is now measured
+ * after render (and whenever its content changes, e.g. the recurrence
+ * scope step), anchored with a 6px gap, and only flips upward when the
+ * measured panel cannot fit above the home heart / bottom navigation.
+ * Scroll and visual-viewport changes re-anchor it instead of leaving it
+ * behind. Only one menu opens at a time. */
 
 import { clampMenuPosition } from './overflow-menu-position'
 
@@ -17,6 +26,8 @@ function claimMenu(id: string | null) {
   openMenuId = id
   menuListeners.forEach((fn) => fn(id))
 }
+
+type MenuPos = { left: number; top: number; up: boolean; maxHeight: number }
 
 type Props = {
   id: string
@@ -33,17 +44,75 @@ export default function OverflowMenu({
   id, label, wrapClassName = '', buttonClassName = '', panelClassName = '', iconSize = 18, onClose, children,
 }: Props) {
   const [open, setOpen] = useState(false)
-  const [pos, setPos] = useState<{ left: number; top: number; up: boolean } | null>(null)
+  const [pos, setPos] = useState<MenuPos | null>(null)
   const buttonRef = useRef<HTMLButtonElement | null>(null)
   const panelRef = useRef<HTMLDivElement | null>(null)
+  const posRef = useRef<MenuPos | null>(null)
 
-  const close = () => { setOpen(false); if (openMenuId === id) claimMenu(null); onClose?.() }
+  const close = useCallback(() => {
+    setOpen(false)
+    if (openMenuId === id) claimMenu(null)
+    onClose?.()
+  }, [id, onClose])
+
+  const measureAndPlace = useCallback(() => {
+    const button = buttonRef.current
+    const panel = panelRef.current
+    if (!button || !panel) return
+    const rect = button.getBoundingClientRect()
+    const vv = window.visualViewport
+    const viewLeft = vv?.offsetLeft ?? 0
+    const viewTop = vv?.offsetTop ?? 0
+    const viewWidth = vv?.width ?? window.innerWidth
+    const viewHeight = vv?.height ?? window.innerHeight
+    const viewBottom = viewTop + viewHeight
+
+    // Reserve the strip occupied by the home heart / bottom navigation.
+    // Measure the real toggle when present; fall back to a safe inset.
+    let bottomInset = 92
+    const heart = document.querySelector<HTMLElement>('.nav-heart-toggle')
+    if (heart) {
+      const heartRect = heart.getBoundingClientRect()
+      if (heartRect.height > 0 && heartRect.top < viewBottom) {
+        bottomInset = Math.max(0, viewBottom - heartRect.top + 8)
+      }
+    }
+
+    // scrollHeight is the natural content height even while maxHeight from
+    // a previous placement is constraining the visible box.
+    const naturalHeight = Math.max(panel.scrollHeight, panel.offsetHeight)
+    const next = clampMenuPosition(
+      rect,
+      panel.offsetWidth || 230,
+      naturalHeight,
+      window.innerWidth,
+      window.innerHeight,
+      { left: viewLeft, top: viewTop, width: viewWidth, height: viewHeight, bottomInset },
+    )
+    const prev = posRef.current
+    if (!prev || prev.left !== next.left || prev.top !== next.top || prev.up !== next.up || prev.maxHeight !== next.maxHeight) {
+      posRef.current = next
+      setPos(next)
+    }
+  }, [])
 
   useEffect(() => {
     const onClaim = (claimed: string | null) => { if (claimed !== id) setOpen(false) }
     menuListeners.add(onClaim)
     return () => { menuListeners.delete(onClaim) }
   }, [id])
+
+  // Place with the measured height before paint, and re-place whenever the
+  // content height changes (edit/delete -> recurrence scope, etc.).
+  useLayoutEffect(() => {
+    if (!open) return
+    measureAndPlace()
+    const panel = panelRef.current
+    if (!panel || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(() => measureAndPlace())
+    observer.observe(panel)
+    return () => observer.disconnect()
+  })
 
   useEffect(() => {
     if (!open) return
@@ -57,28 +126,42 @@ export default function OverflowMenu({
     const onScroll = (event: Event) => {
       const target = event.target as HTMLElement | null
       if (target && panelRef.current?.contains(target)) return
-      close()
+      // Keep the panel glued to its trigger while the page scrolls.
+      measureAndPlace()
     }
-    const onResize = () => close()
+    const onViewportChange = () => measureAndPlace()
     document.addEventListener('pointerdown', onPointer)
     document.addEventListener('keydown', onKey)
     window.addEventListener('scroll', onScroll, true)
-    window.addEventListener('resize', onResize)
+    window.addEventListener('resize', onViewportChange)
+    window.visualViewport?.addEventListener('resize', onViewportChange)
+    window.visualViewport?.addEventListener('scroll', onViewportChange)
     panelRef.current?.querySelector<HTMLElement>('button:not(:disabled)')?.focus()
     return () => {
       document.removeEventListener('pointerdown', onPointer)
       document.removeEventListener('keydown', onKey)
       window.removeEventListener('scroll', onScroll, true)
-      window.removeEventListener('resize', onResize)
+      window.removeEventListener('resize', onViewportChange)
+      window.visualViewport?.removeEventListener('resize', onViewportChange)
+      window.visualViewport?.removeEventListener('scroll', onViewportChange)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, id])
+  }, [open, id, close, measureAndPlace])
 
   const toggle = () => {
     if (open) { close(); return }
     const rect = buttonRef.current?.getBoundingClientRect()
     if (rect) {
-      setPos(clampMenuPosition(rect, 230, 240, window.innerWidth, window.innerHeight))
+      // Rough first paint only; the layout effect immediately re-places the
+      // panel using its measured height before the user sees it settle.
+      const vv = window.visualViewport
+      const initial = clampMenuPosition(rect, 230, 112, window.innerWidth, window.innerHeight, {
+        left: vv?.offsetLeft ?? 0,
+        top: vv?.offsetTop ?? 0,
+        width: vv?.width ?? window.innerWidth,
+        height: vv?.height ?? window.innerHeight,
+      })
+      posRef.current = initial
+      setPos(initial)
     }
     claimMenu(id)
     setOpen(true)
@@ -104,7 +187,7 @@ export default function OverflowMenu({
           className={'overflow-menu-panel ' + panelClassName + (pos.up ? ' overflow-menu-up' : '')}
           role="menu"
           aria-label={label}
-          style={{ left: pos.left, top: pos.top }}
+          style={{ left: pos.left, top: pos.top, maxHeight: pos.maxHeight }}
           onClick={(event) => event.stopPropagation()}
         >
           {children(close)}

@@ -237,7 +237,7 @@ const runSync = (drive, entries, blobs, saved = new Map(), applied = []) =>
   assert.equal(mergedCards.savedCardTexts.length, 1)
   assert.equal(mergedCards.stickerSends.length, 1, 'old send history preserved')
   const app = readFileSync('src/App.tsx', 'utf8')
-  for (const tab of ['کارت‌ها', 'استیکرها', 'هدیه خراش', 'ساخت کارت تازه ✨']) {
+  for (const tab of ['کارت‌ها', 'استیکرها', 'کارت سورپرایز 🎁', 'ساخت کارت تازه ✨']) {
     assert.ok(app.includes(tab), 'clear tab: ' + tab)
   }
   assert.ok(!app.includes('sticker-category-tabs'), 'confusing category tabs removed from main view')
@@ -255,3 +255,14 @@ assert.ok(appSource.includes('sticker-composer-preview-caption'), 'preview capti
 assert.ok(appSource.includes('favChips.map') && appSource.includes('st.captionFa:st.captionEn}</button>'), 'favorites/recent show editable caption')
 
 console.log('sticker-sync tests passed')
+
+// Surprise card rename: no scratch-gift wording in the UI, and the
+// sticker-text editor lives only in Cards, not in the surprise section.
+assert.ok(!appSource.includes('هدیه خراش') && !appSource.includes('کارت خراش'), 'scratch-gift name removed from UI')
+assert.ok(appSource.includes("tr('کارت سورپرایز 🎁','Surprise card 🎁')"), 'surprise card tab and title')
+const surpriseStart = appSource.indexOf('surprise-card-section')
+const surpriseSection = appSource.slice(surpriseStart, appSource.indexOf("loveTab==='vault'", surpriseStart))
+assert.ok(!surpriseSection.includes('openStickerTextEditor'), 'no sticker-text edit button in surprise card')
+assert.ok(!surpriseSection.includes('renderStickerTextEditor'), 'no sticker-text editor in surprise card')
+assert.ok(surpriseSection.includes('giftOptionsList') && surpriseSection.includes('gift.captionFa'), 'surprise options and edited caption still shown')
+assert.ok(appSource.includes("loveTab==='gift'"), 'internal gift tab id preserved for saved data')
