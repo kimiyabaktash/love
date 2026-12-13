@@ -42,7 +42,7 @@ function makeWorld({ failShell = false } = {}) {
     skipWaiting: async () => { self.skipped = true },
     clients: {
       claim: async () => { self.claimed = true },
-      matchAll: async () => [{ url: BASE + '?v=102990&t=1', navigate: async (u) => navigated.push(u) }],
+      matchAll: async () => [{ url: BASE + '?v=103000&t=1', navigate: async (u) => navigated.push(u) }],
     },
   }
   const fetchMock = async (input) => {
@@ -75,7 +75,7 @@ function makeWorld({ failShell = false } = {}) {
   assert.equal(w.self.skipped, true, 'skipWaiting after complete shell')
   await w.fire('activate')
   assert.equal(w.self.claimed, true)
-  assert.deepEqual([...w.stores.keys()], ['infinite-love-pwa-v299'], 'old cache dropped')
+  assert.deepEqual([...w.stores.keys()], ['infinite-love-pwa-v300'], 'old cache dropped')
   const banner = await w.doFetch(BASE + 'assets/home-love-header.webp.b64.txt')
   assert.equal(await banner.text(), 'QkFOTkVS', 'banner migrated, not re-downloaded')
   const nav = await w.doFetch(BASE, 'navigate')

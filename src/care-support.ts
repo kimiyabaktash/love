@@ -1,5 +1,8 @@
 export type CarePhase = 'approaching-pms' | 'pms' | 'period' | 'none'
-export type CareLog = { date: string; feelings: string[]; energy: string; helps: string[]; wish: string; updatedAt: string }
+export type CareLog = { date: string; feelings: string[]; customFeeling?: string; energy: string; helps: string[]; customHelp?: string; wish: string; updatedAt: string }
+
+export const careLogFeelings = (log?: CareLog | null): string[] => [...(log?.feelings ?? []), ...(log?.customFeeling?.trim() ? [log.customFeeling.trim()] : [])]
+export const careLogHelps = (log?: CareLog | null): string[] => [...(log?.helps ?? []), ...(log?.customHelp?.trim() ? [log.customHelp.trim()] : [])]
 export type CareShare = {
   shareCycle: boolean
   shareMood: boolean

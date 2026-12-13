@@ -89,6 +89,7 @@ import './season-photos.css'
 import './album-header-photo.css'
 import './section-headers-photo.css'
 import './ios-install.css'
+import './period-compact.css'
 
 class GlobalBoundary extends Component<{children:ReactNode},{failed:boolean;detail:string}>{
   state={failed:false,detail:''}
