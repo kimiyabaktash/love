@@ -10,7 +10,7 @@ const out = mkdtempSync(join(tmpdir(), 'music-lyrics-test-'))
 execFileSync(join(process.cwd(), 'node_modules/.bin/tsc'),
   ['src/music-lyrics.ts', 'src/state-normalize.ts', '--module', 'esnext', '--moduleResolution', 'bundler', '--target', 'es2022', '--outDir', out],
   { stdio: 'inherit' })
-const { cleanLyrics, editMusicTrack, musicMatchesSearch } = await import(join(out, 'music-lyrics.js'))
+const { cleanLyrics, editMusicTrack, musicMatchesSearch, musicSentDateKey, sortMusicBySentDate } = await import(join(out, 'music-lyrics.js'))
 const { normalizeState } = await import(join(out, 'state-normalize.js'))
 
 const legacy = { id: 'song-1', title: 'چادر نماز گل گلی', artist: 'ستار', mood: 'خاطره‌انگیز',
@@ -59,3 +59,29 @@ assert.ok(app.includes('music-lyrics-toggle') && app.includes('openLyricsId'), '
 assert.ok(app.includes('لغو ویرایش'), 'cancel edit')
 
 console.log('music-lyrics tests passed')
+
+// Sent/memory date: a song sent earlier but added today keeps its real
+// date; legacy records fall back to creation date; sorting uses it.
+const backdated = editMusicTrack(legacy, { title: legacy.title, artist: legacy.artist, mood: legacy.mood,
+  memory: legacy.memory, link: legacy.link, lyrics: 'متن', sentDate: '2026-05-16' })
+assert.equal(backdated.sentDate, '2026-05-16')
+assert.equal(backdated.createdAt, legacy.createdAt, 'internal creation time preserved for sync')
+assert.equal(backdated.favorite, true)
+assert.equal(musicSentDateKey(legacy), '2026-12-01', 'legacy date preserved')
+assert.equal(musicSentDateKey(backdated), '2026-05-16')
+const newer = { ...legacy, id: 'song-2', sentDate: '2026-12-10', createdAt: '2026-12-10T10:00:00.000Z' }
+assert.deepEqual(sortMusicBySentDate([backdated, newer]).map((t) => t.id), ['song-2', 'song-1'],
+  'sorted by sent date, not by when it was added')
+state = normalizeState({ music: [backdated] })
+assert.equal(state.music[0].sentDate, '2026-05-16', 'sent date survives normalization/sync')
+assert.ok(musicMatchesSearch(backdated, '2026-05-16'), 'search covers sent date')
+
+// One unified edit: menu has only edit/delete; form carries every field.
+const musicAppSource = readFileSync('src/App.tsx', 'utf8')
+assert.ok(!musicAppSource.includes("tr('ویرایش متن آهنگ'"), 'no separate lyrics-edit menu item')
+assert.ok(musicAppSource.includes("tr('ویرایش آهنگ'") && musicAppSource.includes("tr('حذف آهنگ'"), 'menu: edit + delete')
+assert.ok(musicAppSource.includes('تاریخ ارسال/خاطره‌ی آهنگ'), 'sent/memory date labelled clearly')
+assert.ok(musicAppSource.includes('musicDate') && musicAppSource.includes('DualDatePicker'), 'dual Shamsi/Gregorian date picker in form')
+assert.ok(musicAppSource.includes('sortMusicBySentDate'), 'list sorted by sent date')
+assert.ok(!musicAppSource.includes('music-waveform'), 'decorative wave removed')
+console.log('music date + unified edit tests passed')

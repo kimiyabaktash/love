@@ -22,7 +22,7 @@ import { formatDualDate } from './date-calendar'
 import { createBackupZip, readBackupFile } from './backup'
 import { StickerScriptUpgradeError, stickerSyncTransport, syncSharedData } from './google-drive'
 import { mergeStates, restoreBackup, stampChanges } from './sync-merge'
-import { cleanLyrics, editMusicTrack, musicMatchesSearch } from './music-lyrics'
+import { cleanLyrics, editMusicTrack, musicMatchesSearch, musicSentDateKey, sortMusicBySentDate } from './music-lyrics'
 import { parseMusicLink } from './music-link'
 import { deleteWorkEvent as deleteWorkRecord, editWorkEvent as editWorkRecord, workOccurrence, workOccurrencesOn, type WorkEditScope } from './work-recurrence'
 import { CARE_FEELINGS, CARE_HELPS, CARE_INVITATIONS, careLogFeelings, careLogHelps, careMessage, careMessageForKimia, carePhaseLabel, type CareLog, type CarePhase } from './care-support'
@@ -559,6 +559,7 @@ export default function App() {
   const [musicMemory, setMusicMemory] = useState('')
   const [musicLink, setMusicLink] = useState('')
   const [musicLyrics, setMusicLyrics] = useState('')
+  const [musicDate, setMusicDate] = useState(() => localDateKey(new Date()))
   const [musicEditingId, setMusicEditingId] = useState<string | null>(null)
   const [openMusicMenu, setOpenMusicMenu] = useState<string | null>(null)
   const [openLyricsId, setOpenLyricsId] = useState<string | null>(null)
@@ -905,12 +906,12 @@ export default function App() {
     </details>
   }
   const musicMoods = ['عاشقانه', 'دلتنگی', 'آرامش', 'خاطره‌انگیز', 'امید', 'شادی', 'سفر', 'سایر']
-  const visibleMusic = (data.music ?? []).filter((track) => (musicMoodFilter === 'all' || track.mood === musicMoodFilter) && musicMatchesSearch(track, musicSearch)).sort((a,b) => String(b.createdAt??'').localeCompare(String(a.createdAt??'')))
-  const resetMusicForm = () => { setMusicTitle(''); setMusicArtist(''); setMusicMood('عاشقانه'); setMusicMemory(''); setMusicLink(''); setMusicLyrics(''); setMusicEditingId(null) }
+  const visibleMusic = sortMusicBySentDate((data.music ?? []).filter((track) => (musicMoodFilter === 'all' || track.mood === musicMoodFilter) && musicMatchesSearch(track, musicSearch)))
+  const resetMusicForm = () => { setMusicTitle(''); setMusicArtist(''); setMusicMood('عاشقانه'); setMusicMemory(''); setMusicLink(''); setMusicLyrics(''); setMusicDate(localDateKey(new Date())); setMusicEditingId(null) }
   const startEditMusic = (track: MusicTrack, focusLyrics = false) => {
     setMusicEditingId(track.id)
     setMusicTitle(track.title); setMusicArtist(track.artist); setMusicMood(track.mood || 'عاشقانه')
-    setMusicMemory(track.memory); setMusicLink(track.link ?? ''); setMusicLyrics(track.lyrics ?? '')
+    setMusicMemory(track.memory); setMusicLink(track.link ?? ''); setMusicLyrics(track.lyrics ?? ''); setMusicDate(musicSentDateKey(track) || localDateKey(new Date()))
     setOpenMusicMenu(null)
     window.setTimeout(() => {
       document.getElementById('music-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -922,11 +923,11 @@ export default function App() {
     const rawLink = musicLink.trim()
     let safeLink: string | undefined
     if (rawLink) { try { const parsed = new URL(rawLink); if (parsed.protocol === 'https:' || parsed.protocol === 'http:') safeLink = parsed.href } catch { return } }
-    const fields = { title: musicTitle, artist: musicArtist, mood: musicMood, memory: musicMemory, link: safeLink, lyrics: musicLyrics }
+    const fields = { title: musicTitle, artist: musicArtist, mood: musicMood, memory: musicMemory, link: safeLink, lyrics: musicLyrics, sentDate: musicDate }
     if (musicEditingId) {
       setData((current) => ({ ...current, music: (current.music ?? []).map((track) => track.id === musicEditingId ? editMusicTrack(track, fields) : track) }))
     } else {
-      setData((current) => ({ ...current, music: [{ id: crypto.randomUUID(), title: musicTitle.trim(), artist: musicArtist.trim(), mood: musicMood, memory: musicMemory.trim(), link: safeLink, lyrics: cleanLyrics(musicLyrics), author: profile, createdAt: new Date().toISOString() }, ...(current.music ?? [])] }))
+      setData((current) => ({ ...current, music: [{ id: crypto.randomUUID(), title: musicTitle.trim(), artist: musicArtist.trim(), mood: musicMood, memory: musicMemory.trim(), link: safeLink, lyrics: cleanLyrics(musicLyrics), sentDate: musicDate, author: profile, createdAt: new Date().toISOString() }, ...(current.music ?? [])] }))
     }
     resetMusicForm()
   }
@@ -1738,6 +1739,8 @@ export default function App() {
         <label>{tr('حس‌وحال','Mood')}<select value={musicMood} onChange={(e) => setMusicMood(e.target.value)}>{musicMoods.map((mood) => <option key={mood} value={mood}>{language === 'fa' ? mood : ({'عاشقانه':'Romantic','دلتنگی':'Longing','آرامش':'Calm','خاطره‌انگیز':'Nostalgic','امید':'Hopeful','شادی':'Joyful','سفر':'Travel','سایر':'Other'} as Record<string,string>)[mood]}</option>)}</select></label>
         <label>{tr('خاطرهٔ مشترک ما از این آهنگ','Our shared memory of this song')}<textarea value={musicMemory} onChange={(e) => setMusicMemory(e.target.value)} placeholder={tr('این آهنگ ما را یاد کدام لحظه می‌اندازد؟','Which moment does this song remind us of?')}/></label>
         <label>{tr('متن آهنگ (اختیاری)','Song lyrics (optional)')}<textarea id="music-lyrics-field" className="music-lyrics-input" value={musicLyrics} onChange={(e) => setMusicLyrics(e.target.value)} placeholder={tr('متن آهنگ را اینجا بنویس یا بچسبان؛ خط‌بندی‌اش حفظ می‌شود.','Write or paste the lyrics here; line breaks are kept.')}/></label>
+        <DualDatePicker label={tr('تاریخ ارسال/خاطره‌ی آهنگ','Song sent / memory date')} value={musicDate} onChange={setMusicDate} profile={profile} language={language} accent="pink"/>
+        <small className="music-date-help">{tr('اگر آهنگ قبلاً برایت فرستاده شده و امروز داری داخل اپ ثبتش می‌کنی، تاریخ واقعی ارسالش را انتخاب کن؛ روی کارت همان تاریخ دیده می‌شود.','If the song was sent to you earlier and you are adding it today, pick the real sent date; that date shows on the card.')}</small>
         <label>{tr('لینک آهنگ برای پخش (اختیاری)','Song link for playback (optional)')}<input type="url" inputMode="url" value={musicLink} onChange={(e) => setMusicLink(e.target.value)} placeholder="https://youtu.be/... یا https://open.spotify.com/..." dir="ltr"/><small className="music-link-help">{tr('برای پخش مستقیم داخل اپ، لینک یوتیوب، اسپاتیفای، ساندکلاود، آپارات یا لینک مستقیم فایل صوتی (mp3 و مانند آن) بگذار.','For direct in-app playback, use a YouTube, Spotify, SoundCloud, Aparat or direct audio-file link.')}</small>{musicLink.trim()&&(()=>{const kind=parseMusicLink(musicLink).kind;return kind==='external'||kind==='none'?<small className="music-link-kind warn">{tr('⚠ این لینک داخل اپ پخش نمی‌شود و فقط گزینه‌ی باز کردن در سایت دارد.','⚠ This link will not play inside the app; it only gets an open-on-site option.')}</small>:<small className="music-link-kind ok">{tr('✅ این لینک مستقیم داخل اپ پخش می‌شود.','✅ This link plays directly inside the app.')}</small>})()}</label>
         <button type="button" className="primary-button" disabled={!musicTitle.trim() || !musicArtist.trim() || !musicMemory.trim() || (!!musicLink.trim() && !/^https?:\/\//i.test(musicLink.trim()))} onClick={addMusicTrack}><Plus size={16}/>{musicEditingId?tr('ذخیره‌ی ویرایش آهنگ','Save song changes'):tr('ذخیره در موسیقی ما','Save to our music')}</button>{musicEditingId&&<button type="button" className="music-cancel-edit" onClick={resetMusicForm}>{tr('لغو ویرایش','Cancel edit')}</button>}
       </div>
@@ -1752,17 +1755,15 @@ export default function App() {
             <button type="button" className="music-menu-button" aria-haspopup="menu" aria-expanded={openMusicMenu===track.id} aria-label={tr('گزینه‌های این آهنگ','Options for this song')} onClick={()=>setOpenMusicMenu(openMusicMenu===track.id?null:track.id)}><MoreVertical size={18}/></button>
             {openMusicMenu===track.id&&<div className="music-menu" role="menu" aria-label={tr('ویرایش و حذف آهنگ','Edit and delete song')}>
               <button type="button" role="menuitem" onClick={()=>startEditMusic(track)}><Pencil size={15}/>{tr('ویرایش آهنگ','Edit song')}</button>
-              <button type="button" role="menuitem" onClick={()=>startEditMusic(track,true)}><Music2 size={15}/>{track.lyrics?tr('ویرایش متن آهنگ','Edit lyrics'):tr('افزودن متن آهنگ','Add lyrics')}</button>
               <button type="button" role="menuitem" className="danger" onClick={() => { if (window.confirm(tr('این آهنگ از آرشیو حذف شود؟','Delete this song from the collection?'))) deleteMusicTrack(track.id) }}><Trash2 size={15}/>{tr('حذف آهنگ','Delete song')}</button>
             </div>}
           </div>
         </div>
-        <div className="music-waveform" aria-hidden="true">{Array.from({length:39},(_,i)=><i key={i} style={{height:(7+((i*17+index*11)%22))+'px'}}/>)}</div>
         <div className="music-memory-label">{tr('خاطرهٔ مشترک ما','Our shared memory')}</div>
         <p className="music-memory">“{track.memory}”</p>
         {track.lyrics?<div className="music-lyrics-box"><button type="button" className="music-lyrics-toggle" aria-expanded={openLyricsId===track.id} onClick={()=>setOpenLyricsId(openLyricsId===track.id?null:track.id)}>🎵 {openLyricsId===track.id?tr('بستن متن آهنگ','Hide lyrics'):tr('متن آهنگ','Lyrics')} <span aria-hidden="true">{openLyricsId===track.id?'▴':'▾'}</span></button>{openLyricsId===track.id&&<div className="music-lyrics-text">{track.lyrics}</div>}</div>:<button type="button" className="music-lyrics-add" onClick={()=>startEditMusic(track,true)}>＋ {tr('افزودن متن آهنگ','Add lyrics')}</button>}
         <MusicPlayer link={track.link} title={track.title} trackId={track.id} language={language} tr={tr}/>
-        <div className="music-track-bottom"><time>{tr('ثبت‌شده در','Added')}: {new Intl.DateTimeFormat(language === 'fa' ? 'fa-IR' : 'en-CA', { dateStyle: 'medium' }).format(new Date(track.createdAt))}</time></div>
+        <div className="music-track-bottom"><time>{tr('تاریخ ارسال/خاطره‌ی آهنگ','Sent / memory date')}: {(() => { const d = formatDualDate(musicSentDateKey(track), profile==='Kimia'?'jalaali':'gregorian', language); return d.primary + ' · ' + d.secondary })()}</time></div>
       </article>)}</div> : <div className="music-empty"><Music2 size={28}/><strong>{(data.music ?? []).length ? tr('آهنگی با این جستجو پیدا نشد.','No songs match this search.') : tr('هنوز آهنگی ثبت نکرده‌ایم.','No songs saved yet.')}</strong><span>{tr('اولین آهنگ خاطره‌انگیزتان را ثبت کنید.','Add the first song that means something to you.')}</span></div>}
 
       </>}

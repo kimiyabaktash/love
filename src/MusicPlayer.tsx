@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Pause, Play, RotateCcw, X } from 'lucide-react'
+import { Pause, Play, RotateCcw, Volume2, VolumeX, X } from 'lucide-react'
 import { parseMusicLink } from './music-link'
 
 type Props = {
@@ -33,6 +33,9 @@ export default function MusicPlayer({ link, title, trackId, language, tr }: Prop
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const [audioPlaying, setAudioPlaying] = useState(false)
+  const [audioTime, setAudioTime] = useState(0)
+  const [audioDuration, setAudioDuration] = useState(0)
+  const [audioMuted, setAudioMuted] = useState(false)
   const iframeRef = useRef<HTMLIFrameElement | null>(null)
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const loadTimer = useRef<number | undefined>(undefined)
@@ -88,32 +91,79 @@ export default function MusicPlayer({ link, title, trackId, language, tr }: Prop
   }
 
   if (info.kind === 'audio') {
+    const progress = audioDuration > 0 ? Math.min(1, audioTime / audioDuration) : 0
+    const fmt = (sec: number) => {
+      if (!Number.isFinite(sec) || sec < 0) sec = 0
+      const m = Math.floor(sec / 60); const r = Math.floor(sec % 60)
+      return `${m}:${String(r).padStart(2, '0')}`
+    }
     return (
-      <div className="music-player">
-        <button
-          type="button"
-          className="music-play-button"
-          aria-label={audioPlaying ? tr('مکث', 'Pause') : tr('پخش آهنگ', 'Play song')}
-          onClick={() => {
-            const audio = audioRef.current
-            if (!audio) return
-            if (audio.paused) { claimPlayback(trackId); void audio.play().catch(() => setFailed(true)) }
-            else audio.pause()
-          }}
-        >
-          {audioPlaying ? <Pause size={17} fill="currentColor" /> : <Play size={17} fill="currentColor" />}
-          {audioPlaying ? tr('مکث', 'Pause') : tr('پخش آهنگ', 'Play song')}
-        </button>
+      <div className="music-player music-player-audio">
+        <div className="music-audio-bar">
+          <button
+            type="button"
+            className="music-audio-toggle"
+            aria-label={audioPlaying ? tr('مکث', 'Pause') : tr('پخش آهنگ', 'Play song')}
+            onClick={() => {
+              const audio = audioRef.current
+              if (!audio) return
+              if (audio.paused) { claimPlayback(trackId); void audio.play().catch(() => setFailed(true)) }
+              else audio.pause()
+            }}
+          >
+            {audioPlaying ? <Pause size={19} fill="currentColor" /> : <Play size={19} fill="currentColor" />}
+          </button>
+          <div className="music-wave-seek">
+            <div className="music-wave-bars" aria-hidden="true">
+              {Array.from({ length: 39 }, (_, i) => (
+                <i key={i} className={(i + 1) / 39 <= progress ? 'played' : ''}
+                  style={{ height: (8 + ((i * 17) % 22)) + 'px' }} />
+              ))}
+            </div>
+            <input
+              type="range"
+              className="music-seek"
+              min={0}
+              max={audioDuration || 0}
+              step={0.1}
+              value={Math.min(audioTime, audioDuration || 0)}
+              aria-label={tr('جابه‌جایی در آهنگ', 'Seek within the song')}
+              onChange={(e) => {
+                const value = Number(e.target.value)
+                setAudioTime(value)
+                if (audioRef.current) audioRef.current.currentTime = value
+              }}
+            />
+          </div>
+          <button
+            type="button"
+            className="music-audio-mute"
+            aria-label={audioMuted ? tr('صدا روشن شود', 'Unmute') : tr('بی‌صدا شود', 'Mute')}
+            aria-pressed={audioMuted}
+            onClick={() => {
+              const next = !audioMuted
+              setAudioMuted(next)
+              if (audioRef.current) audioRef.current.muted = next
+            }}
+          >
+            {audioMuted ? <VolumeX size={17} /> : <Volume2 size={17} />}
+          </button>
+        </div>
+        <div className="music-audio-times" dir="ltr">
+          <span>{fmt(audioTime)}</span><span>{fmt(audioDuration)}</span>
+        </div>
         <audio
           ref={audioRef}
-          className="music-audio"
-          controls
-          preload="none"
+          className="music-audio-hidden"
+          preload="metadata"
           src={info.href}
           aria-label={title}
+          onLoadedMetadata={(e) => setAudioDuration(e.currentTarget.duration || 0)}
+          onDurationChange={(e) => setAudioDuration(e.currentTarget.duration || 0)}
+          onTimeUpdate={(e) => setAudioTime(e.currentTarget.currentTime)}
           onPlay={() => { claimPlayback(trackId); setAudioPlaying(true); setFailed(false) }}
           onPause={() => setAudioPlaying(false)}
-          onEnded={() => setAudioPlaying(false)}
+          onEnded={() => { setAudioPlaying(false); setAudioTime(0) }}
           onError={() => setFailed(true)}
         />
         {failed && (

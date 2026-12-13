@@ -63,3 +63,14 @@ assert.ok(app.includes('این لینک مستقیم داخل اپ پخش می�
 assert.ok(app.includes('trackId={track.id}'), 'player knows its track for single playback')
 
 console.log('music-player tests passed')
+
+// Custom soft-purple seek wave for direct audio; no native gray controls.
+assert.ok(player.includes('music-wave-seek') && player.includes('music-seek'), 'wave is the seek bar')
+assert.ok(player.includes('currentTime = value'), 'seek moves playback')
+assert.ok(player.includes('onTimeUpdate') && player.includes('audioDuration'), 'current/total time')
+assert.ok(player.includes('VolumeX') && player.includes('muted'), 'mute toggle')
+assert.ok(!/\n\s*controls\n/.test(player), 'no native gray controls')
+const playerCss = readFileSync('src/music-player.css', 'utf8')
+assert.ok(playerCss.includes('#9333EA') && playerCss.includes('.music-wave-bars i.played'), 'purple played wave')
+assert.ok(playerCss.includes('::-webkit-slider-thumb'), 'touchable seek thumb')
+console.log('purple player tests passed')
