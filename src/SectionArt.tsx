@@ -5,7 +5,7 @@
 export type SectionArtKind =
   | 'home' | 'mood' | 'fun' | 'know' | 'peace' | 'dreams' | 'gifts' | 'library'
   | 'calendar' | 'special' | 'money' | 'letters' | 'future' | 'table' | 'trips' | 'activity'
-  | 'settings' | 'spring' | 'summer' | 'autumn' | 'winter'
+  | 'settings' | 'shopping' | 'spring' | 'summer' | 'autumn' | 'winter'
 
 const PALETTES: Record<SectionArtKind, [string, string, string]> = {
   home: ['#ffe3ee', '#ffd9c9', '#c2185b'], mood: ['#ffe0ec', '#e3f0ff', '#d6336c'],
@@ -15,7 +15,7 @@ const PALETTES: Record<SectionArtKind, [string, string, string]> = {
   calendar: ['#e3f2fd', '#e8f6ff', '#1565c0'], special: ['#fff8e1', '#ffe3ee', '#b8860b'],
   money: ['#e6fcf5', '#fff8e1', '#087f5b'], letters: ['#fff0f3', '#ffe8d6', '#b03060'],
   table: ['#fff3e0', '#ffe3ee', '#c05621'], trips: ['#e3f2fd', '#e6fcf5', '#1971c2'],
-  activity: ['#fff8e1', '#ffe3ee', '#e67700'], settings: ['#f3e8ff', '#e3f0ff', '#6d4fa1'], future: ['#e5dbff', '#ffe3ee', '#7048b6'],
+  activity: ['#fff8e1', '#ffe3ee', '#e67700'], settings: ['#f3e8ff', '#e3f0ff', '#6d4fa1'], shopping: ['#fff3e0', '#ffe3ee', '#c05621'], future: ['#e5dbff', '#ffe3ee', '#7048b6'],
   spring: ['#e6f9ec', '#ffe9f1', '#2b8a3e'], summer: ['#d8f3f7', '#fff3d6', '#0b7285'],
   autumn: ['#ffe8cc', '#ffd8a8', '#c05621'], winter: ['#e7f5ff', '#f1f5ff', '#1971c2'],
 }
@@ -113,7 +113,7 @@ function motif(kind: SectionArtKind, ink: string) {
 
 const PHOTO_KINDS = new Set<SectionArtKind>([
   'mood', 'fun', 'know', 'peace', 'dreams', 'gifts', 'library', 'calendar',
-  'special', 'money', 'letters', 'future', 'trips', 'activity', 'settings',
+  'special', 'money', 'letters', 'future', 'trips', 'activity', 'settings', 'shopping',
 ])
 
 export default function SectionArt({ kind, className = '' }: { kind: SectionArtKind; className?: string }) {
