@@ -4,7 +4,7 @@
 const HEADERS = ["home-love-header", "food-love-header", "header-activity", "header-calendar", "header-dreams", "header-fun", "header-future", "header-gifts", "header-know", "header-letters", "header-library", "header-money", "header-mood", "header-peace", "header-settings", "header-shopping", "header-special", "header-trips", "season-autumn", "season-spring", "season-summer", "season-winter"]
 async function loadOne(name: string) {
   try {
-    const res = await fetch(`./assets/${name}.webp.b64.txt`)
+    const res = await fetch(`./assets/${name}.webp.b64.txt`, { cache: 'no-cache' })
     if (!res.ok) return
     const b64 = (await res.text()).trim()
     const bin = atob(b64)

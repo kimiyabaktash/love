@@ -1,13 +1,16 @@
-/* Infinite Love PWA service worker — v1.0.298.0
- * Cache-first for the app shell and entry assets, so a slow connection
- * opens the last complete version immediately instead of re-downloading
- * several MB (the old network-first handler aborted JS/CSS fetches after
- * 7s, which a slow phone could never beat, and bounced into recovery).
- * A new release installs into a fresh cache in the background and only
- * activates once its shell is complete; the old cache keeps serving
- * until then. Nothing here touches localStorage/IndexedDB.
+/* Infinite Love PWA service worker — v1.0.299.0
+ * Cache-first ONLY from this release's cache. The previous worker fell
+ * back to caches.match() across every old cache and activated even when
+ * warming the new shell had failed, so Chrome could keep serving the
+ * 1.0.297.0 bundle (white headers) forever while a fresh browser was
+ * already correct. Now installation fails unless the complete new shell
+ * (HTML + JS + CSS) downloaded, old banner files are migrated, and only
+ * then are old caches dropped and clients claimed. Downloads have no
+ * artificial timeout, so a slow connection is never bounced into a
+ * recovery loop. Nothing here touches localStorage/IndexedDB.
  */
-const CACHE_NAME = 'infinite-love-pwa-v298';
+const CACHE_NAME = 'infinite-love-pwa-v299';
+const APP_VERSION = '1.0.299.0';
 const APP_BASE = new URL('./', self.registration.scope);
 const assetUrl = (path) => new URL(path, APP_BASE).toString();
 const SHELL_ASSETS = [
@@ -27,6 +30,7 @@ const isAppRequest = (url, request) =>
   request.method === 'GET' &&
   url.origin === APP_BASE.origin &&
   url.pathname.startsWith(APP_BASE.pathname);
+const isShellUrl = (url) => SHELL_ASSETS.includes(url.split('?')[0]);
 
 async function cacheSuccessful(cache, key, response) {
   if (response && response.ok && (response.type === 'basic' || response.type === 'default')) {
@@ -35,24 +39,48 @@ async function cacheSuccessful(cache, key, response) {
   return response;
 }
 
+async function fetchFresh(url) {
+  const response = await fetch(url, { cache: 'no-store', credentials: 'same-origin' });
+  if (!response.ok) throw new Error('fresh fetch failed: ' + response.status + ' ' + url);
+  return response;
+}
+
 async function warmAppShell(cache) {
   // Essential shell first, one file at a time and with no artificial
-  // timeout: on a slow link these downloads simply take as long as they
-  // take, while the previous worker keeps serving the old version.
-  // (The old warmer fetched every asset twice, in parallel, with an 8s
-  // abort — competing with the page's own boot download.)
+  // timeout. Any failure rejects installation: the old worker keeps
+  // serving its complete version and the browser retries the update on
+  // the next check, instead of a half-installed worker claiming clients
+  // and falling back to stale caches.
   for (const url of SHELL_ASSETS) {
-    try {
-      const response = await fetch(url, { cache: 'no-store', credentials: 'same-origin' });
-      if (response.ok) await cacheSuccessful(cache, url, response);
-    } catch {}
+    const response = await fetchFresh(url);
+    await cacheSuccessful(cache, url, response);
   }
   await Promise.all(EXTRA_ASSETS.map(async (url) => {
     try {
-      const response = await fetch(url, { cache: 'no-store', credentials: 'same-origin' });
-      if (response.ok) await cacheSuccessful(cache, url, response);
+      const response = await fetchFresh(url);
+      await cacheSuccessful(cache, url, response);
     } catch {}
   }));
+}
+
+async function migrateReusableAssets(cache) {
+  // Keep already-downloaded header banners (and icons) so upgrading does
+  // not re-download them on a slow link. Shell files are never migrated:
+  // they must be this release's copies.
+  const keys = await caches.keys();
+  for (const key of keys) {
+    if (!key.startsWith('infinite-love-') || key === CACHE_NAME) continue;
+    const old = await caches.open(key);
+    for (const request of await old.keys()) {
+      const url = new URL(request.url);
+      const reusable = /\.webp\.b64\.txt$/.test(url.pathname) ||
+        /\/(icon-192|icon-512|favicon)\.png$/.test(url.pathname);
+      if (!reusable) continue;
+      if (await cache.match(request.url)) continue;
+      const response = await old.match(request);
+      if (response) await cache.put(request.url, response.clone());
+    }
+  }
 }
 
 self.addEventListener('install', (event) => {
@@ -65,20 +93,42 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
-    // Only drop older caches once the new shell is verifiably complete
-    // (HTML + JS + CSS); otherwise keep them as the serving fallback.
     const cache = await caches.open(CACHE_NAME);
     const shellReady = await cache.match(assetUrl('./index.html')) &&
       await cache.match(assetUrl('./assets/index.js')) &&
       await cache.match(assetUrl('./assets/index.css'));
     if (shellReady) {
+      await migrateReusableAssets(cache);
       const keys = await caches.keys();
       await Promise.all(keys
         .filter(key => key.startsWith('infinite-love-') && key !== CACHE_NAME)
         .map(key => caches.delete(key)));
     }
     await self.clients.claim();
+    // A client that already asked for this release (the old bundle's
+    // update reload lands on ?v=299... before this worker activates)
+    // gets one navigation to the clean URL now that the new shell is
+    // complete, instead of staying on the old bundle for the session.
+    if (shellReady) {
+      const clients = await self.clients.matchAll({ type: 'window' });
+      await Promise.all(clients.map(async (client) => {
+        try {
+          const url = new URL(client.url);
+          if (url.searchParams.get('v') === APP_VERSION.replace(/\./g, '') ||
+              url.searchParams.has('recover')) {
+            await client.navigate(assetUrl('./'));
+          }
+        } catch {}
+      }));
+    }
   })());
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'GET_VERSION' && event.ports && event.ports[0]) {
+    event.ports[0].postMessage({ version: APP_VERSION, cache: CACHE_NAME });
+  }
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
 function rescuePage() {
@@ -103,32 +153,26 @@ self.addEventListener('fetch', (event) => {
     const isNavigate = request.mode === 'navigate';
     const cacheKey = isNavigate ? assetUrl('./index.html') : request.url.split('?')[0];
 
-    // Cache-first: a complete cached copy opens instantly, whatever the
-    // network is doing. Fresh copies arrive via the next worker install.
-    const cached = await cache.match(cacheKey) ||
-      await caches.match(cacheKey, { ignoreSearch: true });
-    if (cached) {
-      // Quietly refresh the shell HTML in the background so the next
-      // visit starts from the newest index (small file, after boot).
-      if (isNavigate) {
-        event.waitUntil(fetch(assetUrl('./index.html'), { cache: 'no-store', credentials: 'same-origin' })
-          .then(response => cacheSuccessful(cache, cacheKey, response))
-          .catch(() => {}));
-      }
-      return cached;
-    }
+    // Cache-first from THIS release's cache only. Never fall back to an
+    // older cache: that is what kept Chrome on the white-header bundle.
+    const cached = await cache.match(cacheKey);
+    if (cached) return cached;
 
-    // Nothing cached yet: fetch with NO artificial timeout. A slow
-    // download that finishes beats a fast abort that loops recovery.
+    // Nothing cached yet: fetch with NO artificial timeout. Shell and
+    // banner files bypass the HTTP cache so a stale copy cannot win.
+    const fresh = isNavigate || isShellUrl(cacheKey) || /\.webp\.b64\.txt$/.test(url.pathname);
     try {
-      const response = await fetch(request, { credentials: 'same-origin' });
+      const response = await fetch(fresh ? cacheKey : request, {
+        cache: fresh ? 'no-store' : 'default',
+        credentials: 'same-origin',
+      });
       if (response.ok) {
         await cacheSuccessful(cache, cacheKey, response);
         return response;
       }
       // A 404 during a Pages deploy swap gets one direct retry.
       if (response.status === 404 && !isNavigate) {
-        const retry = await fetch(url.toString(), { cache: 'no-store', credentials: 'same-origin' });
+        const retry = await fetch(cacheKey, { cache: 'no-store', credentials: 'same-origin' });
         if (retry.ok) {
           await cacheSuccessful(cache, cacheKey, retry);
           return retry;
@@ -138,7 +182,7 @@ self.addEventListener('fetch', (event) => {
       return response;
     } catch {
       if (isNavigate) {
-        const shell = await caches.match(assetUrl('./index.html'), { ignoreSearch: true });
+        const shell = await cache.match(assetUrl('./index.html'));
         return shell || rescuePage();
       }
       // Honest failure: the splash stays up and offers manual retry.

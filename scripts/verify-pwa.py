@@ -134,3 +134,26 @@ for worker in ("sw.js", "service-worker.js"):
         fail(f"Required service worker is missing or empty: {path}")
 
 print("PWA manifests, HTML asset paths, service workers, and PNG icons verified", flush=True)
+
+# --- Update-path guards (1.0.299.0): Chrome must not stay on an old bundle.
+workers = {}
+for worker in ("sw.js", "service-worker.js"):
+    workers[worker] = (DIST / worker).read_text(encoding="utf-8")
+if workers["sw.js"] != workers["service-worker.js"]:
+    fail("sw.js and service-worker.js must stay identical")
+sw = workers["sw.js"]
+for needle, why in (
+    ("infinite-love-pwa-v299", "cache name must be bumped with the release"),
+    ("await warmAppShell(cache);\n    await self.skipWaiting();", "install must complete the shell before skipWaiting"),
+    ("throw new Error('fresh fetch failed", "a failed shell download must reject installation"),
+    ("migrateReusableAssets", "downloaded banners must migrate to the new cache"),
+    ("GET_VERSION", "the page must be able to ask the worker its version"),
+):
+    if needle not in sw:
+        fail(f"service worker missing {needle!r}: {why}")
+if "await caches.match(" in sw:
+    fail("service worker must not fall back to old caches via caches.match()")
+version = json.loads((DIST / "version.json").read_text(encoding="utf-8"))["version"]
+if version not in sw:
+    fail(f"service worker version comment must match version.json ({version})")
+print("PASS: update path guards (complete-shell install, no old-cache fallback)", flush=True)

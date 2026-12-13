@@ -129,9 +129,71 @@ requestAnimationFrame(() => requestAnimationFrame(() => {
 }))
 
 // Permanent update watchdog: compare the live version.json (always no-store)
-// with the running bundle. This works even if an old service worker is stuck,
-// because version.json is fetched with a cache-busting query and the SW is
-// told never to cache it. Reload at most once per target version.
+// with the running bundle. Reload ONLY after the new service worker has
+// finished installing and activated (or confirmed it already runs the live
+// version): the previous code reloaded immediately after registration.update()
+// resolved — which is before installation completes — so the old worker
+// served the old bundle again, and a sessionStorage guard then blocked any
+// further attempt for the whole session. That is how Chrome stayed on the
+// white-header release while a fresh browser was correct.
+let swRegistration: Promise<ServiceWorkerRegistration | undefined> | undefined
+function registerServiceWorker() {
+  if (!('serviceWorker' in navigator) || !import.meta.env.PROD) return Promise.resolve(undefined)
+  swRegistration ??= navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' })
+    .then((registration) => {
+      const check = () => { registration.update().catch(() => {}) }
+      check()
+      window.setInterval(check, 30000)
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check() })
+      window.addEventListener('focus', check)
+      window.addEventListener('pageshow', check)
+      window.addEventListener('online', check)
+      return registration
+    })
+    .catch((error) => { console.error('Service worker registration failed:', error); return undefined })
+  return swRegistration
+}
+
+function workerVersion(worker: ServiceWorker | null): Promise<string> {
+  return new Promise((resolve) => {
+    if (!worker) { resolve(''); return }
+    const channel = new MessageChannel()
+    const timer = window.setTimeout(() => resolve(''), 3000)
+    channel.port1.onmessage = (event) => {
+      window.clearTimeout(timer)
+      const version = (event.data as { version?: unknown } | null)?.version
+      resolve(typeof version === 'string' ? version : '')
+    }
+    try { worker.postMessage({ type: 'GET_VERSION' }, [channel.port2]) }
+    catch { window.clearTimeout(timer); resolve('') }
+  })
+}
+
+function waitForWorkerActivation(registration: ServiceWorkerRegistration, liveVersion: string): Promise<boolean> {
+  return new Promise((resolve) => {
+    let settled = false
+    const finish = (value: boolean) => { if (!settled) { settled = true; resolve(value) } }
+    // A slow link may need minutes to download the shell; waiting is
+    // correct, reloading early is what caused the stale-bundle loop.
+    const timer = window.setTimeout(() => finish(false), 180000)
+    const watch = (worker: ServiceWorker | null) => {
+      if (!worker) return
+      worker.addEventListener('statechange', () => {
+        if (worker.state === 'activated') { window.clearTimeout(timer); finish(true) }
+        if (worker.state === 'redundant') { window.clearTimeout(timer); finish(false) }
+      })
+    }
+    watch(registration.installing)
+    watch(registration.waiting)
+    registration.addEventListener('updatefound', () => watch(registration.installing))
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      void workerVersion(navigator.serviceWorker.controller).then((version) => {
+        if (version === liveVersion) { window.clearTimeout(timer); finish(true) }
+      })
+    })
+  })
+}
+
 if (import.meta.env.PROD) {
   let checking = false
   const checkLiveVersion = async () => {
@@ -147,15 +209,23 @@ if (import.meta.env.PROD) {
       const live = await response.json() as { version?: unknown }
       const liveVersion = typeof live.version === 'string' ? live.version : ''
       if (!liveVersion || liveVersion === APP_VERSION) return
-      const key = 'us-update-reloaded-' + liveVersion
-      if (sessionStorage.getItem(key)) return
-      sessionStorage.setItem(key, String(Date.now()))
-      try {
-        if ('serviceWorker' in navigator) {
-          const registration = await navigator.serviceWorker.getRegistration()
-          await registration?.update().catch(() => {})
+      // Throttle attempts per target version, but never block forever:
+      // if the bundle is still old after a minute, try again.
+      const key = 'us-update-attempt-' + liveVersion
+      const last = Number(localStorage.getItem(key) || 0)
+      if (Date.now() - last < 60000) return
+      localStorage.setItem(key, String(Date.now()))
+      const registration = await registerServiceWorker()
+      if (registration) {
+        const activeVersion = await workerVersion(registration.active)
+        if (activeVersion !== liveVersion) {
+          const activated = waitForWorkerActivation(registration, liveVersion)
+          await registration.update().catch(() => {})
+          const waiting = registration.waiting
+          if (waiting) waiting.postMessage({ type: 'SKIP_WAITING' })
+          if (!await activated) return // still downloading; next check retries
         }
-      } catch {}
+      }
       const target = new URL('./', window.location.href)
       target.searchParams.set('v', liveVersion.replace(/\./g, ''))
       target.searchParams.set('t', String(Date.now()))
@@ -173,20 +243,9 @@ if (import.meta.env.PROD) {
 }
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
-  window.addEventListener('load', () => {
-    // No reload on controllerchange: a new worker activating mid-boot
-    // must not restart a slow download. It serves the next navigation,
-    // and the version check above reloads once after reveal if needed.
-    navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' })
-      .then((registration) => {
-        const check=()=>{registration.update().catch(()=>{})}
-        check()
-        window.setInterval(check,30000)
-        document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()})
-        window.addEventListener('focus',check)
-        window.addEventListener('pageshow',check)
-        window.addEventListener('online',check)
-      })
-      .catch((error) => { console.error('Service worker registration failed:', error) })
-  })
+  // Register immediately (not only on load) so an old client starts the
+  // update download as early as possible. No reload on controllerchange
+  // by itself: the version watchdog above reloads once, after reveal,
+  // only when the live version really differs.
+  void registerServiceWorker()
 }
