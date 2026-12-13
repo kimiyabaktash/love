@@ -1,5 +1,9 @@
 import type { LocalState } from './types'
 import { mergeStates } from './sync-merge'
+import {
+  normalizeStickerManifest, StickerSyncConflictError,
+  type StickerSyncEntry, type StickerSyncManifest, type StickerSyncTransport,
+} from './sticker-sync'
 
 // Sync goes through a small Google Apps Script web app deployed by the couple
 // from their own Gmail (see docs/apps-script/Code.gs). No OAuth client ID or
@@ -119,4 +123,72 @@ export async function syncSharedData(config: DriveConfig, local: LocalState, upl
     }
   }
   throw new Error('گوشی دیگر هم‌زمان در حال آپلود بود؛ چند لحظه بعد دوباره امتحان کن. هیچ اطلاعاتی از بین نرفته است.')
+}
+
+// --- Private sticker sync (same Apps Script, same secret key) ---
+// Optimized sticker images are separate private Drive files named by
+// hash; the manifest is a small private JSON file. Nothing is shared
+// publicly and no image ever enters the public repository/Pages.
+
+export class StickerScriptUpgradeError extends Error {
+  constructor() {
+    super('اسکریپت گوگل هنوز نسخه‌ی قدیمی است و همگام‌سازی استیکرها را نمی‌شناسد. صاحب اسکریپت باید کد تازه‌ی docs/apps-script/Code.gs را جایگزین کند و یک بار Deploy ← Manage deployments ← Edit ← Version: New version بزند؛ استیکرها روی گوشی امن و در انتظار همگام‌سازی می‌مانند.')
+  }
+}
+
+async function blobToBase64(blob: Blob): Promise<string> {
+  const bytes = new Uint8Array(await blob.arrayBuffer())
+  let binary = ''
+  const chunk = 0x8000
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunk))
+  }
+  return btoa(binary)
+}
+
+function base64ToBlob(base64: string, mime: string): Blob {
+  const binary = atob(base64)
+  const bytes = new Uint8Array(binary.length)
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i)
+  return new Blob([bytes], { type: mime })
+}
+
+async function callStickerScript<T>(config: DriveConfig, payload: Record<string, unknown>): Promise<ScriptResult<T>> {
+  try {
+    return await callScript<T>(config, payload)
+  } catch (error) {
+    const message = error instanceof Error ? error.message : ''
+    if (message.includes('unknown action')) throw new StickerScriptUpgradeError()
+    if (message === 'conflict' || error instanceof ConflictError) throw new StickerSyncConflictError()
+    throw error
+  }
+}
+
+export function stickerSyncTransport(config: DriveConfig): StickerSyncTransport {
+  return {
+    async pullManifest() {
+      const result = await callStickerScript<StickerSyncManifest | null>(config, { action: 'stickerManifestPull' })
+      return { manifest: result.data ? normalizeStickerManifest(result.data) : null, rev: result.rev }
+    },
+    async pushManifest(manifest, baseRev) {
+      const result = await callStickerScript(config, { action: 'stickerManifestPush', baseRev, manifest })
+      return { rev: result.rev }
+    },
+    async hasBlob(hash) {
+      const result = await callStickerScript<{ exists: boolean }>(config, { action: 'stickerBlobHas', hash })
+      return Boolean(result.data?.exists)
+    },
+    async putBlob(entry: StickerSyncEntry, blob: Blob) {
+      await callStickerScript(config, {
+        action: 'stickerBlobPut', hash: entry.hash, mime: entry.mime,
+        dataBase64: await blobToBase64(blob),
+      })
+    },
+    async getBlob(entry: StickerSyncEntry) {
+      const result = await callStickerScript<{ mime: string; dataBase64: string }>(
+        config, { action: 'stickerBlobGet', hash: entry.hash })
+      if (!result.data?.dataBase64) throw new Error('تصویر خصوصی یک استیکر در فضای مشترک پیدا نشد؛ همگام‌سازی بعداً خودکار دوباره تلاش می‌کند و چیزی پاک نشده است.')
+      return base64ToBlob(result.data.dataBase64, result.data.mime || entry.mime)
+    },
+  }
 }

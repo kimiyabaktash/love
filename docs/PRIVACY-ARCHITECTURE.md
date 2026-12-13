@@ -1,5 +1,35 @@
 # Us privacy and synchronization architecture
 
+## Current implementation (1.0.305.0): private Apps Script space
+
+The shipped sync does **not** use browser OAuth. Each couple publishes
+their own Google Apps Script Web App from their Gmail
+(`docs/apps-script/Code.gs`) and enters its URL plus a long secret key
+once on each phone. Every request must carry the secret key and a device
+id; only the first two devices are accepted. Shared state lives in the
+private `us-shared-data.json` file in that Drive, merged by stable id
+with explicit tombstones only, and guarded by a revision so concurrent
+uploads merge instead of overwriting.
+
+Private face stickers (since 1.0.305.0) travel through the same script
+and secret key, never through the public repository or GitHub Pages.
+Each optimized transparent image is a separate private Drive file named
+by its SHA-256 hash inside `us-private-stickers`, with a small private
+manifest (`us-private-stickers-manifest.json`). Sync is incremental by
+hash, resumable after interruption, and deletions sync as tombstones.
+No public or anyone-with-link permission is ever created. The script
+owner must deploy the updated `Code.gs` once (new Web App version, same
+URL and key) before sticker sync activates; until then the app shows a
+clear waiting state and stickers remain safe on the phone. Real
+two-phone sticker sync is not claimed until tested on both devices.
+
+The historical OAuth design below is kept for reference only and is not
+the current implementation.
+
+---
+
+# Us privacy and synchronization architecture
+
 ## Selected account model: one dedicated shared Gmail per couple
 The two partners intentionally use the same dedicated Google account on both devices. This avoids two separate Drive integrations. Each device runs the same app and obtains its own short-lived Google OAuth access token for that same account.
 

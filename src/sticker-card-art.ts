@@ -65,7 +65,7 @@ export function isKimiaArtId(id: string): boolean {
 
 /** Artwork records are not standalone cards; they decorate existing cards. */
 export function isPrivateStickerArtId(id: string): boolean {
-  return isKimiaArtId(id)
+  return isKimiaArtId(id) || /^ramin-p[1-9]\d*-\d{2}-/.test(id.toLowerCase()) || /^both-p[1-9]\d*-\d{2}-/.test(id.toLowerCase())
 }
 
 export function kimiaArtDescriptors(ids: Iterable<string>): KimiaArtDescriptor[] {
@@ -153,7 +153,8 @@ const CARD_MOODS: Record<string, StickerMood> = {
   'both-teach-rhythm': 'laugh',
 }
 
-export function stickerCardMood(card: Pick<StickerDef, 'id' | 'category'>): StickerMood {
+export function stickerCardMood(card: Pick<StickerDef, 'id' | 'category'> & { mood?: string }): StickerMood {
+  if (card.mood && MOODS.has(card.mood)) return card.mood as StickerMood
   const mapped = CARD_MOODS[card.id]
   if (mapped) return mapped
   if (card.category === 'greeting') return 'hello'
@@ -230,10 +231,17 @@ export function resolveStickerCardArtId(
   sender: StickerArtPerson,
   ids: Iterable<string>,
   preference: KimiaArtPreference = DEFAULT_KIMIA_ART_PREFERENCE,
+  raminPreference: RaminArtPreference = DEFAULT_RAMIN_ART_PREFERENCE,
 ): string | null {
   const available = new Set(ids)
   const person = stickerCardArtPerson(card, sender)
   const mood = stickerCardMood(card)
+  // Shared cards prefer future couple artwork when it exists; until
+  // Kimia and Ramin create it, they fall through to the sender's art.
+  if (card.owner === 'both') {
+    const coupleArt = resolveBothArtId(mood, available)
+    if (coupleArt) return coupleArt
+  }
 
   if (person === 'Kimia') {
     return resolveKimiaArtId(mood, available, preference)
@@ -241,12 +249,125 @@ export function resolveStickerCardArtId(
   }
 
   if (available.has(card.id)) return card.id
+  return resolveRaminArtId(mood, available, raminPreference)
+}
+
+export function ownerToArtPerson(owner: StickerOwner, sender: StickerArtPerson): StickerArtPerson {
+  return stickerCardArtPerson({ owner }, sender)
+}
+
+/* Ramin artwork sets: the prepared legacy pack is set 1 / faithful.
+ * Future packs named ramin-p<set>-<nn>-<mood>-<style> get their own
+ * set/style choice, mirroring Kimia's picker. */
+export type RaminArtPreference = { set: number; style: StickerArtStyle }
+export const DEFAULT_RAMIN_ART_PREFERENCE: RaminArtPreference = { set: 1, style: 'faithful' }
+
+export type RaminArtDescriptor = { id: string; set: number; mood: StickerMood; style: StickerArtStyle }
+
+export function parseRaminArtId(id: string): RaminArtDescriptor | null {
+  const match = id.toLowerCase().match(/^ramin-p([1-9]\d*)-(\d{2})-(.+)$/)
+  if (!match) return null
+  let rest = match[3]
+  let style: StickerArtStyle = 'faithful'
+  if (rest.endsWith('-faithful')) rest = rest.slice(0, -'-faithful'.length)
+  else if (rest.endsWith('-chibi')) { style = 'chibi'; rest = rest.slice(0, -'-chibi'.length) }
+  const moodName = rest === 'heart-hands' ? 'heart' : rest
+  if (!MOODS.has(moodName)) return null
+  return { id, set: Number(match[1]), mood: moodName as StickerMood, style }
+}
+
+export function isRaminArtId(id: string): boolean {
+  return parseRaminArtId(id) !== null
+}
+
+export function availableRaminArtSets(ids: Iterable<string>): number[] {
+  const sets = new Set<number>()
+  for (const id of ids) {
+    const parsed = parseRaminArtId(id)
+    if (parsed) sets.add(parsed.set)
+    else if (id.startsWith('ramin-')) sets.add(1)
+  }
+  return [...sets].sort((a, b) => a - b)
+}
+
+export function availableRaminArtStyles(ids: Iterable<string>): StickerArtStyle[] {
+  const styles = new Set<StickerArtStyle>()
+  for (const id of ids) {
+    const parsed = parseRaminArtId(id)
+    if (parsed) styles.add(parsed.style)
+    else if (id.startsWith('ramin-')) styles.add('faithful')
+  }
+  return [...styles]
+}
+
+export function normalizeRaminArtPreference(
+  value: Partial<RaminArtPreference> | null | undefined,
+  availableSets: number[] = [],
+): RaminArtPreference {
+  const style: StickerArtStyle = value?.style === 'chibi' ? 'chibi' : 'faithful'
+  const requestedSet = Number(value?.set)
+  if (Number.isInteger(requestedSet) && requestedSet > 0
+    && (!availableSets.length || availableSets.includes(requestedSet))) {
+    return { set: requestedSet, style }
+  }
+  return { set: availableSets[0] ?? DEFAULT_RAMIN_ART_PREFERENCE.set, style }
+}
+
+export function resolveRaminArtId(
+  mood: StickerMood,
+  ids: Iterable<string>,
+  preference: RaminArtPreference = DEFAULT_RAMIN_ART_PREFERENCE,
+): string | null {
+  const available = new Set(ids)
+  const parsed = [...available].map(parseRaminArtId).filter((item): item is RaminArtDescriptor => Boolean(item))
+  if (parsed.length) {
+    const sets = availableRaminArtSets(available)
+    const normalized = normalizeRaminArtPreference(preference, sets)
+    const otherStyle: StickerArtStyle = normalized.style === 'faithful' ? 'chibi' : 'faithful'
+    const setOrder = [normalized.set, ...sets.filter((set) => set !== normalized.set)]
+    for (const wantedMood of MOOD_FALLBACKS[mood]) {
+      for (const set of setOrder) {
+        const exact = parsed.find((item) => item.set === set && item.mood === wantedMood && item.style === normalized.style)
+        if (exact) return exact.id
+        const other = parsed.find((item) => item.set === set && item.mood === wantedMood && item.style === otherStyle)
+        if (other) return other.id
+      }
+    }
+  }
   for (const candidate of RAMIN_MOOD_ART[mood]) {
     if (available.has(candidate)) return candidate
   }
   return null
 }
 
-export function ownerToArtPerson(owner: StickerOwner, sender: StickerArtPerson): StickerArtPerson {
-  return stickerCardArtPerson({ owner }, sender)
+/* Future couple artwork for shared cards (Kimia + Ramin together).
+ * Kimia asked to create these later, so no such image exists yet and
+ * none is generated now. The mapping is ready: a future private pack
+ * named both-p<set>-<nn>-<mood>-<style> will automatically take over
+ * shared cards; until then shared cards use the sender's artwork. */
+export type BothArtDescriptor = { id: string; set: number; mood: StickerMood; style: StickerArtStyle }
+
+export function parseBothArtId(id: string): BothArtDescriptor | null {
+  const match = id.toLowerCase().match(/^both-p([1-9]\d*)-(\d{2})-(.+)$/)
+  if (!match) return null
+  let rest = match[3]
+  let style: StickerArtStyle = 'faithful'
+  if (rest.endsWith('-faithful')) rest = rest.slice(0, -'-faithful'.length)
+  else if (rest.endsWith('-chibi')) { style = 'chibi'; rest = rest.slice(0, -'-chibi'.length) }
+  const moodName = rest === 'heart-hands' ? 'heart' : rest
+  if (!MOODS.has(moodName)) return null
+  return { id, set: Number(match[1]), mood: moodName as StickerMood, style }
+}
+
+export function isBothArtId(id: string): boolean {
+  return parseBothArtId(id) !== null
+}
+
+export function resolveBothArtId(mood: StickerMood, ids: Iterable<string>): string | null {
+  const parsed = [...ids].map(parseBothArtId).filter((item): item is BothArtDescriptor => Boolean(item))
+  for (const wantedMood of MOOD_FALLBACKS[mood]) {
+    const exact = parsed.find((item) => item.mood === wantedMood)
+    if (exact) return exact.id
+  }
+  return null
 }
