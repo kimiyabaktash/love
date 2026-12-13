@@ -112,6 +112,11 @@ function motif(kind: SectionArtKind, ink: string) {
 }
 
 export default function SectionArt({ kind, className = '' }: { kind: SectionArtKind; className?: string }) {
+  if (kind === 'home') {
+    // Kimia's chosen model-7 photo (courtyard pool + sunset orosi + two
+    // chairs, no instruments) is the banner background in home-header-photo.css.
+    return <div className={`section-art section-art-home ${className}`} aria-hidden="true" />
+  }
   const [from, to, ink] = PALETTES[kind]
   const gid = `section-art-${kind}`
   return (

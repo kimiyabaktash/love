@@ -83,6 +83,7 @@ import './dark-contrast-v2.css'
 import './sticker-cards-ramin.css'
 import './home-sticker.css'
 import './section-art.css'
+import './home-header-photo.css'
 import './season-photos.css'
 
 class GlobalBoundary extends Component<{children:ReactNode},{failed:boolean;detail:string}>{
