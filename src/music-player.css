@@ -15,28 +15,29 @@
 .music-no-link{margin:12px 0 4px;padding:10px 12px;border:1px dashed #e3d3ee;border-radius:12px;background:rgba(255,255,255,.55);color:#7c6a8f;font-size:11px;line-height:1.9;text-align:center}
 .music-link-help{display:block;margin-top:2px;color:#8e73ae;font-size:10px;font-weight:500;line-height:1.9}
 
-/* 1.0.306.0 — one integrated soft-purple player: the wave IS the seek
-   bar (touch/drag to move), played part vivid, rest gentle. No native
-   gray controls, no separate decorative wave. */
-.music-player-audio{background:linear-gradient(150deg,#FAF5FF,#F3E8FF 55%,#EDE9FE);border:1.5px solid #DDD6FE;border-radius:20px;padding:13px 14px 10px}
-.music-audio-bar{display:flex;align-items:center;gap:11px;direction:ltr}
-.music-audio-toggle{flex:0 0 auto;width:48px;height:48px;border-radius:50%;border:0;cursor:pointer;display:grid;place-items:center;color:#fff;background:linear-gradient(140deg,#C084FC,#9333EA);box-shadow:0 8px 18px rgba(147,51,234,.32)}
+/* Old full-width purple bar wave, restored above the shared memory:
+   the bars themselves are the seek control. No white player box and
+   no visible slider track/thumb; the range input stays invisible for
+   touch drag and keyboard seeking. */
+.music-player-audio{background:transparent;border:0;border-radius:0;padding:2px 0 0;margin:10px 0 12px}
+.music-audio-bar{display:flex;align-items:center;gap:9px;direction:ltr;width:100%}
+.music-audio-toggle{flex:0 0 auto;width:42px;height:42px;border-radius:50%;border:0;cursor:pointer;display:grid;place-items:center;color:#fff;background:linear-gradient(140deg,#C084FC,#9333EA);box-shadow:0 7px 16px rgba(147,51,234,.30)}
 .music-audio-toggle:active{transform:scale(.96)}
-.music-audio-mute{flex:0 0 auto;width:38px;height:38px;border-radius:50%;cursor:pointer;display:grid;place-items:center;color:#7E22CE;background:rgba(255,255,255,.85);border:1.5px solid #DDD6FE}
-.music-wave-seek{position:relative;flex:1 1 auto;min-width:0;height:44px;display:flex;align-items:center}
+.music-audio-mute{flex:0 0 auto;width:34px;height:34px;border-radius:50%;cursor:pointer;display:grid;place-items:center;color:#9333EA;background:rgba(243,232,255,.72);border:1.5px solid #E9D5FF;padding:0}
+.music-wave-seek{position:relative;flex:1 1 auto;min-width:0;height:46px;display:flex;align-items:center;touch-action:pan-y}
 .music-wave-bars{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;gap:2px;pointer-events:none}
-.music-wave-bars i{display:block;flex:1;max-width:4px;min-width:2px;border-radius:99px;background:#DDD6FE}
+.music-wave-bars i{display:block;flex:1;max-width:4px;min-width:2px;border-radius:99px;background:#E9D5FF}
 .music-wave-bars i.played{background:linear-gradient(180deg,#C084FC,#9333EA)}
-.music-seek{position:relative;z-index:2;width:100%;height:44px;margin:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer}
-.music-seek::-webkit-slider-runnable-track{background:transparent;height:44px}
-.music-seek::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;margin-top:13px;border-radius:50%;background:#9333EA;border:3px solid #fff;box-shadow:0 3px 10px rgba(147,51,234,.45)}
-.music-seek::-moz-range-track{background:transparent;height:44px}
-.music-seek::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#9333EA;border:3px solid #fff;box-shadow:0 3px 10px rgba(147,51,234,.45)}
-.music-audio-times{display:flex;justify-content:space-between;font-size:11.5px;font-weight:800;color:#7E22CE;padding:0 59px 0 59px}
+.music-seek{position:relative;z-index:2;width:100%;height:46px;margin:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer;opacity:0}
+.music-seek::-webkit-slider-runnable-track{background:transparent;height:46px}
+.music-seek::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:28px;height:46px;background:transparent;border:0;box-shadow:none}
+.music-seek::-moz-range-track{background:transparent;height:46px}
+.music-seek::-moz-range-thumb{width:28px;height:46px;background:transparent;border:0;box-shadow:none}
+.music-audio-times{display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:#9333EA;padding:0 43px 0 51px;margin-top:-3px}
 .music-audio-hidden{display:none}
 .music-play-button{background:linear-gradient(135deg,#C084FC,#9333EA)!important;color:#fff!important;box-shadow:0 8px 20px rgba(147,51,234,.32)!important}
 .music-embed{border:2px solid #DDD6FE;border-radius:18px}
-html[data-theme="dark"] .music-player-audio{background:linear-gradient(150deg,#2E1D3D,#3B2560 55%,#2A1B45);border-color:#6D4C9F}
+html[data-theme="dark"] .music-player-audio{background:transparent;border:0}
 html[data-theme="dark"] .music-wave-bars i{background:#4C3575}
 html[data-theme="dark"] .music-wave-bars i.played{background:linear-gradient(180deg,#D8B4FE,#A855F7)}
 html[data-theme="dark"] .music-audio-times{color:#D8B4FE}

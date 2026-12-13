@@ -244,4 +244,14 @@ const runSync = (drive, entries, blobs, saved = new Map(), applied = []) =>
   assert.ok(app.includes('readyCardsInSection(stickerSection)'), 'ready grid is the curated set only')
 }
 
+// Only the editable caption is shown under a ready-card sticker: the
+// fixed internal title stays in data/aria, never as a second line.
+const appSource = readFileSync('src/App.tsx', 'utf8')
+assert.ok(!appSource.includes('<b>{language===\'fa\'?st.labelFa:st.labelEn}</b>'), 'no fixed title under ready sticker')
+assert.ok(appSource.includes('className="sticker-tile-caption">{language===\'fa\'?st.captionFa:st.captionEn}</small>'), 'editable caption under ready sticker')
+assert.ok(!appSource.includes('home-sticker-card-text'), 'home sticker has one caption only')
+assert.ok(!appSource.includes('<strong>{language===\'fa\'?st.labelFa:st.labelEn}</strong>'), 'preview has no fixed title')
+assert.ok(appSource.includes('sticker-composer-preview-caption'), 'preview caption remains')
+assert.ok(appSource.includes('favChips.map') && appSource.includes('st.captionFa:st.captionEn}</button>'), 'favorites/recent show editable caption')
+
 console.log('sticker-sync tests passed')

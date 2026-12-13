@@ -27,7 +27,7 @@ export const getActivePlayerId = () => activePlayerId
  * embed (or the direct audio file); nothing is downloaded or uploaded.
  * Unknown site pages cannot play inside the app, and say so honestly.
  */
-export default function MusicPlayer({ link, title, trackId, language, tr }: Props) {
+export default function MusicPlayer({ link, title, trackId, tr }: Props) {
   const [loaded, setLoaded] = useState(false)
   const [paused, setPaused] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -40,7 +40,6 @@ export default function MusicPlayer({ link, title, trackId, language, tr }: Prop
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const loadTimer = useRef<number | undefined>(undefined)
   const info = parseMusicLink(link)
-  const source = language === 'fa' ? info.sourceFa : info.sourceEn
   const canPauseInPlace = info.kind === 'youtube' || info.kind === 'soundcloud'
 
   useEffect(() => {
@@ -115,9 +114,9 @@ export default function MusicPlayer({ link, title, trackId, language, tr }: Prop
           </button>
           <div className="music-wave-seek">
             <div className="music-wave-bars" aria-hidden="true">
-              {Array.from({ length: 39 }, (_, i) => (
-                <i key={i} className={(i + 1) / 39 <= progress ? 'played' : ''}
-                  style={{ height: (8 + ((i * 17) % 22)) + 'px' }} />
+              {Array.from({ length: 48 }, (_, i) => (
+                <i key={i} className={(i + 1) / 48 <= progress ? 'played' : ''}
+                  style={{ height: (7 + ((i * 19) % 27)) + 'px' }} />
               ))}
             </div>
             <input
@@ -172,7 +171,6 @@ export default function MusicPlayer({ link, title, trackId, language, tr }: Prop
             <button type="button" onClick={() => { setFailed(false); audioRef.current?.load() }}><RotateCcw size={13} />{tr('تلاش دوباره', 'Try again')}</button>
           </p>
         )}
-        <small className="music-stream-note">{tr('پخش مستقیم داخل اپ · فایل صوتی', 'Direct playback inside the app · audio file')}</small>
       </div>
     )
   }
@@ -197,9 +195,6 @@ export default function MusicPlayer({ link, title, trackId, language, tr }: Prop
           <Play size={17} fill="currentColor" />
           {tr('پخش آهنگ', 'Play song')}
         </button>
-        <small className="music-stream-note">
-          {tr(`پخش مستقیم داخل اپ${source ? ' · ' + source : ''}؛ وارد سایت نمی‌شوی.`, `Plays directly inside the app${source ? ' · ' + source : ''}; you stay here.`)}
-        </small>
       </div>
     )
   }
@@ -237,9 +232,6 @@ export default function MusicPlayer({ link, title, trackId, language, tr }: Prop
         <a href={info.href} target="_blank" rel="noopener noreferrer">{tr('باز کردن در سایت', 'Open on the site')} ↗</a>
         <button type="button" onClick={() => { setLoaded(false); setPaused(false) }}><X size={13} />{tr('بستن پخش‌کننده', 'Close player')}</button>
       </div>
-      {(info.kind === 'spotify' || info.kind === 'aparat') && (
-        <small className="music-stream-note">{tr('اگر پخش خودکار شروع نشد، دکمه‌ی پلی داخل قاب را بزن؛ همان‌جا داخل اپ پخش می‌شود.', 'If autoplay does not start, tap play inside the frame; it plays right here in the app.')}</small>
-      )}
     </div>
   )
 }

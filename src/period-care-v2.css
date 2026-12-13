@@ -1,5 +1,5 @@
 /* Period/PMS v2: manual-first feelings, compact accordions, phase map and history. */
-.cycle-tracker{padding-bottom:148px!important}
+.cycle-tracker{padding-bottom:184px!important}
 .cycle-tracker :is(.care-accordion,.care-settings,.cycle-history-accordion){
   margin:8px 0!important;border:1.5px solid #f9a8d4!important;border-radius:17px!important;
   background:linear-gradient(120deg,rgba(255,255,255,.82),rgba(255,241,246,.96))!important;
@@ -21,9 +21,10 @@
 .cycle-history-count{flex:0 0 auto;background:#ffe4f1!important;color:#a4135c!important;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:800;white-space:nowrap}
 
 .care-log-card{gap:9px!important}
-.care-manual-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+.care-manual-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
 .care-manual-row .care-manual-field{min-width:0}
-.care-manual-row input{height:46px;box-sizing:border-box}
+.care-manual-row input{height:46px;box-sizing:border-box;min-width:0;width:100%}
+.care-manual-row input::placeholder{white-space:nowrap}
 .care-suggestions-toggle{
   min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;
   border:1.5px solid #f9a8d4;border-radius:14px;padding:9px 11px;background:linear-gradient(135deg,#fff,#ffe4f1);
@@ -31,9 +32,10 @@
 }
 .care-suggestions-toggle.open{background:linear-gradient(135deg,#fce7f3,#ffedd5);border-color:#f472b6}
 .care-suggestions-count{min-width:21px;height:21px;display:inline-grid;place-items:center;border-radius:99px;background:#db2777;color:#fff;font-size:11px;line-height:1;padding:0 5px;box-sizing:border-box}
-.care-selected-summary{margin:-2px 0 0!important;color:#9d4a6d!important;font-size:12px;line-height:1.8!important}
+.care-selected-chips{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 0}
+.care-selected-chip{display:inline-flex;align-items:center;gap:4px;min-height:30px;border:1px solid #f9a8d4;border-radius:999px;background:#fff1f6;color:#9d174d;padding:3px 9px;font:inherit;font-size:12px;font-weight:800;line-height:1.5;cursor:pointer}
 .care-suggestions-panel{border:1.5px dashed #f9a8d4;border-radius:16px;background:rgba(255,255,255,.72);padding:10px 11px 11px;animation:period-panel-in .18s ease-out}
-.care-suggestions-head{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#9d4a6d;font-size:12px;font-weight:700;line-height:1.7;margin-bottom:8px}
+.care-suggestions-head{display:flex;align-items:center;justify-content:flex-end;gap:8px;color:#9d4a6d;font-size:12px;font-weight:700;line-height:1.7;margin-bottom:8px}
 .care-suggestions-head button{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;border:1px solid #fbcfe8;border-radius:99px;background:#fff;color:#9d174d;padding:4px 9px;font:inherit;font-size:11px;font-weight:800;cursor:pointer}
 .care-suggestions-panel .care-chips{margin:0!important}
 @keyframes period-panel-in{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
@@ -121,8 +123,8 @@
 :root[data-theme="dark"] :is(.care-suggestions-panel,.period-entry-tabs,.period-phase-map,.period-stats-grid>div,.cycle-history-summary>span,.cycle-history-card){
   background:rgba(255,255,255,.08)!important;border-color:#9d4a6d!important;color:#fdf2f8!important
 }
-:root[data-theme="dark"] :is(.care-suggestions-toggle,.care-suggestions-head button,.cycle-history-menu-button){background:rgba(255,255,255,.1);color:#fbcfe8;border-color:#9d4a6d}
-:root[data-theme="dark"] :is(.care-selected-summary,.care-suggestions-head,.period-entry-hint,.period-selected-status small,.period-selected-status p,.period-phase-legend,.period-phase-map>small,.period-stats-grid small,.period-estimate-note,.cycle-history-summary small,.cycle-history-meta,.cycle-history-edit label){color:#f5c6da!important}
+:root[data-theme="dark"] :is(.care-suggestions-toggle,.care-suggestions-head button,.cycle-history-menu-button,.care-selected-chip){background:rgba(255,255,255,.1);color:#fbcfe8;border-color:#9d4a6d}
+:root[data-theme="dark"] :is(.care-suggestions-head,.period-selected-status small,.period-selected-status p,.period-phase-legend,.period-phase-map>small,.period-stats-grid small,.period-estimate-note,.cycle-history-summary small,.cycle-history-meta,.cycle-history-edit label){color:#f5c6da!important}
 :root[data-theme="dark"] :is(.period-selected-status strong,.period-stats-grid strong,.cycle-history-summary strong,.cycle-history-title strong,.cycle-history-meta b){color:#fdf2f8!important}
 :root[data-theme="dark"] .period-selected-status{background:rgba(255,255,255,.08);border-color:#9d4a6d}
 :root[data-theme="dark"] .period-selected-icon{background:rgba(255,255,255,.12)}
@@ -133,7 +135,7 @@
 :root[data-theme="dark"] .period-feedback.error{background:rgba(136,19,55,.5);color:#fecdd3!important;border-color:#be123c}
 
 @media(max-width:560px){
-  .cycle-tracker{padding-bottom:156px!important}
+  .cycle-tracker{padding-bottom:192px!important}
   .cycle-tracker :is(.care-accordion,.care-settings,.cycle-history-accordion){padding:0 10px!important}
   .cycle-tracker :is(.care-accordion,.care-settings,.cycle-history-accordion)>summary{min-height:44px;font-size:13.5px}
   .care-manual-row{grid-template-columns:minmax(0,1fr) auto;gap:6px}
@@ -149,3 +151,6 @@
   .cycle-history-summary{grid-template-columns:1fr 1fr 1fr;gap:5px}
   .cycle-history-summary strong{font-size:11.5px}
 }
+
+.care-log-card{padding-bottom:30px!important;scroll-margin-bottom:190px}
+.care-log-actions{margin-bottom:4px!important}

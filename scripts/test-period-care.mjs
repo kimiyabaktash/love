@@ -22,8 +22,34 @@ const careSource = readFileSync('src/care-support.ts', 'utf8')
 // rendered before the conditional suggestion panels.
 assert.match(appSource, /useState\(false\)[\s\S]*showFeelingSuggestions|showFeelingSuggestions, setShowFeelingSuggestions\] = useState\(false\)/)
 assert.match(appSource, /showHelpSuggestions, setShowHelpSuggestions\] = useState\(false\)/)
-assert.ok(appSource.indexOf('حس امروزت را خودت بنویس') < appSource.indexOf('care-feeling-suggestions'))
-assert.ok(appSource.indexOf('انرژی‌بخش امروزت را خودت بنویس') < appSource.indexOf('care-help-suggestions'))
+assert.ok(appSource.indexOf('حست را بنویس…') < appSource.indexOf('care-feeling-suggestions'))
+assert.ok(appSource.indexOf('چه چیزی انرژی‌ات می‌دهد؟') < appSource.indexOf('care-help-suggestions'))
+// Extra explanatory copy stays out of the period section; selected
+// suggestions are removable chips, not long summary sentences.
+for (const removed of [
+  'اول با جمله‌ی خودت بنویس',
+  'حس امروزت را خودت بنویس',
+  'انرژی‌بخش امروزت را خودت بنویس',
+  'از پیشنهادها انتخاب کرده‌ای',
+  'هر چندتا که به حالت نزدیک است انتخاب کن',
+  'هر چندتا که امروز به دلت می‌نشیند انتخاب کن',
+  'اگر پریودت امروز یا چند روز زودتر/دیرتر از پیش‌بینی شروع شده',
+  'برای دوره‌ای که قبلاً تمام شده، شروع و پایانش را وارد کن',
+  'پیش‌فرض PMS پنج روز است',
+  'قلب روی نوار، جای تقریبی تاریخ انتخاب‌شده',
+  'همه‌ی این عددها احتمالی و فقط بر اساس ثبت‌های توست',
+  'cycle-history-summary',
+]) assert.ok(!appSource.includes(removed), `extra period copy removed: ${removed}`)
+assert.match(appSource, /care-selected-chips/)
+assert.match(appSource, /care-selected-chip/)
+assert.match(appSource, /toggleSuggestion\(old\.feelings,f\)/)
+assert.match(appSource, /toggleSuggestion\(old\.helps,f\)/)
+assert.match(appSource, /فقط فاز امروز؛ تاریخ‌ها روی گوشی تو می‌ماند/)
+assert.match(appSource, /عددها تخمینی و بر اساس ثبت‌های توست/)
+const periodCss = readFileSync('src/period-care-v2.css', 'utf8')
+assert.match(periodCss, /\.care-selected-chip\{/)
+assert.match(periodCss, /padding-bottom:192px/)
+assert.match(periodCss, /scroll-margin-bottom:190px/)
 assert.match(appSource, /✨ \{tr\('پیشنهادها','Suggestions'\)\}/)
 assert.match(appSource, /aria-expanded=\{showFeelingSuggestions\}/)
 assert.match(appSource, /aria-expanded=\{showHelpSuggestions\}/)
