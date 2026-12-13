@@ -1,28 +1,88 @@
-import { useState } from 'react'
-import { Play, X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Pause, Play, RotateCcw, X } from 'lucide-react'
 import { parseMusicLink } from './music-link'
 
 type Props = {
   link?: string
   title: string
+  trackId: string
   language: string
   tr: (fa: string, en: string) => string
 }
 
+// Only one song plays at a time across all cards: claiming playback
+// stops every other loaded player.
+let activePlayerId: string | null = null
+const listeners = new Set<(id: string | null) => void>()
+export const claimPlayback = (id: string) => {
+  activePlayerId = id
+  listeners.forEach((fn) => fn(id))
+}
+export const getActivePlayerId = () => activePlayerId
+
 /**
  * Click-to-load player: nothing is fetched from YouTube/Spotify/etc.
  * until the play button is tapped, so the list stays light and private.
- * The song streams from the source site; nothing is uploaded or stored.
+ * The song streams inside this card from the source site's official
+ * embed (or the direct audio file); nothing is downloaded or uploaded.
+ * Unknown site pages cannot play inside the app, and say so honestly.
  */
-export default function MusicPlayer({ link, title, language, tr }: Props) {
+export default function MusicPlayer({ link, title, trackId, language, tr }: Props) {
   const [loaded, setLoaded] = useState(false)
+  const [paused, setPaused] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+  const [audioPlaying, setAudioPlaying] = useState(false)
+  const iframeRef = useRef<HTMLIFrameElement | null>(null)
+  const audioRef = useRef<HTMLAudioElement | null>(null)
+  const loadTimer = useRef<number | undefined>(undefined)
   const info = parseMusicLink(link)
   const source = language === 'fa' ? info.sourceFa : info.sourceEn
+  const canPauseInPlace = info.kind === 'youtube' || info.kind === 'soundcloud'
+
+  useEffect(() => {
+    const onClaim = (id: string | null) => {
+      if (id !== trackId) {
+        setLoaded(false)
+        setPaused(false)
+        audioRef.current?.pause()
+      }
+    }
+    listeners.add(onClaim)
+    return () => { listeners.delete(onClaim) }
+  }, [trackId])
+
+  useEffect(() => () => window.clearTimeout(loadTimer.current), [])
+
+  const startEmbed = () => {
+    claimPlayback(trackId)
+    setFailed(false)
+    setPaused(false)
+    setLoaded(true)
+    window.clearTimeout(loadTimer.current)
+    loadTimer.current = window.setTimeout(() => setFailed(true), 15000)
+  }
+
+  const togglePause = () => {
+    const frame = iframeRef.current?.contentWindow
+    if (info.kind === 'youtube' && frame) {
+      frame.postMessage(JSON.stringify({ event: 'command', func: paused ? 'playVideo' : 'pauseVideo', args: [] }), 'https://www.youtube-nocookie.com')
+      setPaused(!paused)
+    } else if (info.kind === 'soundcloud' && frame) {
+      frame.postMessage(JSON.stringify({ method: paused ? 'play' : 'pause' }), 'https://w.soundcloud.com')
+      setPaused(!paused)
+    } else {
+      // Spotify/Aparat embeds expose their own controls inside the frame;
+      // our button stops playback by unloading the player.
+      setLoaded(false)
+      setPaused(false)
+    }
+  }
 
   if (info.kind === 'none') {
     return (
       <p className="music-no-link">
-        {tr('برای پخش این آهنگ، لینکش را هنگام ثبت آهنگ اضافه کنید؛ مثلاً لینک یوتیوب یا آپارات. چیزی آپلود نمی‌شود.', 'To play this song, add its link when saving it — e.g. a YouTube or Aparat link. Nothing is uploaded.')}
+        {tr('برای پخش مستقیم، لینک یوتیوب، اسپاتیفای، ساندکلاود، آپارات یا فایل صوتی را در ویرایش آهنگ اضافه کن.', 'For direct playback, add a YouTube, Spotify, SoundCloud, Aparat or audio-file link when editing the song.')}
       </p>
     )
   }
@@ -30,8 +90,39 @@ export default function MusicPlayer({ link, title, language, tr }: Props) {
   if (info.kind === 'audio') {
     return (
       <div className="music-player">
-        {/* Direct audio file: native controls replace the old decorative slider. */}
-        <audio className="music-audio" controls preload="none" src={info.href} aria-label={title} />
+        <button
+          type="button"
+          className="music-play-button"
+          aria-label={audioPlaying ? tr('مکث', 'Pause') : tr('پخش آهنگ', 'Play song')}
+          onClick={() => {
+            const audio = audioRef.current
+            if (!audio) return
+            if (audio.paused) { claimPlayback(trackId); void audio.play().catch(() => setFailed(true)) }
+            else audio.pause()
+          }}
+        >
+          {audioPlaying ? <Pause size={17} fill="currentColor" /> : <Play size={17} fill="currentColor" />}
+          {audioPlaying ? tr('مکث', 'Pause') : tr('پخش آهنگ', 'Play song')}
+        </button>
+        <audio
+          ref={audioRef}
+          className="music-audio"
+          controls
+          preload="none"
+          src={info.href}
+          aria-label={title}
+          onPlay={() => { claimPlayback(trackId); setAudioPlaying(true); setFailed(false) }}
+          onPause={() => setAudioPlaying(false)}
+          onEnded={() => setAudioPlaying(false)}
+          onError={() => setFailed(true)}
+        />
+        {failed && (
+          <p className="music-player-error" role="alert">
+            {tr('پخش این فایل صوتی ممکن نشد؛ شاید لینک خراب است یا شبکه قطع شده.', 'This audio file could not play; the link may be broken or the network is down.')}
+            <button type="button" onClick={() => { setFailed(false); audioRef.current?.load() }}><RotateCcw size={13} />{tr('تلاش دوباره', 'Try again')}</button>
+          </p>
+        )}
+        <small className="music-stream-note">{tr('پخش مستقیم داخل اپ · فایل صوتی', 'Direct playback inside the app · audio file')}</small>
       </div>
     )
   }
@@ -39,9 +130,11 @@ export default function MusicPlayer({ link, title, language, tr }: Props) {
   if (info.kind === 'external' || !info.embedUrl) {
     return (
       <div className="music-player">
-        <a className="music-play-button" href={info.href} target="_blank" rel="noopener noreferrer">
-          <Play size={17} fill="currentColor" />
-          {source ? tr(`پخش آهنگ در ${source}`, `Play on ${source}`) : tr('پخش آهنگ', 'Play song')} ↗
+        <p className="music-external-note">
+          {tr('این لینک داخل اپ پخش نمی‌شود؛ برای پخش مستقیم، لینک یوتیوب، اسپاتیفای، ساندکلاود، آپارات یا فایل صوتی بگذار.', 'This link cannot play inside the app; for direct playback use a YouTube, Spotify, SoundCloud, Aparat or audio-file link.')}
+        </p>
+        <a className="music-open-site" href={info.href} target="_blank" rel="noopener noreferrer">
+          {tr('باز کردن در سایت', 'Open on the site')} ↗
         </a>
       </div>
     )
@@ -50,11 +143,13 @@ export default function MusicPlayer({ link, title, language, tr }: Props) {
   if (!loaded) {
     return (
       <div className="music-player">
-        <button type="button" className="music-play-button" onClick={() => setLoaded(true)}>
+        <button type="button" className="music-play-button" onClick={startEmbed}>
           <Play size={17} fill="currentColor" />
-          {tr('پخش آهنگ', 'Play song')}{source ? ` · ${source}` : ''}
+          {tr('پخش آهنگ', 'Play song')}
         </button>
-        <small className="music-stream-note">{tr('آهنگ از همان سایت پخش می‌شود؛ چیزی آپلود نشده و فضای درایو استفاده نمی‌شود.', 'Streams from the source site — nothing uploaded, no Drive space used.')}</small>
+        <small className="music-stream-note">
+          {tr(`پخش مستقیم داخل اپ${source ? ' · ' + source : ''}؛ وارد سایت نمی‌شوی.`, `Plays directly inside the app${source ? ' · ' + source : ''}; you stay here.`)}
+        </small>
       </div>
     )
   }
@@ -64,18 +159,37 @@ export default function MusicPlayer({ link, title, language, tr }: Props) {
     <div className="music-player">
       <div className={height ? 'music-embed music-embed-fixed' : 'music-embed'} style={height ? { height } : undefined}>
         <iframe
+          key={attempt}
+          ref={iframeRef}
           src={info.embedUrl}
           title={title}
           loading="lazy"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
           allowFullScreen
           referrerPolicy="strict-origin-when-cross-origin"
+          onLoad={() => window.clearTimeout(loadTimer.current)}
         />
       </div>
+      {failed && (
+        <p className="music-player-error" role="alert">
+          {tr('پخش‌کننده بارگذاری نشد؛ شاید شبکه یا فیلتر مانع شده یا آهنگ حذف شده است.', 'The player did not load; the network may be blocking it or the song was removed.')}
+          <button type="button" onClick={() => { setAttempt((n) => n + 1); startEmbed() }}><RotateCcw size={13} />{tr('تلاش دوباره', 'Try again')}</button>
+          <a href={info.href} target="_blank" rel="noopener noreferrer">{tr('باز کردن در سایت', 'Open on the site')} ↗</a>
+        </p>
+      )}
       <div className="music-player-actions">
-        <a href={info.href} target="_blank" rel="noopener noreferrer">{tr('اگر پخش نشد، در سایت اصلی بازش کن', "If it doesn't play, open it on the original site")} ↗</a>
-        <button type="button" onClick={() => setLoaded(false)}><X size={13} />{tr('بستن پخش‌کننده', 'Close player')}</button>
+        <button type="button" className="music-pause-button" onClick={togglePause}>
+          {canPauseInPlace && !paused ? <Pause size={14} fill="currentColor" /> : <Play size={14} fill="currentColor" />}
+          {canPauseInPlace
+            ? (paused ? tr('ادامه‌ی پخش', 'Resume') : tr('مکث', 'Pause'))
+            : tr('توقف پخش', 'Stop')}
+        </button>
+        <a href={info.href} target="_blank" rel="noopener noreferrer">{tr('باز کردن در سایت', 'Open on the site')} ↗</a>
+        <button type="button" onClick={() => { setLoaded(false); setPaused(false) }}><X size={13} />{tr('بستن پخش‌کننده', 'Close player')}</button>
       </div>
+      {(info.kind === 'spotify' || info.kind === 'aparat') && (
+        <small className="music-stream-note">{tr('اگر پخش خودکار شروع نشد، دکمه‌ی پلی داخل قاب را بزن؛ همان‌جا داخل اپ پخش می‌شود.', 'If autoplay does not start, tap play inside the frame; it plays right here in the app.')}</small>
+      )}
     </div>
   )
 }

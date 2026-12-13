@@ -45,7 +45,7 @@ export function parseMusicLink(raw?: string): MusicLinkInfo {
     if (id && YOUTUBE_ID.test(id)) {
       return {
         kind: 'youtube',
-        embedUrl: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`,
+        embedUrl: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&enablejsapi=1`,
         href,
         sourceFa: 'یوتیوب',
         sourceEn: 'YouTube',
@@ -89,7 +89,7 @@ export function parseMusicLink(raw?: string): MusicLinkInfo {
   if (host === 'aparat.com' && segments[0] === 'v' && segments[1] && APARAT_ID.test(segments[1])) {
     return {
       kind: 'aparat',
-      embedUrl: `https://www.aparat.com/video/video/embed/videohash/${segments[1]}/vt/frame`,
+      embedUrl: `https://www.aparat.com/video/video/embed/videohash/${segments[1]}/vt/frame?autoplay=true`,
       href,
       sourceFa: 'آپارات',
       sourceEn: 'Aparat',

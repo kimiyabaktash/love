@@ -1,6 +1,6 @@
 // Weekly work recurrence: later months, exceptions, edit/delete scopes.
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync } from 'node:fs'
+import { mkdtempSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import assert from 'node:assert'
@@ -60,5 +60,25 @@ const editedSingle = editWorkEvent([single], 'single', '2026-12-14', 'all',
   { startTime: '10:00', endTime: '11:00', note: 'جلسه' })
 assert.equal(editedSingle[0].note, 'جلسه')
 assert.deepEqual(deleteWorkEvent(editedSingle, 'single', '2026-12-14', 'all'), [])
+
+// Compact work card: three-dot menu top-left, one Edit/Delete step, then a
+// scope choice; Isfahan and Regina times share one two-column row.
+const appSource = readFileSync('src/App.tsx', 'utf8')
+const compactCss = readFileSync('src/work-event-compact.css', 'utf8')
+assert.ok(appSource.includes('work-event-item-compact'), 'compact card class')
+assert.ok(appSource.includes('work-event-times'), 'times share one row')
+assert.ok(appSource.includes("setWorkMenuAction('edit')") && appSource.includes("setWorkMenuAction('delete')"), 'single edit/delete step')
+assert.ok(appSource.includes('فقط همین جلسه') && appSource.includes('همه‌ی تکرارها'), 'scope choice after edit/delete')
+assert.ok(!appSource.includes("tr('ویرایش فقط همین جلسه'") && !appSource.includes("tr('ویرایش همه‌ی تکرارها'") && !appSource.includes("tr('حذف فقط همین جلسه'"), 'old four-option menu removed')
+assert.ok(appSource.includes('work-event-menu-up'), 'menu flips up near the bottom nav')
+assert.ok(compactCss.includes('left:8px') && compactCss.includes('grid-template-columns:1fr 1fr'), 'menu pinned top-left, two time columns')
+
+// Love Library: no default Payvar/Chaharmezrab/santur text in the music
+// section, gentle replacement copy, and mobile-fit containment CSS.
+assert.ok(!appSource.includes('پایور') && !appSource.includes('چهارمضراب') && !appSource.includes('سنتور رامین'), 'music intro text removed')
+assert.ok(appSource.includes('آهنگ‌هایی که با شنیدنشان یاد هم می‌افتیم'), 'gentle replacement music copy')
+const libraryCss = readFileSync('src/library-fit.css', 'utf8')
+assert.ok(libraryCss.includes('overflow-x:clip') && libraryCss.includes('taste-tabs'), 'library contained on mobile')
+assert.ok(readFileSync('src/main.tsx', 'utf8').includes("import './library-fit.css'"), 'library CSS loaded')
 
 console.log('work-recurrence tests passed')
