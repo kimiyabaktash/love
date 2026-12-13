@@ -3,21 +3,21 @@
 html body .app-shell .section-art-photo{height:auto!important;aspect-ratio:3/1;max-height:210px;background-size:cover;background-position:center;background-repeat:no-repeat;background-color:#fff0f6}
 html body .app-shell .section-art-special.section-art-photo{height:auto!important;margin:10px 0 12px}
 :root[data-theme="dark"] html body .app-shell .section-art-photo{filter:saturate(.94) brightness(.95)}
-html body .app-shell .section-art-mood{background-image:url(/love/assets/header-mood.webp)}
-html body .app-shell .section-art-fun{background-image:url(/love/assets/header-fun.webp)}
-html body .app-shell .section-art-dreams{background-image:url(/love/assets/header-dreams.webp)}
-html body .app-shell .section-art-library{background-image:url(/love/assets/header-library.webp)}
-html body .app-shell .section-art-calendar{background-image:url(/love/assets/header-calendar.webp)}
-html body .app-shell .section-art-special{background-image:url(/love/assets/header-special.webp)}
-html body .app-shell .section-art-money{background-image:url(/love/assets/header-money.webp)}
-html body .app-shell .section-art-gifts{background-image:url(/love/assets/header-gifts.webp)}
-html body .app-shell .section-art-letters{background-image:url(/love/assets/header-letters.webp)}
-html body .app-shell .section-art-future{background-image:url(/love/assets/header-future.webp)}
-html body .app-shell .section-art-know{background-image:url(/love/assets/header-know.webp)}
-html body .app-shell .section-art-peace{background-image:url(/love/assets/header-peace.webp)}
-html body .app-shell .section-art-trips{background-image:url(/love/assets/header-trips.webp)}
-html body .app-shell .section-art-activity{background-image:url(/love/assets/header-activity.webp)}
-html body .app-shell .section-art-settings{background-image:url(/love/assets/header-settings.webp)}
+html body .app-shell .section-art-mood{background-image:var(--hdr-header-mood)}
+html body .app-shell .section-art-fun{background-image:var(--hdr-header-fun)}
+html body .app-shell .section-art-dreams{background-image:var(--hdr-header-dreams)}
+html body .app-shell .section-art-library{background-image:var(--hdr-header-library)}
+html body .app-shell .section-art-calendar{background-image:var(--hdr-header-calendar)}
+html body .app-shell .section-art-special{background-image:var(--hdr-header-special)}
+html body .app-shell .section-art-money{background-image:var(--hdr-header-money)}
+html body .app-shell .section-art-gifts{background-image:var(--hdr-header-gifts)}
+html body .app-shell .section-art-letters{background-image:var(--hdr-header-letters)}
+html body .app-shell .section-art-future{background-image:var(--hdr-header-future)}
+html body .app-shell .section-art-know{background-image:var(--hdr-header-know)}
+html body .app-shell .section-art-peace{background-image:var(--hdr-header-peace)}
+html body .app-shell .section-art-trips{background-image:var(--hdr-header-trips)}
+html body .app-shell .section-art-activity{background-image:var(--hdr-header-activity)}
+html body .app-shell .section-art-settings{background-image:var(--hdr-header-settings)}
 
 /* Library header card harmonized with the watercolor banner (v1.0.294.0):
    soft cream / blush pink / light lilac / sky blue from the banner artwork,
@@ -83,4 +83,4 @@ html body .app-shell .music-library .taste-page-head .taste-tabs button.active{
   -webkit-text-fill-color:#341a33!important;
 }
 /* 1.0.295.0 — بنر سبد ما: بازارچه‌ی صبحگاهی با سبد خرید و دفترچه‌ی لیست، تأییدشده‌ی کیمیا. */
-html body .app-shell .section-art-shopping{background-image:url(/love/assets/header-shopping.webp)}
+html body .app-shell .section-art-shopping{background-image:var(--hdr-header-shopping)}

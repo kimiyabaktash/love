@@ -2,6 +2,7 @@ import React, { Component, type ReactNode } from 'react'
 import { APP_VERSION } from './version'
 import ReactDOM from 'react-dom/client'
 import App from './App'
+import { loadHeaderArt } from './header-assets'
 import './styles.css'
 import './theme-ramin.css'
 import './theme-shared.css'
@@ -124,6 +125,7 @@ requestAnimationFrame(() => requestAnimationFrame(() => {
   // Reveal only once the async stylesheet has also landed; until then the
   // index.html splash covers the (unstyled) app.
   w.__loveMaybeReveal?.()
+  loadHeaderArt()
 }))
 
 // Permanent update watchdog: compare the live version.json (always no-store)

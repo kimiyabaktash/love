@@ -1,4 +1,4 @@
-/* Infinite Love PWA service worker — v1.0.297.0
+/* Infinite Love PWA service worker — v1.0.298.0
  * Cache-first for the app shell and entry assets, so a slow connection
  * opens the last complete version immediately instead of re-downloading
  * several MB (the old network-first handler aborted JS/CSS fetches after
@@ -7,7 +7,7 @@
  * activates once its shell is complete; the old cache keeps serving
  * until then. Nothing here touches localStorage/IndexedDB.
  */
-const CACHE_NAME = 'infinite-love-pwa-v297';
+const CACHE_NAME = 'infinite-love-pwa-v298';
 const APP_BASE = new URL('./', self.registration.scope);
 const assetUrl = (path) => new URL(path, APP_BASE).toString();
 const SHELL_ASSETS = [

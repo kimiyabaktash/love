@@ -6,7 +6,7 @@ html body .app-shell .memory-library .album-arch-copy small{display:block;color:
 html body .app-shell .memory-library .album-arch-copy h3{color:var(--season-ink)!important;margin:5px 0 3px!important;text-shadow:none!important}
 html body .app-shell .memory-library .album-arch-copy p{color:var(--season-ink)!important;margin:0!important;font-weight:800;opacity:.82;text-shadow:none!important}
 html body .app-shell .memory-library .album-header-banner{display:block;width:100%;aspect-ratio:3/1;margin-top:12px;border-radius:20px;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;border:2px solid rgba(255,255,255,.9);box-shadow:0 10px 24px rgba(90,50,70,.18)}
-html body .app-shell .memory-library .album-header-banner.food-photo{background-image:url(/love/assets/food-love-header.webp)!important}
+html body .app-shell .memory-library .album-header-banner.food-photo{background-image:var(--hdr-food-love-header)!important}
 :root[data-theme="dark"] html body .app-shell .memory-library .album-season-arch{background:linear-gradient(150deg,#2b1d33,#3a2438 58%,#241a30)!important;border-color:rgba(255,255,255,.16)!important;box-shadow:inset 0 0 0 2px rgba(255,255,255,.08),0 12px 28px rgba(0,0,0,.35)!important}
 :root[data-theme="dark"] html body .app-shell .memory-library .album-arch-copy small{color:#ffb7d5!important}
 :root[data-theme="dark"] html body .app-shell .memory-library .album-arch-copy h3,:root[data-theme="dark"] html body .app-shell .memory-library .album-arch-copy p{color:#fff1f7!important}

@@ -1,7 +1,7 @@
 /* 1.0.291.0 — بنرهای آبرنگی فصلی خاطرات ما، بدون متن یا پوشش تیره روی عکس، هم‌سبک سربرگ خانه‌ی عشق (حیاط و حوض و ارسی و دو صندلی، بدون ساز).
    Served as separate WebP files so the boot stylesheet stays small on slow connections. */
-html body .app-shell .memory-library .album-header-banner.season-photo-spring{background-image:url(/love/assets/season-spring.webp)!important;background-size:cover!important;background-position:center 45%!important}
-html body .app-shell .memory-library .album-header-banner.season-photo-summer{background-image:url(/love/assets/season-summer.webp)!important;background-size:cover!important;background-position:center 45%!important}
-html body .app-shell .memory-library .album-header-banner.season-photo-autumn{background-image:url(/love/assets/season-autumn.webp)!important;background-size:cover!important;background-position:center 45%!important}
-html body .app-shell .memory-library .album-header-banner.season-photo-winter{background-image:url(/love/assets/season-winter.webp)!important;background-size:cover!important;background-position:center 45%!important}
+html body .app-shell .memory-library .album-header-banner.season-photo-spring{background-image:var(--hdr-season-spring)!important;background-size:cover!important;background-position:center 45%!important}
+html body .app-shell .memory-library .album-header-banner.season-photo-summer{background-image:var(--hdr-season-summer)!important;background-size:cover!important;background-position:center 45%!important}
+html body .app-shell .memory-library .album-header-banner.season-photo-autumn{background-image:var(--hdr-season-autumn)!important;background-size:cover!important;background-position:center 45%!important}
+html body .app-shell .memory-library .album-header-banner.season-photo-winter{background-image:var(--hdr-season-winter)!important;background-size:cover!important;background-position:center 45%!important}
 :root[data-theme="dark"] html body .app-shell .memory-library .album-season-arch[class*='season-photo-']{filter:saturate(.92) brightness(.94)}
