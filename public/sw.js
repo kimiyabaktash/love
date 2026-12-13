@@ -1,8 +1,8 @@
-/* Infinite Love PWA service worker — v1.0.295.0
+/* Infinite Love PWA service worker — v1.0.296.0
  * Network-first for same-origin assets, cache fallback for offline/5xx.
  * Pre-caches the hashed JS/CSS referenced by the deployed index.html.
  */
-const CACHE_NAME = 'infinite-love-pwa-v295';
+const CACHE_NAME = 'infinite-love-pwa-v296';
 const APP_BASE = new URL('./', self.registration.scope);
 const assetUrl = (path) => new URL(path, APP_BASE).toString();
 const CORE_ASSETS = [
@@ -118,8 +118,10 @@ self.addEventListener('fetch', (event) => {
           if (retry.ok) { await cacheSuccessful(cache, cacheKey, retry); return retry; }
         } catch {}
         if (/\.css$/.test(url.pathname)) {
-          return new Response('/* recovered: stylesheet temporarily unavailable */', {
-            status:200, headers:{'Content-Type':'text/css; charset=utf-8','Cache-Control':'no-store'}
+          // Never fake an empty stylesheet: the splash must stay up and
+          // the watchdog recover, instead of revealing an unstyled app.
+          return new Response('stylesheet temporarily unavailable', {
+            status:503, headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}
           });
         }
         if (/\.js$/.test(url.pathname)) {
@@ -146,7 +148,7 @@ self.addEventListener('fetch', (event) => {
         // instead of leaving the phone on the splash screen forever.
         return rescuePage();
       }
-      if (/\.css$/.test(url.pathname)) return new Response('/* recovered: stylesheet timed out */',{status:200,headers:{'Content-Type':'text/css; charset=utf-8','Cache-Control':'no-store'}});
+      if (/\.css$/.test(url.pathname)) return new Response('stylesheet timed out',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}});
       if (/\.js$/.test(url.pathname)) {
         const recovery = "(function(){var k='love-recover-287';try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}var jobs=[];try{if('caches' in window)jobs.push(caches.keys().then(function(keys){return Promise.all(keys.filter(function(x){return x.indexOf('infinite-love-')===0}).map(function(x){return caches.delete(x)}))}))}catch(e){}try{if('serviceWorker' in navigator)jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}))}catch(e){}Promise.all(jobs).then(function(){var u=new URL('./',location.href);u.searchParams.set('v',Date.now());u.searchParams.set('recover','287');location.replace(u.toString())})})();";
         return new Response(recovery,{status:200,headers:{'Content-Type':'text/javascript; charset=utf-8','Cache-Control':'no-store'}});

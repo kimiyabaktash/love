@@ -4,6 +4,23 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#FFF4FA" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="عشق بی‌نهایت" />
+    <style>
+      /* Critical first-paint: the app stays hidden behind the splash until
+         BOTH the (async, multi-MB) stylesheet and React are ready, so a
+         first visit can never show the unstyled app. */
+      html{background:#fff4fa}
+      #root{visibility:hidden}
+      html.love-ready #root{visibility:visible}
+      #love-boot-splash{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:calc(24px + env(safe-area-inset-top,0px)) 24px calc(24px + env(safe-area-inset-bottom,0px));box-sizing:border-box;background:linear-gradient(160deg,#fff4fa,#ffeef6 45%,#eef8ff);font-family:system-ui,Tahoma,sans-serif;text-align:center}
+      #love-boot-splash img{border-radius:28px;box-shadow:0 14px 38px rgba(219,39,119,.22)}
+      #love-boot-splash .t{color:#9d174d;font-weight:800;font-size:19px;line-height:2;margin:14px 0 0}
+      #love-boot-splash .s{color:#6d4a63;line-height:2;margin:0}
+      html.love-ready #love-boot-splash{display:none}
+    </style>
     <meta name="description" content="فضای خصوصی دونفره برای نامه‌ها، خاطره‌ها و لحظه‌های مشترک" />
     <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
     <link rel="apple-touch-icon" href="./icon-192.png" />
@@ -16,7 +33,8 @@
     <title>Infinite Love | عشق بی‌نهایت</title>
   </head>
   <body>
-    <div id="root"><main dir="rtl" data-love-boot="1" style="min-height:100vh;display:grid;place-items:center;padding:24px;background:linear-gradient(160deg,#fff4fa,#f3efff 55%,#eef8ff);font-family:system-ui,Tahoma,sans-serif"><section style="text-align:center"><img src="./icon-192.png" alt="" width="112" height="112" style="border-radius:28px"><p style="color:#9d174d;font-weight:800;line-height:2">در حال باز شدن عشق بی‌نهایت…</p><p style="color:#5b435f;line-height:2">اگر چند ثانیه طول کشید، اپ خودش نسخه‌ی تازه را می‌گیرد؛ اطلاعاتتان پاک نمی‌شود.</p></section></main></div>
+    <div id="root"></div>
+    <main id="love-boot-splash" dir="rtl" data-love-boot="1"><section><img src="./icon-192.png" alt="" width="112" height="112"><p class="t">در حال باز شدن عشق بی‌نهایت…</p><p class="s">اگر چند ثانیه طول کشید، اپ خودش نسخه‌ی تازه را می‌گیرد؛ اطلاعاتتان پاک نمی‌شود.</p></section></main>
     <script>
       // Rescue for stale shells / missing assets. Recovery deletes only
       // CacheStorage and the service-worker registration; it never touches
@@ -27,6 +45,19 @@
       (function(){
         var shown=false,recovering=false;
         function booted(){return window.__loveBooted===true}
+        function ready(){return booted()&&window.__loveCssReady===true}
+        window.__loveMaybeReveal=function(){
+          // The stylesheet may already be applied even if its onload raced us.
+          if(window.__loveCssReady!==true){
+            var link=document.querySelector('link[data-love-app-css]');
+            if(link&&link.rel==='stylesheet'&&link.sheet)window.__loveCssReady=true;
+          }
+          if(!ready())return false;
+          document.documentElement.classList.add('love-ready');
+          var splash=document.getElementById('love-boot-splash');
+          if(splash)splash.remove();
+          return true;
+        };
         window.__loveRecover=function(){
           if(recovering)return;recovering=true;
           var done=function(){var u=new URL('./',location.href);u.searchParams.set('v',Date.now());u.searchParams.set('recover','287');location.replace(u.toString())};
@@ -38,11 +69,11 @@
         };
         function show(){
           var root=document.getElementById('root');
-          if(shown||booted()||!root)return;shown=true;
-          root.innerHTML='<main dir="rtl" data-love-rescue="1" style="min-height:100vh;display:grid;place-items:center;padding:24px;background:linear-gradient(160deg,#fff4fa,#f3efff 55%,#eef8ff);font-family:system-ui,Tahoma,sans-serif"><section style="max-width:420px;text-align:center;background:rgba(255,255,255,.96);border-radius:24px;padding:28px 22px;box-shadow:0 14px 38px rgba(90,50,120,.18)"><div style="font-size:40px">💗</div><h1 style="font-size:20px;color:#9d174d">اپ موقتاً باز نشد</h1><p style="color:#5b435f;line-height:2">اطلاعاتتان پاک نشده است. نسخه‌ی قدیمی در حافظه‌ی موقت گوشی مانده؛ با دکمه‌ی زیر فقط همان حافظه‌ی موقت پاک و نسخه‌ی تازه گرفته می‌شود.</p><button type="button" onclick="window.__loveRecover()" style="border:0;border-radius:99px;padding:12px 26px;background:linear-gradient(135deg,#f472b6,#db2777);color:#fff;font-weight:900;cursor:pointer">گرفتن نسخه‌ی تازه و باز کردن اپ</button></section></main>';
+          if(shown||ready()||!root)return;shown=true;
+          var splash=document.getElementById('love-boot-splash');if(splash)splash.remove();document.documentElement.classList.add('love-ready');root.innerHTML='<main dir="rtl" data-love-rescue="1" style="min-height:100vh;display:grid;place-items:center;padding:24px;background:linear-gradient(160deg,#fff4fa,#f3efff 55%,#eef8ff);font-family:system-ui,Tahoma,sans-serif"><section style="max-width:420px;text-align:center;background:rgba(255,255,255,.96);border-radius:24px;padding:28px 22px;box-shadow:0 14px 38px rgba(90,50,120,.18)"><div style="font-size:40px">💗</div><h1 style="font-size:20px;color:#9d174d">اپ موقتاً باز نشد</h1><p style="color:#5b435f;line-height:2">اطلاعاتتان پاک نشده است. نسخه‌ی قدیمی در حافظه‌ی موقت گوشی مانده؛ با دکمه‌ی زیر فقط همان حافظه‌ی موقت پاک و نسخه‌ی تازه گرفته می‌شود.</p><button type="button" onclick="window.__loveRecover()" style="border:0;border-radius:99px;padding:12px 26px;background:linear-gradient(135deg,#f472b6,#db2777);color:#fff;font-weight:900;cursor:pointer">گرفتن نسخه‌ی تازه و باز کردن اپ</button></section></main>';
         }
         function assetFailed(){
-          if(booted())return;
+          if(ready())return;
           // One automatic self-recovery per browser session for a stale
           // shell whose assets are gone; after that, show the manual screen
           // instead of looping.
@@ -52,21 +83,23 @@
           window.setTimeout(show,600);
         }
         window.addEventListener('error',function(e){
-          if(booted())return;
+          if(ready())return;
           var t=e&&e.target;
           if(t&&(t.tagName==='SCRIPT'||t.tagName==='LINK')){
             var url=t.src||t.href||'';
             try{if(new URL(url,location.href).origin!==location.origin)return}catch(err){return}
             assetFailed();return;
           }
-          // A bundle that throws while importing never sets __loveBooted.
-          if(e&&e.message)assetFailed();
+          // Generic runtime errors / rejected promises during startup
+          // (sync, notifications, fonts) must never bounce a first visit
+          // into recovery; a truly dead bundle is caught by the timeout.
         },true);
-        window.addEventListener('unhandledrejection',function(){if(!booted())assetFailed()});
-        // Never sit on the splash forever: after 8s without a real boot,
-        // recover once automatically; on the next attempt show the button.
-        window.setTimeout(function(){if(!booted())assetFailed()},8000);
-        window.setTimeout(show,20000);
+        // The JS+CSS payload is several MB: on a slow first visit the
+        // splash simply stays up. Only after 25s without a styled boot do
+        // we recover once automatically; after that, show the button.
+        window.setTimeout(function(){if(!window.__loveMaybeReveal())assetFailed()},25000);
+        window.setTimeout(show,45000);
+        window.__loveMaybeReveal();
       })();
     </script>
     <script type="module" src="./src/main.tsx"></script>

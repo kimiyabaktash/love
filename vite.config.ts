@@ -11,7 +11,7 @@ export default defineConfig({
       transformIndexHtml(html) {
         return html.replace(
           /<link rel="stylesheet" crossorigin href="([^"]+)">/,
-          '<link rel="preload" as="style" crossorigin href="$1" onload="this.onload=null;this.rel=\'stylesheet\'">',
+          '<link rel="preload" as="style" crossorigin data-love-app-css href="$1" onload="this.onload=null;this.rel=\'stylesheet\';window.__loveCssReady=true;if(window.__loveMaybeReveal)window.__loveMaybeReveal()">',
         )
       },
     },

@@ -87,6 +87,7 @@ import './home-header-photo.css'
 import './season-photos.css'
 import './album-header-photo.css'
 import './section-headers-photo.css'
+import './ios-install.css'
 
 class GlobalBoundary extends Component<{children:ReactNode},{failed:boolean;detail:string}>{
   state={failed:false,detail:''}
@@ -109,7 +110,7 @@ class GlobalBoundary extends Component<{children:ReactNode},{failed:boolean;deta
 const rootElement = document.getElementById('root')!
 // If the rescue screen was shown while this bundle was still downloading,
 // clear it so React starts from an empty container.
-if (rootElement.querySelector('[data-love-rescue],[data-love-boot]')) rootElement.replaceChildren()
+if (rootElement.querySelector('[data-love-rescue]')) rootElement.replaceChildren()
 ReactDOM.createRoot(rootElement).render(
   <React.StrictMode>
     <GlobalBoundary><App /></GlobalBoundary>
@@ -117,7 +118,13 @@ ReactDOM.createRoot(rootElement).render(
 )
 // Tell the index.html watchdog the bundle executed, so a slow connection
 // never triggers the rescue screen after the app has actually started.
-requestAnimationFrame(() => requestAnimationFrame(() => { ;(window as unknown as { __loveBooted?: boolean }).__loveBooted = true }))
+requestAnimationFrame(() => requestAnimationFrame(() => {
+  const w = window as unknown as { __loveBooted?: boolean; __loveMaybeReveal?: () => boolean }
+  w.__loveBooted = true
+  // Reveal only once the async stylesheet has also landed; until then the
+  // index.html splash covers the (unstyled) app.
+  w.__loveMaybeReveal?.()
+}))
 
 // Permanent update watchdog: compare the live version.json (always no-store)
 // with the running bundle. This works even if an old service worker is stuck,
@@ -164,9 +171,12 @@ if (import.meta.env.PROD) {
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
     let reloading=false
+    // First install claims the page too; reloading then would bounce a
+    // first visit. Only reload when an older worker is being replaced.
+    const hadController=Boolean(navigator.serviceWorker.controller)
     navigator.serviceWorker.addEventListener('controllerchange',()=>{
       const last=Number(sessionStorage.getItem('us-sw-reloaded-at')||0)
-      if(reloading||Date.now()-last<10000)return
+      if(!hadController||reloading||Date.now()-last<10000)return
       reloading=true;sessionStorage.setItem('us-sw-reloaded-at',String(Date.now()));window.location.reload()
     })
     navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' })
