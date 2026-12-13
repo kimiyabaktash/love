@@ -1,4 +1,4 @@
-/* Infinite Love PWA service worker — v1.0.306.0
+/* Infinite Love PWA service worker — v1.0.307.0
  * Cache-first ONLY from this release's cache. The previous worker fell
  * back to caches.match() across every old cache and activated even when
  * warming the new shell had failed, so Chrome could keep serving the
@@ -9,8 +9,8 @@
  * artificial timeout, so a slow connection is never bounced into a
  * recovery loop. Nothing here touches localStorage/IndexedDB.
  */
-const CACHE_NAME = 'infinite-love-pwa-v306';
-const APP_VERSION = '1.0.306.0';
+const CACHE_NAME = 'infinite-love-pwa-v307';
+const APP_VERSION = '1.0.307.0';
 const APP_BASE = new URL('./', self.registration.scope);
 const assetUrl = (path) => new URL(path, APP_BASE).toString();
 const SHELL_ASSETS = [

@@ -10,12 +10,13 @@ import { BUILDER_MOODS, BUILDER_TEXTS, READY_CARDS, backgroundsFor, cardBackgrou
 import { syncStickerLibrary, type StickerSyncProgress } from './sticker-sync'
 import { STICKER_SECTIONS, applyStickerText, defaultStickerSection, latestStickerText, makeStickerTextReset, makeStickerTextVersion, stickersInSection, type StickerSection } from './sticker-text'
 import { Component, Fragment, useEffect, useMemo, useRef, useState, type ReactNode, type SetStateAction, type TouchEvent as ReactTouchEvent, type MouseEvent as ReactMouseEvent } from 'react'
-import { Heart, Home, Smile, Images, Music2, Sparkles, Check, CalendarDays, Wallet, Settings, HeartPulse, Copy, MessageCircle, Plus, Cloud, CloudOff, Send, BookHeart, Trash2, Pencil, X, ChevronLeft, ChevronRight, Gift, ImagePlus, Gamepad2, Sparkles as SparklesIcon, BriefcaseBusiness, Dices, RotateCw, MoreVertical, Feather, Bell } from 'lucide-react'
+import { Heart, Home, Smile, Images, Music2, Sparkles, Check, CalendarDays, Wallet, Settings, HeartPulse, Copy, MessageCircle, Plus, Cloud, CloudOff, Send, BookHeart, Trash2, Pencil, X, ChevronLeft, ChevronRight, Gift, ImagePlus, Gamepad2, Sparkles as SparklesIcon, BriefcaseBusiness, Dices, RotateCw, Feather, Bell } from 'lucide-react'
 import { openDB } from 'idb'
 import type { LocalState, MusicTrack, PeriodCycle, QuizQuestion, WorkEvent } from './types'
 import { APP_VERSION } from './version'
 import ThemeSettings from './ThemeSettings'
 import MusicPlayer from './MusicPlayer'
+import OverflowMenu from './OverflowMenu'
 import SectionArt from './SectionArt'
 import DualDatePicker from './DualDatePicker'
 import { formatDualDate } from './date-calendar'
@@ -463,7 +464,6 @@ export default function App() {
   const [quizCompared, setQuizCompared] = useState(false)
   const [dreamTitle, setDreamTitle] = useState('')
   const [editingDreamId, setEditingDreamId] = useState<string | null>(null)
-  const [openDreamMenuId, setOpenDreamMenuId] = useState<string | null>(null)
   const [editingDreamTitle, setEditingDreamTitle] = useState('')
   const [memoryTitle, setMemoryTitle] = useState('')
   const [memoryNote, setMemoryNote] = useState('')
@@ -520,9 +520,7 @@ export default function App() {
   const [workUntil, setWorkUntil] = useState('')
   const [workEndMode, setWorkEndMode] = useState<'none' | 'date'>('none')
   const [workEditing, setWorkEditing] = useState<{ id: string; occurrenceDate: string; scope: WorkEditScope } | null>(null)
-  const [openWorkMenu, setOpenWorkMenu] = useState<string | null>(null)
   const [workMenuAction, setWorkMenuAction] = useState<'edit' | 'delete' | null>(null)
-  const [workMenuUp, setWorkMenuUp] = useState(false)
   const [workEntryZone, setWorkEntryZoneState] = useState<string>(() => localStorage.getItem(`us-entry-zone-${profile.toLowerCase()}`)||(profile==='Kimia'?TEHRAN_TZ:REGINA_TZ))
   const setWorkEntryZone=(tz:string)=>{setWorkEntryZoneState(tz);localStorage.setItem(`us-entry-zone-${profile.toLowerCase()}`,tz)}
   useEffect(()=>{setWorkEntryZoneState(localStorage.getItem(`us-entry-zone-${profile.toLowerCase()}`)||(profile==='Kimia'?TEHRAN_TZ:REGINA_TZ))},[profile])
@@ -544,7 +542,6 @@ export default function App() {
   const [periodEntryTab, setPeriodEntryTab] = useState<'actual' | 'past'>('actual')
   const [periodEntryFeedback, setPeriodEntryFeedback] = useState<{ kind: 'success' | 'error'; text: string } | null>(null)
   const [historyVisibleCount, setHistoryVisibleCount] = useState(5)
-  const [openHistoryMenu, setOpenHistoryMenu] = useState<string | null>(null)
   const [editingCycleId, setEditingCycleId] = useState<string | null>(null)
   const [editCycleStart, setEditCycleStart] = useState('')
   const [editCycleEnd, setEditCycleEnd] = useState('')
@@ -561,7 +558,6 @@ export default function App() {
   const [musicLyrics, setMusicLyrics] = useState('')
   const [musicDate, setMusicDate] = useState(() => localDateKey(new Date()))
   const [musicEditingId, setMusicEditingId] = useState<string | null>(null)
-  const [openMusicMenu, setOpenMusicMenu] = useState<string | null>(null)
   const [openLyricsId, setOpenLyricsId] = useState<string | null>(null)
   const [musicSearch, setMusicSearch] = useState('')
   const [musicMoodFilter, setMusicMoodFilter] = useState('all')
@@ -706,22 +702,6 @@ export default function App() {
   }, [monthStart, calendarMode])
   const selectedEvents = (data.events ?? []).filter((event) => eventLocalDate(event) === selectedCalendarDate).sort((a, b) => String(a.startAt ?? a.createdAt ?? '').localeCompare(String(b.startAt ?? b.createdAt ?? '')))
   const selectedWorkEvents = workOccurrencesOn(data.workEvents, selectedCalendarDate)
-  useEffect(() => {
-    if (!openWorkMenu) return
-    const close = (event: MouseEvent) => { if (!(event.target as HTMLElement | null)?.closest('.work-event-menu-wrap')) { setOpenWorkMenu(null); setWorkMenuAction(null) } }
-    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') { setOpenWorkMenu(null); setWorkMenuAction(null) } }
-    document.addEventListener('click', close)
-    document.addEventListener('keydown', escape)
-    return () => { document.removeEventListener('click', close); document.removeEventListener('keydown', escape) }
-  }, [openWorkMenu])
-  useEffect(() => {
-    if (!openMusicMenu) return
-    const close = (event: MouseEvent) => { if (!(event.target as HTMLElement | null)?.closest('.music-menu-wrap')) setOpenMusicMenu(null) }
-    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpenMusicMenu(null) }
-    document.addEventListener('click', close)
-    document.addEventListener('keydown', escape)
-    return () => { document.removeEventListener('click', close); document.removeEventListener('keydown', escape) }
-  }, [openMusicMenu])
   const selectedDateObj = dateFromKey(selectedCalendarDate)
   const hijriParts = calendarParts(selectedDateObj, 'islamic-umalqura')
   const selectedOccasions = (() => {
@@ -762,8 +742,8 @@ export default function App() {
     setPeriodCycles(result.cycles); setPeriodStartInput(''); setPeriodEndInput(''); setPmsDaysInput('5'); setPreparedPeriodMessage('')
     setPeriodEntryFeedback({ kind: 'success', text: tr('دوره‌ی گذشته با مهربانی به تاریخچه اضافه شد 💗','The past period was added to your history 💗') })
   }
-  const deletePeriodCycle = (id: string) => { setPeriodCycles((current) => current.filter((cycle) => cycle.id !== id)); setOpenHistoryMenu(null); if (editingCycleId === id) setEditingCycleId(null); setHistoryFeedback({ kind: 'success', text: tr('آن دوره از تاریخچه حذف شد.','That period was removed from history.') }) }
-  const startEditPeriodCycle = (cycle: PeriodCycle) => { setEditingCycleId(cycle.id); setEditCycleStart(cycle.startDate); setEditCycleEnd(cycle.endDate); setEditCyclePmsDays(String(cycle.pmsDays)); setOpenHistoryMenu(null); setHistoryFeedback(null) }
+  const deletePeriodCycle = (id: string) => { setPeriodCycles((current) => current.filter((cycle) => cycle.id !== id)); if (editingCycleId === id) setEditingCycleId(null); setHistoryFeedback({ kind: 'success', text: tr('آن دوره از تاریخچه حذف شد.','That period was removed from history.') }) }
+  const startEditPeriodCycle = (cycle: PeriodCycle) => { setEditingCycleId(cycle.id); setEditCycleStart(cycle.startDate); setEditCycleEnd(cycle.endDate); setEditCyclePmsDays(String(cycle.pmsDays)); setHistoryFeedback(null) }
   const saveEditedPeriodCycle = () => {
     const existing = periodCycles.find((cycle) => cycle.id === editingCycleId)
     if (!existing) return
@@ -771,13 +751,6 @@ export default function App() {
     if (!result.ok) { setHistoryFeedback({ kind: 'error', text: periodErrorText(result.error) }); return }
     setPeriodCycles(result.cycles); setEditingCycleId(null); setHistoryFeedback({ kind: 'success', text: tr('تاریخ‌های این دوره اصلاح شد 💗','This period’s dates were updated 💗') })
   }
-  useEffect(() => {
-    if (!openHistoryMenu) return
-    const close = (event: MouseEvent) => { if (!(event.target as HTMLElement | null)?.closest('.cycle-history-menu-wrap')) setOpenHistoryMenu(null) }
-    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpenHistoryMenu(null) }
-    document.addEventListener('click', close); document.addEventListener('keydown', escape)
-    return () => { document.removeEventListener('click', close); document.removeEventListener('keydown', escape) }
-  }, [openHistoryMenu])
   const preparePeriodMessage = () => { const message = selectedIsPeriod ? tr('رامین جان، در این روزها در بازه پریودم هستم و ممکنه کمی خسته‌تر یا حساس‌تر باشم. اگر با مهربونی و صبوری کنارم باشی خیلی بهم آرامش می‌ده. ❤️', "Ramin, I'm on my period around this date and may feel a little more tired or sensitive. Your gentleness and patience would mean a lot. ❤️") : selectedIsPms ? tr('رامین جان، در این روزها در بازه PMS هستم و ممکنه کمی حساس‌تر یا کم‌انرژی‌تر باشم. کمی محبت و همراهی‌ات خیلی بهم آرامش می‌ده. 💗', "Ramin, I'm in my PMS days around this date and may feel more sensitive or low on energy. A little extra care would mean a lot. 💗") : selectedForecastPeriod ? tr('رامین جان، طبق پیش‌بینی تقویم ممکنه در این تاریخ شروع پریودم باشه؛ هنوز قطعی نیست، ولی مهربونی و همراهی‌ات برام دلگرم‌کننده‌ست. 💗', "Ramin, my tracker estimates my period may start around this date; it isn't confirmed, but your kindness would mean a lot. 💗") : tr('رامین جان، طبق پیش‌بینی ممکنه در این تاریخ در بازه PMS باشم. اگر کمی بیشتر هوام رو داشته باشی خوشحال می‌شم. 🌷', "Ramin, my tracker estimates I may be in the days before my period. A little extra care would mean a lot. 🌷"); setPreparedPeriodMessage(message); if (navigator.clipboard?.writeText) void navigator.clipboard.writeText(message).catch(() => undefined) }
   const isKimia = profile === 'Kimia'
   const prepareSupportiveMessage = () => {
@@ -889,13 +862,10 @@ export default function App() {
                   <div className="care-actions"><button type="button" className="primary-button" onClick={saveEditedPeriodCycle}>{tr('ذخیره‌ی اصلاح','Save changes')}</button><button type="button" className="soft-button" onClick={()=>setEditingCycleId(null)}>{tr('انصراف','Cancel')}</button></div>
                 </div>}
               </div>
-              {editable && <div className="cycle-history-menu-wrap">
-                <button type="button" className="cycle-history-menu-button" aria-haspopup="menu" aria-expanded={openHistoryMenu===row.cycle.id} aria-label={tr('گزینه‌های این دوره','Options for this period')} onClick={()=>setOpenHistoryMenu(openHistoryMenu===row.cycle.id?null:row.cycle.id)}><MoreVertical size={19}/></button>
-                {openHistoryMenu===row.cycle.id && <div className="cycle-history-menu" role="menu">
-                  <button type="button" role="menuitem" onClick={()=>startEditPeriodCycle(row.cycle)}><Pencil size={15}/>{tr('ویرایش دوره','Edit period')}</button>
-                  <button type="button" role="menuitem" className="danger" onClick={()=>{if(window.confirm(tr('این دوره از تاریخچه حذف شود؟ این کار فقط همین دوره را حذف می‌کند.','Remove this period from history? Only this period will be removed.')))deletePeriodCycle(row.cycle.id)}}><Trash2 size={15}/>{tr('حذف دوره','Delete period')}</button>
-                </div>}
-              </div>}
+              {editable && <OverflowMenu id={'cycle-'+row.cycle.id} label={tr('گزینه‌های این دوره','Options for this period')} wrapClassName="cycle-history-menu-wrap" buttonClassName="cycle-history-menu-button" iconSize={19}>{(close)=><>
+                  <button type="button" role="menuitem" onClick={()=>{close();startEditPeriodCycle(row.cycle)}}><Pencil size={15}/>{tr('ویرایش دوره','Edit period')}</button>
+                  <button type="button" role="menuitem" className="danger" onClick={()=>{close();if(window.confirm(tr('این دوره از تاریخچه حذف شود؟ این کار فقط همین دوره را حذف می‌کند.','Remove this period from history? Only this period will be removed.')))deletePeriodCycle(row.cycle.id)}}><Trash2 size={15}/>{tr('حذف دوره','Delete period')}</button>
+                </>}</OverflowMenu>}
             </article>)}
           </div>
           {rows.length > 5 && <div className="cycle-history-more">
@@ -912,8 +882,7 @@ export default function App() {
     setMusicEditingId(track.id)
     setMusicTitle(track.title); setMusicArtist(track.artist); setMusicMood(track.mood || 'عاشقانه')
     setMusicMemory(track.memory); setMusicLink(track.link ?? ''); setMusicLyrics(track.lyrics ?? ''); setMusicDate(musicSentDateKey(track) || localDateKey(new Date()))
-    setOpenMusicMenu(null)
-    window.setTimeout(() => {
+        window.setTimeout(() => {
       document.getElementById('music-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
       if (focusLyrics) document.getElementById('music-lyrics-field')?.focus()
     }, 60)
@@ -931,7 +900,7 @@ export default function App() {
     }
     resetMusicForm()
   }
-  const deleteMusicTrack = (id: string) => { setData((current) => ({ ...current, music: (current.music ?? []).filter((track) => track.id !== id), deletedMusicIds: [...new Set([...(current.deletedMusicIds ?? []), id])] })); setOpenMusicMenu(null); if (musicEditingId === id) resetMusicForm() }
+  const deleteMusicTrack = (id: string) => { setData((current) => ({ ...current, music: (current.music ?? []).filter((track) => track.id !== id), deletedMusicIds: [...new Set([...(current.deletedMusicIds ?? []), id])] })); if (musicEditingId === id) resetMusicForm() }
   const addCalendarEvent = () => {
     if (!eventTitle.trim()) return
     const startAt = localDateTimeToUtc(selectedCalendarDate, '12:00')
@@ -940,7 +909,7 @@ export default function App() {
     setEventNote('')
   }
   const deleteCalendarEvent = (id: string) => setData((current) => ({ ...current, events: (current.events ?? []).filter((event) => event.id !== id), deletedEventIds: [...new Set([...(current.deletedEventIds ?? []), id])] }))
-  const resetWorkForm = () => { setWorkNote(''); setWorkRepeat(false); setWorkWeekdays([]); setWorkUntil(''); setWorkEndMode('none'); setWorkEditing(null); setOpenWorkMenu(null); setWorkMenuAction(null) }
+  const resetWorkForm = () => { setWorkNote(''); setWorkRepeat(false); setWorkWeekdays([]); setWorkUntil(''); setWorkEndMode('none'); setWorkEditing(null); setWorkMenuAction(null) }
   const addWorkEvent = () => {
     if (!workNote.trim() || workEnd <= workStart) return
     const timeZone = workEntryZone
@@ -979,7 +948,7 @@ export default function App() {
         : tr('همه‌ی تکرارهای این برنامه‌ی هفتگی حذف شوند؟ این کار همه‌ی هفته‌ها را پاک می‌کند.','Delete all repeats of this weekly schedule? This removes every week.')
     if (!window.confirm(message)) return
     setData((current) => ({ ...current, workEvents: deleteWorkRecord(current.workEvents, item.id, occurrenceDate, scope) }))
-    setOpenWorkMenu(null); setWorkMenuAction(null)
+    setWorkMenuAction(null)
     if (workEditing?.id === item.id) resetWorkForm()
   }
   const startEditWork = (item: WorkEvent, scope: WorkEditScope) => {
@@ -995,7 +964,15 @@ export default function App() {
     setWorkUntil(series.recurrence?.until ?? '')
     setWorkEndMode(series.recurrence?.until ? 'date' : 'none')
     if (series.timeZone) setWorkEntryZone(series.timeZone)
-    setOpenWorkMenu(null); setWorkMenuAction(null)
+    setSelectedCalendarDate(occurrenceDate)
+    setWorkMenuAction(null)
+    // The form sits above the day list; without scrolling to it, tapping
+    // Edit looked like nothing happened (Kimia's report). Bring the
+    // prefilled form into view and focus the note field.
+    window.setTimeout(() => {
+      document.getElementById('work-event-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      document.getElementById('work-note-input')?.focus({ preventScroll: true })
+    }, 80)
   }
   const moveCalendarMonth = (direction: number) => {
     // Land in the neighbouring displayed month (Persian or Gregorian) and
@@ -1725,9 +1702,9 @@ export default function App() {
 <div className="dream-group"><h4>{tr('رؤیاهای پیشِ رو','Dreams ahead')} <span>{data.dreams.filter(d=>!d.done).length}</span></h4><div className="entry-list">{data.dreams.filter(d=>!d.done).map((dream) => <div id={'activity-dream-'+dream.id} className={heldDreamId === dream.id ? "dream-entry dream-held" : "dream-entry"} key={dream.id} onPointerDown={() => startDreamHold(dream.id)} onPointerUp={clearDreamHold} onPointerLeave={clearDreamHold} onPointerCancel={clearDreamHold} onContextMenu={(event) => { event.preventDefault(); clearDreamHold(); setHeldDreamId(dream.id) }}>
 <input type="checkbox" aria-label={`«${dream.title}» را زندگی کردیم`} checked={false} onChange={() => toggleDreamDone(dream.id)}/>
 {editingDreamId===dream.id ? <div className="dream-edit-inline"><input autoFocus value={editingDreamTitle} onChange={e=>setEditingDreamTitle(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')saveDreamEdit(dream.id);if(e.key==='Escape')setEditingDreamId(null)}}/><button type="button" aria-label={tr('ذخیره','Save')} onClick={()=>saveDreamEdit(dream.id)}><Heart size={15}/></button><button type="button" aria-label={tr('لغو','Cancel')} onClick={()=>setEditingDreamId(null)}><X size={15}/></button></div>:<span className="dream-text">{dream.title}</span>}
-<div className="dream-actions dream-menu-wrap"><button type="button" className="dream-icon-action dream-menu-trigger" aria-label={tr('امکانات رؤیا','Dream actions')} aria-expanded={openDreamMenuId===dream.id} onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();setOpenDreamMenuId(openDreamMenuId===dream.id?null:dream.id)}}><MoreVertical size={17}/></button>{openDreamMenuId===dream.id&&<div className="dream-action-menu"><button onClick={()=>{setEditingDreamId(dream.id);setEditingDreamTitle(dream.title);setOpenDreamMenuId(null)}}><Pencil size={14}/>{tr('ویرایش رؤیا','Edit dream')}</button><button disabled={(data.trips??[]).some(trip=>trip.sourceDreamId===dream.id)} onClick={()=>{const tripId=crypto.randomUUID();const packing=['مدارک شناسایی و گذرنامه','کیف پول و کارت‌ها','گوشی و شارژر','داروها و وسایل شخصی','لباس و کفش مناسب'].map(text=>({id:crypto.randomUUID(),text,done:false}));setData(old=>({...old,trips:[{id:tripId,title:dream.title,destination:dream.title,dateRange:'',checklist:packing,experiences:[],budget:0,currency:'CAD',completed:false,createdAt:new Date().toISOString(),sourceDreamId:dream.id},...(old.trips??[])]}));setOpenDreamMenuId(null);setSharedTab('trips');setSection('shared')}}><BriefcaseBusiness size={14}/>{tr('تبدیل به برنامه سفر و مالی','Turn into travel & budget plan')}</button><button className="delete-action" onClick={()=>{setOpenDreamMenuId(null);if(window.confirm(`رؤیای «${dream.title}» حذف شود؟`))deleteDream(dream.id)}}><Trash2 size={14}/>{tr('حذف رؤیا','Delete dream')}</button></div>}</div>
+<OverflowMenu id={'dream-'+dream.id} label={tr('امکانات رؤیا','Dream actions')} wrapClassName="dream-actions dream-menu-wrap" buttonClassName="dream-icon-action dream-menu-trigger" iconSize={17}>{(close)=><><button onClick={()=>{setEditingDreamId(dream.id);setEditingDreamTitle(dream.title);close()}}><Pencil size={14}/>{tr('ویرایش رؤیا','Edit dream')}</button><button disabled={(data.trips??[]).some(trip=>trip.sourceDreamId===dream.id)} onClick={()=>{const tripId=crypto.randomUUID();const packing=['مدارک شناسایی و گذرنامه','کیف پول و کارت‌ها','گوشی و شارژر','داروها و وسایل شخصی','لباس و کفش مناسب'].map(text=>({id:crypto.randomUUID(),text,done:false}));setData(old=>({...old,trips:[{id:tripId,title:dream.title,destination:dream.title,dateRange:'',checklist:packing,experiences:[],budget:0,currency:'CAD',completed:false,createdAt:new Date().toISOString(),sourceDreamId:dream.id},...(old.trips??[])]}));close();setSharedTab('trips');setSection('shared')}}><BriefcaseBusiness size={14}/>{tr('تبدیل به برنامه سفر و مالی','Turn into travel & budget plan')}</button><button className="delete-action" onClick={()=>{close();if(window.confirm(`رؤیای «${dream.title}» حذف شود؟`))deleteDream(dream.id)}}><Trash2 size={14}/>{tr('حذف رؤیا','Delete dream')}</button></>}</OverflowMenu>
 </div>)}</div></div>
-<div className="dream-group completed-dream-group"><h4>{tr('رؤیاهایی که زندگی کردیم','Dreams we lived')} <span>{data.dreams.filter(d=>d.done).length}</span></h4>{data.dreams.filter(d=>d.done).length===0?<p className="muted dream-empty">{tr('هنوز رؤیایی به این بخش نیامده؛ به‌زودی پر از خاطره می‌شود.','This page is waiting for your little victories.')}</p>:<div className="entry-list">{data.dreams.filter(d=>d.done).map(dream=><div id={'activity-dream-'+dream.id} className="dream-entry dream-completed" key={dream.id}><input type="checkbox" aria-label={tr('بازگرداندن به رؤیاهای پیش رو','Move back to upcoming dreams')} checked={true} onChange={()=>toggleDreamDone(dream.id)}/><span className="dream-text">{dream.title}</span><small className="dream-achieved">{tr('زندگی‌اش کردیم 💗','We lived it 💗')}</small>{dream.doneAt&&<time>{tr('روزی که زندگی‌اش کردیم: ','The day we lived it: ')}{persianDate(new Date(dream.doneAt),{year:'numeric',month:'short',day:'numeric'})}</time>}<div className="dream-actions dream-menu-wrap"><button type="button" className="dream-icon-action dream-menu-trigger" aria-label={tr('امکانات رؤیا','Dream actions')} aria-expanded={openDreamMenuId===dream.id} onClick={()=>setOpenDreamMenuId(openDreamMenuId===dream.id?null:dream.id)}><MoreVertical size={17}/></button>{openDreamMenuId===dream.id&&<div className="dream-action-menu"><button onClick={()=>{setEditingDreamId(dream.id);setEditingDreamTitle(dream.title);setOpenDreamMenuId(null)}}><Pencil size={14}/>{tr('ویرایش رؤیا','Edit dream')}</button><button className="delete-action" onClick={()=>{setOpenDreamMenuId(null);if(window.confirm(`رؤیای «${dream.title}» حذف شود؟`))deleteDream(dream.id)}}><Trash2 size={14}/>{tr('حذف رؤیا','Delete dream')}</button></div>}</div>{editingDreamId===dream.id&&<div className="dream-edit-inline"><input value={editingDreamTitle} onChange={e=>setEditingDreamTitle(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')saveDreamEdit(dream.id)}}/><button onClick={()=>saveDreamEdit(dream.id)}><Heart size={15}/></button><button onClick={()=>setEditingDreamId(null)}><X size={15}/></button></div>}</div>)}</div>}</div></section>}
+<div className="dream-group completed-dream-group"><h4>{tr('رؤیاهایی که زندگی کردیم','Dreams we lived')} <span>{data.dreams.filter(d=>d.done).length}</span></h4>{data.dreams.filter(d=>d.done).length===0?<p className="muted dream-empty">{tr('هنوز رؤیایی به این بخش نیامده؛ به‌زودی پر از خاطره می‌شود.','This page is waiting for your little victories.')}</p>:<div className="entry-list">{data.dreams.filter(d=>d.done).map(dream=><div id={'activity-dream-'+dream.id} className="dream-entry dream-completed" key={dream.id}><input type="checkbox" aria-label={tr('بازگرداندن به رؤیاهای پیش رو','Move back to upcoming dreams')} checked={true} onChange={()=>toggleDreamDone(dream.id)}/><span className="dream-text">{dream.title}</span><small className="dream-achieved">{tr('زندگی‌اش کردیم 💗','We lived it 💗')}</small>{dream.doneAt&&<time>{tr('روزی که زندگی‌اش کردیم: ','The day we lived it: ')}{persianDate(new Date(dream.doneAt),{year:'numeric',month:'short',day:'numeric'})}</time>}<OverflowMenu id={'dream-done-'+dream.id} label={tr('امکانات رؤیا','Dream actions')} wrapClassName="dream-actions dream-menu-wrap" buttonClassName="dream-icon-action dream-menu-trigger" iconSize={17}>{(close)=><><button onClick={()=>{setEditingDreamId(dream.id);setEditingDreamTitle(dream.title);close()}}><Pencil size={14}/>{tr('ویرایش رؤیا','Edit dream')}</button><button className="delete-action" onClick={()=>{close();if(window.confirm(`رؤیای «${dream.title}» حذف شود؟`))deleteDream(dream.id)}}><Trash2 size={14}/>{tr('حذف رؤیا','Delete dream')}</button></>}</OverflowMenu>{editingDreamId===dream.id&&<div className="dream-edit-inline"><input value={editingDreamTitle} onChange={e=>setEditingDreamTitle(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')saveDreamEdit(dream.id)}}/><button onClick={()=>saveDreamEdit(dream.id)}><Heart size={15}/></button><button onClick={()=>setEditingDreamId(null)}><X size={15}/></button></div>}</div>)}</div>}</div></section>}
     {section === 'music' && <section className="content-card music-library taste-library">
       <SectionArt kind="library"/><div className="taste-page-head"><div className="music-intro"><span className="music-icon"><Sparkles size={22}/></span><div><h3>{tr('کتابخانه‌ی عشق','Love Library')}</h3><p className="muted">{tr('آهنگ‌ها، فیلم‌ها، سریال‌ها و کتاب‌هایی که بخشی از دنیای دونفره‌مان هستند.','Music, films, series and books that make up our shared world.')}</p></div></div><div className="taste-tabs" role="tablist" aria-label={tr('دسته‌بندی سلیقه مشترک','Shared taste categories')}><button role="tab" aria-selected={tasteTab==='music'} className={tasteTab==='music'?'active':''} onClick={()=>setTasteTab('music')}>♫ {tr('موسیقی','Music')}</button><button role="tab" aria-selected={tasteTab==='فیلم'} className={tasteTab==='فیلم'?'active':''} onClick={()=>setTasteTab('فیلم')}>🎬 {tr('فیلم','Films')}</button><button role="tab" aria-selected={tasteTab==='سریال'} className={tasteTab==='سریال'?'active':''} onClick={()=>setTasteTab('سریال')}>📺 {tr('سریال','Series')}</button><button role="tab" aria-selected={tasteTab==='کتاب'} className={tasteTab==='کتاب'?'active':''} onClick={()=>setTasteTab('کتاب')}>📚 {tr('کتاب','Books')}</button></div></div>
       {tasteTab==='music' && <>
@@ -1751,13 +1728,10 @@ export default function App() {
           <div className="music-vinyl" aria-hidden="true"><span className="vinyl-label"><Music2 size={19}/></span></div>
           <div className="music-card-title"><h4>{track.title}</h4><p className="music-artist">{track.artist}</p><small className="music-mood-pill">{track.mood}</small></div>
           <Heart className="music-card-heart" size={21} fill="currentColor" aria-label={tr('با عشق ذخیره شده','Saved with love')}/>
-          <div className="music-menu-wrap">
-            <button type="button" className="music-menu-button" aria-haspopup="menu" aria-expanded={openMusicMenu===track.id} aria-label={tr('گزینه‌های این آهنگ','Options for this song')} onClick={()=>setOpenMusicMenu(openMusicMenu===track.id?null:track.id)}><MoreVertical size={18}/></button>
-            {openMusicMenu===track.id&&<div className="music-menu" role="menu" aria-label={tr('ویرایش و حذف آهنگ','Edit and delete song')}>
-              <button type="button" role="menuitem" onClick={()=>startEditMusic(track)}><Pencil size={15}/>{tr('ویرایش آهنگ','Edit song')}</button>
-              <button type="button" role="menuitem" className="danger" onClick={() => { if (window.confirm(tr('این آهنگ از آرشیو حذف شود؟','Delete this song from the collection?'))) deleteMusicTrack(track.id) }}><Trash2 size={15}/>{tr('حذف آهنگ','Delete song')}</button>
-            </div>}
-          </div>
+          <OverflowMenu id={'music-'+track.id} label={tr('گزینه‌های این آهنگ','Options for this song')} wrapClassName="music-menu-wrap" buttonClassName="music-menu-button">{(close)=><>
+              <button type="button" role="menuitem" onClick={()=>{close();startEditMusic(track)}}><Pencil size={15}/>{tr('ویرایش آهنگ','Edit song')}</button>
+              <button type="button" role="menuitem" className="danger" onClick={() => { close(); if (window.confirm(tr('این آهنگ از آرشیو حذف شود؟','Delete this song from the collection?'))) deleteMusicTrack(track.id) }}><Trash2 size={15}/>{tr('حذف آهنگ','Delete song')}</button>
+            </>}</OverflowMenu>
         </div>
         <div className="music-memory-label">{tr('خاطرهٔ مشترک ما','Our shared memory')}</div>
         <p className="music-memory">“{track.memory}”</p>
@@ -1946,7 +1920,7 @@ export default function App() {
         </section>
       </div>}
       {calendarTab==='work' && <div className="calendar-tab-panel" role="tabpanel">
-        <div className="work-event-form" data-owner={workOwner} dir={language==='fa'?'rtl':'ltr'}><h4>{tr('ثبت کار یا جلسه','Add work or meeting')}</h4><DualDatePicker label={tr('تاریخ کار یا جلسه','Work or meeting date')} value={selectedCalendarDate} onChange={(iso)=>{setSelectedCalendarDate(iso);setCalendarAnchor(dateFromKey(iso))}} profile={profile} language={language} accent="work"/><label className="work-zone-label">{tr('ساعت را به وقت کدام شهر وارد می‌کنی؟','Which city time are you entering?')}</label><div className="work-city-dropdown"><button type="button" className="work-city-toggle" aria-expanded={cityMenuOpen} aria-haspopup="listbox" onClick={()=>setCityMenuOpen(v=>!v)}><span>{workEntryZone===TEHRAN_TZ?'🩷 ':workEntryZone===REGINA_TZ?'🩵 ':'📍 '}{cityLabel(workEntryZone,language)}</span><span className="work-city-chevron" aria-hidden="true">{cityMenuOpen?'▴':'▾'}</span></button>{cityMenuOpen&&<div className="work-city-panel"><div className="work-city-presets" role="listbox" aria-label={tr('شهرهای پرکاربرد','Common cities')}>{CITY_PRESETS.map(c=><button type="button" role="option" aria-selected={workEntryZone===c.tz} key={c.tz} className={workEntryZone===c.tz?'active':''} onClick={()=>{setWorkEntryZone(c.tz);setCityMenuOpen(false)}}>{c.tz===TEHRAN_TZ?'🩷 ':c.tz===REGINA_TZ?'🩵 ':''}{language==='fa'?c.fa:c.en}{workEntryZone===c.tz?' ✓':''}</button>)}</div><div className="work-zone-search"><input value={zoneSearch} onChange={e=>setZoneSearch(e.target.value)} placeholder={tr('شهر دیگری؟ جست‌وجو کن…','Another city? Search…')} aria-label={tr('جست‌وجوی شهر','Search city')}/>{zoneSearch.trim()&&<div className="work-zone-results">{allTimeZones().filter(tz=>(tz+' '+(CITY_FA[tz]||'')).toLowerCase().includes(zoneSearch.trim().toLowerCase())).slice(0,8).map(tz=><button type="button" key={tz} onClick={()=>{setWorkEntryZone(tz);setZoneSearch('');setCityMenuOpen(false)}}>{cityLabel(tz,language)} <small dir="ltr">{tz}</small></button>)}</div>}</div></div>}</div><p className="work-zone-hint">{tr('اصفهان و رجاینا خودکار حساب می‌شود.','Isfahan & Regina auto-calculated.')}</p><div className="work-time-fields"><label>{tr('ساعت شروع','Start time')}<Time24Select value={workStart} onChange={setWorkStart} language={language} label={tr('ساعت شروع','Start time')}/></label><label>{tr('ساعت پایان','End time')}<Time24Select value={workEnd} onChange={setWorkEnd} language={language} label={tr('ساعت پایان','End time')}/></label></div>{(()=>{const st=localDateTimeToUtc(selectedCalendarDate,workStart,workEntryZone),en=localDateTimeToUtc(selectedCalendarDate,workEnd,workEntryZone),loc=language==='fa'?'fa-IR':'en-CA';return <div className="work-dual-preview" aria-live="polite">{workEntryZone!==TEHRAN_TZ&&workEntryZone!==REGINA_TZ&&<span className="dual-city">📍 {cityLabel(workEntryZone,language)}<b dir="ltr">{cityTimeRange(st,en,workEntryZone,loc)}</b><small>{dayShiftLabel(st,workEntryZone,selectedCalendarDate,language)}</small></span>}<span className="dual-kimia">🩷 {tr('کیمیا · اصفهان','Kimia · Isfahan')}<b dir="ltr">{cityTimeRange(st,en,TEHRAN_TZ,loc)}</b><small>{dayShiftLabel(st,TEHRAN_TZ,selectedCalendarDate,language)}</small></span><span className="dual-ramin">🩵 {tr('رامین · رجاینا','Ramin · Regina')}<b dir="ltr">{cityTimeRange(st,en,REGINA_TZ,loc)}</b><small>{dayShiftLabel(st,REGINA_TZ,selectedCalendarDate,language)}</small></span></div>})()}<div className="work-quick-chips" aria-label={tr('انتخاب سریع نوع برنامه','Quick schedule type')}><button type="button" onClick={()=>setWorkNote(tr('جلسه','Meeting'))}>{tr('جلسه','Meeting')}</button><button type="button" onClick={()=>setWorkNote(tr('کلاس','Class'))}>{tr('کلاس','Class')}</button><button type="button" onClick={()=>setWorkNote(tr('شیفت کاری','Work shift'))}>{tr('شیفت کاری','Work shift')}</button><button type="button" onClick={()=>setWorkNote(tr('کار شخصی','Personal task'))}>{tr('کار شخصی','Personal task')}</button></div><label>{tr('توضیح کوتاه','Short note')}<input value={workNote} onChange={event=>setWorkNote(event.target.value)} onKeyDown={event=>{if(event.key==='Enter')addWorkEvent()}} placeholder={tr('مثلاً جلسه، شیفت کاری، کلاس…','e.g. meeting, work shift, class…')}/></label>{workEditing?.scope!=='one'&&<div className="work-repeat-box">
+        <div className="work-event-form" id="work-event-form" data-owner={workOwner} dir={language==='fa'?'rtl':'ltr'}><h4>{workEditing?tr('ویرایش جلسه','Edit meeting'):tr('ثبت کار یا جلسه','Add work or meeting')}</h4><DualDatePicker label={tr('تاریخ کار یا جلسه','Work or meeting date')} value={selectedCalendarDate} onChange={(iso)=>{setSelectedCalendarDate(iso);setCalendarAnchor(dateFromKey(iso))}} profile={profile} language={language} accent="work"/><label className="work-zone-label">{tr('ساعت را به وقت کدام شهر وارد می‌کنی؟','Which city time are you entering?')}</label><div className="work-city-dropdown"><button type="button" className="work-city-toggle" aria-expanded={cityMenuOpen} aria-haspopup="listbox" onClick={()=>setCityMenuOpen(v=>!v)}><span>{workEntryZone===TEHRAN_TZ?'🩷 ':workEntryZone===REGINA_TZ?'🩵 ':'📍 '}{cityLabel(workEntryZone,language)}</span><span className="work-city-chevron" aria-hidden="true">{cityMenuOpen?'▴':'▾'}</span></button>{cityMenuOpen&&<div className="work-city-panel"><div className="work-city-presets" role="listbox" aria-label={tr('شهرهای پرکاربرد','Common cities')}>{CITY_PRESETS.map(c=><button type="button" role="option" aria-selected={workEntryZone===c.tz} key={c.tz} className={workEntryZone===c.tz?'active':''} onClick={()=>{setWorkEntryZone(c.tz);setCityMenuOpen(false)}}>{c.tz===TEHRAN_TZ?'🩷 ':c.tz===REGINA_TZ?'🩵 ':''}{language==='fa'?c.fa:c.en}{workEntryZone===c.tz?' ✓':''}</button>)}</div><div className="work-zone-search"><input value={zoneSearch} onChange={e=>setZoneSearch(e.target.value)} placeholder={tr('شهر دیگری؟ جست‌وجو کن…','Another city? Search…')} aria-label={tr('جست‌وجوی شهر','Search city')}/>{zoneSearch.trim()&&<div className="work-zone-results">{allTimeZones().filter(tz=>(tz+' '+(CITY_FA[tz]||'')).toLowerCase().includes(zoneSearch.trim().toLowerCase())).slice(0,8).map(tz=><button type="button" key={tz} onClick={()=>{setWorkEntryZone(tz);setZoneSearch('');setCityMenuOpen(false)}}>{cityLabel(tz,language)} <small dir="ltr">{tz}</small></button>)}</div>}</div></div>}</div><p className="work-zone-hint">{tr('اصفهان و رجاینا خودکار حساب می‌شود.','Isfahan & Regina auto-calculated.')}</p><div className="work-time-fields"><label>{tr('ساعت شروع','Start time')}<Time24Select value={workStart} onChange={setWorkStart} language={language} label={tr('ساعت شروع','Start time')}/></label><label>{tr('ساعت پایان','End time')}<Time24Select value={workEnd} onChange={setWorkEnd} language={language} label={tr('ساعت پایان','End time')}/></label></div>{(()=>{const st=localDateTimeToUtc(selectedCalendarDate,workStart,workEntryZone),en=localDateTimeToUtc(selectedCalendarDate,workEnd,workEntryZone),loc=language==='fa'?'fa-IR':'en-CA';return <div className="work-dual-preview" aria-live="polite">{workEntryZone!==TEHRAN_TZ&&workEntryZone!==REGINA_TZ&&<span className="dual-city">📍 {cityLabel(workEntryZone,language)}<b dir="ltr">{cityTimeRange(st,en,workEntryZone,loc)}</b><small>{dayShiftLabel(st,workEntryZone,selectedCalendarDate,language)}</small></span>}<span className="dual-kimia">🩷 {tr('کیمیا · اصفهان','Kimia · Isfahan')}<b dir="ltr">{cityTimeRange(st,en,TEHRAN_TZ,loc)}</b><small>{dayShiftLabel(st,TEHRAN_TZ,selectedCalendarDate,language)}</small></span><span className="dual-ramin">🩵 {tr('رامین · رجاینا','Ramin · Regina')}<b dir="ltr">{cityTimeRange(st,en,REGINA_TZ,loc)}</b><small>{dayShiftLabel(st,REGINA_TZ,selectedCalendarDate,language)}</small></span></div>})()}<div className="work-quick-chips" aria-label={tr('انتخاب سریع نوع برنامه','Quick schedule type')}><button type="button" onClick={()=>setWorkNote(tr('جلسه','Meeting'))}>{tr('جلسه','Meeting')}</button><button type="button" onClick={()=>setWorkNote(tr('کلاس','Class'))}>{tr('کلاس','Class')}</button><button type="button" onClick={()=>setWorkNote(tr('شیفت کاری','Work shift'))}>{tr('شیفت کاری','Work shift')}</button><button type="button" onClick={()=>setWorkNote(tr('کار شخصی','Personal task'))}>{tr('کار شخصی','Personal task')}</button></div><label>{tr('توضیح کوتاه','Short note')}<input id="work-note-input" value={workNote} onChange={event=>setWorkNote(event.target.value)} onKeyDown={event=>{if(event.key==='Enter')addWorkEvent()}} placeholder={tr('مثلاً جلسه، شیفت کاری، کلاس…','e.g. meeting, work shift, class…')}/></label>{workEditing?.scope!=='one'&&<div className="work-repeat-box">
           <button type="button" className={'work-repeat-toggle'+((workEditing||workRepeat)?' active':'')} aria-pressed={!!workEditing||workRepeat} disabled={!!workEditing} onClick={()=>{const next=!workRepeat;setWorkRepeat(next);if(next){setWorkEndMode('none');setWorkUntil('');if(!workWeekdays.length)setWorkWeekdays([dateFromKey(selectedCalendarDate).getDay()])}}}>🔁 {tr('هر هفته تکرار شود','Repeat weekly')}</button>
           {(workEditing||workRepeat)&&<>
             <div className="work-weekday-chips" role="group" aria-label={tr('روزهای هفته','Weekdays')}>{WEEKDAY_ORDER.map(day=><button type="button" key={day} aria-pressed={workWeekdays.includes(day)} className={workWeekdays.includes(day)?'active':''} onClick={()=>setWorkWeekdays(current=>current.includes(day)?current.filter(d=>d!==day):[...current,day])}>{language==='fa'?WEEKDAY_FA[day]:WEEKDAY_EN[day].slice(0,3)}</button>)}</div>
@@ -1961,7 +1935,7 @@ export default function App() {
         {workEditing&&<p className="work-editing-note">{workEditing.scope==='one'?tr('در حال ویرایش فقط همین جلسه هستی؛ بقیه‌ی تکرارها عوض نمی‌شوند.','Editing only this meeting; the other repeats stay unchanged.'):tr('در حال ویرایش همه‌ی تکرارهای این برنامه‌ی هفتگی هستی.','Editing all repeats of this weekly schedule.')}</p>}
         <button type="button" className="primary-button work-save-button" disabled={!workNote.trim()||workEnd<=workStart||((workRepeat||workEditing?.scope==='all')&&!workWeekdays.length)||(workEndMode==='date'&&!workUntil)} onClick={addWorkEvent}><Plus size={16}/>{workEditing?tr('ذخیره‌ی ویرایش','Save edit'):tr('ثبت برنامه','Save schedule')}</button>
         {workEditing&&<button type="button" className="work-cancel-edit" onClick={resetWorkForm}>{tr('لغو ویرایش','Cancel edit')}</button>}</div>
-        <div className="work-events-list"><h4>{tr('برنامه‌های این روز','Schedules for this day')} <span>{selectedWorkEvents.length}</span></h4>{selectedWorkEvents.length?selectedWorkEvents.map(item=>{const zone=item.timeZone||(item.owner==='Kimia'?TEHRAN_TZ:REGINA_TZ);const st=item.startAt||localDateTimeToUtc(item.date,item.startTime,zone),en=item.endAt||localDateTimeToUtc(item.date,item.endTime,zone),loc=language==='fa'?'fa-IR':'en-CA';const menuKey=item.id+'-'+(item.occurrenceDate??item.date);const menuOpen=openWorkMenu===menuKey;return <article className="work-event-item work-event-item-compact" key={menuKey}>
+        <div className="work-events-list"><h4>{tr('برنامه‌های این روز','Schedules for this day')} <span>{selectedWorkEvents.length}</span></h4>{selectedWorkEvents.length?selectedWorkEvents.map(item=>{const zone=item.timeZone||(item.owner==='Kimia'?TEHRAN_TZ:REGINA_TZ);const st=item.startAt||localDateTimeToUtc(item.date,item.startTime,zone),en=item.endAt||localDateTimeToUtc(item.date,item.endTime,zone),loc=language==='fa'?'fa-IR':'en-CA';const menuKey=item.id+'-'+(item.occurrenceDate??item.date);return <article className="work-event-item work-event-item-compact" key={menuKey}>
               <div className="work-event-main">
                 <div className="work-event-title-row"><span className="work-event-icon"><BriefcaseBusiness size={16}/></span><strong>{item.owner==='Kimia'?'🩷 '+tr('کیمیا','Kimia'):'🩵 '+tr('رامین','Ramin')} · {item.note}</strong></div>
                 {item.recurrence&&<small className="work-recurring-badge">🔁 {tr('هر هفته','Weekly')}: {item.recurrence.weekdays.map(day=>language==='fa'?WEEKDAY_FA[day]:WEEKDAY_EN[day].slice(0,3)).join('، ')}{item.recurrence.until?` · ${tr('تا','until')} ${formatDualDate(item.recurrence.until,profile==='Kimia'?'jalaali':'gregorian',language).primary}`:''}</small>}
@@ -1971,23 +1945,20 @@ export default function App() {
                 </div>
                 {zone!==TEHRAN_TZ&&zone!==REGINA_TZ&&<small className="work-event-third-zone">📍 {cityLabel(zone,language)}: <b dir="ltr">{cityTimeRange(st,en,zone,loc)}</b>{dayShiftLabel(st,zone,item.date,language)}</small>}
               </div>
-              <div className="work-event-menu-wrap">
-              <button type="button" className="work-event-menu-button" aria-haspopup="menu" aria-expanded={menuOpen} aria-label={tr('گزینه‌های این جلسه‌ی کاری','Options for this work meeting')} onClick={(event)=>{if(menuOpen){setOpenWorkMenu(null);setWorkMenuAction(null)}else{const rect=event.currentTarget.getBoundingClientRect();setWorkMenuUp(window.innerHeight-rect.bottom<300);setWorkMenuAction(null);setOpenWorkMenu(menuKey)}}}><MoreVertical size={18}/></button>
-              {menuOpen&&<div className={'work-event-menu'+(workMenuUp?' work-event-menu-up':'')} role="menu" aria-label={tr('ویرایش و حذف جلسه‌ی کاری','Edit and delete work meeting')}>
+              <OverflowMenu id={'work-'+menuKey} label={tr('گزینه‌های این جلسه‌ی کاری','Options for this work meeting')} wrapClassName="work-event-menu-wrap" buttonClassName="work-event-menu-button" onClose={()=>setWorkMenuAction(null)}>{(close)=><>
                 {!item.recurrence?<>
-                  <button type="button" role="menuitem" onClick={()=>startEditWork(item,'all')}><Pencil size={16}/>{tr('ویرایش','Edit')}</button>
-                  <button type="button" role="menuitem" className="danger" onClick={()=>deleteWorkEvent(item,'all')}><Trash2 size={16}/>{tr('حذف','Delete')}</button>
+                  <button type="button" role="menuitem" onClick={()=>{close();setWorkMenuAction(null);startEditWork(item,'all')}}><Pencil size={16}/>{tr('ویرایش','Edit')}</button>
+                  <button type="button" role="menuitem" className="danger" onClick={()=>{close();setWorkMenuAction(null);deleteWorkEvent(item,'all')}}><Trash2 size={16}/>{tr('حذف','Delete')}</button>
                 </>:!workMenuAction?<>
                   <button type="button" role="menuitem" onClick={()=>setWorkMenuAction('edit')}><Pencil size={16}/>{tr('ویرایش','Edit')}</button>
                   <button type="button" role="menuitem" className="danger" onClick={()=>setWorkMenuAction('delete')}><Trash2 size={16}/>{tr('حذف','Delete')}</button>
                 </>:<>
                   <span className="work-menu-scope-title">{workMenuAction==='edit'?tr('ویرایش کدام؟','Edit which?'):tr('حذف کدام؟','Delete which?')}</span>
-                  <button type="button" role="menuitem" className={workMenuAction==='delete'?'danger':undefined} onClick={()=>workMenuAction==='edit'?startEditWork(item,'one'):deleteWorkEvent(item,'one')}>{tr('فقط همین جلسه','Only this meeting')}</button>
-                  <button type="button" role="menuitem" className={workMenuAction==='delete'?'danger':undefined} onClick={()=>workMenuAction==='edit'?startEditWork(item,'all'):deleteWorkEvent(item,'all')}>{tr('همه‌ی تکرارها','All repeats')}</button>
+                  <button type="button" role="menuitem" className={workMenuAction==='delete'?'danger':undefined} onClick={()=>{const action=workMenuAction;close();setWorkMenuAction(null);if(action==='edit')startEditWork(item,'one');else deleteWorkEvent(item,'one')}}>{tr('فقط همین جلسه','Only this meeting')}</button>
+                  <button type="button" role="menuitem" className={workMenuAction==='delete'?'danger':undefined} onClick={()=>{const action=workMenuAction;close();setWorkMenuAction(null);if(action==='edit')startEditWork(item,'all');else deleteWorkEvent(item,'all')}}>{tr('همه‌ی تکرارها','All repeats')}</button>
                   <button type="button" role="menuitem" className="work-menu-back" onClick={()=>setWorkMenuAction(null)}>{tr('بازگشت','Back')}</button>
                 </>}
-              </div>}
-            </div></article>}) : <p className="muted">{tr('برای این روز برنامه کاری ثبت نشده است.','No work or meetings saved for this day.')}</p>}</div>
+              </>}</OverflowMenu></article>}) : <p className="muted">{tr('برای این روز برنامه کاری ثبت نشده است.','No work or meetings saved for this day.')}</p>}</div>
       </div>}
     </section>}
     {section === 'shared' && <section className="content-card shared-hub">

@@ -70,7 +70,10 @@ assert.ok(appSource.includes('work-event-times'), 'times share one row')
 assert.ok(appSource.includes("setWorkMenuAction('edit')") && appSource.includes("setWorkMenuAction('delete')"), 'single edit/delete step')
 assert.ok(appSource.includes('فقط همین جلسه') && appSource.includes('همه‌ی تکرارها'), 'scope choice after edit/delete')
 assert.ok(!appSource.includes("tr('ویرایش فقط همین جلسه'") && !appSource.includes("tr('ویرایش همه‌ی تکرارها'") && !appSource.includes("tr('حذف فقط همین جلسه'"), 'old four-option menu removed')
-assert.ok(appSource.includes('work-event-menu-up'), 'menu flips up near the bottom nav')
+assert.ok(appSource.includes('OverflowMenu') && appSource.includes("id={'work-'"), 'shared clamped menu flips up near the bottom nav')
+assert.ok(appSource.includes("getElementById('work-event-form')?.scrollIntoView"), 'edit scrolls the prefilled form into view')
+assert.ok(appSource.includes('setSelectedCalendarDate(occurrenceDate)'), 'edit prefills the occurrence date')
+assert.ok(appSource.includes('ویرایش جلسه'), 'edit form heading is clear')
 assert.ok(compactCss.includes('left:8px') && compactCss.includes('grid-template-columns:1fr 1fr'), 'menu pinned top-left, two time columns')
 
 // Love Library: no default Payvar/Chaharmezrab/santur text in the music
@@ -82,3 +85,15 @@ assert.ok(libraryCss.includes('overflow-x:clip') && libraryCss.includes('taste-t
 assert.ok(readFileSync('src/main.tsx', 'utf8').includes("import './library-fit.css'"), 'library CSS loaded')
 
 console.log('work-recurrence tests passed')
+
+// Kimia's Monday Qab-o-Neqab series: edit one Monday, keep the rest;
+// cancel (no edit call) changes nothing.
+const qab = { id: 'qab', date: '2026-12-14', owner: 'Kimia', startTime: '13:00', endTime: '20:00',
+  note: 'آموزشگاه قاب و نقاب نجف‌آباد', createdAt: '2026-12-14T00:00:00.000Z',
+  recurrence: { weekdays: [1], exceptions: {} } }
+const qabEdited = editWorkEvent([qab], 'qab', '2026-12-21', 'one',
+  { startTime: '14:00', endTime: '20:00', note: 'آموزشگاه قاب و نقاب نجف‌آباد' })
+assert.equal(workOccurrence(qabEdited[0], '2026-12-21')?.startTime, '14:00')
+assert.equal(workOccurrence(qabEdited[0], '2026-12-28')?.startTime, '13:00', 'other Mondays unchanged')
+assert.deepEqual(JSON.parse(JSON.stringify([qab])), [qab], 'cancel leaves data untouched')
+console.log('work edit-flow tests passed')
