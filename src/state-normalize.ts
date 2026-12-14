@@ -46,39 +46,40 @@ const base = (x: Rec, i: number): Rec => ({
 })
 
 
-// ---- Mood catalog: two groups, ordered by score (high to low) ----
+// ---- Mood catalog: one list, ordered by score (high to low), related feelings together ----
 export type MoodOption = { emoji: string; label: string; en: string; score: number }
-export const MOOD_GROUPS: { id: 'love' | 'self'; fa: string; en: string; options: MoodOption[] }[] = [
-  { id: 'love', fa: 'حال دلم با تو', en: 'My heart with you', options: [
-    { emoji: '😍', label: 'دلم پر از عشق توئه', en: 'My heart is full of your love', score: 5 },
-    { emoji: '🤪', label: 'خنده و شیطنت و بازیگوشی', en: 'Laughing, playful and mischievous', score: 5 },
-    { emoji: '😄', label: 'ذوق دارم و پرانرژی‌ام', en: 'Excited and full of energy', score: 5 },
-    { emoji: '😌', label: 'دلم آرومه، شکر', en: 'My heart is calm, grateful', score: 5 },
-    { emoji: '😘', label: 'همش تو فکرم هستی', en: 'You are always on my mind', score: 4 },
-    { emoji: '🥺', label: 'دلتنگِ آغوشتم', en: 'Missing your hug', score: 4 },
-    { emoji: '🫂', label: 'دلم می‌خواد حرف بزنیم', en: 'I want us to talk', score: 3 },
-  ] },
-  { id: 'self', fa: 'حال خودم', en: 'How I feel', options: [
-    { emoji: '😊', label: 'خوبم و سرحالم', en: 'Feeling good', score: 4 },
-    { emoji: '🌱', label: 'دارم بهتر می‌شم', en: 'Getting better', score: 3 },
-    { emoji: '💻', label: 'درگیر کارم', en: 'Busy with work', score: 3 },
-    { emoji: '😴', label: 'خوابم میاد', en: 'Sleepy', score: 2 },
-    { emoji: '🪫', label: 'خسته‌ام، انرژی ندارم', en: 'Tired, low energy', score: 2 },
-    { emoji: '🤒', label: 'حالم خوب نیست', en: 'Not feeling well', score: 2 },
-    { emoji: '😢', label: 'دلم گرفته', en: 'Feeling down', score: 1 },
-    { emoji: '🤯', label: 'کلافه و استرسی‌ام', en: 'Overwhelmed and stressed', score: 1 },
-    { emoji: '😠', label: 'عصبانی‌ام', en: 'Angry', score: 1 },
-  ] },
+export const MOOD_OPTIONS: MoodOption[] = [
+  { emoji: '😍', label: 'دلم پر از عشق توئه', en: 'My heart is full of your love', score: 5 },
+  { emoji: '😄', label: 'خوشحال و خندانم', en: 'Happy and laughing', score: 5 },
+  { emoji: '🤪', label: 'شیطون و بازیگوشم', en: 'Playful and mischievous', score: 5 },
+  { emoji: '✨', label: 'ذوق دارم', en: 'Excited', score: 5 },
+  { emoji: '⚡', label: 'سرحال و پرانرژی‌ام', en: 'Fresh and full of energy', score: 5 },
+  { emoji: '😌', label: 'دلم آرومه شکر', en: 'My heart is calm, grateful', score: 5 },
+  { emoji: '😘', label: 'همش تو فکرم هستی', en: 'You are always on my mind', score: 4 },
+  { emoji: '🥺', label: 'دلتنگِ آغوشتم', en: 'Missing your hug', score: 4 },
+  { emoji: '😊', label: 'خوبم', en: 'Feeling good', score: 4 },
+  { emoji: '🫂', label: 'دلم می‌خواد حرف بزنیم', en: 'I want us to talk', score: 3 },
+  { emoji: '🌱', label: 'دارم بهتر می‌شم', en: 'Getting better', score: 3 },
+  { emoji: '💻', label: 'درگیر کارم', en: 'Busy with work', score: 3 },
+  { emoji: '😴', label: 'خسته و خواب‌آلودم', en: 'Tired and sleepy', score: 2 },
+  { emoji: '🫥', label: 'یه کم بی‌حوصله‌ام', en: 'A little listless', score: 2 },
+  { emoji: '🤒', label: 'حالم خوب نیست', en: 'Not feeling well', score: 2 },
+  { emoji: '😢', label: 'دلم گرفته', en: 'Feeling down', score: 1 },
+  { emoji: '🤯', label: 'کلافه و استرسی‌ام', en: 'Overwhelmed and stressed', score: 1 },
+  { emoji: '😠', label: 'عصبانی‌ام', en: 'Angry', score: 1 },
 ]
-export const MOOD_OPTIONS: MoodOption[] = MOOD_GROUPS.flatMap((g) => g.options)
 // Old labels map onto the new wording; no record is dropped.
 const LEGACY_MOOD_LABELS: Record<string, string> = {
-  'عاشق و خوشحال': 'دلم پر از عشق توئه', 'پرانرژی / ذوق‌زده': 'ذوق دارم و پرانرژی‌ام',
-  'آرام / شکرگزار': 'دلم آرومه، شکر', 'در فکر تو': 'همش تو فکرم هستی',
-  'دلتنگ': 'دلتنگِ آغوشتم', 'نیاز به آغوش / توجه': 'دلتنگِ آغوشتم',
-  'بیا حرف بزنیم': 'دلم می‌خواد حرف بزنیم', 'خوب و سرحال': 'خوبم و سرحالم', 'خوبم': 'خوبم و سرحالم',
-  'در حال بهتر شدن': 'دارم بهتر می‌شم', 'مشغول / درگیر کار': 'درگیر کارم',
-  'خواب‌آلود': 'خوابم میاد', 'خسته / بی‌حال': 'خسته‌ام، انرژی ندارم', 'بیمار': 'حالم خوب نیست',
+  'عاشق و خوشحال': 'دلم پر از عشق توئه',
+  'خنده و شیطنت و بازیگوشی': 'شیطون و بازیگوشم', 'شیطنت و بازیگوشی': 'شیطون و بازیگوشم',
+  'خوشحال و خندان و بازیگوشم': 'خوشحال و خندانم', 'خوشحال و خندان و شیطنت و بازیگوشی': 'خوشحال و خندانم',
+  'پرانرژی / ذوق‌زده': 'ذوق دارم', 'ذوق دارم و پرانرژی‌ام': 'ذوق دارم',
+  'آرام / شکرگزار': 'دلم آرومه شکر', 'دلم آرومه، شکر': 'دلم آرومه شکر',
+  'در فکر تو': 'همش تو فکرم هستی', 'دلتنگ': 'دلتنگِ آغوشتم', 'نیاز به آغوش / توجه': 'دلتنگِ آغوشتم',
+  'خوب و سرحال': 'خوبم', 'خوبم و سرحالم': 'خوبم',
+  'بیا حرف بزنیم': 'دلم می‌خواد حرف بزنیم', 'در حال بهتر شدن': 'دارم بهتر می‌شم', 'مشغول / درگیر کار': 'درگیر کارم',
+  'خوابم میاد': 'خسته و خواب‌آلودم', 'خواب‌آلود': 'خسته و خواب‌آلودم',
+  'خسته‌ام، انرژی ندارم': 'خسته و خواب‌آلودم', 'خسته / بی‌حال': 'خسته و خواب‌آلودم', 'بیمار': 'حالم خوب نیست',
   'ناراحت / غمگین': 'دلم گرفته', 'کلافه / استرسی': 'کلافه و استرسی‌ام', 'عصبانی': 'عصبانی‌ام',
 }
 export const canonicalMoodLabel = (label: unknown): string => {
@@ -87,16 +88,27 @@ export const canonicalMoodLabel = (label: unknown): string => {
 }
 const moodOptionOf = (label: unknown) => MOOD_OPTIONS.find((o) => o.label === canonicalMoodLabel(label))
 
+export const moodLabelsOf = (value: unknown): string[] => {
+  const raw = isRec(value) ? value : {}
+  const listed = Array.isArray(raw.labels) ? raw.labels.map((label) => canonicalMoodLabel(label)).filter(Boolean) : []
+  const labels = [...new Set(listed.length ? listed : [canonicalMoodLabel(raw.label)].filter(Boolean))]
+  return labels.length ? labels : ['ثبت حال']
+}
 export const normalizeMoods = (value: unknown): LocalState['moods'] =>
-  records(value).map((x, i) => ({
-    ...base(x, i),
-    owner: ownerOf(x),
-    creator: ownerOf(x),
-    userId: ownerOf(x),
-    emoji: moodOptionOf(x.label)?.emoji ?? (safeText(x.emoji, '💗') || '💗'),
-    label: canonicalMoodLabel(x.label) || 'ثبت حال',
-    note: safeText(x.note),
-  })) as LocalState['moods']
+  records(value).map((x, i) => {
+    const labels = moodLabelsOf(x)
+    const emojis = labels.map((label) => moodOptionOf(label)?.emoji).filter(Boolean)
+    return {
+      ...base(x, i),
+      owner: ownerOf(x),
+      creator: ownerOf(x),
+      userId: ownerOf(x),
+      emoji: emojis.length ? emojis.join('') : (safeText(x.emoji, '💗') || '💗'),
+      label: labels.join('، '),
+      labels,
+      note: safeText(x.note),
+    }
+  }) as LocalState['moods']
 
 export const normalizePeriodCycles = (value: unknown): PeriodCycle[] =>
   records(value)
@@ -195,6 +207,12 @@ export const formatMoodDate = (v: unknown, language: 'fa' | 'en'): string => {
   } catch { return iso.slice(0, 10) }
 }
 export const moodScore = (label: unknown): number => moodOptionOf(label)?.score ?? 3
+// A check-in can carry several feelings; its score is their average.
+// Legacy single-label records are a one-item list, so they keep their score.
+export const moodRecordScore = (record: unknown): number => {
+  const labels = moodLabelsOf(record)
+  return labels.reduce((sum, label) => sum + moodScore(label), 0) / labels.length
+}
 
 export const moodPeriodRange = (view: 'day' | 'week' | 'month' | 'year', offset = 0) => {
   const now = new Date()
@@ -230,7 +248,7 @@ export const buildMoodTrend = (value: unknown, view: 'day' | 'week' | 'month' | 
     for (const item of latest.values()) {
       const d = new Date(item.createdAt)
       const key = view === 'day' ? 'h:' + d.getHours() : view === 'year' ? 'm:' + d.getMonth() : 'd:' + localDateKey(d)
-      if (key === bucket.key) scores[item.owner === 'Ramin' ? 'Ramin' : 'Kimia'].push((moodScore(item.label) - 1) * 25)
+      if (key === bucket.key) scores[item.owner === 'Ramin' ? 'Ramin' : 'Kimia'].push((moodRecordScore(item) - 1) * 25)
     }
     const avg = (values: number[]) => (values.length ? Math.round(values.reduce((a, b) => a + b, 0) / values.length) : null)
     return { label: bucket.label, kimia: avg(scores.Kimia), ramin: avg(scores.Ramin) }
@@ -255,7 +273,7 @@ export const summarizeMoodRange = (value: unknown, range: { start: Date; end: Da
   }
   return (['Kimia', 'Ramin'] as const).map((owner) => {
     const entries = [...latestByDay.values()].filter((item) => item.owner === owner)
-    const average = entries.length ? entries.reduce((sum, item) => sum + moodScore(item.label), 0) / entries.length : null
+    const average = entries.length ? entries.reduce((sum, item) => sum + moodRecordScore(item), 0) / entries.length : null
     return { owner, days: entries.length, score: average === null ? null : Math.round((average - 1) * 25) }
   })
 }

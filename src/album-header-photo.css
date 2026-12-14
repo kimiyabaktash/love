@@ -63,3 +63,16 @@ html body .app-shell .memory-library .cover-book-snow-house{background-image:var
 /* Book-spine feel for book covers in the one جلد آلبوم gallery */
 html body .app-shell .memory-library .album-cover-choice[class*="cover-book-"]{box-shadow:inset 7px 0 10px -4px rgba(90,50,20,.55),inset -2px 0 4px rgba(255,255,255,.5),0 4px 10px rgba(90,50,70,.18)}
 html body .app-shell .memory-library .album-shelf-cover[class*="cover-book-"]{box-shadow:inset 5px 0 7px -3px rgba(90,50,20,.6),0 2px 6px rgba(90,50,70,.25);border-radius:3px 8px 8px 3px}
+
+/* 1.0.327.0 — سربرگ‌ها کامل و بدون زوم: قاب با نسبت واقعی عکس یکی است.
+   Season/food banners are 3:1 pictures, section headers 3:1, home 1080:309;
+   a taller frame with background-size:cover cropped the sides (zoomed look). */
+html:root:root body .app-shell .memory-library .album-header-banner{aspect-ratio:3/1!important;background-size:100% 100%!important;background-position:center!important;background-repeat:no-repeat!important}
+html:root:root body .app-shell .memory-library .album-header-banner.album-cover-banner{background-size:contain!important;background-position:center!important;background-color:#FFF0F6!important}
+html:root:root body .app-shell .section-art-photo{aspect-ratio:3/1!important;max-height:none!important;background-size:100% 100%!important;background-position:center!important;background-repeat:no-repeat!important}
+html:root:root body .app-shell .section-art-home{aspect-ratio:1080/309!important;max-height:none!important;background-size:100% 100%!important;background-position:center!important;background-repeat:no-repeat!important}
+@media(max-width:620px){
+ html:root:root body .app-shell .memory-library .album-header-banner{aspect-ratio:3/1!important}
+ html:root:root body .app-shell .section-art-photo{aspect-ratio:3/1!important}
+ html:root:root body .app-shell .section-art-home{aspect-ratio:1080/309!important}
+}
