@@ -147,8 +147,18 @@ requestAnimationFrame(() => requestAnimationFrame(() => {
 // further attempt for the whole session. That is how Chrome stayed on the
 // white-header release while a fresh browser was correct.
 let swRegistration: Promise<ServiceWorkerRegistration | undefined> | undefined
-function registerServiceWorker() {
+function registerServiceWorker(scriptVersion?: string) {
   if (!('serviceWorker' in navigator) || !import.meta.env.PROD) return Promise.resolve(undefined)
+  // When the live version is known to differ, register the worker under a
+  // release-scoped URL. GitHub Pages caches sw.js for 600s at the CDN, so
+  // a plain registration.update() can keep discovering the OLD worker for
+  // minutes after a deploy; the versioned URL is a fresh cache key and
+  // discovers the new worker immediately. Same scope, same registration.
+  if (scriptVersion) {
+    return navigator.serviceWorker
+      .register('./sw.js?v=' + encodeURIComponent(scriptVersion), { scope: './', updateViaCache: 'none' })
+      .catch((error) => { console.error('Service worker registration failed:', error); return undefined })
+  }
   swRegistration ??= navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' })
     .then((registration) => {
       const check = () => { registration.update().catch(() => {}) }
@@ -207,9 +217,11 @@ function waitForWorkerActivation(registration: ServiceWorkerRegistration, liveVe
 if (import.meta.env.PROD) {
   let checking = false
   const checkLiveVersion = async () => {
-    // Never compete with (or interrupt) the boot download on a slow link:
-    // update checks start only after the styled app has revealed.
-    if (checking || !navigator.onLine || !document.documentElement.classList.contains('love-ready')) return
+    // Do not wait for the styled reveal: if the old bundle is slow or its
+    // stylesheet hangs, gating on love-ready would also gate the update
+    // that fixes it. The version probe is tiny and the reload still waits
+    // for the new worker to finish installing and activate.
+    if (checking || !navigator.onLine) return
     checking = true
     try {
       const url = new URL('./version.json', window.location.href)
@@ -219,13 +231,14 @@ if (import.meta.env.PROD) {
       const live = await response.json() as { version?: unknown }
       const liveVersion = typeof live.version === 'string' ? live.version : ''
       if (!liveVersion || liveVersion === APP_VERSION) return
-      // Throttle attempts per target version, but never block forever:
-      // if the bundle is still old after a minute, try again.
+      // Throttle attempts per target version, but only briefly: closing
+      // and reopening the app during the download must not leave the old
+      // bundle on screen for a whole minute before the next attempt.
       const key = 'us-update-attempt-' + liveVersion
       const last = Number(localStorage.getItem(key) || 0)
-      if (Date.now() - last < 60000) return
+      if (Date.now() - last < 10000) return
       localStorage.setItem(key, String(Date.now()))
-      const registration = await registerServiceWorker()
+      const registration = await registerServiceWorker(liveVersion)
       if (registration) {
         const activeVersion = await workerVersion(registration.active)
         if (activeVersion !== liveVersion) {

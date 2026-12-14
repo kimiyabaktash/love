@@ -13,7 +13,7 @@ assert.ok(currentCache, 'current cache name found')
 const currentVersionQuery = code.match(/const APP_VERSION = '([^']+)'/)?.[1]?.replace(/\./g, '')
 assert.ok(currentVersionQuery, 'current app version found')
 
-function makeWorld({ failShell = false } = {}) {
+function makeWorld({ failShell = false, oldProfile = true } = {}) {
   const stores = new Map()
   const open = async (name) => {
     if (!stores.has(name)) stores.set(name, new Map())
@@ -36,7 +36,7 @@ function makeWorld({ failShell = false } = {}) {
   old.set(BASE + 'assets/index.js', new Response('OLD-JS'))
   old.set(BASE + 'assets/index.css', new Response('OLD-CSS'))
   old.set(BASE + 'assets/home-love-header.webp.b64.txt', new Response('QkFOTkVS'))
-  stores.set('infinite-love-pwa-v297', old)
+  if (oldProfile) stores.set('infinite-love-pwa-v297', old)
 
   const listeners = {}
   const navigated = []
@@ -49,9 +49,11 @@ function makeWorld({ failShell = false } = {}) {
       matchAll: async () => [{ url: BASE + '?v=' + currentVersionQuery + '&t=1', navigate: async (u) => navigated.push(u) }],
     },
   }
+  const fetched = []
   const fetchMock = async (input) => {
     const url = typeof input === 'string' ? input : input.url
-    if (failShell && url.endsWith('assets/index.css')) return new Response('nope', { status: 503 })
+    fetched.push(url)
+    if (failShell && url.includes('assets/index.css')) return new Response('nope', { status: 503 })
     return new Response('NEW:' + url)
   }
   const sandbox = { self, caches, fetch: fetchMock, URL, Response, console }
@@ -68,7 +70,7 @@ function makeWorld({ failShell = false } = {}) {
     listeners.fetch({ request: { url, method: 'GET', mode }, respondWith: (p) => { result = p }, waitUntil: () => {} })
     return result
   }
-  return { stores, self, fire, doFetch, navigated }
+  return { stores, self, fire, doFetch, navigated, fetched }
 }
 
 // 1) Complete shell: installs, migrates banner, drops old cache, claims,
@@ -98,6 +100,39 @@ function makeWorld({ failShell = false } = {}) {
   assert.equal(w.self.skipped, undefined, 'no skipWaiting on incomplete shell')
   assert.ok(w.stores.has('infinite-love-pwa-v297'), 'old cache preserved')
   console.log('PASS: incomplete download keeps the old complete version')
+}
+
+// 3) Second browser with no previous cache: the release-scoped shell
+//    URLs bypass the 600s GitHub Pages CDN cache, install completes and
+//    navigation serves the new shell immediately.
+{
+  const w = makeWorld({ oldProfile: false })
+  await w.fire('install')
+  await w.fire('activate')
+  const shellFetches = w.fetched.filter((u) => /index\.html|assets\/index\.(js|css)/.test(u))
+  assert.equal(shellFetches.length, 3, 'shell fetched once each')
+  for (const url of shellFetches) {
+    assert.match(url, /[?&]love-release=\d+\.\d+\.\d+\.\d+/, 'release-scoped URL bypasses CDN cache: ' + url)
+  }
+  const nav = await w.doFetch(BASE, 'navigate')
+  assert.match(await nav.text(), /^NEW:/, 'second browser serves new shell')
+  const versioned = await w.doFetch(BASE + 'assets/index.js?v=1.0.312.0')
+  assert.match(await versioned.text(), /^NEW:/, 'versioned asset URL hits the shell cache')
+  console.log('PASS: second browser installs the new shell via release URLs')
+}
+
+// 4) Page-side watchdog guards: versioned worker registration on a live
+//    version mismatch, no love-ready gate, short retry throttle, and
+//    versioned asset URLs in the built HTML.
+{
+  const main = fs.readFileSync(new URL('../src/main.tsx', import.meta.url), 'utf8')
+  assert.match(main, /register\('\.\/sw\.js\?v=' \+ encodeURIComponent\(scriptVersion\)/, 'versioned sw registration')
+  assert.match(main, /registerServiceWorker\(liveVersion\)/, 'watchdog registers the live release worker')
+  assert.doesNotMatch(main, /classList\.contains\('love-ready'\)\) return/, 'update check not gated on reveal')
+  assert.match(main, /Date\.now\(\) - last < 10000/, 'short retry throttle')
+  const vite = fs.readFileSync(new URL('../vite.config.ts', import.meta.url), 'utf8')
+  assert.match(vite, /assets\\\/index\\\.\(\?:js\|css\)/, 'asset URLs versioned in HTML')
+  console.log('PASS: page watchdog discovers the new worker without CDN delay')
 }
 
 console.log('PWA update simulation passed')

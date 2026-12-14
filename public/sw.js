@@ -1,4 +1,4 @@
-/* Infinite Love PWA service worker — v1.0.311.0
+/* Infinite Love PWA service worker — v1.0.312.0
  * Cache-first ONLY from this release's cache. The previous worker fell
  * back to caches.match() across every old cache and activated even when
  * warming the new shell had failed, so Chrome could keep serving the
@@ -9,8 +9,8 @@
  * artificial timeout, so a slow connection is never bounced into a
  * recovery loop. Nothing here touches localStorage/IndexedDB.
  */
-const CACHE_NAME = 'infinite-love-pwa-v311';
-const APP_VERSION = '1.0.311.0';
+const CACHE_NAME = 'infinite-love-pwa-v312';
+const APP_VERSION = '1.0.312.0';
 const APP_BASE = new URL('./', self.registration.scope);
 const assetUrl = (path) => new URL(path, APP_BASE).toString();
 const SHELL_ASSETS = [
@@ -39,22 +39,41 @@ async function cacheSuccessful(cache, key, response) {
   return response;
 }
 
+function releaseUrl(url) {
+  // GitHub Pages serves index/JS/CSS/sw.js with max-age=600 and the asset
+  // names are stable, so a plain no-store fetch can still be answered by a
+  // stale CDN edge for minutes after a deploy (1.0.311.0 was live at
+  // 09:16:55Z and the phone still saw the old release at 09:19Z). A
+  // release-scoped query is a different CDN cache key, so the new shell
+  // is fetched from the origin immediately; it is stored under the
+  // canonical URL below.
+  const fresh = new URL(url);
+  fresh.searchParams.set('love-release', APP_VERSION);
+  return fresh.toString();
+}
+
 async function fetchFresh(url) {
-  const response = await fetch(url, { cache: 'no-store', credentials: 'same-origin' });
+  const response = await fetch(releaseUrl(url), {
+    cache: 'no-store',
+    credentials: 'same-origin',
+    headers: { 'Cache-Control': 'no-cache' },
+  });
   if (!response.ok) throw new Error('fresh fetch failed: ' + response.status + ' ' + url);
   return response;
 }
 
 async function warmAppShell(cache) {
-  // Essential shell first, one file at a time and with no artificial
+  // Essential shell in parallel (the JS+CSS are ~2.6MB together; on a
+  // slow link a sequential download keeps the old release on screen and
+  // closing the browser aborts the install) and with no artificial
   // timeout. Any failure rejects installation: the old worker keeps
   // serving its complete version and the browser retries the update on
   // the next check, instead of a half-installed worker claiming clients
   // and falling back to stale caches.
-  for (const url of SHELL_ASSETS) {
+  await Promise.all(SHELL_ASSETS.map(async (url) => {
     const response = await fetchFresh(url);
     await cacheSuccessful(cache, url, response);
-  }
+  }));
   await Promise.all(EXTRA_ASSETS.map(async (url) => {
     try {
       const response = await fetchFresh(url);
@@ -162,9 +181,10 @@ self.addEventListener('fetch', (event) => {
     // banner files bypass the HTTP cache so a stale copy cannot win.
     const fresh = isNavigate || isShellUrl(cacheKey) || /\.webp\.b64\.txt$/.test(url.pathname);
     try {
-      const response = await fetch(fresh ? cacheKey : request, {
+      const response = await fetch(fresh ? releaseUrl(cacheKey) : request, {
         cache: fresh ? 'no-store' : 'default',
         credentials: 'same-origin',
+        headers: fresh ? { 'Cache-Control': 'no-cache' } : undefined,
       });
       if (response.ok) {
         await cacheSuccessful(cache, cacheKey, response);
@@ -172,7 +192,7 @@ self.addEventListener('fetch', (event) => {
       }
       // A 404 during a Pages deploy swap gets one direct retry.
       if (response.status === 404 && !isNavigate) {
-        const retry = await fetch(cacheKey, { cache: 'no-store', credentials: 'same-origin' });
+        const retry = await fetch(releaseUrl(cacheKey), { cache: 'no-store', credentials: 'same-origin', headers: { 'Cache-Control': 'no-cache' } });
         if (retry.ok) {
           await cacheSuccessful(cache, cacheKey, retry);
           return retry;
