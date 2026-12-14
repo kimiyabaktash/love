@@ -1,4 +1,4 @@
-/* Infinite Love PWA service worker — v1.0.319.0
+/* Infinite Love PWA service worker — v1.0.320.0
  * Rescue release for profiles stuck on old bundles (Kiwi on 1.0.298.0,
  * Chrome on 1.0.310.0 while 1.0.312.0 was live).
  *
@@ -24,8 +24,8 @@
  * Nothing here touches localStorage/IndexedDB (data, stickers,
  * permissions, sync).
  */
-const CACHE_NAME = 'infinite-love-pwa-v319';
-const APP_VERSION = '1.0.319.0';
+const CACHE_NAME = 'infinite-love-pwa-v320';
+const APP_VERSION = '1.0.320.0';
 const APP_BASE = new URL('./', self.registration.scope);
 const assetUrl = (path) => new URL(path, APP_BASE).toString();
 const SHELL_ASSETS = [

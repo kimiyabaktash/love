@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import SectionArt from './SectionArt'
+import { loadWeatherArt } from './weather-assets'
 import { WORLD_LAND_PATH, IRAN_PATH, CANADA_PATH, mapProject } from './world-map'
 import {
   DEFAULT_CITIES, PRAYER_LABELS, PRAYER_METHODS, SEASON_LABELS, bearingDeg, cityDateKey,
   compassLabel, dayPhase, DAY_PHASE_ICON, fetchWeather, fmtClock, haversineKm, minutesOfDayIn, moonPhase,
   moonRiseSet, nextPrayer, prayerTimes, searchCities, seasonInfo, sunArc, tzOffsetMinutes,
-  upcomingSeasonalDays, weatherLabel, weatherScene,
+  upcomingSeasonalDays, weatherArtKey, weatherLabel, weatherScene,
   type DayPhase, type PrayerMethod, type SkyCity, type WeatherNow, type WeatherScene,
 } from './sky-love'
 
@@ -62,64 +63,15 @@ function useWeather(city: SkyCity) {
   return { weather, error, stale }
 }
 
-// Weather scene painted behind a city card's text: the picture follows the
-// city's real weather (sunny, cloudy, rain, snow, fog, storm) and its own
-// day/night phase. Decor only — aria-hidden and pointer-events none in CSS.
+// Watercolor scene behind a city card's text: the picture follows the
+// city's real weather and its own day/night phase, loaded lazily like the
+// header banners; the phase gradient shows until the art arrives.
 const sceneOf = (w: WeatherNow | null): WeatherScene | null => w ? weatherScene(w.code, w.temp) : null
-const sceneClass = (w: WeatherNow | null) => { const sc = sceneOf(w); return sc ? ' sky-weather-' + sc : '' }
-function WeatherSceneArt({ scene, phase }: { scene: WeatherScene | null; phase: DayPhase }) {
-  if (!scene) return null
-  const night = phase === 'night'
-  const cloud = night ? 'rgba(205,218,255,.30)' : 'rgba(255,255,255,.90)'
-  const cloudShade = night ? 'rgba(160,178,230,.24)' : 'rgba(226,242,255,.82)'
-  const rain = night ? 'rgba(175,220,255,.60)' : 'rgba(64,138,198,.48)'
-  const clouds = (ys: number[]) => ys.map((y, i) => (
-    <g key={i} fill={i % 2 ? cloudShade : cloud}>
-      <ellipse cx={i % 2 ? 238 : 62} cy={y} rx="52" ry="17" />
-      <ellipse cx={i % 2 ? 214 : 88} cy={y - 10} rx="34" ry="15" />
-      <ellipse cx={i % 2 ? 264 : 38} cy={y - 6} rx="30" ry="13" />
-      <ellipse cx="150" cy={y + 4} rx="44" ry="14" />
-    </g>
-  ))
-  const rainLines = (count: number) => Array.from({ length: count }, (_, i) => {
-    const x = 18 + (i * 37) % 272; const y = 34 + (i * 29) % 112
-    return <line key={i} x1={x} y1={y} x2={x - 7} y2={y + 19} stroke={rain} strokeWidth="2.4" strokeLinecap="round" />
-  })
-  const pine = (x: number, y: number, scale: number) => (
-    <g key={x} transform={`translate(${x} ${y}) scale(${scale})`}>
-      <rect x="-3" y="8" width="6" height="14" rx="2" fill="#7a5a44" />
-      <path d="M0 -38 L14 -10 L7 -10 L18 10 L-18 10 L-7 -10 L-14 -10 Z" fill={night ? '#2f5d6b' : '#5f9ea8'} />
-      <path d="M0 -38 L9 -20 L-9 -20 Z M-13 -4 L13 -4 L17 6 L-17 6 Z" fill="rgba(255,255,255,.88)" />
-    </g>
-  )
-  return (
-    <svg className={'sky-weather-art sky-weather-art-' + scene} viewBox="0 0 300 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      {scene === 'clear' && (night
-        ? <g fill="#ffffff">{[[36,30],[84,18],[150,26],[216,16],[264,34],[58,66],[244,72]].map(([x,y],i)=><circle key={i} cx={x} cy={y} r={i%2?1.8:2.5} opacity=".9" />)}</g>
-        : clouds([30]))}
-      {scene === 'cloudy' && clouds([34, 158])}
-      {(scene === 'rain' || scene === 'storm') && <>{clouds([30])}{rainLines(scene === 'storm' ? 12 : 18)}</>}
-      {scene === 'storm' && <polygon points="152,54 132,96 149,96 137,132 174,88 155,88 170,54" fill="#ffd43b" stroke="#f08c00" strokeWidth="2" strokeLinejoin="round" opacity=".92" />}
-      {scene === 'fog' && <g fill={night ? 'rgba(220,228,255,.30)' : 'rgba(255,255,255,.62)'}>
-        {[42, 78, 114, 150].map((y, i) => <rect key={y} x={i % 2 ? 52 : 18} y={y} width="230" height="17" rx="8.5" />)}
-      </g>}
-      {scene === 'snow' && <>
-        {night
-          ? <g><circle cx="150" cy="26" r="13" fill="#fff4d6" opacity=".95" /><circle cx="157" cy="21" r="11" fill="#2b3d6e" opacity=".9" /></g>
-          : <g><circle cx="150" cy="26" r="15" fill="#ffd43b" opacity=".95" /><circle cx="150" cy="26" r="23" fill="none" stroke="rgba(255,212,59,.45)" strokeWidth="5" /></g>}
-        {clouds([42])}
-        <g fill="#ffffff">{Array.from({ length: 26 }, (_, i) => {
-          const x = 12 + (i * 43) % 282; const y = 16 + (i * 31) % 128
-          return i % 4 === 0
-            ? <text key={i} x={x} y={y} fontSize="13" textAnchor="middle" opacity=".95">❄</text>
-            : <circle key={i} cx={x} cy={y} r={i % 3 ? 2.1 : 3.1} opacity=".92" />
-        })}</g>
-        <path d="M0 156 Q58 140 118 152 T300 148 V180 H0 Z" fill="rgba(255,255,255,.94)" />
-        <path d="M0 168 Q80 154 160 164 T300 162 V180 H0 Z" fill="rgba(232,246,255,.96)" />
-        {pine(34, 150, 1)}{pine(66, 158, .72)}{pine(96, 164, .55)}{pine(268, 150, 1.05)}{pine(234, 160, .68)}{pine(204, 164, .55)}
-      </>}
-    </svg>
-  )
+const artKeyOf = (w: WeatherNow | null, phase: DayPhase) => weatherArtKey(sceneOf(w), phase)
+const artClass = (w: WeatherNow | null, phase: DayPhase) => ' sky-art-' + artKeyOf(w, phase)
+function useWeatherArt(keys: string[]) {
+  const joined = keys.join(',')
+  useEffect(() => { joined.split(',').filter(Boolean).forEach(loadWeatherArt) }, [joined])
 }
 
 export function SkyHomeCard({ language, onOpen }: { language: 'fa' | 'en'; onOpen: () => void }) {
@@ -133,14 +85,14 @@ export function SkyHomeCard({ language, onOpen }: { language: 'fa' | 'en'; onOpe
   const next = cities.map((city, i) => nextPrayer(prayerTimes(city, methods[i], now), minutesOfDayIn(city.tz, now)))
   const nearest = next[0].inMinutes <= next[1].inMinutes ? 0 : 1
   const phases = cities.map((city, i) => dayPhase(prayerTimes(city, methods[i], now), minutesOfDayIn(city.tz, now)))
+  useWeatherArt(cities.map((_city, i) => artKeyOf(weathers[i], phases[i])))
   const clock = (tz: string) => new Intl.DateTimeFormat(fa ? 'fa-IR' : 'en-CA', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: tz }).format(now)
   return (
     <button type="button" className="sky-home-card" onClick={onOpen} aria-label={fa ? 'آسمان عشق؛ ساعت و هوای هر دو نفر' : 'Sky of Love; time and weather for both'}>
       <span className="sky-home-title"><span aria-hidden="true">☀️🌙</span> {fa ? 'آسمان عشق' : 'Sky of Love'}</span>
       <span className="sky-home-cities">
         {cities.map((city, i) => (
-          <span key={city.id + i} className={'sky-home-city sky-phase-' + phases[i] + sceneClass(weathers[i]) + ' ' + (i === 0 ? 'is-kimia' : 'is-ramin')}>
-            <WeatherSceneArt scene={sceneOf(weathers[i])} phase={phases[i]} />
+          <span key={city.id + i} className={'sky-home-city sky-phase-' + phases[i] + artClass(weathers[i], phases[i]) + ' ' + (i === 0 ? 'is-kimia' : 'is-ramin')}>
             <small>{i === 0 ? '🩷' : '🩵'} {fa ? city.nameFa : city.nameEn} <span aria-hidden="true">{DAY_PHASE_ICON[phases[i]]}{phases[i] === 'night' ? '⭐' : ''}</span></small>
             <b>{clock(city.tz)}</b>
             <small>{weathers[i] ? weatherLabel(weathers[i]!.code, fa).icon + ' ' + faNum(weathers[i]!.temp, fa) + '° ' + weatherLabel(weathers[i]!.code, fa).label : (fa ? 'هوای امروز…' : "Today's weather…")}</small>
@@ -243,6 +195,7 @@ export default function SkyLove({ language, profile }: Props) {
     }, 60)
   }
 
+  useWeatherArt(cities.map((city, i) => artKeyOf(weathers[i].weather, dayPhase(times[i], minutesOfDayIn(city.tz, now)))))
   const clock = (tz: string) => new Intl.DateTimeFormat(fa ? 'fa-IR' : 'en-CA', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: tz }).format(now)
   const dateLine = (tz: string) => {
     const persian = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: tz }).format(now)
@@ -310,8 +263,7 @@ export default function SkyLove({ language, profile }: Props) {
         {cities.map((city, i) => {
           const w = weathers[i]; const t = times[i]; const arc = sunArc(t, minutesOfDayIn(city.tz, now)); const phase = dayPhase(t, minutesOfDayIn(city.tz, now))
           return (
-            <article key={city.id + i} className={'sky-city sky-phase-' + phase + sceneClass(w.weather) + ' ' + (i === 0 ? 'is-kimia' : 'is-ramin') + (arc.isDay ? ' is-day' : ' is-night')}>
-              <WeatherSceneArt scene={sceneOf(w.weather)} phase={phase} />
+            <article key={city.id + i} className={'sky-city sky-phase-' + phase + artClass(w.weather, phase) + ' ' + (i === 0 ? 'is-kimia' : 'is-ramin') + (arc.isDay ? ' is-day' : ' is-night')}>
               <header>
                 <span>{i === 0 ? '🩷' : '🩵'} {fa ? city.nameFa : city.nameEn} <span aria-hidden="true">{DAY_PHASE_ICON[dayPhase(t, minutesOfDayIn(city.tz, now))]}{dayPhase(t, minutesOfDayIn(city.tz, now)) === 'night' ? '⭐' : ''}</span></span>
                 <button type="button" className="sky-change-city" onClick={() => openCitySearch(i as 0 | 1)}>{tr('تغییر شهر', 'Change city')}</button>
@@ -513,8 +465,7 @@ export default function SkyLove({ language, profile }: Props) {
         {cities.map((city, i) => {
           const t = times[i]; const arc = sunArc(t, minutesOfDayIn(city.tz, now)); const phase = dayPhase(t, minutesOfDayIn(city.tz, now)); const w = weathers[i]
           return (
-            <article key={city.id + i} className={'sky-city sky-phase-' + phase + sceneClass(w.weather) + ' ' + (i === 0 ? 'is-kimia' : 'is-ramin') + (arc.isDay ? ' is-day' : ' is-night')}>
-              <WeatherSceneArt scene={sceneOf(w.weather)} phase={phase} />
+            <article key={city.id + i} className={'sky-city sky-phase-' + phase + artClass(w.weather, phase) + ' ' + (i === 0 ? 'is-kimia' : 'is-ramin') + (arc.isDay ? ' is-day' : ' is-night')}>
               <header><span>{i === 0 ? '🩷' : '🩵'} {fa ? city.nameFa : city.nameEn} <span aria-hidden="true">{DAY_PHASE_ICON[dayPhase(t, minutesOfDayIn(city.tz, now))]}</span></span><span>{clock(city.tz)}</span></header>
               <h4 className="sky-sun-title">🌅 {tr('طلوع و غروب', 'Sunrise & sunset')} {fa ? city.nameFa : city.nameEn}</h4>
               <div className="sky-arc" aria-label={tr('قوس خورشید و ماه', 'Sun and moon arc')}>

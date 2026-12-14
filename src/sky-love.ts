@@ -49,6 +49,20 @@ export const weatherScene = (code: number, temp?: number): WeatherScene | null =
   return null
 }
 
+export type WeatherArtKey = 'clear-day'|'clear-night'|'cloudy-day'|'cloudy-night'|'rain-day'|'rain-night'|'snow-day'|'snow-night'|'fog'|'storm'|'dawn'|'dusk'
+// Watercolor background for a city card: real weather first, then the
+// city's own phase. Dawn/dusk art shows for clear/cloudy skies; rain,
+// snow, fog and storm keep their own scene in day/night variants.
+export const weatherArtKey = (scene: WeatherScene | null, phase: DayPhase): WeatherArtKey => {
+  if (scene === 'fog') return 'fog'
+  if (scene === 'storm') return 'storm'
+  if (scene === 'rain' || scene === 'snow') return (scene + (phase === 'night' || phase === 'dusk' ? '-night' : '-day')) as WeatherArtKey
+  if (phase === 'dawn') return 'dawn'
+  if (phase === 'dusk') return 'dusk'
+  if (scene === 'cloudy') return phase === 'night' ? 'cloudy-night' : 'cloudy-day'
+  return phase === 'night' ? 'clear-night' : 'clear-day'
+}
+
 export async function fetchWeather(city: SkyCity): Promise<WeatherNow> {
   const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + city.lat + '&longitude=' + city.lon +
     '&current=temperature_2m,apparent_temperature,weather_code,is_day' +

@@ -336,3 +336,35 @@ html:root body .app-shell :is(.sky-home-city,.sky-city).sky-phase-night.sky-weat
 html:root body .app-shell :is(.sky-home-city,.sky-city).sky-phase-day.sky-weather-storm{background:linear-gradient(160deg,#93aed6 0%,#b8cbe8 52%,#e2eaf6 100%)!important}
 html:root body .app-shell :is(.sky-home-city,.sky-city):is(.sky-phase-dawn,.sky-phase-dusk).sky-weather-storm{background:linear-gradient(160deg,#a89cc8 0%,#d9b8cc 55%,#f0cfc0 100%)!important}
 html:root body .app-shell :is(.sky-home-city,.sky-city).sky-phase-night.sky-weather-storm{background:linear-gradient(160deg,#1b2748 0%,#2c3560 55%,#453a63 100%)!important}
+
+/* 1.0.320: watercolor weather scenes like the section headers replace the
+   cartoon SVG art. The picture is a lazy-loaded background (phase gradient
+   until it arrives / if it fails) with one soft readability veil; the old
+   pseudo-element sun/moon/cloud decor is gone. */
+html:root:root body .app-shell :is(.sky-home-city,.sky-city)[class*="sky-phase-"]::before,
+html:root:root body .app-shell :is(.sky-home-city,.sky-city)[class*="sky-phase-"]::after{content:none!important;background:none!important}
+html:root:root body .app-shell :is(.sky-home-city,.sky-city)[class*="sky-art-"]{background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}
+html:root:root body .app-shell :is(.sky-home-city,.sky-city).sky-art-clear-day{background-image:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.06) 55%,rgba(255,244,250,.28)),var(--wx-clear-day,none),linear-gradient(160deg,#7dd3fc,#e0f6ff)!important}
+html:root:root body .app-shell :is(.sky-home-city,.sky-city).sky-art-cloudy-day{background-image:linear-gradient(180deg,rgba(255,255,255,.36),rgba(255,255,255,.08) 55%,rgba(255,244,250,.30)),var(--wx-cloudy-day,none),linear-gradient(160deg,#9fd3ee,#eaf6ff)!important}
+html:root:root body .app-shell :is(.sky-home-city,.sky-city).sky-art-rain-day{background-image:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,.10) 55%,rgba(240,249,255,.32)),var(--wx-rain-day,none),linear-gradient(160deg,#a9cfe8,#e6f2fa)!important}
+html:root:root body .app-shell :is(.sky-home-city,.sky-city).sky-art-snow-day{background-image:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.06) 55%,rgba(255,255,255,.30)),var(--wx-snow-day,none),linear-gradient(160deg,#a8dcff,#ffffff)!important}
+html:root:root body .app-shell :is(.sky-home-city,.sky-city).sky-art-fog{background-image:linear-gradient(180deg,rgba(255,255,255,.40),rgba(255,255,255,.12) 55%,rgba(255,248,250,.34)),var(--wx-fog,none),linear-gradient(160deg,#f0d9e2,#eef4f8)!important}
+html:root:root body .app-shell :is(.sky-home-city,.sky-city).sky-art-dawn{background-image:linear-gradient(180deg,rgba(255,250,240,.34),rgba(255,255,255,.05) 55%,rgba(255,240,246,.28)),var(--wx-dawn,none),linear-gradient(160deg,#ffd6e7,#fff0c2)!important}
+html:root:root body .app-shell :is(.sky-home-city,.sky-city).sky-art-dusk{background-image:linear-gradient(180deg,rgba(255,248,238,.30),rgba(255,255,255,.04) 55%,rgba(255,238,246,.26)),var(--wx-dusk,none),linear-gradient(160deg,#ffd9a8,#cdbcf5)!important}
+html:root:root body .app-shell :is(.sky-home-city,.sky-city).sky-art-clear-night{background-image:linear-gradient(180deg,rgba(13,22,48,.42),rgba(13,22,48,.14) 55%,rgba(13,22,48,.38)),var(--wx-clear-night,none),linear-gradient(160deg,#16294d,#43356e)!important}
+html:root:root body .app-shell :is(.sky-home-city,.sky-city).sky-art-cloudy-night{background-image:linear-gradient(180deg,rgba(13,22,48,.44),rgba(13,22,48,.16) 55%,rgba(13,22,48,.40)),var(--wx-cloudy-night,none),linear-gradient(160deg,#24365e,#4a4470)!important}
+html:root:root body .app-shell :is(.sky-home-city,.sky-city).sky-art-rain-night{background-image:linear-gradient(180deg,rgba(13,22,48,.44),rgba(13,22,48,.16) 55%,rgba(13,22,48,.40)),var(--wx-rain-night,none),linear-gradient(160deg,#1d2f52,#3d3a63)!important}
+html:root:root body .app-shell :is(.sky-home-city,.sky-city).sky-art-snow-night{background-image:linear-gradient(180deg,rgba(13,22,48,.40),rgba(13,22,48,.12) 55%,rgba(13,22,48,.36)),var(--wx-snow-night,none),linear-gradient(160deg,#1e3460,#5a6390)!important}
+html:root:root body .app-shell :is(.sky-home-city,.sky-city).sky-art-storm{background-image:linear-gradient(180deg,rgba(20,28,58,.40),rgba(20,28,58,.14) 55%,rgba(20,28,58,.38)),var(--wx-storm,none),linear-gradient(160deg,#1b2748,#453a63)!important}
+/* Storm art is a dark sky even by day: its text goes warm white like night. */
+html:root:root body .app-shell .sky-home-card .sky-home-city.sky-art-storm :is(small,b,span){color:#fff8ec!important;-webkit-text-fill-color:#fff8ec!important;opacity:1!important;text-shadow:0 1px 6px rgba(10,16,40,.6)}
+html:root:root body .app-shell .sky-city.sky-art-storm :is(header,.sky-clock,.sky-date,.sky-sun-title,h4){color:#fff8ec!important;-webkit-text-fill-color:#fff8ec!important;opacity:1!important;text-shadow:0 1px 6px rgba(10,16,40,.55)}
+html:root:root body .app-shell .sky-city.sky-art-storm .sky-weather-now{background:rgba(13,22,48,.48);border:1px solid rgba(255,248,236,.28)}
+html:root:root body .app-shell .sky-city.sky-art-storm .sky-weather-now :is(b,span,small){color:#fff8ec!important;-webkit-text-fill-color:#fff8ec!important;opacity:1!important}
+html:root:root body .app-shell .sky-city.sky-art-storm :is(.sky-hourly,.sky-daily) span{background:rgba(13,22,48,.45);border:1px solid rgba(255,248,236,.18)}
+html:root:root body .app-shell .sky-city.sky-art-storm :is(.sky-hourly,.sky-daily) :is(small,b){color:#fff8ec!important;-webkit-text-fill-color:#fff8ec!important;opacity:1!important}
+html:root:root body .app-shell .sky-city.sky-art-storm .sky-arc{background:rgba(13,22,48,.38);border:1px solid rgba(255,248,236,.18)}
+html:root:root body .app-shell .sky-city.sky-art-storm .sky-arc :is(.sky-arc-labels span,p){color:#fff8ec!important;-webkit-text-fill-color:#fff8ec!important;opacity:1!important}
+/* Soft halo keeps day text readable over the painting without hiding it. */
+html:root:root body .app-shell .sky-home-card .sky-home-city:is(.sky-phase-day,.sky-phase-dawn,.sky-phase-dusk):not(.sky-art-storm) :is(small,b){text-shadow:0 1px 8px rgba(255,255,255,.85),0 0 3px rgba(255,255,255,.9)}
+html:root:root body .app-shell .sky-city:is(.sky-phase-day,.sky-phase-dawn,.sky-phase-dusk):not(.sky-art-storm) :is(header,.sky-clock,.sky-date,.sky-sun-title){text-shadow:0 1px 8px rgba(255,255,255,.85),0 0 3px rgba(255,255,255,.9)}
