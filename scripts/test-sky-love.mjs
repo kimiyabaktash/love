@@ -115,4 +115,20 @@ assert.equal(sky.dayPhase(ti, 12 * 60 + 30), 'day')
 assert.equal(sky.dayPhase(ti, ti.sunset), 'dusk')
 assert.equal(sky.dayPhase(ti, 2 * 60), 'night')
 assert.ok(skyTsx.includes('sky-phase-') && skyTsx.includes('DAY_PHASE_ICON'), 'living day/night phase wiring')
+// Living sky backgrounds: stars + moon at night, clouds + sun by day,
+// soft clouds + low sun at dawn/dusk, decor behind text, readable night text.
+for (const phase of ['night', 'day', 'dawn', 'dusk']) {
+  assert.ok(css.includes(`.sky-home-city.sky-phase-${phase}::before`) && css.includes(`.sky-city.sky-phase-${phase}::before`), phase + ' sky decor on home + city cards')
+  assert.ok(css.includes(`.sky-home-city.sky-phase-${phase}::after`) && css.includes(`.sky-city.sky-phase-${phase}::after`), phase + ' sun/moon on home + city cards')
+}
+assert.ok(css.includes('radial-gradient(1.6px 1.6px at 8% 18%,#ffffff'), 'night stars scattered in background')
+assert.ok(css.includes('rgba(255,244,214,.95)'), 'night moon glow')
+assert.ok(css.includes('radial-gradient(46px 17px at 14% 22%,rgba(255,255,255,.92)'), 'day clouds in background')
+assert.ok(css.includes('#ffd43b'), 'day sun')
+assert.ok(css.includes('#ffb35c') && css.includes('#ff9e5e'), 'dawn/dusk low sun')
+assert.ok(css.includes('pointer-events:none') && css.includes('z-index:1'), 'sky decor behind text')
+assert.ok(css.includes('.sky-home-city.sky-phase-night :is(small,b,span){color:#fff8ec!important;-webkit-text-fill-color:#fff8ec!important'), 'home night text warm white, not dimmed')
+assert.ok(css.includes('.sky-city.sky-phase-night .sky-weather-now :is(b,span,small){color:#fff8ec!important'), 'city night weather text readable')
+assert.ok(css.includes('.sky-city.sky-phase-night :is(.sky-hourly,.sky-daily) :is(small,b){color:#fff8ec!important'), 'city night forecast text readable')
+assert.ok(css.includes(':is(.sky-phase-day,.sky-phase-dawn,.sky-phase-dusk) small{color:#5b2340!important'), 'day/dawn/dusk home text dark and readable')
 console.log('PASS: sky-love (weather, prayer, arc, compass, call windows, wiring)')
