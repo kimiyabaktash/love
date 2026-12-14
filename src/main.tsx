@@ -98,6 +98,7 @@ import './period-care-v2.css'
 import './dual-date-picker.css'
 import './work-event-compact.css'
 import './library-fit.css'
+import './sky-love.css'
 
 class GlobalBoundary extends Component<{children:ReactNode},{failed:boolean;detail:string}>{
   state={failed:false,detail:''}

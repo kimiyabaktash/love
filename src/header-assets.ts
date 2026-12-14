@@ -1,7 +1,7 @@
 // Header banners ship as base64 text (binary files cannot ride the
 // snapshot publish path, which left them 404 on Pages). They load after
 // boot, home first, so first paint stays light on slow networks.
-const HEADERS = ["home-love-header", "food-love-header", "header-activity", "header-calendar", "header-dreams", "header-fun", "header-future", "header-gifts", "header-know", "header-letters", "header-library", "header-money", "header-mood", "header-peace", "header-settings", "header-shopping", "header-special", "header-trips", "season-autumn", "season-spring", "season-summer", "season-winter"]
+const HEADERS = ["home-love-header", "food-love-header", "header-activity", "header-calendar", "header-dreams", "header-fun", "header-future", "header-gifts", "header-know", "header-letters", "header-library", "header-money", "header-mood", "header-peace", "header-settings", "header-shopping", "header-sky", "header-special", "header-trips", "season-autumn", "season-spring", "season-summer", "season-winter"]
 async function loadOne(name: string) {
   try {
     const res = await fetch(`./assets/${name}.webp.b64.txt`, { cache: 'no-cache' })

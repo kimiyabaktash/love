@@ -1,0 +1,95 @@
+// «آسمان عشق»: sky math (weather codes, prayer times, sun arc, distance,
+// bearing, best-call) + wiring (tab replaces alerts, home bell/card, banner).
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, readFileSync, existsSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import assert from 'node:assert'
+
+const out = mkdtempSync(join(tmpdir(), 'sky-love-test-'))
+execFileSync(join(process.cwd(), 'node_modules/.bin/tsc'),
+  ['src/sky-love.ts', '--module', 'esnext', '--moduleResolution', 'bundler',
+   '--target', 'es2022', '--outDir', out], { stdio: 'inherit' })
+const sky = await import(join(out, 'sky-love.js'))
+const [isfahan, regina] = sky.DEFAULT_CITIES
+const at = new Date('2026-12-14T09:00:00Z') // 12:30 Tehran, 03:00 Regina
+
+// Weather codes map to Persian labels/icons, unknown codes stay honest.
+assert.equal(sky.weatherLabel(0, true).label, 'آفتابی')
+assert.equal(sky.weatherLabel(71, true).icon, '❄️')
+assert.equal(sky.weatherLabel(95, false).label, 'Thunderstorm')
+assert.ok(sky.weatherLabel(1234, true).label.length > 0)
+
+// Clock / timezone difference: Tehran UTC+3:30, Regina UTC-6 in December.
+assert.equal(sky.tzOffsetMinutes('Asia/Tehran', at), 210)
+assert.equal(sky.tzOffsetMinutes('America/Regina', at), -360)
+assert.equal(Math.abs(sky.tzOffsetMinutes(isfahan.tz, at) - sky.tzOffsetMinutes(regina.tz, at)) / 60, 9.5)
+assert.equal(sky.fmtClock(12 * 60 + 30), '12:30')
+assert.equal(sky.fmtClock(-30), '23:30')
+
+// Prayer times: sane ordering and ranges for both cities/methods.
+for (const [city, method] of [[isfahan, 'tehran'], [regina, 'isna']]) {
+  const t = sky.prayerTimes(city, method, at)
+  for (const k of ['fajr', 'sunrise', 'dhuhr', 'sunset', 'maghrib', 'isha', 'midnight'])
+    assert.ok(Number.isFinite(t[k]) && t[k] >= 0 && t[k] < 1440, `${city.id} ${k} in range`)
+  assert.ok(t.fajr < t.sunrise && t.sunrise < t.dhuhr && t.dhuhr < t.sunset, `${city.id} day order`)
+  assert.ok(t.maghrib >= t.sunset && t.isha > t.maghrib, `${city.id} evening order`)
+  const arc = sky.sunArc(t, sky.minutesOfDayIn(city.tz, at))
+  assert.ok(arc.dayLength > 480 && arc.dayLength < 960, `${city.id} December day length sane`)
+  assert.ok(arc.progress >= 0 && arc.progress <= 1)
+}
+// Isfahan mid-December: sunrise ~07:00, sunset ~17:00 local (wide tolerance).
+const ti = sky.prayerTimes(isfahan, 'tehran', at)
+assert.ok(ti.sunrise > 6 * 60 && ti.sunrise < 8 * 60, 'Isfahan sunrise ~07:00, got ' + sky.fmtClock(ti.sunrise))
+assert.ok(ti.sunset > 16 * 60 && ti.sunset < 18 * 60, 'Isfahan sunset ~17:00, got ' + sky.fmtClock(ti.sunset))
+// Tehran method: maghrib is after sunset (4.5°), unlike ISNA.
+assert.ok(ti.maghrib > ti.sunset + 5, 'Tehran maghrib after sunset')
+const tr2 = sky.prayerTimes(regina, 'isna', at)
+assert.ok(Math.abs(tr2.maghrib - tr2.sunset) < 1, 'ISNA maghrib equals sunset')
+
+// Next prayer wraps to tomorrow and counts down correctly.
+const next = sky.nextPrayer(ti, 12 * 60 + 30)
+assert.equal(next.key, 'sunset'); assert.ok(next.inMinutes > 0 && !next.tomorrow)
+const late = sky.nextPrayer(ti, 23 * 60 + 59)
+assert.ok(late.tomorrow && late.inMinutes > 0, 'late night wraps to tomorrow')
+
+// Distance / bearing Isfahan -> Regina: ~9,600 km, roughly northwest.
+const dist = sky.haversineKm(isfahan, regina)
+assert.ok(dist > 9000 && dist < 10500, 'distance sane: ' + Math.round(dist))
+const bearing = sky.bearingDeg(isfahan, regina)
+assert.ok(bearing > 300 && bearing < 360, 'Regina is northwest of Isfahan: ' + Math.round(bearing))
+assert.ok(['شمال','شمال‌غربی'].includes(sky.compassLabel(bearing, true)), 'compass label north/northwest')
+const back = sky.bearingDeg(regina, isfahan)
+assert.ok(back > 0 && back < 90, 'Isfahan is northeast of Regina: ' + Math.round(back))
+
+// Best-call windows land in waking hours on both sides.
+const windows = sky.bestCallWindows(isfahan, regina, at)
+assert.ok(windows.length >= 1 && windows.length <= 3)
+for (const w of windows) {
+  assert.ok(w.startA >= 480 && w.startA <= 1320 && w.startB >= 480 && w.startB <= 1320)
+  assert.ok(w.inMinutes > 0)
+}
+
+// --- wiring ---------------------------------------------------------------
+const app = readFileSync('src/App.tsx', 'utf8')
+assert.ok(app.includes("id: 'sky' as const, label: tr('آسمان عشق'"), 'sky tab in nav')
+assert.ok(!app.includes("id: 'activity' as const, label:"), 'alerts tab removed from nav')
+assert.ok(!app.includes('آسمان ما'), 'rejected sky name absent')
+assert.ok(app.includes('home-bell') && app.includes("setSection('activity')"), 'home bell opens latest')
+assert.ok(app.includes('تازه‌های ما'), 'latest page renamed')
+assert.ok(app.includes('<SkyHomeCard') && app.includes("onOpen={()=>setSection('sky')}"), 'home card opens sky tab')
+assert.ok(!app.includes('home-dual-clock'), 'old home clock replaced')
+assert.ok(app.includes('<SkyLove'), 'sky section rendered')
+assert.ok(app.includes('اعلان‌ها و تازه‌های ما'), 'notification settings row in settings')
+const skyTsx = readFileSync('src/SkyLove.tsx', 'utf8')
+for (const needle of ['اوقات شرعی', 'قطب‌نمای دلتنگی', 'نقشه‌ی دو قلب', 'بهترین ساعت تماس', 'قوس خورشید و ماه', 'نقطه‌ی دیدار', 'Open-Meteo', 'فقط وقتی اپ باز است'])
+  assert.ok(skyTsx.includes(needle), 'sky page has ' + needle)
+assert.ok(skyTsx.includes('us-sky-weather-') && skyTsx.includes('آخرین هوای ذخیره‌شده'), 'offline weather cache + honest message')
+const headers = readFileSync('src/header-assets.ts', 'utf8')
+assert.ok(headers.includes('"header-sky"'), 'sky banner in header pipeline')
+assert.ok(existsSync('public/assets/header-sky.webp.b64.txt'), 'sky banner b64 asset exists')
+const art = readFileSync('src/SectionArt.tsx', 'utf8')
+assert.ok(art.includes("'sky'"), 'SectionArt knows sky kind')
+const css = readFileSync('src/sky-love.css', 'utf8')
+assert.ok(css.includes('--hdr-header-sky') && css.includes('sky-home-card') && css.includes('padding-bottom:120px'), 'sky css: banner, home card, bottom space')
+console.log('PASS: sky-love (weather, prayer, arc, compass, call windows, wiring)')
