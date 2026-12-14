@@ -473,12 +473,46 @@ export default function SkyLove({ language, profile }: Props) {
                     200x118 viewBox, so the sun/moon (halo r=20) stays
                     fully in frame at sunrise, noon and sunset. */}
                 <svg viewBox="0 0 200 118" role="img" aria-hidden="true">
-                  <path d="M26 92 A 74 60 0 0 1 174 92" fill="none" stroke="rgba(216,169,78,.65)" strokeWidth="2.6" strokeDasharray="3 6" strokeLinecap="round" />
-                  <line x1="14" y1="92" x2="186" y2="92" stroke="rgba(216,169,78,.75)" strokeWidth="2.2" strokeLinecap="round" />
+                  <defs>
+                    <radialGradient id={'sky-sun-halo-' + i} cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stopColor="#fff3bf" stopOpacity=".95" />
+                      <stop offset="45%" stopColor="#ffd76e" stopOpacity=".55" />
+                      <stop offset="100%" stopColor="#ffb347" stopOpacity="0" />
+                    </radialGradient>
+                    <radialGradient id={'sky-sun-core-' + i} cx="38%" cy="34%" r="75%">
+                      <stop offset="0%" stopColor="#fff8d6" />
+                      <stop offset="45%" stopColor="#ffd76e" />
+                      <stop offset="100%" stopColor="#ff9f43" />
+                    </radialGradient>
+                    <radialGradient id={'sky-moon-halo-' + i} cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stopColor="#fff8ec" stopOpacity=".9" />
+                      <stop offset="48%" stopColor="#d9c8ff" stopOpacity=".45" />
+                      <stop offset="100%" stopColor="#b197fc" stopOpacity="0" />
+                    </radialGradient>
+                    <linearGradient id={'sky-moon-core-' + i} x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor="#fffdf4" />
+                      <stop offset="55%" stopColor="#f3e8ff" />
+                      <stop offset="100%" stopColor="#c5a3ff" />
+                    </linearGradient>
+                  </defs>
+                  <path d="M26 92 A 74 60 0 0 1 174 92" fill="none" stroke="rgba(216,169,78,.8)" strokeWidth="2.6" strokeDasharray="3 6" strokeLinecap="round" />
+                  <line x1="14" y1="92" x2="186" y2="92" stroke="rgba(216,169,78,.85)" strokeWidth="2.2" strokeLinecap="round" />
                   {(() => { const a = Math.PI * (1 - arc.progress); const x = 100 + 74 * Math.cos(a); const y = 92 - 60 * Math.sin(a)
                     return arc.isDay
-                      ? <g><circle cx={x} cy={y} r="20" fill="rgba(255,212,59,.28)" /><circle cx={x} cy={y} r="20" fill="none" stroke="rgba(240,140,0,.45)" strokeWidth="2" /><circle cx={x} cy={y} r="13" fill="#ffd43b" stroke="#f08c00" strokeWidth="2.6" /></g>
-                      : <g><circle cx={x} cy={y} r="20" fill="rgba(229,219,255,.30)" /><path transform={`translate(${x} ${y}) scale(1.25)`} d="M6 -11 a13 13 0 1 0 7 22 a10.5 10.5 0 1 1 -7 -22 Z" fill="#f1eaff" stroke="#9775fa" strokeWidth="2" strokeLinejoin="round" /></g> })()}
+                      ? <g className="sky-watercolor-sun">
+                          <circle cx={x} cy={y} r="20" fill={`url(#sky-sun-halo-${i})`} />
+                          {[0, 45, 90, 135, 180, 225, 270, 315].map(deg => { const r = deg * Math.PI / 180; return <line key={deg} x1={x + 14.5 * Math.cos(r)} y1={y + 14.5 * Math.sin(r)} x2={x + 19 * Math.cos(r)} y2={y + 19 * Math.sin(r)} stroke="#ffb347" strokeOpacity=".75" strokeWidth="2.4" strokeLinecap="round" /> })}
+                          <circle cx={x} cy={y} r="13" fill={`url(#sky-sun-core-${i})`} />
+                          <circle cx={x - 4} cy={y - 5} r="4.5" fill="#fffbe8" fillOpacity=".75" />
+                        </g>
+                      : <g className="sky-watercolor-moon">
+                          <circle cx={x} cy={y} r="20" fill={`url(#sky-moon-halo-${i})`} />
+                          <path transform={`translate(${x} ${y}) scale(1.25)`} d="M6 -11 a13 13 0 1 0 7 22 a10.5 10.5 0 1 1 -7 -22 Z" fill={`url(#sky-moon-core-${i})`} />
+                          <circle cx={x + 11} cy={y - 11} r="1.7" fill="#fff8ec" />
+                          <circle cx={x + 15} cy={y + 3} r="1.3" fill="#ffe8a3" />
+                          <circle cx={x - 13} cy={y + 10} r="1.2" fill="#e9e2ff" />
+                          <path d={`M${x + 8} ${y + 12} l1.4 3 3 1.4 -3 1.4 -1.4 3 -1.4 -3 -3 -1.4 3 -1.4 Z`} fill="#fff3bf" fillOpacity=".9" />
+                        </g> })()}
                 </svg>
                 <div className="sky-arc-labels">
                   <span>🌅 {tr('طلوع', 'Sunrise')} {faNum(fmtClock(t.sunrise), fa)}</span>

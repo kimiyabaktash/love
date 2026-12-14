@@ -237,7 +237,7 @@ assert.ok(css.includes('.sky-home-city[class*="sky-art-"]>small:first-child') &&
 assert.ok(css.includes('.sky-city[class*="sky-art-"] .sky-weather-now{background:var(--sky-panel)'), 'weather-now readable panel')
 assert.ok(css.includes('.sky-city[class*="sky-art-"] :is(.sky-hourly,.sky-daily)>span{background:var(--sky-chip)'), 'forecast chips readable panel')
 assert.ok(css.includes('.sky-city[class*="sky-art-"] :is(.sky-hourly,.sky-daily) i{opacity:1!important'), 'forecast icons not faded')
-assert.ok(css.includes('.sky-city[class*="sky-art-"] .sky-arc{background:var(--sky-panel)'), 'sun arc readable panel')
+assert.ok(css.includes('.sky-city[class*="sky-art-"] .sky-arc{background:transparent!important'), 'sun arc panel transparent, painting visible')
 // WCAG contrast of ink on its panel, worst case over a pure black/white
 // painting pixel: every scene must stay above 4.5:1.
 const lum = ([r,g,b]) => [r,g,b].map(c => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4 })
@@ -254,5 +254,14 @@ assert.ok(skyTsx.includes('viewBox="0 0 200 118"') && skyTsx.includes('M26 92 A 
 assert.ok(skyTsx.includes('const x = 100 + 74 * Math.cos(a); const y = 92 - 60 * Math.sin(a)'), 'sun/moon travel the safe arc')
 assert.ok(26 - 20 >= 5 && 200 - (174 + 20) >= 5, 'halo fits at sunrise/sunset ends')
 assert.ok((92 - 60) - 20 >= 5 && 118 - (92 + 20) >= 5, 'halo fits at noon top and horizon bottom')
-assert.ok(skyTsx.includes('r="13" fill="#ffd43b"') && skyTsx.includes('scale(1.25)'), 'sun and moon bigger with halo')
+assert.ok(skyTsx.includes('sky-watercolor-sun') && skyTsx.includes('sky-sun-halo-') && skyTsx.includes('sky-sun-core-'), 'watercolor sun gradient + halo + rays')
+assert.ok(skyTsx.includes('sky-watercolor-moon') && skyTsx.includes('sky-moon-halo-') && skyTsx.includes('sky-moon-core-'), 'watercolor moon gradient + halo + stars')
+assert.ok(!skyTsx.includes('fill="rgba(229,219,255,.30)"') && !skyTsx.includes('stroke="#f08c00"'), 'no grey disc or flat frame around sun/moon')
+// 1.0.322: veil much lighter and arc slab gone so painting shows through;
+// words keep local capsules with panel contrast.
+assert.ok(css.includes('rgba(255,255,255,.30),rgba(255,255,255,.05) 48%'), 'light veil transparent in middle')
+assert.ok(css.includes('rgba(10,18,42,.34),rgba(10,18,42,.08) 48%'), 'dark veil transparent in middle')
+assert.ok(css.includes('.sky-arc{background:transparent!important;border:none!important;box-shadow:none!important;backdrop-filter:none!important'), 'arc slab removed')
+assert.ok(css.includes('.sky-arc-labels span{display:inline-block;background:var(--sky-panel)'), 'arc labels local capsules')
+assert.ok(css.includes('.sky-arc p{display:inline-block;background:var(--sky-panel)'), 'countdown local capsule')
 console.log('PASS: sky-love (weather, prayer, map, compass, moon, sun, seasons, wiring)')
