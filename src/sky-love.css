@@ -297,3 +297,42 @@ html body .app-shell .sky-pin-heart{display:block;font-size:30px;line-height:1.1
 html body .app-shell .sky-pin small{position:absolute;left:50%;top:calc(100% - 3px);transform:translateX(-50%);display:block;white-space:nowrap;font-size:12px;font-weight:900;background:rgba(255,255,255,.94);border:1px solid rgba(216,169,78,.55);border-radius:999px;padding:1px 10px;box-shadow:0 3px 8px rgba(90,50,120,.22)}
 html body .app-shell .sky-pin.label-above small{top:auto;bottom:calc(100% - 3px)}
 html body .app-shell .sky-compass-cardinal{font-size:15px;font-weight:900;fill:#7c2d12}
+
+/* 1.0.319: sunrise/sunset text contrast, readable compass letters, and
+   weather-scene skies (the picture follows each city's real weather). */
+/* Decorative sun/moon moves to a bottom corner, never over city name/clock. */
+html:root body .app-shell :is(.sky-home-city,.sky-city).sky-phase-night::after{background:
+  radial-gradient(circle at 7% 93%,rgba(255,244,214,.95) 0 9px,rgba(255,236,190,.32) 10px 18px,transparent 27px),
+  radial-gradient(circle at 9.5% 90%,rgba(22,41,77,.92) 0 8px,transparent 9px)}
+html:root body .app-shell :is(.sky-home-city,.sky-city).sky-phase-day::after{background:
+  radial-gradient(circle at 94% 93%,#fff3b0 0 9px,#ffd43b 10px 15px,rgba(255,212,59,.32) 16px 24px,transparent 33px)}
+/* Sunrise/sunset titles: warm white at night, dark by day/dawn/dusk. */
+html:root:root body .app-shell .sky-city.sky-phase-night :is(.sky-sun-title,h4,header,header span){color:#fff8ec!important;-webkit-text-fill-color:#fff8ec!important;opacity:1!important;text-shadow:0 1px 6px rgba(10,16,40,.5)}
+html:root:root body .app-shell .sky-city:is(.sky-phase-day,.sky-phase-dawn,.sky-phase-dusk) :is(.sky-sun-title,h4){color:#5b2340!important;-webkit-text-fill-color:#5b2340!important;opacity:1!important}
+html:root:root body .app-shell .sky-city.is-ramin:is(.sky-phase-day,.sky-phase-dawn,.sky-phase-dusk) :is(.sky-sun-title,h4){color:#0c4a6e!important;-webkit-text-fill-color:#0c4a6e!important}
+/* Compass letters: big bold N/E/S/W on light badges inside the inner ring,
+   clear of the tick marks, drawn after the needle. */
+html body .app-shell .sky-compass-cardinal-badge circle{fill:rgba(255,255,255,.96);stroke:#d8a94e;stroke-width:1.6;filter:drop-shadow(0 2px 4px rgba(124,45,18,.28))}
+html body .app-shell .sky-compass-cardinal{font-size:17px;font-weight:900;fill:#7c2d12}
+/* Weather scene art sits behind every word on the card. */
+html:root body .app-shell :is(.sky-home-city,.sky-city)>svg.sky-weather-art{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+html body .app-shell .sky-weather-art-clear{opacity:.75}
+html body .app-shell .sky-weather-art-cloudy{opacity:.85}
+html body .app-shell .sky-weather-art-rain,html body .app-shell .sky-weather-art-fog{opacity:.92}
+html body .app-shell .sky-weather-art-snow,html body .app-shell .sky-weather-art-storm{opacity:.96}
+/* Scene skies per phase; text rules above keep night white / day dark. */
+html:root body .app-shell :is(.sky-home-city,.sky-city).sky-phase-day.sky-weather-cloudy{background:linear-gradient(160deg,#9fd3ee 0%,#c4e6f7 52%,#eaf6ff 100%)!important}
+html:root body .app-shell :is(.sky-home-city,.sky-city):is(.sky-phase-dawn,.sky-phase-dusk).sky-weather-cloudy{background:linear-gradient(160deg,#f3cfdd 0%,#e8d5e8 52%,#dbeafe 100%)!important}
+html:root body .app-shell :is(.sky-home-city,.sky-city).sky-phase-night.sky-weather-cloudy{background:linear-gradient(160deg,#24365e 0%,#35476e 55%,#4a4470 100%)!important}
+html:root body .app-shell :is(.sky-home-city,.sky-city).sky-phase-day.sky-weather-rain{background:linear-gradient(160deg,#a9cfe8 0%,#c9e2f2 52%,#e6f2fa 100%)!important}
+html:root body .app-shell :is(.sky-home-city,.sky-city):is(.sky-phase-dawn,.sky-phase-dusk).sky-weather-rain{background:linear-gradient(160deg,#c9b8d8 0%,#e3c3d4 55%,#f2d9c9 100%)!important}
+html:root body .app-shell :is(.sky-home-city,.sky-city).sky-phase-night.sky-weather-rain{background:linear-gradient(160deg,#1d2f52 0%,#2c4066 55%,#3d3a63 100%)!important}
+html:root body .app-shell :is(.sky-home-city,.sky-city).sky-phase-day.sky-weather-snow{background:linear-gradient(160deg,#a8dcff 0%,#d8f1ff 48%,#ffffff 100%)!important}
+html:root body .app-shell :is(.sky-home-city,.sky-city):is(.sky-phase-dawn,.sky-phase-dusk).sky-weather-snow{background:linear-gradient(160deg,#ffd9e8 0%,#e3ecff 55%,#ffffff 100%)!important}
+html:root body .app-shell :is(.sky-home-city,.sky-city).sky-phase-night.sky-weather-snow{background:linear-gradient(160deg,#1e3460 0%,#35497a 55%,#5a6390 100%)!important}
+html:root body .app-shell :is(.sky-home-city,.sky-city).sky-phase-day.sky-weather-fog{background:linear-gradient(160deg,#cfe4ef 0%,#e6f2f6 55%,#f7fbfc 100%)!important}
+html:root body .app-shell :is(.sky-home-city,.sky-city):is(.sky-phase-dawn,.sky-phase-dusk).sky-weather-fog{background:linear-gradient(160deg,#f0d9e2 0%,#e8e2f0 55%,#eef4f8 100%)!important}
+html:root body .app-shell :is(.sky-home-city,.sky-city).sky-phase-night.sky-weather-fog{background:linear-gradient(160deg,#2a3a5c 0%,#3d4c70 55%,#554e78 100%)!important}
+html:root body .app-shell :is(.sky-home-city,.sky-city).sky-phase-day.sky-weather-storm{background:linear-gradient(160deg,#93aed6 0%,#b8cbe8 52%,#e2eaf6 100%)!important}
+html:root body .app-shell :is(.sky-home-city,.sky-city):is(.sky-phase-dawn,.sky-phase-dusk).sky-weather-storm{background:linear-gradient(160deg,#a89cc8 0%,#d9b8cc 55%,#f0cfc0 100%)!important}
+html:root body .app-shell :is(.sky-home-city,.sky-city).sky-phase-night.sky-weather-storm{background:linear-gradient(160deg,#1b2748 0%,#2c3560 55%,#453a63 100%)!important}

@@ -32,6 +32,23 @@ export const weatherLabel = (code: number, fa: boolean): { icon: string; label: 
   return { icon: '🌤️', label: fa ? 'هوای امروز' : "Today's weather" }
 }
 
+export type WeatherScene = 'clear' | 'cloudy' | 'rain' | 'snow' | 'fog' | 'storm'
+// Background scene for a city card, from the real Open-Meteo weather code.
+// Unknown codes return null so the card keeps its plain day/night sky and
+// never invents a condition. A freezing partly/cloudy day (like Regina in
+// Ramin's snowy photo at -11°) gets the snowy-ground scene even when no
+// snow is falling right now; the written label stays the honest one.
+export const weatherScene = (code: number, temp?: number): WeatherScene | null => {
+  if ([71, 73, 75, 77, 85, 86].includes(code)) return 'snow'
+  if ([95, 96, 99].includes(code)) return 'storm'
+  if ([45, 48].includes(code)) return 'fog'
+  if ([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82].includes(code)) return 'rain'
+  if (temp != null && temp <= -2 && [1, 2, 3].includes(code)) return 'snow'
+  if ([2, 3].includes(code)) return 'cloudy'
+  if ([0, 1].includes(code)) return 'clear'
+  return null
+}
+
 export async function fetchWeather(city: SkyCity): Promise<WeatherNow> {
   const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + city.lat + '&longitude=' + city.lon +
     '&current=temperature_2m,apparent_temperature,weather_code,is_day' +
