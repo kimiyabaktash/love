@@ -73,7 +73,7 @@
         window.__loveRecover=function(){
           if(recovering)return;recovering=true;
           status('در حال گرفتن نسخه‌ی تازه… اطلاعاتتان پاک نمی‌شود.');
-          var done=function(){var u=new URL('./',location.href);u.searchParams.set('v',Date.now());u.searchParams.set('recover','297');location.replace(u.toString())};
+          var done=function(){var u=new URL('./',location.href);u.searchParams.set('v',Date.now());u.searchParams.set('recover','1');location.replace(u.toString())};
           var jobs=[];
           try{if('caches' in window)jobs.push(caches.keys().then(function(keys){return Promise.all(keys.filter(function(k){return k.indexOf('infinite-love-')===0}).map(function(k){return caches.delete(k)}))}))}catch(e){}
           try{if('serviceWorker' in navigator)jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}))}catch(e){}
@@ -110,6 +110,17 @@
         // splash is never removed before the styled app is ready.
         window.setTimeout(function(){if(!ready())status('اتصال کند است؛ اپ هنوز در حال باز شدن است و اطلاعاتتان پاک نمی‌شود.')},15000);
         window.setTimeout(function(){offerRetry('باز شدن اپ خیلی طول کشید. می‌توانید باز هم صبر کنید، یا با دکمه‌ی زیر نسخه‌ی تازه را بگیرید؛ اطلاعاتتان پاک نمی‌شود.')},90000);
+        // Rescue link (?love-rescue=1): an old profile whose cached index
+        // was background-refreshed (1.0.298.0 worker) lands here with the
+        // new inline script even though its JS bundle is still old.
+        // Unregister + drop app caches, then reload clean; data stays.
+        try{
+          var params=new URLSearchParams(location.search);
+          if(params.has('love-rescue')&&!params.has('recover')){
+            window.__loveRecover();
+            return;
+          }
+        }catch(e){}
         window.__loveMaybeReveal();
       })();
     </script>

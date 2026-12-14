@@ -146,6 +146,13 @@ requestAnimationFrame(() => requestAnimationFrame(() => {
 // served the old bundle again, and a sessionStorage guard then blocked any
 // further attempt for the whole session. That is how Chrome stayed on the
 // white-header release while a fresh browser was correct.
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.addEventListener('message', (event) => {
+    if (event.data?.type === 'GET_VERSION' && event.ports?.[0]) {
+      event.ports[0].postMessage({ version: APP_VERSION })
+    }
+  })
+}
 let swRegistration: Promise<ServiceWorkerRegistration | undefined> | undefined
 function registerServiceWorker(scriptVersion?: string) {
   if (!('serviceWorker' in navigator) || !import.meta.env.PROD) return Promise.resolve(undefined)
@@ -195,7 +202,7 @@ function waitForWorkerActivation(registration: ServiceWorkerRegistration, liveVe
     const finish = (value: boolean) => { if (!settled) { settled = true; resolve(value) } }
     // A slow link may need minutes to download the shell; waiting is
     // correct, reloading early is what caused the stale-bundle loop.
-    const timer = window.setTimeout(() => finish(false), 180000)
+    const timer = window.setTimeout(() => finish(false), 60000)
     const watch = (worker: ServiceWorker | null) => {
       if (!worker) return
       worker.addEventListener('statechange', () => {
@@ -226,7 +233,7 @@ if (import.meta.env.PROD) {
     try {
       const url = new URL('./version.json', window.location.href)
       url.searchParams.set('t', String(Date.now()))
-      const response = await fetch(url.toString(), { cache: 'no-store', headers: { 'Cache-Control': 'no-cache' } })
+      const response = await fetch(url.toString(), { cache: 'no-store', headers: { 'Cache-Control': 'no-cache' }, signal: AbortSignal.timeout(8000) })
       if (!response.ok) return
       const live = await response.json() as { version?: unknown }
       const liveVersion = typeof live.version === 'string' ? live.version : ''
@@ -243,10 +250,24 @@ if (import.meta.env.PROD) {
         const activeVersion = await workerVersion(registration.active)
         if (activeVersion !== liveVersion) {
           const activated = waitForWorkerActivation(registration, liveVersion)
-          await registration.update().catch(() => {})
+          await Promise.race([registration.update().catch(() => {}), new Promise((r) => window.setTimeout(r, 15000))])
           const waiting = registration.waiting
           if (waiting) waiting.postMessage({ type: 'SKIP_WAITING' })
-          if (!await activated) return // still downloading; next check retries
+          if (!await activated) {
+            // The worker is not activating (stuck install on this
+            // profile). After repeated attempts, rescue once per target
+            // version instead of waiting forever on the old bundle.
+            const failKey = 'us-update-failed-' + liveVersion
+            const failures = Number(localStorage.getItem(failKey) || 0) + 1
+            localStorage.setItem(failKey, String(failures))
+            const rescueKey = 'us-update-rescued-' + liveVersion
+            if (failures >= 3 && !localStorage.getItem(rescueKey)) {
+              localStorage.setItem(rescueKey, String(Date.now()))
+              const recover = (window as unknown as { __loveRecover?: () => void }).__loveRecover
+              if (recover) { recover(); return }
+            }
+            return // next check retries
+          }
         }
       }
       const target = new URL('./', window.location.href)

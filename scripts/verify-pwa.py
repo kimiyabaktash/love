@@ -135,7 +135,7 @@ for worker in ("sw.js", "service-worker.js"):
 
 print("PWA manifests, HTML asset paths, service workers, and PNG icons verified", flush=True)
 
-# --- Update-path guards (1.0.312.0): Chrome must not stay on an old bundle.
+# --- Update-path guards (1.0.313.0): stuck old profiles must upgrade.
 workers = {}
 for worker in ("sw.js", "service-worker.js"):
     workers[worker] = (DIST / worker).read_text(encoding="utf-8")
@@ -143,22 +143,24 @@ if workers["sw.js"] != workers["service-worker.js"]:
     fail("sw.js and service-worker.js must stay identical")
 sw = workers["sw.js"]
 for needle, why in (
-    ("infinite-love-pwa-v312", "cache name must be bumped with the release"),
-    ("await warmAppShell(cache);\n    await self.skipWaiting();", "install must complete the shell before skipWaiting"),
-    ("throw new Error('fresh fetch failed", "a failed shell download must reject installation"),
+    ("infinite-love-pwa-v313", "cache name must be bumped with the release"),
+    ("event.waitUntil(self.skipWaiting())", "install must be instant, never gated on shell download"),
+    ("clientVersion(client)", "activation must navigate clients not on this version"),
     ("migrateReusableAssets", "downloaded banners must migrate to the new cache"),
     ("GET_VERSION", "the page must be able to ask the worker its version"),
     ("searchParams.set('love-release'", "shell fetches must bypass the 600s Pages CDN cache"),
-    ("Promise.all(SHELL_ASSETS.map", "shell must download in parallel on slow links"),
+    ("dropOldCachesWhenShellComplete", "old caches drop only once the new shell is complete"),
 ):
     if needle not in sw:
         fail(f"service worker missing {needle!r}: {why}")
-if "await caches.match(" in sw:
-    fail("service worker must not fall back to old caches via caches.match()")
+if "warmAppShell" in sw:
+    fail("install must not warm/gate on the shell download (stuck-profile root cause)")
+if not (DIST / "rescue.html").is_file():
+    fail("rescue.html must be published")
 version = json.loads((DIST / "version.json").read_text(encoding="utf-8"))["version"]
 for asset in ("assets/index.js", "assets/index.css"):
     if f"{asset}?v={version}" not in html:
         fail(f"index.html must reference {asset} with the release version query")
 if version not in sw:
     fail(f"service worker version comment must match version.json ({version})")
-print("PASS: update path guards (complete-shell install, no old-cache fallback)", flush=True)
+print("PASS: update path guards (instant install, client navigation, rescue page)", flush=True)
