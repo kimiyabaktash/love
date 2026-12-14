@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import SectionArt from './SectionArt'
 import DualDatePicker from './DualDatePicker'
+import { WORLD_LAND_PATH, IRAN_PATH, CANADA_PATH, mapProject } from './world-map'
 import {
   DEFAULT_CITIES, PRAYER_LABELS, PRAYER_METHODS, bearingDeg, bestCallWindows, cityDateKey,
   compassLabel, dayPhase, DAY_PHASE_ICON, fetchWeather, fmtClock, haversineKm, minutesOfDayIn, nextPrayer,
@@ -24,6 +25,27 @@ const durLabel = (minutes: number, fa: boolean) => {
   const m = Math.max(0, Math.round(minutes)); const h = Math.floor(m / 60); const r = m % 60
   if (fa) return h ? faNum(h, true) + ' ساعت' + (r ? ' و ' + faNum(r, true) + ' دقیقه' : '') : faNum(r, true) + ' دقیقه'
   return h ? h + 'h' + (r ? ' ' + r + 'm' : '') : r + 'm'
+}
+
+// Golden dotted arc along the real great-circle route between the cities.
+const greatCirclePath = (a: SkyCity, b: SkyCity) => {
+  const rad = Math.PI / 180
+  const va = [Math.cos(a.lat * rad) * Math.cos(a.lon * rad), Math.cos(a.lat * rad) * Math.sin(a.lon * rad), Math.sin(a.lat * rad)]
+  const vb = [Math.cos(b.lat * rad) * Math.cos(b.lon * rad), Math.cos(b.lat * rad) * Math.sin(b.lon * rad), Math.sin(b.lat * rad)]
+  const dot = Math.max(-1, Math.min(1, va[0] * vb[0] + va[1] * vb[1] + va[2] * vb[2]))
+  const omega = Math.acos(dot)
+  if (omega < 1e-6) return ''
+  let d = ''; let prevX: number | null = null
+  for (let i = 0; i <= 72; i++) {
+    const t = i / 72
+    const ka = Math.sin((1 - t) * omega) / Math.sin(omega); const kb = Math.sin(t * omega) / Math.sin(omega)
+    const x = ka * va[0] + kb * vb[0]; const y = ka * va[1] + kb * vb[1]; const z = ka * va[2] + kb * vb[2]
+    const lat = Math.asin(Math.max(-1, Math.min(1, z))) / rad; const lon = Math.atan2(y, x) / rad
+    const pt = mapProject(lat, lon)
+    d += (prevX == null || Math.abs(pt.x - prevX) > 180 ? 'M' : 'L') + pt.x.toFixed(1) + ' ' + pt.y.toFixed(1)
+    prevX = pt.x
+  }
+  return d
 }
 
 function useWeather(city: SkyCity) {
@@ -172,7 +194,7 @@ export default function SkyLove({ language, profile, trips, onGoTrips, onAddCall
     const greg = new Intl.DateTimeFormat(fa ? 'fa-IR-u-ca-gregory' : 'en-CA', { day: 'numeric', month: 'long', year: 'numeric', timeZone: tz }).format(now)
     return persian + ' · ' + greg
   }
-  const project = (city: SkyCity) => ({ x: (city.lon + 180) / 360 * 100, y: (90 - city.lat) / 180 * 100 })
+  const project = (city: SkyCity) => { const pt = mapProject(city.lat, city.lon); return { x: pt.x / 360 * 100, y: pt.y / 145 * 100 } }
   const p0 = project(cities[0]); const p1 = project(cities[1])
   const meetingDays = meetingDate ? Math.ceil((new Date(meetingDate + 'T12:00:00').getTime() - now.getTime()) / 86400000) : null
 
@@ -310,19 +332,22 @@ export default function SkyLove({ language, profile, trips, onGoTrips, onAddCall
       <article className="sky-map-card">
         <h4>💗 {tr('نقشه‌ی دو قلب', 'Map of two hearts')}</h4>
         <div className="sky-map" role="img" aria-label={tr('نقشه‌ی جهان با قلب صورتی و آبی و خط نورانی بین آن‌ها', 'World map with pink and blue hearts joined by a glowing line')}>
-          <svg viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true">
-            <rect width="100" height="50" fill="rgba(186,230,253,.35)" />
-            <path d="M6 14 L16 8 L27 10 L30 16 L26 22 L22 30 L18 38 L15 30 L11 24 L6 20 Z" fill="rgba(167,243,208,.85)" />
-            <path d="M42 12 L52 8 L62 10 L66 16 L60 20 L58 28 L52 36 L48 28 L44 20 Z" fill="rgba(253,230,138,.8)" />
-            <path d="M64 10 L78 8 L88 13 L86 20 L78 24 L74 32 L70 24 L65 18 Z" fill="rgba(251,207,232,.85)" />
-            <path d="M80 34 L90 33 L93 39 L86 42 L80 39 Z" fill="rgba(191,219,254,.9)" />
-            <path d={`M${p0.x} ${p0.y / 2} Q ${(p0.x + p1.x) / 2} ${Math.min(p0.y, p1.y) / 2 - 14} ${p1.x} ${p1.y / 2}`} fill="none" stroke="#f59e0b" strokeWidth=".7" strokeDasharray="1.6 1.4" strokeLinecap="round" />
+          <svg viewBox="0 0 360 145" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="skyOcean" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#bae6fd" /><stop offset="100%" stopColor="#e0f2fe" />
+              </linearGradient>
+            </defs>
+            <rect width="360" height="145" fill="url(#skyOcean)" />
+            <path d={WORLD_LAND_PATH} fill="#bbf7d0" stroke="rgba(100,140,120,.55)" strokeWidth=".5" strokeLinejoin="round" />
+            <path d={CANADA_PATH} fill="#7dd3fc" stroke="#0284c7" strokeWidth=".8" strokeLinejoin="round" />
+            <path d={IRAN_PATH} fill="#f9a8d4" stroke="#db2777" strokeWidth=".8" strokeLinejoin="round" />
+            <path d={greatCirclePath(cities[0], cities[1])} fill="none" stroke="#f59e0b" strokeWidth="1.6" strokeDasharray="3.2 2.6" strokeLinecap="round" />
           </svg>
           <span className="sky-pin is-kimia" style={{ left: p0.x + '%', top: p0.y + '%' }}>🩷<small>{fa ? cities[0].nameFa : cities[0].nameEn}</small></span>
           <span className="sky-pin is-ramin" style={{ left: p1.x + '%', top: p1.y + '%' }}>🩵<small>{fa ? cities[1].nameFa : cities[1].nameEn}</small></span>
         </div>
-        <p>{tr('فاصله‌ی تقریبی', 'Approximate distance')} <b>{faNum(Math.round(distance).toLocaleString(fa ? 'fa-IR' : 'en-CA'), fa)} {tr('کیلومتر', 'km')}</b>
-          {' · '}{tr('اختلاف ساعت', 'Time difference')} <b>{faNum(diffH, fa)} {tr('ساعت', 'hours')}</b></p>
+        <p className="sky-distance-line"><span>{tr('فاصله‌ی تقریبی', 'Approximate distance')} <b>{faNum(Math.round(distance).toLocaleString(fa ? 'fa-IR' : 'en-CA'), fa)} {tr('کیلومتر', 'km')}</b></span><span aria-hidden="true">·</span><span>{tr('اختلاف ساعت', 'Time difference')} <b>{faNum(diffH, fa)} {tr('ساعت', 'hours')}</b></span></p>
         <p className="sky-love-line">{tr('این همه راه، ولی دلمون به هم نزدیکه 💗', 'All this distance, yet our hearts are close 💗')}</p>
       </article>
 
@@ -351,26 +376,17 @@ export default function SkyLove({ language, profile, trips, onGoTrips, onAddCall
               return <line key={deg} x1={110 + r1 * Math.cos(a)} y1={110 + r1 * Math.sin(a)} x2={110 + r2 * Math.cos(a)} y2={110 + r2 * Math.sin(a)}
                 stroke={major ? '#b45309' : 'rgba(180,83,9,.55)'} strokeWidth={major ? 2.4 : mid ? 1.6 : 1} strokeLinecap="round" />
             })}
-            {Array.from({ length: 12 }, (_, i) => i * 30).map(deg => {
-              const a = (deg - 90) * Math.PI / 180
-              return <text key={deg} x={110 + 70 * Math.cos(a)} y={110 + 70 * Math.sin(a)} textAnchor="middle" dominantBaseline="central"
-                className="sky-compass-degrees">{faNum(deg, fa)}°</text>
-            })}
             <g className="sky-compass-rose" aria-hidden="true">
               {[0,45,90,135,180,225,270,315].map((deg, i) => (
                 <path key={deg} transform={`rotate(${deg} 110 110)`}
                   d={i % 2 === 0 ? 'M110 42 L118 104 L110 96 L102 104 Z' : 'M110 58 L116 104 L110 97 L104 104 Z'}
-                  fill={i % 2 === 0 ? 'rgba(216,169,78,.5)' : 'rgba(244,114,182,.35)'} stroke="rgba(180,83,9,.45)" strokeWidth=".8" />
+                  fill={i % 2 === 0 ? 'rgba(216,169,78,.26)' : 'rgba(244,114,182,.16)'} stroke="rgba(180,83,9,.45)" strokeWidth=".8" />
               ))}
             </g>
             <text x="110" y="24" textAnchor="middle" className="sky-compass-cardinal">{tr('شمال', 'N')}</text>
             <text x="196" y="110" textAnchor="middle" dominantBaseline="central" className="sky-compass-cardinal">{tr('شرق', 'E')}</text>
             <text x="110" y="202" textAnchor="middle" className="sky-compass-cardinal">{tr('جنوب', 'S')}</text>
             <text x="24" y="110" textAnchor="middle" dominantBaseline="central" className="sky-compass-cardinal">{tr('غرب', 'W')}</text>
-            <text x="168" y="52" textAnchor="middle" className="sky-compass-inter">{tr('شمال‌شرقی', 'NE')}</text>
-            <text x="168" y="172" textAnchor="middle" className="sky-compass-inter">{tr('جنوب‌شرقی', 'SE')}</text>
-            <text x="52" y="172" textAnchor="middle" className="sky-compass-inter">{tr('جنوب‌غربی', 'SW')}</text>
-            <text x="52" y="52" textAnchor="middle" className="sky-compass-inter">{tr('شمال‌غربی', 'NW')}</text>
             <g className="sky-compass-needle-group" style={{ transform: `rotate(${heading != null ? bearing - heading : bearing}deg)`, transformOrigin: '110px 110px' }}>
               <path d="M110 30 L122 110 L110 100 L98 110 Z" fill="url(#skyNeedlePink)" stroke="#9d174d" strokeWidth="1.4" strokeLinejoin="round" />
               <path d="M110 190 L120 110 L110 120 L100 110 Z" fill="url(#skyNeedleBlue)" stroke="#075985" strokeWidth="1.4" strokeLinejoin="round" />
@@ -384,6 +400,9 @@ export default function SkyLove({ language, profile, trips, onGoTrips, onAddCall
           ? tr('رامین از اینجا به سمت ', 'Ramin is to the ') + compassLabel(bearing, fa) + tr(' دلت نشسته 🩵', ' from here 🩵')
           : tr('کیمیا از اینجا به سمت ', 'Kimia is to the ') + compassLabel(bearing, fa) + tr(' دلت نشسته 🩷', ' from here 🩷')}
           {' · '}{faNum(Math.round(bearing), fa)}°</p>
+        <p className="sky-compass-guide">{profile === 'Kimia'
+          ? tr('عقربه جهت جغرافیایی شهر رامین را نشان می‌دهد؛ در حالت زنده گوشی را صاف نگه دار و بچرخ تا قلب و عقربه بالای صفحه بیایند، آن‌وقت رو به سمت او ایستاده‌ای 🩵', 'The needle points toward Ramin’s city; in live mode hold the phone flat and turn until the heart and needle reach the top — then you are facing him 🩵')
+          : tr('عقربه جهت جغرافیایی شهر کیمیا را نشان می‌دهد؛ در حالت زنده گوشی را صاف نگه دار و بچرخ تا قلب و عقربه بالای صفحه بیایند، آن‌وقت رو به سمت او ایستاده‌ای 🩷', 'The needle points toward Kimia’s city; in live mode hold the phone flat and turn until the heart and needle reach the top — then you are facing her 🩷')}</p>
         <button type="button" className="soft-button" onClick={() => void enableCompass()}>{tr('زنده‌کردن قطب‌نما با چرخش گوشی', 'Make the compass live with phone rotation')}</button>
         {compassMsg && <p className="sky-note" role="status">{compassMsg}</p>}
       </article>

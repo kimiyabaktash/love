@@ -243,3 +243,11 @@ html:root body .app-shell .sky-city:is(.sky-phase-day,.sky-phase-dawn,.sky-phase
 html:root body .app-shell .sky-city:is(.sky-phase-day,.sky-phase-dawn,.sky-phase-dusk) .sky-weather-now :is(b,span,small){color:#5b2340!important;-webkit-text-fill-color:#5b2340!important;opacity:1!important}
 html:root body .app-shell .sky-city:is(.sky-phase-day,.sky-phase-dawn,.sky-phase-dusk) :is(.sky-hourly,.sky-daily) :is(small,b){color:#4a2c40!important;-webkit-text-fill-color:#4a2c40!important;opacity:1!important}
 html:root body .app-shell .sky-city:is(.sky-phase-day,.sky-phase-dawn,.sky-phase-dusk) .sky-arc :is(.sky-arc-labels span,p){color:#5b2340!important;-webkit-text-fill-color:#5b2340!important;opacity:1!important}
+/* Real world map + decluttered compass */
+html body .app-shell .sky-map{aspect-ratio:360/145;background:#bae6fd}
+html body .app-shell .sky-distance-line{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 8px;font-size:14px}
+html body .app-shell .sky-distance-line span{white-space:nowrap}
+html body .app-shell .sky-compass-guide{font-size:13px;font-weight:700;line-height:2;color:#7a5570;background:rgba(255,255,255,.55);border-radius:14px;padding:8px 12px;margin:10px 0}
+html body .app-shell .sky-compass-card{margin-bottom:24px}
+html body .app-shell .sky-compass-card .soft-button{position:relative;z-index:2;margin-bottom:6px}
+:root[data-theme="dark"] body .app-shell .sky-compass-guide{background:rgba(20,14,24,.45);color:#f0dfee}
