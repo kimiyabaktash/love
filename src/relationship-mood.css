@@ -90,3 +90,14 @@ html body .app-shell section.mood-dashboard .relationship-data-note{
 :root[data-theme="dark"] body .app-shell section.mood-dashboard .relationship-trend-panel{background:rgba(35,24,38,.92)!important;border-color:#7A435F!important}
 :root[data-theme="dark"] body .app-shell section.mood-dashboard :is(.relationship-trend-title b,.relationship-period-top>span){color:#FBCFE8!important}
 :root[data-theme="dark"] body .app-shell section.mood-dashboard :is(.relationship-period-top small,.relationship-trend-title small,.mood-trend-legend,.mood-trend-axis,.relationship-person-meta,.relationship-trend){color:#EBC9D8!important}
+
+/* Two mood groups: حال دلم با تو / حال خودم */
+html body .app-shell section.mood-dashboard .mood-group{margin-top:14px}
+html body .app-shell section.mood-dashboard .mood-group-title{margin:0 2px 8px;font-size:14px;font-weight:800;color:#831843}
+html body .app-shell section.mood-dashboard .mood-group-self .mood-group-title{color:#075985}
+html body .app-shell section.mood-dashboard .mood-group-love .mood-emoji-picker button{background:linear-gradient(150deg,#FFF1F7,#FFE4EF)!important;border:1.5px solid #F9A8D4!important}
+html body .app-shell section.mood-dashboard .mood-group-self .mood-emoji-picker button{background:linear-gradient(150deg,#EFF8FF,#E0F2FE)!important;border:1.5px solid #7DD3FC!important}
+html body .app-shell section.mood-dashboard .mood-group .mood-emoji-picker button.selected{outline:2.5px solid #EC4899;outline-offset:1px}
+html body .app-shell section.mood-dashboard .mood-group-self .mood-emoji-picker button.selected{outline-color:#0284C7}
+:root[data-theme="dark"] body .app-shell section.mood-dashboard .mood-group-title{color:#FBCFE8}
+:root[data-theme="dark"] body .app-shell section.mood-dashboard .mood-group-self .mood-group-title{color:#BAE6FD}

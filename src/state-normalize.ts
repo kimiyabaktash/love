@@ -44,14 +44,56 @@ const base = (x: Rec, i: number): Rec => ({
   createdAt: safeInstant(x.createdAt) || safeInstant(x.date) || '',
 })
 
+
+// ---- Mood catalog: two groups, ordered by score (high to low) ----
+export type MoodOption = { emoji: string; label: string; en: string; score: number }
+export const MOOD_GROUPS: { id: 'love' | 'self'; fa: string; en: string; options: MoodOption[] }[] = [
+  { id: 'love', fa: 'حال دلم با تو', en: 'My heart with you', options: [
+    { emoji: '😍', label: 'دلم پر از عشق توئه', en: 'My heart is full of your love', score: 5 },
+    { emoji: '🤪', label: 'خنده و شیطنت و بازیگوشی', en: 'Laughing, playful and mischievous', score: 5 },
+    { emoji: '😄', label: 'ذوق دارم و پرانرژی‌ام', en: 'Excited and full of energy', score: 5 },
+    { emoji: '😌', label: 'دلم آرومه، شکر', en: 'My heart is calm, grateful', score: 5 },
+    { emoji: '😘', label: 'همش تو فکرم هستی', en: 'You are always on my mind', score: 4 },
+    { emoji: '🥺', label: 'دلتنگِ آغوشتم', en: 'Missing your hug', score: 4 },
+    { emoji: '🫂', label: 'دلم می‌خواد حرف بزنیم', en: 'I want us to talk', score: 3 },
+  ] },
+  { id: 'self', fa: 'حال خودم', en: 'How I feel', options: [
+    { emoji: '😊', label: 'خوبم و سرحالم', en: 'Feeling good', score: 4 },
+    { emoji: '🌱', label: 'دارم بهتر می‌شم', en: 'Getting better', score: 3 },
+    { emoji: '💻', label: 'درگیر کارم', en: 'Busy with work', score: 3 },
+    { emoji: '😴', label: 'خوابم میاد', en: 'Sleepy', score: 2 },
+    { emoji: '🪫', label: 'خسته‌ام، انرژی ندارم', en: 'Tired, low energy', score: 2 },
+    { emoji: '🤒', label: 'حالم خوب نیست', en: 'Not feeling well', score: 2 },
+    { emoji: '😢', label: 'دلم گرفته', en: 'Feeling down', score: 1 },
+    { emoji: '🤯', label: 'کلافه و استرسی‌ام', en: 'Overwhelmed and stressed', score: 1 },
+    { emoji: '😠', label: 'عصبانی‌ام', en: 'Angry', score: 1 },
+  ] },
+]
+export const MOOD_OPTIONS: MoodOption[] = MOOD_GROUPS.flatMap((g) => g.options)
+// Old labels map onto the new wording; no record is dropped.
+const LEGACY_MOOD_LABELS: Record<string, string> = {
+  'عاشق و خوشحال': 'دلم پر از عشق توئه', 'پرانرژی / ذوق‌زده': 'ذوق دارم و پرانرژی‌ام',
+  'آرام / شکرگزار': 'دلم آرومه، شکر', 'در فکر تو': 'همش تو فکرم هستی',
+  'دلتنگ': 'دلتنگِ آغوشتم', 'نیاز به آغوش / توجه': 'دلتنگِ آغوشتم',
+  'بیا حرف بزنیم': 'دلم می‌خواد حرف بزنیم', 'خوب و سرحال': 'خوبم و سرحالم', 'خوبم': 'خوبم و سرحالم',
+  'در حال بهتر شدن': 'دارم بهتر می‌شم', 'مشغول / درگیر کار': 'درگیر کارم',
+  'خواب‌آلود': 'خوابم میاد', 'خسته / بی‌حال': 'خسته‌ام، انرژی ندارم', 'بیمار': 'حالم خوب نیست',
+  'ناراحت / غمگین': 'دلم گرفته', 'کلافه / استرسی': 'کلافه و استرسی‌ام', 'عصبانی': 'عصبانی‌ام',
+}
+export const canonicalMoodLabel = (label: unknown): string => {
+  const text = safeText(label)
+  return LEGACY_MOOD_LABELS[text] ?? text
+}
+const moodOptionOf = (label: unknown) => MOOD_OPTIONS.find((o) => o.label === canonicalMoodLabel(label))
+
 export const normalizeMoods = (value: unknown): LocalState['moods'] =>
   records(value).map((x, i) => ({
     ...base(x, i),
     owner: ownerOf(x),
     creator: ownerOf(x),
     userId: ownerOf(x),
-    emoji: safeText(x.emoji, '💗') || '💗',
-    label: safeText(x.label, 'ثبت حال') || 'ثبت حال',
+    emoji: moodOptionOf(x.label)?.emoji ?? (safeText(x.emoji, '💗') || '💗'),
+    label: canonicalMoodLabel(x.label) || 'ثبت حال',
     note: safeText(x.note),
   })) as LocalState['moods']
 
@@ -151,8 +193,7 @@ export const formatMoodDate = (v: unknown, language: 'fa' | 'en'): string => {
     return new Intl.DateTimeFormat(language === 'fa' ? 'fa-IR' : 'en-CA', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(iso))
   } catch { return iso.slice(0, 10) }
 }
-const MOOD_SCORES: Record<string, number> = { 'عاشق و خوشحال': 5, 'در فکر تو': 4, 'نیاز به آغوش / توجه': 2, 'بیا حرف بزنیم': 3, 'پرانرژی / ذوق‌زده': 5, 'خوب و سرحال': 4, 'آرام / شکرگزار': 5, 'در حال بهتر شدن': 3, 'مشغول / درگیر کار': 3, 'خواب‌آلود': 2, 'دلتنگ': 3, 'عصبانی': 1, 'ناراحت / غمگین': 1, 'خسته / بی‌حال': 2, 'کلافه / استرسی': 1, 'بیمار': 2 }
-export const moodScore = (label: unknown): number => MOOD_SCORES[safeText(label)] ?? 3
+export const moodScore = (label: unknown): number => moodOptionOf(label)?.score ?? 3
 
 export const moodPeriodRange = (view: 'day' | 'week' | 'month' | 'year', offset = 0) => {
   const now = new Date()
@@ -165,23 +206,40 @@ export const moodPeriodRange = (view: 'day' | 'week' | 'month' | 'year', offset 
 export type MoodTrendPoint = { label: string; kimia: number | null; ramin: number | null }
 export const buildMoodTrend = (value: unknown, view: 'day' | 'week' | 'month' | 'year'): MoodTrendPoint[] => {
   const list = normalizeMoods(value)
-  const now = new Date()
+  const range = moodPeriodRange(view)
   const buckets: { key: string; label: string }[] = []
+  const now = new Date()
   if (view === 'day') { for (let hour = 0; hour < 24; hour++) buckets.push({ key: 'h:' + hour, label: String(hour).padStart(2, '0') }) }
-  else if (view === 'week') { const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7)); for (let i = 0; i < 7; i++) { const d = new Date(start); d.setDate(d.getDate() + i); buckets.push({ key: 'd:' + localDateKey(d), label: new Intl.DateTimeFormat('fa-IR', { weekday: 'short' }).format(d) }) } }
+  else if (view === 'week') { for (let i = 0; i < 7; i++) { const d = new Date(range.start); d.setDate(d.getDate() + i); buckets.push({ key: 'd:' + localDateKey(d), label: new Intl.DateTimeFormat('fa-IR', { weekday: 'short' }).format(d) }) } }
   else if (view === 'month') { const days = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate(); for (let i = 1; i <= days; i++) buckets.push({ key: 'd:' + localDateKey(new Date(now.getFullYear(), now.getMonth(), i)), label: String(i) }) }
   else { for (let i = 0; i < 12; i++) buckets.push({ key: 'm:' + i, label: new Intl.DateTimeFormat('fa-IR', { month: 'short' }).format(new Date(now.getFullYear(), i, 1)) }) }
-  return buckets.map((bucket) => {
+  // Same rule as the score above the chart: only the latest check-in of each
+  // day counts (for the day view, the latest within each hour).
+  const latest = new Map<string, LocalState['moods'][number]>()
+  for (const item of list) {
+    const d = new Date(item.createdAt)
+    if (!Number.isFinite(d.getTime()) || d < range.start || d >= range.end) continue
+    const slot = view === 'day' ? 'h:' + d.getHours() : 'd:' + localDateKey(d)
+    const key = item.owner + ':' + slot
+    const prev = latest.get(key)
+    if (!prev || prev.createdAt < item.createdAt) latest.set(key, item)
+  }
+  const points = buckets.map((bucket) => {
     const scores = { Kimia: [] as number[], Ramin: [] as number[] }
-    for (const item of list) {
+    for (const item of latest.values()) {
       const d = new Date(item.createdAt)
-      if (!Number.isFinite(d.getTime())) continue
       const key = view === 'day' ? 'h:' + d.getHours() : view === 'year' ? 'm:' + d.getMonth() : 'd:' + localDateKey(d)
       if (key === bucket.key) scores[item.owner === 'Ramin' ? 'Ramin' : 'Kimia'].push((moodScore(item.label) - 1) * 25)
     }
     const avg = (values: number[]) => (values.length ? Math.round(values.reduce((a, b) => a + b, 0) / values.length) : null)
     return { label: bucket.label, kimia: avg(scores.Kimia), ramin: avg(scores.Ramin) }
   })
+  // Only the stretch that actually has data; no empty whole-month frame.
+  const first = points.findIndex((pt) => pt.kimia !== null || pt.ramin !== null)
+  if (first < 0) return []
+  let last = points.length - 1
+  while (last > first && points[last].kimia === null && points[last].ramin === null) last--
+  return points.slice(first, last + 1)
 }
 
 export const summarizeMoodRange = (value: unknown, range: { start: Date; end: Date }) => {
