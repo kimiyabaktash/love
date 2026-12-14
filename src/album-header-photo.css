@@ -76,3 +76,41 @@ html:root:root body .app-shell .section-art-home{aspect-ratio:1080/309!important
  html:root:root body .app-shell .section-art-photo{aspect-ratio:3/1!important}
  html:root:root body .app-shell .section-art-home{aspect-ratio:1080/309!important}
 }
+
+/* 1.0.328.0 — سربرگ خاطرات بلندتر با عکس کامل، ورودی واضح جلد آلبوم،
+   جاشدن عکس‌های عمودی/افقی/مربعی بدون کشیدگی و برش مهم در همه مدل‌ها */
+html:root:root body .app-shell .memory-library .album-header-banner{aspect-ratio:2.25/1!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;background-color:var(--season-soft,#FFF0F6)!important;border-radius:26px!important;box-shadow:inset 0 0 0 2px rgba(255,255,255,.75),0 12px 26px rgba(90,50,70,.18)!important}
+html:root:root body .app-shell .memory-library .album-season-arch{padding:16px 12px 14px!important}
+html body .app-shell .memory-library .album-cover-entry{display:flex;width:100%;align-items:center;justify-content:center;gap:8px;margin-top:10px;padding:10px 12px;border:1.5px solid #F9A8D4;border-radius:16px;background:linear-gradient(135deg,#FFF0F6,#EFF6FF);color:#831843;font:inherit;font-size:14px;font-weight:900;cursor:pointer}
+html body .app-shell .memory-library .album-cover-entry small{font-size:11px;font-weight:700;color:#9D4E73}
+html body .app-shell .memory-library .album-frame-auto-note{display:block;width:100%;margin-top:6px;font-size:11.5px;line-height:1.8;font-weight:700;color:#7C4A63;text-align:center}
+html:root:root body .app-shell .memory-library .album2-photo>button{background:linear-gradient(145deg,var(--season-soft,#FFF0F6),#fff)!important;border-radius:14px!important;overflow:hidden!important}
+html:root:root body .app-shell .memory-library .album2-photo img{object-fit:contain!important;object-position:center!important;background:linear-gradient(145deg,var(--season-soft,#FFF0F6),#fff)!important}
+html:root:root body .app-shell .memory-library .album2-thumbs img{object-fit:contain!important;object-position:center!important;background:#FFF0F6!important}
+html:root:root body .app-shell .memory-library .memory-photo-cover img{object-fit:contain!important;object-position:center!important;background:linear-gradient(145deg,#FFF0F6,#EFF6FF)!important}
+@media(max-width:620px){html:root:root body .app-shell .memory-library .album-header-banner{aspect-ratio:2.1/1!important}}
+
+/* 1.0.328.0 — قاب عکس‌ها واقعاً متفاوت‌اند، نه فقط یک آیکون */
+html:root:root body .app-shell .memory-library .album2-photo{position:relative!important;transition:padding .2s ease,background .2s ease}
+html:root:root body .app-shell .memory-library.photoframe-auto .album2-photo{padding:16px!important;border-radius:24px!important}
+html:root:root body .app-shell .memory-library.photoframe-auto .album2-photo::before{content:"";position:absolute;inset:5px;border-radius:19px;pointer-events:none;z-index:3;border:2px dashed rgba(255,255,255,.9)}
+html:root:root body .app-shell .memory-library.photoframe-auto .album2-photo::after{position:absolute;inset:auto 10px 4px 10px;height:24px;display:flex;align-items:center;justify-content:space-between;font-size:17px;letter-spacing:10px;pointer-events:none;z-index:4;filter:drop-shadow(0 2px 3px rgba(90,50,70,.25))}
+html:root:root body .app-shell .memory-library.photoframe-auto.season-spring .album2-photo{background:linear-gradient(145deg,#FCE7F3,#ECFDF5)!important;border:3px solid #F9A8D4!important;box-shadow:0 10px 24px rgba(244,114,182,.22)!important}
+html:root:root body .app-shell .memory-library.photoframe-auto.season-spring .album2-photo::after{content:"🌸 🌷 🌸 🌷 🌸"!important}
+html:root:root body .app-shell .memory-library.photoframe-auto.season-summer .album2-photo{background:linear-gradient(160deg,#E0F2FE,#FEF3C7)!important;border:3px solid #38BDF8!important;box-shadow:0 10px 24px rgba(56,189,248,.22)!important}
+html:root:root body .app-shell .memory-library.photoframe-auto.season-summer .album2-photo::after{content:"🐚 🌊 🐚 🌊 🐚"!important}
+html:root:root body .app-shell .memory-library.photoframe-auto.season-autumn .album2-photo{background:linear-gradient(145deg,#FFEDD5,#FEE2E2)!important;border:3px solid #FB923C!important;box-shadow:0 10px 24px rgba(249,115,22,.22)!important}
+html:root:root body .app-shell .memory-library.photoframe-auto.season-autumn .album2-photo::after{content:"🍂 🍎 🍁 🍎 🍂"!important}
+html:root:root body .app-shell .memory-library.photoframe-auto.season-winter .album2-photo{background:linear-gradient(145deg,#EFF6FF,#FDF2F8)!important;border:3px solid #93C5FD!important;box-shadow:0 10px 24px rgba(147,197,253,.28)!important}
+html:root:root body .app-shell .memory-library.photoframe-auto.season-winter .album2-photo::after{content:"❄️ ⛄ ❄️ ⛄ ❄️"!important}
+html:root:root body .app-shell .memory-library.photoframe-golomorgh .album2-photo{padding:18px!important;background:radial-gradient(circle at 12px 12px,#F9A8D4 0 4px,transparent 5px),radial-gradient(circle at calc(100% - 12px) 12px,#F9A8D4 0 4px,transparent 5px),radial-gradient(circle at 12px calc(100% - 12px),#7DD3FC 0 4px,transparent 5px),radial-gradient(circle at calc(100% - 12px) calc(100% - 12px),#7DD3FC 0 4px,transparent 5px),linear-gradient(145deg,#FFF8E7,#FFF1F2)!important;border:4px double #B8860B!important;outline:3px solid #0F766E!important;outline-offset:-9px!important;border-radius:18px!important;box-shadow:inset 0 0 0 2px #FDE68A,0 12px 26px rgba(120,80,20,.2)!important}
+html:root:root body .app-shell .memory-library.photoframe-golomorgh .album2-photo::before{content:"🌹 🕊️ 🌿 🕊️ 🌹";position:absolute;top:0;inset-inline:12px;height:20px;display:flex;align-items:center;justify-content:space-between;font-size:13px;z-index:4;pointer-events:none}
+html:root:root body .app-shell .memory-library.photoframe-golomorgh .album2-photo::after{content:"🌿 🌸 ✨ 🌸 🌿";position:absolute;bottom:0;inset-inline:12px;height:20px;display:flex;align-items:center;justify-content:space-between;font-size:13px;z-index:4;pointer-events:none}
+html:root:root body .app-shell .memory-library.photoframe-polaroid .album2-photo{padding:14px 14px 58px!important;background:#fff!important;border:1px solid #E5E7EB!important;border-radius:6px!important;box-shadow:0 16px 34px rgba(90,50,70,.22)!important;transform:rotate(-.7deg)}
+html:root:root body .app-shell .memory-library.photoframe-polaroid .album2-photo::after{content:"♡  خاطره‌ی ما  ♡";position:absolute;bottom:12px;inset-inline:16px;text-align:center;font-size:16px;font-weight:900;color:#9D4E73;z-index:4;pointer-events:none}
+html:root:root body .app-shell .memory-library.photoframe-cinematic .album2-photo{padding:30px 18px!important;background:repeating-linear-gradient(90deg,#111827 0 18px,#1F2937 18px 36px)!important;border:2px solid #000!important;border-radius:10px!important;box-shadow:0 16px 34px rgba(0,0,0,.35)!important}
+html:root:root body .app-shell .memory-library.photoframe-cinematic .album2-photo::before,html:root:root body .app-shell .memory-library.photoframe-cinematic .album2-photo::after{content:"";position:absolute;inset-inline:10px;height:14px;background-image:radial-gradient(circle,#F8FAFC 0 4px,transparent 5px);background-size:24px 14px;background-repeat:repeat-x;z-index:4;pointer-events:none}
+html:root:root body .app-shell .memory-library.photoframe-cinematic .album2-photo::before{top:7px}
+html:root:root body .app-shell .memory-library.photoframe-cinematic .album2-photo::after{bottom:7px}
+html:root:root body .app-shell .memory-library.photoframe-simple .album2-photo{padding:6px!important;background:#fff!important;border:1.5px solid #E9D5E3!important;border-radius:16px!important;box-shadow:0 6px 16px rgba(90,50,70,.1)!important}
+html:root:root body .app-shell .memory-library.photoframe-simple .album2-photo::before,html:root:root body .app-shell .memory-library.photoframe-simple .album2-photo::after{content:none!important}
