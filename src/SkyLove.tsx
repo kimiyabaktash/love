@@ -469,13 +469,16 @@ export default function SkyLove({ language, profile }: Props) {
               <header><span>{i === 0 ? '🩷' : '🩵'} {fa ? city.nameFa : city.nameEn} <span aria-hidden="true">{DAY_PHASE_ICON[dayPhase(t, minutesOfDayIn(city.tz, now))]}</span></span><span>{clock(city.tz)}</span></header>
               <h4 className="sky-sun-title">🌅 {tr('طلوع و غروب', 'Sunrise & sunset')} {fa ? city.nameFa : city.nameEn}</h4>
               <div className="sky-arc" aria-label={tr('قوس خورشید و ماه', 'Sun and moon arc')}>
-                <svg viewBox="0 0 200 92" role="img" aria-hidden="true">
-                  <path d="M14 82 A 86 74 0 0 1 186 82" fill="none" stroke="rgba(216,169,78,.55)" strokeWidth="2.4" strokeDasharray="3 6" strokeLinecap="round" />
-                  <line x1="6" y1="82" x2="194" y2="82" stroke="rgba(216,169,78,.7)" strokeWidth="2" strokeLinecap="round" />
-                  {(() => { const a = Math.PI * (1 - arc.progress); const x = 100 + 86 * Math.cos(a); const y = 82 - 74 * Math.sin(a)
+                {/* Safe-margin arc: centre (100,92), radii 74x60 inside a
+                    200x118 viewBox, so the sun/moon (halo r=20) stays
+                    fully in frame at sunrise, noon and sunset. */}
+                <svg viewBox="0 0 200 118" role="img" aria-hidden="true">
+                  <path d="M26 92 A 74 60 0 0 1 174 92" fill="none" stroke="rgba(216,169,78,.65)" strokeWidth="2.6" strokeDasharray="3 6" strokeLinecap="round" />
+                  <line x1="14" y1="92" x2="186" y2="92" stroke="rgba(216,169,78,.75)" strokeWidth="2.2" strokeLinecap="round" />
+                  {(() => { const a = Math.PI * (1 - arc.progress); const x = 100 + 74 * Math.cos(a); const y = 92 - 60 * Math.sin(a)
                     return arc.isDay
-                      ? <g><circle cx={x} cy={y} r="11" fill="#ffd43b" stroke="#f08c00" strokeWidth="2.4" /><circle cx={x} cy={y} r="17" fill="none" stroke="rgba(240,140,0,.35)" strokeWidth="2" /></g>
-                      : <path transform={`translate(${x} ${y})`} d="M6 -11 a13 13 0 1 0 7 22 a10.5 10.5 0 1 1 -7 -22 Z" fill="#e5dbff" stroke="#9775fa" strokeWidth="2" /> })()}
+                      ? <g><circle cx={x} cy={y} r="20" fill="rgba(255,212,59,.28)" /><circle cx={x} cy={y} r="20" fill="none" stroke="rgba(240,140,0,.45)" strokeWidth="2" /><circle cx={x} cy={y} r="13" fill="#ffd43b" stroke="#f08c00" strokeWidth="2.6" /></g>
+                      : <g><circle cx={x} cy={y} r="20" fill="rgba(229,219,255,.30)" /><path transform={`translate(${x} ${y}) scale(1.25)`} d="M6 -11 a13 13 0 1 0 7 22 a10.5 10.5 0 1 1 -7 -22 Z" fill="#f1eaff" stroke="#9775fa" strokeWidth="2" strokeLinejoin="round" /></g> })()}
                 </svg>
                 <div className="sky-arc-labels">
                   <span>🌅 {tr('طلوع', 'Sunrise')} {faNum(fmtClock(t.sunrise), fa)}</span>

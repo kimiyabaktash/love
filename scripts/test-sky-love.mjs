@@ -220,4 +220,39 @@ assert.ok(css.includes('radial-gradient(circle at 7% 93%') && css.includes('radi
 assert.ok(css.includes('.sky-compass-cardinal-badge circle{fill:rgba(255,255,255,.96)'), 'compass letter badges light')
 assert.ok(css.includes('.sky-compass-cardinal{font-size:17px;font-weight:900;fill:#7c2d12}'), 'compass letters big and bold')
 assert.ok(skyTsx.indexOf('sky-compass-cardinal-badge') > skyTsx.indexOf('sky-compass-needle-group'), 'compass badges drawn after needle')
+// 1.0.321: text contrast on all 12 watercolor scenes. Scene brightness
+// picks the palette (fog/dawn/dusk paintings are light even at night;
+// storm is dark even by day), the home temperature/condition row gets a
+// translucent pill, and forecast chips get readable translucent panels.
+const lightScenes = ['clear-day','cloudy-day','rain-day','snow-day','fog','dawn','dusk']
+const darkScenes = ['clear-night','cloudy-night','rain-night','snow-night','storm']
+for (const key of lightScenes) assert.ok(css.includes('.sky-art-' + key), 'light scene palette: ' + key)
+for (const key of darkScenes) assert.ok(css.includes('.sky-art-' + key), 'dark scene palette: ' + key)
+assert.ok(css.includes('--sky-ink:#3d0f2b') && css.includes('--sky-ink-ramin:#043a5c'), 'bold dark ink on light scenes')
+assert.ok(css.includes('--sky-ink:#fff8ec') && css.includes('--sky-panel:rgba(10,18,42,.66)'), 'warm white ink on dark scenes')
+assert.ok(css.includes('--sky-panel:rgba(255,255,255,.82)') && css.includes('--sky-chip:rgba(255,255,255,.78)'), 'light translucent panels/chips')
+assert.ok(css.includes('--sky-chip:rgba(10,18,42,.62)'), 'dark translucent forecast chips')
+assert.ok(css.includes('.sky-home-city[class*="sky-art-"]>small:last-child') && css.includes('background:var(--sky-panel)') && css.includes('border-radius:999px'), 'home temp/condition pill over painting')
+assert.ok(css.includes('.sky-home-city[class*="sky-art-"]>small:first-child') && css.includes('.sky-home-city[class*="sky-art-"]>b'), 'home city name + clock bold ink')
+assert.ok(css.includes('.sky-city[class*="sky-art-"] .sky-weather-now{background:var(--sky-panel)'), 'weather-now readable panel')
+assert.ok(css.includes('.sky-city[class*="sky-art-"] :is(.sky-hourly,.sky-daily)>span{background:var(--sky-chip)'), 'forecast chips readable panel')
+assert.ok(css.includes('.sky-city[class*="sky-art-"] :is(.sky-hourly,.sky-daily) i{opacity:1!important'), 'forecast icons not faded')
+assert.ok(css.includes('.sky-city[class*="sky-art-"] .sky-arc{background:var(--sky-panel)'), 'sun arc readable panel')
+// WCAG contrast of ink on its panel, worst case over a pure black/white
+// painting pixel: every scene must stay above 4.5:1.
+const lum = ([r,g,b]) => [r,g,b].map(c => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4 })
+  .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0)
+const contrast = (a, b) => { const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05) }
+const over = (fg, alpha, bg) => fg.map((c, i) => c * alpha + bg[i] * (1 - alpha))
+assert.ok(contrast([61,15,43], over([255,255,255], .82, [0,0,0])) > 4.5, 'Kimia ink contrast on light panel')
+assert.ok(contrast([4,58,92], over([255,255,255], .82, [0,0,0])) > 4.5, 'Ramin ink contrast on light panel')
+assert.ok(contrast([255,248,236], over([10,18,42], .66, [255,255,255])) > 4.5, 'warm white contrast on dark panel')
+assert.ok(contrast([255,248,236], over([10,18,42], .62, [255,255,255])) > 4.5, 'warm white contrast on dark chip')
+// Sun/moon arc safe margin: radii 74x60 around (100,92) in a 200x118
+// viewBox; halo r=20 must fit at both ends, the top and the horizon.
+assert.ok(skyTsx.includes('viewBox="0 0 200 118"') && skyTsx.includes('M26 92 A 74 60 0 0 1 174 92'), 'arc shrunk inside safe margin')
+assert.ok(skyTsx.includes('const x = 100 + 74 * Math.cos(a); const y = 92 - 60 * Math.sin(a)'), 'sun/moon travel the safe arc')
+assert.ok(26 - 20 >= 5 && 200 - (174 + 20) >= 5, 'halo fits at sunrise/sunset ends')
+assert.ok((92 - 60) - 20 >= 5 && 118 - (92 + 20) >= 5, 'halo fits at noon top and horizon bottom')
+assert.ok(skyTsx.includes('r="13" fill="#ffd43b"') && skyTsx.includes('scale(1.25)'), 'sun and moon bigger with halo')
 console.log('PASS: sky-love (weather, prayer, map, compass, moon, sun, seasons, wiring)')
