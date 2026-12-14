@@ -1421,14 +1421,24 @@ export default function App() {
       <div className="section-heading home-page-heading"><div><h2>{nav.find((item) => item.id === section)?.label}</h2></div><span className="today">{new Intl.DateTimeFormat(language === 'fa' ? 'fa-IR' : 'en-CA', { dateStyle: 'full', timeZone:'Asia/Tehran' }).format(new Date())}</span></div>
       <SectionArt kind="home"/><SkyHomeCard language={language} onOpen={()=>setSection('sky')}/>
 
-      <section className="home-sticker-card" aria-label={tr('استیکر عاشقانه‌ی ما','Our love sticker')}>
-        <div className="home-sticker-heading"><span aria-hidden="true">💗</span><div><h3>{tr('استیکر عاشقانه‌ی ما','Our love sticker')}</h3><p>{tr('آخرین استیکری که برای هم فرستاده‌ایم','The latest sticker we sent each other')}</p></div></div>
-        {(() => { const send=(data.stickerSends??[])[0]; if(!send) return <div className="home-sticker-empty"><span aria-hidden="true">🩷🩵</span><p>{tr('هنوز استیکری برای هم نفرستاده‌ایم؛ اولین استیکر عاشقانه‌ات رو با جمله‌ی خودت بفرست تا اینجا، جلوی چشم عشقت، دیده بشه 🌸','No sticker sent yet; send your first love sticker with your own words and it will appear here for your love 🌸')}</p></div>; const st=stickerDef(send.stickerId); return <figure className={'home-sticker-figure author-'+(send.author==='Ramin'?'ramin':'kimia')} style={send.background ? { background: cardBackground(send.background).css } : undefined}>
-          {(() => { const artUrl = (send.artId ? vaultUrls[send.artId] : undefined) ?? (st ? stickerArtUrlFor(st, send.author) : vaultUrls[send.stickerId]); return artUrl ? <img className="home-sticker-img" src={artUrl} alt={st?(language==='fa'?st.labelFa:st.labelEn):tr('استیکر عاشقانه','Love sticker')}/> : <span className="home-sticker-emoji" aria-hidden="true">{st?.emoji??'💗'}</span> })()}
-          <figcaption className="home-sticker-caption">{send.caption}</figcaption>
-          {!((send.artId ? vaultUrls[send.artId] : undefined) ?? (st ? stickerArtUrlFor(st, send.author) : vaultUrls[send.stickerId]))&&<><small className="home-sticker-missing">{tr('عکس خصوصی این استیکر هنوز روی این گوشی نیست؛ تا رسیدنش ایموجی جایگزین دیده می‌شود و بعد خودش به استیکر تبدیل می‌شود.','The private image is not on this phone yet; an emoji shows until it arrives, then it becomes the sticker automatically.')}</small>{renderStickerSyncBadge()}</>}
-          <small className="home-sticker-meta"><b className={send.author==='Kimia'?'home-sticker-who-kimia':'home-sticker-who-ramin'}>{send.author==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin')}</b> · {relativeActivityTime(send.createdAt,language)}</small>
-        </figure> })()}
+      <section className="home-sticker-card" aria-label={tr('استیکر عاشقانه‌ی ما','Our love stickers')}>
+        <div className="home-sticker-heading"><span aria-hidden="true">💗</span><div><h3>{tr('استیکر عاشقانه‌ی ما','Our love stickers')}</h3><p>{tr('آخرین استیکر کیمیا و رامین، کنار هم','Kimia’s and Ramin’s latest stickers, side by side')}</p></div></div>
+        <div className="home-sticker-duo">
+          {(['Kimia','Ramin'] as const).map(author=>{ const send=[...(data.stickerSends??[])].filter(item=>item.author===author).sort((a,b)=>String(b.createdAt??'').localeCompare(String(a.createdAt??'')))[0]; const isKimia=author==='Kimia';
+            if(!send) return <div key={author} className={'home-sticker-person home-sticker-empty-person '+(isKimia?'author-kimia':'author-ramin')}>
+              <span aria-hidden="true">{isKimia?'🩷':'🩵'}</span>
+              <p>{isKimia?tr('کیمیا هنوز استیکری نفرستاده؛ اولین استیکر صورتی‌ات رو با جمله‌ی خودت بفرست 🌸','Kimia has not sent a sticker yet; send your first pink sticker with your own words 🌸'):tr('رامین هنوز استیکری نفرستاده؛ اولین استیکر آبی‌ات رو با جمله‌ی خودت بفرست 🩵','Ramin has not sent a sticker yet; send your first blue sticker with your own words 🩵')}</p>
+              <small className="home-sticker-meta"><b className={isKimia?'home-sticker-who-kimia':'home-sticker-who-ramin'}>{isKimia?tr('کیمیا','Kimia'):tr('رامین','Ramin')}</b></small>
+            </div>;
+            const st=stickerDef(send.stickerId); const artUrl=(send.artId ? vaultUrls[send.artId] : undefined) ?? (st ? stickerArtUrlFor(st, send.author) : vaultUrls[send.stickerId]);
+            return <figure key={author} className={'home-sticker-person home-sticker-figure author-'+(isKimia?'kimia':'ramin')} style={send.background ? { background: cardBackground(send.background).css } : undefined}>
+              {artUrl ? <img className="home-sticker-img" src={artUrl} alt={st?(language==='fa'?st.labelFa:st.labelEn):tr('استیکر عاشقانه','Love sticker')}/> : <span className="home-sticker-emoji" aria-hidden="true">{st?.emoji??'💗'}</span>}
+              <figcaption className="home-sticker-caption">{send.caption}</figcaption>
+              {!artUrl&&<small className="home-sticker-missing">{tr('عکس خصوصی این استیکر هنوز روی این گوشی نیست؛ تا رسیدنش ایموجی جایگزین دیده می‌شود.','The private image is not on this phone yet; an emoji shows until it arrives.')}</small>}
+              <small className="home-sticker-meta"><b className={isKimia?'home-sticker-who-kimia':'home-sticker-who-ramin'}>{isKimia?tr('کیمیا','Kimia'):tr('رامین','Ramin')}</b> · {relativeActivityTime(send.createdAt,language)}</small>
+            </figure> })}
+        </div>
+        {(data.stickerSends??[]).some(send=>!((send.artId ? vaultUrls[send.artId] : undefined) ?? (stickerDef(send.stickerId) ? stickerArtUrlFor(stickerDef(send.stickerId)!, send.author) : vaultUrls[send.stickerId])))&&renderStickerSyncBadge()}
         <button type="button" className="home-sticker-send" onClick={()=>{setLoveTab('cards');setSection('love')}}>{tr('💗 فرستادن استیکر تازه','💗 Send a new sticker')}</button>
       </section>
         <section className="home-activity-card" aria-label={tr('تازه‌های ما','Our latest')}>
