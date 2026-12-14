@@ -189,7 +189,14 @@ export default function SkyLove({ language, profile }: Props) {
     return persian + ' · ' + greg
   }
   const project = (city: SkyCity) => { const pt = mapProject(city.lat, city.lon); return { x: pt.x / 360 * 100, y: pt.y / 145 * 100 } }
-  const p0 = project(cities[0]); const p1 = project(cities[1])
+  // Pins keep a safe margin inside the frame: the heart is centred on the
+  // city point and clamped away from every edge, and its label flips above
+  // the heart near the bottom, so neither heart nor label is ever clipped.
+  const clampPin = (pt: { x: number; y: number }) => ({
+    x: Math.min(89, Math.max(11, pt.x)),
+    y: Math.min(80, Math.max(18, pt.y)),
+  })
+  const p0 = clampPin(project(cities[0])); const p1 = clampPin(project(cities[1]))
   const dualDate = (d: Date) => {
     const persian = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(d)
     const greg = new Intl.DateTimeFormat(fa ? 'fa-IR-u-ca-gregory' : 'en-CA', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(d)
@@ -321,13 +328,14 @@ export default function SkyLove({ language, profile }: Props) {
               </linearGradient>
             </defs>
             <rect width="360" height="145" fill="url(#skyOcean)" />
-            <path d={WORLD_LAND_PATH} fill="#bbf7d0" stroke="rgba(100,140,120,.55)" strokeWidth=".5" strokeLinejoin="round" />
-            <path d={CANADA_PATH} fill="#7dd3fc" stroke="#0284c7" strokeWidth=".8" strokeLinejoin="round" />
-            <path d={IRAN_PATH} fill="#f9a8d4" stroke="#db2777" strokeWidth=".8" strokeLinejoin="round" />
-            <path d={greatCirclePath(cities[0], cities[1])} fill="none" stroke="#f59e0b" strokeWidth="1.6" strokeDasharray="3.2 2.6" strokeLinecap="round" />
+            <path d={WORLD_LAND_PATH} fill="#c9f2d6" stroke="rgba(90,140,115,.6)" strokeWidth=".5" strokeLinejoin="round" />
+            <path d={CANADA_PATH} fill="#38bdf8" fillOpacity=".85" stroke="#0369a1" strokeWidth="1.1" strokeLinejoin="round" />
+            <path d={IRAN_PATH} fill="#f472b6" fillOpacity=".9" stroke="#be185d" strokeWidth="1.1" strokeLinejoin="round" />
+            <path d={greatCirclePath(cities[0], cities[1])} fill="none" stroke="rgba(255,255,255,.85)" strokeWidth="3.4" strokeDasharray="3.2 2.6" strokeLinecap="round" />
+            <path d={greatCirclePath(cities[0], cities[1])} fill="none" stroke="#f59e0b" strokeWidth="1.9" strokeDasharray="3.2 2.6" strokeLinecap="round" />
           </svg>
-          <span className="sky-pin is-kimia" style={{ left: p0.x + '%', top: p0.y + '%' }}>🩷<small>{fa ? cities[0].nameFa : cities[0].nameEn}</small></span>
-          <span className="sky-pin is-ramin" style={{ left: p1.x + '%', top: p1.y + '%' }}>🩵<small>{fa ? cities[1].nameFa : cities[1].nameEn}</small></span>
+          <span className={'sky-pin is-kimia' + (p0.y > 72 ? ' label-above' : '')} style={{ left: p0.x + '%', top: p0.y + '%' }}><span className="sky-pin-heart" aria-hidden="true">🩷</span><small>{fa ? cities[0].nameFa : cities[0].nameEn}</small></span>
+          <span className={'sky-pin is-ramin' + (p1.y > 72 ? ' label-above' : '')} style={{ left: p1.x + '%', top: p1.y + '%' }}><span className="sky-pin-heart" aria-hidden="true">🩵</span><small>{fa ? cities[1].nameFa : cities[1].nameEn}</small></span>
         </div>
         <p className="sky-distance-line"><span>{tr('فاصله‌ی تقریبی', 'Approximate distance')} <b>{faNum(Math.round(distance).toLocaleString(fa ? 'fa-IR' : 'en-CA'), fa)} {tr('کیلومتر', 'km')}</b></span><span aria-hidden="true">·</span><span>{tr('اختلاف ساعت', 'Time difference')} <b>{faNum(diffH, fa)} {tr('ساعت', 'hours')}</b></span></p>
         <p className="sky-love-line">{tr('این همه راه، ولی دلمون به هم نزدیکه 💗', 'All this distance, yet our hearts are close 💗')}</p>
@@ -365,10 +373,10 @@ export default function SkyLove({ language, profile }: Props) {
                   fill={i % 2 === 0 ? 'rgba(216,169,78,.26)' : 'rgba(244,114,182,.16)'} stroke="rgba(180,83,9,.45)" strokeWidth=".8" />
               ))}
             </g>
-            <text x="110" y="24" textAnchor="middle" className="sky-compass-cardinal">{tr('شمال', 'N')}</text>
-            <text x="196" y="110" textAnchor="middle" dominantBaseline="central" className="sky-compass-cardinal">{tr('شرق', 'E')}</text>
-            <text x="110" y="202" textAnchor="middle" className="sky-compass-cardinal">{tr('جنوب', 'S')}</text>
-            <text x="24" y="110" textAnchor="middle" dominantBaseline="central" className="sky-compass-cardinal">{tr('غرب', 'W')}</text>
+            <text x="110" y="24" textAnchor="middle" className="sky-compass-cardinal">N</text>
+            <text x="196" y="110" textAnchor="middle" dominantBaseline="central" className="sky-compass-cardinal">E</text>
+            <text x="110" y="202" textAnchor="middle" className="sky-compass-cardinal">S</text>
+            <text x="24" y="110" textAnchor="middle" dominantBaseline="central" className="sky-compass-cardinal">W</text>
             <g className="sky-compass-needle-group" style={{ transform: `rotate(${heading != null ? bearing - heading : bearing}deg)`, transformOrigin: '110px 110px' }}>
               <path d="M110 30 L122 110 L110 100 L98 110 Z" fill="url(#skyNeedlePink)" stroke="#9d174d" strokeWidth="1.4" strokeLinejoin="round" />
               <path d="M110 190 L120 110 L110 120 L100 110 Z" fill="url(#skyNeedleBlue)" stroke="#075985" strokeWidth="1.4" strokeLinejoin="round" />

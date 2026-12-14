@@ -283,3 +283,17 @@ html body .app-shell .sky-seasons-card p{text-align:center}
 :root[data-theme="dark"] body .app-shell .sky-seasons-card{background:linear-gradient(140deg,#3a2c3e,#2b3d55)}
 :root[data-theme="dark"] body .app-shell .sky-season-city,html body .app-shell .sky-season-days li{color:#5b2340}
 :root[data-theme="dark"] body .app-shell .sky-seasons-card h4,:root[data-theme="dark"] body .app-shell .sky-seasons-card p{color:#f6ecf4}
+/* 1.0.318: moon-card text must stay warm-white on the navy sky (generic
+   dark-text rules must not dim it), and map pins keep a safe margin. */
+html:root:root body .app-shell .sky-moon-card :is(h4,p,b,span,small,div){color:#fff8ec!important;-webkit-text-fill-color:#fff8ec!important;opacity:1!important}
+html:root:root body .app-shell .sky-moon-card .sky-note{color:#e9e2ff!important;-webkit-text-fill-color:#e9e2ff!important}
+html:root:root body .app-shell .sky-moon-card .sky-moon-stars{color:#fde68a!important;-webkit-text-fill-color:#fde68a!important}
+html:root:root body .app-shell .sky-moon-city{background:rgba(255,255,255,.14);border-color:rgba(255,248,236,.4)}
+:root[data-theme="dark"] body .app-shell .sky-love :is(.sky-note,.sky-love-line){color:#f6ecf4!important;-webkit-text-fill-color:#f6ecf4!important;opacity:1!important}
+:root[data-theme="dark"] body .app-shell .sky-moon-card :is(h4,p,b,span,small,div){color:#fff8ec!important;-webkit-text-fill-color:#fff8ec!important;opacity:1!important}
+html body .app-shell .sky-map{aspect-ratio:360/165;border:2px solid rgba(255,255,255,.9);box-shadow:inset 0 0 0 1px rgba(125,211,252,.55),0 8px 22px rgba(90,50,120,.14)}
+html body .app-shell .sky-pin{width:72px;height:38px;transform:translate(-50%,-50%);z-index:3;pointer-events:none}
+html body .app-shell .sky-pin-heart{display:block;font-size:30px;line-height:1.15;text-align:center;filter:drop-shadow(0 3px 5px rgba(90,50,120,.45))}
+html body .app-shell .sky-pin small{position:absolute;left:50%;top:calc(100% - 3px);transform:translateX(-50%);display:block;white-space:nowrap;font-size:12px;font-weight:900;background:rgba(255,255,255,.94);border:1px solid rgba(216,169,78,.55);border-radius:999px;padding:1px 10px;box-shadow:0 3px 8px rgba(90,50,120,.22)}
+html body .app-shell .sky-pin.label-above small{top:auto;bottom:calc(100% - 3px)}
+html body .app-shell .sky-compass-cardinal{font-size:15px;font-weight:900;fill:#7c2d12}

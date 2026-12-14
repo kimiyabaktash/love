@@ -156,8 +156,8 @@ assert.ok(skyTsx.includes('sky-distance-line') && css.includes('.sky-distance-li
 // only ticks, four cardinals, faint rose, needle + heart, short guide.
 assert.ok(!skyTsx.includes('sky-compass-degrees'), 'degree numbers removed from compass face')
 assert.ok(!skyTsx.includes('sky-compass-inter'), 'intercardinal labels removed from compass face')
-for (const cardinal of ['شمال','شرق','جنوب','غرب'])
-  assert.ok(skyTsx.includes("tr('"+cardinal+"'"), 'cardinal kept: ' + cardinal)
+for (const cardinal of ['N','E','S','W'])
+  assert.ok(skyTsx.includes('sky-compass-cardinal">'+cardinal+'<'), 'English cardinal kept: ' + cardinal)
 assert.ok(skyTsx.includes('sky-compass-guide') && skyTsx.includes('گوشی را صاف نگه دار'), 'short compass guide inside card')
 assert.ok(css.includes('.sky-compass-card{margin-bottom:24px}'), 'compass card bottom space')
 // Six sub-sections, call/meeting removed, duplicates merged: the sun arc
@@ -171,4 +171,13 @@ assert.ok(skyTsx.indexOf('sky-arc') > skyTsx.indexOf("skyTab === 'map'"), 'sun a
 assert.ok(css.includes('.sky-tabs{grid-template-columns:repeat(3,1fr)}'), 'six tabs in two tidy rows of three')
 assert.ok(skyTsx.includes('moonRiseSet(city, now)') && skyTsx.includes('امروز در این شهر طلوع ماه نداریم'), 'honest moonrise per chosen city')
 assert.ok(skyTsx.includes('seasonInfo(city, now)') && skyTsx.includes('upcomingSeasonalDays(now)'), 'seasons per chosen city + special days')
+// 1.0.318: moon text readable, calendar clock removed, map pins unclipped.
+assert.ok(css.includes('.sky-moon-card :is(h4,p,b,span,small,div){color:#fff8ec!important'), 'moon card text warm white')
+assert.ok(css.includes('.sky-moon-card .sky-note{color:#e9e2ff!important'), 'moon note readable')
+assert.ok(!app.includes('calendar-clocks-only') && !app.includes('dual-clock-diff'), 'calendar dual-clock card removed')
+assert.ok(app.includes('calendar-legend') && app.includes('کنارتم'), 'calendar legend + care card kept')
+assert.ok(skyTsx.includes('clampPin') && skyTsx.includes('Math.max(11, pt.x)') && skyTsx.includes('Math.max(18, pt.y)'), 'map pins clamped inside frame')
+assert.ok(skyTsx.includes('label-above') && css.includes('.sky-pin.label-above small'), 'pin label flips above near bottom')
+assert.ok(css.includes('.sky-pin{width:72px;height:38px;transform:translate(-50%,-50%)'), 'heart centred on city point, not pushed off top')
+assert.ok(css.includes('.sky-pin-heart{display:block;font-size:30px'), 'map hearts bigger and clear')
 console.log('PASS: sky-love (weather, prayer, map, compass, moon, sun, seasons, wiring)')
