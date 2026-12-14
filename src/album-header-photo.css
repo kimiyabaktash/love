@@ -32,3 +32,34 @@ html body .app-shell .memory-library{padding-bottom:calc(120px + env(safe-area-i
  html body .app-shell .memory-library .album-header-banner{aspect-ratio:1.9/1!important}
  html body .app-shell .memory-library .album-arch-copy h3{font-size:1.5rem!important}
 }
+
+/* 1.0.326.0 — هشت کاور آبرنگی آلبوم */
+html body .app-shell .memory-library .cover-shiraz-garden{background-image:var(--cover-shiraz-garden,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
+html body .app-shell .memory-library .cover-journey{background-image:var(--cover-journey,linear-gradient(150deg,#DBEAFE,#FEF3C7))!important}
+html body .app-shell .memory-library .cover-tea{background-image:var(--cover-tea,linear-gradient(150deg,#FFE4E6,#FFEDD5))!important}
+html body .app-shell .memory-library .cover-starry-night{background-image:var(--cover-starry-night,linear-gradient(150deg,#1E3A8A,#581C87))!important}
+html body .app-shell .memory-library .cover-spring{background-image:var(--cover-spring,linear-gradient(150deg,#FCE7F3,#DCFCE7))!important}
+html body .app-shell .memory-library .cover-autumn{background-image:var(--cover-autumn,linear-gradient(150deg,#FFEDD5,#FCE7F3))!important}
+html body .app-shell .memory-library .cover-winter{background-image:var(--cover-winter,linear-gradient(150deg,#E0F2FE,#FCE7F3))!important}
+html body .app-shell .memory-library .cover-music{background-image:var(--cover-music,linear-gradient(150deg,#FEF3C7,#FCE7F3))!important}
+html body .app-shell .memory-library .album-cover-banner{background-size:cover!important;background-position:center 38%!important}
+html body .app-shell .memory-library .album-shelf-cover{display:inline-block;width:26px;height:26px;border-radius:8px;background-size:cover;background-position:center;vertical-align:-7px;margin-inline-end:6px;border:1.5px solid #fff;box-shadow:0 2px 6px rgba(90,50,70,.25)}
+html body .app-shell .memory-library .album-cover-picker{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:8px 0}
+html body .app-shell .memory-library .album-cover-choice{position:relative;border:2px solid transparent;border-radius:14px;aspect-ratio:3/3.4;background-size:cover;background-position:center;cursor:pointer;padding:0;overflow:hidden}
+html body .app-shell .memory-library .album-cover-choice span{position:absolute;inset-inline:0;bottom:0;padding:3px 2px;font-size:10.5px;font-weight:800;color:#fff;background:linear-gradient(transparent,rgba(60,20,45,.72));text-align:center}
+html body .app-shell .memory-library .album-cover-choice.selected{border-color:#EC4899;outline:2px solid rgba(236,72,153,.45);outline-offset:1px}
+html body .app-shell .memory-library .album-cover-edit{margin:0 0 8px}
+html body .app-shell .memory-library .album-cover-edit>summary{padding:7px 12px;min-height:36px;font-size:13px;font-weight:800;text-align:center;cursor:pointer;color:#831843}
+@media(max-width:620px){html body .app-shell .memory-library .album-cover-picker{grid-template-columns:repeat(4,1fr);gap:5px}}
+html body .app-shell .memory-library .cover-book-shiraz{background-image:var(--cover-book-shiraz,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
+html body .app-shell .memory-library .cover-book-golomorgh{background-image:var(--cover-book-golomorgh,linear-gradient(150deg,#FCE7F3,#FEF3C7))!important}
+html body .app-shell .memory-library .cover-book-tea{background-image:var(--cover-book-tea,linear-gradient(150deg,#FFE4E6,#FFEDD5))!important}
+html body .app-shell .memory-library .cover-book-letter{background-image:var(--cover-book-letter,linear-gradient(150deg,#FFF1F2,#FCE7F3))!important}
+html body .app-shell .memory-library .cover-book-music{background-image:var(--cover-book-music,linear-gradient(150deg,#FEF3C7,#FCE7F3))!important}
+html body .app-shell .memory-library .cover-book-journey-moon{background-image:var(--cover-book-journey-moon,linear-gradient(150deg,#DBEAFE,#FCE7F3))!important}
+html body .app-shell .memory-library .cover-book-yalda{background-image:var(--cover-book-yalda,linear-gradient(150deg,#FFE4E6,#FFEDD5))!important}
+html body .app-shell .memory-library .cover-book-snow-house{background-image:var(--cover-book-snow-house,linear-gradient(150deg,#E0F2FE,#1E3A8A))!important}
+
+/* Book-spine feel for book covers in the one جلد آلبوم gallery */
+html body .app-shell .memory-library .album-cover-choice[class*="cover-book-"]{box-shadow:inset 7px 0 10px -4px rgba(90,50,20,.55),inset -2px 0 4px rgba(255,255,255,.5),0 4px 10px rgba(90,50,70,.18)}
+html body .app-shell .memory-library .album-shelf-cover[class*="cover-book-"]{box-shadow:inset 5px 0 7px -3px rgba(90,50,20,.6),0 2px 6px rgba(90,50,70,.25);border-radius:3px 8px 8px 3px}
