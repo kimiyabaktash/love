@@ -1,20 +1,17 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import SectionArt from './SectionArt'
-import DualDatePicker from './DualDatePicker'
 import { WORLD_LAND_PATH, IRAN_PATH, CANADA_PATH, mapProject } from './world-map'
 import {
-  DEFAULT_CITIES, PRAYER_LABELS, PRAYER_METHODS, bearingDeg, bestCallWindows, cityDateKey,
-  compassLabel, dayPhase, DAY_PHASE_ICON, fetchWeather, fmtClock, haversineKm, minutesOfDayIn, nextPrayer,
-  prayerTimes, searchCities, sunArc, tzOffsetMinutes, weatherLabel,
+  DEFAULT_CITIES, PRAYER_LABELS, PRAYER_METHODS, SEASON_LABELS, bearingDeg, cityDateKey,
+  compassLabel, dayPhase, DAY_PHASE_ICON, fetchWeather, fmtClock, haversineKm, minutesOfDayIn, moonPhase,
+  moonRiseSet, nextPrayer, prayerTimes, searchCities, seasonInfo, sunArc, tzOffsetMinutes,
+  upcomingSeasonalDays, weatherLabel,
   type PrayerMethod, type SkyCity, type WeatherNow,
 } from './sky-love'
 
 type Props = {
   language: 'fa' | 'en'
   profile: 'Kimia' | 'Ramin'
-  trips: { id: string; title: string; destination: string; dateRange: string }[]
-  onGoTrips: () => void
-  onAddCall: (dateKey: string, time: string, tz: string) => void
 }
 
 const load = <T,>(key: string, fallback: T): T => {
@@ -98,7 +95,7 @@ export function SkyHomeCard({ language, onOpen }: { language: 'fa' | 'en'; onOpe
   )
 }
 
-export default function SkyLove({ language, profile, trips, onGoTrips, onAddCall }: Props) {
+export default function SkyLove({ language, profile }: Props) {
   const fa = language === 'fa'
   const tr = (a: string, b: string) => fa ? a : b
   const [cities, setCities] = useState<[SkyCity, SkyCity]>(() => load('us-sky-cities', DEFAULT_CITIES))
@@ -117,11 +114,9 @@ export default function SkyLove({ language, profile, trips, onGoTrips, onAddCall
   const searchInputRef = useRef<HTMLInputElement | null>(null)
   const [heading, setHeading] = useState<number | null>(null)
   const [compassMsg, setCompassMsg] = useState('')
-  const [meetingDate, setMeetingDate] = useState<string>(() => load('us-sky-meeting-date', ''))
-  const [callAdded, setCallAdded] = useState('')
-  const [skyTab, setSkyTab] = useState<'weather'|'prayer'|'map'|'call'>(() => {
+  const [skyTab, setSkyTab] = useState<'weather'|'prayer'|'map'|'moon'|'sun'|'seasons'>(() => {
     const saved = load<string>('us-sky-tab', 'weather')
-    return (['weather','prayer','map','call'].includes(saved) ? saved : 'weather') as 'weather'|'prayer'|'map'|'call'
+    return (['weather','prayer','map','moon','sun','seasons'].includes(saved) ? saved : 'weather') as 'weather'|'prayer'|'map'|'moon'|'sun'|'seasons'
   })
   const notifiedRef = useRef<string>('')
 
@@ -140,7 +135,6 @@ export default function SkyLove({ language, profile, trips, onGoTrips, onAddCall
   const bearing = bearingDeg(cities[myIndex], cities[otherIndex])
   const distance = haversineKm(cities[0], cities[1])
   const diffH = Math.abs(tzOffsetMinutes(cities[0].tz, now) - tzOffsetMinutes(cities[1].tz, now)) / 60
-  const callWindows = useMemo(() => bestCallWindows(cities[0], cities[1], now), [cities, now]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Optional in-app prayer reminder: only while the app is open (honest label).
   useEffect(() => {
@@ -196,7 +190,12 @@ export default function SkyLove({ language, profile, trips, onGoTrips, onAddCall
   }
   const project = (city: SkyCity) => { const pt = mapProject(city.lat, city.lon); return { x: pt.x / 360 * 100, y: pt.y / 145 * 100 } }
   const p0 = project(cities[0]); const p1 = project(cities[1])
-  const meetingDays = meetingDate ? Math.ceil((new Date(meetingDate + 'T12:00:00').getTime() - now.getTime()) / 86400000) : null
+  const dualDate = (d: Date) => {
+    const persian = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(d)
+    const greg = new Intl.DateTimeFormat(fa ? 'fa-IR-u-ca-gregory' : 'en-CA', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(d)
+    return persian + ' · ' + greg
+  }
+  const moon = moonPhase(now)
 
   return (
     <section className="sky-love" aria-label={tr('آسمان عشق', 'Sky of Love')}>
@@ -211,7 +210,9 @@ export default function SkyLove({ language, profile, trips, onGoTrips, onAddCall
           ['weather', '☀️', tr('ساعت و هوا', 'Time & weather')],
           ['prayer', '🕌', tr('اوقات شرعی', 'Prayer times')],
           ['map', '🧭', tr('نقشه و قطب‌نما', 'Map & compass')],
-          ['call', '📞', tr('تماس و دیدار', 'Call & meeting')],
+          ['moon', '🌙', tr('ماه و ستاره‌های ما', 'Our moon & stars')],
+          ['sun', '🌅', tr('طلوع و غروب ما', 'Our sunrise & sunset')],
+          ['seasons', '🍂', tr('فصل‌های ما', 'Our seasons')],
         ] as const).map(([id, icon, label]) => (
           <button key={id} type="button" role="tab" aria-selected={skyTab === id}
             className={'sky-tab sky-tab-' + id + (skyTab === id ? ' is-active' : '')}
@@ -262,25 +263,6 @@ export default function SkyLove({ language, profile, trips, onGoTrips, onAddCall
                   {w.weather.daily.slice(1).map(d => <span key={d.date}><small>{new Intl.DateTimeFormat(fa ? 'fa-IR' : 'en-CA', { weekday: 'short', timeZone: city.tz }).format(new Date(d.date + 'T12:00:00Z'))}</small><i aria-hidden="true">{weatherLabel(d.code, fa).icon}</i><b>{faNum(d.min, fa)}° / {faNum(d.max, fa)}°</b></span>)}
                 </div>
               </> : <p className="sky-stale">{w.error ? tr('هوای این شهر الان گرفته نشد؛ اینترنت رو بررسی کن و دوباره وارد بخش شو.', 'Weather could not be loaded; check your connection and reopen this section.') : tr('در حال گرفتن هوای شهر…', 'Loading weather…')}</p>}
-
-              <div className="sky-arc" aria-label={tr('قوس خورشید و ماه', 'Sun and moon arc')}>
-                <svg viewBox="0 0 200 92" role="img" aria-hidden="true">
-                  <path d="M14 82 A 86 74 0 0 1 186 82" fill="none" stroke="rgba(216,169,78,.55)" strokeWidth="2.4" strokeDasharray="3 6" strokeLinecap="round" />
-                  <line x1="6" y1="82" x2="194" y2="82" stroke="rgba(216,169,78,.7)" strokeWidth="2" strokeLinecap="round" />
-                  {(() => { const a = Math.PI * (1 - arc.progress); const x = 100 + 86 * Math.cos(a); const y = 82 - 74 * Math.sin(a)
-                    return arc.isDay
-                      ? <g><circle cx={x} cy={y} r="11" fill="#ffd43b" stroke="#f08c00" strokeWidth="2.4" /><circle cx={x} cy={y} r="17" fill="none" stroke="rgba(240,140,0,.35)" strokeWidth="2" /></g>
-                      : <path transform={`translate(${x} ${y})`} d="M6 -11 a13 13 0 1 0 7 22 a10.5 10.5 0 1 1 -7 -22 Z" fill="#e5dbff" stroke="#9775fa" strokeWidth="2" /> })()}
-                </svg>
-                <div className="sky-arc-labels">
-                  <span>🌅 {tr('طلوع', 'Sunrise')} {faNum(fmtClock(t.sunrise), fa)}</span>
-                  <span>{tr('طول روز', 'Day length')} {durLabel(arc.dayLength, fa)}</span>
-                  <span>🌇 {tr('غروب', 'Sunset')} {faNum(fmtClock(t.sunset), fa)}</span>
-                </div>
-                <p>{arc.nextEvent.kind === 'sunset'
-                  ? tr('غروب تا ', 'Sunset in ') + durLabel(arc.nextEvent.inMinutes, fa) + tr(' دیگه‌ست 🌇', ' 🌇')
-                  : tr('طلوع تا ', 'Sunrise in ') + durLabel(arc.nextEvent.inMinutes, fa) + tr(' دیگه‌ست 🌅', ' 🌅')}</p>
-              </div>
 
             </article>
           )
@@ -409,39 +391,110 @@ export default function SkyLove({ language, profile, trips, onGoTrips, onAddCall
 
       </>}
 
-      {skyTab === 'call' && <>
-      <article className="sky-call-card">
-        <h4>📞 {tr('بهترین ساعت تماس', 'Best time to call')}</h4>
-        {callWindows.length ? <div className="sky-call-list">
-          {callWindows.map((w, i) => (
-            <div key={i} className="sky-call-row">
-              <span>🩷 {fa ? cities[0].nameFa : cities[0].nameEn} <b>{faNum(fmtClock(w.startA), fa)}</b></span>
-              <span>🩵 {fa ? cities[1].nameFa : cities[1].nameEn} <b>{faNum(fmtClock(w.startB), fa)}</b></span>
-              <small>{tr('تا ', 'in ')}{durLabel(w.inMinutes, fa)}{tr(' دیگه', '')}</small>
-              <button type="button" className="soft-button" onClick={() => {
-                const at = new Date(now.getTime() + w.inMinutes * 60000)
-                onAddCall(cityDateKey(cities[0].tz, at), fmtClock(w.startA), cities[0].tz)
-                setCallAdded(tr('تماس تصویری در تقویم ما ثبت شد 💗', 'Video call added to our calendar 💗'))
-              }}>{tr('ثبت در تقویم ما', 'Add to our calendar')}</button>
+      {skyTab === 'moon' && <>
+      <article className="sky-moon-card">
+        <h4>🌙 {tr('ماه و ستاره‌های ما', 'Our moon & stars')}</h4>
+        <div className="sky-moon-visual" role="img" aria-label={tr('شکل ماه امشب: ', 'Tonight’s moon: ') + (fa ? moon.nameFa : moon.nameEn)}>
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <defs>
+              <radialGradient id="skyMoonFace" cx="42%" cy="40%" r="70%">
+                <stop offset="0%" stopColor="#fffbe8" /><stop offset="70%" stopColor="#fde9b8" /><stop offset="100%" stopColor="#f6c453" />
+              </radialGradient>
+              <clipPath id="skyMoonClip"><circle cx="60" cy="60" r="44" /></clipPath>
+            </defs>
+            <circle cx="60" cy="60" r="44" fill="#2b2d5c" />
+            <g clipPath="url(#skyMoonClip)">
+              <ellipse cx={moon.phase01 < 0.5 ? 60 - 44 * (1 - moon.illumination * 2) : 60 + 44 * (moon.illumination * 2 - 1)} cy="60"
+                rx={44 * Math.abs(1 - moon.illumination * 2) + 0.1} ry="44" fill="url(#skyMoonFace)" />
+              {moon.illumination > 0.5 && <rect x={moon.phase01 < 0.5 ? 60 : 16} y="16" width="44" height="88" fill="url(#skyMoonFace)" />}
+            </g>
+            <circle cx="60" cy="60" r="44" fill="none" stroke="rgba(246,196,83,.8)" strokeWidth="2" />
+          </svg>
+          <span className="sky-moon-stars" aria-hidden="true">✦ ✧ ⭐ ✦ ✧</span>
+        </div>
+        <p className="sky-moon-phase"><b>{moon.icon} {fa ? moon.nameFa : moon.nameEn}</b>
+          {' · '}{tr('روشنایی ماه', 'Illumination')} <b>{faNum(Math.round(moon.illumination * 100), fa)}٪</b>
+          {' · '}{tr('سن ماه', 'Moon age')} <b>{faNum(moon.ageDays.toFixed(1), fa)} {tr('روز', 'days')}</b></p>
+        <p>{tr('ماه کامل بعدی', 'Next full moon')}: <b>{dualDate(moon.nextFull)}</b><br/>
+          {tr('ماه نو بعدی', 'Next new moon')}: <b>{dualDate(moon.nextNew)}</b></p>
+        <div className="sky-moon-cities">
+          {cities.map((city, i) => {
+            const mr = moonRiseSet(city, now)
+            return <div key={city.id + i} className={'sky-moon-city ' + (i === 0 ? 'is-kimia' : 'is-ramin')}>
+              <b>{i === 0 ? '🩷' : '🩵'} {fa ? city.nameFa : city.nameEn}</b>
+              <span>{mr.rise != null
+                ? '🌙 ' + tr('طلوع ماه', 'Moonrise') + ' ' + faNum(fmtClock(mr.rise), fa)
+                : tr('امروز در این شهر طلوع ماه نداریم', 'No moonrise today in this city')}</span>
+              <span>{mr.set != null
+                ? '🌑 ' + tr('غروب ماه', 'Moonset') + ' ' + faNum(fmtClock(mr.set), fa)
+                : tr('امروز در این شهر غروب ماه نداریم', 'No moonset today in this city')}</span>
             </div>
-          ))}
-        </div> : <p>{tr('امروز بازه‌ی بیداری مشترک پیدا نشد؛ فردا دوباره نگاه کن.', 'No shared waking window found today; check again tomorrow.')}</p>}
-        {callAdded && <p className="sky-note" role="status">{callAdded}</p>}
+          })}
+        </div>
+        <p className="sky-love-line">{tr('هر جا که باشیم، امشب هر دو زیر همین ماهیم؛ ماه تو، ماه من 💗', 'Wherever we are, tonight we share the same moon 💗')}</p>
+        <p className="sky-note">{tr('فاز و طلوع و غروب ماه روی خود گوشی و با مرکز تقریبی شهر حساب می‌شود و ممکن است چند دقیقه با جدول‌های رسمی فرق داشته باشد.', 'Moon phase and moonrise/moonset are calculated on this phone from the approximate city centre and may differ by a few minutes from official tables.')}</p>
       </article>
-
-      <article className="sky-meeting-card">
-        <h4>✈️ {tr('نقطه‌ی دیدار و مسیر عشق', 'Meeting point & path of love')}</h4>
-        {trips.length ? <ul className="sky-trip-list">{trips.slice(0, 3).map(t => <li key={t.id}>🧳 <b>{t.title}</b>{t.destination ? ' · ' + t.destination : ''}{t.dateRange ? ' · ' + t.dateRange : ''}</li>)}</ul>
-          : <p>{tr('هنوز سفری ثبت نشده؛ دیدار بعدی‌تون رو در سفرهای ما بنویسید تا مسیر عشق از همان‌جا شروع بشه.', 'No trip saved yet; write your next meeting in Our Trips and the path of love starts there.')}</p>}
-        <DualDatePicker className="sky-meeting-date" label={tr('تاریخ دیدار بعدی (اختیاری)', 'Next meeting date (optional)')}
-          value={meetingDate} allowClear profile={profile} language={language} accent="pink"
-          placeholder={tr('تاریخ دیدار را انتخاب کن', 'Choose the meeting date')}
-          onChange={iso => { setMeetingDate(iso); localStorage.setItem('us-sky-meeting-date', JSON.stringify(iso)) }} />
-        {meetingDays != null && meetingDays >= 0 && <p className="sky-countdown">{tr('تا بغل بعدی‌مون ', 'Until our next hug: ')}{faNum(meetingDays, fa)} {tr('روز مونده 💗', 'days 💗')}</p>}
-        <button type="button" className="soft-button" onClick={onGoTrips}>{tr('رفتن به سفرهای ما', 'Go to Our Trips')}</button>
-      </article>
-
       </>}
+
+      {skyTab === 'sun' && <>
+      <div className="sky-cities">
+        {cities.map((city, i) => {
+          const t = times[i]; const arc = sunArc(t, minutesOfDayIn(city.tz, now))
+          return (
+            <article key={city.id + i} className={'sky-city sky-phase-' + dayPhase(t, minutesOfDayIn(city.tz, now)) + ' ' + (i === 0 ? 'is-kimia' : 'is-ramin') + (arc.isDay ? ' is-day' : ' is-night')}>
+              <header><span>{i === 0 ? '🩷' : '🩵'} {fa ? city.nameFa : city.nameEn} <span aria-hidden="true">{DAY_PHASE_ICON[dayPhase(t, minutesOfDayIn(city.tz, now))]}</span></span><span>{clock(city.tz)}</span></header>
+              <h4 className="sky-sun-title">🌅 {tr('طلوع و غروب', 'Sunrise & sunset')} {fa ? city.nameFa : city.nameEn}</h4>
+              <div className="sky-arc" aria-label={tr('قوس خورشید و ماه', 'Sun and moon arc')}>
+                <svg viewBox="0 0 200 92" role="img" aria-hidden="true">
+                  <path d="M14 82 A 86 74 0 0 1 186 82" fill="none" stroke="rgba(216,169,78,.55)" strokeWidth="2.4" strokeDasharray="3 6" strokeLinecap="round" />
+                  <line x1="6" y1="82" x2="194" y2="82" stroke="rgba(216,169,78,.7)" strokeWidth="2" strokeLinecap="round" />
+                  {(() => { const a = Math.PI * (1 - arc.progress); const x = 100 + 86 * Math.cos(a); const y = 82 - 74 * Math.sin(a)
+                    return arc.isDay
+                      ? <g><circle cx={x} cy={y} r="11" fill="#ffd43b" stroke="#f08c00" strokeWidth="2.4" /><circle cx={x} cy={y} r="17" fill="none" stroke="rgba(240,140,0,.35)" strokeWidth="2" /></g>
+                      : <path transform={`translate(${x} ${y})`} d="M6 -11 a13 13 0 1 0 7 22 a10.5 10.5 0 1 1 -7 -22 Z" fill="#e5dbff" stroke="#9775fa" strokeWidth="2" /> })()}
+                </svg>
+                <div className="sky-arc-labels">
+                  <span>🌅 {tr('طلوع', 'Sunrise')} {faNum(fmtClock(t.sunrise), fa)}</span>
+                  <span>{tr('طول روز', 'Day length')} {durLabel(arc.dayLength, fa)}</span>
+                  <span>🌇 {tr('غروب', 'Sunset')} {faNum(fmtClock(t.sunset), fa)}</span>
+                </div>
+                <p>{arc.nextEvent.kind === 'sunset'
+                  ? tr('غروب تا ', 'Sunset in ') + durLabel(arc.nextEvent.inMinutes, fa) + tr(' دیگه‌ست 🌇', ' 🌇')
+                  : tr('طلوع تا ', 'Sunrise in ') + durLabel(arc.nextEvent.inMinutes, fa) + tr(' دیگه‌ست 🌅', ' 🌅')}</p>
+              </div>
+            </article>
+          )
+        })}
+      </div>
+      </>}
+
+      {skyTab === 'seasons' && <>
+      <article className="sky-seasons-card">
+        <h4>🍂 {tr('فصل‌های ما', 'Our seasons')}</h4>
+        <div className="sky-season-cities">
+          {cities.map((city, i) => {
+            const info = seasonInfo(city, now); const w = weathers[i]
+            const cur = SEASON_LABELS[info.current]; const nxt = SEASON_LABELS[info.next]
+            return <div key={city.id + i} className={'sky-season-city sky-season-' + info.current + ' ' + (i === 0 ? 'is-kimia' : 'is-ramin')}>
+              <b>{i === 0 ? '🩷' : '🩵'} {fa ? city.nameFa : city.nameEn}</b>
+              <span className="sky-season-now">{cur.icon} {tr('الان', 'Now')}: {fa ? cur.fa : cur.en}
+                {w.weather ? ' · ' + weatherLabel(w.weather.code, fa).icon + ' ' + faNum(w.weather.temp, fa) + '° ' + weatherLabel(w.weather.code, fa).label : ''}</span>
+              <span>{tr('فصل بعدی', 'Next season')}: {nxt.icon} {fa ? nxt.fa : nxt.en} · {dualDate(info.nextStart)}
+                {' ('}{faNum(info.daysToNext, fa)} {tr('روز دیگه', 'days to go')}{')'}</span>
+            </div>
+          })}
+        </div>
+        <h4 className="sky-season-days-title">✨ {tr('روزهای خاص فصل‌های پیش رو', 'Upcoming seasonal days')}</h4>
+        <ul className="sky-season-days">
+          {upcomingSeasonalDays(now).map(d => <li key={d.en + d.date.getTime()}>
+            <span>{d.icon} <b>{fa ? d.fa : d.en}</b></span>
+            <span>{dualDate(d.date)}{d.days === 0 ? ' · ' + tr('امروزه 💗', 'today 💗') : ' · ' + faNum(d.days, fa) + ' ' + tr('روز دیگه', 'days to go')}</span>
+          </li>)}
+        </ul>
+        <p className="sky-love-line">{tr('فصل‌ها عوض می‌شن، ولی ما در همه‌ی فصل‌ها کنار همیم 💗', 'Seasons change, but we are together in every season 💗')}</p>
+      </article>
+      </>}
+
     </section>
   )
 }

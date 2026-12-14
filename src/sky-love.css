@@ -251,3 +251,35 @@ html body .app-shell .sky-compass-guide{font-size:13px;font-weight:700;line-heig
 html body .app-shell .sky-compass-card{margin-bottom:24px}
 html body .app-shell .sky-compass-card .soft-button{position:relative;z-index:2;margin-bottom:6px}
 :root[data-theme="dark"] body .app-shell .sky-compass-guide{background:rgba(20,14,24,.45);color:#f0dfee}
+/* Six sub-sections: moon & stars, sunrise & sunset, seasons */
+html body .app-shell .sky-tabs{grid-template-columns:repeat(3,1fr)}
+@media(min-width:640px){html body .app-shell .sky-tabs{grid-template-columns:repeat(3,1fr)}}
+html body .app-shell .sky-tab{font-size:12.5px;padding:10px 4px;line-height:1.5;white-space:normal}
+html body .app-shell .sky-tab-moon.is-active{background:linear-gradient(130deg,#312e5f,#574b7a);color:#fff8ec}
+html body .app-shell .sky-tab-sun.is-active{background:linear-gradient(130deg,#ffedd5,#fbcfe8)}
+html body .app-shell .sky-tab-seasons.is-active{background:linear-gradient(130deg,#ffedd5,#bbf7d0)}
+html body .app-shell .sky-moon-card,html body .app-shell .sky-seasons-card{border-radius:24px;padding:16px 14px;box-sizing:border-box;box-shadow:0 10px 26px rgba(90,50,120,.10);border:1px solid rgba(255,255,255,.8);margin-bottom:24px}
+html body .app-shell .sky-moon-card{background:linear-gradient(160deg,#23234d,#3b2d5c 60%,#574b7a);color:#f5f0ff;text-align:center}
+html body .app-shell .sky-moon-card h4,html body .app-shell .sky-moon-card p{color:#f5f0ff}
+html body .app-shell .sky-moon-card .sky-note{color:#d9d2f2}
+html body .app-shell .sky-moon-visual{position:relative;width:min(190px,60vw);margin:8px auto}
+html body .app-shell .sky-moon-visual svg{width:100%;height:auto;display:block;filter:drop-shadow(0 0 22px rgba(246,196,83,.45))}
+html body .app-shell .sky-moon-stars{display:block;font-size:15px;letter-spacing:8px;color:#fde68a;margin-top:2px}
+html body .app-shell .sky-moon-cities,html body .app-shell .sky-season-cities{display:grid;grid-template-columns:1fr;gap:10px;margin:12px 0}
+@media(min-width:560px){html body .app-shell .sky-moon-cities,html body .app-shell .sky-season-cities{grid-template-columns:1fr 1fr}}
+html body .app-shell .sky-moon-city{display:flex;flex-direction:column;gap:4px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);border-radius:16px;padding:12px;font-weight:700;line-height:1.9}
+html body .app-shell .sky-sun-title{text-align:center;margin:8px 0 2px}
+html body .app-shell .sky-seasons-card{background:linear-gradient(140deg,#fff7ed,#fce7f3 55%,#e0f2fe)}
+html body .app-shell .sky-season-city{display:flex;flex-direction:column;gap:4px;border-radius:16px;padding:12px;font-weight:700;line-height:1.9;color:#5b2340;border:1px solid rgba(255,255,255,.8)}
+html body .app-shell .sky-season-spring{background:linear-gradient(140deg,#fce7f3,#bbf7d0)}
+html body .app-shell .sky-season-summer{background:linear-gradient(140deg,#fef9c3,#bae6fd)}
+html body .app-shell .sky-season-autumn{background:linear-gradient(140deg,#ffedd5,#fbcfe8)}
+html body .app-shell .sky-season-winter{background:linear-gradient(140deg,#e0f2fe,#ede9fe)}
+html body .app-shell .sky-season-now{font-size:16px;font-weight:900}
+html body .app-shell .sky-season-days-title{margin:14px 0 8px}
+html body .app-shell .sky-season-days{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+html body .app-shell .sky-season-days li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;background:rgba(255,255,255,.68);border-radius:14px;padding:10px 12px;color:#5b2340;font-weight:700;line-height:1.9}
+html body .app-shell .sky-seasons-card p{text-align:center}
+:root[data-theme="dark"] body .app-shell .sky-seasons-card{background:linear-gradient(140deg,#3a2c3e,#2b3d55)}
+:root[data-theme="dark"] body .app-shell .sky-season-city,html body .app-shell .sky-season-days li{color:#5b2340}
+:root[data-theme="dark"] body .app-shell .sky-seasons-card h4,:root[data-theme="dark"] body .app-shell .sky-seasons-card p{color:#f6ecf4}

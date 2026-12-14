@@ -206,28 +206,6 @@ export function sunArc(times: PrayerTimes, nowMinutes: number) {
   return { dayLength, progress, isDay, nextEvent }
 }
 
-// --- best call windows ------------------------------------------------------
-// Reasonable waking hours 08:00–23:00 in both cities; returns up to 3
-// upcoming windows (start minutes in city A + matching clock in city B).
-export function bestCallWindows(a: SkyCity, b: SkyCity, at = new Date()) {
-  const offsetDiff = tzOffsetMinutes(b.tz, at) - tzOffsetMinutes(a.tz, at) // b = a + diff
-  const nowA = minutesOfDayIn(a.tz, at)
-  const windows: { startA: number; startB: number; inMinutes: number }[] = []
-  for (let day = 0; day < 2 && windows.length < 3; day++) {
-    for (let start = 8 * 60; start <= 22 * 60; start += 60) {
-      const absA = day * 1440 + start
-      if (absA <= nowA + 15) continue
-      const startB = ((start + offsetDiff) % 1440 + 1440) % 1440
-      if (startB >= 8 * 60 && startB <= 22 * 60) {
-        if (windows.length && absA - (windows[windows.length - 1].inMinutes + nowA) < 180) continue
-        windows.push({ startA: start, startB, inMinutes: absA - nowA })
-        if (windows.length >= 3) break
-      }
-    }
-  }
-  return windows
-}
-
 // --- living day/night phase (real sunrise/sunset, not fixed hours) ----------
 export type DayPhase = 'dawn' | 'day' | 'dusk' | 'night'
 export function dayPhase(times: PrayerTimes, nowMinutes: number): DayPhase {
@@ -237,3 +215,124 @@ export function dayPhase(times: PrayerTimes, nowMinutes: number): DayPhase {
   return 'night'
 }
 export const DAY_PHASE_ICON: Record<DayPhase, string> = { dawn: '🌅', day: '☀️', dusk: '🌇', night: '🌙' }
+
+// --- moon phase + moonrise/moonset (on-device astronomy) -------------------
+const SYNODIC = 29.530588853
+const KNOWN_NEW_MOON = Date.UTC(2000, 0, 6, 18, 14) // 2000-01-06 18:14 UTC
+export type MoonPhase = {
+  ageDays: number; illumination: number; phase01: number
+  nameFa: string; nameEn: string; icon: string
+  nextFull: Date; nextNew: Date
+}
+export function moonPhase(at = new Date()): MoonPhase {
+  const age = (((at.getTime() - KNOWN_NEW_MOON) / 86400000) % SYNODIC + SYNODIC) % SYNODIC
+  const phase01 = age / SYNODIC
+  const illumination = (1 - Math.cos(2 * Math.PI * phase01)) / 2
+  const names: [string, string, string][] = [
+    ['ماه نو', 'New moon', '🌑'], ['هلال افزاینده', 'Waxing crescent', '🌒'],
+    ['تربیع اول', 'First quarter', '🌓'], ['ماه افزاینده', 'Waxing gibbous', '🌔'],
+    ['ماه کامل', 'Full moon', '🌕'], ['ماه کاهنده', 'Waning gibbous', '🌖'],
+    ['تربیع آخر', 'Last quarter', '🌗'], ['هلال کاهنده', 'Waning crescent', '🌘'],
+  ]
+  const [nameFa, nameEn, icon] = names[Math.floor(((phase01 + 1 / 16) % 1) * 8)]
+  const toFull = ((SYNODIC / 2 - age) % SYNODIC + SYNODIC) % SYNODIC || SYNODIC
+  const toNew = (SYNODIC - age) % SYNODIC || SYNODIC
+  return {
+    ageDays: age, illumination, phase01, nameFa, nameEn, icon,
+    nextFull: new Date(at.getTime() + toFull * 86400000),
+    nextNew: new Date(at.getTime() + toNew * 86400000),
+  }
+}
+// Low-precision geocentric moon position (Meeus, simplified): good to a
+// few arc-minutes, plenty for moonrise/moonset to the nearest minutes.
+function moonRaDec(at: Date) {
+  const d = at.getTime() / 86400000 + 2440587.5 - 2451545.0
+  const L = fixAngle(218.316 + 13.176396 * d)
+  const M = fixAngle(134.963 + 13.064993 * d)
+  const F = fixAngle(93.272 + 13.229350 * d)
+  const lon = L + 6.289 * Math.sin(rad(M))
+  const lat = 5.128 * Math.sin(rad(F))
+  const e = 23.439 - 0.0000004 * d
+  const ra = fixHour(deg(Math.atan2(
+    Math.sin(rad(lon)) * Math.cos(rad(e)) - Math.tan(rad(lat)) * Math.sin(rad(e)),
+    Math.cos(rad(lon)))) / 15)
+  const dec = deg(Math.asin(
+    Math.sin(rad(lat)) * Math.cos(rad(e)) +
+    Math.cos(rad(lat)) * Math.sin(rad(e)) * Math.sin(rad(lon))))
+  return { ra, dec }
+}
+function moonAltitude(city: SkyCity, at: Date): number {
+  const { ra, dec } = moonRaDec(at)
+  const d = at.getTime() / 86400000 + 2440587.5 - 2451545.0
+  const gmst = fixHour(18.697374558 + 24.06570982441908 * d)
+  const hourAngle = rad(fixAngle((gmst + city.lon / 15 - ra) * 15))
+  return deg(Math.asin(
+    Math.sin(rad(city.lat)) * Math.sin(rad(dec)) +
+    Math.cos(rad(city.lat)) * Math.cos(rad(dec)) * Math.cos(hourAngle)))
+}
+// Moonrise/moonset as minutes from local midnight in the city's timezone
+// for the city's current local day; null when the moon does not cross the
+// horizon that day (reported honestly in the UI, never invented).
+export function moonRiseSet(city: SkyCity, at = new Date()): { rise: number | null; set: number | null } {
+  const offset = tzOffsetMinutes(city.tz, at)
+  const local = cityNow(city.tz, at)
+  const localMidnightUtc = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate()) - offset * 60000
+  const horizon = -0.583 // moon centre altitude at rise/set (refraction + semidiameter)
+  let rise: number | null = null; let set: number | null = null
+  let prev = moonAltitude(city, new Date(localMidnightUtc)) - horizon
+  for (let m = 10; m <= 1440; m += 10) {
+    const cur = moonAltitude(city, new Date(localMidnightUtc + m * 60000)) - horizon
+    if (prev < 0 && cur >= 0 && rise == null) rise = m - 10 + 10 * (-prev) / (cur - prev)
+    if (prev >= 0 && cur < 0 && set == null) set = m - 10 + 10 * prev / (prev - cur)
+    prev = cur
+  }
+  return { rise, set }
+}
+
+// --- seasons + seasonal special days ---------------------------------------
+export type SeasonId = 'spring' | 'summer' | 'autumn' | 'winter'
+export const SEASON_LABELS: Record<SeasonId, { fa: string; en: string; icon: string }> = {
+  spring: { fa: 'بهار', en: 'Spring', icon: '🌸' },
+  summer: { fa: 'تابستان', en: 'Summer', icon: '☀️' },
+  autumn: { fa: 'پاییز', en: 'Autumn', icon: '🍂' },
+  winter: { fa: 'زمستان', en: 'Winter', icon: '❄️' },
+}
+// Approximate season starts (equinoxes/solstices); southern hemisphere flips.
+const SEASON_STARTS_NORTH: { month: number; day: number; season: SeasonId }[] = [
+  { month: 3, day: 20, season: 'spring' }, { month: 6, day: 21, season: 'summer' },
+  { month: 9, day: 22, season: 'autumn' }, { month: 12, day: 21, season: 'winter' },
+]
+const FLIP: Record<SeasonId, SeasonId> = { spring: 'autumn', summer: 'winter', autumn: 'spring', winter: 'summer' }
+export function seasonInfo(city: SkyCity, at = new Date()) {
+  const local = cityNow(city.tz, at)
+  const y = local.getUTCFullYear()
+  const southern = city.lat < 0
+  const starts = SEASON_STARTS_NORTH.flatMap(s => [y - 1, y, y + 1].map(year => ({
+    date: new Date(Date.UTC(year, s.month - 1, s.day)),
+    season: southern ? FLIP[s.season] : s.season,
+  }))).sort((a, b) => a.date.getTime() - b.date.getTime())
+  const today = Date.UTC(y, local.getUTCMonth(), local.getUTCDate())
+  const current = [...starts].reverse().find(s => s.date.getTime() <= today) ?? starts[0]
+  const next = starts.find(s => s.date.getTime() > today) ?? starts[starts.length - 1]
+  return {
+    current: current.season, next: next.season, nextStart: next.date,
+    daysToNext: Math.round((next.date.getTime() - today) / 86400000),
+  }
+}
+export type SeasonalDay = { fa: string; en: string; icon: string; month: number; day: number }
+export const SEASONAL_DAYS: SeasonalDay[] = [
+  { fa: 'نوروز', en: 'Nowruz', icon: '🌷', month: 3, day: 20 },
+  { fa: 'روز موسیقی', en: 'Music Day', icon: '🎵', month: 6, day: 21 },
+  { fa: 'شب یلدا', en: 'Yalda Night', icon: '🍉', month: 12, day: 21 },
+  { fa: 'کریسمس', en: 'Christmas', icon: '🎄', month: 12, day: 25 },
+  { fa: 'روز ولنتاین', en: "Valentine's Day", icon: '💗', month: 2, day: 14 },
+]
+export function upcomingSeasonalDays(at = new Date(), count = 4) {
+  const y = at.getUTCFullYear()
+  const today = Date.UTC(y, at.getUTCMonth(), at.getUTCDate())
+  return SEASONAL_DAYS.flatMap(d => [y, y + 1].map(year => ({
+    ...d, date: new Date(Date.UTC(year, d.month - 1, d.day)),
+  }))).filter(d => d.date.getTime() >= today)
+    .sort((a, b) => a.date.getTime() - b.date.getTime()).slice(0, count)
+    .map(d => ({ ...d, days: Math.round((d.date.getTime() - today) / 86400000) }))
+}

@@ -1,4 +1,5 @@
 import { ENVELOPE_EVERYDAY, ENVELOPE_FUTURE, ENVELOPE_KIMIA, ENVELOPE_RAMIN } from './envelope-assets'
+import { letterAuthorMatches, letterCounts as countLetters, otherProfile as partnerOf, type LetterAuthorFilter } from './letters-filter'
 import { ENVELOPE_MODELS, envelopeModelById } from './envelope-models'
 import { LETTER_ROSE_TL } from './letter-sheet-ornaments'
 import { HAFEZ_FALS, dailyHafezIndex } from './hafez-fal'
@@ -584,7 +585,7 @@ export default function App() {
   const [tasteTab,setTasteTab]=useState<'music'|'فیلم'|'سریال'|'کتاب'>('music')
   const [mediaTitle,setMediaTitle]=useState(''); const [mediaNote,setMediaNote]=useState(''); const [mediaFilter,setMediaFilter]=useState('همه')
   const [letterTab,setLetterTab]=useState<'all'|'future'|'past'>('all')
-  const [letterAuthorFilter,setLetterAuthorFilter]=useState<'all'|'Ramin'|'mine'>('all')
+  const [letterAuthorFilter,setLetterAuthorFilter]=useState<LetterAuthorFilter>('all')
   const [letterComposeMode,setLetterComposeMode]=useState<'future'|'past'>('past')
   const [letterComposeOpen,setLetterComposeOpen]=useState(false)
   const [openLetterId,setOpenLetterId]=useState<string|null>(null)
@@ -1376,10 +1377,12 @@ export default function App() {
     setSection(item.section)
   }
   const letterCountItems=[...(data.letters??[]),...(data.timeCapsules??[]).map(item=>({author:'Kimia' as const,unlockDate:item.unlockDate,unlockAt:undefined}))]
-  const letterAuthorMatch=(author:string)=>letterAuthorFilter==='all'||(letterAuthorFilter==='mine'?author===profile:author==='Ramin')
-  const letterCounts={all:letterCountItems.length,mine:letterCountItems.filter(item=>item.author===profile).length,ramin:letterCountItems.filter(item=>item.author==='Ramin').length,timeAll:letterCountItems.filter(item=>letterAuthorMatch(item.author)).length,past:letterCountItems.filter(item=>letterAuthorMatch(item.author)&&!letterIsLocked(item)).length,future:letterCountItems.filter(item=>letterAuthorMatch(item.author)&&letterIsLocked(item)).length}
-  const letterVisibleCount=letterCountItems.filter(item=>letterAuthorMatch(item.author)&&(letterTab==='all'||(letterTab==='future'?letterIsLocked(item):!letterIsLocked(item)))).length
-  const letterSummary=tr(letterVisibleCount+' نامه · '+(letterAuthorFilter==='all'?'همه‌ی نامه‌ها':letterAuthorFilter==='mine'?'نامه‌های من 🩷':'نامه‌های رامین 🩵')+' · '+(letterTab==='all'?'همه‌ی زمان‌ها':letterTab==='past'?'بازشده و گذشته 🌷':'آینده و قفل‌دار 🔒'),letterVisibleCount+' letters · '+(letterAuthorFilter==='all'?'All letters':letterAuthorFilter==='mine'?'My letters':'Ramin’s letters')+' · '+(letterTab==='all'?'All times':letterTab==='past'?'Opened & past':'Future & sealed'))
+  const letterPartner=partnerOf(profile)
+  const letterCounts=countLetters(letterCountItems,profile,letterAuthorFilter,letterIsLocked)
+  const letterVisibleCount=letterCountItems.filter(item=>letterAuthorMatches(item.author,letterAuthorFilter,profile)&&(letterTab==='all'||(letterTab==='future'?letterIsLocked(item):!letterIsLocked(item)))).length
+  const letterMineLabel=tr('نامه‌های من '+(profile==='Kimia'?'🩷':'🩵'),'My letters '+(profile==='Kimia'?'🩷':'🩵'))
+  const letterOtherLabel=letterPartner==='Ramin'?tr('نامه‌های رامین 🩵','Ramin’s letters 🩵'):tr('نامه‌های کیمیا 🩷','Kimia’s letters 🩷')
+  const letterSummary=tr(letterVisibleCount+' نامه · '+(letterAuthorFilter==='all'?'همه‌ی نامه‌ها':letterAuthorFilter==='mine'?letterMineLabel:letterOtherLabel)+' · '+(letterTab==='all'?'همه‌ی زمان‌ها':letterTab==='past'?'بازشده و گذشته 🌷':'آینده و قفل‌دار 🔒'),letterVisibleCount+' letters · '+(letterAuthorFilter==='all'?'All letters':letterAuthorFilter==='mine'?letterMineLabel:letterOtherLabel)+' · '+(letterTab==='all'?'All times':letterTab==='past'?'Opened & past':'Future & sealed'))
   const albumSeasonDefaults:Record<AlbumSeason,string>={spring:'combined',summer:'garden',autumn:'combined',winter:'cinematic'}
   const activeAlbumModel=data.albumSeasonModels?.[activeSeason]??albumSeasonDefaults[activeSeason]
   const memoryQuery=memorySearch.trim().toLowerCase().replace(/[ي]/g,'ی').replace(/[ك]/g,'ک').replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
@@ -1972,8 +1975,8 @@ export default function App() {
           <span className="letters-nav-caption">{tr('نامه‌های چه کسی را ببینیم؟','Whose letters shall we see?')}</span>
           <div className="letters-author-tabs letters-author-tabs-3" role="tablist" aria-label={tr('نویسنده نامه','Letter author')}>
             <button type="button" role="tab" aria-selected={letterAuthorFilter==='all'} className={'chip-all '+(letterAuthorFilter==='all'?'active':'')} onClick={()=>{setLetterAuthorFilter('all');setOpenLetterId(null)}}>💌 {tr('همه نامه‌ها','All letters')}<span className="letters-tab-count">{language==='fa'?toFaDigits(letterCounts.all):letterCounts.all}</span></button>
-            <button type="button" role="tab" aria-selected={letterAuthorFilter==='mine'} className={'chip-kimia '+(letterAuthorFilter==='mine'?'active':'')} onClick={()=>{setLetterAuthorFilter('mine');setOpenLetterId(null)}}>{tr('نامه‌های من 🩷','My letters 🩷')}<span className="letters-tab-count">{language==='fa'?toFaDigits(letterCounts.mine):letterCounts.mine}</span></button>
-            <button type="button" role="tab" aria-selected={letterAuthorFilter==='Ramin'} className={'chip-ramin '+(letterAuthorFilter==='Ramin'?'active':'')} onClick={()=>{setLetterAuthorFilter('Ramin');setOpenLetterId(null)}}>{tr('نامه‌های رامین 🩵','Ramin’s letters 🩵')}<span className="letters-tab-count">{language==='fa'?toFaDigits(letterCounts.ramin):letterCounts.ramin}</span></button>
+            <button type="button" role="tab" aria-selected={letterAuthorFilter==='mine'} className={(profile==='Kimia'?'chip-kimia ':'chip-ramin ')+(letterAuthorFilter==='mine'?'active':'')} onClick={()=>{setLetterAuthorFilter('mine');setOpenLetterId(null)}}>{letterMineLabel}<span className="letters-tab-count">{language==='fa'?toFaDigits(letterCounts.mine):letterCounts.mine}</span></button>
+            <button type="button" role="tab" aria-selected={letterAuthorFilter==='other'} className={(letterPartner==='Ramin'?'chip-ramin ':'chip-kimia ')+(letterAuthorFilter==='other'?'active':'')} onClick={()=>{setLetterAuthorFilter('other');setOpenLetterId(null)}}>{letterOtherLabel}<span className="letters-tab-count">{language==='fa'?toFaDigits(letterCounts.other):letterCounts.other}</span></button>
           </div>
           <span className="letters-nav-caption">{tr('نمایش:','Show:')}</span>
           <div className="letters-tabs letters-tabs-3" role="tablist" aria-label={tr('زمان نامه','Letter time')}>
@@ -1987,7 +1990,7 @@ export default function App() {
           {(() => {
             const legacy=(data.timeCapsules??[]).map(item=>({id:item.id,title:item.title,body:item.body,author:'Kimia' as const,date:item.createdAt.slice(0,10),unlockDate:item.unlockDate,photo:undefined,voiceNoteUrl:undefined,envelopeStyle:'blush' as const,waxSeal:'glass' as const,envelopeModel:'model-11',sheetModel:undefined,writtenAt:undefined,unlockAt:undefined,signature:undefined,createdAt:item.createdAt}));
             const all=[...(data.letters??[]),...legacy];
-            const visible=all.filter(item=>(letterTab==='all'||(letterTab==='future'?letterIsLocked(item):!letterIsLocked(item)))&&(letterAuthorFilter==='all'||(letterAuthorFilter==='mine'?item.author===profile:item.author==='Ramin'))).sort((a,b)=>{const aLocked=letterIsLocked(a),bLocked=letterIsLocked(b);if(aLocked!==bLocked)return aLocked?1:-1;return aLocked?((a.unlockAt??a.unlockDate??'').localeCompare(b.unlockAt??b.unlockDate??'')):((b.writtenAt??b.date).localeCompare(a.writtenAt??a.date))});
+            const visible=all.filter(item=>(letterTab==='all'||(letterTab==='future'?letterIsLocked(item):!letterIsLocked(item)))&&letterAuthorMatches(item.author,letterAuthorFilter,profile)).sort((a,b)=>{const aLocked=letterIsLocked(a),bLocked=letterIsLocked(b);if(aLocked!==bLocked)return aLocked?1:-1;return aLocked?((a.unlockAt??a.unlockDate??'').localeCompare(b.unlockAt??b.unlockDate??'')):((b.writtenAt??b.date).localeCompare(a.writtenAt??a.date))});
             return visible.length?<div className="letter-envelope-grid">{visible.map(item=>{
               const locked=letterIsLocked(item);
               const author=item.author==='Ramin'?'Ramin':'Kimia';
@@ -2094,7 +2097,7 @@ export default function App() {
       {(data.accountExpenses??[]).length===0&&<div className="empty-state"><Wallet size={30}/><strong>{tr('هنوز هزینه‌ای ثبت نشده','No expenses yet')}</strong><span>{tr('می‌توانی هزینه را مستقیم وارد کنی یا از سبد خرید و سفرها به حساب منتقل کنی.','Add an expense here or transfer it from shopping and trips.')}</span></div>}
       <p className="account-ledger-footnote">{tr('هر خرید یا مورد سفر با شناسه منبع یکتا ثبت می‌شود؛ انتقال دوباره همان مورد، هزینه تکراری ایجاد نمی‌کند. حذف از این صفحه فقط رکورد حساب را حذف می‌کند و آیتم اصلی در سبد یا سفر باقی می‌ماند.','Each source item can be transferred only once. Deleting an account entry leaves the original shopping/trip item intact.')}</p>
     </section>}
-    {section === 'sky' && <SkyLove language={language} profile={profile} trips={data.trips ?? []} onGoTrips={()=>{setSharedTab('trips');setSection('shared')}} onAddCall={(dateKey,time,tz)=>setData(old=>({...old,events:[{id:crypto.randomUUID(),title:tr('تماس تصویری دونفره 📞','Our video call 📞'),note:tr('از بخش آسمان عشق','From Sky of Love'),date:dateKey,startAt:localDateTimeToUtc(dateKey,time,tz),timeZone:tz,createdAt:new Date().toISOString()},...(old.events??[])]}))}/>}
+    {section === 'sky' && <SkyLove language={language} profile={profile}/>}
     {section === 'activity' && <section className="content-card activity-page" aria-label={tr('تازه‌های ما','Our latest')}>
       <SectionArt kind="activity"/><div className="activity-page-head"><span className="activity-page-icon"><Bell size={22}/></span><div><h3>{tr('تازه‌های ما','Our latest')}</h3><p>{tr('همه‌ی تازه‌های دنیای دونفره‌تان، از تازه‌ترین','Everything new in your shared world, newest first')}</p></div>{unreadActivityCount>0&&<span className="activity-unread-badge">{language==='fa'?toFaDigits(unreadActivityCount):unreadActivityCount}</span>}</div>
       {allActivities.length ? (['today','yesterday','earlier'] as const).map(group=>{const items=allActivities.filter(item=>{const d=localDateKey(new Date(item.createdAt));const today=localDateKey(new Date());const y=new Date();y.setDate(y.getDate()-1);return group==='today'?d===today:group==='yesterday'?d===localDateKey(y):d<localDateKey(y)});if(!items.length)return null;return <div key={group} className="activity-group"><h4>{group==='today'?tr('امروز','Today'):group==='yesterday'?tr('دیروز','Yesterday'):tr('قبل‌تر','Earlier')}</h4><div className="activity-list">{items.map(item=>{const unread=isUnreadActivity(item);return <article key={item.id} className={'activity-item kind-'+item.kind+' '+(item.author==='Kimia'?'author-kimia':item.author==='Ramin'?'author-ramin':'author-shared')+' '+(unread?'is-unread':'')}><button type="button" className="activity-open" onClick={()=>openActivity(item)}><span className="activity-kind-icon">{activityKindIcon(item.kind)}</span><span className="activity-copy"><strong>{item.title}</strong><small>{item.author==='shared'?<b className="who-shared">{tr('مشترک','Shared')}</b>:<b className={item.author==='Kimia'?'who-kimia':'who-ramin'}>{item.author==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin')}</b>} · {activityKindLabel(item.kind)} · {item.destination}</small></span><time>{relativeActivityTime(item.createdAt,language)}</time>{unread&&<i className="activity-unread-dot" aria-label={tr('خوانده‌نشده','Unread')}/>}</button></article>})}</div></div>}) : <div className="activity-empty"><Bell size={26}/><strong>{tr('هنوز فعالیتی ثبت نشده','No activity yet')}</strong><span>{tr('نامه، خاطره، رؤیا و بقیه‌ی تازه‌ها اینجا جمع می‌شوند 🌸','Letters, memories, dreams and more will gather here 🌸')}</span></div>}
