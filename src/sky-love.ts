@@ -55,15 +55,27 @@ export async function fetchWeather(city: SkyCity): Promise<WeatherNow> {
   }
 }
 
-export async function searchCities(query: string): Promise<SkyCity[]> {
-  const res = await fetch('https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(query) + '&count=6&language=fa&format=json')
-  if (!res.ok) throw new Error('geocoding ' + res.status)
-  const j = await res.json()
-  return (j.results ?? []).map((r: any) => ({
-    id: 'city-' + r.id, nameFa: r.name, nameEn: r.name,
+export type GeocodingResult = { id: number; name: string; latitude: number; longitude: number; timezone?: string; country?: string; admin1?: string }
+export const mapGeocodingResults = (results: GeocodingResult[] | undefined): SkyCity[] =>
+  (results ?? []).filter(r => Number.isFinite(r.latitude) && Number.isFinite(r.longitude)).map(r => ({
+    id: 'city-' + r.id,
+    nameFa: r.name + (r.country ? '، ' + r.country : ''),
+    nameEn: r.name + (r.country ? ', ' + r.country : ''),
     lat: Math.round(r.latitude * 100) / 100, lon: Math.round(r.longitude * 100) / 100,
     tz: r.timezone || 'UTC',
   }))
+export async function searchCities(query: string): Promise<SkyCity[]> {
+  const q = query.trim().replace(/ي/g, 'ی').replace(/ك/g, 'ک')
+  if (q.length < 2) return []
+  const ask = async (language: string) => {
+    const res = await fetch('https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(q) + '&count=8&language=' + language + '&format=json')
+    if (!res.ok) throw new Error('geocoding ' + res.status)
+    const j = await res.json()
+    return mapGeocodingResults(j.results)
+  }
+  const faResults = await ask('fa')
+  if (faResults.length) return faResults
+  return ask('en')
 }
 
 // --- time helpers -----------------------------------------------------------
@@ -215,3 +227,13 @@ export function bestCallWindows(a: SkyCity, b: SkyCity, at = new Date()) {
   }
   return windows
 }
+
+// --- living day/night phase (real sunrise/sunset, not fixed hours) ----------
+export type DayPhase = 'dawn' | 'day' | 'dusk' | 'night'
+export function dayPhase(times: PrayerTimes, nowMinutes: number): DayPhase {
+  if (nowMinutes >= times.sunrise - 60 && nowMinutes < times.sunrise + 60) return 'dawn'
+  if (nowMinutes >= times.sunset - 60 && nowMinutes < times.sunset + 60) return 'dusk'
+  if (nowMinutes >= times.sunrise + 60 && nowMinutes < times.sunset - 60) return 'day'
+  return 'night'
+}
+export const DAY_PHASE_ICON: Record<DayPhase, string> = { dawn: '🌅', day: '☀️', dusk: '🌇', night: '🌙' }

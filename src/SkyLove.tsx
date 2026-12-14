@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import SectionArt from './SectionArt'
+import DualDatePicker from './DualDatePicker'
 import {
   DEFAULT_CITIES, PRAYER_LABELS, PRAYER_METHODS, bearingDeg, bestCallWindows, cityDateKey,
-  compassLabel, fetchWeather, fmtClock, haversineKm, minutesOfDayIn, nextPrayer,
+  compassLabel, dayPhase, DAY_PHASE_ICON, fetchWeather, fmtClock, haversineKm, minutesOfDayIn, nextPrayer,
   prayerTimes, searchCities, sunArc, tzOffsetMinutes, weatherLabel,
   type PrayerMethod, type SkyCity, type WeatherNow,
 } from './sky-love'
@@ -52,15 +53,15 @@ export function SkyHomeCard({ language, onOpen }: { language: 'fa' | 'en'; onOpe
   const methods = load<[PrayerMethod, PrayerMethod]>('us-sky-methods', ['tehran', 'isna'])
   const next = cities.map((city, i) => nextPrayer(prayerTimes(city, methods[i], now), minutesOfDayIn(city.tz, now)))
   const nearest = next[0].inMinutes <= next[1].inMinutes ? 0 : 1
-  const diffH = Math.abs(tzOffsetMinutes(cities[0].tz, now) - tzOffsetMinutes(cities[1].tz, now)) / 60
+  const phases = cities.map((city, i) => dayPhase(prayerTimes(city, methods[i], now), minutesOfDayIn(city.tz, now)))
   const clock = (tz: string) => new Intl.DateTimeFormat(fa ? 'fa-IR' : 'en-CA', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: tz }).format(now)
   return (
     <button type="button" className="sky-home-card" onClick={onOpen} aria-label={fa ? 'آسمان عشق؛ ساعت و هوای هر دو نفر' : 'Sky of Love; time and weather for both'}>
-      <span className="sky-home-title"><span aria-hidden="true">☀️🌙</span> {fa ? 'آسمان عشق' : 'Sky of Love'} <small>{fa ? 'اختلاف' : 'Difference'} {faNum(diffH, fa)} {fa ? 'ساعت' : 'hours'}</small></span>
+      <span className="sky-home-title"><span aria-hidden="true">☀️🌙</span> {fa ? 'آسمان عشق' : 'Sky of Love'}</span>
       <span className="sky-home-cities">
         {cities.map((city, i) => (
-          <span key={city.id + i} className={'sky-home-city ' + (i === 0 ? 'is-kimia' : 'is-ramin')}>
-            <small>{i === 0 ? '🩷' : '🩵'} {fa ? city.nameFa : city.nameEn}</small>
+          <span key={city.id + i} className={'sky-home-city sky-phase-' + phases[i] + ' ' + (i === 0 ? 'is-kimia' : 'is-ramin')}>
+            <small>{i === 0 ? '🩷' : '🩵'} {fa ? city.nameFa : city.nameEn} <span aria-hidden="true">{DAY_PHASE_ICON[phases[i]]}{phases[i] === 'night' ? '⭐' : ''}</span></small>
             <b>{clock(city.tz)}</b>
             <small>{weathers[i] ? weatherLabel(weathers[i]!.code, fa).icon + ' ' + faNum(weathers[i]!.temp, fa) + '° ' + weatherLabel(weathers[i]!.code, fa).label : (fa ? 'هوای امروز…' : "Today's weather…")}</small>
           </span>
@@ -87,14 +88,24 @@ export default function SkyLove({ language, profile, trips, onGoTrips, onAddCall
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<SkyCity[]>([])
   const [searchError, setSearchError] = useState('')
+  const [searching, setSearching] = useState(false)
+  const [searched, setSearched] = useState(false)
+  const [cityMsg, setCityMsg] = useState('')
+  const searchRef = useRef<HTMLDivElement | null>(null)
+  const searchInputRef = useRef<HTMLInputElement | null>(null)
   const [heading, setHeading] = useState<number | null>(null)
   const [compassMsg, setCompassMsg] = useState('')
   const [meetingDate, setMeetingDate] = useState<string>(() => load('us-sky-meeting-date', ''))
   const [callAdded, setCallAdded] = useState('')
+  const [skyTab, setSkyTab] = useState<'weather'|'prayer'|'map'|'call'>(() => {
+    const saved = load<string>('us-sky-tab', 'weather')
+    return (['weather','prayer','map','call'].includes(saved) ? saved : 'weather') as 'weather'|'prayer'|'map'|'call'
+  })
   const notifiedRef = useRef<string>('')
 
   useEffect(() => { const t = window.setInterval(() => setNow(new Date()), 20000); return () => window.clearInterval(t) }, [])
   useEffect(() => { localStorage.setItem('us-sky-cities', JSON.stringify(cities)) }, [cities])
+  useEffect(() => { localStorage.setItem('us-sky-tab', JSON.stringify(skyTab)) }, [skyTab])
   useEffect(() => { localStorage.setItem('us-sky-methods', JSON.stringify(methods)) }, [methods])
   useEffect(() => { localStorage.setItem('us-sky-show-prayer-' + profile, JSON.stringify(showPrayer)) }, [showPrayer, profile])
   useEffect(() => { localStorage.setItem('us-sky-remind-prayer-' + profile, JSON.stringify(remindPrayer)) }, [remindPrayer, profile])
@@ -141,9 +152,18 @@ export default function SkyLove({ language, profile, trips, onGoTrips, onAddCall
   }
 
   const doSearch = async () => {
-    setSearchError('')
-    try { setResults(await searchCities(query.trim())) }
-    catch { setSearchError(tr('جست‌وجوی شهر انجام نشد؛ اینترنت رو بررسی کن و دوباره تلاش کن.', 'City search failed; check your connection and try again.')) }
+    if (query.trim().length < 2) { setSearchError(tr('نام شهر رو کامل‌تر بنویس؛ مثلاً تهران یا Toronto.', 'Type more of the city name, e.g. Tehran.')); setSearched(false); return }
+    setSearchError(''); setSearching(true); setSearched(false)
+    try { setResults(await searchCities(query.trim())); setSearched(true) }
+    catch { setResults([]); setSearchError(tr('جست‌وجوی شهر انجام نشد؛ اینترنت رو بررسی کن و دوباره تلاش کن. شهر قبلی‌ات سر جاش مونده.', 'City search failed; check your connection and try again. Your previous city is unchanged.')) }
+    finally { setSearching(false) }
+  }
+  const openCitySearch = (i: 0 | 1) => {
+    setSearchFor(i); setResults([]); setQuery(''); setSearchError(''); setSearched(false); setCityMsg('')
+    window.setTimeout(() => {
+      searchRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      searchInputRef.current?.focus()
+    }, 60)
   }
 
   const clock = (tz: string) => new Intl.DateTimeFormat(fa ? 'fa-IR' : 'en-CA', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: tz }).format(now)
@@ -164,15 +184,45 @@ export default function SkyLove({ language, profile, trips, onGoTrips, onAddCall
         <p>{tr('یک آسمان بالای سر هر دومونه؛ ساعت، هوا، طلوع و غروب و اوقات شرعی هر دو نفر، کنار هم 💗', 'One sky above us both: time, weather, sunrise, sunset and prayer times for both of us 💗')}</p>
       </div>
 
+      <nav className="sky-tabs" role="tablist" aria-label={tr('بخش‌های آسمان عشق', 'Sky of Love sections')}>
+        {([
+          ['weather', '☀️', tr('ساعت و هوا', 'Time & weather')],
+          ['prayer', '🕌', tr('اوقات شرعی', 'Prayer times')],
+          ['map', '🧭', tr('نقشه و قطب‌نما', 'Map & compass')],
+          ['call', '📞', tr('تماس و دیدار', 'Call & meeting')],
+        ] as const).map(([id, icon, label]) => (
+          <button key={id} type="button" role="tab" aria-selected={skyTab === id}
+            className={'sky-tab sky-tab-' + id + (skyTab === id ? ' is-active' : '')}
+            onClick={() => setSkyTab(id)}><span aria-hidden="true">{icon}</span> {label}</button>
+        ))}
+      </nav>
+
+      {skyTab === 'weather' && <>
+      {searchFor !== null && <div className="sky-search" ref={searchRef} role="dialog" aria-label={tr('انتخاب شهر', 'Choose a city')}>
+        <h4>{tr('شهر تازه رو جست‌وجو کن', 'Search for a city')}</h4>
+        <div className="sky-search-row">
+          <input ref={searchInputRef} value={query} onChange={e => setQuery(e.target.value)} placeholder={tr('نام شهر…', 'City name…')} onKeyDown={e => { if (e.key === 'Enter') void doSearch() }} />
+          <button type="button" className="primary-button" onClick={() => void doSearch()} disabled={searching}>{searching ? tr('در حال جست‌وجو…', 'Searching…') : tr('جست‌وجو', 'Search')}</button>
+          <button type="button" className="soft-button" onClick={() => setSearchFor(null)}>{tr('لغو', 'Cancel')}</button>
+        </div>
+        {searchError && <p className="sky-stale" role="alert">{searchError}</p>}
+        {searched && !results.length && !searchError && <p className="sky-stale" role="status">{tr('شهری با این نام پیدا نشد؛ املای فارسی یا انگلیسی‌اش رو امتحان کن. شهر قبلی‌ات سر جاش مونده.', 'No city found with that name; try the Persian or English spelling. Your previous city is unchanged.')}</p>}
+        <div className="sky-search-results">
+          {results.map(r => <button key={r.id} type="button" onClick={() => { setCities(old => { const nextC = [...old] as [SkyCity, SkyCity]; nextC[searchFor] = r; return nextC }); setSearchFor(null); setCityMsg(tr('شهر تازه ثبت شد: ', 'New city saved: ') + (fa ? r.nameFa : r.nameEn) + ' 💗') }}>
+            📍 {r.nameFa} <small>{r.tz}</small></button>)}
+        </div>
+        <p className="sky-note">{tr('فقط مرکز تقریبی شهر انتخابی ذخیره می‌شه؛ لوکیشن دقیق هیچ‌وقت وارد اپ نمی‌شه.', 'Only the approximate city centre is saved; exact location never enters the app.')}</p>
+      </div>}
+
+      {cityMsg && <p className="sky-city-msg" role="status">{cityMsg}</p>}
       <div className="sky-cities">
         {cities.map((city, i) => {
           const w = weathers[i]; const t = times[i]; const arc = sunArc(t, minutesOfDayIn(city.tz, now))
-          const next = nextPrayer(t, minutesOfDayIn(city.tz, now))
           return (
-            <article key={city.id + i} className={'sky-city ' + (i === 0 ? 'is-kimia' : 'is-ramin') + (arc.isDay ? ' is-day' : ' is-night')}>
+            <article key={city.id + i} className={'sky-city sky-phase-' + dayPhase(t, minutesOfDayIn(city.tz, now)) + ' ' + (i === 0 ? 'is-kimia' : 'is-ramin') + (arc.isDay ? ' is-day' : ' is-night')}>
               <header>
-                <span>{i === 0 ? '🩷' : '🩵'} {fa ? city.nameFa : city.nameEn}</span>
-                <button type="button" className="sky-change-city" onClick={() => { setSearchFor(i as 0 | 1); setResults([]); setQuery('') }}>{tr('تغییر شهر', 'Change city')}</button>
+                <span>{i === 0 ? '🩷' : '🩵'} {fa ? city.nameFa : city.nameEn} <span aria-hidden="true">{DAY_PHASE_ICON[dayPhase(t, minutesOfDayIn(city.tz, now))]}{dayPhase(t, minutesOfDayIn(city.tz, now)) === 'night' ? '⭐' : ''}</span></span>
+                <button type="button" className="sky-change-city" onClick={() => openCitySearch(i as 0 | 1)}>{tr('تغییر شهر', 'Change city')}</button>
               </header>
               <div className="sky-clock">{clock(city.tz)}</div>
               <div className="sky-date">{dateLine(city.tz)}</div>
@@ -210,7 +260,22 @@ export default function SkyLove({ language, profile, trips, onGoTrips, onAddCall
                   : tr('طلوع تا ', 'Sunrise in ') + durLabel(arc.nextEvent.inMinutes, fa) + tr(' دیگه‌ست 🌅', ' 🌅')}</p>
               </div>
 
-              {showPrayer && <div className="sky-prayer">
+            </article>
+          )
+        })}
+      </div>
+
+      </>}
+
+
+      {skyTab === 'prayer' && <>
+      <div className="sky-cities sky-prayer-cities">
+        {cities.map((city, i) => {
+          const t = times[i]; const next = nextPrayer(t, minutesOfDayIn(city.tz, now))
+          return (
+            <article key={city.id + i} className={'sky-city sky-prayer-city ' + (i === 0 ? 'is-kimia' : 'is-ramin')}>
+              <header><span>{i === 0 ? '🩷' : '🩵'} {fa ? city.nameFa : city.nameEn}</span><span>{clock(city.tz)}</span></header>
+              {showPrayer ? <div className="sky-prayer">
                 <h4>🕌 {tr('اوقات شرعی', 'Prayer times')} {fa ? city.nameFa : city.nameEn}</h4>
                 <ul>
                   {PRAYER_LABELS.map(p => (
@@ -227,27 +292,21 @@ export default function SkyLove({ language, profile, trips, onGoTrips, onAddCall
                     {PRAYER_METHODS.map(m => <option key={m.id} value={m.id}>{fa ? m.fa : m.en}</option>)}
                   </select>
                 </label>
-              </div>}
+              </div>
+              : <p className="sky-note">{tr('نمایش اوقات شرعی برای تو خاموش است؛ از تنظیمات پایین روشنش کن.', 'Prayer times are hidden for you; turn them on in the settings below.')}</p>}
             </article>
           )
         })}
       </div>
+      <article className="sky-prefs-card">
+        <h4>⚙️ {tr('تنظیمات آسمان عشق', 'Sky of Love settings')}</h4>
+        <label><input type="checkbox" checked={showPrayer} onChange={e => setShowPrayer(e.target.checked)} /> {tr('نمایش اوقات شرعی برای من', 'Show prayer times for me')}</label>
+        <label><input type="checkbox" checked={remindPrayer} onChange={e => { setRemindPrayer(e.target.checked); if (e.target.checked && 'Notification' in window && Notification.permission === 'default') void Notification.requestPermission() }} /> {tr('یادآوری اذان وقتی اپ باز است', 'Prayer reminder while the app is open')}</label>
+        <p className="sky-note">{tr('یادآوری فقط وقتی اپ باز است کار می‌کند؛ با اپ کاملاً بسته اعلان اذان ارسال نمی‌شود. اوقات شرعی روی خود گوشی و با مرکز تقریبی شهر حساب می‌شود و هوا از Open-Meteo می‌آید.', 'The reminder works only while the app is open; no prayer alert is sent when the app is fully closed. Prayer times are calculated on this phone from the approximate city centre, and weather comes from Open-Meteo.')}</p>
+      </article>
+      </>}
 
-      {searchFor !== null && <div className="sky-search" role="dialog" aria-label={tr('انتخاب شهر', 'Choose a city')}>
-        <h4>{tr('شهر تازه رو جست‌وجو کن', 'Search for a city')}</h4>
-        <div className="sky-search-row">
-          <input value={query} onChange={e => setQuery(e.target.value)} placeholder={tr('نام شهر…', 'City name…')} onKeyDown={e => { if (e.key === 'Enter') void doSearch() }} />
-          <button type="button" className="primary-button" onClick={() => void doSearch()}>{tr('جست‌وجو', 'Search')}</button>
-          <button type="button" className="soft-button" onClick={() => setSearchFor(null)}>{tr('لغو', 'Cancel')}</button>
-        </div>
-        {searchError && <p className="sky-stale" role="alert">{searchError}</p>}
-        <div className="sky-search-results">
-          {results.map(r => <button key={r.id} type="button" onClick={() => { setCities(old => { const nextC = [...old] as [SkyCity, SkyCity]; nextC[searchFor] = r; return nextC }); setSearchFor(null) }}>
-            📍 {r.nameFa} <small>{r.tz}</small></button>)}
-        </div>
-        <p className="sky-note">{tr('فقط مرکز تقریبی شهر انتخابی ذخیره می‌شه؛ لوکیشن دقیق هیچ‌وقت وارد اپ نمی‌شه.', 'Only the approximate city centre is saved; exact location never enters the app.')}</p>
-      </div>}
-
+      {skyTab === 'map' && <>
       <article className="sky-map-card">
         <h4>💗 {tr('نقشه‌ی دو قلب', 'Map of two hearts')}</h4>
         <div className="sky-map" role="img" aria-label={tr('نقشه‌ی جهان با قلب صورتی و آبی و خط نورانی بین آن‌ها', 'World map with pink and blue hearts joined by a glowing line')}>
@@ -269,13 +328,57 @@ export default function SkyLove({ language, profile, trips, onGoTrips, onAddCall
 
       <article className="sky-compass-card">
         <h4>🧭 {tr('قطب‌نمای دلتنگی', 'Compass of longing')}</h4>
-        <div className="sky-compass" role="img" aria-label={tr('قطب‌نما با عقربه‌ی قلبی به سمت عشق تو', 'Compass with a heart needle pointing to your love')}>
-          <span className="sky-compass-dir dir-n">{tr('شمال', 'N')}</span>
-          <span className="sky-compass-dir dir-e">{tr('شرق', 'E')}</span>
-          <span className="sky-compass-dir dir-s">{tr('جنوب', 'S')}</span>
-          <span className="sky-compass-dir dir-w">{tr('غرب', 'W')}</span>
-          <span className="sky-compass-needle" style={{ transform: `translate(-50%,-100%) rotate(${heading != null ? bearing - heading : bearing}deg)` }}>💗</span>
-          <span className="sky-compass-centre" aria-hidden="true" />
+        <div className="sky-compass" role="img" aria-label={tr('قطب‌نمای واقعی با درجه‌بندی و عقربه‌ی قلبی به سمت عشق تو', 'Real compass with degree markings and a heart needle pointing to your love')}>
+          <svg className="sky-compass-svg" viewBox="0 0 220 220" aria-hidden="true">
+            <defs>
+              <radialGradient id="skyCompassFace" cx="50%" cy="42%" r="65%">
+                <stop offset="0%" stopColor="#ffffff" /><stop offset="55%" stopColor="#ffe4f1" /><stop offset="100%" stopColor="#d9f1ff" />
+              </radialGradient>
+              <linearGradient id="skyNeedlePink" x1="0" y1="1" x2="0" y2="0">
+                <stop offset="0%" stopColor="#f472b6" /><stop offset="100%" stopColor="#db2777" />
+              </linearGradient>
+              <linearGradient id="skyNeedleBlue" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#38bdf8" /><stop offset="100%" stopColor="#0284c7" />
+              </linearGradient>
+            </defs>
+            <circle cx="110" cy="110" r="106" fill="url(#skyCompassFace)" stroke="#d8a94e" strokeWidth="3" />
+            <circle cx="110" cy="110" r="98" fill="none" stroke="rgba(216,169,78,.55)" strokeWidth="1.4" />
+            <circle cx="110" cy="110" r="76" fill="none" stroke="rgba(216,169,78,.4)" strokeWidth="1" strokeDasharray="2 4" />
+            {Array.from({ length: 72 }, (_, i) => i * 5).map(deg => {
+              const major = deg % 30 === 0; const mid = deg % 15 === 0
+              const r1 = major ? 84 : mid ? 89 : 93; const r2 = 98
+              const a = (deg - 90) * Math.PI / 180
+              return <line key={deg} x1={110 + r1 * Math.cos(a)} y1={110 + r1 * Math.sin(a)} x2={110 + r2 * Math.cos(a)} y2={110 + r2 * Math.sin(a)}
+                stroke={major ? '#b45309' : 'rgba(180,83,9,.55)'} strokeWidth={major ? 2.4 : mid ? 1.6 : 1} strokeLinecap="round" />
+            })}
+            {Array.from({ length: 12 }, (_, i) => i * 30).map(deg => {
+              const a = (deg - 90) * Math.PI / 180
+              return <text key={deg} x={110 + 70 * Math.cos(a)} y={110 + 70 * Math.sin(a)} textAnchor="middle" dominantBaseline="central"
+                className="sky-compass-degrees">{faNum(deg, fa)}°</text>
+            })}
+            <g className="sky-compass-rose" aria-hidden="true">
+              {[0,45,90,135,180,225,270,315].map((deg, i) => (
+                <path key={deg} transform={`rotate(${deg} 110 110)`}
+                  d={i % 2 === 0 ? 'M110 42 L118 104 L110 96 L102 104 Z' : 'M110 58 L116 104 L110 97 L104 104 Z'}
+                  fill={i % 2 === 0 ? 'rgba(216,169,78,.5)' : 'rgba(244,114,182,.35)'} stroke="rgba(180,83,9,.45)" strokeWidth=".8" />
+              ))}
+            </g>
+            <text x="110" y="24" textAnchor="middle" className="sky-compass-cardinal">{tr('شمال', 'N')}</text>
+            <text x="196" y="110" textAnchor="middle" dominantBaseline="central" className="sky-compass-cardinal">{tr('شرق', 'E')}</text>
+            <text x="110" y="202" textAnchor="middle" className="sky-compass-cardinal">{tr('جنوب', 'S')}</text>
+            <text x="24" y="110" textAnchor="middle" dominantBaseline="central" className="sky-compass-cardinal">{tr('غرب', 'W')}</text>
+            <text x="168" y="52" textAnchor="middle" className="sky-compass-inter">{tr('شمال‌شرقی', 'NE')}</text>
+            <text x="168" y="172" textAnchor="middle" className="sky-compass-inter">{tr('جنوب‌شرقی', 'SE')}</text>
+            <text x="52" y="172" textAnchor="middle" className="sky-compass-inter">{tr('جنوب‌غربی', 'SW')}</text>
+            <text x="52" y="52" textAnchor="middle" className="sky-compass-inter">{tr('شمال‌غربی', 'NW')}</text>
+            <g className="sky-compass-needle-group" style={{ transform: `rotate(${heading != null ? bearing - heading : bearing}deg)`, transformOrigin: '110px 110px' }}>
+              <path d="M110 30 L122 110 L110 100 L98 110 Z" fill="url(#skyNeedlePink)" stroke="#9d174d" strokeWidth="1.4" strokeLinejoin="round" />
+              <path d="M110 190 L120 110 L110 120 L100 110 Z" fill="url(#skyNeedleBlue)" stroke="#075985" strokeWidth="1.4" strokeLinejoin="round" />
+              <text x="110" y="24" textAnchor="middle" className="sky-compass-heart">💗</text>
+            </g>
+            <circle cx="110" cy="110" r="11" fill="#f6c453" stroke="#b45309" strokeWidth="2" />
+            <circle cx="110" cy="110" r="4" fill="#fff7e8" stroke="#b45309" strokeWidth="1.2" />
+          </svg>
         </div>
         <p>{profile === 'Kimia'
           ? tr('رامین از اینجا به سمت ', 'Ramin is to the ') + compassLabel(bearing, fa) + tr(' دلت نشسته 🩵', ' from here 🩵')
@@ -285,6 +388,9 @@ export default function SkyLove({ language, profile, trips, onGoTrips, onAddCall
         {compassMsg && <p className="sky-note" role="status">{compassMsg}</p>}
       </article>
 
+      </>}
+
+      {skyTab === 'call' && <>
       <article className="sky-call-card">
         <h4>📞 {tr('بهترین ساعت تماس', 'Best time to call')}</h4>
         {callWindows.length ? <div className="sky-call-list">
@@ -308,19 +414,15 @@ export default function SkyLove({ language, profile, trips, onGoTrips, onAddCall
         <h4>✈️ {tr('نقطه‌ی دیدار و مسیر عشق', 'Meeting point & path of love')}</h4>
         {trips.length ? <ul className="sky-trip-list">{trips.slice(0, 3).map(t => <li key={t.id}>🧳 <b>{t.title}</b>{t.destination ? ' · ' + t.destination : ''}{t.dateRange ? ' · ' + t.dateRange : ''}</li>)}</ul>
           : <p>{tr('هنوز سفری ثبت نشده؛ دیدار بعدی‌تون رو در سفرهای ما بنویسید تا مسیر عشق از همان‌جا شروع بشه.', 'No trip saved yet; write your next meeting in Our Trips and the path of love starts there.')}</p>}
-        <label className="sky-meeting-date">{tr('تاریخ دیدار بعدی (اختیاری)', 'Next meeting date (optional)')}
-          <input type="date" value={meetingDate} onChange={e => { setMeetingDate(e.target.value); localStorage.setItem('us-sky-meeting-date', JSON.stringify(e.target.value)) }} />
-        </label>
+        <DualDatePicker className="sky-meeting-date" label={tr('تاریخ دیدار بعدی (اختیاری)', 'Next meeting date (optional)')}
+          value={meetingDate} allowClear profile={profile} language={language} accent="pink"
+          placeholder={tr('تاریخ دیدار را انتخاب کن', 'Choose the meeting date')}
+          onChange={iso => { setMeetingDate(iso); localStorage.setItem('us-sky-meeting-date', JSON.stringify(iso)) }} />
         {meetingDays != null && meetingDays >= 0 && <p className="sky-countdown">{tr('تا بغل بعدی‌مون ', 'Until our next hug: ')}{faNum(meetingDays, fa)} {tr('روز مونده 💗', 'days 💗')}</p>}
         <button type="button" className="soft-button" onClick={onGoTrips}>{tr('رفتن به سفرهای ما', 'Go to Our Trips')}</button>
       </article>
 
-      <article className="sky-prefs-card">
-        <h4>⚙️ {tr('تنظیمات آسمان عشق', 'Sky of Love settings')}</h4>
-        <label><input type="checkbox" checked={showPrayer} onChange={e => setShowPrayer(e.target.checked)} /> {tr('نمایش اوقات شرعی برای من', 'Show prayer times for me')}</label>
-        <label><input type="checkbox" checked={remindPrayer} onChange={e => { setRemindPrayer(e.target.checked); if (e.target.checked && 'Notification' in window && Notification.permission === 'default') void Notification.requestPermission() }} /> {tr('یادآوری اذان وقتی اپ باز است', 'Prayer reminder while the app is open')}</label>
-        <p className="sky-note">{tr('یادآوری فقط وقتی اپ باز است کار می‌کند؛ با اپ کاملاً بسته اعلان اذان ارسال نمی‌شود. اوقات شرعی روی خود گوشی و با مرکز تقریبی شهر حساب می‌شود و هوا از Open-Meteo می‌آید.', 'The reminder works only while the app is open; no prayer alert is sent when the app is fully closed. Prayer times are calculated on this phone from the approximate city centre, and weather comes from Open-Meteo.')}</p>
-      </article>
+      </>}
     </section>
   )
 }
