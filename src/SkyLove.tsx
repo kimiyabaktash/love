@@ -426,11 +426,15 @@ export default function SkyLove({ language, profile }: Props) {
               </radialGradient>
               <clipPath id="skyMoonClip"><circle cx="60" cy="60" r="44" /></clipPath>
             </defs>
+            {/* Exact two-circle crescent: the lit disc (r=44) minus an
+                equal shadow disc shifted by 2r × illumination — waxing
+                shadow moves left so the crescent opens right, waning
+                shadow moves right so it opens left. Thin crescent,
+                quarter and full moon all fall out of the geometry. */}
             <circle cx="60" cy="60" r="44" fill="#2b2d5c" />
             <g clipPath="url(#skyMoonClip)">
-              <ellipse cx={moon.phase01 < 0.5 ? 60 - 44 * (1 - moon.illumination * 2) : 60 + 44 * (moon.illumination * 2 - 1)} cy="60"
-                rx={44 * Math.abs(1 - moon.illumination * 2) + 0.1} ry="44" fill="url(#skyMoonFace)" />
-              {moon.illumination > 0.5 && <rect x={moon.phase01 < 0.5 ? 60 : 16} y="16" width="44" height="88" fill="url(#skyMoonFace)" />}
+              <circle cx="60" cy="60" r="44" fill="url(#skyMoonFace)" />
+              <circle className="sky-moon-shadow" cx={moon.phase01 < 0.5 ? 60 - 88 * moon.illumination : 60 + 88 * moon.illumination} cy="60" r="44" fill="#2b2d5c" />
             </g>
             <circle cx="60" cy="60" r="44" fill="none" stroke="rgba(246,196,83,.8)" strokeWidth="2" />
           </svg>

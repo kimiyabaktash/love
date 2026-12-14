@@ -264,4 +264,8 @@ assert.ok(css.includes('rgba(10,18,42,.34),rgba(10,18,42,.08) 48%'), 'dark veil 
 assert.ok(css.includes('.sky-arc{background:transparent!important;border:none!important;box-shadow:none!important;backdrop-filter:none!important'), 'arc slab removed')
 assert.ok(css.includes('.sky-arc-labels span{display:inline-block;background:var(--sky-panel)'), 'arc labels local capsules')
 assert.ok(css.includes('.sky-arc p{display:inline-block;background:var(--sky-panel)'), 'countdown local capsule')
+// 1.0.324: exact two-circle moon — lit disc minus equal shadow disc
+// shifted 2r x illumination, waxing opens right, waning opens left.
+assert.ok(skyTsx.includes('sky-moon-shadow') && skyTsx.includes('60 - 88 * moon.illumination') && skyTsx.includes('60 + 88 * moon.illumination'), 'two-circle crescent geometry')
+assert.ok(!skyTsx.includes('<ellipse cx={moon.phase01'), 'no vertical ellipse moon')
 console.log('PASS: sky-love (weather, prayer, map, compass, moon, sun, seasons, wiring)')
