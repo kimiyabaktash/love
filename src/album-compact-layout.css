@@ -74,3 +74,42 @@ html body .app-shell .memory-library .album-book-end-copy{padding:12px 10px 6px}
 html body .app-shell .memory-library .album-cover-choice{background-size:contain!important;background-repeat:no-repeat!important;background-position:center!important;background-color:#FFF8EE!important}
 html body .app-shell .memory-library .album-header-banner.album-cover-banner{background-size:contain!important;background-repeat:no-repeat!important;background-position:center!important;background-color:#FFF6EC!important}
 html body .app-shell .memory-library .album-book-nav{margin-bottom:110px}
+/* 1.0.335.0 — album photos and covers use their own picture ratio:
+   bigger, complete, no zoom/crop, and almost no empty space around them. */
+html body .app-shell .memory-library .album-book .album2-card{padding:6px!important}
+html body .app-shell .memory-library .album-book .album2-photo{margin:0!important}
+html body .app-shell .memory-library .album-book .album2-photo>button{display:flex!important;align-items:center;justify-content:center;width:100%!important;padding:0!important;background:transparent!important}
+html body .app-shell .memory-library .album-book .album2-photo img{width:auto!important;max-width:100%!important;height:auto!important;max-height:min(72dvh,680px)!important;aspect-ratio:auto!important;object-fit:contain!important;object-position:center!important;background:transparent!important;margin-inline:auto!important}
+html body .app-shell .memory-library.photoframe-auto .album-book .album2-photo{padding:10px 10px 30px!important}
+html body .app-shell .memory-library.photoframe-golomorgh .album-book .album2-photo{padding:12px!important}
+html body .app-shell .memory-library.photoframe-polaroid .album-book .album2-photo{padding:8px 8px 42px!important}
+html body .app-shell .memory-library.photoframe-cinematic .album-book .album2-photo{padding:22px 10px!important}
+html body .app-shell .memory-library.photoframe-simple .album-book .album2-photo{padding:0!important}
+html body .app-shell .memory-library .album-book .album2-copy{padding:8px 8px 6px!important}
+html body .app-shell .memory-library .album-book .album2-copy h4{margin-top:4px!important}
+html body .app-shell .memory-library .album-book .album2-copy p{margin-top:3px!important;line-height:1.75!important}
+html body .app-shell .memory-library .album-book .album2-foot{margin-top:6px!important}
+html body .app-shell .memory-library .album-book-cover,html body .app-shell .memory-library .album-book-end{padding:4px!important}
+html body .app-shell .memory-library .album-book-cover-art,html body .app-shell .memory-library .album-book-end-art{height:auto!important;max-height:none!important;margin-inline:auto!important;aspect-ratio:360/424!important;width:min(100%,calc(min(72dvh,680px)*360/424))!important;background-size:100% 100%!important;background-repeat:no-repeat!important;background-position:center!important}
+html body .app-shell .memory-library .album-book-cover-art:is(.cover-book-shiraz,.cover-book-golomorgh,.cover-book-tea,.cover-book-letter,.cover-book-music,.cover-book-journey-moon,.cover-book-yalda,.cover-book-snow-house),html body .app-shell .memory-library .album-book-end-art:is(.cover-book-shiraz,.cover-book-golomorgh,.cover-book-tea,.cover-book-letter,.cover-book-music,.cover-book-journey-moon,.cover-book-yalda,.cover-book-snow-house){aspect-ratio:340/474!important;width:min(100%,calc(min(72dvh,680px)*340/474))!important}
+html body .app-shell .memory-library .album-book-cover-art:is(.cover-santur,.cover-qanun,.cover-tombak,.cover-music-trio),html body .app-shell .memory-library .album-book-end-art:is(.cover-santur,.cover-qanun,.cover-tombak,.cover-music-trio){aspect-ratio:640/317!important;width:100%!important}
+html body .app-shell .memory-library .album-book-cover-copy{padding:7px 8px 3px!important}
+html body .app-shell .memory-library .album-book-end-copy{padding:8px 10px 5px!important}
+html body .app-shell .memory-library .album-book-nav{margin-top:10px!important;margin-bottom:118px!important}
+/* Album list stays tidy with many albums: equal two-column chips and the
+   three-dot edit menu lives inside each album chip itself. */
+html body .app-shell .memory-library .album-unified-list{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;overflow:visible!important;align-items:start}
+html body .app-shell .memory-library .album-chip-wrap{position:relative;display:flex;min-width:0}
+html body .app-shell .memory-library .album-chip-wrap>button{display:flex;align-items:center;gap:6px;width:100%;min-width:0;min-height:44px;padding:8px 12px;padding-inline-end:40px;border-radius:14px;text-align:start}
+html body .app-shell .memory-library .album-chip-wrap>button .album-chip-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body .app-shell .memory-library .album-chip-wrap>button b{flex:0 0 auto;margin-inline-start:auto}
+html body .app-shell .memory-library .album-chip-menu{position:absolute;inset-inline-end:5px;top:50%;transform:translateY(-50%);display:inline-flex;z-index:2}
+html body .app-shell .memory-library .album-chip-menu-button{width:30px;height:36px;min-height:36px;border-radius:10px}
+html body .app-shell .memory-library .album-chip-wrap:has(>button.active) .album-chip-menu-button{color:#fff}
+html body .app-shell .memory-library .album-unified-list .album2-create{min-width:0}
+html body .app-shell .memory-library .album-unified-list .album2-create>summary{display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px 10px;border-radius:14px;text-align:center;box-sizing:border-box}
+html body .app-shell .memory-library .album-unified-list .album2-create[open]{grid-column:1/-1}
+html body .app-shell .memory-library .album-unified-list .album2-create[open]>div{flex-wrap:wrap}
+html body .app-shell .memory-library .album-unified-list .album2-create input{flex:1 1 160px;width:auto;min-width:0}
+@media(max-width:340px){html body .app-shell .memory-library .album-unified-list{grid-template-columns:1fr}}
+
