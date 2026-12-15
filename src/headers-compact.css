@@ -1,11 +1,10 @@
-/* 1.0.336.0 — سربرگ‌ها کوتاه‌تر و جمع‌وجورتر؛ متن تکراری و فضای خالی اضافه کمتر.
+/* 1.0.337.0 — سربرگ خاطرات بدون شمارنده؛ فقط عنوان کوتاه و خوانا بالای عکس.
    عکس سربرگ کامل و بدون زوم و برش با قاب هم‌نسبت خود عکس می‌ماند. */
 
-/* خاطرات ما: فقط عنوان و شمارنده در یک ردیف، بالای عکس */
+/* خاطرات ما: فقط عنوان، بدون شمارنده‌ی تعداد خاطره‌ها، بالای عکس */
 html:root:root body .app-shell .memory-library .album-season-arch{padding:10px 12px!important;border-radius:24px!important}
 html:root:root body .app-shell .memory-library .album-arch-copy{display:flex!important;align-items:baseline!important;justify-content:center!important;gap:10px!important;padding:0 4px!important;flex-wrap:wrap}
 html:root:root body .app-shell .memory-library .album-arch-copy h3{font-size:1.35rem!important;margin:0!important;line-height:1.5!important}
-html:root:root body .app-shell .memory-library .album-arch-copy p{margin:0!important;font-size:13px!important}
 html:root:root body .app-shell .memory-library .album-header-banner{aspect-ratio:3/1!important;margin-top:8px!important;border-radius:18px!important;background-size:100% 100%!important;background-position:center!important;background-repeat:no-repeat!important}
 
 /* بقیه‌ی سربرگ‌ها: حاشیه‌ی کمتر دور عکس سربرگ */

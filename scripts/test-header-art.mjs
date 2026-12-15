@@ -31,10 +31,11 @@ assert.ok(!sky.includes('🌫️'), 'fog icon is not the square tile')
 
 
 const compact = readFileSync('src/headers-compact.css', 'utf8')
-assert.ok(compact.includes('.album-arch-copy{display:flex'), 'memories title and counter in one compact row')
+assert.ok(compact.includes('.album-arch-copy{display:flex'), 'memories title in one compact row')
 assert.ok(compact.includes('aspect-ratio:3/1') && compact.includes('background-size:100% 100%'), 'memories header picture complete, frame matches image')
 const app = readFileSync('src/App.tsx', 'utf8')
 assert.ok(!app.includes('باغ خاطره‌های ما'), 'duplicate memories header eyebrow removed')
+assert.ok(!app.includes("<p>{toFaDigits(visibleMemories.length)+' '+tr('خاطره','memories')}</p>"), 'memories header counter removed')
 assert.ok(main.indexOf('headers-compact.css') > main.indexOf('album-compact-layout.css'), 'compact header rules win last')
 
 
