@@ -4,11 +4,13 @@ import { readFileSync, existsSync } from 'node:fs'
 import assert from 'node:assert'
 
 const css = readFileSync('src/header-photo-tall.css', 'utf8')
-assert.ok(css.includes('aspect-ratio:2.15/1'), 'taller header frame')
-assert.ok(css.includes('aspect-ratio:2.05/1'), 'taller mobile header frame')
+assert.ok(css.includes('aspect-ratio:3/1'), 'header frame exactly matches 1080x360 image ratio')
+assert.ok(css.includes('aspect-ratio:1080/309'), 'home frame exactly matches home image ratio')
+assert.ok(!css.includes('aspect-ratio:2.15/1')&&!css.includes('aspect-ratio:2.05/1'), 'frame is not taller than the image')
 assert.ok(css.includes('.section-art-home'), 'home header taller')
 assert.ok(css.includes('.album-header-banner'), 'memories header taller')
-assert.ok(css.includes('background-size:cover'), 'header picture fills frame')
+assert.ok(css.includes('background-size:100% 100%'), 'header picture shown complete, no zoom or crop')
+assert.ok(css.includes('album-cover-banner')&&css.includes('background-size:contain'), 'album cover on album header complete without crop')
 assert.ok(css.includes('var(--wx-scene'), 'weather scene painted on cards')
 assert.ok(!css.includes('rgba(255,255,255,.5'), 'no heavy veil hiding the painting')
 

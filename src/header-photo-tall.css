@@ -1,24 +1,24 @@
-/* 1.0.329.0 — سربرگ‌ها بلندتر و تصویرشان بزرگ‌تر (درخواست کیمیا).
-   قاب از 3/1 به 2.15/1 رسید و عکس با cover کل قاب را پر می‌کند؛ سوژه‌ی
-   اصلی صحنه (حوض، ارسی، صندلی‌ها) کامل می‌ماند و فقط حاشیه‌ی تزئینی
-   دو طرف کمتر دیده می‌شود، نه زومِ نصفه‌کننده‌ی قبلی. */
-html:root:root body .app-shell .section-art-photo,
+/* قاب سربرگ دقیقاً هم‌نسبت خود عکس است؛ قاب بلندتر از عکس نیست تا
+   زوم و برش پیش نیاید. عکس‌های سربرگ بخش‌ها و فصل‌ها و سفره 1080×360
+   (نسبت 3/1) و سربرگ خانه 1080×309 هستند و کامل دیده می‌شوند.
+   جلد آلبوم روی سربرگ آلبوم با contain کامل و بدون برش می‌نشیند. */
+html:root:root body .app-shell .section-art-photo{
+  aspect-ratio:3/1!important;max-height:none!important;width:100%!important;
+  background-size:100% 100%!important;background-position:center!important;
+  background-repeat:no-repeat!important;border-radius:24px!important;
+  box-shadow:0 12px 28px rgba(90,50,70,.20)!important}
 html:root:root body .app-shell .section-art-home{
-  aspect-ratio:2.15/1!important;max-height:none!important;width:100%!important;
-  background-size:cover!important;background-position:center 42%!important;
+  aspect-ratio:1080/309!important;max-height:none!important;width:100%!important;
+  background-size:100% 100%!important;background-position:center!important;
   background-repeat:no-repeat!important;border-radius:24px!important;
   box-shadow:0 12px 28px rgba(90,50,70,.20)!important}
 html:root:root body .app-shell .memory-library .album-header-banner{
-  aspect-ratio:2.15/1!important;background-size:cover!important;
-  background-position:center 42%!important;background-repeat:no-repeat!important;
+  aspect-ratio:3/1!important;background-size:100% 100%!important;
+  background-position:center!important;background-repeat:no-repeat!important;
   border-radius:26px!important}
 html:root:root body .app-shell .memory-library .album-header-banner.album-cover-banner{
-  background-size:cover!important;background-position:center 38%!important}
-@media(max-width:620px){
-  html:root:root body .app-shell .section-art-photo,
-  html:root:root body .app-shell .section-art-home,
-  html:root:root body .app-shell .memory-library .album-header-banner{aspect-ratio:2.05/1!important}
-}
+  background-size:contain!important;background-position:center!important;
+  background-color:#FFF0F6!important}
 
 /* 1.0.329.0 — صحنه‌ی آبرنگی آب‌وهوا واقعاً دیده شود، نه گرادیان ساده.
    پوشش سفید/تیره‌ی روی نقاشی خیلی سبک شد و پنل‌ها شفاف‌تر شدند تا
