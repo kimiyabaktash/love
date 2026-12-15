@@ -36,6 +36,10 @@ assert.ok(compact.includes('aspect-ratio:3/1') && compact.includes('background-s
 const app = readFileSync('src/App.tsx', 'utf8')
 assert.ok(!app.includes('باغ خاطره‌های ما'), 'duplicate memories header eyebrow removed')
 assert.ok(!app.includes("<p>{toFaDigits(visibleMemories.length)+' '+tr('خاطره','memories')}</p>"), 'memories header counter removed')
+assert.ok(app.includes('love-sync-icon') && app.includes('#EC4899') && app.includes('#38BDF8'), 'pink and blue love sync icon')
+assert.ok(compact.includes('love-sync-orbit') && compact.includes('.sync-action'), 'gentle rotating orbit around sync hearts')
+for (const state of ['download','upload','done','pending','error']) assert.ok(app.includes("'"+state+"'") || app.includes(state), 'sync state '+state)
+assert.ok(app.includes('همه‌چیز دریافت و همگام شده است') && app.includes('در حال دریافت اطلاعات') && app.includes('همگام‌سازی انجام نشد'), 'clear sync status explanation')
 assert.ok(main.indexOf('headers-compact.css') > main.indexOf('album-compact-layout.css'), 'compact header rules win last')
 
 

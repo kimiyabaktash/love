@@ -1,4 +1,4 @@
-/* 1.0.337.0 — سربرگ خاطرات بدون شمارنده؛ فقط عنوان کوتاه و خوانا بالای عکس.
+/* 1.0.337.0 — سربرگ خاطرات بدون شمارنده و آیکون همگام‌سازی عاشقانه‌ی بالای صفحه.
    عکس سربرگ کامل و بدون زوم و برش با قاب هم‌نسبت خود عکس می‌ماند. */
 
 /* خاطرات ما: فقط عنوان، بدون شمارنده‌ی تعداد خاطره‌ها، بالای عکس */
@@ -50,3 +50,22 @@ html:root:root body .app-shell .memory-library .album-book-end-art.ending-golomo
 html:root:root body .app-shell .memory-library .album-book-end-art.ending-sunset-tea{aspect-ratio:550/790!important;width:min(100%,calc(min(72dvh,680px)*550/790))!important;background-size:100% 100%!important}
 html:root[data-theme="dark"] body .app-shell .memory-library .album-ending-choice{background:rgba(46,32,52,.92);color:#FFE9F3;border-color:rgba(255,182,213,.35)}
 html:root[data-theme="dark"] body .app-shell .memory-library .album-ending-pick>span{color:#FFD9E8}
+
+
+/* همگام‌سازی بالای صفحه: قلب صورتی و آبی با مدار چرخان لطیف */
+html:root:root body .app-shell .top-actions .sync-action{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;min-height:38px!important;padding:5px 9px!important;border:1px solid rgba(236,72,153,.28)!important;border-radius:999px!important;background:linear-gradient(135deg,#FFF1F7,#EFF8FF)!important;color:#9D2C5F!important;box-shadow:0 4px 12px rgba(236,72,153,.13)!important;flex:0 0 auto!important}
+html:root:root body .app-shell .top-actions .sync-action .sync-label{font-size:11px!important;font-weight:900!important;line-height:1!important;white-space:nowrap!important}
+html:root:root body .app-shell .love-sync-icon{display:block!important;flex:0 0 auto!important;overflow:visible!important}
+html:root:root body .app-shell .love-sync-icon .love-sync-orbit{transform-origin:12px 12px}
+html:root:root body .app-shell .love-sync-icon.is-syncing .love-sync-orbit{animation:love-sync-orbit 1.7s linear infinite}
+@keyframes love-sync-orbit{to{transform:rotate(360deg)}}
+html:root:root body .app-shell .top-actions .sync-action.sync-offline{filter:saturate(.45)!important;opacity:.82!important}
+html:root:root body .app-shell .top-actions .sync-action.sync-ok{border-color:rgba(56,189,248,.3)!important;color:#0369A1!important}
+@media(max-width:650px){html:root:root body .app-shell .top-actions .sync-action{min-width:38px!important;padding:5px 7px!important}html:root:root body .app-shell .top-actions .sync-action .sync-label{display:none!important}}
+@media(prefers-reduced-motion:reduce){html:root:root body .app-shell .love-sync-icon.is-syncing .love-sync-orbit{animation:none!important}}
+html:root[data-theme="dark"] body .app-shell .top-actions .sync-action{background:linear-gradient(135deg,rgba(131,24,67,.72),rgba(12,74,110,.72))!important;color:#FFE4F1!important;border-color:rgba(249,168,212,.42)!important}
+
+html:root:root body .app-shell .love-sync-icon .love-sync-badge text{font-family:inherit}
+html:root:root body .app-shell .top-actions .sync-action.sync-busy{border-color:rgba(14,165,233,.45)!important;color:#0369A1!important}
+html:root:root body .app-shell .top-actions .sync-action.sync-pending{border-color:rgba(245,158,11,.5)!important;color:#92400E!important;background:linear-gradient(135deg,#FFF7ED,#FFF1F7)!important}
+html:root:root body .app-shell .top-actions .sync-action.sync-offline{border-color:rgba(244,63,94,.45)!important;color:#BE123C!important;background:linear-gradient(135deg,#FFF1F2,#EFF8FF)!important;filter:none!important;opacity:1!important}
