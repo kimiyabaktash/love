@@ -29,4 +29,20 @@ for (const key of ['clear-day','clear-night','cloudy-day','cloudy-night','rain-d
 const sky = readFileSync('src/sky-love.ts', 'utf8')
 assert.ok(!sky.includes('🌫️'), 'fog icon is not the square tile')
 
+
+const compact = readFileSync('src/headers-compact.css', 'utf8')
+assert.ok(compact.includes('.album-arch-copy{display:flex'), 'memories title and counter in one compact row')
+assert.ok(compact.includes('aspect-ratio:3/1') && compact.includes('background-size:100% 100%'), 'memories header picture complete, frame matches image')
+const app = readFileSync('src/App.tsx', 'utf8')
+assert.ok(!app.includes('باغ خاطره‌های ما'), 'duplicate memories header eyebrow removed')
+assert.ok(main.indexOf('headers-compact.css') > main.indexOf('album-compact-layout.css'), 'compact header rules win last')
+
+
+const endings = readFileSync('src/album-covers.ts', 'utf8')
+for (const id of ['back-cover','golomorgh','sunset-tea']) assert.ok(endings.includes(id), 'album ending model ' + id)
+for (const id of ['golomorgh','sunset-tea']) assert.ok(existsSync(`public/assets/ending-${id}.webp.b64.txt`), 'ending asset ' + id)
+assert.ok(app.includes('us-album-ending'), 'album ending choice saved on device')
+assert.ok(app.includes('album-ending-pick'), 'ending picker inside album style button')
+assert.ok(compact.includes('ending-golomorgh') && compact.includes('ending-sunset-tea'), 'ending art complete without crop')
+
 console.log('test-header-art OK')

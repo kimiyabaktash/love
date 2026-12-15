@@ -1,0 +1,53 @@
+/* 1.0.336.0 — سربرگ‌ها کوتاه‌تر و جمع‌وجورتر؛ متن تکراری و فضای خالی اضافه کمتر.
+   عکس سربرگ کامل و بدون زوم و برش با قاب هم‌نسبت خود عکس می‌ماند. */
+
+/* خاطرات ما: فقط عنوان و شمارنده در یک ردیف، بالای عکس */
+html:root:root body .app-shell .memory-library .album-season-arch{padding:10px 12px!important;border-radius:24px!important}
+html:root:root body .app-shell .memory-library .album-arch-copy{display:flex!important;align-items:baseline!important;justify-content:center!important;gap:10px!important;padding:0 4px!important;flex-wrap:wrap}
+html:root:root body .app-shell .memory-library .album-arch-copy h3{font-size:1.35rem!important;margin:0!important;line-height:1.5!important}
+html:root:root body .app-shell .memory-library .album-arch-copy p{margin:0!important;font-size:13px!important}
+html:root:root body .app-shell .memory-library .album-header-banner{aspect-ratio:3/1!important;margin-top:8px!important;border-radius:18px!important;background-size:100% 100%!important;background-position:center!important;background-repeat:no-repeat!important}
+
+/* بقیه‌ی سربرگ‌ها: حاشیه‌ی کمتر دور عکس سربرگ */
+html:root:root body .app-shell .section-art{margin:4px 0 8px!important}
+html:root:root body .app-shell .section-art-special{margin:6px 0 6px!important}
+
+/* برچسب‌های انگلیسی تکراری بالای عنوان بازی و پرسش حذف شد */
+html:root:root body .app-shell .fun-hero .eyebrow,
+html:root:root body .app-shell .quiz-hero .eyebrow{display:none!important}
+html:root:root body .app-shell .fun-hero{padding:12px 14px!important;gap:10px!important}
+html:root:root body .app-shell .fun-hero h3{margin:0 0 2px!important}
+html:root:root body .app-shell .fun-hero p{margin:0!important}
+html:root:root body .app-shell .couples-quiz .quiz-hero{padding:12px 14px!important;margin-bottom:10px!important}
+html:root:root body .app-shell .quiz-hero h3{margin:0 0 2px!important}
+html:root:root body .app-shell .quiz-hero p{margin:0!important}
+
+/* عنوان و توضیح کوتاه بخش‌ها فشرده‌تر، بدون حذف اطلاعات لازم */
+html:root:root body .app-shell .mood-dashboard-heading{margin:0 0 8px!important;padding:10px 14px!important}
+html:root:root body .app-shell .mood-dashboard-heading h3{margin:0 0 2px!important}
+html:root:root body .app-shell .mood-dashboard-heading p{margin:0!important}
+html:root:root body .app-shell .dreams-redesign>h3{margin:2px 0 2px!important}
+html:root:root body .app-shell .dreams-redesign>p.muted{margin:0 0 10px!important}
+html:root:root body .app-shell .money-ledger-head,
+html:root:root body .app-shell .activity-page-head{padding:10px 14px!important;margin-bottom:10px!important}
+html:root:root body .app-shell .money-ledger-head h3,
+html:root:root body .app-shell .activity-page-head h3{margin:0 0 2px!important}
+html:root:root body .app-shell .money-ledger-head p,
+html:root:root body .app-shell .activity-page-head p{margin:0!important}
+html:root:root body .app-shell .taste-page-head{padding:12px 14px!important}
+html:root:root body .app-shell .taste-page-head h3{margin:0 0 2px!important}
+html:root:root body .app-shell .taste-page-head p{margin:0!important}
+
+/* پایان آلبوم: سه مدل قابل انتخاب، کم‌متن، عکس کامل بدون زوم و برش */
+html:root:root body .app-shell .memory-library .album-ending-pick{margin:10px 0 2px}
+html:root:root body .app-shell .memory-library .album-ending-pick>span{display:block;font-weight:900;font-size:13.5px;color:#7C2D4E;margin-bottom:6px}
+html:root:root body .app-shell .memory-library .album-ending-options{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+html:root:root body .app-shell .memory-library .album-ending-choice{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 6px;border-radius:16px;border:2px solid #F3D3E0;background:#fff;font:inherit;font-size:12px;font-weight:800;color:#6B3A50;cursor:pointer}
+html:root:root body .app-shell .memory-library .album-ending-choice.selected{border-color:#EC4899;outline:2px solid rgba(236,72,153,.4);outline-offset:1px}
+html:root:root body .app-shell .memory-library .album-ending-preview{display:block;width:100%;aspect-ratio:3/4;border-radius:10px;background-size:contain!important;background-repeat:no-repeat!important;background-position:center!important;background-color:#FFF6EC}
+html:root:root body .app-shell .memory-library .ending-golomorgh{background-image:var(--ending-golomorgh,linear-gradient(150deg,#FFF1F2,#EFF6FF))!important}
+html:root:root body .app-shell .memory-library .ending-sunset-tea{background-image:var(--ending-sunset-tea,linear-gradient(150deg,#FFEDD5,#FCE7F3))!important}
+html:root:root body .app-shell .memory-library .album-book-end-art.ending-golomorgh{aspect-ratio:600/780!important;width:min(100%,calc(min(72dvh,680px)*600/780))!important;background-size:100% 100%!important}
+html:root:root body .app-shell .memory-library .album-book-end-art.ending-sunset-tea{aspect-ratio:550/790!important;width:min(100%,calc(min(72dvh,680px)*550/790))!important;background-size:100% 100%!important}
+html:root[data-theme="dark"] body .app-shell .memory-library .album-ending-choice{background:rgba(46,32,52,.92);color:#FFE9F3;border-color:rgba(255,182,213,.35)}
+html:root[data-theme="dark"] body .app-shell .memory-library .album-ending-pick>span{color:#FFD9E8}

@@ -42,3 +42,29 @@ export function loadAlbumCover(id: string) {
     } catch { /* gradient fallback stays */ }
   })())
 }
+
+export const ALBUM_ENDINGS = [
+  { id: 'back-cover', fa: 'پشت جلد', en: 'Back cover' },
+  { id: 'golomorgh', fa: 'گل‌ومرغ', en: 'Gol-o-morgh' },
+  { id: 'sunset-tea', fa: 'غروب و چای دونفره', en: 'Sunset tea for two' },
+] as const
+export type AlbumEndingId = typeof ALBUM_ENDINGS[number]['id']
+export const albumEndingOf = (value: unknown): AlbumEndingId =>
+  ALBUM_ENDINGS.some((e) => e.id === value) ? (value as AlbumEndingId) : 'back-cover'
+const endingLoading = new Set<string>()
+export function loadAlbumEnding(id: string) {
+  const ending = albumEndingOf(id)
+  if (ending === 'back-cover' || endingLoading.has(ending)) return
+  endingLoading.add(ending)
+  void (async () => {
+    try {
+      const res = await fetch(`./assets/ending-${ending}.webp.b64.txt`, { cache: 'force-cache' })
+      if (!res.ok) return
+      const bin = atob((await res.text()).trim())
+      const bytes = new Uint8Array(bin.length)
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
+      const url = URL.createObjectURL(new Blob([bytes], { type: 'image/webp' }))
+      document.documentElement.style.setProperty(`--ending-${ending}`, `url(${url})`)
+    } catch { /* gradient fallback stays */ }
+  })()
+}
