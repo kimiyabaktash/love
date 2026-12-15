@@ -33,7 +33,7 @@ assert.ok(app.includes('album-book-cover-art'), 'cover is first album page')
 assert.ok(app.includes('album-book-end'), 'beautiful end page')
 assert.ok(app.includes('visibleMemories.length+2'), 'page counter includes cover and end')
 assert.ok(app.includes('albumBookPage>=albumBookTotal-1'), 'next disabled at end page')
-assert.ok(app.includes('album-cover-banner'), 'cover on album header')
+assert.ok(!app.includes('album-cover-banner'), 'album cover not in top header; cover is first page only')
 assert.ok(app.includes('cover: albumCoverOf(newAlbumCover)'), 'cover saved on create')
 assert.ok(app.includes('album-cover-entry'), 'clear album cover entry')
 assert.ok(app.includes('coverGalleryOpen') && app.includes('album-cover-gallery'), 'cover entry opens a real gallery panel')
@@ -54,7 +54,7 @@ assert.equal(covers.albumCoverOf('music-all'),'music-trio','cancelled combined c
 // compact memories layout: header -> search -> albums/new-memory row -> memories
 const memStart=app.indexOf('content-card memory-library')
 const mem=app.slice(memStart,memStart+60000)
-const order=['album2-head','album-search','album2-compact-row','album2-albums-toggle','memory-form-toggle','album2-albums-panel','album2-view','album2-seasons','album2-shelves','album-style-toggle','album-style-panel','album2-models','album2-framepick','album-cover-entry','album-cover-gallery','"memory-form"','album2-grid']
+const order=['album2-head','album-search','album2-compact-row','album2-albums-toggle','memory-form-toggle','album2-albums-panel','album2-shelves','album-unified-list','album2-seasons','album-style-toggle','album-style-panel','album2-models','album2-framepick','album-cover-entry','album-cover-gallery','"memory-form"','album2-grid']
 let last=-1;for(const n of order){const i=mem.indexOf(n);assert.ok(i>last,'memories order '+n);last=i}
 assert.equal((mem.match(/album-cover-entry/g)||[]).length,1,'single cover entry, no duplicate')
 assert.ok(mem.includes('albumsDrawerOpen'),'albums drawer state')
@@ -64,3 +64,24 @@ assert.ok(mem.includes('setMemorySearch')&&mem.includes('پاک کردن جست�
 const compactCss=readFileSync('src/album-compact-layout.css','utf8')
 assert.ok(compactCss.includes('album2-compact-row')&&compactCss.includes('grid-template-columns:1fr 1fr'),'compact row css')
 console.log('test-memories-compact-layout OK')
+
+// unified albums: seasonal + love table registered like every other album
+const seeded = m.normalizeState({ albums: [{ id:'trip', title:'سفرها', createdAt:'2026-01-01T00:00:00Z' }] }, [])
+assert.ok(seeded.albums.some(a=>a.id==='album-seasonal'&&a.kind==='seasonal'&&a.title==='لحظه‌های فصلی'),'seasonal album seeded as album record')
+assert.ok(seeded.albums.some(a=>a.id==='album-food'&&a.kind==='food'&&a.title==='سفره‌ی عاشقانه'),'food album seeded as album record')
+const afterDelete = m.normalizeState({ albums: seeded.albums.filter(a=>a.id!=='album-food'), deletedAlbumIds:['album-food'] }, [])
+assert.ok(!afterDelete.albums.some(a=>a.id==='album-food'),'deleted system album not resurrected')
+assert.ok(!mem.includes('album2-view'),'no separate seasonal/food category row')
+assert.ok(mem.includes('album-unified-list')&&mem.includes('album-chip-menu'),'one unified album list with three-dot menus')
+assert.ok(app.includes('ویرایش آلبوم')&&app.includes('حذف آلبوم'),'album edit/delete in menu')
+assert.ok(app.includes('خاطره‌های داخلش پاک نمی‌شوند'),'delete keeps memories with clear confirm')
+assert.ok(app.includes('deletedAlbumIds'),'album deletion syncs via tombstone list')
+console.log('test-unified-albums OK')
+
+assert.ok(!app.includes('آلبوم خاطره‌های ما'),'cover page has no extra small text')
+assert.ok(!app.includes('ورق بزن تا خاطره‌ها را ببینی'),'cover page has no turn-page sentence')
+const compact=readFileSync('src/album-compact-layout.css','utf8')
+assert.ok(compact.includes('.album-book-cover-art{width:100%;height:min(68dvh,620px)'),'cover picture much bigger, most of first page')
+assert.ok((compact.match(/background-size:contain!important/g)||[]).length>=4,'cover complete without crop on first page, end page, gallery and header')
+assert.ok(compact.includes('.album-cover-choice{background-size:contain!important'),'gallery covers complete')
+console.log('test-cover-first-page-big OK')

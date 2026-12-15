@@ -36,3 +36,41 @@ html body .app-shell .memory-library .album-style-toggle.open{background:linear-
 html body .app-shell .memory-library .album-style-panel{margin-top:8px;padding:10px;border-radius:14px;background:rgba(255,255,255,.6);border:1px solid rgba(231,201,169,.7)}
 html:root[data-theme="dark"] body .app-shell .memory-library .album-style-toggle{background:rgba(46,32,52,.92);color:#ffe9f3;border-color:rgba(255,182,213,.35)}
 html:root[data-theme="dark"] body .app-shell .memory-library .album-style-panel{background:rgba(40,28,48,.72);border-color:rgba(255,182,213,.28)}
+
+/* One unified album list: seasonal, love table and user albums alike,
+   each with its own three-dot edit/delete menu. */
+html body .app-shell .memory-library .album-unified-list{flex-wrap:wrap;overflow:visible}
+html body .app-shell .memory-library .album-chip-wrap{display:inline-flex;align-items:center;gap:2px;flex:0 0 auto}
+html body .app-shell .memory-library .album-chip-wrap>button{border:1px solid #f0d5de;background:#fff;border-radius:99px;padding:6px 11px;min-height:34px;font:inherit;font-size:12.5px;font-weight:700;color:#6b3a50;cursor:pointer}
+html body .app-shell .memory-library .album-chip-wrap>button.active{background:linear-gradient(120deg,var(--season-accent,#F48FB1),var(--season-deep,#E85D8A))!important;color:#fff!important;border-color:transparent!important}
+html body .app-shell .memory-library .album-chip-menu{display:inline-flex}
+html body .app-shell .memory-library .album-chip-menu-button{width:28px;height:34px;min-height:34px;padding:0;border-radius:99px;color:#8a5a70;background:transparent;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+html body .app-shell .memory-library .album-edit-panel,html body .app-shell .memory-library .album-delete-panel{margin-top:10px;padding:12px;border-radius:14px;background:rgba(255,255,255,.85);border:1px solid #E7C9A9}
+html body .app-shell .memory-library .album-delete-panel{border-color:#f2b8c6;background:#fff5f7}
+html body .app-shell .memory-library .album-edit-panel h4,html body .app-shell .memory-library .album-delete-panel h4{margin:0 0 8px;color:#7A2E4D;font-size:15px}
+html body .app-shell .memory-library .album-delete-panel p{margin:0 0 10px;color:#6b3a50;line-height:1.9;font-size:13.5px}
+html body .app-shell .memory-library .album-edit-panel>input{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;border:1px solid #E7C9A9;font:inherit;margin-bottom:8px;background:#fff;color:#4a2b3a}
+html body .app-shell .memory-library .album-edit-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+html body .app-shell .memory-library .album-edit-actions button{border:1px solid #E9B872;background:linear-gradient(120deg,#FFE3EE,#FFE9D6);color:#7A2E4D;font:inherit;font-weight:900;border-radius:999px;padding:9px 16px;cursor:pointer}
+html body .app-shell .memory-library .album-edit-actions button.danger{background:linear-gradient(120deg,#F48FB1,#E85D8A);color:#fff;border-color:transparent}
+html body .app-shell .memory-library .album-edit-actions button:disabled{opacity:.5;cursor:default}
+html:root[data-theme="dark"] body .app-shell .memory-library .album-chip-wrap>button{background:rgba(46,32,52,.92);color:#ffe9f3;border-color:rgba(255,182,213,.35)}
+html:root[data-theme="dark"] body .app-shell .memory-library .album-chip-menu-button{color:#ffd9e8}
+html:root[data-theme="dark"] body .app-shell .memory-library .album-edit-panel,html:root[data-theme="dark"] body .app-shell .memory-library .album-delete-panel{background:rgba(40,28,48,.85);border-color:rgba(255,182,213,.3)}
+html:root[data-theme="dark"] body .app-shell .memory-library .album-edit-panel h4,html:root[data-theme="dark"] body .app-shell .memory-library .album-delete-panel h4{color:#ffd9e8}
+html:root[data-theme="dark"] body .app-shell .memory-library .album-delete-panel p{color:#f3d3e2}
+html:root[data-theme="dark"] body .app-shell .memory-library .album-edit-panel>input{background:rgba(30,20,40,.9);color:#ffe9f3;border-color:rgba(255,182,213,.35)}
+
+/* Cover first page: the picture is the page. Complete, never zoomed or
+   cropped; harmonious background fills any empty space. Only the album
+   name sits under it. Same complete-picture rule in gallery and header. */
+html body .app-shell .memory-library .album-book-cover{padding:8px!important}
+html body .app-shell .memory-library .album-book-cover-art{width:100%;height:min(68dvh,620px);aspect-ratio:auto;background-size:contain!important;background-repeat:no-repeat!important;background-position:center!important;background-color:#FFF6EC!important;border-radius:16px}
+html body .app-shell .memory-library .album-book-cover-copy{padding:10px 8px 4px}
+html body .app-shell .memory-library .album-book-cover-copy h4{margin:0;font-size:1.5rem}
+html body .app-shell .memory-library .album-book-end{padding:8px!important}
+html body .app-shell .memory-library .album-book-end-art{width:100%;height:min(52dvh,460px);aspect-ratio:auto;background-size:contain!important;background-repeat:no-repeat!important;background-position:center!important;background-color:#FFF6EC!important;border-radius:16px;opacity:1;filter:none}
+html body .app-shell .memory-library .album-book-end-copy{padding:12px 10px 6px}
+html body .app-shell .memory-library .album-cover-choice{background-size:contain!important;background-repeat:no-repeat!important;background-position:center!important;background-color:#FFF8EE!important}
+html body .app-shell .memory-library .album-header-banner.album-cover-banner{background-size:contain!important;background-repeat:no-repeat!important;background-position:center!important;background-color:#FFF6EC!important}
+html body .app-shell .memory-library .album-book-nav{margin-bottom:110px}

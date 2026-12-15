@@ -15,7 +15,7 @@ type Rec = Record<string, unknown>
 type Nested = Record<string, Record<string, number>>
 
 const SKIP = new Set(['syncMeta', 'lastSyncedAt', 'quizResponses'])
-const LEGACY_TOMBSTONES: Record<string, string> = { dreams: 'deletedDreamIds', memories: 'deletedMemoryIds', events: 'deletedEventIds', music: 'deletedMusicIds' }
+const LEGACY_TOMBSTONES: Record<string, string> = { dreams: 'deletedDreamIds', memories: 'deletedMemoryIds', events: 'deletedEventIds', music: 'deletedMusicIds', albums: 'deletedAlbumIds' }
 
 export function isKeyedArray(value: unknown): value is Keyed[] {
   return Array.isArray(value) && value.every((item) => item !== null && typeof item === 'object' && typeof (item as Keyed).id === 'string')
