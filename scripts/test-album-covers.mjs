@@ -9,7 +9,8 @@ execFileSync(join(process.cwd(), 'node_modules/.bin/tsc'),
   { stdio: 'inherit' })
 const m = await import(join(out, 'state-normalize.js'))
 const covers = await import(join(out, 'album-covers.js'))
-assert.equal(covers.ALBUM_COVERS.length, 16)
+assert.equal(covers.ALBUM_COVERS.length, 22)
+for (const id of ['santur','qanun','tombak','music-trio','setar','tar']) assert.ok(covers.ALBUM_COVERS.some(c=>c.id===id), 'real-instrument cover '+id)
 for (const c of covers.ALBUM_COVERS) {
   assert.ok(existsSync(`public/assets/cover-${c.id}.webp.b64.txt`), c.id + ' lazy asset')
   const b64 = readFileSync(`public/assets/cover-${c.id}.webp.b64.txt`, 'utf8')
@@ -18,17 +19,22 @@ for (const c of covers.ALBUM_COVERS) {
 const s = m.normalizeState({ albums: [
   { id: 'old', title: 'سفرها', createdAt: '2026-01-01T00:00:00Z' },
   { id: 'tea-album', title: 'چای', cover: 'tea', createdAt: '2026-01-02T00:00:00Z' },
+  { id: 'trio-album', title: 'سازها', cover: 'music-trio', createdAt: '2026-01-02T12:00:00Z' },
   { id: 'bad', title: 'x', cover: 'nope', createdAt: '2026-01-03T00:00:00Z' },
 ] }, [])
 assert.equal(s.albums[0].cover, 'shiraz-garden', 'old album default cover')
 assert.equal(s.albums[1].cover, 'tea', 'chosen cover saved')
-assert.equal(s.albums[2].cover, 'shiraz-garden', 'invalid cover falls back')
+assert.equal(s.albums[2].cover, 'music-trio', 'new trio cover saved')
+assert.equal(s.albums[3].cover, 'shiraz-garden', 'invalid cover falls back')
 const app = readFileSync('src/App.tsx', 'utf8')
 assert.ok(app.includes('album-cover-picker'), 'visual cover picker')
 assert.ok(app.includes('album-shelf-cover'), 'cover on album card')
 assert.ok(app.includes('album-cover-banner'), 'cover on album header')
 assert.ok(app.includes('cover: albumCoverOf(newAlbumCover)'), 'cover saved on create')
 assert.ok(app.includes('album-cover-entry'), 'clear album cover entry')
+assert.ok(app.includes('coverGalleryOpen') && app.includes('album-cover-gallery'), 'cover entry opens a real gallery panel')
+assert.ok(!app.includes("querySelector('.album-cover-edit')"), 'entry no longer only scrolls when all albums selected')
+assert.ok(app.includes('از میان ۲۲ جلد'), 'gallery count is twenty-two')
 assert.ok(app.includes('خودکار فصلی: قاب هر عکس بر اساس فصل خاطره انتخاب می‌شود'), 'seasonal auto explanation')
 const css = readFileSync('src/album-header-photo.css','utf8')
 const tall=readFileSync('src/header-photo-tall.css','utf8')

@@ -1,4 +1,4 @@
-// Eight watercolor album covers, lazy base64 text like the header banners
+// Watercolor album covers, lazy base64 text like the header banners
 // so boot stays light; only covers actually shown are fetched.
 export const ALBUM_COVERS = [
   { id: 'shiraz-garden', fa: 'باغ شیراز', en: 'Shiraz garden' },
@@ -9,6 +9,12 @@ export const ALBUM_COVERS = [
   { id: 'autumn', fa: 'پاییز', en: 'Autumn' },
   { id: 'winter', fa: 'زمستان', en: 'Winter' },
   { id: 'music', fa: 'موسیقی سنتی', en: 'Traditional music' },
+  { id: 'santur', fa: 'سنتور', en: 'Santur' },
+  { id: 'qanun', fa: 'قانون', en: 'Qanun' },
+  { id: 'tombak', fa: 'تنبک', en: 'Tombak' },
+  { id: 'music-trio', fa: 'سنتور و قانون و تنبک', en: 'Santur, qanun and tombak' },
+  { id: 'setar', fa: 'سه‌تار', en: 'Setar' },
+  { id: 'tar', fa: 'تار', en: 'Tar' },
   { id: 'book-shiraz', fa: 'جلد باغ شیراز', en: 'Shiraz garden book' },
   { id: 'book-golomorgh', fa: 'جلد گل‌ومرغ', en: 'Golomorgh book' },
   { id: 'book-tea', fa: 'جلد چای دونفره', en: 'Tea for two book' },

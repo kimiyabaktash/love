@@ -114,3 +114,18 @@ html:root:root body .app-shell .memory-library.photoframe-cinematic .album2-phot
 html:root:root body .app-shell .memory-library.photoframe-cinematic .album2-photo::after{bottom:7px}
 html:root:root body .app-shell .memory-library.photoframe-simple .album2-photo{padding:6px!important;background:#fff!important;border:1.5px solid #E9D5E3!important;border-radius:16px!important;box-shadow:0 6px 16px rgba(90,50,70,.1)!important}
 html:root:root body .app-shell .memory-library.photoframe-simple .album2-photo::before,html:root:root body .app-shell .memory-library.photoframe-simple .album2-photo::after{content:none!important}
+
+html body .app-shell .memory-library .cover-santur{background-image:var(--cover-santur,linear-gradient(150deg,#FEF3C7,#FCE7F3))!important}
+html body .app-shell .memory-library .cover-qanun{background-image:var(--cover-qanun,linear-gradient(150deg,#FFEDD5,#FCE7F3))!important}
+html body .app-shell .memory-library .cover-tombak{background-image:var(--cover-tombak,linear-gradient(150deg,#FEF3C7,#FFE4E6))!important}
+html body .app-shell .memory-library .cover-music-trio{background-image:var(--cover-music-trio,linear-gradient(150deg,#DCFCE7,#FCE7F3))!important}
+html body .app-shell .memory-library .album-cover-choice.cover-santur,html body .app-shell .memory-library .album-cover-choice.cover-qanun,html body .app-shell .memory-library .album-cover-choice.cover-tombak,html body .app-shell .memory-library .album-cover-choice.cover-music-trio{background-size:contain!important;background-repeat:no-repeat!important;background-color:#FFF8EE!important}
+html body .app-shell .memory-library .album-cover-gallery{margin:0 0 14px;padding:14px;border:1.5px solid #F9A8D4;border-radius:20px;background:linear-gradient(150deg,#FFF7FB,#EFF6FF);box-shadow:0 10px 28px rgba(131,24,67,.12);scroll-margin-bottom:190px}
+html body .app-shell .memory-library .album-cover-gallery-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
+html body .app-shell .memory-library .album-cover-gallery-head h4{margin:0;font-size:16px;color:#831843}
+html body .app-shell .memory-library .album-cover-gallery-head button{border:1px solid #F9A8D4;background:#fff;color:#831843;border-radius:999px;padding:6px 12px;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+html body .app-shell .memory-library .album-cover-gallery p{margin:0 0 8px;font-size:12.5px;color:#9D4E73}
+html body .app-shell .memory-library .album-cover-gallery .album-cover-picker{padding-bottom:6px}
+html body .app-shell .memory-library .cover-setar{background-image:var(--cover-setar,linear-gradient(150deg,#FCE7F3,#FEF3C7))!important}
+html body .app-shell .memory-library .cover-tar{background-image:var(--cover-tar,linear-gradient(150deg,#FFE4E6,#DCFCE7))!important}
+html body .app-shell .memory-library .album-cover-choice.cover-setar,html body .app-shell .memory-library .album-cover-choice.cover-tar{background-size:contain!important;background-repeat:no-repeat!important;background-color:#FFF8EE!important}
