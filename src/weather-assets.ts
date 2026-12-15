@@ -7,7 +7,7 @@ export function loadWeatherArt(key: string) {
   if (loading.has(key)) return
   loading.set(key, (async () => {
     try {
-      const res = await fetch(`./assets/weather-${key}.webp.b64.txt`, { cache: 'no-cache' })
+      const res = await fetch(`./assets/weather-${key}.webp.b64.txt`, { cache: 'force-cache' })
       if (!res.ok) return
       const b64 = (await res.text()).trim()
       const bin = atob(b64)
@@ -15,6 +15,6 @@ export function loadWeatherArt(key: string) {
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
       const url = URL.createObjectURL(new Blob([bytes], { type: 'image/webp' }))
       document.documentElement.style.setProperty(`--wx-${key}`, `url(${url})`)
-    } catch { /* gradient fallback stays */ }
+    } catch { loading.delete(key); setTimeout(() => loadWeatherArt(key), 4000) }
   })())
 }

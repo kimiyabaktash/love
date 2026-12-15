@@ -1,0 +1,36 @@
+/* 1.0.329.0 — سربرگ‌ها بلندتر و تصویرشان بزرگ‌تر (درخواست کیمیا).
+   قاب از 3/1 به 2.15/1 رسید و عکس با cover کل قاب را پر می‌کند؛ سوژه‌ی
+   اصلی صحنه (حوض، ارسی، صندلی‌ها) کامل می‌ماند و فقط حاشیه‌ی تزئینی
+   دو طرف کمتر دیده می‌شود، نه زومِ نصفه‌کننده‌ی قبلی. */
+html:root:root body .app-shell .section-art-photo,
+html:root:root body .app-shell .section-art-home{
+  aspect-ratio:2.15/1!important;max-height:none!important;width:100%!important;
+  background-size:cover!important;background-position:center 42%!important;
+  background-repeat:no-repeat!important;border-radius:24px!important;
+  box-shadow:0 12px 28px rgba(90,50,70,.20)!important}
+html:root:root body .app-shell .memory-library .album-header-banner{
+  aspect-ratio:2.15/1!important;background-size:cover!important;
+  background-position:center 42%!important;background-repeat:no-repeat!important;
+  border-radius:26px!important}
+html:root:root body .app-shell .memory-library .album-header-banner.album-cover-banner{
+  background-size:cover!important;background-position:center 38%!important}
+@media(max-width:620px){
+  html:root:root body .app-shell .section-art-photo,
+  html:root:root body .app-shell .section-art-home,
+  html:root:root body .app-shell .memory-library .album-header-banner{aspect-ratio:2.05/1!important}
+}
+
+/* 1.0.329.0 — صحنه‌ی آبرنگی آب‌وهوا واقعاً دیده شود، نه گرادیان ساده.
+   پوشش سفید/تیره‌ی روی نقاشی خیلی سبک شد و پنل‌ها شفاف‌تر شدند تا
+   عکس خانه و کارت‌های شهر خوانا ولی واضح باشند. */
+html:root:root body .app-shell :is(.sky-home-city,.sky-city):is(.sky-art-clear-day,.sky-art-cloudy-day,.sky-art-rain-day,.sky-art-snow-day,.sky-art-fog,.sky-art-dawn,.sky-art-dusk){
+  background-image:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0) 46%,rgba(255,244,250,.16)),var(--wx-scene,none),linear-gradient(160deg,#bfe3ff,#ffe4f1)!important;
+  background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}
+html:root:root body .app-shell :is(.sky-home-city,.sky-city):is(.sky-art-clear-night,.sky-art-cloudy-night,.sky-art-rain-night,.sky-art-snow-night,.sky-art-storm){
+  background-image:linear-gradient(180deg,rgba(10,18,42,.20),rgba(10,18,42,.02) 46%,rgba(10,18,42,.22)),var(--wx-scene,none),linear-gradient(160deg,#24365e,#4a4470)!important;
+  background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}
+html:root:root body .app-shell .sky-home-city{min-height:118px!important;justify-content:center!important}
+html:root:root body .app-shell .sky-city[class*="sky-art-"] .sky-weather-now{background:rgba(255,255,255,.42)!important}
+html:root:root body .app-shell .sky-city[class*="sky-art-"] :is(.sky-hourly,.sky-daily)>span{background:rgba(255,255,255,.40)!important}
+html:root:root body .app-shell .sky-city:is(.sky-art-clear-night,.sky-art-cloudy-night,.sky-art-rain-night,.sky-art-snow-night,.sky-art-storm) .sky-weather-now{background:rgba(10,18,42,.34)!important}
+html:root:root body .app-shell .sky-city:is(.sky-art-clear-night,.sky-art-cloudy-night,.sky-art-rain-night,.sky-art-snow-night,.sky-art-storm) :is(.sky-hourly,.sky-daily)>span{background:rgba(10,18,42,.32)!important}

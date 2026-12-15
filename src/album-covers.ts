@@ -28,7 +28,7 @@ export function loadAlbumCover(id: string) {
   if (loading.has(cover)) return
   loading.set(cover, (async () => {
     try {
-      const res = await fetch(`./assets/cover-${cover}.webp.b64.txt`, { cache: 'no-cache' })
+      const res = await fetch(`./assets/cover-${cover}.webp.b64.txt`, { cache: 'force-cache' })
       if (!res.ok) return
       const bin = atob((await res.text()).trim())
       const bytes = new Uint8Array(bin.length)

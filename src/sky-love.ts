@@ -22,7 +22,7 @@ export const weatherLabel = (code: number, fa: boolean): { icon: string; label: 
   const table: [number[], string, string, string][] = [
     [[0], '☀️', 'آفتابی', 'Sunny'], [[1], '🌤️', 'بیشتر آفتابی', 'Mostly sunny'],
     [[2], '⛅', 'نیمه‌ابری', 'Partly cloudy'], [[3], '☁️', 'ابری', 'Cloudy'],
-    [[45, 48], '🌫️', 'مه‌آلود', 'Foggy'], [[51, 53, 55, 56, 57], '🌦️', 'نم‌نم باران', 'Drizzle'],
+    [[45, 48], '☁️', 'مه‌آلود', 'Foggy'], [[51, 53, 55, 56, 57], '🌦️', 'نم‌نم باران', 'Drizzle'],
     [[61, 63, 65, 66, 67, 80, 81, 82], '🌧️', 'بارانی', 'Rainy'],
     [[71, 73, 75, 77, 85, 86], '❄️', 'برفی', 'Snowy'],
     [[95, 96, 99], '⛈️', 'رعدوبرق', 'Thunderstorm'],

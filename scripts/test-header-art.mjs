@@ -1,0 +1,30 @@
+// سربرگ‌های بلندتر و عکس‌های همه‌ی بخش‌ها: نسبت قاب، وجود فایل هر عکس
+// (سربرگ/جلد/آب‌وهوا) و دیده‌شدن صحنه‌ی آبرنگی زیر متن.
+import { readFileSync, existsSync } from 'node:fs'
+import assert from 'node:assert'
+
+const css = readFileSync('src/header-photo-tall.css', 'utf8')
+assert.ok(css.includes('aspect-ratio:2.15/1'), 'taller header frame')
+assert.ok(css.includes('aspect-ratio:2.05/1'), 'taller mobile header frame')
+assert.ok(css.includes('.section-art-home'), 'home header taller')
+assert.ok(css.includes('.album-header-banner'), 'memories header taller')
+assert.ok(css.includes('background-size:cover'), 'header picture fills frame')
+assert.ok(css.includes('var(--wx-scene'), 'weather scene painted on cards')
+assert.ok(!css.includes('rgba(255,255,255,.5'), 'no heavy veil hiding the painting')
+
+const main = readFileSync('src/main.tsx', 'utf8')
+assert.ok(main.indexOf('header-photo-tall.css') > main.indexOf('sky-love.css'), 'tall header rules win last')
+
+const headers = readFileSync('src/header-assets.ts', 'utf8')
+const names = [...headers.matchAll(/"([a-z0-9-]+)"/g)].map(m => m[1]).filter(n => n.includes('-'))
+assert.ok(names.length >= 23, 'all section headers listed: ' + names.length)
+for (const n of names) assert.ok(existsSync(`public/assets/${n}.webp.b64.txt`), 'header asset ' + n)
+assert.ok(headers.includes('k < 6'), 'headers load in parallel, not one by one')
+
+for (const key of ['clear-day','clear-night','cloudy-day','cloudy-night','rain-day','rain-night','snow-day','snow-night','fog','storm','dawn','dusk'])
+  assert.ok(existsSync(`public/assets/weather-${key}.webp.b64.txt`), 'weather asset ' + key)
+
+const sky = readFileSync('src/sky-love.ts', 'utf8')
+assert.ok(!sky.includes('🌫️'), 'fog icon is not the square tile')
+
+console.log('test-header-art OK')
