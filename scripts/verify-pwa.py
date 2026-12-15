@@ -135,7 +135,7 @@ for worker in ("sw.js", "service-worker.js"):
 
 print("PWA manifests, HTML asset paths, service workers, and PNG icons verified", flush=True)
 
-# --- Update-path guards (1.0.330.0): stuck old profiles must upgrade.
+# --- Update-path guards (1.0.331.0): stuck old profiles must upgrade.
 workers = {}
 for worker in ("sw.js", "service-worker.js"):
     workers[worker] = (DIST / worker).read_text(encoding="utf-8")
@@ -143,7 +143,7 @@ if workers["sw.js"] != workers["service-worker.js"]:
     fail("sw.js and service-worker.js must stay identical")
 sw = workers["sw.js"]
 for needle, why in (
-    ("infinite-love-pwa-v330", "cache name must be bumped with the release"),
+    ("infinite-love-pwa-v331", "cache name must be bumped with the release"),
     ("event.waitUntil(self.skipWaiting())", "install must be instant, never gated on shell download"),
     ("clientVersion(client)", "activation must navigate clients not on this version"),
     ("migrateReusableAssets", "downloaded banners must migrate to the new cache"),

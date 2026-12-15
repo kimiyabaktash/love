@@ -9,8 +9,8 @@ execFileSync(join(process.cwd(), 'node_modules/.bin/tsc'),
   { stdio: 'inherit' })
 const m = await import(join(out, 'state-normalize.js'))
 const covers = await import(join(out, 'album-covers.js'))
-assert.equal(covers.ALBUM_COVERS.length, 22)
-for (const id of ['santur','qanun','tombak','music-trio','setar','tar']) assert.ok(covers.ALBUM_COVERS.some(c=>c.id===id), 'real-instrument cover '+id)
+assert.equal(covers.ALBUM_COVERS.length, 20)
+for (const id of ['santur','qanun','tombak','music-trio']) assert.ok(covers.ALBUM_COVERS.some(c=>c.id===id), 'real-instrument cover '+id)
 for (const c of covers.ALBUM_COVERS) {
   assert.ok(existsSync(`public/assets/cover-${c.id}.webp.b64.txt`), c.id + ' lazy asset')
   const b64 = readFileSync(`public/assets/cover-${c.id}.webp.b64.txt`, 'utf8')
@@ -34,7 +34,7 @@ assert.ok(app.includes('cover: albumCoverOf(newAlbumCover)'), 'cover saved on cr
 assert.ok(app.includes('album-cover-entry'), 'clear album cover entry')
 assert.ok(app.includes('coverGalleryOpen') && app.includes('album-cover-gallery'), 'cover entry opens a real gallery panel')
 assert.ok(!app.includes("querySelector('.album-cover-edit')"), 'entry no longer only scrolls when all albums selected')
-assert.ok(app.includes('از میان ۲۲ جلد'), 'gallery count is twenty-two')
+assert.ok(app.includes('از میان ۲۰ جلد'), 'gallery count is twenty')
 assert.ok(app.includes('خودکار فصلی: قاب هر عکس بر اساس فصل خاطره انتخاب می‌شود'), 'seasonal auto explanation')
 const css = readFileSync('src/album-header-photo.css','utf8')
 const tall=readFileSync('src/header-photo-tall.css','utf8')
@@ -43,3 +43,6 @@ assert.ok(tall.includes('background-size:cover'), 'header picture fills the tall
 assert.ok((css.match(/object-fit:contain/g)||[]).length>=3, 'portrait landscape square photos fit without crop')
 for (const needle of ['season-spring .album2-photo::after','season-summer .album2-photo::after','season-autumn .album2-photo::after','season-winter .album2-photo::after','photoframe-golomorgh .album2-photo','photoframe-polaroid .album2-photo','photoframe-cinematic .album2-photo','photoframe-simple .album2-photo']) assert.ok(css.includes(needle), 'distinct frame '+needle)
 console.log('test-album-covers OK')
+
+assert.equal(covers.albumCoverOf('setar'),'music-trio','legacy setar maps to trio cover')
+assert.equal(covers.albumCoverOf('music-all'),'music-trio','cancelled combined cover maps to trio cover')

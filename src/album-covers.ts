@@ -13,8 +13,6 @@ export const ALBUM_COVERS = [
   { id: 'qanun', fa: 'قانون', en: 'Qanun' },
   { id: 'tombak', fa: 'تنبک', en: 'Tombak' },
   { id: 'music-trio', fa: 'سنتور و قانون و تنبک', en: 'Santur, qanun and tombak' },
-  { id: 'setar', fa: 'سه‌تار', en: 'Setar' },
-  { id: 'tar', fa: 'تار', en: 'Tar' },
   { id: 'book-shiraz', fa: 'جلد باغ شیراز', en: 'Shiraz garden book' },
   { id: 'book-golomorgh', fa: 'جلد گل‌ومرغ', en: 'Golomorgh book' },
   { id: 'book-tea', fa: 'جلد چای دونفره', en: 'Tea for two book' },
@@ -27,7 +25,7 @@ export const ALBUM_COVERS = [
 export type AlbumCoverId = typeof ALBUM_COVERS[number]['id']
 export const DEFAULT_ALBUM_COVER: AlbumCoverId = 'shiraz-garden'
 export const albumCoverOf = (value: unknown): AlbumCoverId =>
-  ALBUM_COVERS.some((c) => c.id === value) ? (value as AlbumCoverId) : DEFAULT_ALBUM_COVER
+  value === 'setar' || value === 'tar' || value === 'music-all' ? 'music-trio' : ALBUM_COVERS.some((c) => c.id === value) ? (value as AlbumCoverId) : DEFAULT_ALBUM_COVER
 const loading = new Map<string, Promise<void>>()
 export function loadAlbumCover(id: string) {
   const cover = albumCoverOf(id)
