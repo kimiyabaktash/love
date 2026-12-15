@@ -85,3 +85,7 @@ assert.ok(compact.includes('.album-book-cover-art{width:100%;height:min(68dvh,62
 assert.ok((compact.match(/background-size:contain!important/g)||[]).length>=4,'cover complete without crop on first page, end page, gallery and header')
 assert.ok(compact.includes('.album-cover-choice{background-size:contain!important'),'gallery covers complete')
 console.log('test-cover-first-page-big OK')
+
+assert.ok(app.includes('برگشت به جلد'),'end page back-to-cover button')
+assert.ok(compact.includes('.album-book-end-art{width:100%;height:min(68dvh,620px)'),'back cover same big complete picture as front cover')
+console.log('test-back-cover OK')
