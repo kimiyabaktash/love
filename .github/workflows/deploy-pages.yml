@@ -3,7 +3,7 @@ name: Deploy Vite app to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [edit-kimia]
   workflow_dispatch:
 
 permissions:
@@ -38,7 +38,7 @@ jobs:
           git add public/icon-192.png public/icon-512.png public/favicon.png
           if ! git diff --cached --quiet; then
             git commit -m 'Refresh generated PWA PNG icons [skip ci]'
-            git push origin HEAD:main
+            git push origin HEAD:edit-kimia
           fi
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
