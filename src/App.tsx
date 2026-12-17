@@ -30,7 +30,7 @@ import { cleanLyrics, editMusicTrack, musicMatchesSearch, musicSentDateKey, sort
 import { parseMusicLink } from './music-link'
 import { deleteWorkEvent as deleteWorkRecord, editWorkEvent as editWorkRecord, workMovedAwayOn, workOccurrence, workOccurrencesOn, type WorkEditScope } from './work-recurrence'
 import { blankCareLog, CARE_FEELINGS, CARE_HELPS, CARE_INVITATIONS, careLogFeelings, careLogForToday, careLogHelps, careMessage, careMessageForKimia, carePhaseLabel, type CareLog, type CarePhase } from './care-support'
-import { correctActualPeriodStart, cyclePhaseSegments, cycleStats, ovulationWindowForNextStart, ovulationWindows, periodDuration, periodHistoryRows, selectedCycleMarkerPercent, toggleSuggestion, upsertPeriodCycle, type PeriodEntryError } from './period-care'
+import { correctActualPeriodStart, cyclePhaseSegments, cycleStats, accidentalStartRepair, ovulationWindowForNextStart, ovulationWindows, periodDuration, periodHistoryRows, selectedCycleMarkerPercent, toggleSuggestion, upsertPeriodCycle, type PeriodEntryError } from './period-care'
 import { buildMoodTrend, formatMoodDate, moodLabelsOf, moodPeriodRange, MOOD_OPTIONS, normalizeMoods, normalizePeriodCycles, normalizeState as normalizeStateRaw, safeText, summarizeMoodRange } from './state-normalize'
 import { ALBUM_COVERS, ALBUM_ENDINGS, albumCoverOf, albumEndingOf, loadAlbumCover, loadAlbumEnding } from './album-covers'
 
@@ -735,8 +735,9 @@ export default function App() {
     : tr('این بازه با یک دوره‌ی ثبت‌شده هم‌پوشانی دارد؛ چیزی تغییر نکرد تا تاریخچه‌ات خراب نشود.','This range overlaps a saved period; nothing changed so your history stays safe.')
   const selectedIsPeriod = displayPeriodCycles.some((cycle) => dayBetween(selectedCalendarDate, cycle.startDate, cycle.endDate))
   const selectedIsPms = displayPeriodCycles.some((cycle) => dayBetween(selectedCalendarDate, addDateDays(cycle.startDate, -cycle.pmsDays), addDateDays(cycle.startDate, -1)))
-  const selectedForecastPeriod = !!forecastStart && !!forecastEnd && dayBetween(selectedCalendarDate, forecastStart, forecastEnd)
-  const selectedForecastPms = !!forecastStart && !!latestCycle && dayBetween(selectedCalendarDate, addDateDays(forecastStart, -latestCycle.pmsDays), addDateDays(forecastStart, -1))
+  const forecastAfterLatest = !!forecastStart && (!latestCycle || forecastStart > latestCycle.endDate)
+  const selectedForecastPeriod = forecastAfterLatest && !!forecastEnd && dayBetween(selectedCalendarDate, forecastStart!, forecastEnd)
+  const selectedForecastPms = forecastAfterLatest && !!latestCycle && dayBetween(selectedCalendarDate, addDateDays(forecastStart!, -latestCycle.pmsDays), addDateDays(forecastStart!, -1))
   const ovulationWindowList = ovulationWindows(displayPeriodCycles, forecastStart)
   const nextOvulation = ovulationWindowForNextStart(forecastStart)
   // Kimia controls her own display; Ramin only ever sees ovulation when
@@ -755,11 +756,11 @@ export default function App() {
     setPeriodEntryFeedback({ kind: 'success', text: tr('دوره‌ی گذشته با مهربانی به تاریخچه اضافه شد 💗','The past period was added to your history 💗') })
   }
   const deletePeriodCycle = (id: string) => { setPeriodCycles((current) => current.filter((cycle) => cycle.id !== id)); if (editingCycleId === id) setEditingCycleId(null); setHistoryFeedback({ kind: 'success', text: tr('آن دوره از تاریخچه حذف شد.','That period was removed from history.') }) }
-  const startEditPeriodCycle = (cycle: PeriodCycle) => { setEditingCycleId(cycle.id); setEditCycleStart(cycle.startDate); setEditCycleEnd(cycle.endDate); setEditCyclePmsDays(String(cycle.pmsDays)); setHistoryFeedback(null) }
+  const startEditPeriodCycle = (cycle: PeriodCycle) => { setEditingCycleId(cycle.id); setEditCycleStart(cycle.startDate); setEditCycleEnd(cycle.endDate); setEditCyclePmsDays(String(cycle.pmsDays)); setHistoryFeedback(null); window.setTimeout(() => document.getElementById('cycle-edit-'+cycle.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80) }
   const saveEditedPeriodCycle = () => {
     const existing = periodCycles.find((cycle) => cycle.id === editingCycleId)
     if (!existing) return
-    const result = upsertPeriodCycle(periodCycles, { ...existing, startDate: editCycleStart, endDate: editCycleEnd, pmsDays: Number(editCyclePmsDays) || 0 }, { today: localDateKey(new Date()), allowFuture: editCycleEnd > localDateKey(new Date()) && existing.endDate > localDateKey(new Date()) })
+    const result = upsertPeriodCycle(periodCycles, { ...existing, startDate: editCycleStart, endDate: editCycleEnd, pmsDays: Number(editCyclePmsDays) || 0 }, { today: localDateKey(new Date()), allowFuture: editCycleStart <= localDateKey(new Date()) })
     if (!result.ok) { setHistoryFeedback({ kind: 'error', text: periodErrorText(result.error) }); return }
     setPeriodCycles(result.cycles); setEditingCycleId(null); setHistoryFeedback({ kind: 'success', text: tr('تاریخ‌های این دوره اصلاح شد 💗','This period’s dates were updated 💗') })
   }
@@ -833,6 +834,15 @@ export default function App() {
     const text = tr('برگشت؛ تاریخچه دقیقاً مثل قبل از این ثبت شد 🌸','Undone; your history is exactly as it was before 🌸')
     setPeriodEntryFeedback({ kind: 'success', text }); setCareNotice(text)
   }
+  const repairTodayStart = isKimia ? accidentalStartRepair(periodCycles, careToday) : null
+  const removeAccidentalStart = () => {
+    if (!repairTodayStart || repairTodayStart.kind !== 'remove') return
+    if (!window.confirm(tr('شروع اشتباهی امروز حذف شود؟ دوره‌ی واقعی قبلی‌ات سر جایش می‌ماند 🌸','Remove today’s accidental start? Your real previous period stays untouched 🌸'))) return
+    setPeriodUndo(periodCycles)
+    setPeriodCycles((current) => current.filter((cycle) => cycle.id !== repairTodayStart.cycle.id))
+    const text = tr('شروع اشتباهی امروز حذف شد و تقویم به حالت قبل برگشت 💗','Today’s accidental start was removed and the calendar is back to normal 💗')
+    setPeriodEntryFeedback({ kind: 'success', text }); setCareNotice(text)
+  }
   const toggleOvulationDisplay = () => setShowOvulation((current) => { const next = !current; try { localStorage.setItem('us-show-ovulation', next ? '1' : '0') } catch { /* private mode */ } return next })
   const clearCareLog = () => {
     const blank = blankCareLog(careToday)
@@ -864,7 +874,7 @@ export default function App() {
   const renderPeriodHistory = (editable: boolean) => {
     const rows = periodHistoryRows(displayPeriodCycles, careToday)
     const visibleRows = rows.slice(0, historyVisibleCount)
-    return <details className="cycle-history cycle-history-accordion period-history-panel">
+    return <details className="cycle-history cycle-history-accordion period-history-panel" open={editable && !!editingCycleId ? true : undefined}>
       <summary><b>{tr('تاریخچه دوره‌ها 🌸','Period history 🌸')}</b><span className="cycle-history-count">{periodNumberText(rows.length)} {tr('دوره','cycles')}</span><span className="cycle-history-chevron" aria-hidden="true">⌄</span></summary>
       <div className="cycle-history-body">
         {rows.length ? <>
@@ -878,13 +888,14 @@ export default function App() {
                   <span>PMS: <b>{periodNumberText(row.cycle.pmsDays)} {tr('روز','days')}</b></span>
                   {row.cycleLengthToNext ? <span>{tr('طول چرخه','Cycle length')}: <b>{periodNumberText(row.cycleLengthToNext)} {tr('روز','days')}</b></span> : null}
                 </div>
-                {editable && editingCycleId === row.cycle.id && <div className="cycle-history-edit">
+                {editable && (row.isLatest || row.isCurrent) && editingCycleId !== row.cycle.id && <button type="button" className="soft-button cycle-history-direct-edit" onClick={()=>startEditPeriodCycle(row.cycle)}><Pencil size={14}/>{tr('ویرایش این دوره','Edit this period')}</button>}
+                {editable && editingCycleId === row.cycle.id && <div className="cycle-history-edit" id={'cycle-edit-'+row.cycle.id}>
                   <div className="cycle-date-fields">
                     <DualDatePicker label={tr('تاریخ شروع','Start date')} value={editCycleStart} onChange={setEditCycleStart} profile={profile} language={language} max={editCycleEnd||undefined} accent="period"/>
                     <DualDatePicker label={tr('تاریخ پایان','End date')} value={editCycleEnd} onChange={setEditCycleEnd} profile={profile} language={language} min={editCycleStart||undefined} accent="period"/>
                     <label>{tr('مدت PMS (روز)','PMS days')}<input type="number" min="0" max="14" value={editCyclePmsDays} onChange={(event)=>setEditCyclePmsDays(event.target.value)}/></label>
                   </div>
-                  <div className="care-actions"><button type="button" className="primary-button" onClick={saveEditedPeriodCycle}>{tr('ذخیره‌ی اصلاح','Save changes')}</button><button type="button" className="soft-button" onClick={()=>setEditingCycleId(null)}>{tr('انصراف','Cancel')}</button></div>
+                  {historyFeedback&&<p className={'period-feedback '+historyFeedback.kind} role="status">{historyFeedback.text}</p>}<div className="care-actions"><button type="button" className="primary-button" onClick={saveEditedPeriodCycle}>{tr('ذخیره‌ی اصلاح','Save changes')}</button><button type="button" className="soft-button" onClick={()=>setEditingCycleId(null)}>{tr('انصراف','Cancel')}</button></div>
                 </div>}
               </div>
               {editable && <OverflowMenu id={'cycle-'+row.cycle.id} label={tr('گزینه‌های این دوره','Options for this period')} wrapClassName="cycle-history-menu-wrap" buttonClassName="cycle-history-menu-button" iconSize={19}>{(close)=><>
@@ -1839,8 +1850,8 @@ export default function App() {
           const iso=localDateKey(day), selected=iso===selectedCalendarDate, isToday=iso===todayCalendarKey, hasEvents=calendarTab==='events'&&(data.events??[]).some((event)=>eventLocalDate(event)===iso), hasWork=calendarTab==='work'&&(data.workEvents??[]).some((event)=>!!workOccurrence(event,iso))
           const isPeriod=calendarTab==='period'&&displayPeriodCycles.some((cycle)=>dayBetween(iso,cycle.startDate,cycle.endDate))
           const isPms=calendarTab==='period'&&!isPeriod&&displayPeriodCycles.some((cycle)=>dayBetween(iso,addDateDays(cycle.startDate,-cycle.pmsDays),addDateDays(cycle.startDate,-1)))
-          const isForecast=calendarTab==='period'&&!isPeriod&&!!forecastStart&&!!forecastEnd&&dayBetween(iso,forecastStart,forecastEnd)
-          const isForecastPms=calendarTab==='period'&&!isPeriod&&!isPms&&!!forecastStart&&!!latestCycle&&dayBetween(iso,addDateDays(forecastStart,-latestCycle.pmsDays),addDateDays(forecastStart,-1))
+          const isForecast=calendarTab==='period'&&!isPeriod&&forecastAfterLatest&&!!forecastEnd&&dayBetween(iso,forecastStart!,forecastEnd)
+          const isForecastPms=calendarTab==='period'&&!isPeriod&&!isPms&&forecastAfterLatest&&!!latestCycle&&dayBetween(iso,addDateDays(forecastStart!,-latestCycle.pmsDays),addDateDays(forecastStart!,-1))
           const isOvulation=calendarTab==='period'&&ovulationVisible&&!isPeriod&&!isPms&&!isForecast&&!isForecastPms&&ovulationWindowList.some((window)=>dayBetween(iso,window.start,window.end))
           const classes=['calendar-day',selected?'selected':'',isToday?'is-today':'',hasWork?'has-work':'',isPeriod||isForecast?'cycle-period-day':'',isPms||isForecastPms?'cycle-pms-day':'',isOvulation?'cycle-ovulation-day':''].filter(Boolean).join(' ')
           return <button type="button" key={iso} className={classes} onClick={()=>setSelectedCalendarDate(iso)} aria-current={isToday?'date':undefined} aria-label={new Intl.DateTimeFormat(calendarMode==='persian'?'fa-IR-u-ca-persian':language==='fa'?'fa-IR-u-ca-gregory-nu-latn':'en-US-u-ca-gregory',{dateStyle:'full'}).format(day)}><strong>{calendarMode==='persian'?persianDate(day,{day:'numeric'}):new Intl.DateTimeFormat(language==='fa'?'fa-IR-u-ca-gregory-nu-latn':'en-US-u-ca-gregory',{day:'numeric'}).format(day)}</strong><span className="calendar-secondary-date">{calendarMode==='persian'?new Intl.DateTimeFormat('en-US-u-ca-gregory',{day:'numeric'}).format(day):persianDate(day,{day:'numeric'})}</span><span className="calendar-day-dots">{(isPeriod||isForecast)&&<i className="dot-period"/>}{(isPms||isForecastPms)&&<i className="dot-pms"/>}{isOvulation&&<i className="dot-ovulation"/>}{hasEvents&&<i className="dot-event"/>}{hasWork&&<i className="dot-work"/>}</span></button>
@@ -1870,6 +1881,12 @@ export default function App() {
         <section className="cycle-tracker" aria-label={tr('ردیاب قاعدگی و PMS','Period and PMS tracker')}>
           <div className="cycle-heading"><div><span className="cycle-icon"><HeartPulse size={20}/></span><div><h3>{tr('چرخه قاعدگی و PMS','Period & PMS tracker')}</h3><p>{isKimia?tr('فقط روی گوشی تو','Only on your phone'):tr('نمایش فقط‌خواندنی','Read-only view')}</p></div></div></div>
           
+          {isKimia&&repairTodayStart&&<div className="period-repair-card" role="alert">
+            <b>{tr('شروع پریود امروز ثبت شده؛ اگر اشتباهی زده‌ای، همین‌جا درستش کن 🌸','A period start is saved for today; if that was an accidental tap, fix it right here 🌸')}</b>
+            {repairTodayStart.kind==='remove'
+              ? <button type="button" className="primary-button" onClick={removeAccidentalStart}>{tr('حذف شروع اشتباهی امروز','Remove today’s accidental start')}</button>
+              : <button type="button" className="primary-button" onClick={()=>startEditPeriodCycle(repairTodayStart.cycle)}>{tr('اصلاح تاریخ‌های این دوره','Fix this period’s dates')}</button>}
+          </div>}
           {isKimia&&<div className="period-status-cards">
             <div className="period-status-card is-phase"><span aria-hidden="true">🌸</span><div><small>{tr('وضعیت امروز','Today')}</small><strong>{todayIsOvulation&&carePhaseInfo.phase==='none'?tr('بازه‌ی تخمک‌گذاری 💚','Ovulation window 💚'):carePhaseLabel(carePhaseInfo.phase, language)}{carePhaseInfo.predicted?tr(' · پیش‌بینی',' · estimated'):''}</strong></div></div>
             <div className="period-status-card is-ovulation"><span aria-hidden="true">💚</span><div><small>{tr('تخمک‌گذاری تخمینی','Estimated ovulation')}</small><strong>{!showOvulation?tr('نمایش خاموش است','Display is off'):nextOvulation?periodDateText(nextOvulation.start)+' '+tr('تا','to')+' '+periodDateText(nextOvulation.end):tr('پس از ثبت ۲ دوره','After 2 periods')}</strong></div></div>

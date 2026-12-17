@@ -213,3 +213,40 @@ assert.match(periodCss, /period-phase-segment\.period\{background:linear-gradien
 assert.match(periodCss, /period-phase-segment\.calm\{background:linear-gradient\(90deg,#bae6fd,#a7f3d0\)\}/)
 assert.match(periodCss, /period-phase-segment\.pms\{background:linear-gradient\(90deg,#c4b5fd,#a78bfa\)/)
 console.log('period model 2 tests passed')
+
+// Exact repair scenario (26 Azar screenshot): a real period recently ended,
+// an accidental actual-start today messes the calendar, and repair restores
+// the prior dates/forecast without deleting the real cycle.
+const realCycles = [
+  { id: 'prev', startDate: '2026-11-14', endDate: '2026-11-19', pmsDays: 5, createdAt: '' },
+  { id: 'real', startDate: '2026-12-10', endDate: '2026-12-15', pmsDays: 5, createdAt: '' },
+]
+const messed = care.correctActualPeriodStart(realCycles, '2026-12-17', {
+  today: '2026-12-17', fallbackBleedDays: 6, newId: 'accidental', createdAt: '',
+})
+assert.equal(messed.ok, true)
+// The nearby real cycle was moved to today, so repair must offer editing
+// it back — never deletion of the real cycle.
+assert.deepEqual(care.accidentalStartRepair(messed.cycles, '2026-12-17'), {
+  kind: 'edit', cycle: messed.cycles.find((cycle) => cycle.id === 'real'),
+})
+const repaired = care.upsertPeriodCycle(messed.cycles,
+  { ...messed.cycles.find((cycle) => cycle.id === 'real'), startDate: '2026-12-10', endDate: '2026-12-15' },
+  { today: '2026-12-17', allowFuture: true })
+assert.equal(repaired.ok, true)
+assert.deepEqual(repaired.cycles, realCycles)
+assert.equal(care.cycleStats(repaired.cycles).forecastStart, care.cycleStats(realCycles).forecastStart)
+assert.equal(care.accidentalStartRepair(repaired.cycles, '2026-12-17'), null)
+// Separate accidental record next to a recent real cycle: safe to remove,
+// and removing it restores the exact prior history (no PMS sandwich).
+const withAccidental = [...realCycles,
+  { id: 'accidental', startDate: '2026-12-17', endDate: '2026-12-21', pmsDays: 5, createdAt: '' }]
+assert.equal(care.accidentalStartRepair(withAccidental, '2026-12-17').kind, 'remove')
+assert.deepEqual(withAccidental.filter((cycle) => cycle.id !== 'accidental'), realCycles)
+assert.match(appSource, /period-repair-card/)
+assert.match(appSource, /حذف شروع اشتباهی امروز/)
+assert.match(appSource, /اصلاح تاریخ‌های این دوره/)
+assert.match(appSource, /cycle-history-direct-edit/)
+assert.match(appSource, /scrollIntoView/)
+assert.match(appSource, /forecastAfterLatest/)
+console.log('period repair tests passed')

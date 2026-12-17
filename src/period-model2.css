@@ -46,3 +46,8 @@
 :root[data-theme="dark"] .calendar-card.calendar-palette-period .calendar-day.cycle-ovulation-day:not(.selected) :is(strong,span){color:#dcfce7!important}
 :root[data-theme="dark"] .period-selected-status.is-ovulation{background:rgba(20,60,38,.6);border-color:#22c55e}
 @media(max-width:380px){.period-status-cards{grid-template-columns:1fr 1fr;gap:7px}.period-status-card{padding:10px}.period-status-card strong{font-size:12px}}
+.period-repair-card{display:grid;gap:9px;border:1.5px solid #f472b6;border-radius:18px;background:linear-gradient(140deg,#fff,#ffe4f1);padding:13px;margin:12px 0 9px;color:#831843;line-height:1.9;box-shadow:0 5px 16px rgba(219,39,119,.09)}
+.period-repair-card button{min-height:46px;justify-content:center}
+.cycle-history-direct-edit{margin-top:9px;min-height:40px;justify-content:center;font-weight:800}
+.cycle-history-edit{scroll-margin-bottom:200px;scroll-margin-top:90px}
+:root[data-theme="dark"] .period-repair-card{background:linear-gradient(140deg,rgba(70,32,52,.94),rgba(58,36,48,.94));color:#fdf2f8;border-color:#db2777}

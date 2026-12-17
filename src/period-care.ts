@@ -248,3 +248,22 @@ export function selectedCycleMarkerPercent(selectedDate: string, stats: CycleSta
   }
   return null
 }
+
+export type AccidentalStartRepair =
+  | { kind: 'remove'; cycle: PeriodCycle }
+  | { kind: 'edit'; cycle: PeriodCycle }
+
+// Repair path for an accidental "period started today" tap that already
+// happened. If a separate recent cycle exists, today's start is an extra
+// record and can be removed safely. If not, today's start may be the real
+// cycle that was moved, so it must be edited back — never deleted.
+export function accidentalStartRepair(cycles: PeriodCycle[], today: string): AccidentalStartRepair | null {
+  const sorted = sortPeriodCycles(cycles)
+  const todayCycle = sorted.find((cycle) => cycle.startDate === today)
+  if (!todayCycle) return null
+  const previous = [...sorted].reverse().find((cycle) => cycle.startDate < today)
+  if (previous && periodDayNumber(today) - periodDayNumber(previous.startDate) <= 20) {
+    return { kind: 'remove', cycle: todayCycle }
+  }
+  return { kind: 'edit', cycle: todayCycle }
+}
