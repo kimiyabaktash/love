@@ -60,7 +60,6 @@ export function SyncArrowsIcon({
     })]
   });
 }
-const APP_VERSION = '1.0.361.2';
 export function Shell({
   section,
   setSection,
@@ -177,8 +176,6 @@ const nav = [{
               className: "brand-separator",
               children: "|"
             }), " \u0639\u0634\u0642 \u0628\u06CC\u200C\u0646\u0647\u0627\u06CC\u062A"]
-          }), Dom.element("small", {
-            children: ["\u0646\u0633\u062E\u0647 ", APP_VERSION, " \xB7 Our Infinite Love World"]
           })]
         })]
       }), Dom.element("div", {

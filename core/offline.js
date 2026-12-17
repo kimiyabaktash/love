@@ -24,14 +24,16 @@ async function navigate() {
   const token = ++navigation
   const id = location.hash.slice(1)
   const next = routes.has(id) ? id : 'home'
+  const artwork = window.KimiaArtwork.prepare(next)
   if (!screens.has(next)) {
-    const [module] = await Promise.all([loaders.get(next)(),loadStyles(next)])
+    const [module] = await Promise.all([loaders.get(next)(),loadStyles(next),artwork])
     screens.set(next,module.default)
-  }
+  } else await artwork
   if (navigation !== token) return
   section = next
   window.scrollTo(0,0)
   refresh()
+  window.KimiaArtwork.warm()
 }
 const refresh = Dom.mount(document.getElementById('root'),App)
 window.addEventListener('hashchange',navigate)
@@ -3313,7 +3315,6 @@ function SyncArrowsIcon({
     })]
   });
 }
-const APP_VERSION = '1.0.361.2';
 function Shell({
   section,
   setSection,
@@ -3430,8 +3431,6 @@ const nav = [{
               className: "brand-separator",
               children: "|"
             }), " \u0639\u0634\u0642 \u0628\u06CC\u200C\u0646\u0647\u0627\u06CC\u062A"]
-          }), Dom.element("small", {
-            children: ["\u0646\u0633\u062E\u0647 ", APP_VERSION, " \xB7 Our Infinite Love World"]
           })]
         })]
       }), Dom.element("div", {

@@ -1,3 +1,4 @@
+import './sync-version.mjs'
 // Named imports, named function/const exports and literal lazy imports only.
 // HTTP uses the normal ES modules. Build the file: copy after changing JS.
 import { readFileSync, writeFileSync } from 'node:fs'

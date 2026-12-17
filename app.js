@@ -19,14 +19,16 @@ async function navigate() {
   const token = ++navigation
   const id = location.hash.slice(1)
   const next = routes.has(id) ? id : 'home'
+  const artwork = window.KimiaArtwork.prepare(next)
   if (!screens.has(next)) {
-    const [module] = await Promise.all([loaders.get(next)(),loadStyles(next)])
+    const [module] = await Promise.all([loaders.get(next)(),loadStyles(next),artwork])
     screens.set(next,module.default)
-  }
+  } else await artwork
   if (navigation !== token) return
   section = next
   window.scrollTo(0,0)
   refresh()
+  window.KimiaArtwork.warm()
 }
 const refresh = Dom.mount(document.getElementById('root'),App)
 window.addEventListener('hashchange',navigate)

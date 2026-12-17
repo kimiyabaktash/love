@@ -95,7 +95,11 @@ function SettingsTab(props) {
         children: [Dom.element("strong", {
           children: tr('به‌روزرسانی اپ', 'App update')
         }), Dom.element("small", {
-          children: [tr('نسخه‌ی فعلی', 'Current version'), " ", '1.0.338.0', " \xB7 ", tr('بدون پاک شدن اطلاعات، نسخه‌ی تازه را می‌گیرد.', 'Fetches the fresh version without deleting data.')]
+          children: [tr('نسخه‌ی فعلی', 'Current version'), " ", Dom.element("bdi", {
+            dir: "ltr",
+            className: "app-version",
+            children: window.KimiaAppVersion
+          })]
         })]
       }), Dom.element("button", {
         type: "button",
