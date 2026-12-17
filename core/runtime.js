@@ -2,9 +2,15 @@
 window.Kimia = (() => {
   const factories = new Map(), loaded = new Map(), pending = new Map(), values = new Map()
   const session = {
-    setItem: (key,value) => values.set(key,String(value)),
-    getItem: key => values.get(key) ?? null,
-    removeItem: key => values.delete(key)
+    setItem(key,value) {
+      values.set(key,String(value))
+      if(key!=='jump'&&!/drive|token|secret|password/i.test(key))window.KimiaLocal?.setPref('session:'+key,value)
+    },
+    getItem(key) {
+      if(values.has(key))return values.get(key)
+      return key==='jump'||/drive|token|secret|password/i.test(key)?null:window.KimiaLocal?.pref('session:'+key)??null
+    },
+    removeItem(key){values.delete(key);if(key!=='jump')window.KimiaLocal?.delPref('session:'+key)}
   }
   function define(id, factory) { factories.set(id, factory) }
   function get(id) {

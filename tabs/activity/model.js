@@ -14,21 +14,19 @@ function useModel(props) {
     setSharedTab,
     setCalendarTab
   } = props;
-  const [readByProfile, setReadByProfile] = ViewState.state({})
-  const activityReadIds = readByProfile[profile] || []
-  const setActivityReadIds = update => setReadByProfile(previous => ({
-    ...previous, [profile]: update(previous[profile] || [])
-  }))
-  const [activityDismissedIds, setActivityDismissedIds] = ViewState.state(() => {
-    try {
-      const v = JSON.parse(session.getItem(`us-activity-dismissed-${profile.toLowerCase()}`) || '[]');
-      return Array.isArray(v) ? v.filter(x => typeof x === 'string') : [];
-    } catch {
-      return [];
-    }
-  });
-  const [activityTarget, setActivityTarget] = ViewState.state(null);
-  const [activityLastVisit, setActivityLastVisit] = ViewState.state(() => session.getItem(`us-activity-last-visit-${profile.toLowerCase()}`) || '');
+  const prefKey=(name,who)=>'us-activity-'+name+'-'+who.toLowerCase()
+  const list=(name,who)=>{try{const v=JSON.parse(session.getItem(prefKey(name,who))||'[]');return Array.isArray(v)?v.filter(x=>typeof x==='string'):[]}catch{return []}}
+  const [readByProfile,setReadByProfile]=ViewState.state(()=>Object.fromEntries(['Kimia','Ramin'].map(who=>[who,list('read',who)])))
+  const activityReadIds=readByProfile[profile]||[]
+  const setActivityReadIds=write=>setReadByProfile(previous=>{
+    const old=previous[profile]||[],next=typeof write==='function'?write(old):write
+    if(JSON.stringify(old)===JSON.stringify(next))return previous
+    session.setItem(prefKey('read',profile),JSON.stringify(next))
+    return {...previous,[profile]:next}
+  })
+  const activityDismissedIds=ViewState.memo(()=>list('dismissed',profile),[profile])
+  const activityLastVisit=session.getItem(prefKey('last-visit',profile))||''
+  const [activityTarget,setActivityTarget]=ViewState.state(null)
   const [activeAlbumId, setActiveAlbumId] = ViewState.state('all');
   const [funTab, setFunTab] = ViewState.state('quiz');
   const allActivities = ViewState.memo(() => {
@@ -158,7 +156,7 @@ function useModel(props) {
     if (props.section !== 'activity') return
     const read = allActivities.filter(item=>item.author===otherProfile).map(item=>item.id)
     setActivityReadIds(old=>Array.from(new Set([...old,...read])))
-  },[props.section,profile])
+  },[props.section,profile,allActivities])
   const unreadActivityCount = allActivities.filter(isUnreadActivity).length;
   const activityKindLabel = kind => kind === 'dream' ? tr('رؤیا', 'Dream') : kind === 'memory' ? tr('خاطره', 'Memory') : kind === 'letter' ? tr('نامه', 'Letter') : kind === 'sticker' ? tr('کارت عشق', 'Love card') : kind === 'gift' ? tr('هدیه', 'Gift') : kind === 'event' ? tr('رویداد تقویم', 'Calendar event') : kind === 'music' ? tr('آهنگ', 'Song') : kind === 'media' ? tr('کتابخانه', 'Library') : kind === 'dispute' ? tr('آشتی و گفت‌وگو', 'Peace & Talk') : kind === 'expense' ? tr('هزینه‌ی مشترک', 'Shared expense') : kind === 'shopping' ? tr('سبد خرید', 'Shopping') : kind === 'trip' ? tr('سفر', 'Trip') : tr('فعالیت', 'Activity');
   const activityKindIcon = kind => kind === 'dream' ? '✨' : kind === 'memory' ? '📷' : kind === 'letter' ? '💌' : kind === 'gift' ? '🎁' : kind === 'sticker' ? '💗' : kind === 'event' ? '📅' : kind === 'music' ? '🎵' : kind === 'media' ? '🎬' : kind === 'dispute' ? '🕊️' : kind === 'expense' ? '🧾' : kind === 'shopping' ? '🛍️' : kind === 'trip' ? '🧳' : '🔔';
@@ -168,7 +166,8 @@ function useModel(props) {
     if (item.kind === 'memory') setActiveAlbumId(item.albumId || 'all');
     if (item.kind === 'letter') {
       setSharedTab('letters');
-      props.setOpenMailbox(_helpers.letterIsLocked(item) ? 'future' : item.author === 'Ramin' ? 'ramin' : 'kimia');
+      const letter=(data.letters||[]).find(x=>x.id===item.recordId);
+      props.setOpenMailbox(letter&&_helpers.letterIsLocked(letter) ? 'future' : item.author === 'Ramin' ? 'ramin' : 'kimia');
     }
     if (item.kind === 'event') setCalendarTab('events');
     if (item.kind === 'dispute') setFunTab('dispute');

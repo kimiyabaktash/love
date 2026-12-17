@@ -69,7 +69,8 @@ export function Shell({
   unreadActivityCount,
   profile,
   tr,
-  language
+  language,
+  syncKind,driveSession,nextUploadAt,clock,online,syncing,driveError,needsSync,autoUpload,syncWithDrive,setShowSyncLog,showSyncLog,syncLogs,driveStatus,lastSynced,setAutoUpload,storageError,onboardingStep
 }) {
   const [navOpen, setOpen] = ViewState.state(false);
   const [heartTooltip, setHeartTooltip] = ViewState.state('visible');
@@ -142,14 +143,6 @@ const nav = [{
   icon: Settings
 }];
 
-  const syncKind = null, driveSession = false, nextUploadAt = 0, clock = Date.now();
-  const online = false,
-    syncing = false,
-    driveError = false,
-    needsSync = false,
-    autoUpload = false;
-  const setShowSyncLog = () => window.alert('اتصال و پشتیبان‌گیری هنوز فعال نیست.');
-  const syncWithDrive = setShowSyncLog;
   const toFaDigits = n => n.toLocaleString('fa');
   function goSection(id) {
     if (id === 'shared') setSharedTab('letters')
@@ -158,6 +151,7 @@ const nav = [{
   }
   return Dom.element("main", {
     className: 'app-shell ' + (section === 'home' ? 'home-view' : ''),
+    inert: onboardingStep ? '' : undefined,
     lang: language,
     dir: language === 'fa' ? 'rtl' : 'ltr',
     children: [Dom.element("header", {
@@ -193,21 +187,21 @@ const nav = [{
           })]
         }), Dom.element("button", {
           type: "button",
-          className: 'sync-pill sync-action ' + (!online ? 'sync-offline' : syncing ? 'sync-busy' : driveError ? 'sync-offline' : needsSync ? 'sync-pending' : 'sync-ok'),
+          className: 'sync-pill sync-action ' + (!driveSession || !online ? 'sync-offline' : syncing ? 'sync-busy' : driveError ? 'sync-offline' : needsSync ? 'sync-pending' : 'sync-ok'),
           onClick: () => setShowSyncLog(true),
           title: !online ? tr('آفلاین؛ اطلاعات دریافت نشده است', 'Offline; updates not received') : syncing ? syncKind === 'download' ? tr('در حال دریافت اطلاعات…', 'Receiving updates…') : tr('در حال آپلود اطلاعات…', 'Uploading updates…') : driveError ? tr('همگام‌سازی انجام نشد؛ برای دیدن علت بزن', 'Sync failed; tap for details') : needsSync ? tr('تغییرات هنوز همگام نشده‌اند', 'Changes not synced yet') : tr('همه‌چیز دریافت و همگام شده است', 'Everything is received and synced'),
           "aria-label": !online ? tr('آفلاین؛ اطلاعات دریافت نشده است', 'Offline; updates not received') : syncing ? syncKind === 'download' ? tr('در حال دریافت اطلاعات', 'Receiving updates') : tr('در حال آپلود اطلاعات', 'Uploading updates') : driveError ? tr('همگام‌سازی انجام نشد', 'Sync failed') : needsSync ? tr('تغییرات هنوز همگام نشده‌اند', 'Changes not synced yet') : tr('همه‌چیز دریافت و همگام شده است', 'Everything is received and synced'),
           children: [Dom.element(SyncArrowsIcon, {
             busy: syncing,
-            state: !online || driveError ? 'error' : syncing ? syncKind === 'download' ? 'download' : 'upload' : needsSync ? 'pending' : 'done'
+            state: !driveSession || !online || driveError ? 'error' : syncing ? syncKind === 'download' ? 'download' : 'upload' : needsSync ? 'pending' : 'done'
           }), Dom.element("span", {
             className: "sync-label",
-            children: !online ? tr('آفلاین', 'Offline') : syncing ? syncKind === 'download' ? tr('دریافت…', 'Updating…') : tr('آپلود…', 'Uploading…') : driveError ? tr('خطا', 'Error') : needsSync ? tr('ذخیره‌نشده', 'Unsaved') : tr('به‌روز', 'Up to date')
+            children: !driveSession ? tr('وصل نیست', 'Not connected') : !online ? tr('آفلاین', 'Offline') : syncing ? syncKind === 'download' ? tr('دریافت…', 'Updating…') : tr('آپلود…', 'Uploading…') : driveError ? tr('خطا', 'Error') : needsSync ? tr('ذخیره‌نشده', 'Unsaved') : tr('به‌روز', 'Up to date')
           })]
         }), Dom.element("button", {
           type: "button",
           className: "sync-pill upload-now",
-          disabled: syncing,
+          disabled: syncing||!driveSession,
           onClick: () => void syncWithDrive(true, 'upload'),
           title: tr('آپلود دستی همین الان', 'Upload now'),
           children: [Dom.element(Send, {
@@ -227,7 +221,7 @@ const nav = [{
           }), " ", profile === 'Kimia' ? tr('کیمیا', 'Kimia') : tr('رامین', 'Ramin')]
         })]
       })]
-    }), syncNotice && Dom.element("div",{className:"sync-notice",role:"status",children:syncNotice}), children, navOpen && Dom.element("button", {
+    }), storageError && Dom.element('p',{className:'error-text',role:'alert',children:storageError}), syncNotice && Dom.element("div",{className:"sync-notice",role:"status",children:syncNotice}), children, navOpen && Dom.element("button", {
       type: "button",
       className: "nav-heart-backdrop",
       "aria-hidden": "true",
@@ -293,6 +287,22 @@ const nav = [{
           })
         })
       })]
-    })]
+    }), showSyncLog && Dom.element('div',{className:'profile-welcome-overlay',children:Dom.element('section',{
+      className:'profile-welcome-modal sync-log-modal',role:'dialog','aria-modal':'true','aria-label':tr('همگام‌سازی','Sync'),
+      children:[
+        Dom.element('h2',{children:tr('همگام‌سازی با Google Drive','Google Drive sync')}),
+        Dom.element('p',{children:driveStatus}),
+        lastSynced&&Dom.element('p',{children:tr('آخرین همگام‌سازی موفق','Last success')+' · '+new Date(lastSynced).toLocaleString(language==='fa'?'fa-IR':'en-CA')}),
+        driveError&&Dom.element('p',{className:'error-text',role:'alert',children:driveError}),
+        !driveSession&&Dom.element('button',{type:'button',className:'primary-button',onClick:()=>{setShowSyncLog(false);setSection('settings')},children:tr('رفتن به تنظیمات اتصال','Connection settings')}),
+        Dom.element('label',{className:'auto-upload-toggle',children:[Dom.element('input',{type:'checkbox',checked:autoUpload,disabled:!driveSession||syncing,onChange:e=>setAutoUpload(e.target.checked)}),tr('آپلود خودکار هر ۷ دقیقه','Auto upload every 7 min')]}),
+        Dom.element('div',{className:'onboarding-actions',children:[
+          Dom.element('button',{type:'button',className:'primary-button',disabled:syncing||!driveSession,onClick:()=>void syncWithDrive(true,'upload'),children:tr('آپلود همین الان','Upload now')}),
+          Dom.element('button',{type:'button',className:'soft-button',disabled:syncing,onClick:()=>void syncWithDrive(true,'download'),children:tr('دریافت اطلاعات جدید','Download updates')})
+        ]}),
+        Dom.element('ul',{className:'sync-log-list',children:syncLogs.map(log=>Dom.element('li',{className:log.ok?'ok':'fail',children:log.message},log.at))}),
+        Dom.element('button',{type:'button',className:'soft-button',onClick:()=>setShowSyncLog(false),children:tr('بستن','Close')})
+      ]
+    })}), syncing&&!onboardingStep&&Dom.element('div',{className:'profile-welcome-overlay',children:Dom.element('section',{className:'profile-welcome-modal',role:'dialog','aria-modal':'true',children:[Dom.element(SyncArrowsIcon,{busy:true}),Dom.element('p',{children:tr('در حال همگام‌سازی…','Syncing…')})]})})]
   });
 }

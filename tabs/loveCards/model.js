@@ -84,6 +84,7 @@ function useModel(props) {
   }, [profile]);
   const [stickerTextEdit, setStickerTextEdit] = ViewState.state(null);
   const [pendingStickerHashes, setPendingStickerHashes] = ViewState.state([]);
+  ViewState.watch(()=>{if(props.driveSession&&!props.needsSync)setPendingStickerHashes([])},[props.driveSession,props.needsSync]);
   const { vaultHashUrls, setVaultHashUrls } = props;
 
   const { customStickers, setCustomStickers } = props;
@@ -443,7 +444,7 @@ function useModel(props) {
         await markStickerUploadPending(image.hash).catch(() => undefined);
         setPendingStickerHashes(old => old.includes(image.hash) ? old : [...old, image.hash]);
       }
-      setSyncNotice(tr('کارت در پیش‌نمایش ثبت شد. ارسال آنلاین فعال نیست.', 'Card added to this preview. Online delivery is unavailable.'))
+      setSyncNotice(tr('کارت ثبت شد؛ برای ارسال به گوشی دیگر همگام‌سازی کن.', 'Card saved; sync to send it to the other phone.'))
     })();
   };
   const sendArtUrl = send => {

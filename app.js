@@ -12,7 +12,7 @@ function App() {
   const props = useWorkspace(section,id => { location.hash = id })
   const screen = screens.get(section)
   const children = screen && Dom.element(screen,{...props,key:props.profile+'/'+section})
-  return Dom.element(Shell,{...props,children})
+  return Dom.element(Dom.group,{children:[Dom.element(Shell,{...props,children}),Dom.element(window.KimiaOnboarding,props)]})
 }
 
 async function navigate() {
@@ -27,15 +27,30 @@ async function navigate() {
   if (navigation !== token) return
   section = next
   window.scrollTo(0,0)
-  refresh()
+  if(!refresh){
+    refresh=Dom.mount(document.getElementById('root'),App)
+    window.KimiaBoot.ready()
+    loadFonts()
+  }else refresh()
   window.KimiaArtwork.warm()
 }
-const refresh = Dom.mount(document.getElementById('root'),App)
-window.addEventListener('hashchange',navigate)
-navigate()
+let refresh
+async function start(){
+  try{
+    await window.KimiaBoot.stylesReady()
+    window.KimiaLoadedState=await window.KimiaLocal.load()
+    try{window.KimiaLoadedConnection=await window.KimiaLocal.readConnection()}catch{window.KimiaLoadedConnection=null}
+    const go=()=>navigate().catch(()=>{if(refresh)window.alert('بارگذاری این بخش ناموفق بود؛ دوباره تلاش کنید.');else window.KimiaBoot.fail()})
+    window.addEventListener('hashchange',go)
+    await navigate()
+  }catch{window.KimiaBoot.fail('خواندن اطلاعات یا باز شدن اپ ناموفق بود؛ هیچ اطلاعاتی بازنویسی نشده است.')}
+}
+void start()
 
 // Match kimia's font families and weights without blocking application startup.
+function loadFonts(){
 const fonts = document.createElement('link')
 fonts.rel = 'stylesheet'
 fonts.href = 'https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Noto+Nastaliq+Urdu:wght@400;700&family=Rakkas&family=Scheherazade+New:wght@400;700&display=swap'
 document.head.appendChild(fonts)
+}

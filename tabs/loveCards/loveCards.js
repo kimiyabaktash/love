@@ -308,11 +308,11 @@ function Screen(props) {
           children: vaultCount ? tr(`${vaultCount.toLocaleString('fa-IR')} استیکر روی این گوشی`, `${vaultCount} stickers on this phone`) : tr('هنوز استیکری روی این گوشی نیست', 'No stickers on this phone yet')
         })]
       }), Dom.element("p", {
-        children: tr('تصاویر در این پیش‌نمایش موقت‌اند و با بستن صفحه پاک می‌شوند.', 'Images in this preview are cleared when you close the page.')
+        children: tr('تصاویر فقط در کتابخانه خصوصی همین دستگاه ذخیره می‌شوند.', 'Images are stored in this device’s private library.')
       }), pendingStickerHashes.length > 0 && Dom.element("p", {
         className: "sticker-vault-steps",
         role: "status",
-        children: tr('تصویر فقط در همین پیش‌نمایش ثبت شده است. ارسال آنلاین فعال نیست.', 'Photo saved in this preview only. Online delivery is unavailable.')
+        children: tr('تصاویر ثبت‌شده پس از همگام‌سازی به گوشی دیگر می‌رسند.', 'Saved images are sent to the other phone when you sync.')
       }), Dom.element("div", {
         className: "sticker-vault-actions",
         children: [Dom.element("label", {

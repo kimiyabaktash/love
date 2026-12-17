@@ -453,7 +453,7 @@ function normalizeState(value, fallbackWheel = []) {
     category: x.category === 'decision' ? 'decision' : 'surprise',
     text: safeText(x.text)
   }));
-  if (!out.wheelItems.length) out.wheelItems = fallbackWheel;
+  if (raw.wheelItems === undefined) out.wheelItems = fallbackWheel.filter(item=>!raw.syncMeta?.deleted?.wheelItems?.[item.id]);
   out.quizCustomQuestions = records(raw.quizCustomQuestions).map((x, i) => ({
     ...x,
     id: safeText(x.id) || 'recovered-quiz-' + i,

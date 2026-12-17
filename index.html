@@ -8,128 +8,149 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <title>عشق بی‌نهایت</title>
   <link rel="icon" href="./core/public/icon-192.png">
-  <link rel="stylesheet" href="./core/styles/base.css">
-  <link rel="stylesheet" href="./tabs/money/money.css">
-  <link rel="stylesheet" href="./core/styles/profile.css">
-  <link rel="stylesheet" href="./tabs/settings/settings.css">
-  <link rel="stylesheet" href="./core/styles/profile-mobile.css">
-  <link rel="stylesheet" href="./tabs/settings/language.css">
-  <link rel="stylesheet" href="./core/styles/shared.css">
-  <link rel="stylesheet" href="./core/styles/theme-ramin.css">
-  <link rel="stylesheet" href="./core/styles/theme-shared.css">
+<style>
+      /* Critical first-paint: the app stays hidden behind the splash until
+         the styles and the native view are ready, so a first visit can never
+         show the unstyled app or a blank pink page. The splash itself uses
+         only inline styles and an inline SVG heart — no image request — so
+         it renders completely even on a very slow connection. */
+      html{background:#fff4fa}
+      #root{visibility:hidden}
+      html.love-ready #root{visibility:visible}
+      #love-boot-splash{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:calc(24px + env(safe-area-inset-top,0px)) 24px calc(24px + env(safe-area-inset-bottom,0px));box-sizing:border-box;background:linear-gradient(160deg,#fff4fa,#ffeef6 45%,#eef8ff);font-family:system-ui,Tahoma,sans-serif;text-align:center}
+      #love-boot-splash .heart{width:112px;height:112px;margin:0 auto;display:grid;place-items:center;border-radius:28px;background:linear-gradient(145deg,#fff,#ffe4f1);box-shadow:0 14px 38px rgba(219,39,119,.22)}
+      #love-boot-splash .t{color:#9d174d;font-weight:800;font-size:19px;line-height:2;margin:14px 0 0}
+      #love-boot-splash .s{color:#6d4a63;line-height:2;margin:0;max-width:340px}
+      #love-boot-splash .retry{display:none;margin:18px auto 0;border:0;border-radius:99px;padding:12px 26px;background:linear-gradient(135deg,#f472b6,#db2777);color:#fff;font-weight:900;font-family:inherit;cursor:pointer}
+      #love-boot-splash .retry.show{display:block}
+      html.love-ready #love-boot-splash{display:none}
+    </style>
+  <link rel="stylesheet" href="./core/styles/base.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
+  <link rel="stylesheet" href="./tabs/money/money.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
+  <link rel="stylesheet" href="./core/styles/profile.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
+  <link rel="stylesheet" href="./tabs/settings/settings.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
+  <link rel="stylesheet" href="./core/styles/profile-mobile.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
+  <link rel="stylesheet" href="./tabs/settings/language.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
+  <link rel="stylesheet" href="./core/styles/shared.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
+  <link rel="stylesheet" href="./core/styles/theme-ramin.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
+  <link rel="stylesheet" href="./core/styles/theme-shared.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
   <link rel="stylesheet" data-tab="dates" data-href="./tabs/calendar/calendar.css">
-  <link rel="stylesheet" href="./core/styles/brand-overrides.css">
-  <link rel="stylesheet" href="./core/styles/theme-system.css">
-  <link rel="stylesheet" href="./core/styles/infinite-love-sections.css">
-  <link rel="stylesheet" href="./core/styles/section-themes.css">
+  <link rel="stylesheet" href="./core/styles/brand-overrides.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
+  <link rel="stylesheet" href="./core/styles/theme-system.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
+  <link rel="stylesheet" href="./core/styles/infinite-love-sections.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
+  <link rel="stylesheet" href="./core/styles/section-themes.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
   <link rel="stylesheet" data-tab="shared" data-href="./tabs/letters/letters.css">
-  <link rel="stylesheet" href="./core/styles/accessibility-overrides.css">
+  <link rel="stylesheet" href="./core/styles/accessibility-overrides.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
   <link rel="stylesheet" data-tab="dates" data-href="./tabs/calendar/calendar-navigation-layout.css">
-  <link rel="stylesheet" href="./core/styles/text-contrast.css">
+  <link rel="stylesheet" href="./core/styles/text-contrast.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
   <link rel="stylesheet" data-tab="shared" data-href="./tabs/letters/letters-treasure.css">
-  <link rel="stylesheet" href="./tabs/home/home.css">
-  <link rel="stylesheet" href="./tabs/loveCards/loveCards.css">
-  <link rel="stylesheet" href="./tabs/calendar/icon-calendar.css">
+  <link rel="stylesheet" href="./tabs/home/home.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
+  <link rel="stylesheet" href="./tabs/loveCards/loveCards.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
+  <link rel="stylesheet" href="./tabs/calendar/icon-calendar.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
   <link rel="stylesheet" data-tab="shared" data-href="./tabs/letters/letters-nav.css">
   <link rel="stylesheet" data-tab="dreams" data-href="./tabs/dreams/dreams.css">
   <link rel="stylesheet" data-tab="fun" data-href="./tabs/fun/fun.css">
   <link rel="stylesheet" data-tab="music" data-href="./tabs/music/music.css">
-  <link rel="stylesheet" href="./core/styles/bottom-nav.css">
+  <link rel="stylesheet" href="./core/styles/bottom-nav.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
   <link rel="stylesheet" data-tab="dates" data-href="./tabs/calendar/calendar-header.css">
-  <link rel="stylesheet" href="./core/styles/dual-time.css">
+  <link rel="stylesheet" href="./core/styles/dual-time.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
   <link rel="stylesheet" data-tab="dates" data-href="./tabs/calendar/calendar-date-boxes.css">
-  <link rel="stylesheet" href="./tabs/calendar/calendar-cleanup.css">
-  <link rel="stylesheet" href="./tabs/mood/mood.css">
+  <link rel="stylesheet" href="./tabs/calendar/calendar-cleanup.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
+  <link rel="stylesheet" href="./tabs/mood/mood.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
   <link rel="stylesheet" data-tab="shared" data-href="./tabs/letters/letter-sheet-rose.css">
   <link rel="stylesheet" data-tab="fun" data-href="./tabs/fun/fun-soft.css">
   <link rel="stylesheet" data-tab="shared" data-href="./tabs/letters/letter-sheets.css">
-  <link rel="stylesheet" href="./tabs/calendar/calendar-today.css">
-  <link rel="stylesheet" href="./tabs/mood/relationship-mood.css">
-  <link rel="stylesheet" href="./tabs/calendar/care-support.css">
-  <link rel="stylesheet" href="./tabs/home/home-buttons.css">
-  <link rel="stylesheet" href="./tabs/home/heart-label.css">
-  <link rel="stylesheet" href="./core/styles/city-dropdown.css">
+  <link rel="stylesheet" href="./tabs/calendar/calendar-today.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
+  <link rel="stylesheet" href="./tabs/mood/relationship-mood.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
+  <link rel="stylesheet" href="./tabs/calendar/care-support.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
+  <link rel="stylesheet" href="./tabs/home/home-buttons.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
+  <link rel="stylesheet" href="./tabs/home/heart-label.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
+  <link rel="stylesheet" href="./core/styles/city-dropdown.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
   <link rel="stylesheet" data-tab="dates" data-href="./tabs/calendar/calendar-header-fix.css">
   <link rel="stylesheet" data-tab="dates" data-href="./tabs/calendar/calendar-header-repair.css">
   <link rel="stylesheet" data-tab="memories" data-href="./tabs/memories/memories.css">
   <link rel="stylesheet" data-tab="memories" data-href="./tabs/memories/album-seasons.css">
-  <link rel="stylesheet" href="./tabs/memories/album-preview-fix.css">
-  <link rel="stylesheet" href="./tabs/memories/album-v2.css">
+  <link rel="stylesheet" href="./tabs/memories/album-preview-fix.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
+  <link rel="stylesheet" href="./tabs/memories/album-v2.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
   <link rel="stylesheet" data-tab="shared" data-href="./tabs/letters/letter-signatures.css">
-  <link rel="stylesheet" href="./core/styles/dark-mode-contrast.css">
+  <link rel="stylesheet" href="./core/styles/dark-mode-contrast.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
   <link rel="stylesheet" data-tab="memories" data-href="./tabs/memories/album-hafez-frame.css">
-  <link rel="stylesheet" href="./tabs/calendar/care-button-fix.css">
+  <link rel="stylesheet" href="./tabs/calendar/care-button-fix.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
   <link rel="stylesheet" data-tab="memories" data-href="./tabs/memories/album-book.css">
   <link rel="stylesheet" data-tab="shared" data-href="./tabs/letters/letter-frame.css">
   <link rel="stylesheet" data-tab="shared" data-href="./tabs/letters/letters-filter-chips.css">
-  <link rel="stylesheet" href="./core/styles/typography-polish.css">
+  <link rel="stylesheet" href="./core/styles/typography-polish.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
   <link rel="stylesheet" data-tab="memories" data-href="./tabs/memories/album-season-themes.css">
   <link rel="stylesheet" data-tab="dates" data-href="./tabs/calendar/calendar-top-box.css">
-  <link rel="stylesheet" href="./core/styles/nastaliq-full.css">
+  <link rel="stylesheet" href="./core/styles/nastaliq-full.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
   <link rel="stylesheet" data-tab="dates" data-href="./tabs/calendar/work-recurrence.css">
-  <link rel="stylesheet" href="./core/styles/icons-outline-fix.css">
+  <link rel="stylesheet" href="./core/styles/icons-outline-fix.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
   <link rel="stylesheet" data-tab="dates" data-href="./tabs/calendar/calendar-mobile-fit.css">
-  <link rel="stylesheet" href="./core/styles/buttons-soft.css">
+  <link rel="stylesheet" href="./core/styles/buttons-soft.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
   <link rel="stylesheet" data-tab="dates" data-href="./tabs/calendar/calendar-blue.css">
-  <link rel="stylesheet" href="./tabs/fun/opinion-themes.css">
+  <link rel="stylesheet" href="./tabs/fun/opinion-themes.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
   <link rel="stylesheet" data-tab="dates" data-href="./tabs/calendar/calendar-palette-scope.css">
   <link rel="stylesheet" data-tab="dates" data-href="./tabs/calendar/calendar-date-top.css">
   <link rel="stylesheet" data-tab="dates" data-href="./tabs/calendar/calendar-vivid.css">
   <link rel="stylesheet" data-tab="fun" data-href="./tabs/fun/fun-no-lilac.css">
   <link rel="stylesheet" data-tab="shared" data-href="./tabs/letters/letters-compact.css">
-  <link rel="stylesheet" href="./tabs/activity/activity.css">
+  <link rel="stylesheet" href="./tabs/activity/activity.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
   <link rel="stylesheet" data-tab="dates" data-href="./tabs/calendar/calendar-no-color-shadow.css">
   <link rel="stylesheet" data-tab="shared" data-href="./tabs/letters/letter-fonts.css">
-  <link rel="stylesheet" href="./tabs/calendar/care-settings.css">
-  <link rel="stylesheet" href="./core/styles/dark-final.css">
+  <link rel="stylesheet" href="./tabs/calendar/care-settings.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
+  <link rel="stylesheet" href="./core/styles/dark-final.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
   <link rel="stylesheet" data-tab="shared" data-href="./tabs/letters/letter-title-date.css">
-  <link rel="stylesheet" href="./tabs/home/home-dual-clock.css">
-  <link rel="stylesheet" href="./tabs/home/home-spacing.css">
+  <link rel="stylesheet" href="./tabs/home/home-dual-clock.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
+  <link rel="stylesheet" href="./tabs/home/home-spacing.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
   <link rel="stylesheet" data-tab="shared" data-href="./tabs/letters/letter-sheet-bigger.css">
   <link rel="stylesheet" data-tab="shared" data-href="./tabs/letters/letter-date-time-chips.css">
   <link rel="stylesheet" data-tab="shared" data-href="./tabs/letters/letter-body-nastaliq.css">
   <link rel="stylesheet" data-tab="shared" data-href="./tabs/letters/letter-heading-nastaliq.css">
   <link rel="stylesheet" data-tab="shared" data-href="./tabs/letters/letter-gold-dividers.css">
   <link rel="stylesheet" data-tab="shared" data-href="./tabs/letters/letter-sheets-v2.css">
-  <link rel="stylesheet" href="./core/styles/dark-contrast-v2.css">
-  <link rel="stylesheet" href="./tabs/loveCards/sticker-cards-ramin.css">
-  <link rel="stylesheet" href="./tabs/home/home-sticker.css">
-  <link rel="stylesheet" href="./tabs/loveCards/sticker-card-art.css">
-  <link rel="stylesheet" href="./tabs/loveCards/sticker-studio.css">
-  <link rel="stylesheet" href="./tabs/loveCards/love-cards.css">
-  <link rel="stylesheet" href="./core/components/overflow-menu.css">
-  <link rel="stylesheet" href="./core/components/section-art.css">
-  <link rel="stylesheet" href="./tabs/home/home-header-photo.css">
+  <link rel="stylesheet" href="./core/styles/dark-contrast-v2.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
+  <link rel="stylesheet" href="./tabs/loveCards/sticker-cards-ramin.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
+  <link rel="stylesheet" href="./tabs/home/home-sticker.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
+  <link rel="stylesheet" href="./tabs/loveCards/sticker-card-art.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
+  <link rel="stylesheet" href="./tabs/loveCards/sticker-studio.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
+  <link rel="stylesheet" href="./tabs/loveCards/love-cards.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
+  <link rel="stylesheet" href="./core/components/overflow-menu.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
+  <link rel="stylesheet" href="./core/components/section-art.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
+  <link rel="stylesheet" href="./tabs/home/home-header-photo.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
   <link rel="stylesheet" data-tab="memories" data-href="./tabs/memories/season-photos.css">
   <link rel="stylesheet" data-tab="memories" data-href="./tabs/memories/album-header-photo.css">
-  <link rel="stylesheet" href="./core/styles/section-headers-photo.css">
-  <link rel="stylesheet" href="./core/styles/ios-install.css">
+  <link rel="stylesheet" href="./core/styles/section-headers-photo.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
+  <link rel="stylesheet" href="./core/styles/ios-install.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
   <link rel="stylesheet" data-tab="dates" data-href="./tabs/calendar/period-compact.css">
   <link rel="stylesheet" data-tab="dates" data-href="./tabs/calendar/period-care-v2.css">
-  <link rel="stylesheet" href="./core/components/dual-date-picker.css">
+  <link rel="stylesheet" href="./core/components/dual-date-picker.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
   <link rel="stylesheet" data-tab="dates" data-href="./tabs/calendar/work-event-compact.css">
-  <link rel="stylesheet" href="./tabs/calendar/calendar-event-form.css">
-  <link rel="stylesheet" href="./core/styles/library-fit.css">
-  <link rel="stylesheet" href="./tabs/sky/sky.css">
+  <link rel="stylesheet" href="./tabs/calendar/calendar-event-form.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
+  <link rel="stylesheet" href="./core/styles/library-fit.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
+  <link rel="stylesheet" href="./tabs/sky/sky.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
   <link rel="stylesheet" data-tab="music" data-href="./tabs/music/music-compact.css">
-  <link rel="stylesheet" href="./core/styles/header-photo-tall.css">
+  <link rel="stylesheet" href="./core/styles/header-photo-tall.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
   <link rel="stylesheet" data-tab="memories" data-href="./tabs/memories/album-compact-layout.css">
-  <link rel="stylesheet" href="./core/styles/headers-compact.css">
-  <link rel="stylesheet" href="./tabs/calendar/daily-tasks.css">
-  <link rel="stylesheet" href="./tabs/calendar/period-model2.css">
-  <link rel="stylesheet" href="./tabs/sky/time-convert.css">
-  <link rel="stylesheet" href="./tabs/money/shared-budgets.css">
-  <link rel="stylesheet" href="./tabs/letters/together.css">
-  <link rel="stylesheet" href="./core/styles/nav-tile-colors.css">
-  <link rel="stylesheet" href="./tabs/letters/letters-mailbox.css">
-  <link rel="stylesheet" href="./tabs/mood/mood-unified.css">
-  <link rel="stylesheet" href="./core/styles/collapsible-forms.css">
-  <link rel="stylesheet" href="./core/styles/scenes-0.css">
-  <link rel="stylesheet" href="./core/styles/scenes-1.css">
-  <link rel="stylesheet" href="./core/styles/scenes-2.css">
-  <link rel="stylesheet" href="./core/styles/scenes-3.css">
-  <link rel="stylesheet" href="./core/styles/scenes-4.css">
-  <link rel="stylesheet" href="./core/styles/artwork.css">
+  <link rel="stylesheet" href="./core/styles/headers-compact.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
+  <link rel="stylesheet" href="./tabs/calendar/daily-tasks.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
+  <link rel="stylesheet" href="./tabs/calendar/period-model2.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
+  <link rel="stylesheet" href="./tabs/sky/time-convert.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
+  <link rel="stylesheet" href="./tabs/money/shared-budgets.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
+  <link rel="stylesheet" href="./tabs/letters/together.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
+  <link rel="stylesheet" href="./core/styles/nav-tile-colors.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
+  <link rel="stylesheet" href="./tabs/letters/letters-mailbox.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
+  <link rel="stylesheet" href="./tabs/mood/mood-unified.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
+  <link rel="stylesheet" href="./core/styles/collapsible-forms.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
+  <link rel="stylesheet" href="./core/styles/scenes-0.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
+  <link rel="stylesheet" href="./core/styles/scenes-1.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
+  <link rel="stylesheet" href="./core/styles/scenes-2.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
+  <link rel="stylesheet" href="./core/styles/scenes-3.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
+  <link rel="stylesheet" href="./core/styles/scenes-4.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
+  <link rel="stylesheet" href="./core/styles/artwork.css" media="print" data-boot-css onload="this.media='all'" onerror="this.dataset.failed='1'">
+  <script defer src="./core/boot.js"></script>
+  <script defer src="./core/local-store.js"></script>
+  <script defer src="./core/drive.js"></script>
+  <script defer src="./core/onboarding.js"></script>
   <script defer src="./core/version.js"></script>
   <script defer src="./core/artwork.js"></script>
   <script defer src="./core/state.js"></script>
@@ -160,10 +181,15 @@
   <script defer src="./tabs/loveCards/sticker-card-art.js"></script>
   <script defer src="./tabs/loveCards/love-cards.js"></script>
   <script defer src="./tabs/loveCards/sticker-text.js"></script>
+  <script defer src="./tabs/loveCards/sticker-photo.js"></script>
+  <script defer src="./tabs/loveCards/sticker-vault.js"></script>
+  <script defer src="./core/backup.js"></script>
   <script defer src="./tabs/money/shared-budgets.js"></script>
+
 </head>
 <body>
   <div id="root"></div>
+    <main id="love-boot-splash" dir="rtl" data-love-boot="1"><section><div class="heart" aria-hidden="true"><svg width="64" height="64" viewBox="0 0 24 24" fill="#db2777"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.3 5c3.4 0 5.3 3.6 3.7 6.7C19.5 16.1 12 21 12 21z" transform="scale(.92) translate(1,0)"/></svg></div><p class="t">در حال باز شدن عشق بی‌نهایت…</p><p class="s" id="love-boot-status">اطلاعاتتان پاک نمی‌شود؛ فقط چند لحظه صبر کنید.</p><button type="button" class="retry" id="love-boot-retry" onclick="window.__loveRecover&&window.__loveRecover()">گرفتن نسخه‌ی تازه و باز کردن اپ</button></section></main>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       const entry = document.createElement('script')

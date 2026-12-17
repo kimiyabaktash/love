@@ -175,32 +175,38 @@ async function slimStickerImage(file) {
 const images = new Map();
 const pending = new Set();
 async function getStickerImage(id) {
-  return images.get(id);
+  if(images.has(id))return images.get(id)
+  if(typeof indexedDB==='undefined')return undefined
+  const item=await window.KimiaLocal.read('sticker:id:'+id)
+  if(item)images.set(id,item)
+  return item
 }
 async function markStickerUploadPending(hash) {
   pending.add(hash);
 }
-async function prepareSticker(file) {
-  const id = stickerIdFromFileName(file.name);
+async function prepareSticker(file,owner,entry={}) {
+  const id=entry.id||stickerIdFromFileName(file.name);
+  if(!/^[A-Za-z0-9_-]{1,150}$/.test(id))throw Error('Invalid sticker id');
+  if(!['image/webp','image/png','image/jpeg','image/gif'].includes(file.type))throw Error('Invalid image type');
   const {
     blob,
     mime
   } = await slimStickerImage(file);
   const hash = await stickerHash(blob);
-  images.set(id, {
-    blob,
-    mime,
-    hash,
-    size: blob.size
-  });
-  return {
-    id,
-    hash,
-    url: URL.createObjectURL(blob)
-  };
+  const existing=await getStickerImage(id);
+  if(existing&&existing.hash!==hash&&!window.confirm('تصویر دیگری با این شناسه در کتابخانه وجود دارد. جایگزین شود؟'))return null;
+  const text=(v,fallback)=>typeof v==='string'?v.slice(0,500):fallback;
+  const own=OWNERS.has(entry.owner)?entry.owner:owner;
+  const custom=!knownIds.has(id)&&!isKimiaArtId(id)&&!isRaminArtId(id)&&!isBothArtId(id)?{id,owner:own,category:CATEGORIES.has(entry.category)?entry.category:'romantic',emoji:text(entry.emoji,'💗'),labelFa:text(entry.labelFa,'تصویر من'),labelEn:text(entry.labelEn,'My image'),captionFa:text(entry.captionFa,''),captionEn:text(entry.captionEn,'')}:undefined;
+  const item={id,owner:own,blob,mime,hash,size:blob.size,custom,...(custom||{})}
+  await window.KimiaLocal.write('sticker:hash:'+hash,item)
+  await window.KimiaLocal.write('sticker:id:'+id,item)
+  images.set(id,item)
+  return item
 }
-function forgetSticker(id) {
-  images.delete(id);
+async function forgetSticker(id) {
+  await window.KimiaLocal.remove('sticker:id:'+id)
+  images.delete(id)
 }
 
 Object.assign(exports, { stickerIdFromFileName, stickerHash, slimStickerImage, getStickerImage, markStickerUploadPending, prepareSticker, forgetSticker })

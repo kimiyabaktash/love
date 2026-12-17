@@ -17,7 +17,7 @@ function copy(file, name) {
 // Only adjacent sheets with the same scope are combined. Moving a group across
 // another link would change equal-specificity overrides in the legacy theme.
 const groups = []
-let html = read(join(root, 'index.html')).replace(/ *<link rel="stylesheet"(?: data-tab="([a-z]+)")? (?:data-)?href="([^"]+)">/g, (_, tab, href) => {
+let html = read(join(root, 'index.html')).replace(/ *<link rel="stylesheet"(?: data-tab="([a-z]+)")? (?:data-)?href="([^"]+)"(?: media="print" data-boot-css onload="[^"]+" onerror="[^"]+")?>/g, (_, tab, href) => {
   const file = resolve(root, href)
   if (relative(root,file).startsWith('..') || !file.endsWith('.css')) throw Error(href)
   if (!groups.length || groups.at(-1).tab !== tab) groups.push({tab, files:[]})
@@ -33,7 +33,8 @@ groups.forEach(({tab,files}, i) => {
     ? read(file).replaceAll('../public/assets/','../core/public/assets/') : read(file)).join('\n')
   writeFileSync(join(out,url),css)
   const attr = tab ? 'data-tab="'+tab+'" data-href' : 'href'
-  html = html.replace('<!--css:'+i+'-->','  <link rel="stylesheet" '+attr+'="/'+url+'">')
+  const boot = tab ? '' : " media=\"print\" data-boot-css onload=\"this.media='all'\" onerror=\"this.dataset.failed='1'\""
+  html = html.replace('<!--css:'+i+'-->','  <link rel="stylesheet" '+attr+'="/'+url+'"'+boot+'>')
 })
 html = html.replace('</head>', '  <link rel="manifest" href="/manifest.webmanifest">\n</head>')
 // The hosted preview only needs the ES module entry. Leave the local BAT untouched.
