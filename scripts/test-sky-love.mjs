@@ -168,6 +168,8 @@ for (const cardinal of ['N','E','S','W'])
 assert.ok(skyTsx.includes('sky-compass-cardinal-badge'), 'compass letters on light badges inside inner ring')
 assert.ok(skyTsx.includes('sky-compass-guide') && skyTsx.includes('گوشی را صاف نگه دار'), 'short compass guide inside card')
 assert.ok(css.includes('.sky-compass-card{margin-bottom:24px}'), 'compass card bottom space')
+// 1.0.352.0 — Kimiya: compass card first, map card after it.
+assert.ok(skyTsx.indexOf('sky-compass-card') < skyTsx.indexOf('sky-map-card'), 'compass before map')
 // Six sub-sections, call/meeting removed, duplicates merged: the sun arc
 // lives only in 'طلوع و غروب ما', moon only in 'ماه و ستاره‌های ما',
 // seasons only in 'فصل‌های ما'; home card stays a short summary.

@@ -214,10 +214,12 @@ function hashState(value: unknown): string {
 }
 
 function SyncArrowsIcon({ size = 22, busy = false, state }: { size?: number; busy?: boolean; state?: 'download'|'upload'|'done'|'pending'|'error' }) {
-  const heart = 'M12 21s-6.7-4.3-9.3-8.1C.9 10 2.5 6.5 5.8 6.5c2 0 3.4 1.1 4.2 2.4.8-1.3 2.2-2.4 4.2-2.4 3.3 0 4.9 3.5 3.1 6.4C18.7 16.7 12 21 12 21z'
+  // 1.0.352.0 — Kimiya chose model 2: one heart with two rotating sync
+  // arrows around it (pure inline SVG, no image). The arrows sit in the
+  // love-sync-orbit group so they spin while syncing; the heart stays still.
   const badge = state==='download' ? '↓' : state==='upload' ? '↑' : state==='done' ? '✓' : state==='error' ? '!' : state==='pending' ? '•' : ''
   const badgeColor = state==='done' ? '#22C55E' : state==='error' ? '#F43F5E' : state==='pending' ? '#F59E0B' : '#0EA5E9'
-  return <svg className={'love-sync-icon'+(busy?' is-syncing':'')+(state?' sync-state-'+state:'')} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width={size} height={size} aria-hidden="true"><g className="love-sync-orbit" fill="none" strokeLinecap="round"><path d="M4.1 8.7A8.8 8.8 0 0 1 17.8 4.2" stroke="#F472B6" strokeWidth="1.7"/><path d="M19.9 15.3A8.8 8.8 0 0 1 6.2 19.8" stroke="#38BDF8" strokeWidth="1.7"/><circle cx="18.6" cy="4.7" r="1.25" fill="#F9A8D4" stroke="none"/><circle cx="5.4" cy="19.3" r="1.25" fill="#7DD3FC" stroke="none"/></g><path d={heart} transform="translate(1.1 3.4) scale(.62)" fill="#EC4899"/><path d={heart} transform="translate(8.1 1.5) scale(.58)" fill="#38BDF8" opacity=".94"/>{badge&&<g className="love-sync-badge"><circle cx="19" cy="19" r="4.4" fill={badgeColor} stroke="#fff" strokeWidth="1.4"/><text x="19" y="19.2" textAnchor="middle" dominantBaseline="central" fontSize={state==='pending'?'9':'7.5'} fontWeight="900" fill="#fff">{badge}</text></g>}</svg>
+  return <svg className={'love-sync-icon'+(busy?' is-syncing':'')+(state?' sync-state-'+state:'')} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width={size} height={size} aria-hidden="true"><g className="love-sync-orbit" fill="none" strokeLinecap="round" strokeLinejoin="round"><path d="M20 12a8 8 0 0 1-13.7 5.6" stroke="#38BDF8" strokeWidth="1.9"/><path d="M4 12a8 8 0 0 1 13.7-5.6" stroke="#EC4899" strokeWidth="1.9"/><path d="M18.2 3.4v3.4h-3.4" stroke="#EC4899" strokeWidth="1.9"/><path d="M5.8 20.6v-3.4h3.4" stroke="#38BDF8" strokeWidth="1.9"/></g><path d="M12 16.8c-2.9-2.3-4.9-4.2-4.9-6.3 0-1.5 1.1-2.7 2.5-2.7 1 0 1.9.5 2.4 1.3.5-.8 1.4-1.3 2.4-1.3 1.4 0 2.5 1.2 2.5 2.7 0 2.1-2 4-4.9 6.3z" fill="#F472B6"/>{badge&&<g className="love-sync-badge"><circle cx="19" cy="19" r="4.4" fill={badgeColor} stroke="#fff" strokeWidth="1.4"/><text x="19" y="19.2" textAnchor="middle" dominantBaseline="central" fontSize={state==='pending'?'9':'7.5'} fontWeight="900" fill="#fff">{badge}</text></g>}</svg>
 }
 
 let dbPromise: ReturnType<typeof openDB> | null = null

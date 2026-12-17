@@ -336,29 +336,7 @@ export default function SkyLove({ language, profile, data }: Props) {
       </>}
 
       {skyTab === 'map' && <>
-      <article className="sky-map-card">
-        <h4>💗 {tr('نقشه‌ی دو قلب', 'Map of two hearts')}</h4>
-        <div className="sky-map" role="img" aria-label={tr('نقشه‌ی جهان با قلب صورتی و آبی و خط نورانی بین آن‌ها', 'World map with pink and blue hearts joined by a glowing line')}>
-          <svg viewBox="0 0 360 145" preserveAspectRatio="none" aria-hidden="true">
-            <defs>
-              <linearGradient id="skyOcean" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#bae6fd" /><stop offset="100%" stopColor="#e0f2fe" />
-              </linearGradient>
-            </defs>
-            <rect width="360" height="145" fill="url(#skyOcean)" />
-            <path d={WORLD_LAND_PATH} fill="#c9f2d6" stroke="rgba(90,140,115,.6)" strokeWidth=".5" strokeLinejoin="round" />
-            <path d={CANADA_PATH} fill="#38bdf8" fillOpacity=".85" stroke="#0369a1" strokeWidth="1.1" strokeLinejoin="round" />
-            <path d={IRAN_PATH} fill="#f472b6" fillOpacity=".9" stroke="#be185d" strokeWidth="1.1" strokeLinejoin="round" />
-            <path d={greatCirclePath(cities[0], cities[1])} fill="none" stroke="rgba(255,255,255,.85)" strokeWidth="3.4" strokeDasharray="3.2 2.6" strokeLinecap="round" />
-            <path d={greatCirclePath(cities[0], cities[1])} fill="none" stroke="#f59e0b" strokeWidth="1.9" strokeDasharray="3.2 2.6" strokeLinecap="round" />
-          </svg>
-          <span className={'sky-pin is-kimia' + (p0.y > 72 ? ' label-above' : '')} style={{ left: p0.x + '%', top: p0.y + '%' }}><span className="sky-pin-heart" aria-hidden="true">🩷</span><small>{fa ? cities[0].nameFa : cities[0].nameEn}</small></span>
-          <span className={'sky-pin is-ramin' + (p1.y > 72 ? ' label-above' : '')} style={{ left: p1.x + '%', top: p1.y + '%' }}><span className="sky-pin-heart" aria-hidden="true">🩵</span><small>{fa ? cities[1].nameFa : cities[1].nameEn}</small></span>
-        </div>
-        <p className="sky-distance-line"><span>{tr('فاصله‌ی تقریبی', 'Approximate distance')} <b>{faNum(Math.round(distance).toLocaleString(fa ? 'fa-IR' : 'en-CA'), fa)} {tr('کیلومتر', 'km')}</b></span><span aria-hidden="true">·</span><span>{tr('اختلاف ساعت', 'Time difference')} <b>{faNum(diffH, fa)} {tr('ساعت', 'hours')}</b></span></p>
-        <p className="sky-love-line">{tr('این همه راه، ولی دلمون به هم نزدیکه 💗', 'All this distance, yet our hearts are close 💗')}</p>
-      </article>
-
+      {/* 1.0.352.0 — Kimiya: compass first, then the map. */}
       <article className="sky-compass-card">
         <h4>🧭 {tr('قطب‌نمای دلتنگی', 'Compass of longing')}</h4>
         <div className="sky-compass" role="img" aria-label={tr('قطب‌نمای واقعی با درجه‌بندی و عقربه‌ی قلبی به سمت عشق تو', 'Real compass with degree markings and a heart needle pointing to your love')}>
@@ -415,6 +393,29 @@ export default function SkyLove({ language, profile, data }: Props) {
           : tr('عقربه جهت جغرافیایی شهر کیمیا را نشان می‌دهد؛ در حالت زنده گوشی را صاف نگه دار و بچرخ تا قلب و عقربه بالای صفحه بیایند، آن‌وقت رو به سمت او ایستاده‌ای 🩷', 'The needle points toward Kimia’s city; in live mode hold the phone flat and turn until the heart and needle reach the top — then you are facing her 🩷')}</p>
         <button type="button" className="soft-button" onClick={() => void enableCompass()}>{tr('زنده‌کردن قطب‌نما با چرخش گوشی', 'Make the compass live with phone rotation')}</button>
         {compassMsg && <p className="sky-note" role="status">{compassMsg}</p>}
+      </article>
+
+      <article className="sky-map-card">
+        <h4>💗 {tr('نقشه‌ی دو قلب', 'Map of two hearts')}</h4>
+        <div className="sky-map" role="img" aria-label={tr('نقشه‌ی جهان با قلب صورتی و آبی و خط نورانی بین آن‌ها', 'World map with pink and blue hearts joined by a glowing line')}>
+          <svg viewBox="0 0 360 145" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="skyOcean" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#bae6fd" /><stop offset="100%" stopColor="#e0f2fe" />
+              </linearGradient>
+            </defs>
+            <rect width="360" height="145" fill="url(#skyOcean)" />
+            <path d={WORLD_LAND_PATH} fill="#c9f2d6" stroke="rgba(90,140,115,.6)" strokeWidth=".5" strokeLinejoin="round" />
+            <path d={CANADA_PATH} fill="#38bdf8" fillOpacity=".85" stroke="#0369a1" strokeWidth="1.1" strokeLinejoin="round" />
+            <path d={IRAN_PATH} fill="#f472b6" fillOpacity=".9" stroke="#be185d" strokeWidth="1.1" strokeLinejoin="round" />
+            <path d={greatCirclePath(cities[0], cities[1])} fill="none" stroke="rgba(255,255,255,.85)" strokeWidth="3.4" strokeDasharray="3.2 2.6" strokeLinecap="round" />
+            <path d={greatCirclePath(cities[0], cities[1])} fill="none" stroke="#f59e0b" strokeWidth="1.9" strokeDasharray="3.2 2.6" strokeLinecap="round" />
+          </svg>
+          <span className={'sky-pin is-kimia' + (p0.y > 72 ? ' label-above' : '')} style={{ left: p0.x + '%', top: p0.y + '%' }}><span className="sky-pin-heart" aria-hidden="true">🩷</span><small>{fa ? cities[0].nameFa : cities[0].nameEn}</small></span>
+          <span className={'sky-pin is-ramin' + (p1.y > 72 ? ' label-above' : '')} style={{ left: p1.x + '%', top: p1.y + '%' }}><span className="sky-pin-heart" aria-hidden="true">🩵</span><small>{fa ? cities[1].nameFa : cities[1].nameEn}</small></span>
+        </div>
+        <p className="sky-distance-line"><span>{tr('فاصله‌ی تقریبی', 'Approximate distance')} <b>{faNum(Math.round(distance).toLocaleString(fa ? 'fa-IR' : 'en-CA'), fa)} {tr('کیلومتر', 'km')}</b></span><span aria-hidden="true">·</span><span>{tr('اختلاف ساعت', 'Time difference')} <b>{faNum(diffH, fa)} {tr('ساعت', 'hours')}</b></span></p>
+        <p className="sky-love-line">{tr('این همه راه، ولی دلمون به هم نزدیکه 💗', 'All this distance, yet our hearts are close 💗')}</p>
       </article>
 
       </>}
