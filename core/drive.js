@@ -97,16 +97,7 @@ window.KimiaDrive = (() => {
     }
     return out
   }
-  async function sync(config,local,{upload=false,baseline=null,backup,merge,normalize=x=>x,beforePush,checkIdentity,transport=fetch}){
-    validate(local)
-    for(let i=0;i<4;i++){
-      const pulled=await call(config,{action:'pull'},transport)
-      if(typeof pulled.rev!=='string'||!/^\d+$/.test(pulled.rev)||!Object.hasOwn(pulled,'data'))throw Error('اسکریپت کنترل نسخه معتبر ندارد؛ آپلود متوقف شد.')
-      checkIdentity?.(pulled.identity)
-      const raw=pulled.data===null?null:validate(pulled.data)
-      await backup(local,raw)
-      const remote=raw===null?null:preserveRecords(raw,validate(normalize(raw)))
-      if((baseline||pulled.rev!=='0')&&remote===null)throw Error('فایل مشترک Drive پیدا نشد؛ برای جلوگیری از بازنویسی ناخواسته همگام‌سازی متوقف شد.')
+  function combine(local,remote,baseline,merge){
       const clashes=conflicts(local,remote,baseline)
       if(clashes.length)throw Error('تعارض اطلاعات در '+clashes.length+' رکورد/بخش؛ هر دو نسخه در پشتیبان محلی حفظ شدند. همگام‌سازی متوقف شد.')
       const merged=remote?validate(merge(remote,local)):local
@@ -136,12 +127,25 @@ window.KimiaDrive = (() => {
                 if(!equal(m,l))throw Error('حذف ناخواسته هنگام ادغام: '+key)
                 continue
               }
-              if(equal(l,o)&&r!==undefined&&!equal(m,r)||equal(r,o)&&l!==undefined&&!equal(m,l))throw Error('ادغام نسخه‌ها ممکن است یک ویرایش را حذف کند؛ آپلود متوقف شد.')
-              if(o!==undefined&&equal(l,o)&&r===undefined&&remote.syncMeta?.deleted?.[key]?.[id]&&m!==undefined||o!==undefined&&equal(r,o)&&l===undefined&&local.syncMeta?.deleted?.[key]?.[id]&&m!==undefined)throw Error('تعارض زمان حذف؛ آپلود متوقف شد.')
+              if(equal(l,o)&&r!==undefined&&!equal(m,r)||equal(r,o)&&l!==undefined&&!equal(m,l))throw Error('ادغام نسخه‌ها ممکن است یک ویرایش را حذف کند؛ ادغام متوقف شد.')
+              if(o!==undefined&&equal(l,o)&&r===undefined&&remote.syncMeta?.deleted?.[key]?.[id]&&m!==undefined||o!==undefined&&equal(r,o)&&l===undefined&&local.syncMeta?.deleted?.[key]?.[id]&&m!==undefined)throw Error('تعارض زمان حذف؛ ادغام متوقف شد.')
             }
-          }else if(key!=='quizResponses'&&((equal(a,c)&&b!==undefined&&!equal(merged[key],b))||(equal(b,c)&&a!==undefined&&!equal(merged[key],a))))throw Error('تعارض زمان ویرایش؛ آپلود متوقف شد.')
+          }else if(key!=='quizResponses'&&((equal(a,c)&&b!==undefined&&!equal(merged[key],b))||(equal(b,c)&&a!==undefined&&!equal(merged[key],a))))throw Error('تعارض زمان ویرایش؛ ادغام متوقف شد.')
         }
       }
+      return merged
+  }
+  async function sync(config,local,{upload=false,baseline=null,backup,merge,normalize=x=>x,beforePush,checkIdentity,transport=fetch}){
+    validate(local)
+    for(let i=0;i<4;i++){
+      const pulled=await call(config,{action:'pull'},transport)
+      if(typeof pulled.rev!=='string'||!/^\d+$/.test(pulled.rev)||!Object.hasOwn(pulled,'data'))throw Error('اسکریپت کنترل نسخه معتبر ندارد؛ آپلود متوقف شد.')
+      checkIdentity?.(pulled.identity)
+      const raw=pulled.data===null?null:validate(pulled.data)
+      await backup(local,raw)
+      const remote=raw===null?null:preserveRecords(raw,validate(normalize(raw)))
+      if((baseline||pulled.rev!=='0')&&remote===null)throw Error('فایل مشترک Drive پیدا نشد؛ برای جلوگیری از بازنویسی ناخواسته همگام‌سازی متوقف شد.')
+      const merged=combine(local,remote,baseline,merge)
       if(!upload)return {state:merged,baseline:remote,rev:pulled.rev}
       await beforePush?.(merged,remote)
       try{
@@ -153,5 +157,5 @@ window.KimiaDrive = (() => {
     }
     throw Error('نسخه Drive هم‌زمان تغییر کرد؛ آپلود انجام نشد.')
   }
-  return {preserveRecords,endpoint,validate,conflicts,sync,call,equal}
+  return {combine,preserveRecords,endpoint,validate,conflicts,sync,call,equal}
 })()

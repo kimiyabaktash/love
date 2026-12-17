@@ -1,0 +1,23 @@
+const base=self.registration.scope
+const prefix='us-shell:'+base+':'
+const current=prefix+version
+const urls=new Set(assets.map(file=>new URL(file,base).href))
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+  const cache=await caches.open(current)
+  const paths=[...urls]
+  for(let i=0;i<paths.length;i+=8){
+    await cache.addAll(paths.slice(i,i+8).map(url=>new Request(url,{cache:'reload'})))
+  }
+})()))
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+  for(const name of await caches.keys())if(name.startsWith(prefix)&&name!==current)await caches.delete(name)
+  await self.clients.claim()
+})()))
+self.addEventListener('fetch',event=>{
+  if(event.request.method!=='GET'||!event.request.url.startsWith(base))return
+  const url=new URL(event.request.url)
+  url.search='';url.hash=''
+  const key=url.href===base?base+'index.html':url.href
+  if(!urls.has(key))return
+  event.respondWith(caches.open(current).then(async cache=>(await cache.match(key))||fetch(event.request)))
+})

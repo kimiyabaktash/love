@@ -15,8 +15,6 @@ function useModel(props) {
     data,
     setData,
     profile,
-    driveUrl,
-    driveKey,
     handleVaultImport,
     handleVaultExport,
     handleVaultDelete,

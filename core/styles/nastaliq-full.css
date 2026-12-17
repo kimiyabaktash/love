@@ -1,6 +1,6 @@
 /* 1.0.243.0 — Kimia chose the true IranNastaliq (ایران‌نستعلیق) from
    her screenshot for the Hafez fal. Webfont: font-store/font-IranNastaliq
-   (OFL-1.1) via jsDelivr, verified 200 font/woff2. The letter sheet
+   (OFL-1.1) local copy, verified 200 font/woff2. The letter sheet
    keeps the «تا ابد کنارتم» signature font (Noto Nastaliq Urdu).
    Imported last so it outranks earlier typography overrides.
    IranNastaliq renders small for its em size and has very tall
@@ -8,8 +8,8 @@
    to stay readable without clipping or overlap. */
 @font-face{
   font-family:'IranNastaliq';
-  src:url('https://cdn.jsdelivr.net/gh/font-store/font-IranNastaliq@master/WebFonts/IranNastaliq-Web.woff2') format('woff2'),
-      url('https://cdn.jsdelivr.net/gh/font-store/font-IranNastaliq@master/WebFonts/IranNastaliq-Web.woff') format('woff');
+  src:url('../public/fonts/IranNastaliq/IranNastaliq-Web.woff2') format('woff2'),
+      url('../public/fonts/IranNastaliq/IranNastaliq-Web.woff') format('woff');
   font-weight:400;font-style:normal;font-display:swap;
 }
 html body .app-shell.home-view .home-fortune-card.home-hafiz-banner,

@@ -17,10 +17,6 @@ function SettingsTab(props) {
     data,
     setDataRaw,
     online,
-    driveUrl,
-    setDriveUrl,
-    driveKey,
-    setDriveKey,
     driveSession,
     lastSynced,
     driveStatus,
@@ -116,126 +112,43 @@ function SettingsTab(props) {
         children: "\u067E\u0634\u062A\u06CC\u0628\u0627\u0646\u200C\u06AF\u06CC\u0631\u06CC \u0648 \u0628\u0627\u0632\u06CC\u0627\u0628\u06CC \u06A9\u0627\u0645\u0644 \u0627\u0637\u0644\u0627\u0639\u0627\u062A"
       }), Dom.element("p", {
         className: "muted",
-        children: "فایل ZIP شامل اطلاعات مشترک، چرخه‌ها، گزارش مراقبت و تصاویر خصوصی استیکرهاست. فایل رمزگذاری نشده است. آن را خصوصی نگه دار."
+        children: "پشتیبان خصوصی رمزگذاری شده است. آن را جدا از کلید بازیابی نگه دار. هر کسی که فایل و کلید را داشته باشد قادر به خواندن آن است."
       }), Dom.element("button", {
         className: "soft-button",
-        onClick: async () => {try{await props.exportData();setBackupNotice("فایل ZIP پشتیبان ساخته شد.")}catch(error){setBackupNotice(error.message)}},
-        children: ["\u062F\u0631\u06CC\u0627\u0641\u062A \u067E\u0634\u062A\u06CC\u0628\u0627\u0646 \u06A9\u0627\u0645\u0644 (ZIP) ", Dom.element(icons.Send, {
+        onClick: async () => {try{await props.exportData();setBackupNotice("فایل رمزگذاری‌شده ساخته شد.")}catch(error){setBackupNotice(error.message)}},
+        children: ["\u062F\u0631\u06CC\u0627\u0641\u062A \u067E\u0634\u062A\u06CC\u0628\u0627\u0646 \u06A9\u0627\u0645\u0644 (.usbackup) ", Dom.element(icons.Send, {
           size: 16
         })]
       }), Dom.element("label", {
         className: "restore-file",
         children: ["\u0628\u0627\u0632\u06CC\u0627\u0628\u06CC \u0627\u0632 \u0641\u0627\u06CC\u0644 \u067E\u0634\u062A\u06CC\u0628\u0627\u0646", Dom.element("input", {
           type: "file",
-          accept: ".zip,application/zip,.json,application/json",
+          accept: ".usbackup,.us,.zip,application/zip,.json,application/json",
           disabled: syncing,
           onChange: async e => {const input=e.target;try{if(await props.restoreData(input.files?.[0]))setBackupNotice("رکوردهای جدید اضافه شدند. برای نمایش اطلاعات خصوصی، صفحه را دوباره باز کن.")}catch(error){setBackupNotice(error.message)}finally{input.value=""}}
         })]
-      }), Dom.element("button",{type:"button",className:"soft-button",onClick:async()=>{try{await props.exportPreSync();setBackupNotice("پشتیبان پیش از همگام‌سازی ذخیره شد.")}catch(error){setBackupNotice(error.message)}},children:tr("دریافت پشتیبان پیش از همگام‌سازی","Export pre-sync backup")}), backupNotice && Dom.element("p", {
+      }), Dom.element("button",{type:"button",className:"soft-button",onClick:()=>props.exportHourly().catch(e=>setBackupNotice(e.message)),children:tr('مرور نسخه‌های خودکار محلی','Browse automatic local copies')}),
+      Dom.element("button",{type:"button",className:"soft-button",onClick:async()=>{try{await props.exportPreSync();setBackupNotice("پشتیبان پیش از همگام‌سازی ذخیره شد.")}catch(error){setBackupNotice(error.message)}},children:tr("دریافت پشتیبان پیش از همگام‌سازی","Export pre-sync backup")}), backupNotice && Dom.element("p", {
         className: "muted",
         role: "status",
         children: backupNotice
       })]
-    }), Dom.element("label", {
-      className: "oauth-field",
-      children: [Dom.element("span", {
-        children: "\u0622\u062F\u0631\u0633 \u0627\u0633\u06A9\u0631\u06CC\u067E\u062A \u06AF\u0648\u06AF\u0644 (Web App URL)"
-      }), Dom.element("input", {
-        disabled: syncing,
-        type: "url",
-        dir: "ltr",
-        autoCapitalize: "none",
-        autoCorrect: "off",
-        spellCheck: false,
-        value: driveUrl,
-        onChange: event => {
-          const value = event.target.value;
-          setDriveUrl(value);
-        },
-        placeholder: "https://script.google.com/macros/s/.../exec"
-      })]
-    }), Dom.element("label", {
-      className: "oauth-field",
-      children: [Dom.element("span", {
-        children: "\u06A9\u0644\u06CC\u062F \u0645\u062E\u0641\u06CC"
-      }), Dom.element("input", {
-        disabled: syncing,
-        type: "password",
-        autoComplete: "off",
-        dir: "ltr",
-        autoCapitalize: "none",
-        autoCorrect: "off",
-        spellCheck: false,
-        value: driveKey,
-        onChange: event => {
-          const value = event.target.value;
-          setDriveKey(value);
-        }
-      }), Dom.element("small", {
-        children: "\u06CC\u06A9 \u0628\u0627\u0631 \u0627\u0633\u06A9\u0631\u06CC\u067E\u062A \u0631\u0627 \u0628\u0627 \u062C\u06CC\u0645\u06CC\u0644 \u0645\u0634\u062A\u0631\u06A9 \u062F\u0631 script.google.com \u0645\u0646\u062A\u0634\u0631 \u06A9\u0646 (\u0631\u0627\u0647\u0646\u0645\u0627: docs/apps-script/README.md) \u0648 \u0647\u0645\u06CC\u0646 \u0622\u062F\u0631\u0633 \u0648 \u06A9\u0644\u06CC\u062F \u0631\u0627 \u0631\u0648\u06CC \u0647\u0631 \u062F\u0648 \u06AF\u0648\u0634\u06CC \u0648\u0627\u0631\u062F \u06A9\u0646."
-      })]
-    }), Dom.element('label',{className:'auto-upload-toggle',children:[
-      Dom.element('input',{type:'checkbox',checked:props.rememberKey,disabled:syncing,onChange:e=>props.setRememberKey(e.target.checked)}),
-      tr('ذخیره رمزگذاری‌شده کلید در این دستگاه','Remember encrypted key on this device')
-    ]}), Dom.element('button',{type:'button',className:'soft-button',disabled:syncing,onClick:props.forgetCredential,children:tr('حذف کلید ذخیره‌شده','Forget saved key')}),
-    Dom.element('button',{type:'button',className:'soft-button',disabled:syncing,onClick:props.reuseOriginalDevice,children:tr('استفاده از شناسه دستگاه نسخه اصلی','Reuse original device ID')}),
-    Dom.element("div", {
-      className: "drive-status-panel",
-      children: [Dom.element("div", {
-        className: "drive-status-title",
-        children: [Dom.element(icons.Cloud, {
-          size: 18
-        }), Dom.element("strong", {
-          children: tr('وضعیت کامل اتصال به Google Drive', 'Google Drive connection status')
-        })]
-      }), Dom.element("div", {
-        className: "setting-row",
-        children: [Dom.element("span", {
-          children: tr('اتصال اینترنت', 'Internet connection')
-        }), Dom.element("strong", {
-          className: online ? 'status-good' : 'status-bad',
-          children: online ? '● برقرار' : '● قطع'
-        })]
-      }), Dom.element("div", {
-        className: "setting-row",
-        children: [Dom.element("span", {
-          children: tr('آدرس و کلید اسکریپت', 'Script URL & key')
-        }), Dom.element("strong", {
-          className: driveUrl.trim() && driveKey.trim() ? 'status-good' : 'status-bad',
-          children: driveUrl.trim() && driveKey.trim() ? '● ثبت شده' : '● وارد نشده'
-        })]
-      }), Dom.element("div", {
-        className: "setting-row",
-        children: [Dom.element("span", {
-          children: tr('وضعیت ذخیره‌سازی ابری', 'Cloud storage status')
-        }), Dom.element("strong", {
-          className: lastSynced ? 'status-good' : 'status-wait',
-          children: lastSynced ? '● ارتباط موفق تأیید شده' : '● هنوز متصل نشده'
-        })]
-      }), Dom.element("div", {
-        className: "setting-row",
-        children: [Dom.element("span", {
-          children: tr('آخرین نتیجه', 'Last result')
-        }), Dom.element("strong", {
-          children: driveStatus
-        })]
-      }), Dom.element("div", {
-        className: "setting-row",
-        children: [Dom.element("span", {
-          children: tr('آخرین همگام‌سازی موفق', 'Last successful sync')
-        }), Dom.element("strong", {
-          children: _helpers.formatSyncStamp(lastSynced)
-        })]
-      })]
-    }), Dom.element("p", {
-      className: "muted",
-      children: "\u0646\u06CC\u0627\u0632\u06CC \u0628\u0647 \u0648\u0631\u0648\u062F \u0628\u0647 \u06AF\u0648\u06AF\u0644 \u0631\u0648\u06CC \u06AF\u0648\u0634\u06CC \u0646\u06CC\u0633\u062A\u061B \u0627\u0637\u0644\u0627\u0639\u0627\u062A \u062F\u0631 Drive \u0647\u0645\u0627\u0646 \u062C\u06CC\u0645\u06CC\u0644\u06CC \u0630\u062E\u06CC\u0631\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F \u06A9\u0647 \u0627\u0633\u06A9\u0631\u06CC\u067E\u062A \u0631\u0627 \u0645\u0646\u062A\u0634\u0631 \u06A9\u0631\u062F\u0647 \u0627\u0633\u062A."
+    }), Dom.element("div",{className:"drive-status-panel",children:[
+      Dom.element("h3",{children:"Google Drive"}),
+      Dom.element("p",{children:props.cacheStatus}),
+      Dom.element("p",{role:"status",children:driveStatus}),
+      Dom.element("p",{children:tr('کلید بازیابی را فقط به شریکت بده. نسخه‌های مشترک در حساب اختصاصی زوج ذخیره می‌شوند. گزارش مراقبت و چرخه‌ها در پشتیبان خصوصی باقی می‌مانند.','Only share the recovery key with your partner. Use a dedicated account. Care logs and cycles remain in private backups.')}),
+      !window.US_GOOGLE_CLIENT_ID&&Dom.element("p",{role:"status",children:tr('مدیر سایت هنوز شناسه گوگل را تنظیم نکرده است. ذخیره آفلاین و پشتیبان محلی فعال‌اند.','Google login is not configured yet. Offline storage and local backup are available.')}),
+      !driveSession&&Dom.element("button",{type:"button",className:"primary-button",disabled:syncing||!online||!window.US_GOOGLE_CLIENT_ID,onClick:props.loginGoogle,children:props.googleReady?tr('ورود با گوگل','Sign in with Google'):tr('آماده‌سازی ورود گوگل','Prepare Google sign-in')}),
+      driveSession&&Dom.element("button",{type:"button",className:"soft-button",disabled:syncing,onClick:props.disconnect,children:tr('پایان نشست گوگل','End Google session')}),
+      Dom.element("button",{type:"button",className:"soft-button",disabled:syncing,onClick:async()=>{try{await window.KimiaLocal.flush();location.reload()}catch(e){setBackupNotice(e.message)}},children:tr('قفل اپ','Lock app')})
+    ]
     }), driveError && Dom.element("p", {
       className: "error-text",
       children: driveError
     }), Dom.element("button", {
       className: "primary-button",
-      disabled: syncing||!driveUrl.trim()||!driveKey.trim(),
+      disabled: syncing||!driveSession,
       onClick: () => void syncWithDrive(true,'download'),
       children: [syncing ? 'در حال همگام‌سازی…' : driveSession ? 'دریافت اطلاعات جدید' : 'اتصال و دریافت اطلاعات', " ", Dom.element(icons.Cloud, {
         size: 16

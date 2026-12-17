@@ -67,3 +67,11 @@
 .pair-confirm{display:flex;gap:10px;align-items:center;text-align:start;font-size:14px;line-height:1.9;margin-block:16px}
 .pair-confirm input{flex:none;width:20px;height:20px}
 .profile-indicator{max-width:42vw;overflow:hidden;text-overflow:ellipsis}
+
+.us-gate label{display:grid;gap:5px;text-align:start;margin:10px 0;font-size:14px}
+.us-gate [hidden]{display:none}
+.us-gate input,.us-gate select{width:100%;min-width:0;padding:9px 12px;box-sizing:border-box;border-radius:12px;border:1px solid #cdbddd;font:inherit;font-size:16px;background:#fff;color:#442c55}
+.us-gate code{display:block;overflow-wrap:anywhere;user-select:all;padding:10px;background:#efe7f8;color:#39234a;border-radius:10px;line-height:1.6}
+.us-gate p{font-size:13px;line-height:1.8}
+.us-gate small{display:block;margin-top:10px}
+.us-gate [role=alert]{color:#943559}

@@ -19,16 +19,15 @@ export function useWorkspace(section, setSection) {
   const profile=pair?.self==='man'?'Ramin':'Kimia'
   const [language,setLanguage] = ViewState.state(()=>local.pref('language')==='en'?'en':'fa')
   const changeLanguage=value=>{if(value==='fa'||value==='en'){local.setPref('language',value);setLanguage(value)}}
-  const [onboardingStep,setOnboardingStep]=ViewState.state(pair?'':'drive')
+  const onboardingStep=pair?'':'names'
   const [data,update] = ViewState.state(() => window.KimiaLoadedState ? drive.preserveRecords(window.KimiaLoadedState,normalizeState(window.KimiaLoadedState)) : normalizeState({ ...initial, ...records }))
   const latest=ViewState.ref(data)
   const lock=ViewState.ref(false)
   const [storageError,setStorageError]=ViewState.state('')
   const [online,setOnline]=ViewState.state(()=>navigator.onLine)
-  const [driveUrl,writeDriveUrl]=ViewState.state(()=>window.KimiaLoadedConnection?.url||local.pref('drive-url')||'')
-  const [driveKey,writeDriveKey]=ViewState.state(()=>window.KimiaLoadedConnection?.key||'')
-  const [rememberKey,setRememberKey]=ViewState.state(()=>Boolean(window.KimiaLoadedConnection))
-  const [driveSession,setDriveSession]=ViewState.state(false)
+  const [driveSession,setDriveSession]=ViewState.state(()=>UsGoogle.active())
+  const [googleReady,setGoogleReady]=ViewState.state(false)
+  const [cacheStatus,setCacheStatus]=ViewState.state(()=>window.usCacheStatus||'')
   const [driveStatus,setDriveStatus]=ViewState.state('هنوز متصل نشده است.')
   const [driveError,setDriveError]=ViewState.state('')
   const [syncing,setSyncing]=ViewState.state(false)
@@ -41,32 +40,49 @@ export function useWorkspace(section, setSection) {
   const [clock,setClock]=ViewState.state(Date.now())
   const [showSyncLog,setShowSyncLog]=ViewState.state(false)
   const [syncLogs,setSyncLogs]=ViewState.state([])
-  function resetConnection(){setDriveSession(false);setAutoUpload(false);setLastSynced(null);setDriveStatus('نیاز به اتصال مجدد');setDriveError('')}
-  function setDriveUrl(value){if(lock.current)return;writeDriveUrl(value);resetConnection()}
-  function setDriveKey(value){if(lock.current)return;writeDriveKey(value);resetConnection()}
-  async function forgetCredential(){if(lock.current)return;try{await local.forgetConnection();window.KimiaLoadedConnection=null;writeDriveKey('');setRememberKey(false);resetConnection()}catch{setDriveError('حذف کلید ذخیره‌شده ناموفق بود.')}}
-  async function reuseOriginalDevice(){if(lock.current)return;try{await local.useOriginalDevice();setSyncNotice('شناسه دستگاه نسخه اصلی بدون تغییر آن کپی شد.')}catch(error){setDriveError(error.message)}}
+  const registration=ViewState.ref(null)
   async function registerPair(payload){
-    if(lock.current||!driveSession||pair)throw Error('اتصال را بررسی کن.')
+    if(lock.current||pair)throw Error('ثبت قبلاً انجام شده است.')
+    const {action,self,names,nonce,confirmed}=payload
+    if(action==='pairStart'){
+      registration.current={self,names,nonce:crypto.randomUUID(),step:1}
+      return registration.current.nonce
+    }
+    const draft=registration.current
+    if(!draft||nonce!==draft.nonce||draft.self!==self||!drive.equal(names,draft.names))throw Error('اطلاعات تأیید نشد.')
+    if(action==='pairVerify'&&draft.step===1){
+      draft.nonce=crypto.randomUUID();draft.step=2
+      return draft.nonce
+    }
+    if(action!=='pairCommit'||draft.step!==2||!confirmed)throw Error('تأیید نهایی لازم است.')
     lock.current=true;setSyncing(true)
     try{
-      const url=drive.endpoint(driveUrl)
-      if(await local.read('drive-binding')!==url)throw Error('اتصال تغییر کرده است.')
-      const reply=await drive.call({url,key:driveKey,deviceId:local.deviceId()},payload)
-      if(payload.action==='pairCommit'){
-        const identity=window.validatePair(reply.identity)
-        if(identity.self!==payload.self||identity.man!==payload.names.man||identity.woman!==payload.names.woman)throw Error('پاسخ ثبت معتبر نیست.')
-        await local.write('locked-pair',{url,identity})
-        location.reload()
-      }else if(typeof reply.nonce!=='string'||!reply.nonce)throw Error('نسخه اسکریپت معتبر نیست.')
-      return reply.nonce
+      const identity=window.validatePair({...names,self,id:crypto.randomUUID()})
+      await local.save(latest.current,{identity})
+      if(UsGoogle.active()){
+        try{
+          const registered=await UsCloud.identity(UsGoogle,local.keys,identity,true)
+          if(!drive.equal(identity,registered))throw Error('ثبت ابری تأیید نشد.')
+          await local.write('cloud-linked',true)
+          const head=await UsCloud.publish(UsGoogle,local,identity,latest.current,null)
+          await local.save(latest.current,{head,baseline:latest.current})
+        }catch(e){window.alert('ثبت محلی انجام شد. برای تکمیل ثبت در تنظیمات دوباره به گوگل وصل شو. '+e.message)}
+      }
+      await local.flush()
+      location.reload()
     }finally{lock.current=false;setSyncing(false)}
   }
+  ViewState.watch(()=>{
+    const fail=()=>setStorageError('ذخیره محلی ناموفق بود. قبل از خروج پشتیبان بگیر.')
+    const cache=()=>setCacheStatus(window.usCacheStatus||'')
+    window.addEventListener('us-storage-error',fail);window.addEventListener('us-cache',cache)
+    return ()=>{window.removeEventListener('us-storage-error',fail);window.removeEventListener('us-cache',cache)}
+  },[])
   function commit(value){
     latest.current=value
     update(value)
     setNeedsSync(true)
-    local.save(value).then(()=>setStorageError('')).catch(()=>setStorageError('ذخیره محلی ناموفق بود. پیش از خروج پشتیبان ZIP بگیر؛ همگام‌سازی متوقف است.'))
+    local.save(value).then(()=>setStorageError('')).catch(()=>setStorageError('ذخیره محلی ناموفق بود. پیش از خروج پشتیبان رمزگذاری‌شده بگیر؛ همگام‌سازی متوقف است.'))
   }
   ViewState.watch(()=>{
     const updateOnline=()=>setOnline(navigator.onLine)
@@ -131,38 +147,6 @@ export function useWorkspace(section, setSection) {
       setSyncNotice('فایل ZIP خصوصی استیکرها ساخته شد.')
     }catch{setSyncNotice('ساخت فایل پشتیبان استیکر ناموفق بود.')}
   }
-  async function blobBase64(blob){
-    const bytes=new Uint8Array(await blob.arrayBuffer());let binary=''
-    for(let i=0;i<bytes.length;i+=32768)binary+=String.fromCharCode(...bytes.subarray(i,i+32768))
-    return btoa(binary)
-  }
-  async function syncStickerBlobs(config,state,upload,remote){
-    const alreadyShared=new Set((remote?.stickerSends||[]).map(x=>x.imageHash))
-    let missing=0
-    const sends=new Map((state.stickerSends||[]).filter(x=>/^[a-f0-9]{64}$/.test(x.imageHash||'')).map(x=>[x.imageHash,x]))
-    for(const [hash,send] of sends){
-      if(upload&&alreadyShared.has(hash))continue
-      try{
-      const localImage=await local.read('sticker:hash:'+hash)
-      if(upload){
-        const has=await drive.call(config,{action:'stickerBlobHas',hash})
-        if(has.data?.exists)continue
-        if(!localImage?.blob||localImage.blob.size>2*1024*1024)throw Error('تصویر همراه یکی از استیکرها آماده آپلود نیست.')
-        await drive.call(config,{action:'stickerBlobPut',hash,mime:localImage.mime,dataBase64:await blobBase64(localImage.blob)})
-      }else{
-        if(localImage){registerImage(localImage,false);continue}
-        const reply=await drive.call(config,{action:'stickerBlobGet',hash})
-        const {mime,dataBase64}=reply.data||{}
-        if(!['image/webp','image/png','image/jpeg','image/gif'].includes(mime)||typeof dataBase64!=='string'||dataBase64.length>Math.ceil(2*1024*1024*4/3)+8)throw Error('تصویر دریافتی نامعتبر')
-        const binary=atob(dataBase64),bytes=Uint8Array.from(binary,x=>x.charCodeAt(0)),blob=new Blob([bytes],{type:mime})
-        if(blob.size>2*1024*1024||await vault().stickerHash(blob)!==hash)throw Error('هش تصویر نامعتبر')
-        const item={hash,mime,blob,size:blob.size}
-        await local.write('sticker:hash:'+hash,item);registerImage(item,false)
-      }
-      }catch(error){if(upload)throw error;missing++}
-    }
-    if(missing)throw Error('برخی تصاویر هنوز دریافت نشده‌اند.')
-  }
   const [moodTab,setMoodTab] = ViewState.state('mine')
   const [periodCycles,writePeriodCycles] = ViewState.state(()=>{
     try{const value=JSON.parse(local.pref('private-period-cycles')||'[]');return Array.isArray(value)?value:[]}catch{return []}
@@ -179,75 +163,80 @@ export function useWorkspace(section, setSection) {
     const next=typeof write==='function'?write(old):write
     if(next!==old)commit(stampChanges(old,next))
   }
+  async function loginGoogle(){
+    if(lock.current)return
+    setDriveError('')
+    try{
+      if(!googleReady){
+        await UsGoogle.prepare()
+        setGoogleReady(true)
+        setDriveStatus('برای انتخاب حساب، ورود با گوگل را بزن.')
+        return
+      }
+      await UsGoogle.login()
+      await syncWithDrive(true,'download')
+    }catch(e){setDriveError(e.message);setDriveSession(false)}
+  }
+  function disconnect(){
+    UsGoogle.logout();setDriveSession(false);setAutoUpload(false)
+    setDriveStatus('نشست محلی گوگل بسته شد.')
+  }
   async function syncWithDrive(showNotice=false,kind='download'){
-    if(lock.current)return false
-    if(!driveUrl.trim()||!driveKey.trim()){setDriveError('آدرس اسکریپت و کلید مخفی را در تنظیمات وارد کن.');return false}
+    if(lock.current||!pair)return false
     const upload=kind==='upload'&&driveSession
     lock.current=true;setSyncing(true);setSyncKind(upload?'upload':'download');setDriveError('')
-    setDriveStatus(upload?'در حال آپلود…':'در حال دریافت…')
     try{
-      const url=drive.endpoint(driveUrl)
-      const binding=await local.read('drive-binding')
-      if(binding&&binding!==url)throw Error('این فضای محلی به اسکریپت دیگری متصل است. برای جلوگیری از ترکیب داده‌ها اتصال متوقف شد.')
-      await local.flush()
-      const snapshot=!pair?latest.current:{...latest.current,presence:{...latest.current.presence,[profile]:new Date().toISOString()}}
-      let received
-      const config={url,key:driveKey,deviceId:local.deviceId(),profile:pair?profile:undefined,pairId:pair?.id}
-      const baseline=binding?await local.read('drive-baseline'):null
-      const result=await drive.sync(config,snapshot,{
-        checkIdentity(value){
-          received=value===null?null:window.validatePair(value)
-          if(pair&&!drive.equal(pair,received))throw Error('مشخصات قفل‌شده تغییر کرده است. همگام‌سازی متوقف شد.')
-        },
-        upload,baseline,backup:local.backup,merge:mergeStates,normalize:normalizeState,
-        beforePush:async (state,remote)=>{
-          await local.assertCurrent()
-          await syncStickerBlobs(config,state,true,remote)
-          await local.assertCurrent()
-        }
-      })
-      const next=drive.preserveRecords(result.state,normalizeState(result.state))
-      await local.save(next,{binding:url,baseline:result.baseline===null?null:normalizeState(result.baseline)})
-      local.setPref('drive-url',url)
-      latest.current=next;update(next);setNeedsSync(!upload&&!drive.equal(next,result.baseline));setStorageError('')
-      setDriveSession(true);setLastSynced(new Date().toISOString());setNextUploadAt(Date.now()+420000)
-      let msg=upload?'اطلاعات با موفقیت آپلود شد.':'اطلاعات Drive دریافت شد؛ برای ارسال تغییرات آپلود را بزن.'
-      try{
-        if(rememberKey&&!window.KimiaLoadedConnection){await local.rememberConnection(url,driveKey);window.KimiaLoadedConnection={url,key:driveKey}}
-        else if(!rememberKey){await local.forgetConnection();window.KimiaLoadedConnection=null}
-        else if(window.KimiaLoadedConnection.key!==driveKey){await local.rememberConnection(url,driveKey);window.KimiaLoadedConnection={url,key:driveKey}}
-      }catch{msg+=' ذخیره امن کلید ممکن نشد.'}
-      if(!pair){
-        if(received){
-          await local.write('locked-pair',{url,identity:received})
-          location.reload()
-        }else setOnboardingStep('names')
-        return true
+      await local.assertCurrent()
+      const linked=await local.read('cloud-linked')
+      let identity=await UsCloud.identity(UsGoogle,local.keys,pair)
+      if(!identity){
+        if(linked||await local.read('cloud-head'))throw Error('مشخصات حساب قبلی پیدا نشد. حساب را بررسی کن.')
+        if(!window.confirm('ثبت یک‌باره نام و نقش هر دو نفر در Drive حساب انتخاب‌شده؟ '+pair.woman+' / '+pair.man))throw Error('اتصال لغو شد.')
+        identity=await UsCloud.identity(UsGoogle,local.keys,pair,true)
       }
-      try{await syncStickerBlobs(config,next,false)}catch{msg+=' برخی تصاویر استیکر هنوز دریافت نشده‌اند.'}
-      setDriveStatus(msg);setSyncLogs(old=>[{ok:true,kind:upload?'upload':'download',at:new Date().toISOString(),message:msg},...old].slice(0,30))
+      if(!drive.equal(identity,pair))throw Error('نقش دستگاه تأیید نشد.')
+      const known=await local.read('cloud-head')
+      const remote=await UsCloud.read(UsGoogle,local.keys,pair,known)
+      const baseline=await local.read('drive-baseline')
+      const snapshot=drive.validate(latest.current)
+      await local.backup(snapshot,remote.data)
+      const clean=value=>drive.preserveRecords(value,drive.validate(normalizeState(value)))
+      const incoming=remote.data?clean(remote.data):null
+      const next=incoming?clean(drive.combine(clean(snapshot),incoming,baseline&&clean(baseline),mergeStates)):clean(snapshot)
+      if(!incoming&&!known&&upload&&!window.confirm('اولین نسخه رمزگذاری‌شده در این حساب ذخیره شود؟'))throw Error('ارسال لغو شد.')
+      for(const image of remote.images){
+        if(!await local.read('sticker:hash:'+image.hash))await local.write('sticker:hash:'+image.hash,image)
+        registerImage(image,false)
+      }
+      let head=remote.head
+      const dirty=!drive.equal(next,incoming)
+      if(upload&&dirty)head=await UsCloud.publish(UsGoogle,local,pair,next,remote.head)
+      await local.save(next,{baseline:upload?next:incoming,head})
+      if(!linked)await local.write('cloud-linked',true)
+      latest.current=next;update(next);setNeedsSync(!upload&&dirty)
+      setDriveSession(true);setLastSynced(new Date().toISOString());setNextUploadAt(Date.now()+420000)
+      const msg=upload?'همگام‌سازی و بررسی نسخه انجام شد.':dirty?'دریافت انجام شد. برای ارسال تغییرات آپلود را بزن.':'داده‌ها به‌روز هستند.'
+      setDriveStatus(msg);setSyncLogs(old=>[{ok:true,kind,at:new Date().toISOString(),message:msg},...old].slice(0,30))
       if(showNotice)setSyncNotice(msg)
       return true
     }catch(error){
-      const msg=error instanceof Error?error.message:'اتصال ناموفق بود.'
-      setDriveError(msg);setDriveStatus('همگام‌سازی ناموفق');setAutoUpload(false)
-      setSyncLogs(old=>[{ok:false,kind,at:new Date().toISOString(),message:msg},...old].slice(0,30))
-      if(showNotice)setSyncNotice(msg)
+      setDriveError(error.message);setDriveStatus('همگام‌سازی متوقف شد.');setAutoUpload(false)
+      if(!UsGoogle.active())setDriveSession(false)
+      if(showNotice)setSyncNotice(error.message)
       return false
     }finally{lock.current=false;setSyncing(false);setSyncKind(null)}
   }
   const syncRef=ViewState.ref(syncWithDrive);syncRef.current=syncWithDrive
-  ViewState.watch(()=>{if(!window.KimiaLoadedConnection||onboardingStep||!navigator.onLine)return;const timer=setTimeout(()=>void syncRef.current(false,'download'),1500);return()=>clearTimeout(timer)},[])
   ViewState.watch(()=>{
-    if(!pair||!driveSession||!driveKey||!online)return
-    const timer=setInterval(()=>{void syncRef.current(false,'download')},300000)
+    if(!pair||!driveSession||!online)return
+    const timer=setInterval(()=>void syncRef.current(false,'download'),300000)
     return()=>clearInterval(timer)
-  },[driveSession,driveKey,online])
+  },[driveSession,online])
   ViewState.watch(()=>{
-    if(!driveSession||!autoUpload||!driveKey||!online)return
-    const timer=setInterval(()=>{void syncRef.current(false,'upload')},420000)
+    if(!driveSession||!autoUpload||!online)return
+    const timer=setInterval(()=>void syncRef.current(false,'upload'),420000)
     return()=>clearInterval(timer)
-  },[driveSession,autoUpload,driveKey,online])
+  },[driveSession,autoUpload,online])
   function download(blob,name){
     const url=URL.createObjectURL(blob),a=document.createElement('a')
     a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
@@ -256,16 +245,35 @@ export function useWorkspace(section, setSection) {
     const data=latest.current
     const privateStickers=await window.KimiaBackup.collectImages(local,data,vault().stickerHash)
     const careLog=local.pref('session:us-care-log-private')
-    download(window.KimiaBackup.create({format:'us-couple-backup',version:window.KimiaAppVersion,createdAt:new Date().toISOString(),data,periodCycles,privateStickers,careLog}),'us-backup-'+new Date().toISOString().slice(0,10)+'.zip')
+    await exportEncrypted({format:'us-private-v2',device:local.deviceId(),pair,data,periodCycles,privateStickers,careLog,
+      head:await local.read('cloud-head'),baseline:await local.read('drive-baseline')},'us-private')
+  }
+  async function exportEncrypted(value,name){
+    const archive=window.KimiaBackup.create({...value,createdAt:new Date().toISOString(),version:window.KimiaAppVersion})
+    const encrypted=await UsVault.seal(local.keys.backup,'backup',await archive.arrayBuffer())
+    const check=await UsAccess.readBackup(encrypted,local.keys)
+    if(!drive.equal(check.data,value.data)||!drive.equal(check.privateStickers,value.privateStickers))throw Error('پشتیبان تأیید نشد.')
+    download(encrypted,name+'-'+new Date().toISOString().slice(0,10)+'.usbackup')
+  }
+  async function exportHourly(){
+    const list=(await local.entries('hourly:')).map(([,v])=>v).sort((a,b)=>b.at-a.at)
+    if(!list.length)throw Error('هنوز نسخه خودکار محلی ساخته نشده است.')
+    for(const item of list){
+      if(!confirm('دریافت اطلاعات مشترک ذخیره‌شده در '+new Date(item.at).toLocaleString('fa-IR')+'؟'))continue
+      const images=await KimiaBackup.collectImages({entries:async()=>[],read:local.read},item.data,UsVault.digest)
+      return exportEncrypted({format:'us-hourly',pair,data:item.data,privateStickers:images},'us-auto')
+    }
   }
   async function exportPreSync(){
     const item=await local.read('before-sync')
-    if(!item)throw Error('هنوز پشتیبان پیش از همگام‌سازی وجود ندارد.')
-    download(window.KimiaBackup.create({format:'us-couple-conflict-backup',version:window.KimiaAppVersion,...item}),'us-before-sync.zip')
+    if(!item)throw Error('هنوز پشتیبانی وجود ندارد.')
+    await exportEncrypted({format:'us-before-sync',pair,data:item.state,remote:item.remote},'us-before-sync')
   }
   async function restoreData(file){
     if(lock.current||!file)return false
-    const parsed=await window.KimiaBackup.read(file)
+    const parsed=file.name.endsWith('.usbackup')?await UsAccess.readBackup(file,local.keys):
+      file.name.endsWith('.us')?await UsCloud.unpack(local.keys,pair,file):await window.KimiaBackup.read(file)
+    if(parsed.pair&&!drive.equal(pair,parsed.pair))throw Error('پشتیبان خصوصی متعلق به این نقش نیست.')
     if(lock.current)return false
     if(!parsed||typeof parsed!=='object')throw Error('فایل پشتیبان نامعتبر است.')
     if(parsed.format==='us-couple-conflict-backup')throw Error('این فایل شامل دو نسخه است؛ برای بازیابی خودکار مناسب نیست.')
@@ -274,7 +282,7 @@ export function useWorkspace(section, setSection) {
     lock.current=true;setSyncing(true)
     try{
       await local.backup(latest.current,incoming)
-      const images=await window.KimiaBackup.unpackImages(parsed.privateStickers,incoming,vault().stickerHash)
+      const images=parsed.images&&file.name.endsWith(".us")?parsed.images:await window.KimiaBackup.unpackImages(parsed.privateStickers,incoming,vault().stickerHash)
       const next=drive.validate(normalizeState(restoreBackup(latest.current,incoming)))
       drive.preserveRecords(latest.current,next)
       drive.preserveRecords(incoming,next)
@@ -298,6 +306,7 @@ export function useWorkspace(section, setSection) {
         writePeriodCycles(restored)
       }
       if(!oldCare&&parsed.careLog&&!local.setPref('session:us-care-log-private',parsed.careLog))throw Error('ذخیره گزارش خصوصی کامل نشد. فایل را نگه دار.')
+      await local.flush()
       return true
     }finally{lock.current=false;setSyncing(false)}
   }
@@ -314,9 +323,9 @@ export function useWorkspace(section, setSection) {
   const props = {
     section,setSection,syncNotice,setSyncNotice,profile,language,changeLanguage,tr,data,setData,setDataRaw:setData,
     sharedTab,setSharedTab,calendarTab,setCalendarTab,loveTab,setLoveTab,moodTab,setMoodTab,
-    periodCycles,setPeriodCycles,online,driveSession,driveUrl,driveKey,lastSynced,syncing,driveStatus,driveError,
-    setDriveKey,setDriveUrl,syncWithDrive,storageError,needsSync,syncKind,autoUpload,setAutoUpload,nextUploadAt,clock,
-    showSyncLog,setShowSyncLog,syncLogs,onboardingStep,registerPair,restoreData,exportData,exportPreSync,rememberKey,setRememberKey,forgetCredential,reuseOriginalDevice,
+    periodCycles,setPeriodCycles,online,driveSession,googleReady,cacheStatus,lastSynced,syncing,driveStatus,driveError,
+    loginGoogle,disconnect,syncWithDrive,storageError,needsSync,syncKind,autoUpload,setAutoUpload,nextUploadAt,clock,
+    showSyncLog,setShowSyncLog,syncLogs,onboardingStep,registerPair,restoreData,exportData,exportPreSync,exportHourly,
     handleVaultImport,handleVaultExport,handleVaultDelete,workDayView,setWorkDayView,openMailbox,setOpenMailbox,vaultUrls,vaultHashUrls,customStickers
   }
   const activity = Kimia.get('tabs/activity/model').useModel(props)

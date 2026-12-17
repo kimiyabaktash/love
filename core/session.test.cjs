@@ -6,7 +6,7 @@ const {join} = require('node:path')
 const vm = require('node:vm')
 
 test('preview records flow between feature actions and the activity feed', async () => {
-  const context = vm.createContext({crypto:require('node:crypto').webcrypto, URL, setTimeout, clearTimeout})
+  const context = vm.createContext({TextEncoder,TextDecoder,crypto:require('node:crypto').webcrypto, URL, setTimeout, clearTimeout})
   context.window = context.self = context
   const run = file => vm.runInContext(readFileSync(join(__dirname,file),'utf8'),context,{filename:file})
   const owner = {values:[],refresh() {},effects:[]}

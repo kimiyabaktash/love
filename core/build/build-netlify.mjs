@@ -1,5 +1,5 @@
 import './sync-version.mjs'
-import { readdirSync, readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync } from 'node:fs'
+import { cpSync, readdirSync, readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync } from 'node:fs'
 import { dirname, join, resolve, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -30,13 +30,13 @@ groups.forEach(({tab,files}, i) => {
   const url = i === 0 ? 'assets/index.css' : 'assets/'+(tab || 'shared-base')+'-'+i+'.css'
   // Artwork URLs are relative to core/styles in source, but the bundle lives in assets/.
   const css = files.map(file => file === join(root,'core/styles/artwork.css')
-    ? read(file).replaceAll('../public/assets/','../core/public/assets/') : read(file)).join('\n')
+    ? read(file).replaceAll('../public/assets/','../core/public/assets/') : read(file).replaceAll('../public/fonts/','../core/public/fonts/')).join('\n')
   writeFileSync(join(out,url),css)
   const attr = tab ? 'data-tab="'+tab+'" data-href' : 'href'
   const boot = tab ? '' : " media=\"print\" data-boot-css onload=\"this.media='all'\" onerror=\"this.dataset.failed='1'\""
   html = html.replace('<!--css:'+i+'-->','  <link rel="stylesheet" '+attr+'="/'+url+'"'+boot+'>')
 })
-html = html.replace('</head>', '  <link rel="manifest" href="/manifest.webmanifest">\n</head>')
+html = html.replace('./core/public/manifest.webmanifest','/manifest.webmanifest')
 // The hosted preview only needs the ES module entry. Leave the local BAT untouched.
 html = html.replace(/<script>[^]*?<\/script>/, '<script type="module" src="/app.js"></script>')
 if (!html.includes('src="/app.js"') || html.includes('/love/')) throw Error('Unexpected entry page')
@@ -54,7 +54,9 @@ function addScript(file) {
   }
 }
 for (const [, path] of html.matchAll(/<script[^>]+src="([^"]+)"/g)) addScript(resolve(root, path.replace(/^\//,'')))
+copy(join(root,'privacy.html'),'privacy.html')
 const assets = join(root, 'core/public')
+cpSync(join(assets,'fonts'),join(out,'core/public/fonts'),{recursive:true})
 copy(join(assets,'icon-192.png'), 'core/public/icon-192.png')
 copy(join(assets, 'infinite-love-exact.webp'), 'core/public/infinite-love-exact.webp')
 // Lazy tab scripts are classic scripts for compatibility with file URLs.
@@ -71,7 +73,7 @@ for (const name of readdirSync(artwork)) {
     copy(file,'core/public/assets/'+name)
   } else if (/^(?:weather|cover|ending)-[a-z0-9-]+\.webp\.b64\.txt$/.test(name)) {
     // Preserve legacy lazy asset paths for other existing consumers.
-    copy(file,'assets/'+name)
+    copy(file,'core/public/assets/'+name)
   }
 }
 const manifest = JSON.parse(read(join(assets, 'manifest.webmanifest')))
@@ -84,3 +86,4 @@ for (const icon of manifest.icons) {
 }
 writeFileSync(join(out,'manifest.webmanifest'), JSON.stringify(manifest, null, 2))
 console.log('Preview built:', groups.length, 'CSS groups and', seen.size, 'scripts')
+await import('./precache.mjs')

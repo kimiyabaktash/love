@@ -7,10 +7,10 @@ export function loadWeatherArt(key) {
   if (loading.has(key)) return;
   loading.set(key, (async () => {
     try {
-      const res = await fetch(`./assets/weather-${key}.webp.b64.txt`, {
+      const res = await fetch(`./core/public/assets/weather-${key}.webp.b64.txt`, {
         cache: 'force-cache'
       });
-      if (!res.ok) return;
+      if (!res.ok) throw Error("Weather art unavailable");
       const b64 = (await res.text()).trim();
       const bin = atob(b64);
       const bytes = new Uint8Array(bin.length);
@@ -21,7 +21,7 @@ export function loadWeatherArt(key) {
       document.documentElement.style.setProperty(`--wx-${key}`, `url(${url})`);
     } catch {
       loading.delete(key);
-      setTimeout(() => loadWeatherArt(key), 4000);
+
     }
   })());
 }

@@ -1,30 +1,6 @@
 window.KimiaOnboarding=function Onboarding(p){
-  const h=Dom.element,t=p.tr
-  if(!p.onboardingStep)return null
-  const input=(label,type,value,set,placeholder)=>h('label',{className:'oauth-field',children:[
-    h('span',{children:label}),h('input',{type,dir:'ltr',value,placeholder,autoComplete:'off',spellCheck:false,disabled:p.syncing,onChange:e=>set(e.target.value)})
-  ]})
-  const button=(label,cls,onClick,disabled=false)=>h('button',{type:'button',className:cls,onClick,disabled,children:label})
-  if(p.onboardingStep==='names')return h(PairForm,{p})
-  return h('div',{className:'profile-welcome-overlay',children:h('section',{
-    className:'profile-welcome-modal onboarding-drive',role:'dialog','aria-modal':'true','aria-labelledby':'native-onboarding-title',
-    children:[
-      h('div',{className:'profile-welcome-heart',children:'☁'}),
-      h('p',{className:'eyebrow',children:t('راه‌اندازی فضای دونفره','SET UP YOUR SHARED SPACE')}),
-      h('h2',{id:'native-onboarding-title',children:t('اتصال به Google Drive','Connect Google Drive')}),
-      h('p',{children:t('آدرس اسکریپت و کلید مخفی را وارد کن. ابتدا فقط اطلاعات دریافت می‌شود. برای حفظ اتصال می‌توانی ذخیره رمزگذاری‌شده کلید در این دستگاه را انتخاب کنی.','Enter your script URL and secret key. The first sync only downloads. You may choose encrypted storage of the key on this device.')}),
-      input(t('آدرس اسکریپت','Script URL'),'url',p.driveUrl,p.setDriveUrl,'https://script.google.com/macros/s/.../exec'),
-      input(t('کلید مخفی','Secret key'),'password',p.driveKey,p.setDriveKey),
-      h('label',{className:'auto-upload-toggle',children:[h('input',{type:'checkbox',checked:p.rememberKey,disabled:p.syncing,onChange:e=>p.setRememberKey(e.target.checked)}),t('کلید در این دستگاه ذخیره شود','Remember key on this device')]}),
-      button(t('استفاده از شناسه دستگاه نسخه اصلی','Reuse original device ID'),'soft-button',p.reuseOriginalDevice,p.syncing),
-      p.driveError&&h('p',{className:'error-text',role:'alert',children:p.driveError}),
-      h('div',{className:'onboarding-actions',children:[
-        button(p.syncing?t('در حال اتصال…','Connecting…'):t('اتصال و ورود','Connect & continue'),'primary-button',()=>p.syncWithDrive(true,'download'),p.syncing||!p.driveUrl.trim()||!p.driveKey.trim()),
-      ]})
-    ]
-  })})
+  return p.onboardingStep?Dom.element(PairForm,{p}):null
 }
-
 function cleanPairName(value){
   if(typeof value!=='string')return ''
   const name=value.normalize('NFC').trim().replace(/ +/g,' ')
@@ -33,7 +9,7 @@ function cleanPairName(value){
 window.validatePair=function(value){
   if(!value||!['woman','man'].includes(value.self)||typeof value.id!=='string'||!value.id||
      !cleanPairName(value.woman)||!cleanPairName(value.man))
-    throw Error('نسخهٔ جدید Apps Script را منتشر کن و دوباره متصل شو.')
+    throw Error('مشخصات ثبت‌شده معتبر نیست.')
   return Object.freeze({id:value.id,self:value.self,woman:value.woman,man:value.man})
 }
 
