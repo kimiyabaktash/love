@@ -60,7 +60,7 @@ export function SyncArrowsIcon({
     })]
   });
 }
-const APP_VERSION = '1.0.361.1';
+const APP_VERSION = '1.0.361.2';
 export function Shell({
   section,
   setSection,

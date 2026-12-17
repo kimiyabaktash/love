@@ -1,4 +1,4 @@
-import { readdirSync, appendFileSync, readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync } from 'node:fs'
+import { readdirSync, readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync } from 'node:fs'
 import { dirname, join, resolve, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -27,7 +27,10 @@ if (!groups.length) throw Error('Missing styles')
 mkdirSync(join(out,'assets'))
 groups.forEach(({tab,files}, i) => {
   const url = i === 0 ? 'assets/index.css' : 'assets/'+(tab || 'shared-base')+'-'+i+'.css'
-  writeFileSync(join(out,url),files.map(read).join('\n'))
+  // Artwork URLs are relative to core/styles in source, but the bundle lives in assets/.
+  const css = files.map(file => file === join(root,'core/styles/artwork.css')
+    ? read(file).replaceAll('../public/assets/','../core/public/assets/') : read(file)).join('\n')
+  writeFileSync(join(out,url),css)
   const attr = tab ? 'data-tab="'+tab+'" data-href' : 'href'
   html = html.replace('<!--css:'+i+'-->','  <link rel="stylesheet" '+attr+'="/'+url+'">')
 })
@@ -59,19 +62,16 @@ for (const dir of readdirSync(join(root,'tabs'))) {
   }
 }
 const artwork = join(assets,'assets')
-const banners = {}
+// Keep the same artwork layout as GitHub Pages and local file execution.
 for (const name of readdirSync(artwork)) {
-  if (!/^(?:weather-|header-|season-|cover-|ending-|food-love-header)[a-z0-9-]*\.webp\.b64\.txt$/.test(name)) continue
   const file = join(artwork,name)
-  if (/^(weather|cover|ending)-/.test(name)) copy(file,'assets/'+name)
-  else {
-    const key = name.split('.')[0]
-    const url = 'assets/'+key+'.webp'
-    writeFileSync(join(out,url),Buffer.from(read(file).trim(),'base64'))
-    banners[key] = 'url("/'+url+'")'
+  if (/^(?:header-|home-love-header|season-|food-love-header|cover-|ending-)[a-z0-9-]*\.webp$/.test(name)) {
+    copy(file,'core/public/assets/'+name)
+  } else if (/^(?:weather|cover|ending)-[a-z0-9-]+\.webp\.b64\.txt$/.test(name)) {
+    // Preserve legacy lazy asset paths for other existing consumers.
+    copy(file,'assets/'+name)
   }
 }
-appendFileSync(join(out,'assets/index.css'),'\n:root{'+Object.entries(banners).map(([key,value])=>'--hdr-'+key+':'+value).join(';')+'}\n')
 const manifest = JSON.parse(read(join(assets, 'manifest.webmanifest')))
 Object.assign(manifest, {id:'/', scope:'/', start_url:'/'})
 for (const icon of manifest.icons) {

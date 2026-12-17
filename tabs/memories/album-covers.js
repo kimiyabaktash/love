@@ -4,8 +4,8 @@ Kimia.define("tabs/memories/album-covers", (exports, get, session) => {
 exports.albumEndingOf = exports.albumCoverOf = exports.DEFAULT_ALBUM_COVER = exports.ALBUM_ENDINGS = exports.ALBUM_COVERS = void 0;
 exports.loadAlbumCover = loadAlbumCover;
 exports.loadAlbumEnding = loadAlbumEnding;
-// Watercolor album covers, lazy base64 text like the header banners
-// so boot stays light; only covers actually shown are fetched.
+// Watercolor album covers: shared artwork.css supplies relative WebP URLs.
+// Browsers request the images only when used by a background-image.
 const ALBUM_COVERS = exports.ALBUM_COVERS = [{
   id: 'shiraz-garden',
   fa: 'باغ شیراز',
@@ -90,26 +90,8 @@ const ALBUM_COVERS = exports.ALBUM_COVERS = [{
 const DEFAULT_ALBUM_COVER = exports.DEFAULT_ALBUM_COVER = 'shiraz-garden';
 const albumCoverOf = value => value === 'setar' || value === 'tar' || value === 'music-all' ? 'music-trio' : ALBUM_COVERS.some(c => c.id === value) ? value : DEFAULT_ALBUM_COVER;
 exports.albumCoverOf = albumCoverOf;
-const loading = new Map();
-function loadAlbumCover(id) {
-  const cover = albumCoverOf(id);
-  if (loading.has(cover)) return;
-  loading.set(cover, (async () => {
-    try {
-      const res = await fetch(`./assets/cover-${cover}.webp.b64.txt`, {
-        cache: 'force-cache'
-      });
-      if (!res.ok) return;
-      const bin = atob((await res.text()).trim());
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      const url = URL.createObjectURL(new Blob([bytes], {
-        type: 'image/webp'
-      }));
-      document.documentElement.style.setProperty(`--cover-${cover}`, `url(${url})`);
-    } catch {/* gradient fallback stays */}
-  })());
-}
+// Existing callers can retain the loading hooks; CSS handles image loading.
+function loadAlbumCover(_id) {}
 const ALBUM_ENDINGS = exports.ALBUM_ENDINGS = [{
   id: 'back-cover',
   fa: 'پشت جلد',
@@ -125,26 +107,6 @@ const ALBUM_ENDINGS = exports.ALBUM_ENDINGS = [{
 }];
 const albumEndingOf = value => ALBUM_ENDINGS.some(e => e.id === value) ? value : 'back-cover';
 exports.albumEndingOf = albumEndingOf;
-const endingLoading = new Set();
-function loadAlbumEnding(id) {
-  const ending = albumEndingOf(id);
-  if (ending === 'back-cover' || endingLoading.has(ending)) return;
-  endingLoading.add(ending);
-  void (async () => {
-    try {
-      const res = await fetch(`./assets/ending-${ending}.webp.b64.txt`, {
-        cache: 'force-cache'
-      });
-      if (!res.ok) return;
-      const bin = atob((await res.text()).trim());
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      const url = URL.createObjectURL(new Blob([bytes], {
-        type: 'image/webp'
-      }));
-      document.documentElement.style.setProperty(`--ending-${ending}`, `url(${url})`);
-    } catch {/* gradient fallback stays */}
-  })();
-}
+function loadAlbumEnding(_id) {}
 
 })
