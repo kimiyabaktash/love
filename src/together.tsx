@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
-import type { LocalState, LongingEnvelope, SilentMoment } from './types'
+import type { LocalState, LongingEnvelope } from './types'
 import { moonPhase } from './sky-love'
 
-// 1.0.347.0 — held proposals 11, 12, 13:
-// 11 «کنار هم، حتی در سکوت» in حال دل ما — one tap, no reply required.
+// 1.0.347.0 — held proposals 12, 13 (11 «کنار هم، حتی در سکوت» was
+// removed in 1.0.348.0 at Kimiya's request; old silentMoments records are
+// dropped in normalization/sync-merge and never shown again).
 // 12 «پاکت‌های دلتنگی ما» in نامه و دلنوشته — sealed until opened; opening
 //    one adds a star to آسمان عشق.
 // 13 «آسمان امشب ما» in آسمان عشق — their shared decorative sky with an
@@ -20,49 +21,8 @@ const nameOf = (p: Person, fa: boolean) => p === 'Kimia' ? (fa ? 'کیمیا' : 
 const heartOf = (p: Person) => p === 'Kimia' ? '🩷' : '🩵'
 const whenText = (iso: string, fa: boolean) => new Intl.DateTimeFormat(fa ? 'fa-IR' : 'en-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(iso))
 
-export const latestSilentFromPartner = (moments: SilentMoment[] | undefined, profile: Person) =>
-  (moments ?? []).filter(m => m.author !== profile).slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0] ?? null
 export const openedEnvelopeStars = (envelopes: LongingEnvelope[] | undefined) =>
   (envelopes ?? []).filter(e => e.openedAt).slice().sort((a, b) => (a.openedAt ?? '').localeCompare(b.openedAt ?? ''))
-
-export function SilentTogetherCard({ data, profile, language, update }: Props) {
-  const fa = language === 'fa'
-  const tr = (a: string, b: string) => fa ? a : b
-  const [notice, setNotice] = useState('')
-  const moments = (data.silentMoments ?? []).slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-  const latestPartner = latestSilentFromPartner(data.silentMoments, profile)
-  const partner = partnerOf(profile)
-
-  const send = () => {
-    update(old => ({ ...old, silentMoments: [{ id: crypto.randomUUID(), author: profile, createdAt: new Date().toISOString() }, ...(old.silentMoments ?? [])] }))
-    setNotice(tr('بی‌صدا کنارش نشستی 💗 وقتی گوشی‌اش همگام شود، همین کارت را می‌بیند؛ جوابی لازم نیست.', 'You sat beside them quietly 💗 They will see this card when their phone syncs; no reply needed.'))
-  }
-  const heartBack = (moment: SilentMoment) => {
-    update(old => ({ ...old, silentMoments: (old.silentMoments ?? []).map(m => m.id === moment.id ? { ...m, heartBackBy: profile, heartBackAt: new Date().toISOString() } : m) }))
-  }
-
-  return <section className="tg-silent" aria-label={tr('کنار هم، حتی در سکوت', 'Together, even in silence')}>
-    <h4>🤍 {tr('کنار هم، حتی در سکوت', 'Together, even in silence')}</h4>
-    {latestPartner
-      ? <div className={'tg-silent-partner ' + (latestPartner.author === 'Kimia' ? 'is-kimia' : 'is-ramin')}>
-          <p>{heartOf(latestPartner.author)} <b>{nameOf(latestPartner.author, fa)}</b> {tr('همین حالا بی‌صدا کنارته', 'is quietly beside you right now')}</p>
-          <small>{whenText(latestPartner.createdAt, fa)} · {tr('جوابی لازم نیست؛ فقط بدان کنارته 💗', 'No reply needed; just know they are here 💗')}</small>
-          {latestPartner.heartBackBy === profile
-            ? <p className="tg-heart-done">💗 {tr('قلبت رسید', 'Your heart reached them')}</p>
-            : <button type="button" className="soft-button" onClick={() => heartBack(latestPartner)}>💗 {tr('یک قلب برگردانم', 'Send a heart back')}</button>}
-        </div>
-      : <p className="tg-empty">{tr('هنوز لحظه‌ی سکوتی نرسیده؛ اولینش را تو بفرست 🤍', 'No silent moment yet; send the first one 🤍')}</p>}
-    <button type="button" className="primary-button tg-silent-send" onClick={send}>🤍 {tr('کنارتم، حتی در سکوت', 'I’m beside you, even in silence')}</button>
-    {notice && <p className="tg-notice" role="status">{notice}</p>}
-    {moments.length > 0 && <details className="tg-history"><summary>{tr('لحظه‌های سکوت اخیر', 'Recent silent moments')}</summary>
-      <ul>{moments.slice(0, 8).map(m => <li key={m.id}>
-        <span>{heartOf(m.author)} {nameOf(m.author, fa)} {tr('بی‌صدا کنار', 'quietly beside')} {nameOf(partnerOf(m.author), fa)} {tr('نشست', '')}{m.heartBackBy ? ' · 💗' : ''}</span>
-        <small>{whenText(m.createdAt, fa)}</small>
-      </li>)}</ul>
-    </details>}
-    <span hidden>{partner}</span>
-  </section>
-}
 
 export function LongingEnvelopes({ data, profile, language, update }: Props) {
   const fa = language === 'fa'

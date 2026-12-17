@@ -24,7 +24,7 @@ import SkyLove, { SkyHomeCard } from './SkyLove'
 import DailyTasksCard from './daily-tasks'
 import TimeConvertCard from './time-convert'
 import SharedBudgets from './shared-budgets'
-import { SilentTogetherCard, LongingEnvelopes } from './together'
+import { LongingEnvelopes } from './together'
 import { formatDualDate } from './date-calendar'
 import { createBackupZip, readBackupFile } from './backup'
 import { StickerScriptUpgradeError, stickerSyncTransport, syncSharedData } from './google-drive'
@@ -1714,7 +1714,6 @@ export default function App() {
       {!isKimia && (careShare?.shareMood && careShare.log && careShare.log.date===careToday
         ? <div className="care-card"><h4>{tr('حال امروز کیمیا 🩷','Kimia today 🩷')}</h4>{careLogFeelings(careShare.log).length>0&&<p>{careLogFeelings(careShare.log).join('، ')}</p>}{careShare.log.energy&&<p>{tr('انرژی: ','Energy: ')}{careShare.log.energy}</p>}{careLogHelps(careShare.log).length>0&&<p>{tr('به او انرژی می‌دهد: ','Energizes her: ')}{careLogHelps(careShare.log).join('، ')}</p>}{careShare.log.wish&&<p>{tr('دوست دارد: ','She would love: ')}{careShare.log.wish}</p>}</div>
         : <div className="care-card"><h4>{tr('حال امروز کیمیا 🩷','Kimia today 🩷')}</h4><p>{tr('وقتی کیمیا اجازه‌ی نمایش حال امروزش را بدهد، اینجا دیده می‌شود 💗','When Kimia allows sharing today’s feelings, they will appear here 💗')}</p></div>)}
-      <SilentTogetherCard data={data} profile={profile} language={language} update={setData}/>
       {moodTab==='mine' && <div className="mood-tab-panel">
         <div className="personal-mood-grid mood-top-grid">{(()=>{const owner=profile;const latest=moodRecords.filter(m=>m.owner===owner).sort((a,b)=>String(b.createdAt??'').localeCompare(String(a.createdAt??'')))[0];const todayKey=localDateKey(new Date());const checkedToday=moodRecords.some(m=>m.owner===owner&&localDateKey(new Date(m.createdAt))===todayKey);const color=owner==='Kimia'?'kimia':'ramin';return <article className={'personal-mood-card '+color+' mood-own-card'}>
           <div className="personal-mood-head"><span className="person-dot"/><strong>{tr('حال من','My mood')}</strong><small>{latest?formatMoodDate(latest.createdAt,language):tr('هنوز ثبت نشده','No check-in yet')}</small></div>

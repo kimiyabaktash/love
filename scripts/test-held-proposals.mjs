@@ -78,17 +78,21 @@ assert.deepEqual(normB.fhsaGoal.goal, 8000)
 assert.match(app, /<SharedBudgets data=\{data\}/)
 console.log('held proposals release B tests passed')
 
-// Release C (11, 12, 13, 14): silent moments, sealed envelopes + stars,
-// tonight sky honesty, tab order.
+// Release C (12, 13, 14): sealed envelopes + stars, tonight sky honesty,
+// tab order. Item 11 «کنار هم، حتی در سکوت» was removed in 1.0.348.0 at
+// Kimiya's request: no card/UI/logic, and old silentMoments records in
+// stored/synced data are dropped safely without resurrecting anything.
 const tg = await bundle('src/together.tsx', 'together.mjs')
-const moments = [
-  { id: 'm1', author: 'Kimia', createdAt: '2026-12-17T10:00:00.000Z' },
-  { id: 'm2', author: 'Ramin', createdAt: '2026-12-17T11:00:00.000Z' },
-  { id: 'm3', author: 'Kimia', createdAt: '2026-12-17T12:00:00.000Z' },
-]
-assert.equal(tg.latestSilentFromPartner(moments, 'Ramin').id, 'm3')
-assert.equal(tg.latestSilentFromPartner(moments, 'Kimia').id, 'm2')
-assert.equal(tg.latestSilentFromPartner([], 'Kimia'), null)
+assert.equal(tg.SilentTogetherCard, undefined)
+assert.equal(tg.latestSilentFromPartner, undefined)
+assert.doesNotMatch(app, /SilentTogetherCard|کنار هم، حتی در سکوت|کنارتم، حتی در سکوت/)
+const tgCss = readFileSync('src/together.css', 'utf8')
+assert.doesNotMatch(tgCss, /tg-silent|tg-history|tg-heart-done/)
+const withOldSilence = norm.normalizeState({ moods: [], dreams: [], memories: [], silentMoments: [{ id: 'm1', author: 'Kimia', createdAt: '2026-12-17T10:00:00.000Z' }, 'junk', null] })
+assert.equal(withOldSilence.silentMoments, undefined)
+const sm = await bundle('src/sync-merge.ts', 'sync-merge.mjs')
+const mergedOld = sm.mergeStates({ moods: [], dreams: [], memories: [] }, { moods: [], dreams: [], memories: [], silentMoments: [{ id: 'm1', author: 'Ramin', createdAt: '2026-12-17T11:00:00.000Z' }] })
+assert.equal(mergedOld.silentMoments, undefined)
 const envelopes = [
   { id: 'e1', title: 'بسته', body: 'متن پنهان', author: 'Kimia', createdAt: '2026-12-17T10:00:00.000Z' },
   { id: 'e2', title: 'بازشده', body: 'متن', author: 'Ramin', createdAt: '2026-12-16T10:00:00.000Z', openedAt: '2026-12-17T09:00:00.000Z', openedBy: 'Kimia' },
@@ -98,7 +102,6 @@ const tgSource = readFileSync('src/together.tsx', 'utf8')
 assert.match(tgSource, /متنش تا بازش نکنی دیده نمی‌شود/)
 assert.match(tgSource, /نه پیش‌بینی واقعی شفق یا هوا/)
 assert.match(tgSource, /روشنایی ماه تقریبی/)
-assert.match(app, /<SilentTogetherCard data=\{data\}/)
 assert.match(app, /<LongingEnvelopes data=\{data\}/)
 const skySource = readFileSync('src/SkyLove.tsx', 'utf8')
 assert.match(skySource, /<TonightSky data=\{data\}/)
@@ -106,4 +109,4 @@ assert.match(skySource, /<TonightSky data=\{data\}/)
 const navBlock = app.slice(app.indexOf('const nav = ['), app.indexOf('const allActivities'))
 const navIds = [...navBlock.matchAll(/id: '(\w+)' as const/g)].map(m => m[1])
 assert.deepEqual(navIds, ['home', 'mood', 'dates', 'shared', 'memories', 'sky', 'money', 'love', 'music', 'dreams', 'fun', 'settings'])
-console.log('held proposals release C tests passed')
+console.log('held proposals release C tests passed (silence section removed)')

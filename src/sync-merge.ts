@@ -14,7 +14,8 @@ type Keyed = { id: string }
 type Rec = Record<string, unknown>
 type Nested = Record<string, Record<string, number>>
 
-const SKIP = new Set(['syncMeta', 'lastSyncedAt', 'quizResponses'])
+// silentMoments: removed feature (1.0.348.0) — never merge/resurrect old records.
+const SKIP = new Set(['syncMeta', 'lastSyncedAt', 'quizResponses', 'silentMoments'])
 const LEGACY_TOMBSTONES: Record<string, string> = { dreams: 'deletedDreamIds', memories: 'deletedMemoryIds', events: 'deletedEventIds', music: 'deletedMusicIds', albums: 'deletedAlbumIds' }
 
 export function isKeyedArray(value: unknown): value is Keyed[] {
