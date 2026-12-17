@@ -55,18 +55,32 @@ const occurrenceFrom = (
   occurrenceDate: string,
   dateKey: string,
   exception?: WorkRecurrenceException,
-): WorkEvent => ({
-  ...event,
-  date: dateKey,
-  occurrenceDate,
-  recurrence,
-  startTime: exception?.startTime || event.startTime,
-  endTime: exception?.endTime || event.endTime,
-  note: exception?.note || event.note,
-  timeZone: exception?.timeZone || event.timeZone,
-  startAt: undefined,
-  endAt: undefined,
-})
+): WorkEvent => {
+  const moved = occurrenceDate !== dateKey
+  const changed = Boolean(exception && (
+    (exception.startTime && exception.startTime !== event.startTime) ||
+    (exception.endTime && exception.endTime !== event.endTime) ||
+    (exception.note && exception.note !== event.note) ||
+    (exception.timeZone && exception.timeZone !== event.timeZone)
+  ))
+  return {
+    ...event,
+    date: dateKey,
+    occurrenceDate,
+    recurrence,
+    startTime: exception?.startTime || event.startTime,
+    endTime: exception?.endTime || event.endTime,
+    note: exception?.note || event.note,
+    timeZone: exception?.timeZone || event.timeZone,
+    startAt: undefined,
+    endAt: undefined,
+    occurrenceException: moved
+      ? { kind: 'moved', fromDate: occurrenceDate, toDate: dateKey }
+      : changed
+        ? { kind: 'changed', fromDate: occurrenceDate, toDate: dateKey }
+        : undefined,
+  }
+}
 
 /**
  * Expand one stored work record for one calendar date. A weekly series is a
@@ -111,7 +125,7 @@ export function workOccurrence(event: WorkEvent, dateKey: string): WorkEvent | n
 
 export function workOccurrencesOn(events: WorkEvent[] | undefined, dateKey: string): WorkEvent[] {
   const seen = new Set<string>()
-  return (events ?? [])
+  const expanded = (events ?? [])
     .flatMap((event) => workOccurrencesForEvent(event, dateKey))
     .filter((event) => {
       const key = `${event.id}:${event.occurrenceDate ?? event.date}`
@@ -119,7 +133,46 @@ export function workOccurrencesOn(events: WorkEvent[] | undefined, dateKey: stri
       seen.add(key)
       return true
     })
+  // One card per program: an identical one-off copy of a recurring program
+  // on the same day (same owner, note and times) is the same session, so it
+  // merges into the fixed program's card as this week's exception instead
+  // of showing a duplicate card.
+  const byProgram = new Map<string, WorkEvent>()
+  for (const event of expanded) {
+    const key = [event.owner, event.note.trim(), event.startTime, event.endTime, event.timeZone ?? ''].join('|')
+    const existing = byProgram.get(key)
+    if (!existing) { byProgram.set(key, event); continue }
+    const keep = existing.recurrence ? existing : event.recurrence ? event : existing
+    const drop = keep === existing ? event : existing
+    byProgram.set(key, keep.recurrence && !keep.occurrenceException
+      ? { ...keep, occurrenceException: { kind: 'merged', fromDate: drop.occurrenceDate ?? drop.date, toDate: dateKey } }
+      : keep)
+  }
+  return [...byProgram.values()]
     .sort((a, b) => a.startTime.localeCompare(b.startTime) || a.id.localeCompare(b.id))
+}
+
+/**
+ * Occurrences whose exception moved them AWAY from this date. These are not
+ * that day's programs; the UI shows only a small "moved this week" note so
+ * the empty original day is explained.
+ */
+export function workMovedAwayOn(events: WorkEvent[] | undefined, dateKey: string): WorkEvent[] {
+  if (!isWorkDateKey(dateKey)) return []
+  const results: WorkEvent[] = []
+  for (const event of events ?? []) {
+    const recurrence = normalizeWorkRecurrence(event.recurrence, event.date)
+    if (!recurrence) continue
+    const exception = recurrence.exceptions?.[dateKey]
+    if (exception && !exception.skipped && exception.movedTo && exception.movedTo !== dateKey) {
+      results.push({
+        ...occurrenceFrom(event, recurrence, dateKey, exception.movedTo, exception),
+        date: dateKey,
+        occurrenceException: { kind: 'moved', fromDate: dateKey, toDate: exception.movedTo },
+      })
+    }
+  }
+  return results.sort((a, b) => a.startTime.localeCompare(b.startTime) || a.id.localeCompare(b.id))
 }
 
 const sameWeekdays = (a: number[], b: number[]) =>

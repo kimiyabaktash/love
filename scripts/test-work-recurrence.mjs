@@ -9,7 +9,7 @@ const out = mkdtempSync(join(tmpdir(), 'work-recurrence-test-'))
 execFileSync(join(process.cwd(), 'node_modules/.bin/tsc'),
   ['src/work-recurrence.ts', '--module', 'esnext', '--moduleResolution', 'bundler', '--target', 'es2022', '--outDir', out],
   { stdio: 'inherit' })
-const { workOccurrence, workOccurrencesOn, editWorkEvent, deleteWorkEvent } =
+const { workOccurrence, workOccurrencesOn, workMovedAwayOn, editWorkEvent, deleteWorkEvent } =
   await import(join(out, 'work-recurrence.js'))
 
 // Monday 2026-12-14, no end date: must appear in later Gregorian and
@@ -157,7 +157,34 @@ assert.ok(workOccurrence(singleMoved[0], '2026-12-20'))
 // from Edit in a meeting menu; save/cancel close it again.
 assert.ok(appSource.includes('const [workFormOpen, setWorkFormOpen] = useState(false)'), 'work form closed by default')
 assert.ok(appSource.includes('work-form-open-button') && appSource.includes('ثبت برنامه‌ی تازه'), 'open button for the work form')
-assert.ok(appSource.includes('{workFormOpen&&<div className="work-event-form"'), 'form renders only when opened')
+assert.ok(appSource.includes('work-form-collapse') && compactCss.includes('grid-template-rows:0fr') && compactCss.includes('prefers-reduced-motion'), 'form slides open/closed, reduced motion respected')
 assert.ok(appSource.includes('setWorkFormOpen(true)') && appSource.includes('setWorkFormOpen(false)'), 'edit opens, save/cancel closes')
 assert.ok(compactCss.includes('.work-form-open-button'), 'open button styled readable')
 console.log('work exception-move + closed-form tests passed')
+
+// 1.0.340.0 — exception inside the fixed card: a moved occurrence is ONE
+// card carrying exception info; the original day only gets a moved note.
+const mondayClass = { ...series, id: 'monday-class', date: '2026-12-14',
+  recurrence: { weekdays: [1], exceptions: { '2026-12-21': { movedTo: '2026-12-22' } } } }
+const tuesdayCards = workOccurrencesOn([mondayClass], '2026-12-22')
+assert.equal(tuesdayCards.length, 1, 'moved occurrence yields exactly one card')
+assert.equal(tuesdayCards[0].occurrenceException?.kind, 'moved')
+assert.equal(tuesdayCards[0].occurrenceException?.fromDate, '2026-12-21')
+assert.equal(tuesdayCards[0].occurrenceException?.toDate, '2026-12-22')
+assert.equal(workOccurrencesOn([mondayClass], '2026-12-21').length, 0, 'original day has no program card')
+const awayNotes = workMovedAwayOn([mondayClass], '2026-12-21')
+assert.equal(awayNotes.length, 1, 'original day gets a moved-away note')
+assert.equal(awayNotes[0].occurrenceException?.toDate, '2026-12-22')
+assert.equal(workOccurrencesOn([mondayClass], '2026-12-28')[0].occurrenceException, undefined, 'next week back to normal')
+// Time-only exception also rides inside the same card.
+const timeChanged = { ...series, id: 'time-changed',
+  recurrence: { weekdays: [1], exceptions: { '2026-12-21': { startTime: '17:00', endTime: '19:00' } } } }
+assert.equal(workOccurrencesOn([timeChanged], '2026-12-21')[0].occurrenceException?.kind, 'changed')
+// Identical one-off copy merges into the fixed card instead of duplicating.
+const duplicateCopy = { ...series, id: 'manual-copy', recurrence: undefined }
+const mergedCards = workOccurrencesOn([series, duplicateCopy], '2026-12-14')
+assert.equal(mergedCards.length, 1, 'identical copy does not duplicate the card')
+assert.equal(mergedCards[0].occurrenceException?.kind, 'merged')
+assert.ok(appSource.includes('work-exception-strip') && appSource.includes('استثنای این هفته'), 'exception strip rendered inside card')
+assert.ok(compactCss.includes('#F0FDFA') && compactCss.includes('#115E59'), 'teal exception strip, no pink in work theme')
+console.log('work exception-inside-card tests passed')
