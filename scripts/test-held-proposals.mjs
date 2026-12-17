@@ -194,7 +194,12 @@ const envelopes = [
 ]
 assert.deepEqual(tg.openedEnvelopeStars(envelopes).map(e => e.id), ['e2'])
 const tgSource = readFileSync('src/together.tsx', 'utf8')
-assert.match(tgSource, /متنش تا بازش نکنی دیده نمی‌شود/)
+// 1.0.354.0 compact صندوق دلتنگی: sealed body renders only after opening
+// (expanded opened line), sent packet shows the sealed-waiting line, and
+// the long explanation is gone.
+assert.match(tgSource, /مهر شده، منتظر باز شدن/)
+assert.match(tgSource, /tg-envelope-line/)
+assert.doesNotMatch(tgSource, /برای لحظه‌ای که دلتنگ هم می‌شویم؛ پاکت بسته می‌ماند/)
 // 1.0.353.0: decorative aurora/moon text deduped out of TonightSky;
 // real Kp aurora + moon now live in the moon card (sky-love tests).
 assert.doesNotMatch(tgSource, /نه پیش‌بینی واقعی شفق یا هوا|روشنایی ماه تقریبی/)

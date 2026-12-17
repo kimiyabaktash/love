@@ -1,8 +1,9 @@
 import { ENVELOPE_EVERYDAY, ENVELOPE_FUTURE, ENVELOPE_KIMIA, ENVELOPE_RAMIN } from './envelope-assets'
-import { letterAuthorMatches, letterCounts as countLetters, otherProfile as partnerOf, type LetterAuthorFilter } from './letters-filter'
+import { letterMailboxOf, mailboxCounts, type LetterMailbox } from './letters-filter'
 import { ENVELOPE_MODELS, envelopeModelById } from './envelope-models'
 import { LETTER_ROSE_TL } from './letter-sheet-ornaments'
-import { HAFEZ_FALS, dailyHafezIndex } from './hafez-fal'
+import { HAFEZ_FALS, dailyHafezIndex, tehranDateKey } from './hafez-fal'
+import { dedupeFalRecords, makeFalRecord } from './fal-records'
 import { HAFEZ_ORNAMENTS } from './hafez-ornaments'
 import { STICKERS, stickerById, type StickerDef } from './sticker-manifest'
 import { applyStickerManifest, deleteVaultSticker, exportStickerPack, importStickerImages, importStickerPack, loadVault, localStickerSyncData, saveSyncedSticker } from './sticker-vault'
@@ -344,7 +345,6 @@ export default function App() {
     // Daily poem is derived only from the Tehran calendar date, never device-local storage.
     setQuoteIndex(dailyHafezIndex(new Date()))
   }, [])
-  const [savedFortunes, setSavedFortunes] = useState<number[]>([])
   const [loveTab, setLoveTab] = useState<'cards'|'gift'|'vault'>('cards')
   const [builderOpen, setBuilderOpen] = useState(false)
   const [builderOwner, setBuilderOwner] = useState<StickerSection>(() => defaultStickerSection(profile))
@@ -599,8 +599,9 @@ export default function App() {
   const [tripTitle,setTripTitle]=useState(''); const [tripDestination,setTripDestination]=useState(''); const [tripDates,setTripDates]=useState(''); const [tripStartDate,setTripStartDate]=useState(''); const [tripEndDate,setTripEndDate]=useState(''); const [tripChecklist,setTripChecklist]=useState(''); const [tripExperiences,setTripExperiences]=useState(''); const [tripBudget,setTripBudget]=useState(''); const [tripCurrency,setTripCurrency]=useState<'تومان'|'CAD'|'USD'>('CAD')
   const [tasteTab,setTasteTab]=useState<'music'|'فیلم'|'سریال'|'کتاب'>('music')
   const [mediaTitle,setMediaTitle]=useState(''); const [mediaNote,setMediaNote]=useState(''); const [mediaFilter,setMediaFilter]=useState('همه')
-  const [letterTab,setLetterTab]=useState<'all'|'future'|'past'>('all')
-  const [letterAuthorFilter,setLetterAuthorFilter]=useState<LetterAuthorFilter>('all')
+  // 1.0.354.0 Model 3: four mailboxes, all closed by default; tapping one
+  // opens only its panel below the grid, tapping again closes it.
+  const [openMailbox,setOpenMailbox]=useState<LetterMailbox|null>(null)
   const [letterComposeMode,setLetterComposeMode]=useState<'future'|'past'>('past')
   const [letterComposeOpen,setLetterComposeOpen]=useState(false)
   const [openLetterId,setOpenLetterId]=useState<string|null>(null)
@@ -652,7 +653,7 @@ export default function App() {
     : section === 'music' ? 'music'
     : section === 'money' ? 'finance'
     : section === 'dates' ? (calendarTab === 'period' ? 'period' : calendarTab === 'work' ? 'work' : 'calendar')
-    : section === 'shared' ? (sharedTab === 'shopping' ? 'finance' : sharedTab === 'trips' ? 'travel' : sharedTab === 'media' ? 'music' : letterTab === 'future' ? 'time-capsule' : 'letters')
+    : section === 'shared' ? (sharedTab === 'shopping' ? 'finance' : sharedTab === 'trips' ? 'travel' : sharedTab === 'media' ? 'music' : openMailbox === 'future' ? 'time-capsule' : 'letters')
     : 'us'
   useEffect(() => {
     const root = document.documentElement
@@ -1487,7 +1488,7 @@ export default function App() {
   const openActivity = (item: typeof allActivities[number]) => {
     setActivityReadIds(old => old.includes(item.id) ? old : [...old,item.id])
     if (item.kind === 'memory') setActiveAlbumId(item.albumId || 'all')
-    if (item.kind === 'letter') { setSharedTab('letters'); setLetterAuthorFilter('all'); setLetterTab(letterIsLocked(item) ? 'future' : 'past') }
+    if (item.kind === 'letter') { setSharedTab('letters'); setOpenMailbox(letterIsLocked(item) ? 'future' : item.author === 'Ramin' ? 'ramin' : 'kimia') }
     if (item.kind === 'event') setCalendarTab('events')
     if (item.kind === 'dispute') setFunTab('dispute')
     if (item.kind === 'shopping') { setSharedTab('shopping'); setSection('shared'); return }
@@ -1496,12 +1497,15 @@ export default function App() {
     setSection(item.section)
   }
   const letterCountItems=[...(data.letters??[]),...(data.timeCapsules??[]).map(item=>({author:'Kimia' as const,unlockDate:item.unlockDate,unlockAt:undefined}))]
-  const letterPartner=partnerOf(profile)
-  const letterCounts=countLetters(letterCountItems,profile,letterAuthorFilter,letterIsLocked)
-  const letterVisibleCount=letterCountItems.filter(item=>letterAuthorMatches(item.author,letterAuthorFilter,profile)&&(letterTab==='all'||(letterTab==='future'?letterIsLocked(item):!letterIsLocked(item)))).length
-  const letterMineLabel=tr('نامه‌های من '+(profile==='Kimia'?'🩷':'🩵'),'My letters '+(profile==='Kimia'?'🩷':'🩵'))
-  const letterOtherLabel=letterPartner==='Ramin'?tr('نامه‌های رامین 🩵','Ramin’s letters 🩵'):tr('نامه‌های کیمیا 🩷','Kimia’s letters 🩷')
-  const letterSummary=tr(letterVisibleCount+' نامه · '+(letterAuthorFilter==='all'?'همه‌ی نامه‌ها':letterAuthorFilter==='mine'?letterMineLabel:letterOtherLabel)+' · '+(letterTab==='all'?'همه‌ی زمان‌ها':letterTab==='past'?'بازشده و گذشته 🌷':'آینده و قفل‌دار 🔒'),letterVisibleCount+' letters · '+(letterAuthorFilter==='all'?'All letters':letterAuthorFilter==='mine'?letterMineLabel:letterOtherLabel)+' · '+(letterTab==='all'?'All times':letterTab==='past'?'Opened & past':'Future & sealed'))
+  const letterMailboxCounts=mailboxCounts(letterCountItems,letterIsLocked,(data.longingEnvelopes??[]).length)
+  const sealedLongingForMe=(data.longingEnvelopes??[]).filter(e=>e.author!==profile&&!e.openedAt).length
+  // 1.0.354.0 «فال امروز ما»: today's Tehran-day fal, recorded outside
+  // letters, one record per day; history newest first.
+  const falTodayKey=tehranDateKey(new Date())
+  const falRecords=dedupeFalRecords(data.falRecords??[])
+  const falTodayRecord=falRecords.find(r=>r.date===falTodayKey)
+  const falHistory=falRecords.filter(r=>r.date!==falTodayKey)
+  const recordTodayFal=()=>{ if(falTodayRecord) return; const record=makeFalRecord(falTodayKey,quoteIndex,profile,new Date().toISOString()); setData(old=>({...old,falRecords:dedupeFalRecords([record,...(old.falRecords??[])])})) }
   const albumSeasonDefaults:Record<AlbumSeason,string>={spring:'combined',summer:'garden',autumn:'combined',winter:'cinematic'}
   const activeAlbumModel=data.albumSeasonModels?.[activeSeason]??albumSeasonDefaults[activeSeason]
   const memoryQuery=memorySearch.trim().toLowerCase().replace(/[ي]/g,'ی').replace(/[ك]/g,'ک').replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
@@ -1541,7 +1545,7 @@ export default function App() {
           <p className="home-fortune-reflection" dir={language==='fa'?'rtl':'ltr'}>{language==='fa'?HAFEZ_FALS[quoteIndex].reflectionFa:HAFEZ_FALS[quoteIndex].reflectionEn}</p>
         </div>
         <div className="home-fortune-actions">
-          <button type="button" className="home-fortune-save" onClick={()=>{const savedKey=quoteIndex;if(savedFortunes.includes(savedKey))return;const poem=HAFEZ_FALS[quoteIndex];const body=(language==='fa'?poem.fa:poem.en)+'\n\n'+tr('تفسیر فال حافظ','Hafez fortune interpretation')+'\n'+(language==='fa'?poem.reflectionFa:poem.reflectionEn);setData(old=>({...old,letters:[{id:crypto.randomUUID(),title:tr('فال حافظ','Hafez fortune'),body,author:profile==='Ramin'?'Ramin':'Kimia',date:localDateKey(new Date()),createdAt:new Date().toISOString()},...(old.letters??[])]}));setSavedFortunes(old=>[...old,savedKey])}}>{savedFortunes.includes(quoteIndex)?<><Check size={15}/>{tr('منتقل شد','Saved')}</>:<><BookHeart size={15}/>{tr('انتقال به دلنوشته','Save to letters')}</>}</button>
+          <button type="button" className="home-fortune-save" onClick={recordTodayFal}>{falTodayRecord?<><Check size={15}/>{tr('در فال امروز ما ثبت شد','Recorded in Our Daily Fal')}</>:<><BookHeart size={15}/>{tr('ثبت در فال امروز ما','Record in Our Daily Fal')}</>}</button>
         </div>
       </section>
       <div className="section-heading home-page-heading"><div><h2>{nav.find((item) => item.id === section)?.label}</h2></div><span className="today">{new Intl.DateTimeFormat(language === 'fa' ? 'fa-IR' : 'en-CA', { dateStyle: 'full', timeZone:'Asia/Tehran' }).format(new Date())}</span></div>
@@ -2149,80 +2153,103 @@ export default function App() {
       </div>}
       {sharedTab==='trips' && <div className="shared-panel"><div className="shared-form"><input value={tripTitle} onChange={e=>setTripTitle(e.target.value)} placeholder="عنوان سفر"/><input value={tripDestination} onChange={e=>setTripDestination(e.target.value)} placeholder="مقصد"/><div className="shared-fields trip-date-fields"><DualDatePicker label={tr('تاریخ شروع سفر (اختیاری)','Trip start date (optional)')} value={tripStartDate} onChange={(iso)=>{setTripStartDate(iso);const dual=iso?formatDualDate(iso,profile==='Kimia'?'jalaali':'gregorian',language):null;setTripDates(iso&&tripEndDate?dual!.primary+' '+tr('تا','to')+' '+formatDualDate(tripEndDate,profile==='Kimia'?'jalaali':'gregorian',language).primary:iso?dual!.primary+' · '+dual!.secondary:'')}} profile={profile} language={language} max={tripEndDate||undefined} allowClear accent="blue"/><DualDatePicker label={tr('تاریخ پایان سفر (اختیاری)','Trip end date (optional)')} value={tripEndDate} onChange={(iso)=>{setTripEndDate(iso);const dual=iso?formatDualDate(iso,profile==='Kimia'?'jalaali':'gregorian',language):null;setTripDates(iso&&tripStartDate?formatDualDate(tripStartDate,profile==='Kimia'?'jalaali':'gregorian',language).primary+' '+tr('تا','to')+' '+dual!.primary:iso?dual!.primary+' · '+dual!.secondary:'')}} profile={profile} language={language} min={tripStartDate||undefined} allowClear accent="blue"/></div><input value={tripDates} onChange={e=>setTripDates(e.target.value)} placeholder={tr('بازه زمانی تقریبی یا توضیح تاریخ؛ مثلاً تابستان ۱۴۰۶','Approximate date range or note; e.g. summer 2027')}/><textarea value={tripChecklist} onChange={e=>setTripChecklist(e.target.value)} placeholder="وسایل چمدان؛ هر مورد در یک خط"/><textarea value={tripExperiences} onChange={e=>setTripExperiences(e.target.value)} placeholder="جاها و تجربه‌هایی که می‌خواهیم؛ هر مورد در یک خط"/><div className="shared-fields"><input type="number" min="0" value={tripBudget} onChange={e=>setTripBudget(e.target.value)} placeholder="برآورد هزینه"/><select value={tripCurrency} onChange={e=>setTripCurrency(e.target.value as 'تومان'|'CAD'|'USD')}><option>CAD</option><option>USD</option><option>تومان</option></select></div><button className="primary-button" disabled={!tripTitle.trim()||!tripDestination.trim()} onClick={()=>{const tasks=(s:string)=>s.split('\n').map(x=>x.trim()).filter(Boolean).map(text=>({id:crypto.randomUUID(),text,done:false}));setData(old=>({...old,trips:[{id:crypto.randomUUID(),title:tripTitle.trim(),destination:tripDestination.trim(),dateRange:tripDates.trim(),checklist:tasks(tripChecklist),experiences:tasks(tripExperiences),budget:Number(tripBudget)||0,currency:tripCurrency,completed:false,createdAt:new Date().toISOString()},...(old.trips??[])]}));setTripTitle('');setTripDestination('');setTripDates('');setTripStartDate('');setTripEndDate('');setTripChecklist('');setTripExperiences('');setTripBudget('')}}><Plus size={16}/> ثبت سفر</button></div>
         <div className="shared-list">{(data.trips??[]).map(trip=><article className="trip-card" key={trip.id}><div className="trip-heading"><div><b>{trip.title}</b><small>📍 {trip.destination} · {trip.dateRange||'بدون تاریخ'}</small></div><button className="soft-button" onClick={()=>setData(old=>({...old,trips:(old.trips??[]).map(x=>x.id===trip.id?{...x,completed:!x.completed}:x)}))}>{trip.completed?'✓ سفر انجام‌شده':'علامت‌گذاری انجام سفر'}</button></div><p className="muted">چمدان و وسایل</p>{trip.checklist.map(task=><div className="trip-task-row" key={task.id}><label className="trip-task"><input type="checkbox" checked={task.done} onChange={e=>{if(e.target.checked&&(task.amount??0)>0&&window.confirm(tr('هزینه این مورد هم در حساب ما ثبت شود؟','Also record this item in Our Account?')))transferExpense({title:task.text,amount:task.amount!,currency:task.currency||trip.currency,sourceType:'trip-task',sourceId:trip.id+':'+task.id,sourceLabel:trip.title});setData(old=>({...old,trips:(old.trips??[]).map(x=>x.id===trip.id?{...x,checklist:x.checklist.map(y=>y.id===task.id?{...y,done:e.target.checked}:y)}:x)}))}}/>{task.text}</label><div className="trip-cost-tools"><input type="number" min="0" value={task.amount??''} placeholder={tr('هزینه','Cost')} onChange={e=>setData(old=>({...old,trips:(old.trips??[]).map(x=>x.id===trip.id?{...x,checklist:x.checklist.map(y=>y.id===task.id?{...y,amount:Number(e.target.value)||0}:y)}:x)}))}/><select value={task.currency||trip.currency} onChange={e=>setData(old=>({...old,trips:(old.trips??[]).map(x=>x.id===trip.id?{...x,checklist:x.checklist.map(y=>y.id===task.id?{...y,currency:e.target.value as typeof trip.currency}:y)}:x)}))}><option>CAD</option><option>USD</option><option>تومان</option></select>{(task.amount??0)>0&&<button className="account-transfer-chip" disabled={(data.accountExpenses??[]).some(x=>(x.sourceType==='trip-task'&&x.sourceId===trip.id+':'+task.id)||(x.sourceType==='trip'&&x.sourceId===trip.id))} onClick={()=>transferExpense({title:task.text,amount:task.amount!,currency:task.currency||trip.currency,sourceType:'trip-task',sourceId:trip.id+':'+task.id,sourceLabel:trip.title})}>{(data.accountExpenses??[]).some(x=>x.sourceType==='trip-task'&&x.sourceId===trip.id+':'+task.id)?'✓ ثبت شد':tr('ثبت در حساب','Add to account')}</button>}</div></div>)}<p className="muted">جاها و تجربه‌ها</p>{trip.experiences.map(task=><div className="trip-task-row" key={task.id}><label className="trip-task"><input type="checkbox" checked={task.done} onChange={e=>{if(e.target.checked&&(task.amount??0)>0&&window.confirm(tr('هزینه این مورد هم در حساب ما ثبت شود؟','Also record this item in Our Account?')))transferExpense({title:task.text,amount:task.amount!,currency:task.currency||trip.currency,sourceType:'trip-task',sourceId:trip.id+':'+task.id,sourceLabel:trip.title});setData(old=>({...old,trips:(old.trips??[]).map(x=>x.id===trip.id?{...x,experiences:x.experiences.map(y=>y.id===task.id?{...y,done:e.target.checked}:y)}:x)}))}}/>{task.text}</label><div className="trip-cost-tools"><input type="number" min="0" value={task.amount??''} placeholder={tr('هزینه','Cost')} onChange={e=>setData(old=>({...old,trips:(old.trips??[]).map(x=>x.id===trip.id?{...x,experiences:x.experiences.map(y=>y.id===task.id?{...y,amount:Number(e.target.value)||0}:y)}:x)}))}/><select value={task.currency||trip.currency} onChange={e=>setData(old=>({...old,trips:(old.trips??[]).map(x=>x.id===trip.id?{...x,experiences:x.experiences.map(y=>y.id===task.id?{...y,currency:e.target.value as typeof trip.currency}:y)}:x)}))}><option>CAD</option><option>USD</option><option>تومان</option></select>{(task.amount??0)>0&&<button className="account-transfer-chip" disabled={(data.accountExpenses??[]).some(x=>x.sourceType==='trip-task'&&x.sourceId===trip.id+':'+task.id)} onClick={()=>transferExpense({title:task.text,amount:task.amount!,currency:task.currency||trip.currency,sourceType:'trip-task',sourceId:trip.id+':'+task.id,sourceLabel:trip.title})}>{(data.accountExpenses??[]).some(x=>x.sourceType==='trip-task'&&x.sourceId===trip.id+':'+task.id)?'✓ ثبت شد':tr('ثبت در حساب','Add to account')}</button>}</div></div>)}<small className="trip-budget">برآورد هزینه: {trip.budget.toLocaleString()} {trip.currency} · پیشرفت: {[...trip.checklist,...trip.experiences].filter(x=>x.done).length}/{trip.checklist.length+trip.experiences.length}</small>{trip.budget>0&&<div className="trip-account-row">{(data.accountExpenses??[]).some(x=>x.sourceType==='trip'&&x.sourceId===trip.id)?<span className="account-source-chip">✓ {tr('هزینه کلی سفر در حساب ثبت شده','Trip total added to account')}</span>:(data.accountExpenses??[]).some(x=>x.sourceType==='trip-task'&&x.sourceId.startsWith(trip.id+':'))?<span className="account-source-chip">{tr('هزینه‌های جزئی این سفر ثبت شده‌اند؛ برای جلوگیری از دوباره‌شماری، مبلغ کلی قابل انتقال نیست.','Individual trip costs are recorded; the trip total is locked to prevent double counting.')}</span>:<button className="account-transfer-chip" onClick={()=>transferExpense({title:'هزینه کلی سفر: '+trip.title,amount:trip.budget,currency:trip.currency,sourceType:'trip',sourceId:trip.id,sourceLabel:trip.title})}>＋ {tr('ثبت هزینه کلی سفر در حساب ما','Add trip cost to account')}</button>}</div>}</article>)}</div></div>}
-      {sharedTab==='letters' && <div className="shared-panel letters-panel letters-envelope-experience">
-        <LongingEnvelopes data={data} profile={profile} language={language} update={setData}/>
-        <div className="letters-nav-card">
-          <span className="letters-nav-caption">{tr('نامه‌های چه کسی را ببینیم؟','Whose letters shall we see?')}</span>
-          <div className="letters-author-tabs letters-author-tabs-3" role="tablist" aria-label={tr('نویسنده نامه','Letter author')}>
-            <button type="button" role="tab" aria-selected={letterAuthorFilter==='all'} className={'chip-all '+(letterAuthorFilter==='all'?'active':'')} onClick={()=>{setLetterAuthorFilter('all');setOpenLetterId(null)}}>💌 {tr('همه نامه‌ها','All letters')}<span className="letters-tab-count">{language==='fa'?toFaDigits(letterCounts.all):letterCounts.all}</span></button>
-            <button type="button" role="tab" aria-selected={letterAuthorFilter==='mine'} className={(profile==='Kimia'?'chip-kimia ':'chip-ramin ')+(letterAuthorFilter==='mine'?'active':'')} onClick={()=>{setLetterAuthorFilter('mine');setOpenLetterId(null)}}>{letterMineLabel}<span className="letters-tab-count">{language==='fa'?toFaDigits(letterCounts.mine):letterCounts.mine}</span></button>
-            <button type="button" role="tab" aria-selected={letterAuthorFilter==='other'} className={(letterPartner==='Ramin'?'chip-ramin ':'chip-kimia ')+(letterAuthorFilter==='other'?'active':'')} onClick={()=>{setLetterAuthorFilter('other');setOpenLetterId(null)}}>{letterOtherLabel}<span className="letters-tab-count">{language==='fa'?toFaDigits(letterCounts.other):letterCounts.other}</span></button>
-          </div>
-          <span className="letters-nav-caption">{tr('نمایش:','Show:')}</span>
-          <div className="letters-tabs letters-tabs-3" role="tablist" aria-label={tr('زمان نامه','Letter time')}>
-            <button type="button" role="tab" aria-selected={letterTab==='all'} className={letterTab==='all'?'active':''} onClick={()=>{setLetterTab('all');setOpenLetterId(null)}}>{tr('همه','All')}<span className="letters-tab-count">{language==='fa'?toFaDigits(letterCounts.timeAll):letterCounts.timeAll}</span></button>
-            <button type="button" role="tab" aria-selected={letterTab==='past'} className={letterTab==='past'?'active':''} onClick={()=>{setLetterTab('past');setOpenLetterId(null)}}>🌷 {tr('بازشده و گذشته','Opened & past')}<span className="letters-tab-count">{language==='fa'?toFaDigits(letterCounts.past):letterCounts.past}</span></button>
-            <button type="button" role="tab" aria-selected={letterTab==='future'} className={letterTab==='future'?'active':''} onClick={()=>{setLetterTab('future');setOpenLetterId(null)}}>🔒 {tr('نامه‌ای برای آینده','A Letter for the Future')}<span className="letters-tab-count">{language==='fa'?toFaDigits(letterCounts.future):letterCounts.future}</span></button>
-          </div>
+      {sharedTab==='letters' && <div className="shared-panel letters-panel letters-mailbox-panel">
+        {/* 1.0.354.0 Model 3 (Kimiya's choice): four mailboxes in a 2×2
+            grid — صندوق کیمیا، صندوق رامین، صندوق آینده، صندوق دلتنگی.
+            All closed by default; tapping one opens only its panel. */}
+        <div className="mailbox-grid" role="group" aria-label={tr('صندوق‌های نامه','Letter mailboxes')}>
+          {([
+            { id:'kimia' as LetterMailbox, label:tr('صندوق کیمیا','Kimia’s mailbox'), heart:'🩷', sub:tr('نامه‌های کیمیا','Kimia’s letters'), count:letterMailboxCounts.kimia, unit:tr('نامه','letters'), badge:0 },
+            { id:'ramin' as LetterMailbox, label:tr('صندوق رامین','Ramin’s mailbox'), heart:'🩵', sub:tr('نامه‌های رامین','Ramin’s letters'), count:letterMailboxCounts.ramin, unit:tr('نامه','letters'), badge:0 },
+            { id:'future' as LetterMailbox, label:tr('صندوق آینده','Future mailbox'), heart:'🔒', sub:tr('تا روز موعود مهر و موم','Sealed until their day'), count:letterMailboxCounts.future, unit:tr('نامه','letters'), badge:0 },
+            { id:'longing' as LetterMailbox, label:tr('صندوق دلتنگی','Longing mailbox'), heart:'⭐', sub:tr('پاکت‌های مهرشده‌ی ما','Our sealed envelopes'), count:letterMailboxCounts.longing, unit:tr('پاکت','envelopes'), badge:sealedLongingForMe },
+          ]).map(box=><button key={box.id} type="button" aria-expanded={openMailbox===box.id} className={'mailbox-card mailbox-'+box.id+(openMailbox===box.id?' is-open':'')} onClick={()=>{setOpenMailbox(current=>current===box.id?null:box.id);setOpenLetterId(null)}}>
+            {box.badge>0&&<span className="mailbox-badge" aria-label={tr('پاکت مهرشده برای تو','Sealed envelope for you')}>⭐ {language==='fa'?toFaDigits(box.badge):box.badge}</span>}
+            <svg className="mailbox-visual" viewBox="0 0 72 54" aria-hidden="true" focusable="false">
+              <rect x="33" y="34" width="6" height="16" rx="2" className="mailbox-post"/>
+              <path d="M12 40V24a15 15 0 0 1 30 0v16z" className="mailbox-body"/>
+              <rect x="17" y="27" width="20" height="4.5" rx="2.25" className="mailbox-slot"/>
+              <path d="M42 14v14" className="mailbox-flag-pole"/>
+              <path d="M42 14h13l-3.5 4L55 22H42z" className="mailbox-flag"/>
+              <circle cx="27" cy="18" r="4.6" className="mailbox-seal"/>
+              <path d="M27 20.4c-2.6-1.7-3.4-2.9-3.4-4.1 0-.9.7-1.6 1.6-1.6.7 0 1.4.4 1.8 1 .4-.6 1.1-1 1.8-1 .9 0 1.6.7 1.6 1.6 0 1.2-.8 2.4-3.4 4.1z" className="mailbox-seal-heart"/>
+            </svg>
+            <strong className="mailbox-name">{box.label} <span aria-hidden="true">{box.heart}</span></strong>
+            <small className="mailbox-sub">{box.sub}</small>
+            <span className="mailbox-count">{language==='fa'?toFaDigits(box.count):box.count} {box.unit}</span>
+            <span className="mailbox-open-hint">{openMailbox===box.id?tr('بستن ×','Close ×'):tr('برای باز کردن لمس کن','Tap to open')}</span>
+          </button>)}
         </div>
-        {letterTab==='future'&&<SectionArt kind="future"/>}<button type="button" className="letter-compose-launch letter-compose-launch-top" onClick={()=>{setLetterComposeMode(letterTab==='future'?'future':'past');setLetterComposeOpen(true)}}><Feather size={19}/><span>{tr('نوشتن نامه‌ی جدید','Write a new letter')}</span><span className="compose-launch-heart" aria-hidden="true">💌</span></button>
-        <div className="letter-collection">
-          {(() => {
-            const legacy=(data.timeCapsules??[]).map(item=>({id:item.id,title:item.title,body:item.body,author:'Kimia' as const,date:item.createdAt.slice(0,10),unlockDate:item.unlockDate,photo:undefined,voiceNoteUrl:undefined,envelopeStyle:'blush' as const,waxSeal:'glass' as const,envelopeModel:'model-11',sheetModel:undefined,writtenAt:undefined,unlockAt:undefined,signature:undefined,createdAt:item.createdAt}));
-            const all=[...(data.letters??[]),...legacy];
-            const visible=all.filter(item=>(letterTab==='all'||(letterTab==='future'?letterIsLocked(item):!letterIsLocked(item)))&&letterAuthorMatches(item.author,letterAuthorFilter,profile)).sort((a,b)=>{const aLocked=letterIsLocked(a),bLocked=letterIsLocked(b);if(aLocked!==bLocked)return aLocked?1:-1;return aLocked?((a.unlockAt??a.unlockDate??'').localeCompare(b.unlockAt??b.unlockDate??'')):((b.writtenAt??b.date).localeCompare(a.writtenAt??a.date))});
-            return visible.length?<div className="letter-envelope-grid">{visible.map(item=>{
-              const locked=letterIsLocked(item);
-              const author=item.author==='Ramin'?'Ramin':'Kimia';
-              const isOpen=openLetterId===item.id&&!locked;
-              const envelopeStyle=item.envelopeStyle||(author==='Kimia'?'blush':'lavender');
-              const waxSeal='rose';
-              const chosenModel=envelopeModelById(item.envelopeModel);
-              const legacyModelId=locked?'model-11':item.envelopeStyle==='blush'?'model-02':item.envelopeStyle==='lavender'?'model-04':author==='Kimia'?'model-13':'model-14';
-              const envelopeImg=chosenModel?.src??envelopeModelById(legacyModelId)?.src??(locked?ENVELOPE_FUTURE:author==='Kimia'?ENVELOPE_KIMIA:ENVELOPE_RAMIN);
-              const envelopeAlt=locked?tr('پاکت شبانه‌ی صورتی با ماه و ستاره، مهر و موم برای آینده','Night-pink envelope with moon and stars, sealed for the future'):author==='Kimia'?tr('پاکت سرخابی کیمیا با مهر طلایی قلب','Kimia’s magenta envelope with a gold heart seal'):tr('پاکت آبی آسمانی رامین با مهر طلایی قلب','Ramin’s sky-blue envelope with a gold heart seal');
-              return <article id={'activity-letter-'+item.id} className={'letter-envelope-card '+(author==='Kimia'?'letter-kimia':'letter-ramin')+(isOpen?' envelope-expanded':'')} key={item.id}>
-                <button type="button" className={'love-postcard '+(author==='Kimia'?'postcard-kimia':'postcard-ramin')+(locked?' is-locked':'')+(isOpen?' is-open':'')} onClick={()=>{if(!locked)setOpenLetterId(current=>current===item.id?null:item.id)}} aria-expanded={isOpen} aria-label={(locked?tr('نامه‌ای برای آینده','A letter for the future'):item.title)+' — '+(locked?tr('مهر و موم تا روز موعود','sealed until its day'):isOpen?tr('بستن نامه','close letter'):tr('برای باز کردن لمس کن','tap to open'))}>
-                  <span className="postcard-pill"><span aria-hidden="true">💌</span>{tr('نامهٔ عاشقانه','Love letter')}</span>
-                  <span className="envelope-photo-wrap">
-                    <img className="envelope-photo" src={envelopeImg} alt={envelopeAlt} loading="lazy"/>
-                    {locked&&<span className="envelope-lock-badge" aria-hidden="true">🔒</span>}
-                  </span>
-                  <strong className="envelope-card-title">{locked?tr('نامه‌ای برای آینده 🔒','A letter for the future 🔒'):item.title}</strong>
-                  {item.voiceNoteUrl&&<span className="postcard-voice"><span className="postcard-wave" aria-hidden="true">{Array.from({length:21},(_,i)=><i key={i} style={{height:(6+((i*13)%17))+'px'}}/>)}</span><span>🎙 {tr('پیام صوتی دونفره','Voice note')}</span></span>}
-                  <span className="postcard-status">{locked?'🔒 '+tr('تا روز موعود مهر و موم است','Sealed until its day'):isOpen?tr('بستن نامه ×','Close letter ×'):tr('برای باز کردن لمس کن','Tap to open')}</span>
-                  <span className="postcard-chips">
-                    {(()=>{const closedParts=letterClosedParts(item,language);return <><span className="postcard-chip postcard-chip-date">📅 <time dateTime={item.writtenAt??item.date}>{closedParts.date}</time></span>{closedParts.time&&<span className="postcard-chip postcard-chip-time">🕐 <time dateTime={item.writtenAt??item.date}>{closedParts.time}</time></span>}</>})()}
-                    <span className={'postcard-chip postcard-chip-sender '+(author==='Kimia'?'sender-kimia':'sender-ramin')}>{author==='Kimia'?'🩷':'🩵'} {tr('از طرف ','From ')}{author==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin')}</span>
-                  </span>
-                </button>
-                {false&&<button type="button" className={'love-envelope '+(envelopeStyle==='blush'?'envelope-blush':'envelope-lavender')+(isOpen?' is-open':'')+(locked?' is-locked':'')} aria-expanded={isOpen} onClick={()=>{if(!locked)setOpenLetterId(current=>current===item.id?null:item.id)}}>
-                  <span className="envelope-paper-grain" aria-hidden="true"/>
-                  <span className="envelope-flap" aria-hidden="true"/>
-                  <span className={'envelope-wax-seal seal-'+waxSeal} aria-hidden="true"><span>∞</span></span>
-                  <span className="envelope-content">
-                    <span className="envelope-meta"><b>{author==='Kimia'?'♡ کیمیا':'♡ رامین'}</b><time>{dateLabel(item.unlockDate??item.date,language)}</time></span>
-                    {!isOpen&&<><strong className="envelope-title">{item.title}</strong><span className="envelope-preview">{locked?tr('این نامه تا روز موعود مهر و موم می‌ماند…','Sealed until its special day…'):tr('یک نامه‌ی کوچک، پر از حرف‌های نگفته…','A little letter, full of unspoken words…')}</span></>}
-                    <span className="envelope-open-hint">{locked?'🔒 '+tr('هنوز زمان بازشدن نرسیده','Not ready to open yet'):isOpen?tr('بستن نامه ×','Close letter ×'):tr('برای باز کردن لمس کن','Tap to open')}</span>
-                  </span>
-                </button>}
-                {false&&<div className="letter-audio-teaser" aria-label={tr('پیام صوتی دونفره','A shared voice note')}><span className="letter-audio-wave" aria-hidden="true">{Array.from({length:23},(_,i)=><i key={i} style={{height:(7+((i*13)%17))+'px'}}/>)}</span><small>{tr('پیام صوتی دونفره','A shared voice note')}</small></div>}{isOpen&&<div className="letter-sheet-wrap letter-sheet-reveal" ref={el=>{if(el&&!el.dataset.shown){el.dataset.shown='1';setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'start'}),900)}}} dir={language==='fa'?'rtl':'ltr'}>
-                  <div className={'letter-sheet letter-sheet-rose sheet-model-'+(item.sheetModel??'rose')+' '+(author==='Kimia'?'sheet-kimia':'sheet-ramin')}>
-                    {(item.sheetModel??'rose')==='rose'&&<><img className="letter-rose letter-rose-tl" src={LETTER_ROSE_TL} alt="" aria-hidden="true"/><img className="letter-rose letter-rose-br" src={LETTER_ROSE_TL} alt="" aria-hidden="true"/></>}
-                    <h6 className="letter-sheet-title">{item.title}</h6>
-                    <p className="letter-sheet-body">{item.body}</p>
-                    {item.photo&&<button type="button" className="letter-photo-open" onClick={()=>setLetterViewer(item.photo!)}><img src={item.photo} alt={item.title}/><span>{tr('مشاهده عکس در اندازه کامل','View full size')}</span></button>}
-                    {item.voiceNoteUrl&&<div className="letter-voice-note"><span>🎧 {tr('صدای همراه نامه','A voice note')}</span><audio controls preload="none" src={item.voiceNoteUrl}/></div>}
-                    <div className="letter-sheet-footer"><div className="letter-sheet-signoff"><span className="letter-signoff-inner"><span className="letter-signoff-phrase">{((item.signature?.trim()==='با تمام عشقم'||!item.signature?.trim())?tr('برای تو، با تمام عشقم','For you, with all my love'):item.signature.trim())}</span><b className="letter-signoff-hand">{author==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin')}</b></span></div></div>
-                  </div>
-                </div>}
-                {locked&&<div className="letter-locked-note">🔐 {tr('زمان باز شدن:','Opens at:')} {letterUnlockLabel(item,language)}</div>}
-                <div className="letter-envelope-footer"><button className="icon-delete" aria-label={tr('حذف نامه','Delete letter')} onClick={()=>{if(window.confirm(tr('این نامه حذف شود؟','Delete this letter?')))setData(old=>({...old,letters:(old.letters??[]).filter(x=>x.id!==item.id),timeCapsules:(old.timeCapsules??[]).filter(x=>x.id!==item.id)}))}}><Trash2 size={15}/><span>{tr('حذف نامه','Delete letter')}</span></button></div>
-              </article>
-            })}</div>:<div className="letter-empty"><img src={ENVELOPE_EVERYDAY} alt={tr('پاکت صورتی با پاپیون، منتظر اولین نامه','Pink bow envelope waiting for the first letter')} loading="lazy"/><p className="muted">{letterAuthorFilter==='all'&&letterTab==='all'?tr('هنوز نامه‌ای در این صندوقچه نیست؛ اولین پاکت عاشقانه را بسازید.','No letters here yet. Create your first little love letter.'):tr('در این نمایش نامه‌ای نیست: ','No letters in this view: ')+letterSummary}</p>{(letterAuthorFilter!=='all'||letterTab!=='all')&&<button type="button" className="letters-empty-reset" onClick={()=>{setLetterAuthorFilter('all');setLetterTab('all');setOpenLetterId(null)}}>💌 {tr('دیدن همه‌ی نامه‌ها','See all letters')}</button>}</div>
-          })()}
-        </div>
-        
+        <button type="button" className="letter-compose-launch letter-compose-launch-top mailbox-compose" onClick={()=>{setLetterComposeMode(openMailbox==='future'?'future':'past');setLetterComposeOpen(true)}}><Feather size={19}/><span>{tr('نوشتن نامه‌ی جدید','Write a new letter')}</span><span className="compose-launch-heart" aria-hidden="true">💌</span></button>
+        {openMailbox&&<div className={'mailbox-panel mailbox-panel-'+openMailbox}>
+          <div className="mailbox-panel-head">
+            <h4>{openMailbox==='kimia'?tr('صندوق کیمیا 🩷','Kimia’s mailbox 🩷'):openMailbox==='ramin'?tr('صندوق رامین 🩵','Ramin’s mailbox 🩵'):openMailbox==='future'?tr('صندوق آینده 🔒','Future mailbox 🔒'):tr('صندوق دلتنگی ⭐','Longing mailbox ⭐')}</h4>
+            <button type="button" className="mailbox-panel-close" aria-label={tr('بستن صندوق','Close mailbox')} onClick={()=>{setOpenMailbox(null);setOpenLetterId(null)}}><X size={17}/></button>
+          </div>
+          {openMailbox==='longing'
+            ? <LongingEnvelopes data={data} profile={profile} language={language} update={setData}/>
+            : <div className="letter-collection">
+              {(() => {
+                const legacy=(data.timeCapsules??[]).map(item=>({id:item.id,title:item.title,body:item.body,author:'Kimia' as const,date:item.createdAt.slice(0,10),unlockDate:item.unlockDate,photo:undefined,voiceNoteUrl:undefined,envelopeStyle:'blush' as const,waxSeal:'glass' as const,envelopeModel:'model-11',sheetModel:undefined,writtenAt:undefined,unlockAt:undefined,signature:undefined,createdAt:item.createdAt}));
+                const all=[...(data.letters??[]),...legacy];
+                const visible=all.filter(item=>letterMailboxOf(item,letterIsLocked)===openMailbox).sort((a,b)=>openMailbox==='future'?((a.unlockAt??a.unlockDate??'').localeCompare(b.unlockAt??b.unlockDate??'')):((b.writtenAt??b.date).localeCompare(a.writtenAt??a.date)));
+                return visible.length?<div className="letter-row-list">{visible.map(item=>{
+                  const locked=letterIsLocked(item);
+                  const author=item.author==='Ramin'?'Ramin':'Kimia';
+                  const isOpen=openLetterId===item.id&&!locked;
+                  const chosenModel=envelopeModelById(item.envelopeModel);
+                  const legacyModelId=locked?'model-11':item.envelopeStyle==='blush'?'model-02':item.envelopeStyle==='lavender'?'model-04':author==='Kimia'?'model-13':'model-14';
+                  const envelopeImg=chosenModel?.src??envelopeModelById(legacyModelId)?.src??(locked?ENVELOPE_FUTURE:author==='Kimia'?ENVELOPE_KIMIA:ENVELOPE_RAMIN);
+                  const closedParts=letterClosedParts(item,language);
+                  const preview=locked?('🔒 '+tr('زمان باز شدن:','Opens at:')+' '+letterUnlockLabel(item,language)):(item.body.split('\n').find(line=>line.trim())??'').slice(0,90);
+                  return <article id={'activity-letter-'+item.id} className={'letter-row '+(author==='Kimia'?'letter-kimia':'letter-ramin')+(isOpen?' is-open':'')+(locked?' is-locked':'')} key={item.id}>
+                    <button type="button" className="letter-row-button" onClick={()=>{if(!locked)setOpenLetterId(current=>current===item.id?null:item.id)}} aria-expanded={isOpen} aria-label={(locked?tr('نامه‌ای برای آینده','A letter for the future'):item.title)+' — '+(locked?tr('مهر و موم تا روز موعود','sealed until its day'):isOpen?tr('بستن نامه','close letter'):tr('برای باز کردن لمس کن','tap to open'))}>
+                      <img className="letter-row-thumb" src={envelopeImg} alt="" loading="lazy"/>
+                      <span className="letter-row-main">
+                        <strong className="letter-row-title">{locked?tr('نامه‌ای برای آینده 🔒','A letter for the future 🔒'):item.title}</strong>
+                        <small className="letter-row-preview">{preview}{item.voiceNoteUrl?' 🎙':''}</small>
+                        <small className="letter-row-meta"><span className={author==='Kimia'?'sender-kimia':'sender-ramin'}>{author==='Kimia'?'🩷':'🩵'} {tr('از طرف ','From ')}{author==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin')}</span><span>📅 {closedParts.date}{closedParts.time?' · '+closedParts.time:''}</span></small>
+                      </span>
+                      <span className="letter-row-chevron" aria-hidden="true">{locked?'🔒':isOpen?'×':'‹'}</span>
+                    </button>
+                    {isOpen&&<div className="letter-sheet-wrap letter-sheet-reveal" ref={el=>{if(el&&!el.dataset.shown){el.dataset.shown='1';setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'start'}),900)}}} dir={language==='fa'?'rtl':'ltr'}>
+                      <div className={'letter-sheet letter-sheet-rose sheet-model-'+(item.sheetModel??'rose')+' '+(author==='Kimia'?'sheet-kimia':'sheet-ramin')}>
+                        {(item.sheetModel??'rose')==='rose'&&<><img className="letter-rose letter-rose-tl" src={LETTER_ROSE_TL} alt="" aria-hidden="true"/><img className="letter-rose letter-rose-br" src={LETTER_ROSE_TL} alt="" aria-hidden="true"/></>}
+                        <h6 className="letter-sheet-title">{item.title}</h6>
+                        <p className="letter-sheet-body">{item.body}</p>
+                        {item.photo&&<button type="button" className="letter-photo-open" onClick={()=>setLetterViewer(item.photo!)}><img src={item.photo} alt={item.title}/><span>{tr('مشاهده عکس در اندازه کامل','View full size')}</span></button>}
+                        {item.voiceNoteUrl&&<div className="letter-voice-note"><span>🎧 {tr('صدای همراه نامه','A voice note')}</span><audio controls preload="none" src={item.voiceNoteUrl}/></div>}
+                        <div className="letter-sheet-footer"><div className="letter-sheet-signoff"><span className="letter-signoff-inner"><span className="letter-signoff-phrase">{((item.signature?.trim()==='با تمام عشقم'||!item.signature?.trim())?tr('برای تو، با تمام عشقم','For you, with all my love'):item.signature.trim())}</span><b className="letter-signoff-hand">{author==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin')}</b></span></div></div>
+                      </div>
+                    </div>}
+                    <div className="letter-row-footer"><button className="icon-delete" aria-label={tr('حذف نامه','Delete letter')} onClick={()=>{if(window.confirm(tr('این نامه حذف شود؟','Delete this letter?')))setData(old=>({...old,letters:(old.letters??[]).filter(x=>x.id!==item.id),timeCapsules:(old.timeCapsules??[]).filter(x=>x.id!==item.id)}))}}><Trash2 size={15}/><span>{tr('حذف نامه','Delete letter')}</span></button></div>
+                  </article>
+                })}</div>:<div className="letter-empty mailbox-empty"><img src={ENVELOPE_EVERYDAY} alt="" loading="lazy"/><p className="muted">{openMailbox==='future'?tr('هنوز نامه‌ای برای آینده مهر نشده؛ با دکمه‌ی نوشتن نامه‌ی جدید، یکی برای روز موعود بنویس 🔒','No future letter sealed yet; write one for its day 🔒'):tr('این صندوق هنوز خالی است؛ اولین پاکت عاشقانه را بسازید 💌','This mailbox is still empty; create the first love letter 💌')}</p></div>
+              })()}
+            </div>}
+        </div>}
+        {/* 1.0.354.0 «فال امروز ما» — its own gold section below the
+            mailboxes; the day's poem is recorded here with its date and
+            never goes inside letters. */}
+        <section className="fal-today-card" aria-label={tr('فال امروز ما','Our daily fal')}>
+          <div className="fal-today-head">
+            <h4>🌙 {tr('فال امروز ما','Our daily fal')}</h4>
+            <small>{jalaliDateLabel(falTodayKey)} · {dateLabel(falTodayKey,language)}</small>
+          </div>
+          <div className="fal-today-poem" dir={language==='fa'?'rtl':'ltr'}>{((language==='fa'?(falTodayRecord?.poemFa??HAFEZ_FALS[quoteIndex].fa):(falTodayRecord?.poemEn??HAFEZ_FALS[quoteIndex].en))).split('\n').map((line,i)=><span key={i}>{line}</span>)}</div>
+          <p className="fal-today-reflection" dir={language==='fa'?'rtl':'ltr'}>{language==='fa'?(falTodayRecord?.reflectionFa??HAFEZ_FALS[quoteIndex].reflectionFa):(falTodayRecord?.reflectionEn??HAFEZ_FALS[quoteIndex].reflectionEn)}</p>
+          <button type="button" className="fal-record-button" onClick={recordTodayFal} disabled={!!falTodayRecord}>{falTodayRecord?<><Check size={16}/>{tr('شعر امروز با تاریخش ثبت شد','Today’s poem is recorded with its date')}</>:<><BookHeart size={16}/>{tr('ثبت شعر امروز با تاریخ','Record today’s poem with its date')}</>}</button>
+          <p className="fal-today-note">{tr('شعر هر روز با تاریخش همین‌جا می‌ماند؛ داخل نامه‌ها نمی‌رود 🤍','Each day’s poem stays here with its date; it never goes inside letters 🤍')}</p>
+          {falHistory.length>0&&<div className="fal-history">
+            <h5>{tr('فال روزهای گذشته','Past days’ fals')}</h5>
+            {falHistory.map(record=><details key={record.id} className="fal-history-item">
+              <summary><span>🌙 {jalaliDateLabel(record.date)}</span><small>{(language==='fa'?record.poemFa:(record.poemEn??record.poemFa)).split('\n')[0]}</small></summary>
+              <div className="fal-history-poem" dir={language==='fa'?'rtl':'ltr'}>{(language==='fa'?record.poemFa:(record.poemEn??record.poemFa)).split('\n').map((line,i)=><span key={i}>{line}</span>)}</div>
+              {(language==='fa'?record.reflectionFa:record.reflectionEn)&&<p className="fal-history-reflection">{language==='fa'?record.reflectionFa:record.reflectionEn}</p>}
+              <small className="fal-history-date">{dateLabel(record.date,language)}</small>
+            </details>)}
+          </div>}
+        </section>
         {letterComposeOpen&&<div className="letter-compose-overlay" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)setLetterComposeOpen(false)}}><section className="letter-compose-sheet" role="dialog" aria-modal="true" aria-labelledby="letter-compose-title" dir={language==='fa'?'rtl':'ltr'}>
           <div className="letter-compose-sheet-head"><div><span className="eyebrow">{tr('یک حرفِ ماندنی','A NOTE TO KEEP')}</span><h4 id="letter-compose-title">{tr('نامه‌ی تازه برای عشق من','A new letter for my love')}</h4></div><button type="button" className="letter-compose-close" onClick={()=>setLetterComposeOpen(false)} aria-label={tr('بستن','Close')}><X size={19}/></button></div>
           <div className="letter-compose">
@@ -2261,7 +2288,7 @@ export default function App() {
             {letterPhoto&&<div className="letter-photo-preview"><img src={letterPhoto} alt="Letter preview"/><button type="button" onClick={()=>setLetterPhoto('')}>{tr('حذف عکس','Remove photo')} ×</button></div>}
             {letterError&&<p className="letter-error">{letterError}</p>}
             <small className="letter-author-note">{tr('نویسنده:','Written by:')} <b className={profile==='Kimia'?'letter-author-kimia':'letter-author-ramin'}>{profile==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin')}</b></small>
-            <button className="primary-button" disabled={!letterTitle.trim()||(!letterBody.trim()&&!letterPhoto)||!letterDate||!letterTime||(letterComposeMode==='future'&&new Date(letterDate+'T'+letterTime).getTime()<=Date.now())||(letterComposeMode==='past'&&new Date(letterDate+'T'+letterTime).getTime()>Date.now())||letterPhotoBusy||(!!letterVoiceNoteUrl.trim()&&!/^https?:\/\//i.test(letterVoiceNoteUrl.trim()))} onClick={()=>{const now=new Date().toISOString();const future=letterComposeMode==='future';const author=profile==='Ramin'?'Ramin':'Kimia';const envelopeModel=letterEnvelopeModel==='auto'?(future?'model-11':author==='Kimia'?'model-13':'model-14'):letterEnvelopeModel;const envelopeStyle=(author==='Kimia'?'blush':'lavender') as 'blush'|'lavender';setData(old=>({...old,letters:[{id:crypto.randomUUID(),title:letterTitle.trim(),body:letterBody.trim(),author,date:future?now.slice(0,10):letterDate,unlockDate:future?letterDate:undefined,writtenAt:future?now:new Date(letterDate+'T'+letterTime).toISOString(),unlockAt:future?new Date(letterDate+'T'+letterTime).toISOString():undefined,signature:((letterSignature==='__custom'?letterSignatureCustom.trim():letterSignature)||'با مهرِ بی‌نهایت').slice(0,60),photo:letterPhoto||undefined,voiceNoteUrl:letterVoiceNoteUrl.trim()||undefined,envelopeStyle,waxSeal:'rose' as const,envelopeModel,sheetModel:letterSheetModel,createdAt:now},...(old.letters??[])]}));setLetterTitle('');setLetterBody('');setLetterPhoto('');setLetterVoiceNoteUrl('');setLetterEnvelopeModel('auto');setLetterSheetModel('rose');setLetterDate(localDateKey(new Date()));setLetterTime(localTimeKey(new Date()));setLetterSignature('با مهرِ بی‌نهایت');setLetterSignatureCustom('');setLetterComposeOpen(false);setOpenLetterId(null);setLetterAuthorFilter('mine');setLetterTab(future?'future':'past')}}><Plus size={16}/>{letterPhotoBusy?tr('در حال فشرده‌سازی عکس…','Compressing photo…'):letterComposeMode==='future'?tr('مهر و موم برای آینده','Seal for the future'):tr('ثبت در یادگاری‌های گذشته','Save to the past')}</button>
+            <button className="primary-button" disabled={!letterTitle.trim()||(!letterBody.trim()&&!letterPhoto)||!letterDate||!letterTime||(letterComposeMode==='future'&&new Date(letterDate+'T'+letterTime).getTime()<=Date.now())||(letterComposeMode==='past'&&new Date(letterDate+'T'+letterTime).getTime()>Date.now())||letterPhotoBusy||(!!letterVoiceNoteUrl.trim()&&!/^https?:\/\//i.test(letterVoiceNoteUrl.trim()))} onClick={()=>{const now=new Date().toISOString();const future=letterComposeMode==='future';const author=profile==='Ramin'?'Ramin':'Kimia';const envelopeModel=letterEnvelopeModel==='auto'?(future?'model-11':author==='Kimia'?'model-13':'model-14'):letterEnvelopeModel;const envelopeStyle=(author==='Kimia'?'blush':'lavender') as 'blush'|'lavender';setData(old=>({...old,letters:[{id:crypto.randomUUID(),title:letterTitle.trim(),body:letterBody.trim(),author,date:future?now.slice(0,10):letterDate,unlockDate:future?letterDate:undefined,writtenAt:future?now:new Date(letterDate+'T'+letterTime).toISOString(),unlockAt:future?new Date(letterDate+'T'+letterTime).toISOString():undefined,signature:((letterSignature==='__custom'?letterSignatureCustom.trim():letterSignature)||'با مهرِ بی‌نهایت').slice(0,60),photo:letterPhoto||undefined,voiceNoteUrl:letterVoiceNoteUrl.trim()||undefined,envelopeStyle,waxSeal:'rose' as const,envelopeModel,sheetModel:letterSheetModel,createdAt:now},...(old.letters??[])]}));setLetterTitle('');setLetterBody('');setLetterPhoto('');setLetterVoiceNoteUrl('');setLetterEnvelopeModel('auto');setLetterSheetModel('rose');setLetterDate(localDateKey(new Date()));setLetterTime(localTimeKey(new Date()));setLetterSignature('با مهرِ بی‌نهایت');setLetterSignatureCustom('');setLetterComposeOpen(false);setOpenLetterId(null);setOpenMailbox(future?'future':author==='Ramin'?'ramin':'kimia')}}><Plus size={16}/>{letterPhotoBusy?tr('در حال فشرده‌سازی عکس…','Compressing photo…'):letterComposeMode==='future'?tr('مهر و موم برای آینده','Seal for the future'):tr('ثبت در یادگاری‌های گذشته','Save to the past')}</button>
           </div>
         </section></div>}
         </div>}

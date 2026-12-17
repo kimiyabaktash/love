@@ -1,5 +1,6 @@
 import type { LocalState, PeriodCycle } from './types'
 import { albumCoverOf } from './album-covers.js'
+import { migrateFalLetters } from './fal-records.js'
 
 // Legacy / synced / restored records can contain almost any shape (numbers as
 // strings, null entries, objects where text belongs, epoch numbers instead of
@@ -214,6 +215,15 @@ export function normalizeState(value: unknown, fallbackWheel: LocalState['wheelI
   if (isRec(raw.fhsaGoal)) out.fhsaGoal = { goal: Math.max(0, safeNumber(raw.fhsaGoal.goal)), currency: currencyOf(raw.fhsaGoal.currency), updatedAt: safeInstant(raw.fhsaGoal.updatedAt) || undefined }
   delete out.silentMoments // removed feature (1.0.348.0): old records are ignored safely
   out.longingEnvelopes = records(raw.longingEnvelopes).map((x, i) => ({ ...base(x, i), title: safeText(x.title).slice(0, 120), body: safeText(x.body).slice(0, 2000), author: ownerOf(x), openedAt: safeInstant(x.openedAt) || undefined, openedBy: x.openedBy === 'Kimia' || x.openedBy === 'Ramin' ? x.openedBy : undefined })).filter((x) => x.title && x.body)
+  // 1.0.354.0 — «فال امروز ما» lives outside letters: coerce fal records,
+  // then migrate legacy fal letters (title «فال حافظ» + known poem) into
+  // them, deduped by date+poem. Runs on every normalize, so an old phone
+  // re-syncing a fal letter is migrated again instead of resurrecting it
+  // inside the mailboxes.
+  const falExisting = records(raw.falRecords).map((x, i) => ({ ...base(x, i), date: safeDateKey(x.date), poemIndex: Number.isInteger(x.poemIndex) && x.poemIndex >= 0 ? x.poemIndex : undefined, poemFa: safeText(x.poemFa), poemEn: safeText(x.poemEn) || undefined, reflectionFa: safeText(x.reflectionFa) || undefined, reflectionEn: safeText(x.reflectionEn) || undefined, author: x.author === 'Kimia' || x.author === 'Ramin' ? x.author : undefined }))
+  const falSplit = migrateFalLetters(out.letters, falExisting as never)
+  out.letters = falSplit.letters
+  out.falRecords = falSplit.falRecords
   out.mealTimeSettings = records(raw.mealTimeSettings).filter((x) => x.id === 'Kimia' || x.id === 'Ramin').map((x) => ({ ...x, breakfast: safeTime(x.breakfast, '08:30'), lunch: safeTime(x.lunch, '13:00'), dinner: safeTime(x.dinner, '20:30'), createdAt: safeInstant(x.createdAt), updatedAt: safeInstant(x.updatedAt) || undefined }))
   for (const k of ['deletedMusicIds', 'deletedEventIds', 'deletedDreamIds', 'deletedMemoryIds', 'deletedAlbumIds']) out[k] = textArray(raw[k])
   if (isRec(raw.quizResponses)) {

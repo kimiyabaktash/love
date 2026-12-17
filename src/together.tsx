@@ -30,6 +30,7 @@ export function LongingEnvelopes({ data, profile, language, update }: Props) {
   const [title, setTitle] = useState('')
   const [body, setBody] = useState('')
   const [notice, setNotice] = useState('')
+  const [expandedId, setExpandedId] = useState<string | null>(null)
   const envelopes = (data.longingEnvelopes ?? []).slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt))
   const partner = partnerOf(profile)
 
@@ -41,16 +42,19 @@ export function LongingEnvelopes({ data, profile, language, update }: Props) {
   }
   const open = (envelope: LongingEnvelope) => {
     update(old => ({ ...old, longingEnvelopes: (old.longingEnvelopes ?? []).map(e => e.id === envelope.id && !e.openedAt ? { ...e, openedAt: new Date().toISOString(), openedBy: profile } : e) }))
+    setExpandedId(envelope.id)
   }
   const remove = (envelope: LongingEnvelope) => {
     if (!window.confirm(tr('این پاکت دلتنگی حذف شود؟', 'Delete this longing envelope?'))) return
     update(old => ({ ...old, longingEnvelopes: (old.longingEnvelopes ?? []).filter(e => e.id !== envelope.id) }))
   }
 
-  return <section className="tg-envelopes" aria-label={tr('پاکت‌های دلتنگی ما', 'Our longing envelopes')}>
-    <h4>💌 {tr('پاکت‌های دلتنگی ما', 'Our longing envelopes')}</h4>
-    <p className="tg-sub">{tr('برای لحظه‌ای که دلتنگ هم می‌شویم؛ پاکت بسته می‌ماند تا همان لحظه باز شود و ستاره‌اش به آسمان عشق برود ⭐', 'For the moment we miss each other; the envelope stays sealed until then, and its star joins the Sky of Love ⭐')}</p>
-    <button type="button" className="primary-button" onClick={() => setFormOpen(v => !v)}>💌 {tr('یک پاکت برای ' + nameOf(partner, fa) + ' مهر کنم', 'Seal an envelope for ' + nameOf(partner, fa))}</button>
+  // 1.0.354.0 — compact صندوق دلتنگی (Model 3): one short sentence, sealed
+  // packets stay sealed, opened ones collapse to a single ⭐ line that
+  // expands on tap. No oversized opened card, no long explanation.
+  return <section className="tg-envelopes tg-envelopes-compact" aria-label={tr('صندوق دلتنگی', 'Longing mailbox')}>
+    <p className="tg-sub">{tr('پاکت بسته می‌ماند تا لحظه‌ی دلتنگی؛ باز که شد، ستاره‌اش به آسمان عشق می‌رود ⭐', 'Sealed until the missing-you moment; once opened, its star joins the Sky of Love ⭐')}</p>
+    <button type="button" className="primary-button tg-seal-button" onClick={() => setFormOpen(v => !v)}>💌 {tr('یک پاکت برای ' + nameOf(partner, fa) + ' مهر کنم', 'Seal an envelope for ' + nameOf(partner, fa))}</button>
     {formOpen && <div className="tg-form">
       <label>{tr('عنوان پاکت', 'Envelope title')}<input value={title} onChange={e => setTitle(e.target.value)} maxLength={120} placeholder={tr('مثلاً: وقتی دلتنگ آغوشم شدی…', 'e.g. When you miss my hug…')} /></label>
       <label>{tr('متن داخل پاکت', 'Message inside')}<textarea value={body} onChange={e => setBody(e.target.value)} maxLength={2000} rows={4} placeholder={tr('حرف دلت را همین‌جا بنویس…', 'Write from your heart…')} /></label>
@@ -65,19 +69,26 @@ export function LongingEnvelopes({ data, profile, language, update }: Props) {
       : <div className="tg-envelope-list">{envelopes.map(e => {
           const mine = e.author === profile
           const opened = !!e.openedAt
-          return <article key={e.id} className={'tg-envelope ' + (e.author === 'Kimia' ? 'is-kimia' : 'is-ramin') + (opened ? ' is-open' : ' is-sealed')}>
+          const expanded = expandedId === e.id
+          if (opened) return <article key={e.id} className={'tg-envelope tg-envelope-line ' + (e.author === 'Kimia' ? 'is-kimia' : 'is-ramin')}>
+            <button type="button" className="tg-envelope-line-button" aria-expanded={expanded} onClick={() => setExpandedId(expanded ? null : e.id)}>
+              <span aria-hidden="true">⭐</span>
+              <span className="tg-envelope-line-title">{e.title}</span>
+              <small>{heartOf(e.author)} {nameOf(e.author, fa)} · {whenText(e.openedAt!, fa)}</small>
+            </button>
+            {expanded && <><p className="tg-envelope-body">{e.body}</p>
+              <small className="tg-envelope-star">⭐ {tr('ستاره‌اش در آسمان عشق است', 'Its star is in the Sky of Love')}</small>
+              {mine && <button type="button" className="tg-mini danger" onClick={() => remove(e)}>{tr('حذف', 'Delete')}</button>}</>}
+          </article>
+          return <article key={e.id} className={'tg-envelope tg-envelope-sealed ' + (e.author === 'Kimia' ? 'is-kimia' : 'is-ramin')}>
             <div className="tg-envelope-head">
-              <span aria-hidden="true">{opened ? '💌' : '✉️'}</span>
+              <span aria-hidden="true">✉️</span>
               <div><b>{e.title}</b><small>{heartOf(e.author)} {tr('از', 'From')} {nameOf(e.author, fa)} · {whenText(e.createdAt, fa)}</small></div>
               {mine && <button type="button" className="tg-mini danger" onClick={() => remove(e)}>{tr('حذف', 'Delete')}</button>}
             </div>
-            {opened
-              ? <><p className="tg-envelope-body">{e.body}</p>
-                  <small className="tg-envelope-star">⭐ {tr('باز شد و ستاره‌اش در آسمان عشق است', 'Opened; its star is in the Sky of Love')} · {whenText(e.openedAt!, fa)}</small></>
-              : mine
-                ? <p className="tg-sealed-note">{tr('مهرشده و منتظر لحظه‌ی دلتنگی ' + nameOf(partner, fa) + ' است 💌', 'Sealed, waiting for ' + nameOf(partner, fa) + '’s missing-you moment 💌')}</p>
-                : <><p className="tg-sealed-note">{tr('یک پاکت مهرشده برای لحظه‌ی دلتنگی توست؛ متنش تا بازش نکنی دیده نمی‌شود 🤍', 'A sealed envelope for your missing-you moment; its text stays hidden until you open it 🤍')}</p>
-                    <button type="button" className="primary-button" onClick={() => open(e)}>💌 {tr('دلم تنگ شده؛ بازش می‌کنم', 'I miss them; open it')}</button></>}
+            {mine
+              ? <p className="tg-sealed-note">{tr('مهر شده، منتظر باز شدن 💌', 'Sealed, waiting to be opened 💌')}</p>
+              : <button type="button" className="primary-button tg-open-button" onClick={() => open(e)}>💌 {tr('دلم تنگ شده؛ بازش می‌کنم', 'I miss them; open it')}</button>}
           </article>
         })}</div>}
   </section>

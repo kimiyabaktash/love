@@ -110,6 +110,7 @@ import './time-convert.css'
 import './shared-budgets.css'
 import './together.css'
 import './nav-tile-colors.css'
+import './letters-mailbox.css'
 
 class GlobalBoundary extends Component<{children:ReactNode},{failed:boolean;detail:string}>{
   state={failed:false,detail:''}

@@ -33,3 +33,25 @@ export function letterCounts<T extends { author?: string }>(
     future: inFilter.filter(item => isLocked(item)).length,
   }
 }
+
+// 1.0.354.0 — Model 3 mailboxes (Kimiya's choice): صندوق کیمیا، صندوق
+// رامین، صندوق آینده، صندوق دلتنگی. A future-locked letter lives ONLY
+// in صندوق آینده (never duplicated in its author's box); once its day
+// comes it moves to its author's mailbox. Legacy unknown authors count
+// as Kimia, matching how the list renders them.
+export type LetterMailbox = 'kimia' | 'ramin' | 'future' | 'longing'
+
+export function letterMailboxOf<T extends { author?: string }>(
+  item: T, isLocked: (item: T) => boolean,
+): Exclude<LetterMailbox, 'longing'> {
+  if (isLocked(item)) return 'future'
+  return letterAuthorOf(item.author) === 'Ramin' ? 'ramin' : 'kimia'
+}
+
+export function mailboxCounts<T extends { author?: string }>(
+  items: T[], isLocked: (item: T) => boolean, longingCount: number,
+): Record<LetterMailbox, number> {
+  const counts: Record<LetterMailbox, number> = { kimia: 0, ramin: 0, future: 0, longing: longingCount }
+  for (const item of items) counts[letterMailboxOf(item, isLocked)]++
+  return counts
+}

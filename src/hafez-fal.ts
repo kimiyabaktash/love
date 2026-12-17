@@ -96,3 +96,10 @@ export const hafezFalIndexForDay = (dayNumber: number): number => {
 
 export const dailyHafezIndex = (date: Date): number => hafezFalIndexForDay(tehranDayNumber(date))
 
+/** Tehran calendar date key (YYYY-MM-DD) containing `date` — the fal day. */
+export const tehranDateKey = (date: Date): string => {
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tehran', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(date)
+  const v = Object.fromEntries(parts.map((p) => [p.type, p.value]))
+  return `${v.year}-${v.month}-${v.day}`
+}
+
