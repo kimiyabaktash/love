@@ -57,3 +57,13 @@
 .profile-choice strong{font-size:13px}
 .kimia-choice{background:linear-gradient(145deg,#fff1f7,#ffe7f1);border-color:#f5d5e4;color:#b65b8b}
 .ramin-choice{background:linear-gradient(145deg,#eff7ff,#e5f0ff);border-color:#d7e7f8;color:#5489bd}
+.profile-welcome-modal{max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow:auto;overscroll-behavior:contain}
+.pair-form .pair-woman{--ink:#91365f;--tint:#ffedf5;--edge:#edb1cc}
+.pair-form .pair-man{--ink:#20568e;--tint:#e9f4ff;--edge:#99c4ef}
+.pair-form .profile-choice-grid button,.pair-form .pair-field{background:var(--tint);color:var(--ink);border:1px solid var(--edge);border-radius:16px;padding:12px;font:inherit;font-weight:700}
+.pair-form .profile-choice-grid button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}
+.pair-form .pair-field{display:grid;gap:6px;text-align:start;margin-block:12px;font-size:14px;overflow-wrap:anywhere}
+.pair-form .pair-field input{box-sizing:border-box;width:100%;min-width:0;background:#fff;color:var(--ink);border:1px solid var(--edge);padding:9px;border-radius:10px;font:inherit;font-size:16px}
+.pair-confirm{display:flex;gap:10px;align-items:center;text-align:start;font-size:14px;line-height:1.9;margin-block:16px}
+.pair-confirm input{flex:none;width:20px;height:20px}
+.profile-indicator{max-width:42vw;overflow:hidden;text-overflow:ellipsis}

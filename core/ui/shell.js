@@ -218,7 +218,7 @@ const nav = [{
             className: "profile-heart",
             "aria-hidden": "true",
             children: profile === 'Kimia' ? '🩷' : '🩵'
-          }), " ", profile === 'Kimia' ? tr('کیمیا', 'Kimia') : tr('رامین', 'Ramin')]
+          }), " ", profile === 'Kimia' ? tr((globalThis.Couple?.woman??'زن'), (globalThis.Couple?.woman??'Woman')) : tr((globalThis.Couple?.man??'مرد'), (globalThis.Couple?.man??'Man'))]
         })]
       })]
     }), storageError && Dom.element('p',{className:'error-text',role:'alert',children:storageError}), syncNotice && Dom.element("div",{className:"sync-notice",role:"status",children:syncNotice}), children, navOpen && Dom.element("button", {

@@ -524,7 +524,7 @@ function Screen(props) {
             className: "review-grid",
             children: [Dom.element("label", {
               className: "kimia-review",
-              children: ["\u2661 \u06A9\u06CC\u0645\u06CC\u0627 \xB7 ", tr('امتیاز از ۱۰', 'Rating / 10'), Dom.element("input", {
+              children: [("♡ "+(globalThis.Couple?.woman??'زن')+" · "), tr('امتیاز از ۱۰', 'Rating / 10'), Dom.element("input", {
                 type: "number",
                 min: "0",
                 max: "10",
@@ -540,7 +540,7 @@ function Screen(props) {
                   };
                 })
               }), Dom.element("textarea", {
-                placeholder: tr('نظر کوتاه کیمیا', 'Kimia’s note'),
+                placeholder: tr(("نظر کوتاه "+(globalThis.Couple?.woman??'زن')), ((globalThis.Couple?.woman??'Woman')+"’s note")),
                 value: item.kimiaNote,
                 onChange: e => setData(old => {
                   var _old$sharedMedia5;
@@ -555,7 +555,7 @@ function Screen(props) {
               })]
             }), Dom.element("label", {
               className: "ramin-review",
-              children: ["\u2661 \u0631\u0627\u0645\u06CC\u0646 \xB7 ", tr('امتیاز از ۱۰', 'Rating / 10'), Dom.element("input", {
+              children: [("♡ "+(globalThis.Couple?.man??'مرد')+" · "), tr('امتیاز از ۱۰', 'Rating / 10'), Dom.element("input", {
                 type: "number",
                 min: "0",
                 max: "10",
@@ -571,7 +571,7 @@ function Screen(props) {
                   };
                 })
               }), Dom.element("textarea", {
-                placeholder: tr('نظر کوتاه رامین', 'Ramin’s note'),
+                placeholder: tr(("نظر کوتاه "+(globalThis.Couple?.man??'مرد')), ((globalThis.Couple?.man??'Man')+"’s note")),
                 value: item.raminNote,
                 onChange: e => setData(old => {
                   var _old$sharedMedia7;

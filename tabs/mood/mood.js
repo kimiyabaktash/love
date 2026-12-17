@@ -79,14 +79,14 @@ function Screen(props) {
     }), !isKimia && (careShare === null || careShare === void 0 ? void 0 : careShare.shareCycle) && careShare.phase !== 'none' && Dom.element("p", {
       className: "mood-care-line",
       role: "status",
-      children: ["\uD83D\uDC97 ", tr('کیمیا این روزها بیشتر از همیشه به مهربانی تو نیاز دارد؛ به یک پیام، یک لبخند و حسِ «کنارتم».', 'These days Kimia needs your kindness more than ever; a message, a smile, and the feeling of “I’m here for you.”')]
+      children: ["\uD83D\uDC97 ", tr(((globalThis.Couple?.woman??'زن')+" این روزها بیشتر از همیشه به مهربانی تو نیاز دارد؛ به یک پیام، یک لبخند و حسِ «کنارتم»."), ("These days "+(globalThis.Couple?.woman??'Woman')+" needs your kindness more than ever; a message, a smile, and the feeling of “I’m here for you.”"))]
     }), renderSupportMessages(), Dom.element("div", {
       className: "mood-top-cards",
       children: ['Kimia', 'Ramin'].map(owner => {
         var _card$record, _card$record2;
         const card = moodCardData(owner);
         const color = owner === 'Kimia' ? 'kimia' : 'ramin';
-        const partnerName = owner === 'Kimia' ? tr('رامین', 'Ramin') : tr('کیمیا', 'Kimia');
+        const partnerName = owner === 'Kimia' ? tr((globalThis.Couple?.man??'مرد'), (globalThis.Couple?.man??'Man')) : tr((globalThis.Couple?.woman??'زن'), (globalThis.Couple?.woman??'Woman'));
         return Dom.element("article", {
           className: 'personal-mood-card mood-top-card ' + color + (owner === profile ? ' is-mine' : ''),
           children: [Dom.element("div", {
@@ -94,7 +94,7 @@ function Screen(props) {
             children: [Dom.element("span", {
               className: "person-dot"
             }), Dom.element("strong", {
-              children: [owner === 'Kimia' ? tr('کیمیا', 'Kimia') : tr('رامین', 'Ramin'), owner === profile ? ' · ' + tr('من', 'me') : '']
+              children: [owner === 'Kimia' ? tr((globalThis.Couple?.woman??'زن'), (globalThis.Couple?.woman??'Woman')) : tr((globalThis.Couple?.man??'مرد'), (globalThis.Couple?.man??'Man')), owner === profile ? ' · ' + tr('من', 'me') : '']
             }), Dom.element("small", {
               children: card.record ? formatMoodDate(card.record.updatedAt || card.record.createdAt, language) : tr('هنوز ثبت نشده', 'No check-in yet')
             })]
@@ -272,7 +272,7 @@ function Screen(props) {
           })]
         }, item.level))
       }), Dom.element("b", {
-        children: [tr('امروز از ', 'Today, what do you need from '), profile === 'Kimia' ? tr('رامین', 'Ramin') : tr('کیمیا', 'Kimia'), tr(' چی لازم داری؟', '?')]
+        children: [tr('امروز از ', 'Today, what do you need from '), profile === 'Kimia' ? tr((globalThis.Couple?.man??'مرد'), (globalThis.Couple?.man??'Man')) : tr((globalThis.Couple?.woman??'زن'), (globalThis.Couple?.woman??'Woman')), tr(' چی لازم داری؟', '?')]
       }), Dom.element("div", {
         className: "care-chips mood-need-chips",
         children: NEED_OPTIONS.map(option => {
@@ -444,7 +444,7 @@ function Screen(props) {
                 children: m.emoji
               }), Dom.element("div", {
                 children: [Dom.element("b", {
-                  children: [m.owner === 'Kimia' ? tr('کیمیا', 'Kimia') : tr('رامین', 'Ramin'), " \xB7 ", moodDisplayLabel(m, language)]
+                  children: [m.owner === 'Kimia' ? tr((globalThis.Couple?.woman??'زن'), (globalThis.Couple?.woman??'Woman')) : tr((globalThis.Couple?.man??'مرد'), (globalThis.Couple?.man??'Man')), " \xB7 ", moodDisplayLabel(m, language)]
                 }), fields.careFeelings.filter(f => !moodLabelsOf(m).includes(f)).length > 0 && Dom.element("small", {
                   children: fields.careFeelings.filter(f => !moodLabelsOf(m).includes(f)).join('، ')
                 }), Dom.element("small", {
@@ -587,7 +587,7 @@ function Screen(props) {
                   children: [Dom.element("div", {
                     className: "relationship-person-name",
                     children: [Dom.element("b", {
-                      children: p.owner === 'Kimia' ? '💗 کیمیا' : '💙 رامین'
+                      children: p.owner === 'Kimia' ? ("💗 "+(globalThis.Couple?.woman??'زن')) : ("💙 "+(globalThis.Couple?.man??'مرد'))
                     }), Dom.element("strong", {
                       children: p.score === null ? '—' : p.score + '/100'
                     })]

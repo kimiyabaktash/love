@@ -10,6 +10,7 @@ let navigation = 0
 
 function App() {
   const props = useWorkspace(section,id => { location.hash = id })
+  if(props.onboardingStep)return Dom.element(window.KimiaOnboarding,props)
   const screen = screens.get(section)
   const children = screen && Dom.element(screen,{...props,key:props.profile+'/'+section})
   return Dom.element(Dom.group,{children:[Dom.element(Shell,{...props,children}),Dom.element(window.KimiaOnboarding,props)]})
@@ -38,6 +39,10 @@ let refresh
 async function start(){
   try{
     await window.KimiaBoot.stylesReady()
+    const saved=await window.KimiaLocal.read('locked-pair')
+    if(saved&&saved.url===await window.KimiaLocal.read('drive-binding')){
+      window.Couple=window.validatePair(saved.identity)
+    }
     window.KimiaLoadedState=await window.KimiaLocal.load()
     try{window.KimiaLoadedConnection=await window.KimiaLocal.readConnection()}catch{window.KimiaLoadedConnection=null}
     const go=()=>navigate().catch(()=>{if(refresh)window.alert('بارگذاری این بخش ناموفق بود؛ دوباره تلاش کنید.');else window.KimiaBoot.fail()})

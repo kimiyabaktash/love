@@ -288,7 +288,7 @@ function useModel(props) {
     }
     const album = ((_data$albums6 = data.albums) !== null && _data$albums6 !== void 0 ? _data$albums6 : []).find(a => a.id === m.albumId);
     const d = new Date(m.createdAt);
-    const hay = [m.title, m.note, (_album$title = album === null || album === void 0 ? void 0 : album.title) !== null && _album$title !== void 0 ? _album$title : '', m.kind === 'food' ? 'سفره‌ی عاشقانه غذا food' : '', m.author === 'Kimia' ? 'کیمیا Kimia' : m.author === 'Ramin' ? 'رامین Ramin' : '', (_ALBUM_SEASONS$find$f = (_ALBUM_SEASONS$find = _helpers.ALBUM_SEASONS.find(x => x.id === _helpers.albumSeasonOf(m.createdAt))) === null || _ALBUM_SEASONS$find === void 0 ? void 0 : _ALBUM_SEASONS$find.fa) !== null && _ALBUM_SEASONS$find$f !== void 0 ? _ALBUM_SEASONS$find$f : '', new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
+    const hay = [m.title, m.note, (_album$title = album === null || album === void 0 ? void 0 : album.title) !== null && _album$title !== void 0 ? _album$title : '', m.kind === 'food' ? 'سفره‌ی عاشقانه غذا food' : '', m.author === 'Kimia' ? ((globalThis.Couple?.woman??'زن')+" "+(globalThis.Couple?.woman??'Woman')) : m.author === 'Ramin' ? ((globalThis.Couple?.man??'مرد')+" "+(globalThis.Couple?.man??'Man')) : '', (_ALBUM_SEASONS$find$f = (_ALBUM_SEASONS$find = _helpers.ALBUM_SEASONS.find(x => x.id === _helpers.albumSeasonOf(m.createdAt))) === null || _ALBUM_SEASONS$find === void 0 ? void 0 : _ALBUM_SEASONS$find.fa) !== null && _ALBUM_SEASONS$find$f !== void 0 ? _ALBUM_SEASONS$find$f : '', new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
       day: 'numeric',
       month: 'long',
       year: 'numeric'

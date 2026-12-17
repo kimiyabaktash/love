@@ -9,13 +9,13 @@ Kimia.define("tabs/loveCards/sticker-text", (exports, get, session) => {
 
 const STICKER_SECTIONS = [{
   id: 'Kimia',
-  fa: 'کارت‌های کیمیا',
-  en: 'Kimia’s cards',
+  fa: ("کارت‌های "+(globalThis.Couple?.woman??'زن')),
+  en: ((globalThis.Couple?.woman??'Woman')+"’s cards"),
   emoji: '🩷'
 }, {
   id: 'Ramin',
-  fa: 'کارت‌های رامین',
-  en: 'Ramin’s cards',
+  fa: ("کارت‌های "+(globalThis.Couple?.man??'مرد')),
+  en: ((globalThis.Couple?.man??'Man')+"’s cards"),
   emoji: '🩵'
 }, {
   id: 'both',

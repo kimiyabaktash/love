@@ -236,11 +236,11 @@ function useModel(props) {
   };
   const renderKimiaArtPicker = () => hasKimiaArt ? Dom.element("div", {
     className: "sticker-art-picker",
-    "aria-label": tr('انتخاب ست و سبک استیکرهای کیمیا', 'Choose Kimia sticker set and style'),
+    "aria-label": tr(("انتخاب ست و سبک استیکرهای "+(globalThis.Couple?.woman??'زن')), ("Choose "+(globalThis.Couple?.woman??'Woman')+" sticker set and style")),
     children: [Dom.element("div", {
       className: "sticker-art-picker-head",
       children: [Dom.element("strong", {
-        children: tr('استیکرهای کیمیا روی کارت‌ها', 'Kimia stickers on the cards')
+        children: tr(("استیکرهای "+(globalThis.Couple?.woman??'زن')+" روی کارت‌ها"), ((globalThis.Couple?.woman??'Woman')+" stickers on the cards"))
       }), Dom.element("span", {
         children: tr('خصوصی روی این گوشی', 'Private on this phone')
       })]
@@ -276,11 +276,11 @@ function useModel(props) {
   }) : null;
   const renderRaminArtPicker = () => raminArtSets.length > 1 || raminArtStyles.length > 1 ? Dom.element("div", {
     className: "sticker-art-picker sticker-art-picker-ramin",
-    "aria-label": tr('انتخاب ست و سبک استیکرهای رامین', 'Choose Ramin sticker set and style'),
+    "aria-label": tr(("انتخاب ست و سبک استیکرهای "+(globalThis.Couple?.man??'مرد')), ("Choose "+(globalThis.Couple?.man??'Man')+" sticker set and style")),
     children: [Dom.element("div", {
       className: "sticker-art-picker-head",
       children: [Dom.element("strong", {
-        children: tr('استیکرهای رامین روی کارت‌ها', 'Ramin stickers on the cards')
+        children: tr(("استیکرهای "+(globalThis.Couple?.man??'مرد')+" روی کارت‌ها"), ((globalThis.Couple?.man??'Man')+" stickers on the cards"))
       }), Dom.element("span", {
         children: tr('خصوصی روی این گوشی', 'Private on this phone')
       })]

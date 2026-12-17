@@ -39,13 +39,13 @@ const carryLabel = (task, today, language) => {
 };
 const OWNERS = [{
   owner: 'Ramin',
-  fa: 'رامین',
-  en: 'Ramin',
+  fa: (globalThis.Couple?.man??'مرد'),
+  en: globalThis.Couple?.man??'Man',
   heart: '🩵'
 }, {
   owner: 'Kimia',
-  fa: 'کیمیا',
-  en: 'Kimia',
+  fa: (globalThis.Couple?.woman??'زن'),
+  en: globalThis.Couple?.woman??'Woman',
   heart: '🩷'
 }, {
   owner: 'both',

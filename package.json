@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "version": "1.0.361",
-  "appVersion": "1.0.361.5",
+  "appVersion": "1.0.361.7",
   "scripts": {
     "test": "node --test core/session.test.cjs tabs/home/cards.test.mjs tabs/home/home.test.mjs tabs/sky/sky.test.mjs core/build/artwork.test.mjs core/artwork.test.mjs core/build/version.test.mjs core/build/native-sync.test.mjs",
     "build": "node core/build/build-offline.mjs && node core/build/build-netlify.mjs",

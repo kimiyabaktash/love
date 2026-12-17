@@ -325,11 +325,11 @@ function MoodTrendChart({
       children: [Dom.element("span", {
         children: [Dom.element("i", {
           className: "kimia-line"
-        }), " ", language === 'fa' ? 'کیمیا' : 'Kimia']
+        }), " ", language === 'fa' ? (globalThis.Couple?.woman??'زن') : (globalThis.Couple?.woman??'Woman')]
       }), Dom.element("span", {
         children: [Dom.element("i", {
           className: "ramin-line"
-        }), " ", language === 'fa' ? 'رامین' : 'Ramin']
+        }), " ", language === 'fa' ? (globalThis.Couple?.man??'مرد') : (globalThis.Couple?.man??'Man')]
       }), Dom.element("small", {
         children: language === 'fa' ? 'مقیاس حال: ۰ تا ۱۰۰' : 'Mood scale: 0–100'
       })]
@@ -340,7 +340,7 @@ function MoodTrendChart({
       },
       viewBox: "0 0 320 150",
       role: "img",
-      "aria-label": language === 'fa' ? 'نمودار روند حال کیمیا و رامین' : 'Kimia and Ramin mood trend chart',
+      "aria-label": language === 'fa' ? ("نمودار روند حال "+(globalThis.Couple?.woman??'زن')+" و "+(globalThis.Couple?.man??'مرد')) : ((globalThis.Couple?.woman??'Woman')+" and "+(globalThis.Couple?.man??'Man')+" mood trend chart"),
       children: [[100, 75, 50, 25, 0].map(v => Dom.element("g", {
         children: [Dom.element("line", {
           x1: "26",
@@ -626,11 +626,11 @@ const initial = exports.initial = {
   }, {
     id: 'decision-1',
     category: 'decision',
-    text: 'این بار کیمیا انتخاب کند'
+    text: ("این بار "+(globalThis.Couple?.woman??'زن')+" انتخاب کند")
   }, {
     id: 'decision-2',
     category: 'decision',
-    text: 'این بار رامین انتخاب کند'
+    text: ("این بار "+(globalThis.Couple?.man??'مرد')+" انتخاب کند")
   }, {
     id: 'decision-3',
     category: 'decision',

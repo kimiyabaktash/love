@@ -58,3 +58,124 @@ test('startup and storage are isolated from original application',()=>{
  assert.match(html,/love-boot-splash/);assert.match(html,/core\/boot\.js/);assert.match(app,/KimiaLocal/)
  assert.match(store,/kimia-native-v1/)
 })
+
+const modules={poems:{HAFEZ_FALS:[]}}
+const Kimia={define(key,init){init(modules[key]={},id=>modules[id])}}
+for(const file of ['core/lib/presence','core/lib/sync-merge','tabs/calendar/care-support','tabs/mood/mood-unified','tabs/home/fal-records','tabs/memories/album-covers','core/lib/state-normalize']){
+ runInNewContext(read(file+'.js'),{Kimia,URL,crypto})
+}
+const {stampChanges,mergeStates,restoreBackup}=modules['lib/sync-merge']
+const {normalizeState}=modules['lib/state-normalize']
+const simulated=(remote,extra={})=>({backup:async()=>{},merge:mergeStates,transport:async()=>reply({ok:true,rev:'2',data:remote}),...extra})
+
+test('independent device additions, deletions and recovery across shared collections',async()=>{
+ const empty=normalizeState({moods:[]})
+ const names=Object.keys(empty).filter(k=>Array.isArray(empty[k])&&!k.startsWith('deleted'))
+ assert.ok(names.length>=25)
+ for(const key of names){
+  const base={moods:[],[key]:[]}
+  const add=id=>stampChanges(base,{...base,[key]:[{id}]},10)
+  const {state:both}=await d.sync(config,add('a'),simulated(add('b'),{baseline:base}))
+  assert.equal(both[key].map(x=>x.id).sort().join(','),'a,b',key)
+  const removed=stampChanges(both,{...both,[key]:both[key].filter(x=>x.id!=='a')},20)
+  const {state:one}=await d.sync(config,both,simulated(removed,{baseline:both}))
+  assert.equal(one[key].map(x=>x.id).join(','),'b',key)
+  const restored=restoreBackup(one,await z.read(z.create(both)),30)
+  assert.equal(restored[key].map(x=>x.id).sort().join(','),'a,b',key)
+ }
+})
+test('concurrent edit and deletion stop before upload',async()=>{
+ const base=state(),local=stampChanges(base,state('changed'),10)
+ const remote=stampChanges(base,{...base,dreams:[]},20)
+ await assert.rejects(d.sync(config,local,simulated(remote,{upload:true,baseline:base})),/تعارض/)
+})
+test('missing file, normalization loss, failed snapshot and stale acknowledgement stop sync',async()=>{
+ await assert.rejects(d.sync(config,state(),simulated(null)),/پیدا نشد/)
+ await assert.rejects(d.sync(config,state(),simulated({...state(),fhsaEntries:[{id:'bad',amount:-1}]},{normalize:normalizeState})),/fhsaEntries/)
+ await assert.rejects(d.sync(config,state(),simulated(state(),{upload:true,backup:async()=>{throw Error('quota')}})),/quota/)
+ await assert.rejects(d.sync(config,state(),simulated(state(),{upload:true})),/تأیید/)
+})
+test('private library and message-only images round trip with SHA verification',async()=>{
+ const hashBlob=async b=>Buffer.from(await crypto.subtle.digest('SHA-256',await b.arrayBuffer())).toString('hex')
+ const make=async n=>{const blob=new Blob([String(n)],{type:'image/png'});return {hash:await hashBlob(blob),mime:blob.type,blob}}
+ const a=await make(1),b=await make(2)
+ const local={entries:async()=>[['key',{...a,id:'custom-a'}]],read:async k=>k.endsWith(a.hash)?a:b}
+ const data={moods:[],stickerSends:[{id:'sent',imageHash:b.hash}]}
+ const privateStickers=await z.collectImages(local,data,hashBlob)
+ const copy=await z.read(z.create({privateStickers,data,note:'zip-media:hello'}))
+ assert.equal(copy.note,'zip-media:hello')
+ const items=await z.unpackImages(copy.privateStickers,data,hashBlob)
+ assert.equal(items.length,3);assert.equal(items[2].id,'custom-a')
+ copy.privateStickers.images[0].src='data:image/png;base64,AA=='
+ await assert.rejects(z.unpackImages(copy.privateStickers,data,hashBlob),/checksum/)
+})
+
+test('Apps Script handler rejects stale or missing revisions and duplicate files',()=>{
+ const props=new Map([['dataRev','1'],['lockedPairV1',JSON.stringify({id:'pair',first:config.deviceId,role:'woman'})]])
+ let writes=0,copies=0,files=1
+ const file={isTrashed:()=>false,setContent:()=>writes++,makeCopy:()=>copies++}
+ const handler=runInNewContext(read('docs/apps-script/Code.gs').replace(/^const SECRET_KEY = .*$/m,"const SECRET_KEY = 'fixture-only'")+'\ndoPost',{
+  LockService:{getScriptLock:()=>({waitLock(){},releaseLock(){}})},
+  PropertiesService:{getScriptProperties:()=>({getProperty:k=>props.get(k),setProperty:(k,v)=>props.set(k,v)})},
+  DriveApp:{getFilesByName(){let n=files;return {hasNext:()=>n>0,next(){n--;return file}}},searchFiles:()=>({hasNext:()=>false})},
+  ContentService:{MimeType:{JSON:1},createTextOutput:s=>({setMimeType:()=>JSON.parse(s)})},
+  Session:{getScriptTimeZone:()=> 'UTC'},Utilities:{formatDate:()=> 'test'}
+ })
+ const push=baseRev=>handler({postData:{contents:JSON.stringify({...config,profile:'Kimia',pairId:'pair',action:'push',baseRev,data:state()})}})
+ assert.equal(push().ok,false);assert.equal(push('0').ok,false)
+ assert.equal(push('1').rev,'2');assert.equal(push('1').ok,false)
+ files=2;assert.equal(push('2').ok,false)
+ assert.equal(writes,1);assert.equal(copies,1)
+})
+test('nested private fields cannot reach shared data',()=>{
+ for(const key of ['careLog','periodCycles','driveKey','privateStickers'])assert.throws(()=>d.validate({moods:[],extra:{[key]:'fixture'}}))
+})
+
+function pairServer(){
+ const store=new Map()
+ let token=0,locked=false
+ const handler=runInNewContext(read('docs/apps-script/Code.gs').replace(/^const SECRET_KEY = .*$/m,"const SECRET_KEY = 'fixture-only'")+'\ndoPost',{
+  LockService:{getScriptLock:()=>({waitLock(){assert.equal(locked,false);locked=true},releaseLock(){locked=false}})},
+  PropertiesService:{getScriptProperties:()=>({getProperty:k=>store.get(k),setProperty:(k,v)=>{assert.ok(locked);store.set(k,v)},deleteProperty:k=>store.delete(k)})},
+  DriveApp:{getFilesByName:()=>({hasNext:()=>false})},
+  ContentService:{MimeType:{JSON:1},createTextOutput:s=>({setMimeType:()=>JSON.parse(s)})},
+  Utilities:{getUuid:()=>String(++token)}
+ })
+ return (deviceId,action,fields={})=>handler({postData:{contents:JSON.stringify({deviceId,key:config.key,action,...fields})}})
+}
+test('registration requires both fixed slots, repeated names and final consent',()=>{
+ const call=pairServer(),names={woman:'آوا',man:'سام'},fields={self:'man',names}
+ assert.equal(call('one','pull').identity,null)
+ for(const invalid of [{woman:'الف'}, {...names,man:' '},{...names,man:'<b>'},{...names,third:'a'}])
+  assert.equal(call('one','pairStart',{...fields,names:invalid}).ok,false)
+ assert.equal(call('one','pairStart',{...fields,self:'both'}).ok,false)
+ const start=call('one','pairStart',fields)
+ assert.ok(start.nonce)
+ const draft={...fields,nonce:start.nonce}
+ assert.equal(call('one','pairCommit',{...draft,confirmed:true}).ok,false)
+ assert.equal(call('one','pairVerify',{...draft,names:{...names,man:'تغییر'}}).ok,false)
+ assert.equal(call('one','pairVerify',{...draft,self:'woman'}).ok,false)
+ const verified=call('one','pairVerify',draft)
+ const final={...fields,nonce:verified.nonce}
+ assert.equal(call('one','pairCommit',final).ok,false)
+ assert.equal(call('one','pairCommit',{...final,confirmed:true}).identity.self,'man')
+ assert.equal(call('one','pairCommit',{...final,confirmed:true}).error,'pair_locked')
+})
+test('two devices race to register, second gets opposite role and cannot replace identity',()=>{
+ const call=pairServer()
+ function prepare(id,woman){
+  const fields={self:'woman',names:{woman,man:'سام'}}
+  const first=call(id,'pairStart',fields)
+  const second=call(id,'pairVerify',{...fields,nonce:first.nonce})
+  return {...fields,nonce:second.nonce,confirmed:true}
+ }
+ const one=prepare('one','آوا'),two=prepare('two','مینا')
+ const pair=call('one','pairCommit',one).identity
+ assert.equal(pair.self,'woman')
+ assert.equal(call('two','pairCommit',two).error,'pair_locked')
+ assert.equal(call('two','pairStart',two).error,'pair_locked')
+ assert.deepEqual(call('two','pull').identity,{...pair,self:'man'})
+ assert.equal(call('three','pull').error,'device_limit')
+ assert.equal(call('two','push',{pairId:pair.id,profile:'Kimia',baseRev:'0',data:state()}).error,'pair_required')
+ assert.deepEqual(call('one','pull').identity,pair)
+})

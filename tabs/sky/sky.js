@@ -724,10 +724,10 @@ export function SkyLove({
             })]
           })
         }), Dom.element("p", {
-          children: [profile === 'Kimia' ? tr('رامین از اینجا به سمت ', 'Ramin is to the ') + compassLabel(bearing, fa) + tr(' دلت نشسته 🩵', ' from here 🩵') : tr('کیمیا از اینجا به سمت ', 'Kimia is to the ') + compassLabel(bearing, fa) + tr(' دلت نشسته 🩷', ' from here 🩷'), ' · ', faNum(Math.round(bearing), fa), "\xB0"]
+          children: [profile === 'Kimia' ? tr(((globalThis.Couple?.man??'مرد')+" از اینجا به سمت "), ((globalThis.Couple?.man??'Man')+" is to the ")) + compassLabel(bearing, fa) + tr(' دلت نشسته 🩵', ' from here 🩵') : tr(((globalThis.Couple?.woman??'زن')+" از اینجا به سمت "), ((globalThis.Couple?.woman??'Woman')+" is to the ")) + compassLabel(bearing, fa) + tr(' دلت نشسته 🩷', ' from here 🩷'), ' · ', faNum(Math.round(bearing), fa), "\xB0"]
         }), Dom.element("p", {
           className: "sky-compass-guide",
-          children: profile === 'Kimia' ? tr('عقربه جهت جغرافیایی شهر رامین را نشان می‌دهد؛ در حالت زنده گوشی را صاف نگه دار و بچرخ تا قلب و عقربه بالای صفحه بیایند، آن‌وقت رو به سمت او ایستاده‌ای 🩵', 'The needle points toward Ramin’s city; in live mode hold the phone flat and turn until the heart and needle reach the top — then you are facing him 🩵') : tr('عقربه جهت جغرافیایی شهر کیمیا را نشان می‌دهد؛ در حالت زنده گوشی را صاف نگه دار و بچرخ تا قلب و عقربه بالای صفحه بیایند، آن‌وقت رو به سمت او ایستاده‌ای 🩷', 'The needle points toward Kimia’s city; in live mode hold the phone flat and turn until the heart and needle reach the top — then you are facing her 🩷')
+          children: profile === 'Kimia' ? tr(("عقربه جهت جغرافیایی شهر "+(globalThis.Couple?.man??'مرد')+" را نشان می‌دهد؛ در حالت زنده گوشی را صاف نگه دار و بچرخ تا قلب و عقربه بالای صفحه بیایند، آن‌وقت رو به سمت او ایستاده‌ای 🩵"), ("The needle points toward "+(globalThis.Couple?.man??'Man')+"’s city; in live mode hold the phone flat and turn until the heart and needle reach the top — then you are facing him 🩵")) : tr(("عقربه جهت جغرافیایی شهر "+(globalThis.Couple?.woman??'زن')+" را نشان می‌دهد؛ در حالت زنده گوشی را صاف نگه دار و بچرخ تا قلب و عقربه بالای صفحه بیایند، آن‌وقت رو به سمت او ایستاده‌ای 🩷"), ("The needle points toward "+(globalThis.Couple?.woman??'Woman')+"’s city; in live mode hold the phone flat and turn until the heart and needle reach the top — then you are facing her 🩷"))
         }), Dom.element("button", {
           type: "button",
           className: "soft-button",

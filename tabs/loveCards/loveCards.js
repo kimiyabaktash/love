@@ -283,7 +283,7 @@ function Screen(props) {
                 }), Dom.element("strong", {
                   children: giftRevealed ? language === 'fa' ? gift.captionFa : gift.captionEn : tr('یک سورپرایز پنهان برای تو 🎁', 'A hidden surprise for you 🎁')
                 }), Dom.element("em", {
-                  children: [tr(profile === 'Kimia' ? 'برای رامین' : 'برای کیمیا', profile === 'Kimia' ? 'For Ramin' : 'For Kimia'), giftRevealed ? ' · ' + tr('با عشق، از طرف ' + (profile === 'Kimia' ? 'کیمیا' : 'رامین'), 'with love from ' + (profile === 'Kimia' ? 'Kimia' : 'Ramin')) : '']
+                  children: [tr(profile === 'Kimia' ? ("برای "+(globalThis.Couple?.man??'مرد')) : ("برای "+(globalThis.Couple?.woman??'زن')), profile === 'Kimia' ? ("For "+(globalThis.Couple?.man??'Man')) : ("For "+(globalThis.Couple?.woman??'Woman'))), giftRevealed ? ' · ' + tr('با عشق، از طرف ' + (profile === 'Kimia' ? (globalThis.Couple?.woman??'زن') : (globalThis.Couple?.man??'مرد')), 'with love from ' + (profile === 'Kimia' ? 'Kimia' : 'Ramin')) : '']
                 }), Dom.element("span", {
                   className: "scratch-hint",
                   children: giftRevealed ? tr('برای پنهان کردن دوباره لمس کن', 'Tap to hide again') : tr('برای آشکار شدن پیام لمس کن', 'Tap to reveal')
@@ -292,7 +292,7 @@ function Screen(props) {
                 type: "button",
                 className: "sticker-send-gift",
                 onClick: () => sendSticker(gift.id, language === 'fa' ? gift.captionFa : gift.captionEn, true),
-                children: tr('🎁 فرستادن این سورپرایز برای ' + (profile === 'Kimia' ? 'رامین' : 'کیمیا'), '🎁 Send this surprise to ' + (profile === 'Kimia' ? 'Ramin' : 'Kimia'))
+                children: tr('🎁 فرستادن این سورپرایز برای ' + (profile === 'Kimia' ? (globalThis.Couple?.man??'مرد') : (globalThis.Couple?.woman??'زن')), '🎁 Send this surprise to ' + (profile === 'Kimia' ? 'Ramin' : 'Kimia'))
               })]
             })]
           })]
@@ -372,7 +372,7 @@ function Screen(props) {
       }), stickerSection === 'Kimia' || stickerSection === 'both' && profile === 'Kimia' ? hasKimiaArt ? renderKimiaArtPicker() : Dom.element("div", {
         className: "sticker-art-import-hint",
         children: [Dom.element("span", {
-          children: tr('استیکرهای کیمیا روی این گوشی نیستند؛ از تب استیکرها واردشان کن.', 'Kimia’s stickers are not on this phone; import them from the Stickers tab.')
+          children: tr(("استیکرهای "+(globalThis.Couple?.woman??'زن')+" روی این گوشی نیستند؛ از تب استیکرها واردشان کن."), ((globalThis.Couple?.woman??'Woman')+"’s stickers are not on this phone; import them from the Stickers tab."))
         }), Dom.element("button", {
           type: "button",
           onClick: () => setLoveTab('vault'),
@@ -381,7 +381,7 @@ function Screen(props) {
       }) : null, stickerSection === 'Ramin' || stickerSection === 'both' && profile === 'Ramin' ? hasRaminArt ? renderRaminArtPicker() : Dom.element("div", {
         className: "sticker-art-import-hint sticker-art-import-hint-ramin",
         children: Dom.element("span", {
-          children: tr('استیکرهای رامین روی این گوشی نیستند؛ از تب استیکرها واردشان کن.', 'Ramin’s stickers are not on this phone; import them from the Stickers tab.')
+          children: tr(("استیکرهای "+(globalThis.Couple?.man??'مرد')+" روی این گوشی نیستند؛ از تب استیکرها واردشان کن."), ((globalThis.Couple?.man??'Man')+"’s stickers are not on this phone; import them from the Stickers tab."))
         })
       }) : null, renderStickerTextEditor(), (() => {
         const favChips = stickerFavorites.map(id => stickerDef(id)).filter(st => !!st).slice(0, 8);
@@ -638,7 +638,7 @@ function Screen(props) {
                 children: send.imageHash ? tr('در حال رسیدن عکس استیکر…', 'Sticker photo on its way…') : tr('عکس این استیکر روی این گوشی نیست', 'Sticker photo not on this phone')
               })]
             }), Dom.element("small", {
-              children: [send.author === 'Kimia' ? tr('کیمیا', 'Kimia') : tr('رامین', 'Ramin'), " \xB7 ", relativeActivityTime(send.createdAt, language)]
+              children: [send.author === 'Kimia' ? tr((globalThis.Couple?.woman??'زن'), (globalThis.Couple?.woman??'Woman')) : tr((globalThis.Couple?.man??'مرد'), (globalThis.Couple?.man??'Man')), " \xB7 ", relativeActivityTime(send.createdAt, language)]
             })]
           }, send.id);
         })]
@@ -800,7 +800,7 @@ function Screen(props) {
             className: "builder-send",
             disabled: !builderCaption,
             onClick: () => saveBuilderCard(true),
-            children: ["\uD83D\uDC97 ", tr('ارسال برای ' + (profile === 'Kimia' ? 'رامین' : 'کیمیا'), 'Send to ' + (profile === 'Kimia' ? 'Ramin' : 'Kimia'))]
+            children: ["\uD83D\uDC97 ", tr('ارسال برای ' + (profile === 'Kimia' ? (globalThis.Couple?.man??'مرد') : (globalThis.Couple?.woman??'زن')), 'Send to ' + (profile === 'Kimia' ? (globalThis.Couple?.man??'Man') : (globalThis.Couple?.woman??'Woman')))]
           }), Dom.element("button", {
             type: "button",
             disabled: !builderCaption,

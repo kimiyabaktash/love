@@ -148,7 +148,7 @@ function Screen(props) {
             children: tr('خانه‌ی آینده‌ی ما', 'Our Future Home')
           }), Dom.element("p", {
             className: "muted",
-            children: tr('پیشرفت FHSA رامین، قدم‌به‌قدم تا خانه‌مان', 'Ramin’s FHSA progress, step by step to our home')
+            children: tr(("پیشرفت FHSA "+(globalThis.Couple?.man??'مرد')+"، قدم‌به‌قدم تا خانه‌مان"), ((globalThis.Couple?.man??'Man')+"’s FHSA progress, step by step to our home"))
           })]
         }), Dom.element("span", {
           children: "\u2661"
@@ -729,13 +729,13 @@ function Screen(props) {
         "aria-label": tr('صندوق‌های نامه', 'Letter mailboxes'),
         children: [{
           id: 'kimia',
-          label: tr('صندوق کیمیا', 'Kimia’s mailbox'),
+          label: tr(("صندوق "+(globalThis.Couple?.woman??'زن')), ((globalThis.Couple?.woman??'Woman')+"’s mailbox")),
           count: letterMailboxCounts.kimia,
           unit: tr('نامه', 'letters'),
           badge: 0
         }, {
           id: 'ramin',
-          label: tr('صندوق رامین', 'Ramin’s mailbox'),
+          label: tr(("صندوق "+(globalThis.Couple?.man??'مرد')), ((globalThis.Couple?.man??'Man')+"’s mailbox")),
           count: letterMailboxCounts.ramin,
           unit: tr('نامه', 'letters'),
           badge: 0
@@ -911,7 +911,7 @@ function Screen(props) {
         children: [Dom.element("div", {
           className: "mailbox-panel-head",
           children: [Dom.element("h4", {
-            children: openMailbox === 'kimia' ? tr('صندوق کیمیا 🩷', 'Kimia’s mailbox 🩷') : openMailbox === 'ramin' ? tr('صندوق رامین 🩵', 'Ramin’s mailbox 🩵') : openMailbox === 'future' ? tr('صندوق آینده 🔒', 'Future mailbox 🔒') : tr('صندوق دلتنگی ⭐', 'Longing mailbox ⭐')
+            children: openMailbox === 'kimia' ? tr(("صندوق "+(globalThis.Couple?.woman??'زن')+" 🩷"), ((globalThis.Couple?.woman??'Woman')+"’s mailbox 🩷")) : openMailbox === 'ramin' ? tr(("صندوق "+(globalThis.Couple?.man??'مرد')+" 🩵"), ((globalThis.Couple?.man??'Man')+"’s mailbox 🩵")) : openMailbox === 'future' ? tr('صندوق آینده 🔒', 'Future mailbox 🔒') : tr('صندوق دلتنگی ⭐', 'Longing mailbox ⭐')
           }), Dom.element("button", {
             type: "button",
             className: "mailbox-panel-close",
@@ -995,7 +995,7 @@ function Screen(props) {
                         className: "letter-row-meta",
                         children: [Dom.element("span", {
                           className: author === 'Kimia' ? 'sender-kimia' : 'sender-ramin',
-                          children: [author === 'Kimia' ? '🩷' : '🩵', " ", tr('از طرف ', 'From '), author === 'Kimia' ? tr('کیمیا', 'Kimia') : tr('رامین', 'Ramin')]
+                          children: [author === 'Kimia' ? '🩷' : '🩵', " ", tr('از طرف ', 'From '), author === 'Kimia' ? tr((globalThis.Couple?.woman??'زن'), (globalThis.Couple?.woman??'Woman')) : tr((globalThis.Couple?.man??'مرد'), (globalThis.Couple?.man??'Man'))]
                         }), Dom.element("span", {
                           children: ["\uD83D\uDCC5 ", closedParts.date, closedParts.time ? ' · ' + closedParts.time : '']
                         })]
@@ -1067,7 +1067,7 @@ function Screen(props) {
                               children: ((_item$signature = item.signature) === null || _item$signature === void 0 ? void 0 : _item$signature.trim()) === 'با تمام عشقم' || !((_item$signature2 = item.signature) !== null && _item$signature2 !== void 0 && _item$signature2.trim()) ? tr('برای تو، با تمام عشقم', 'For you, with all my love') : item.signature.trim()
                             }), Dom.element("b", {
                               className: "letter-signoff-hand",
-                              children: author === 'Kimia' ? tr('کیمیا', 'Kimia') : tr('رامین', 'Ramin')
+                              children: author === 'Kimia' ? tr((globalThis.Couple?.woman??'زن'), (globalThis.Couple?.woman??'Woman')) : tr((globalThis.Couple?.man??'مرد'), (globalThis.Couple?.man??'Man'))
                             })]
                           })
                         })
@@ -1262,7 +1262,7 @@ function Screen(props) {
                     alt: "",
                     loading: "lazy"
                   }), Dom.element("span", {
-                    children: letterComposeMode === 'future' ? tr('شب صورتی آینده', 'Pink night, for the future') : profile === 'Kimia' ? tr('سرخابی کیمیا', 'Kimia magenta') : tr('آبی آسمانی رامین', 'Ramin sky blue')
+                    children: letterComposeMode === 'future' ? tr('شب صورتی آینده', 'Pink night, for the future') : profile === 'Kimia' ? tr(("سرخابی "+(globalThis.Couple?.woman??'زن')), ((globalThis.Couple?.woman??'Woman')+" magenta")) : tr(("آبی آسمانی "+(globalThis.Couple?.man??'مرد')), ((globalThis.Couple?.man??'Man')+" sky blue"))
                   }), letterEnvelopeModel === 'auto' && Dom.element("b", {
                     "aria-hidden": "true",
                     children: "\u2713"
@@ -1402,7 +1402,7 @@ function Screen(props) {
               className: "letter-author-note",
               children: [tr('نویسنده:', 'Written by:'), " ", Dom.element("b", {
                 className: profile === 'Kimia' ? 'letter-author-kimia' : 'letter-author-ramin',
-                children: profile === 'Kimia' ? tr('کیمیا', 'Kimia') : tr('رامین', 'Ramin')
+                children: profile === 'Kimia' ? tr((globalThis.Couple?.woman??'زن'), (globalThis.Couple?.woman??'Woman')) : tr((globalThis.Couple?.man??'مرد'), (globalThis.Couple?.man??'Man'))
               })]
             }), Dom.element("button", {
               className: "primary-button",

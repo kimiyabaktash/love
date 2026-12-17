@@ -661,7 +661,7 @@ function SharedBudgets({
   const savingKind = savingOut ? 'saving-withdrawal' : 'saving';
   const savingAllowed = fundActionAllowed(data.budgetEntries, savingKind, parsedAmount(), currency, editingId);
   const entryLabel = e => {
-    if (e.kind === 'deposit') return '＋ ' + tr('واریز', 'Deposit') + ' · ' + (e.by === 'Kimia' ? tr('کیمیا', 'Kimia') : tr('رامین', 'Ramin'));
+    if (e.kind === 'deposit') return '＋ ' + tr('واریز', 'Deposit') + ' · ' + (e.by === 'Kimia' ? tr((globalThis.Couple?.woman??'زن'), (globalThis.Couple?.woman??'Woman')) : tr((globalThis.Couple?.man??'مرد'), (globalThis.Couple?.man??'Man')));
     if (e.kind === 'saving') return tr('پس‌انداز در قلک', 'Saved in the piggy');
     if (e.kind === 'saving-withdrawal') return tr('برداشت از قلک', 'Taken out of the piggy');
     if (e.kind === 'tithe') return tr('عشریه', 'Tithe');
@@ -699,11 +699,11 @@ function SharedBudgets({
           children: [Dom.element("span", {
             children: [Dom.element(HeartIcon, {
               color: "#f9a8d4"
-            }), tr('کیمیا', 'Kimia')]
+            }), tr((globalThis.Couple?.woman??'زن'), (globalThis.Couple?.woman??'Woman'))]
           }), Dom.element("span", {
             children: [Dom.element(HeartIcon, {
               color: "#7dd3fc"
-            }), tr('رامین', 'Ramin')]
+            }), tr((globalThis.Couple?.man??'مرد'), (globalThis.Couple?.man??'Man'))]
           })]
         })]
       }), Dom.element("div", {
@@ -766,10 +766,10 @@ function SharedBudgets({
             onChange: e => setBy(e.target.value),
             children: [Dom.element("option", {
               value: "Ramin",
-              children: tr('رامین', 'Ramin')
+              children: tr((globalThis.Couple?.man??'مرد'), (globalThis.Couple?.man??'Man'))
             }), Dom.element("option", {
               value: "Kimia",
-              children: tr('کیمیا', 'Kimia')
+              children: tr((globalThis.Couple?.woman??'زن'), (globalThis.Couple?.woman??'Woman'))
             })]
           })]
         }), Dom.element("label", {
@@ -1005,10 +1005,10 @@ function SharedBudgets({
         children: ["\uD83C\uDFE1 ", tr('خانه‌ی آینده‌ی ما', 'Our future home')]
       }), Dom.element("p", {
         className: "sb-home-sub",
-        children: tr('پیشرفت FHSA رامین 🩵', 'Ramin’s FHSA progress 🩵')
+        children: tr(("پیشرفت FHSA "+(globalThis.Couple?.man??'مرد')+" 🩵"), ((globalThis.Couple?.man??'Man')+"’s FHSA progress 🩵"))
       }), goal <= 0 && fhsaEntries.length === 0 ? Dom.element("p", {
         className: "sb-empty",
-        children: tr('هنوز هدفی تنظیم نشده؛ مبلغ هدف FHSA رامین را وارد کنید تا پیشرفت خانه‌مان دیده شود 🏡', 'No goal set yet; enter Ramin’s FHSA goal to see our home progress 🏡')
+        children: tr(("هنوز هدفی تنظیم نشده؛ مبلغ هدف FHSA "+(globalThis.Couple?.man??'مرد')+" را وارد کنید تا پیشرفت خانه‌مان دیده شود 🏡"), ("No goal set yet; enter "+(globalThis.Couple?.man??'Man')+"’s FHSA goal to see our home progress 🏡"))
       }) : Dom.element(Dom.group, {
         children: [Dom.element("div", {
           className: "sb-progress",
@@ -1016,7 +1016,7 @@ function SharedBudgets({
           "aria-valuenow": fhsa.percent,
           "aria-valuemin": 0,
           "aria-valuemax": 100,
-          "aria-label": tr('پیشرفت FHSA رامین', 'Ramin FHSA progress'),
+          "aria-label": tr(("پیشرفت FHSA "+(globalThis.Couple?.man??'مرد')), ((globalThis.Couple?.man??'Man')+" FHSA progress")),
           children: Dom.element("span", {
             style: {
               width: fhsa.percent + '%'
@@ -1104,7 +1104,7 @@ function SharedBudgets({
         children: [Dom.element("div", {
           className: "sb-form-row",
           children: [Dom.element("label", {
-            children: [tr('مبلغ هدف FHSA رامین', 'Ramin’s FHSA goal amount'), Dom.element("input", {
+            children: [tr(("مبلغ هدف FHSA "+(globalThis.Couple?.man??'مرد')), ((globalThis.Couple?.man??'Man')+"’s FHSA goal amount")), Dom.element("input", {
               type: "number",
               min: "0",
               inputMode: "decimal",

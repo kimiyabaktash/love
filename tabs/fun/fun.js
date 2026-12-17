@@ -10,7 +10,7 @@ function Screen(props) {
   const {
     language,
     tr,
-    data,
+    data:stored,
     setData,
     quizRole,
     setQuizRole,
@@ -54,6 +54,15 @@ function Screen(props) {
     deleteQuiz,
     restoreQuizDefaults
   } = useModel(props);
+  // Only translate untouched built-in wheel choices. Keep edits and persisted records intact.
+  const data={...stored,wheelItems:stored.wheelItems?.map(item=>{
+    if(!globalThis.Couple||stored.syncMeta?.modified?.wheelItems?.[item.id])return item
+    const woman=item.id==='decision-1'
+    if(!woman&&item.id!=='decision-2')return item
+    const oldName=woman?'\u06a9\u06cc\u0645\u06cc\u0627':'\u0631\u0627\u0645\u06cc\u0646'
+    if(![oldName,woman?'زن':'مرد'].some(name=>item.text==='این بار '+name+' انتخاب کند'))return item
+    return {...item,text:'این بار '+(woman?globalThis.Couple.woman:globalThis.Couple.man)+' انتخاب کند'}
+  })}
   return Dom.element("section", {
     className: "content-card couple-fun",
     children: [Dom.element(SectionArt, {
@@ -297,7 +306,7 @@ function Screen(props) {
           children: [Dom.element("label", {
             className: "kimia-opinion",
             children: [Dom.element("span", {
-              children: ["\uD83D\uDC97 ", tr('نظر کیمیا', 'Kimia’s view')]
+              children: ["\uD83D\uDC97 ", tr(("نظر "+(globalThis.Couple?.woman??'زن')), ((globalThis.Couple?.woman??'Woman')+"’s view"))]
             }), Dom.element("textarea", {
               value: disputeKimia,
               onChange: e => setDisputeKimia(e.target.value),
@@ -306,7 +315,7 @@ function Screen(props) {
           }), Dom.element("label", {
             className: "ramin-opinion",
             children: [Dom.element("span", {
-              children: ["\uD83D\uDC99 ", tr('نظر رامین', 'Ramin’s view')]
+              children: ["\uD83D\uDC99 ", tr(("نظر "+(globalThis.Couple?.man??'مرد')), ((globalThis.Couple?.man??'Man')+"’s view"))]
             }), Dom.element("textarea", {
               value: disputeRamin,
               onChange: e => setDisputeRamin(e.target.value),
@@ -378,12 +387,12 @@ function Screen(props) {
             children: [Dom.element("p", {
               className: "kimia-opinion",
               children: [Dom.element("b", {
-                children: tr('کیمیا:', 'Kimia:')
+                children: tr(((globalThis.Couple?.woman??'زن')+":"), ((globalThis.Couple?.woman??'Woman')+":"))
               }), " ", item.kimia || '—']
             }), Dom.element("p", {
               className: "ramin-opinion",
               children: [Dom.element("b", {
-                children: tr('رامین:', 'Ramin:')
+                children: tr(((globalThis.Couple?.man??'مرد')+":"), ((globalThis.Couple?.man??'Man')+":"))
               }), " ", item.ramin || '—']
             })]
           }), Dom.element("div", {
@@ -550,14 +559,14 @@ function Screen(props) {
               setQuizRole('Kimia');
               setQuizOption({});
             },
-            children: ["\uD83D\uDC97 ", tr('کیمیا', 'Kimia')]
+            children: ["\uD83D\uDC97 ", tr((globalThis.Couple?.woman??'زن'), (globalThis.Couple?.woman??'Woman'))]
           }), Dom.element("button", {
             className: quizRole === 'Ramin' ? 'ramin-active' : '',
             onClick: () => {
               setQuizRole('Ramin');
               setQuizOption({});
             },
-            children: ["\uD83D\uDC99 ", tr('رامین', 'Ramin')]
+            children: ["\uD83D\uDC99 ", tr((globalThis.Couple?.man??'مرد'), (globalThis.Couple?.man??'Man'))]
           })]
         }), Dom.element("div", {
           className: "quiz-question-list",
@@ -647,15 +656,15 @@ function Screen(props) {
                   }));
                   setQuizCompared(false);
                 },
-                children: [tr('ثبت پاسخ', 'Save answer'), " \xB7 ", quizRole === 'Kimia' ? tr('کیمیا', 'Kimia') : tr('رامین', 'Ramin')]
+                children: [tr('ثبت پاسخ', 'Save answer'), " \xB7 ", quizRole === 'Kimia' ? tr((globalThis.Couple?.woman??'زن'), (globalThis.Couple?.woman??'Woman')) : tr((globalThis.Couple?.man??'مرد'), (globalThis.Couple?.man??'Man'))]
               }), Dom.element("div", {
                 className: "quiz-answer-status",
                 children: [Dom.element("span", {
                   className: "kimia-status",
-                  children: [tr('کیمیا', 'Kimia'), ": ", answers.Kimia === undefined ? tr('در انتظار', 'Pending') : tr('ثبت شد', 'Saved')]
+                  children: [tr((globalThis.Couple?.woman??'زن'), (globalThis.Couple?.woman??'Woman')), ": ", answers.Kimia === undefined ? tr('در انتظار', 'Pending') : tr('ثبت شد', 'Saved')]
                 }), Dom.element("span", {
                   className: "ramin-status",
-                  children: [tr('رامین', 'Ramin'), ": ", answers.Ramin === undefined ? tr('در انتظار', 'Pending') : tr('ثبت شد', 'Saved')]
+                  children: [tr((globalThis.Couple?.man??'مرد'), (globalThis.Couple?.man??'Man')), ": ", answers.Ramin === undefined ? tr('در انتظار', 'Pending') : tr('ثبت شد', 'Saved')]
                 })]
               })]
             }, q.id);

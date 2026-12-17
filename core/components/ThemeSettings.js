@@ -18,7 +18,7 @@ const PRESETS = [{
   }
 }, {
   id: 'lilac-cloud',
-  label: 'صورتی کیمیا',
+  label: ("صورتی "+(globalThis.Couple?.woman??'زن')),
   colors: {
     bgApp: '#FFF0F7',
     bgSurface: '#FFFFFF',
@@ -31,7 +31,7 @@ const PRESETS = [{
   }
 }, {
   id: 'sage-calm',
-  label: 'آبی رامین',
+  label: ("آبی "+(globalThis.Couple?.man??'مرد')),
   colors: {
     bgApp: '#EFF9FF',
     bgSurface: '#FFFFFF',
@@ -197,8 +197,8 @@ function ThemeSettings({
         }), Dom.element("b", {
           children: fa ? preset.label : {
             'cream-rose': 'Our signature gradient',
-            'lilac-cloud': 'Kimia · pink',
-            'sage-calm': 'Ramin · sky blue',
+            'lilac-cloud': ((globalThis.Couple?.woman??'Woman')+" · pink"),
+            'sage-calm': ((globalThis.Couple?.man??'Man')+" · sky blue"),
             'powder-blue': 'Shared · violet'
           }[preset.id]
         })]

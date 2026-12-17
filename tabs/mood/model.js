@@ -296,7 +296,7 @@ function useModel(props) {
     setStickerPanelOpen(false);
     setSelectedMoodIds([]);
     setMoodSavedNotice(owner);
-    setCareNotice(isKimia && !(careShare !== null && careShare !== void 0 && careShare.shareMood) ? tr('حال امروزت ثبت شد 💗 انرژی و نیاز امروزت فقط روی گوشی خودت می‌ماند و برای رامین نمایش داده نمی‌شود 🌸', 'Saved 💗 Your energy and needs stay only on your phone and are not shown to Ramin 🌸') : tr('حال امروزت ثبت شد و برای ' + (owner === 'Kimia' ? 'رامین' : 'کیمیا') + ' هم دیده می‌شود 💗', 'Saved and visible to ' + (owner === 'Kimia' ? 'Ramin' : 'Kimia') + ' too 💗'));
+    setCareNotice(isKimia && !(careShare !== null && careShare !== void 0 && careShare.shareMood) ? tr(("حال امروزت ثبت شد 💗 انرژی و نیاز امروزت فقط روی گوشی خودت می‌ماند و برای "+(globalThis.Couple?.man??'مرد')+" نمایش داده نمی‌شود 🌸"), ("Saved 💗 Your energy and needs stay only on your phone and are not shown to "+(globalThis.Couple?.man??'Man')+" 🌸")) : tr('حال امروزت ثبت شد و برای ' + (owner === 'Kimia' ? (globalThis.Couple?.man??'مرد') : (globalThis.Couple?.woman??'زن')) + ' هم دیده می‌شود 💗', 'Saved and visible to ' + (owner === 'Kimia' ? 'Ramin' : 'Kimia') + ' too 💗'));
   };
   const clearUnifiedMood = () => {
     setMoodLabels(old => ({
@@ -333,7 +333,7 @@ function useModel(props) {
     var _navigator$clipboard;
     const labels = moodLabels[profile] || [];
     const details = [labels.length || moodCareFeelings.length ? tr('حس امروزم: ', 'Today I feel: ') + [...labels, ...moodCareFeelings].join('، ') : '', moodEnergy ? tr('انرژی‌ام: ', 'My energy: ') + energyLabelOfLevel(moodEnergy, language) : '', moodHelps.length ? tr('به من انرژی می‌دهد: ', 'What energizes me: ') + moodHelps.join('، ') : '', moodNeeds.length ? tr('امروز لازم دارم: ', 'Today I need: ') + moodNeeds.join('، ') : '', moodWish.trim() ? tr('دوست دارم: ', 'I would love: ') + moodWish.trim() : '', (moodNotes[profile] || '').trim() ? tr('یادداشت: ', 'Note: ') + (moodNotes[profile] || '').trim() : ''].filter(Boolean).join('\n');
-    const msg = (isKimia ? careMessage(carePhaseInfo.phase, language, careDaySeed) : tr('کیمیا جان، کنارتم 💗 حال امروزم را برایت نوشتم:', 'Kimia, I’m here for you 💗 Here is how I feel today:')) + (details ? '\n' + details : '');
+    const msg = (isKimia ? careMessage(carePhaseInfo.phase, language, careDaySeed) : tr(((globalThis.Couple?.woman??'زن')+" جان، کنارتم 💗 حال امروزم را برایت نوشتم:"), ((globalThis.Couple?.woman??'Woman')+", I’m here for you 💗 Here is how I feel today:"))) + (details ? '\n' + details : '');
     setPreparedPeriodMessage(msg);
     void ((_navigator$clipboard = navigator.clipboard) === null || _navigator$clipboard === void 0 ? void 0 : _navigator$clipboard.writeText(msg).catch(() => undefined));
     setCareNotice(tr('پیام عاشقانه کپی شد 💗', 'Loving message copied 💗'));
@@ -359,13 +359,13 @@ function useModel(props) {
         };
       });
       setSupportDraft('');
-      setSupportNotice(tr('پیام حمایتی‌ات برای کیمیا فرستاده شد 💗', 'Your supportive message was sent to Kimia 💗'));
+      setSupportNotice(tr(("پیام حمایتی‌ات برای "+(globalThis.Couple?.woman??'زن')+" فرستاده شد 💗"), ("Your supportive message was sent to "+(globalThis.Couple?.woman??'Woman')+" 💗")));
     };
     return Dom.element("section", {
       className: "support-messages-card",
-      "aria-label": tr('پیام حمایتی برای کیمیا', 'Supportive message for Kimia'),
+      "aria-label": tr(("پیام حمایتی برای "+(globalThis.Couple?.woman??'زن')), ("Supportive message for "+(globalThis.Couple?.woman??'Woman'))),
       children: [Dom.element("h4", {
-        children: isKimia ? tr('پیام‌های حمایتی رامین برای تو 💗', 'Ramin’s supportive messages for you 💗') : tr('پیام حمایتی برای کیمیا 💗', 'A supportive message for Kimia 💗')
+        children: isKimia ? tr(("پیام‌های حمایتی "+(globalThis.Couple?.man??'مرد')+" برای تو 💗"), ((globalThis.Couple?.man??'Man')+"’s supportive messages for you 💗")) : tr(("پیام حمایتی برای "+(globalThis.Couple?.woman??'زن')+" 💗"), ("A supportive message for "+(globalThis.Couple?.woman??'Woman')+" 💗"))
       }), canSend && Dom.element(Dom.group, {
         children: [Dom.element("div", {
           className: "support-presets",
@@ -380,7 +380,7 @@ function useModel(props) {
             value: supportDraft,
             maxLength: 300,
             "aria-label": tr('پیام حمایتی خودت', 'Your own supportive message'),
-            placeholder: tr('یا با زبان خودت برای کیمیا بنویس…', 'Or write to Kimia in your own words…'),
+            placeholder: tr(("یا با زبان خودت برای "+(globalThis.Couple?.woman??'زن')+" بنویس…"), ("Or write to "+(globalThis.Couple?.woman??'Woman')+" in your own words…")),
             onChange: e => setSupportDraft(e.target.value),
             onKeyDown: e => {
               if (e.key === 'Enter') send(supportDraft);
@@ -437,7 +437,7 @@ function useModel(props) {
   const deleteMood = id => {
     const target = data.moods.find(item => item.id === id);
     if (!target) return;
-    const author = target.owner === 'Ramin' ? 'رامین' : target.owner === 'Kimia' ? 'کیمیا' : 'کاربر دیگر';
+    const author = target.owner === 'Ramin' ? (globalThis.Couple?.man??'مرد') : target.owner === 'Kimia' ? (globalThis.Couple?.woman??'زن') : 'کاربر دیگر';
     if (!window.confirm(tr('ثبت حالِ ' + author + ' از تاریخچه مشترک حذف شود؟ این حذف به گوشی دیگر هم همگام می‌شود.', 'Delete this ' + author + ' mood entry from shared history? The deletion will sync to the other phone.'))) return;
     setData(current => ({
       ...current,

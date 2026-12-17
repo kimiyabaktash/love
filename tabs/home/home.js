@@ -78,14 +78,14 @@ function Screen(props) {
           className: "home-fortune-signature",
           children: [Dom.element("span", {
             className: "fortune-name-kimia",
-            children: [tr('کیمیا', 'Kimia'), " \uD83E\uDE77"]
+            children: [tr((globalThis.Couple?.woman??'زن'), (globalThis.Couple?.woman??'Woman')), " \uD83E\uDE77"]
           }), Dom.element("span", {
             className: "fortune-name-sep",
             "aria-hidden": "true",
             children: "\xB7"
           }), Dom.element("span", {
             className: "fortune-name-ramin",
-            children: ["\uD83E\uDE75 ", tr('رامین', 'Ramin')]
+            children: ["\uD83E\uDE75 ", tr((globalThis.Couple?.man??'مرد'), (globalThis.Couple?.man??'Man'))]
           })]
         })]
       }), Dom.element("div", {
@@ -154,7 +154,7 @@ function Screen(props) {
           children: [Dom.element("h3", {
             children: tr('استیکر عاشقانه‌ی ما', 'Our love stickers')
           }), Dom.element("p", {
-            children: tr('آخرین استیکر کیمیا و رامین، کنار هم', 'Kimia’s and Ramin’s latest stickers, side by side')
+            children: tr(("آخرین استیکر "+(globalThis.Couple?.woman??'زن')+" و "+(globalThis.Couple?.man??'مرد')+"، کنار هم"), ((globalThis.Couple?.woman??'Woman')+"’s and "+(globalThis.Couple?.man??'Man')+"’s latest stickers, side by side"))
           })]
         })]
       }), Dom.element("div", {
@@ -172,12 +172,12 @@ function Screen(props) {
               "aria-hidden": "true",
               children: isKimia ? '🩷' : '🩵'
             }), Dom.element("p", {
-              children: isKimia ? tr('کیمیا هنوز استیکری نفرستاده؛ اولین استیکر صورتی‌ات رو با جمله‌ی خودت بفرست 🌸', 'Kimia has not sent a sticker yet; send your first pink sticker with your own words 🌸') : tr('رامین هنوز استیکری نفرستاده؛ اولین استیکر آبی‌ات رو با جمله‌ی خودت بفرست 🩵', 'Ramin has not sent a sticker yet; send your first blue sticker with your own words 🩵')
+              children: isKimia ? tr(((globalThis.Couple?.woman??'زن')+" هنوز استیکری نفرستاده؛ اولین استیکر صورتی‌ات رو با جمله‌ی خودت بفرست 🌸"), ((globalThis.Couple?.woman??'Woman')+" has not sent a sticker yet; send your first pink sticker with your own words 🌸")) : tr(((globalThis.Couple?.man??'مرد')+" هنوز استیکری نفرستاده؛ اولین استیکر آبی‌ات رو با جمله‌ی خودت بفرست 🩵"), ((globalThis.Couple?.man??'Man')+" has not sent a sticker yet; send your first blue sticker with your own words 🩵"))
             }), Dom.element("small", {
               className: "home-sticker-meta",
               children: Dom.element("b", {
                 className: isKimia ? 'home-sticker-who-kimia' : 'home-sticker-who-ramin',
-                children: isKimia ? tr('کیمیا', 'Kimia') : tr('رامین', 'Ramin')
+                children: isKimia ? tr((globalThis.Couple?.woman??'زن'), (globalThis.Couple?.woman??'Woman')) : tr((globalThis.Couple?.man??'مرد'), (globalThis.Couple?.man??'Man'))
               })
             })]
           }, author);
@@ -206,7 +206,7 @@ function Screen(props) {
               className: "home-sticker-meta",
               children: [Dom.element("b", {
                 className: isKimia ? 'home-sticker-who-kimia' : 'home-sticker-who-ramin',
-                children: isKimia ? tr('کیمیا', 'Kimia') : tr('رامین', 'Ramin')
+                children: isKimia ? tr((globalThis.Couple?.woman??'زن'), (globalThis.Couple?.woman??'Woman')) : tr((globalThis.Couple?.man??'مرد'), (globalThis.Couple?.man??'Man'))
               }), " \xB7 ", relativeActivityTime(send.createdAt, language)]
             })]
           }, author);
@@ -262,7 +262,7 @@ function Screen(props) {
                 }), Dom.element("small", {
                   children: [Dom.element("b", {
                     className: item.author === 'Kimia' ? 'who-kimia' : 'who-ramin',
-                    children: item.author === 'Kimia' ? tr('کیمیا', 'Kimia') : tr('رامین', 'Ramin')
+                    children: item.author === 'Kimia' ? tr((globalThis.Couple?.woman??'زن'), (globalThis.Couple?.woman??'Woman')) : tr((globalThis.Couple?.man??'مرد'), (globalThis.Couple?.man??'Man'))
                   }), " \xB7 ", activityKindLabel(item.kind)]
                 })]
               }), Dom.element("time", {
@@ -358,7 +358,7 @@ function Screen(props) {
             }) => Dom.element("div", {
               className: 'home-mood-compact-person ' + (owner === 'Kimia' ? 'kimia' : 'ramin'),
               children: [Dom.element("b", {
-                children: owner === 'Kimia' ? '🩷 ' + tr('کیمیا', 'Kimia') : '🩵 ' + tr('رامین', 'Ramin')
+                children: owner === 'Kimia' ? '🩷 ' + tr((globalThis.Couple?.woman??'زن'), (globalThis.Couple?.woman??'Woman')) : '🩵 ' + tr((globalThis.Couple?.man??'مرد'), (globalThis.Couple?.man??'Man'))
               }), Dom.element("div", {
                 className: "home-mood-feelings",
                 children: feelingChips(record)

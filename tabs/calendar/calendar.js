@@ -720,7 +720,7 @@ function Screen(props) {
             }), (careShare === null || careShare === void 0 ? void 0 : careShare.shareMood) && careShare.log && careShare.log.date === careToday && Dom.element("div", {
               className: "care-log-summary",
               children: [Dom.element("b", {
-                children: tr('حال امروز کیمیا 🩷', 'Kimia today 🩷')
+                children: tr(("حال امروز "+(globalThis.Couple?.woman??'زن')+" 🩷"), ((globalThis.Couple?.woman??'Woman')+" today 🩷"))
               }), careLogFeelings(careShare.log).length > 0 && Dom.element("div", {
                 children: careLogFeelings(careShare.log).join('، ')
               }), careShare.log.energy && Dom.element("div", {
@@ -737,11 +737,11 @@ function Screen(props) {
                 className: "primary-button",
                 onClick: () => {
                   var _navigator$clipboard;
-                  const msg = tr('کیمیا جان، کنارتم 💗 ', 'Kimia, I’m here for you 💗 ') + careMessage(careShare !== null && careShare !== void 0 && careShare.shareCycle ? careShare.phase : 'none', language, careDaySeed);
+                  const msg = tr(((globalThis.Couple?.woman??'زن')+" جان، کنارتم 💗 "), ((globalThis.Couple?.woman??'Woman')+", I’m here for you 💗 ")) + careMessage(careShare !== null && careShare !== void 0 && careShare.shareCycle ? careShare.phase : 'none', language, careDaySeed);
                   setPreparedPeriodMessage(msg);
                   void ((_navigator$clipboard = navigator.clipboard) === null || _navigator$clipboard === void 0 ? void 0 : _navigator$clipboard.writeText(msg).catch(() => undefined));
                 },
-                children: tr('کپی پیام برای کیمیا', 'Copy message for Kimia')
+                children: tr(("کپی پیام برای "+(globalThis.Couple?.woman??'زن')), ("Copy message for "+(globalThis.Couple?.woman??'Woman')))
               })
             }), Dom.element("div", {
               className: "cycle-gentle-message ramin-support-action",
@@ -752,7 +752,7 @@ function Screen(props) {
                 onClick: prepareSupportiveMessage,
                 children: [Dom.element(MessageCircle, {
                   size: 16
-                }), tr('آماده کردن پیام حمایتی برای کیمیا', 'Prepare a supportive message for Kimia')]
+                }), tr(("آماده کردن پیام حمایتی برای "+(globalThis.Couple?.woman??'زن')), ("Prepare a supportive message for "+(globalThis.Couple?.woman??'Woman')))]
               })]
             }), preparedPeriodMessage && Dom.element("div", {
               className: "period-message-preview",
@@ -784,7 +784,7 @@ function Screen(props) {
               })
             }), Dom.element("div", {
               children: [Dom.element("small", {
-                children: tr('تخمک‌گذاری تخمینی کیمیا', 'Kimia’s estimated ovulation')
+                children: tr(("تخمک‌گذاری تخمینی "+(globalThis.Couple?.woman??'زن')), ((globalThis.Couple?.woman??'Woman')+"’s estimated ovulation"))
               }), Dom.element("strong", {
                 children: todayIsOvulation ? tr('امروز در بازه‌ی تخمینی است', 'Today is in the estimated window') : nextOvulation ? periodDateText(nextOvulation.start) + ' ' + tr('تا', 'to') + ' ' + periodDateText(nextOvulation.end) : tr('بازه‌ی تازه‌ای ثبت نشده', 'No upcoming window yet')
               })]
@@ -855,15 +855,15 @@ function Screen(props) {
                 className: "care-toggle",
                 children: [Dom.element("div", {
                   children: [Dom.element("b", {
-                    children: tr('نمایش تخمک‌گذاری به رامین', 'Share ovulation with Ramin')
+                    children: tr(("نمایش تخمک‌گذاری به "+(globalThis.Couple?.man??'مرد')), ("Share ovulation with "+(globalThis.Couple?.man??'Man')))
                   }), Dom.element("small", {
-                    children: tr('فقط بازه‌ی سبز تخمینی در تقویم رامین؛ جدا از بقیه‌ی اجازه‌ها و پیش‌فرض خاموش.', 'Only the estimated green window in Ramin’s calendar; separate from the other permissions and off by default.')
+                    children: tr(("فقط بازه‌ی سبز تخمینی در تقویم "+(globalThis.Couple?.man??'مرد')+"؛ جدا از بقیه‌ی اجازه‌ها و پیش‌فرض خاموش."), ("Only the estimated green window in "+(globalThis.Couple?.man??'Man')+"’s calendar; separate from the other permissions and off by default."))
                   })]
                 }), Dom.element("button", {
                   type: "button",
                   role: "switch",
                   "aria-checked": !!(careShare !== null && careShare !== void 0 && careShare.shareOvulation),
-                  "aria-label": tr('نمایش تخمک‌گذاری به رامین', 'Share ovulation with Ramin'),
+                  "aria-label": tr(("نمایش تخمک‌گذاری به "+(globalThis.Couple?.man??'مرد')), ("Share ovulation with "+(globalThis.Couple?.man??'Man'))),
                   className: "care-switch",
                   onClick: () => publishCare({
                     shareOvulation: !(careShare !== null && careShare !== void 0 && careShare.shareOvulation),
@@ -877,7 +877,7 @@ function Screen(props) {
                 className: "care-toggle",
                 children: [Dom.element("div", {
                   children: [Dom.element("b", {
-                    children: tr('نمایش وضعیت چرخه به رامین', 'Share cycle status with Ramin')
+                    children: tr(("نمایش وضعیت چرخه به "+(globalThis.Couple?.man??'مرد')), ("Share cycle status with "+(globalThis.Couple?.man??'Man')))
                   }), Dom.element("small", {
                     children: tr('فقط فاز امروز؛ تاریخ‌ها روی گوشی تو می‌ماند.', 'Only today’s phase; dates stay on your phone.')
                   })]
@@ -885,7 +885,7 @@ function Screen(props) {
                   type: "button",
                   role: "switch",
                   "aria-checked": !!(careShare !== null && careShare !== void 0 && careShare.shareCycle),
-                  "aria-label": tr('نمایش وضعیت چرخه به رامین', 'Share cycle status'),
+                  "aria-label": tr(("نمایش وضعیت چرخه به "+(globalThis.Couple?.man??'مرد')), 'Share cycle status'),
                   className: "care-switch",
                   onClick: () => publishCare({
                     shareCycle: !(careShare !== null && careShare !== void 0 && careShare.shareCycle),
@@ -897,7 +897,7 @@ function Screen(props) {
                 className: "care-toggle",
                 children: [Dom.element("div", {
                   children: [Dom.element("b", {
-                    children: tr('نمایش حال و چیزهای انرژی‌بخش به رامین', 'Share feelings & energizers with Ramin')
+                    children: tr(("نمایش حال و چیزهای انرژی‌بخش به "+(globalThis.Couple?.man??'مرد')), ("Share feelings & energizers with "+(globalThis.Couple?.man??'Man')))
                   }), Dom.element("small", {
                     children: tr('فقط ثبت امروز، جدا از اجازه‌ی بالا.', 'Only today’s log, separate from the toggle above.')
                   })]
@@ -905,7 +905,7 @@ function Screen(props) {
                   type: "button",
                   role: "switch",
                   "aria-checked": !!(careShare !== null && careShare !== void 0 && careShare.shareMood),
-                  "aria-label": tr('نمایش حال به رامین', 'Share feelings'),
+                  "aria-label": tr(("نمایش حال به "+(globalThis.Couple?.man??'مرد')), 'Share feelings'),
                   className: "care-switch",
                   onClick: toggleShareMood
                 })]
@@ -913,15 +913,15 @@ function Screen(props) {
                 className: "care-toggle",
                 children: [Dom.element("div", {
                   children: [Dom.element("b", {
-                    children: tr('نمایش تاریخچه‌ی دوره‌ها به رامین', 'Share period history with Ramin')
+                    children: tr(("نمایش تاریخچه‌ی دوره‌ها به "+(globalThis.Couple?.man??'مرد')), ("Share period history with "+(globalThis.Couple?.man??'Man')))
                   }), Dom.element("small", {
-                    children: tr('دوره‌های گذشته در تقویم رامین؛ خاموش‌کردن نسخه‌ی اشتراکی را پاک می‌کند.', 'Past cycles in Ramin’s calendar; turning it off removes the shared copy.')
+                    children: tr(("دوره‌های گذشته در تقویم "+(globalThis.Couple?.man??'مرد')+"؛ خاموش‌کردن نسخه‌ی اشتراکی را پاک می‌کند."), ("Past cycles in "+(globalThis.Couple?.man??'Man')+"’s calendar; turning it off removes the shared copy."))
                   })]
                 }), Dom.element("button", {
                   type: "button",
                   role: "switch",
                   "aria-checked": !!(careShare !== null && careShare !== void 0 && careShare.shareHistory),
-                  "aria-label": tr('نمایش تاریخچه‌ی دوره‌ها به رامین', 'Share period history'),
+                  "aria-label": tr(("نمایش تاریخچه‌ی دوره‌ها به "+(globalThis.Couple?.man??'مرد')), 'Share period history'),
                   className: "care-switch",
                   onClick: () => publishCare({
                     shareHistory: !(careShare !== null && careShare !== void 0 && careShare.shareHistory),
@@ -1126,13 +1126,13 @@ function Screen(props) {
                 }), Dom.element("p", {
                   children: [Dom.element("b", {
                     children: tr('کنارتم 💗', 'I’m here for you 💗')
-                  }), " ", tr('کیمیا این روزها بیشتر از همیشه به مهربانی تو نیاز دارد؛ به یک پیام، یک لبخند و حسِ «کنارتم».', 'These days Kimia needs your kindness more than ever; a message, a smile, and the feeling of “I’m here for you.”')]
+                  }), " ", tr(((globalThis.Couple?.woman??'زن')+" این روزها بیشتر از همیشه به مهربانی تو نیاز دارد؛ به یک پیام، یک لبخند و حسِ «کنارتم»."), ("These days "+(globalThis.Couple?.woman??'Woman')+" needs your kindness more than ever; a message, a smile, and the feeling of “I’m here for you.”"))]
                 }), Dom.element("button", {
                   type: "button",
                   onClick: preparePeriodMessage,
                   children: [Dom.element(MessageCircle, {
                     size: 16
-                  }), tr('آماده کردن پیام برای رامین', 'Prepare a message for Ramin')]
+                  }), tr(("آماده کردن پیام برای "+(globalThis.Couple?.man??'مرد')), ("Prepare a message for "+(globalThis.Couple?.man??'Man')))]
                 })]
               }), preparedPeriodMessage && Dom.element("div", {
                 className: "period-message-preview",
@@ -1153,7 +1153,7 @@ function Screen(props) {
           }), renderPeriodHistory(true)]
         }), !isKimia && Dom.element("p", {
           className: "cycle-note",
-          children: tr('بدون اجازه‌ی جدا، تاریخچه فقط روی گوشی کیمیا می‌ماند.', 'Without separate permission, history stays only on Kimia’s phone.')
+          children: tr(("بدون اجازه‌ی جدا، تاریخچه فقط روی گوشی "+(globalThis.Couple?.woman??'زن')+" می‌ماند."), ("Without separate permission, history stays only on "+(globalThis.Couple?.woman??'Woman')+"’s phone."))
         })]
       })
     }), calendarTab === 'work' && Dom.element("div", {
@@ -1290,7 +1290,7 @@ function Screen(props) {
                   })]
                 }), Dom.element("span", {
                   className: "dual-kimia",
-                  children: ["\uD83E\uDE77 ", tr('کیمیا · اصفهان', 'Kimia · Isfahan'), Dom.element("b", {
+                  children: ["\uD83E\uDE77 ", tr(((globalThis.Couple?.woman??'زن')+" · اصفهان"), ((globalThis.Couple?.woman??'Woman')+" · Isfahan")), Dom.element("b", {
                     dir: "ltr",
                     children: cityTimeRange(st, en, TEHRAN_TZ, loc)
                   }), Dom.element("small", {
@@ -1298,7 +1298,7 @@ function Screen(props) {
                   })]
                 }), Dom.element("span", {
                   className: "dual-ramin",
-                  children: ["\uD83E\uDE75 ", tr('رامین · رجاینا', 'Ramin · Regina'), Dom.element("b", {
+                  children: ["\uD83E\uDE75 ", tr(((globalThis.Couple?.man??'مرد')+" · رجاینا"), ((globalThis.Couple?.man??'Man')+" · Regina")), Dom.element("b", {
                     dir: "ltr",
                     children: cityTimeRange(st, en, REGINA_TZ, loc)
                   }), Dom.element("small", {
@@ -1481,7 +1481,7 @@ function Screen(props) {
                     size: 16
                   })
                 }), Dom.element("strong", {
-                  children: [item.owner === 'Kimia' ? '🩷 ' + tr('کیمیا', 'Kimia') : '🩵 ' + tr('رامین', 'Ramin'), " \xB7 ", item.note]
+                  children: [item.owner === 'Kimia' ? '🩷 ' + tr((globalThis.Couple?.woman??'زن'), (globalThis.Couple?.woman??'Woman')) : '🩵 ' + tr((globalThis.Couple?.man??'مرد'), (globalThis.Couple?.man??'Man')), " \xB7 ", item.note]
                 })]
               }), item.occurrenceException && Dom.element("div", {
                 className: "work-exception-strip",

@@ -12,7 +12,6 @@ function SettingsTab(props) {
     setSection,
     language,
     profile,
-    setShowProfileModal,
     tr,
     changeLanguage,
     data,
@@ -45,13 +44,10 @@ function SettingsTab(props) {
         children: [Dom.element("strong", {
           children: tr('کاربر فعلی', 'Current user')
         }), Dom.element("small", {
-          children: profile === 'Kimia' ? tr('کیمیا', 'Kimia') : tr('رامین', 'Ramin')
+          children: profile === 'Kimia' ? tr((globalThis.Couple?.woman??'زن'), (globalThis.Couple?.woman??'Woman')) : tr((globalThis.Couple?.man??'مرد'), (globalThis.Couple?.man??'Man'))
         })]
-      }), Dom.element("button", {
-        type: "button",
-        className: "soft-button",
-        onClick: () => setShowProfileModal(true),
-        children: tr('تغییر کاربر فعلی', 'Change current user')
+      }), Dom.element("small", {
+        children: tr('نام و جنسیت قفل شده‌اند', 'Name and gender locked')
       })]
     }), Dom.element("div", {
       className: "profile-settings-row language-settings-row",
@@ -120,7 +116,7 @@ function SettingsTab(props) {
         children: "\u067E\u0634\u062A\u06CC\u0628\u0627\u0646\u200C\u06AF\u06CC\u0631\u06CC \u0648 \u0628\u0627\u0632\u06CC\u0627\u0628\u06CC \u06A9\u0627\u0645\u0644 \u0627\u0637\u0644\u0627\u0639\u0627\u062A"
       }), Dom.element("p", {
         className: "muted",
-        children: "\u0641\u0627\u06CC\u0644 \u067E\u0634\u062A\u06CC\u0628\u0627\u0646 \u0634\u0627\u0645\u0644 \u0627\u0637\u0644\u0627\u0639\u0627\u062A \u0627\u067E \u0648 \u062A\u0627\u0631\u06CC\u062E\u0686\u0647 \u0686\u0631\u062E\u0647 \u0634\u062E\u0635\u06CC \u0647\u0645\u06CC\u0646 \u062F\u0633\u062A\u06AF\u0627\u0647 \u0627\u0633\u062A. \u0622\u0646 \u0631\u0627 \u062F\u0631 \u062C\u0627\u06CC \u0627\u0645\u0646 \u0646\u06AF\u0647 \u062F\u0627\u0631\u06CC\u062F."
+        children: "فایل ZIP شامل اطلاعات مشترک، چرخه‌ها، گزارش مراقبت و تصاویر خصوصی استیکرهاست. فایل رمزگذاری نشده است. آن را خصوصی نگه دار."
       }), Dom.element("button", {
         className: "soft-button",
         onClick: async () => {try{await props.exportData();setBackupNotice("فایل ZIP پشتیبان ساخته شد.")}catch(error){setBackupNotice(error.message)}},
@@ -133,7 +129,7 @@ function SettingsTab(props) {
           type: "file",
           accept: ".zip,application/zip,.json,application/json",
           disabled: syncing,
-          onChange: async e => {const input=e.target;try{if(await props.restoreData(input.files?.[0]))setBackupNotice("رکوردهای پشتیبان اضافه شدند.")}catch(error){setBackupNotice(error.message)}finally{input.value=""}}
+          onChange: async e => {const input=e.target;try{if(await props.restoreData(input.files?.[0]))setBackupNotice("رکوردهای جدید اضافه شدند. برای نمایش اطلاعات خصوصی، صفحه را دوباره باز کن.")}catch(error){setBackupNotice(error.message)}finally{input.value=""}}
         })]
       }), Dom.element("button",{type:"button",className:"soft-button",onClick:async()=>{try{await props.exportPreSync();setBackupNotice("پشتیبان پیش از همگام‌سازی ذخیره شد.")}catch(error){setBackupNotice(error.message)}},children:tr("دریافت پشتیبان پیش از همگام‌سازی","Export pre-sync backup")}), backupNotice && Dom.element("p", {
         className: "muted",

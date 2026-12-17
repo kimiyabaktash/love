@@ -24,7 +24,9 @@ window.KimiaBackup=(()=>{
     const e=new Uint8Array(22),v=new DataView(e.buffer)
     v.setUint32(0,0x06054b50,true);v.setUint16(8,count,true);v.setUint16(10,count,true)
     v.setUint32(12,central.reduce((n,x)=>n+x.length,0),true);v.setUint32(16,offset,true)
-    return new Blob([...locals,...central,e],{type:'application/zip'})
+    const archive=new Blob([...locals,...central,e],{type:'application/zip'})
+    if(archive.size>max)throw Error('حجم فایل از سقف بازیابی بیشتر است.')
+    return archive
   }
   async function inflate(bytes,expected){
     if(typeof DecompressionStream==='undefined')throw Error('مرورگر ZIP فشرده را پشتیبانی نمی‌کند.')
@@ -68,7 +70,9 @@ window.KimiaBackup=(()=>{
   function create(payload){
     const files=new Map();let number=0
     const json=JSON.stringify(payload,(_,value)=>{
-      if(typeof value!=='string'||!value.startsWith('data:'))return value
+      if(typeof value!=='string')return value
+      if(value.startsWith('zip-media:')||value.startsWith('zip-text:'))return 'zip-text:'+value
+      if(!value.startsWith('data:'))return value
       const match=/^data:([^;,]+);base64,([\s\S]+)$/.exec(value)
       if(!match||!Object.values(MIME).includes(match[1]))return value
       const name='media/'+String(++number).padStart(4,'0')+'.'+extension(match[1])
@@ -83,6 +87,7 @@ window.KimiaBackup=(()=>{
     const files=await unzip(file),json=files.get('data.json')
     if(!json)throw Error('data.json missing')
     return JSON.parse(dec.decode(json),(_,value)=>{
+      if(typeof value==='string'&&value.startsWith('zip-text:'))return value.slice(9)
       if(typeof value!=='string'||!value.startsWith('zip-media:'))return value
       const name=value.slice(10),data=files.get(name),mime=MIME[name.split('.').pop()]
       if(!data||!mime)throw Error('فایل رسانه پشتیبان ناقص است.')
@@ -113,5 +118,40 @@ window.KimiaBackup=(()=>{
       return {...item,blob:new File([data],item.file.split('/').pop(),{type:mime})}
     })
   }
-  return {zip,unzip,create,read,exportStickers,readStickers}
+  async function collectImages(local,state,hashBlob){
+    const library=await local.entries('sticker:id:')
+    const hashes=new Set(library.map(([,item])=>item.hash))
+    for(const send of state.stickerSends||[])if(send.imageHash)hashes.add(send.imageHash)
+    const images=[]
+    for(const hash of hashes){
+      const item=await local.read('sticker:hash:'+hash)
+      if(!item?.blob||await hashBlob(item.blob)!==hash)throw Error('تصویر استیکر ناقص است. ابتدا تصاویر را از Drive دریافت کن.')
+      images.push({hash,src:'data:'+item.mime+';base64,'+binary64(new Uint8Array(await item.blob.arrayBuffer()))})
+    }
+    return {images,library:library.map(([,item])=>({id:item.id,hash:item.hash,owner:item.owner,custom:item.custom}))}
+  }
+  async function unpackImages(pack,state,hashBlob){
+    if(pack===undefined)return []
+    if(!Array.isArray(pack?.images)||!Array.isArray(pack.library))throw Error('Invalid sticker backup')
+    const items=new Map(),ids=new Set()
+    for(const {hash,src} of pack.images){
+      const match=/^data:(image\/(?:jpeg|png|gif|webp));base64,([A-Za-z0-9+/=]+)$/.exec(src)
+      if(!match||items.has(hash))throw Error('Invalid sticker image')
+      const blob=new Blob([from64(match[2])],{type:match[1]})
+      if(blob.size>8*1024*1024||await hashBlob(blob)!==hash)throw Error('Invalid sticker checksum')
+      items.set(hash,{hash,blob,mime:blob.type,size:blob.size})
+    }
+    for(const send of state.stickerSends||[])if(send.imageHash&&!items.has(send.imageHash))throw Error('Missing sticker image')
+    const result=[...items.values()]
+    for(const {id,hash,owner,custom} of pack.library){
+      if(typeof id!=='string'||!/^[A-Za-z0-9_-]{1,150}$/.test(id)||ids.has(id)||!items.has(hash))throw Error('Invalid sticker index')
+      ids.add(id)
+      const labels={}
+      for(const k of ['category','emoji','labelFa','labelEn','captionFa','captionEn'])if(typeof custom?.[k]==='string')labels[k]=custom[k].slice(0,500)
+      const meta={id,owner:owner==='Ramin'||owner==='both'?owner:'Kimia',...labels}
+      result.push({...items.get(hash),...meta,custom:custom?meta:undefined})
+    }
+    return result
+  }
+  return {collectImages,unpackImages,zip,unzip,create,read,exportStickers,readStickers}
 })()

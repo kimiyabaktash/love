@@ -77,19 +77,19 @@ const STICKERS = exports.STICKERS = [{
   owner: 'Ramin',
   category: 'greeting',
   emoji: '💗∞',
-  labelFa: 'دلتنگتم رامین',
-  labelEn: 'I miss you, Ramin',
-  captionFa: 'دلتنگتم رامین 💗',
-  captionEn: 'I miss you, Ramin 💗'
+  labelFa: ("دلتنگتم "+(globalThis.Couple?.man??'مرد')),
+  labelEn: ("I miss you, "+(globalThis.Couple?.man??'Man')),
+  captionFa: ("دلتنگتم "+(globalThis.Couple?.man??'مرد')+" 💗"),
+  captionEn: ("I miss you, "+(globalThis.Couple?.man??'Man')+" 💗")
 }, {
   id: 'kimia-deltang',
   owner: 'Kimia',
   category: 'greeting',
   emoji: '🥺💗',
-  labelFa: 'دلتنگتم کیمیا',
-  labelEn: 'I miss you, Kimia',
-  captionFa: 'دلتنگتم کیمیا 💗',
-  captionEn: 'I miss you, Kimia 💗'
+  labelFa: ("دلتنگتم "+(globalThis.Couple?.woman??'زن')),
+  labelEn: ("I miss you, "+(globalThis.Couple?.woman??'Woman')),
+  captionFa: ("دلتنگتم "+(globalThis.Couple?.woman??'زن')+" 💗"),
+  captionEn: ("I miss you, "+(globalThis.Couple?.woman??'Woman')+" 💗")
 }, {
   id: 'ramin-heart',
   owner: 'Ramin',
@@ -401,8 +401,8 @@ const STICKERS = exports.STICKERS = [{
   owner: 'Ramin',
   category: 'date',
   emoji: '🎼🩵',
-  labelFa: 'سنتور رامین',
-  labelEn: 'Ramin’s santur',
+  labelFa: ("سنتور "+(globalThis.Couple?.man??'مرد')),
+  labelEn: ((globalThis.Couple?.man??'Man')+"’s santur"),
   captionFa: 'امشب با سنتورت برام بزن؛ دلم برای صدای سنتور و دست‌های تو تنگ شده 🎼💗',
   captionEn: 'Play your santur for me tonight; I miss its sound and your hands 🎼💗'
 }, {
@@ -410,10 +410,10 @@ const STICKERS = exports.STICKERS = [{
   owner: 'both',
   category: 'romantic',
   emoji: '🎶💗',
-  labelFa: 'چهارمضراب کیمیا',
-  labelEn: 'Chaharmezrab Kimia',
-  captionFa: 'چهارمضراب کیمیا رو دوباره برام بزن؛ هر مضرابش قلبم رو می‌لرزونه 🎶💗',
-  captionEn: 'Play Chaharmezrab Kimia for me again; every stroke makes my heart tremble 🎶💗'
+  labelFa: ("چهارمضراب "+(globalThis.Couple?.woman??'زن')),
+  labelEn: ("Chaharmezrab "+(globalThis.Couple?.woman??'Woman')),
+  captionFa: ("چهارمضراب "+(globalThis.Couple?.woman??'زن')+" رو دوباره برام بزن؛ هر مضرابش قلبم رو می‌لرزونه 🎶💗"),
+  captionEn: ("Play Chaharmezrab "+(globalThis.Couple?.woman??'Woman')+" for me again; every stroke makes my heart tremble 🎶💗")
 }, {
   id: 'both-payvar-music',
   owner: 'both',
@@ -473,8 +473,8 @@ const STICKERS = exports.STICKERS = [{
   owner: 'Kimia',
   category: 'music',
   emoji: '🎼💗',
-  labelFa: 'قانون‌نوازی کیمیا برای رامین',
-  labelEn: 'Kimia plays qanun for Ramin',
+  labelFa: ("قانون‌نوازی "+(globalThis.Couple?.woman??'زن')+" برای "+(globalThis.Couple?.man??'مرد')),
+  labelEn: ((globalThis.Couple?.woman??'Woman')+" plays qanun for "+(globalThis.Couple?.man??'Man')),
   captionFa: 'امشب قانونم رو برای تو می‌زنم؛ هر نت، یک بوسه از اصفهان تا رجاینا 🎼💗',
   captionEn: 'Tonight I play my qanun for you; every note a kiss from Isfahan to Regina 🎼💗'
 }, {
@@ -482,8 +482,8 @@ const STICKERS = exports.STICKERS = [{
   owner: 'Kimia',
   category: 'music',
   emoji: '🥁💗',
-  labelFa: 'تنبک‌نوازی کیمیا',
-  labelEn: 'Kimia plays tombak',
+  labelFa: ("تنبک‌نوازی "+(globalThis.Couple?.woman??'زن')),
+  labelEn: ((globalThis.Couple?.woman??'Woman')+" plays tombak"),
   captionFa: 'با تنبکم برات ریتم می‌زنم؛ تو هم با قلبت همراهش بزن 🥁💗',
   captionEn: 'I will play tombak rhythms for you; beat along with your heart 🥁💗'
 }, {

@@ -15,6 +15,7 @@ let navigation = 0
 
 function App() {
   const props = useWorkspace(section,id => { location.hash = id })
+  if(props.onboardingStep)return Dom.element(window.KimiaOnboarding,props)
   const screen = screens.get(section)
   const children = screen && Dom.element(screen,{...props,key:props.profile+'/'+section})
   return Dom.element(Dom.group,{children:[Dom.element(Shell,{...props,children}),Dom.element(window.KimiaOnboarding,props)]})
@@ -43,6 +44,10 @@ let refresh
 async function start(){
   try{
     await window.KimiaBoot.stylesReady()
+    const saved=await window.KimiaLocal.read('locked-pair')
+    if(saved&&saved.url===await window.KimiaLocal.read('drive-binding')){
+      window.Couple=window.validatePair(saved.identity)
+    }
     window.KimiaLoadedState=await window.KimiaLocal.load()
     try{window.KimiaLoadedConnection=await window.KimiaLocal.readConnection()}catch{window.KimiaLoadedConnection=null}
     const go=()=>navigate().catch(()=>{if(refresh)window.alert('بارگذاری این بخش ناموفق بود؛ دوباره تلاش کنید.');else window.KimiaBoot.fail()})
@@ -98,11 +103,12 @@ function useWorkspace(section, setSection) {
   const local=window.KimiaLocal, drive=window.KimiaDrive
   const {normalizeState,initial}=Kimia.get('app/helpers')
   const {mergeStates,stampChanges,restoreBackup}=Kimia.get('lib/sync-merge')
-  const [profile,setProfile] = ViewState.state(()=>local.pref('profile')==='Ramin'?'Ramin':'Kimia')
+  const pair=window.Couple
+  const profile=pair?.self==='man'?'Ramin':'Kimia'
   const [language,setLanguage] = ViewState.state(()=>local.pref('language')==='en'?'en':'fa')
   const changeLanguage=value=>{if(value==='fa'||value==='en'){local.setPref('language',value);setLanguage(value)}}
-  const [onboardingStep,setOnboardingStep]=ViewState.state(()=>!['Kimia','Ramin'].includes(local.pref('profile'))?'profile':local.pref('onboarded')?'':'drive')
-  const [data,update] = ViewState.state(() => normalizeState(window.KimiaLoadedState || { ...initial, ...records }))
+  const [onboardingStep,setOnboardingStep]=ViewState.state(pair?'':'drive')
+  const [data,update] = ViewState.state(() => window.KimiaLoadedState ? drive.preserveRecords(window.KimiaLoadedState,normalizeState(window.KimiaLoadedState)) : normalizeState({ ...initial, ...records }))
   const latest=ViewState.ref(data)
   const lock=ViewState.ref(false)
   const [storageError,setStorageError]=ViewState.state('')
@@ -128,17 +134,27 @@ function useWorkspace(section, setSection) {
   function setDriveKey(value){if(lock.current)return;writeDriveKey(value);resetConnection()}
   async function forgetCredential(){if(lock.current)return;try{await local.forgetConnection();window.KimiaLoadedConnection=null;writeDriveKey('');setRememberKey(false);resetConnection()}catch{setDriveError('حذف کلید ذخیره‌شده ناموفق بود.')}}
   async function reuseOriginalDevice(){if(lock.current)return;try{await local.useOriginalDevice();setSyncNotice('شناسه دستگاه نسخه اصلی بدون تغییر آن کپی شد.')}catch(error){setDriveError(error.message)}}
-  function chooseProfile(value){
-    if(lock.current||!['Kimia','Ramin'].includes(value))return
-    setProfile(value);local.setPref('profile',value)
-    setOnboardingStep(local.pref('onboarded')?'':'drive')
+  async function registerPair(payload){
+    if(lock.current||!driveSession||pair)throw Error('اتصال را بررسی کن.')
+    lock.current=true;setSyncing(true)
+    try{
+      const url=drive.endpoint(driveUrl)
+      if(await local.read('drive-binding')!==url)throw Error('اتصال تغییر کرده است.')
+      const reply=await drive.call({url,key:driveKey,deviceId:local.deviceId()},payload)
+      if(payload.action==='pairCommit'){
+        const identity=window.validatePair(reply.identity)
+        if(identity.self!==payload.self||identity.man!==payload.names.man||identity.woman!==payload.names.woman)throw Error('پاسخ ثبت معتبر نیست.')
+        await local.write('locked-pair',{url,identity})
+        location.reload()
+      }else if(typeof reply.nonce!=='string'||!reply.nonce)throw Error('نسخه اسکریپت معتبر نیست.')
+      return reply.nonce
+    }finally{lock.current=false;setSyncing(false)}
   }
-  function finishOnboarding(){local.setPref('onboarded','1');setOnboardingStep('')}
   function commit(value){
     latest.current=value
     update(value)
     setNeedsSync(true)
-    local.save(value).then(()=>setStorageError('')).catch(()=>setStorageError('ذخیره محلی ناموفق بود. پیش از خروج پشتیبان JSON بگیر؛ همگام‌سازی متوقف است.'))
+    local.save(value).then(()=>setStorageError('')).catch(()=>setStorageError('ذخیره محلی ناموفق بود. پیش از خروج پشتیبان ZIP بگیر؛ همگام‌سازی متوقف است.'))
   }
   ViewState.watch(()=>{
     const updateOnline=()=>setOnline(navigator.onLine)
@@ -241,7 +257,7 @@ function useWorkspace(section, setSection) {
   })
   const setPeriodCycles=write=>writePeriodCycles(old=>{
     const next=typeof write==='function'?write(old):write
-    if(!local.setPref('private-period-cycles',JSON.stringify(next)))setStorageError('ذخیره چرخه خصوصی ناموفق بود.')
+    if(!local.setPref('private-period-cycles',JSON.stringify(next))){setStorageError('ذخیره چرخه خصوصی ناموفق بود.');window.alert('ذخیره چرخه خصوصی ناموفق بود. قبل از خروج پشتیبان بگیر.')}
     return next
   })
   const tr = (fa,en) => language === 'fa' ? fa : en
@@ -251,7 +267,6 @@ function useWorkspace(section, setSection) {
     const next=typeof write==='function'?write(old):write
     if(next!==old)commit(stampChanges(old,next))
   }
-  function setShowProfileModal(open){if(open&&!lock.current)setOnboardingStep('profile')}
   async function syncWithDrive(showNotice=false,kind='download'){
     if(lock.current)return false
     if(!driveUrl.trim()||!driveKey.trim()){setDriveError('آدرس اسکریپت و کلید مخفی را در تنظیمات وارد کن.');return false}
@@ -263,10 +278,15 @@ function useWorkspace(section, setSection) {
       const binding=await local.read('drive-binding')
       if(binding&&binding!==url)throw Error('این فضای محلی به اسکریپت دیگری متصل است. برای جلوگیری از ترکیب داده‌ها اتصال متوقف شد.')
       await local.flush()
-      const snapshot={...latest.current,presence:{...latest.current.presence,[profile]:new Date().toISOString()}}
-      const config={url,key:driveKey,deviceId:local.deviceId(),profile}
+      const snapshot=!pair?latest.current:{...latest.current,presence:{...latest.current.presence,[profile]:new Date().toISOString()}}
+      let received
+      const config={url,key:driveKey,deviceId:local.deviceId(),profile:pair?profile:undefined,pairId:pair?.id}
       const baseline=binding?await local.read('drive-baseline'):null
       const result=await drive.sync(config,snapshot,{
+        checkIdentity(value){
+          received=value===null?null:window.validatePair(value)
+          if(pair&&!drive.equal(pair,received))throw Error('مشخصات قفل‌شده تغییر کرده است. همگام‌سازی متوقف شد.')
+        },
         upload,baseline,backup:local.backup,merge:mergeStates,normalize:normalizeState,
         beforePush:async (state,remote)=>{
           await local.assertCurrent()
@@ -274,7 +294,7 @@ function useWorkspace(section, setSection) {
           await local.assertCurrent()
         }
       })
-      const next=normalizeState(result.state)
+      const next=drive.preserveRecords(result.state,normalizeState(result.state))
       await local.save(next,{binding:url,baseline:result.baseline===null?null:normalizeState(result.baseline)})
       local.setPref('drive-url',url)
       latest.current=next;update(next);setNeedsSync(!upload&&!drive.equal(next,result.baseline));setStorageError('')
@@ -285,6 +305,13 @@ function useWorkspace(section, setSection) {
         else if(!rememberKey){await local.forgetConnection();window.KimiaLoadedConnection=null}
         else if(window.KimiaLoadedConnection.key!==driveKey){await local.rememberConnection(url,driveKey);window.KimiaLoadedConnection={url,key:driveKey}}
       }catch{msg+=' ذخیره امن کلید ممکن نشد.'}
+      if(!pair){
+        if(received){
+          await local.write('locked-pair',{url,identity:received})
+          location.reload()
+        }else setOnboardingStep('names')
+        return true
+      }
       try{await syncStickerBlobs(config,next,false)}catch{msg+=' برخی تصاویر استیکر هنوز دریافت نشده‌اند.'}
       setDriveStatus(msg);setSyncLogs(old=>[{ok:true,kind:upload?'upload':'download',at:new Date().toISOString(),message:msg},...old].slice(0,30))
       if(showNotice)setSyncNotice(msg)
@@ -300,7 +327,7 @@ function useWorkspace(section, setSection) {
   const syncRef=ViewState.ref(syncWithDrive);syncRef.current=syncWithDrive
   ViewState.watch(()=>{if(!window.KimiaLoadedConnection||onboardingStep||!navigator.onLine)return;const timer=setTimeout(()=>void syncRef.current(false,'download'),1500);return()=>clearTimeout(timer)},[])
   ViewState.watch(()=>{
-    if(!driveSession||!driveKey||!online)return
+    if(!pair||!driveSession||!driveKey||!online)return
     const timer=setInterval(()=>{void syncRef.current(false,'download')},300000)
     return()=>clearInterval(timer)
   },[driveSession,driveKey,online])
@@ -314,7 +341,10 @@ function useWorkspace(section, setSection) {
     a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
   }
   async function exportData(){
-    download(window.KimiaBackup.create({format:'us-couple-backup',version:window.KimiaAppVersion,createdAt:new Date().toISOString(),data:latest.current,periodCycles}),'us-backup-'+new Date().toISOString().slice(0,10)+'.zip')
+    const data=latest.current
+    const privateStickers=await window.KimiaBackup.collectImages(local,data,vault().stickerHash)
+    const careLog=local.pref('session:us-care-log-private')
+    download(window.KimiaBackup.create({format:'us-couple-backup',version:window.KimiaAppVersion,createdAt:new Date().toISOString(),data,periodCycles,privateStickers,careLog}),'us-backup-'+new Date().toISOString().slice(0,10)+'.zip')
   }
   async function exportPreSync(){
     const item=await local.read('before-sync')
@@ -332,12 +362,30 @@ function useWorkspace(section, setSection) {
     lock.current=true;setSyncing(true)
     try{
       await local.backup(latest.current,incoming)
-      const next=normalizeState(restoreBackup(latest.current,incoming))
-      await local.save(next);latest.current=next;update(next);setNeedsSync(true)
-      if(Array.isArray(parsed.periodCycles)){
-        const cycles=Kimia.get('lib/state-normalize').normalizePeriodCycles(parsed.periodCycles)
-        setPeriodCycles(current=>{const have=new Set(current.map(x=>x.id));return [...current,...cycles.filter(x=>!have.has(x.id))]})
+      const images=await window.KimiaBackup.unpackImages(parsed.privateStickers,incoming,vault().stickerHash)
+      const next=drive.validate(normalizeState(restoreBackup(latest.current,incoming)))
+      drive.preserveRecords(latest.current,next)
+      drive.preserveRecords(incoming,next)
+      const oldCare=local.pref('session:us-care-log-private')
+      if(parsed.careLog!=null){
+        if(typeof parsed.careLog!=='string'||typeof JSON.parse(parsed.careLog)?.date!=='string')throw Error('گزارش خصوصی نامعتبر است.')
+        if(oldCare&&oldCare!==parsed.careLog&&!window.confirm('گزارش مراقبت این دستگاه حفظ شود و سایر اطلاعات بازیابی شوند؟'))return false
       }
+      const cycles=Kimia.get('lib/state-normalize').normalizePeriodCycles(parsed.periodCycles??[])
+      if(parsed.periodCycles!=null&&(!Array.isArray(parsed.periodCycles)||cycles.length!==parsed.periodCycles.length||new Set(cycles.map(c=>c.id)).size!==cycles.length))throw Error('دادهٔ چرخه ناقص است.')
+      const existing=new Map(periodCycles.map(c=>[c.id,c]))
+      if(cycles.some(c=>existing.has(c.id)&&!drive.equal(c,existing.get(c.id)))&&!window.confirm('چرخه‌های هم‌نام متفاوت هستند. نسخه این دستگاه حفظ و فقط موارد جدید اضافه شوند؟'))return false
+      const recovery={data:latest.current,periodCycles,careLog:oldCare}
+      await local.save(next,{images,recovery})
+      latest.current=next;update(next);setNeedsSync(true)
+      for(const item of images)registerImage(item,Boolean(item.id))
+      const have=new Set(periodCycles.map(x=>x.id))
+      const restored=[...periodCycles,...cycles.filter(x=>!have.has(x.id))]
+      if(restored.length>periodCycles.length){
+        if(!local.setPref('private-period-cycles',JSON.stringify(restored)))throw Error('داده مشترک برگشت اما ذخیره چرخه کامل نشد. فایل را نگه دار.')
+        writePeriodCycles(restored)
+      }
+      if(!oldCare&&parsed.careLog&&!local.setPref('session:us-care-log-private',parsed.careLog))throw Error('ذخیره گزارش خصوصی کامل نشد. فایل را نگه دار.')
       return true
     }finally{lock.current=false;setSyncing(false)}
   }
@@ -352,11 +400,11 @@ function useWorkspace(section, setSection) {
     })[section] || 'us'
   },[section,calendarTab,sharedTab,openMailbox,language])
   const props = {
-    section,setSection,syncNotice,setSyncNotice,profile,setProfile,language,changeLanguage,tr,data,setData,setDataRaw:setData,
+    section,setSection,syncNotice,setSyncNotice,profile,language,changeLanguage,tr,data,setData,setDataRaw:setData,
     sharedTab,setSharedTab,calendarTab,setCalendarTab,loveTab,setLoveTab,moodTab,setMoodTab,
-    periodCycles,setPeriodCycles,setShowProfileModal,online,driveSession,driveUrl,driveKey,lastSynced,syncing,driveStatus,driveError,
+    periodCycles,setPeriodCycles,online,driveSession,driveUrl,driveKey,lastSynced,syncing,driveStatus,driveError,
     setDriveKey,setDriveUrl,syncWithDrive,storageError,needsSync,syncKind,autoUpload,setAutoUpload,nextUploadAt,clock,
-    showSyncLog,setShowSyncLog,syncLogs,onboardingStep,chooseProfile,finishOnboarding,restoreData,exportData,exportPreSync,rememberKey,setRememberKey,forgetCredential,reuseOriginalDevice,
+    showSyncLog,setShowSyncLog,syncLogs,onboardingStep,registerPair,restoreData,exportData,exportPreSync,rememberKey,setRememberKey,forgetCredential,reuseOriginalDevice,
     handleVaultImport,handleVaultExport,handleVaultDelete,workDayView,setWorkDayView,openMailbox,setOpenMailbox,vaultUrls,vaultHashUrls,customStickers
   }
   const activity = Kimia.get('tabs/activity/model').useModel(props)
@@ -1383,10 +1431,10 @@ function SkyLove({
             })]
           })
         }), Dom.element("p", {
-          children: [profile === 'Kimia' ? tr('رامین از اینجا به سمت ', 'Ramin is to the ') + compassLabel(bearing, fa) + tr(' دلت نشسته 🩵', ' from here 🩵') : tr('کیمیا از اینجا به سمت ', 'Kimia is to the ') + compassLabel(bearing, fa) + tr(' دلت نشسته 🩷', ' from here 🩷'), ' · ', faNum(Math.round(bearing), fa), "\xB0"]
+          children: [profile === 'Kimia' ? tr(((globalThis.Couple?.man??'مرد')+" از اینجا به سمت "), ((globalThis.Couple?.man??'Man')+" is to the ")) + compassLabel(bearing, fa) + tr(' دلت نشسته 🩵', ' from here 🩵') : tr(((globalThis.Couple?.woman??'زن')+" از اینجا به سمت "), ((globalThis.Couple?.woman??'Woman')+" is to the ")) + compassLabel(bearing, fa) + tr(' دلت نشسته 🩷', ' from here 🩷'), ' · ', faNum(Math.round(bearing), fa), "\xB0"]
         }), Dom.element("p", {
           className: "sky-compass-guide",
-          children: profile === 'Kimia' ? tr('عقربه جهت جغرافیایی شهر رامین را نشان می‌دهد؛ در حالت زنده گوشی را صاف نگه دار و بچرخ تا قلب و عقربه بالای صفحه بیایند، آن‌وقت رو به سمت او ایستاده‌ای 🩵', 'The needle points toward Ramin’s city; in live mode hold the phone flat and turn until the heart and needle reach the top — then you are facing him 🩵') : tr('عقربه جهت جغرافیایی شهر کیمیا را نشان می‌دهد؛ در حالت زنده گوشی را صاف نگه دار و بچرخ تا قلب و عقربه بالای صفحه بیایند، آن‌وقت رو به سمت او ایستاده‌ای 🩷', 'The needle points toward Kimia’s city; in live mode hold the phone flat and turn until the heart and needle reach the top — then you are facing her 🩷')
+          children: profile === 'Kimia' ? tr(("عقربه جهت جغرافیایی شهر "+(globalThis.Couple?.man??'مرد')+" را نشان می‌دهد؛ در حالت زنده گوشی را صاف نگه دار و بچرخ تا قلب و عقربه بالای صفحه بیایند، آن‌وقت رو به سمت او ایستاده‌ای 🩵"), ("The needle points toward "+(globalThis.Couple?.man??'Man')+"’s city; in live mode hold the phone flat and turn until the heart and needle reach the top — then you are facing him 🩵")) : tr(("عقربه جهت جغرافیایی شهر "+(globalThis.Couple?.woman??'زن')+" را نشان می‌دهد؛ در حالت زنده گوشی را صاف نگه دار و بچرخ تا قلب و عقربه بالای صفحه بیایند، آن‌وقت رو به سمت او ایستاده‌ای 🩷"), ("The needle points toward "+(globalThis.Couple?.woman??'Woman')+"’s city; in live mode hold the phone flat and turn until the heart and needle reach the top — then you are facing her 🩷"))
         }), Dom.element("button", {
           type: "button",
           className: "soft-button",
@@ -3669,7 +3717,7 @@ const nav = [{
             className: "profile-heart",
             "aria-hidden": "true",
             children: profile === 'Kimia' ? '🩷' : '🩵'
-          }), " ", profile === 'Kimia' ? tr('کیمیا', 'Kimia') : tr('رامین', 'Ramin')]
+          }), " ", profile === 'Kimia' ? tr((globalThis.Couple?.woman??'زن'), (globalThis.Couple?.woman??'Woman')) : tr((globalThis.Couple?.man??'مرد'), (globalThis.Couple?.man??'Man'))]
         })]
       })]
     }), storageError && Dom.element('p',{className:'error-text',role:'alert',children:storageError}), syncNotice && Dom.element("div",{className:"sync-notice",role:"status",children:syncNotice}), children, navOpen && Dom.element("button", {

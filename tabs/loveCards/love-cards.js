@@ -95,8 +95,8 @@ const BUILDER_TEXTS = [{
 }];
 const CARD_BACKGROUNDS = [{
   id: 'kimia-pink',
-  fa: 'صورتی کیمیا',
-  en: 'Kimia pink',
+  fa: ("صورتی "+(globalThis.Couple?.woman??'زن')),
+  en: ((globalThis.Couple?.woman??'Woman')+" pink"),
   owner: 'Kimia',
   css: 'linear-gradient(150deg,#FFF0F7,#FFD6E8 55%,#FBCFE8)'
 }, {
@@ -107,8 +107,8 @@ const CARD_BACKGROUNDS = [{
   css: 'linear-gradient(150deg,#FFF7ED,#FFE4E6 55%,#FDE68A)'
 }, {
   id: 'ramin-sky',
-  fa: 'آبی آسمانی رامین',
-  en: 'Ramin sky blue',
+  fa: ("آبی آسمانی "+(globalThis.Couple?.man??'مرد')),
+  en: ((globalThis.Couple?.man??'Man')+" sky blue"),
   owner: 'Ramin',
   css: 'linear-gradient(150deg,#EFF9FF,#DBF1FE 55%,#BAE6FD)'
 }, {

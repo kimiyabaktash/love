@@ -56,7 +56,7 @@ function Screen(props) {
           className: 'presence-row presence-' + person.toLowerCase(),
           children: [Dom.element("span", {
             className: "presence-name",
-            children: person === 'Kimia' ? '🩷 ' + tr('کیمیا', 'Kimia') : '🩵 ' + tr('رامین', 'Ramin')
+            children: person === 'Kimia' ? '🩷 ' + tr((globalThis.Couple?.woman??'زن'), (globalThis.Couple?.woman??'Woman')) : '🩵 ' + tr((globalThis.Couple?.man??'مرد'), (globalThis.Couple?.man??'Man'))
           }), onlineNow ? Dom.element("span", {
             className: "presence-online",
             children: [Dom.element("i", {
@@ -117,7 +117,7 @@ function Screen(props) {
                       children: tr('مشترک', 'Shared')
                     }) : Dom.element("b", {
                       className: item.author === 'Kimia' ? 'who-kimia' : 'who-ramin',
-                      children: item.author === 'Kimia' ? tr('کیمیا', 'Kimia') : tr('رامین', 'Ramin')
+                      children: item.author === 'Kimia' ? tr((globalThis.Couple?.woman??'زن'), (globalThis.Couple?.woman??'Woman')) : tr((globalThis.Couple?.man??'مرد'), (globalThis.Couple?.man??'Man'))
                     }), " \xB7 ", activityKindLabel(item.kind), " \xB7 ", item.destination]
                   })]
                 }), Dom.element("time", {

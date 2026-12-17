@@ -61,6 +61,12 @@ window.KimiaLocal = (() => {
     revision=item?.rev||0
     return item?.state
   }
+  let pending=0
+  window.addEventListener?.('beforeunload',event=>{
+    if(!pending&&!failure)return
+    event.preventDefault()
+    event.returnValue=''
+  })
   function save(state,metadata={}) {
     const snapshot=structuredClone(state), extra=structuredClone(metadata)
     const task=queue.then(async()=>{
@@ -69,18 +75,28 @@ window.KimiaLocal = (() => {
       await new Promise((resolve,reject)=>{
         const tx=database.transaction('records','readwrite'), store=tx.objectStore('records')
         const req=store.get('workspace')
-        let stale=false
+        let stale=false,collision=false
         req.onsuccess=()=>{
           if((req.result?.rev||0)!==revision){stale=true;tx.abort();return}
+          for(const item of extra.images||[]){
+            const key=item.id?'sticker:id:'+item.id:'sticker:hash:'+item.hash
+            const check=store.get(key)
+            check.onsuccess=()=>{
+              if(!check.result)store.add(item,key)
+              else if(check.result.hash!==item.hash){collision=true;tx.abort()}
+            }
+          }
+          if(extra.recovery)store.put(extra.recovery,'before-restore')
           store.put({rev:revision+1,state:snapshot},'workspace')
           if(Object.hasOwn(extra,'binding'))store.put(extra.binding,'drive-binding')
           if(Object.hasOwn(extra,'baseline'))store.put(extra.baseline,'drive-baseline')
         }
         tx.oncomplete=()=>{revision++;resolve()}
-        tx.onabort=tx.onerror=()=>reject(stale?Error('اطلاعات در پنجره دیگری تغییر کرده؛ پیش از ادامه صفحه را دوباره باز کن.'):tx.error||Error('ذخیره محلی ناموفق بود.'))
+        tx.onabort=tx.onerror=()=>reject(collision?Error('شناسه استیکر تکراری با تصویر متفاوت است. بازیابی لغو شد.'):stale?Error('اطلاعات در پنجره دیگری تغییر کرده؛ پیش از ادامه صفحه را دوباره باز کن.'):tx.error||Error('ذخیره محلی ناموفق بود.'))
       })
     })
-    queue=task.catch(error=>{failure=error})
+    pending++
+    queue=task.catch(error=>{failure=error}).finally(()=>{pending--})
     return task
   }
   async function flush(){await queue;if(failure)throw failure}

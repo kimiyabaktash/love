@@ -14,7 +14,7 @@ const { Trash2 } = get("icons")
 // Records are keyed arrays in the shared state, so the existing record
 // merge syncs them; an offline partner sees them on the next sync.
 const partnerOf = p => p === 'Kimia' ? 'Ramin' : 'Kimia';
-const nameOf = (p, fa) => p === 'Kimia' ? fa ? 'کیمیا' : 'Kimia' : fa ? 'رامین' : 'Ramin';
+const nameOf = (p, fa) => p === 'Kimia' ? fa ? (globalThis.Couple?.woman??'زن') : (globalThis.Couple?.woman??'Woman') : fa ? (globalThis.Couple?.man??'مرد') : (globalThis.Couple?.man??'Man');
 const heartOf = p => p === 'Kimia' ? '🩷' : '🩵';
 const whenText = (iso, fa) => new Intl.DateTimeFormat(fa ? 'fa-IR' : 'en-CA', {
   day: 'numeric',

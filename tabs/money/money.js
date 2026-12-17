@@ -94,7 +94,7 @@ function Screen(props) {
           children: [Dom.element("b", {
             children: tr('خانه‌ی آینده‌ی ما', 'Our future home')
           }), Dom.element("small", {
-            children: tr('پیشرفت FHSA رامین', 'Ramin’s FHSA progress')
+            children: tr(("پیشرفت FHSA "+(globalThis.Couple?.man??'مرد')), ((globalThis.Couple?.man??'Man')+"’s FHSA progress"))
           })]
         }), Dom.element(ChevronLeft, {
           size: 17

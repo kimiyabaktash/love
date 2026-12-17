@@ -26,10 +26,14 @@ function doPost(e) {
     lock.waitLock(20000)
     try {
       if (!registerDevice(req.deviceId, req.profile)) return reply({ ok: false, error: 'device_limit' })
-      const file = latestFile()
       const props = PropertiesService.getScriptProperties()
+      const stored = JSON.parse(props.getProperty('lockedPairV1') || 'null')
+      const pair = stored && devicePair(stored,req.deviceId)
+      if (['pairStart','pairVerify','pairCommit'].includes(req.action)) return registerPair(req,props,pair)
+      if (req.action !== 'pull' && (!pair || pair.id !== req.pairId || req.profile !== (pair.self==='woman'?'Kimia':'Ramin'))) return reply({ok:false,error:'pair_required'})
+      const file = latestFile()
       const rev = props.getProperty('dataRev') || '0'
-      if (req.action === 'pull') return reply({ ok: true, rev: rev, data: file ? JSON.parse(file.getBlob().getDataAsString()) : null })
+      if (req.action === 'pull') return reply({ ok: true, identity: pair, rev: rev, data: file ? JSON.parse(file.getBlob().getDataAsString()) : null })
       if (req.action === 'stickerManifestPull') {
         const manifestFile = stickerManifestFile(false)
         return reply({ ok: true, rev: props.getProperty('stickerRev') || '0',
@@ -75,13 +79,20 @@ function doPost(e) {
         // The app sends the revision it merged from. If the other phone
         // uploaded since then, refuse: the app merges again and retries, so
         // neither phone can overwrite the other's new data.
-        if (req.baseRev !== undefined && req.baseRev !== null && String(req.baseRev) !== rev) return reply({ ok: false, error: 'conflict' })
+        if (typeof req.baseRev !== 'string' || req.baseRev !== rev || (!file && rev !== '0')) return reply({ ok: false, error: 'conflict' })
         if (!req.data || typeof req.data !== 'object' || !Array.isArray(req.data.moods)) return reply({ ok: false, error: 'invalid data' })
         const body = JSON.stringify(req.data)
-        if (file) { keepBackup(file); file.setContent(body) }
-        else DriveApp.createFile(DATA_FILE, body, 'application/json')
+        if (file) keepBackup(file)
+        // Reserve the revision under the lock. A failed property write must
+        // never expose changed content under the previous revision.
         const next = String(Number(rev) + 1)
-        props.setProperty('dataRev', next)
+        if (file) {
+          props.setProperty('dataRev', next)
+          file.setContent(body)
+        } else {
+          DriveApp.createFile(DATA_FILE, body, 'application/json')
+          props.setProperty('dataRev', next)
+        }
         return reply({ ok: true, rev: next })
       }
       return reply({ ok: false, error: 'unknown action' })
@@ -91,15 +102,15 @@ function doPost(e) {
   }
 }
 
-// If several copies exist (e.g. from an older app version), always use the
-// most recently updated one so pull and push hit the same file.
+// Never guess which of two live files belongs to this workspace.
 function latestFile() {
   const files = DriveApp.getFilesByName(DATA_FILE)
   let latest = null
   while (files.hasNext()) {
     const f = files.next()
     if (f.isTrashed()) continue
-    if (!latest || f.getLastUpdated() > latest.getLastUpdated()) latest = f
+    if (latest) throw Error('Multiple shared files; verify the active file before syncing')
+    latest = f
   }
   return latest
 }
@@ -122,6 +133,7 @@ function registerDevice(deviceId, profile) {
   if (!deviceId) return false
   const props = PropertiesService.getScriptProperties()
   const devices = JSON.parse(props.getProperty('devices') || '{}')
+  if (typeof deviceId!=='string' || !/^[a-zA-Z0-9_-]{1,128}$/.test(deviceId) || deviceId in Object.prototype) return false
   if (devices[deviceId]) {
     devices[deviceId].lastSeen = new Date().toISOString()
     devices[deviceId].profile = profile || devices[deviceId].profile
@@ -170,7 +182,8 @@ function stickerManifestFile(create) {
   while (files.hasNext()) {
     const f = files.next()
     if (f.isTrashed()) continue
-    if (!latest || f.getLastUpdated() > latest.getLastUpdated()) latest = f
+    if (latest) throw Error('Multiple shared files; verify the active file before syncing')
+    latest = f
   }
   if (!latest && create) latest = DriveApp.createFile(STICKER_MANIFEST_FILE, '{"format":"infinite-love-private-sticker-sync","version":1,"entries":[]}', 'application/json')
   return latest
@@ -187,4 +200,51 @@ function stickerBlobFile(hash) {
     }
   }
   return null
+}
+
+// All calls are inside doPost's script lock. One dedicated script per couple.
+// Stored separately from mutable content, backups and the device list.
+function pairNames(input) {
+  function clean(name) {
+    if (typeof name !== 'string') throw Error('invalid name')
+    const text = name.normalize('NFC').trim().replace(/ +/g,' ')
+    if (!/^[\p{L}][\p{L}\p{M} \u200c.'’\-]{0,39}$/u.test(text)) throw Error('invalid name')
+    return text
+  }
+  if (!input || Object.keys(input).sort().join(',') !== 'man,woman') throw Error('invalid pair')
+  return {woman:clean(input.woman),man:clean(input.man)}
+}
+
+function devicePair(stored, deviceId) {
+  const {id,woman,man,first,role} = stored
+  const self = first === deviceId ? role : role === 'woman' ? 'man' : 'woman'
+  return {id,woman,man,self}
+}
+
+function registerPair(req, props, pair) {
+  if (pair) return reply({ok:false,error:'pair_locked'})
+  const names = pairNames(req.names)
+  if (!['woman','man'].includes(req.self)) return reply({ok:false,error:'pair_retry'})
+  const key = 'pendingPair.' + req.deviceId
+  const pending = JSON.parse(props.getProperty(key) || 'null')
+  const now = Date.now()
+  if (req.action === 'pairStart') {
+    const nonce = Utilities.getUuid()
+    props.setProperty(key, JSON.stringify({names,nonce,role:req.self,expires:now+600000,stage:1}))
+    return reply({ok:true,nonce})
+  }
+  if (!pending || pending.role !== req.self || pending.expires <= now || pending.nonce !== req.nonce ||
+      JSON.stringify(names) !== JSON.stringify(pending.names)) return reply({ok:false,error:'pair_retry'})
+  if (req.action === 'pairVerify' && pending.stage === 1) {
+    pending.stage = 2
+    pending.nonce = Utilities.getUuid()
+    props.setProperty(key, JSON.stringify(pending))
+    return reply({ok:true,nonce:pending.nonce})
+  }
+  if (req.action !== 'pairCommit' || pending.stage !== 2 || req.confirmed !== true)
+    return reply({ok:false,error:'pair_retry'})
+  const identity = {id:Utilities.getUuid(),woman:names.woman,man:names.man,first:req.deviceId,role:req.self}
+  props.setProperty('lockedPairV1', JSON.stringify(identity))
+  props.deleteProperty(key)
+  return reply({ok:true,identity:devicePair(identity,req.deviceId)})
 }

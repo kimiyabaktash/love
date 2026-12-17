@@ -652,7 +652,7 @@ function Screen(props) {
                   children: album.title
                 }), memory.author && Dom.element("small", {
                   className: memory.author === 'Kimia' ? 'who-kimia' : 'who-ramin',
-                  children: memory.author === 'Kimia' ? tr('کیمیا', 'Kimia') : tr('رامین', 'Ramin')
+                  children: memory.author === 'Kimia' ? tr((globalThis.Couple?.woman??'زن'), (globalThis.Couple?.woman??'Woman')) : tr((globalThis.Couple?.man??'مرد'), (globalThis.Couple?.man??'Man'))
                 })]
               }), Dom.element("h4", {
                 children: memory.title
