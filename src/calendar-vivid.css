@@ -6,14 +6,14 @@
    sky blue is untouched. Imported last. */
 
 html:root:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-period{
-  --vivid-grad:linear-gradient(120deg,#D81B60,#AD1457);
-  --vivid-solid:#D81B60;--vivid-deep:#AD1457;--vivid-on:#FFFFFF;
-  --date-chip:linear-gradient(120deg,#D81B60,#AD1457);--date-on-chip:#FFFFFF;
+  --vivid-grad:linear-gradient(120deg,#EC4899,#F472B6);
+  --vivid-solid:#EC4899;--vivid-deep:#EC4899;--vivid-on:#FFFFFF;
+  --date-chip:linear-gradient(120deg,#EC4899,#F472B6);--date-on-chip:#FFFFFF;
 }
 html:root:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-work{
-  --vivid-grad:linear-gradient(120deg,#C94F04,#9A3412);
-  --vivid-solid:#C94F04;--vivid-deep:#9A3412;--vivid-on:#FFFFFF;
-  --date-chip:linear-gradient(120deg,#C94F04,#9A3412);--date-on-chip:#FFFFFF;
+  --vivid-grad:linear-gradient(120deg,#F97316,#FB923C);
+  --vivid-solid:#F97316;--vivid-deep:#F97316;--vivid-on:#FFFFFF;
+  --date-chip:linear-gradient(120deg,#F97316,#FB923C);--date-on-chip:#FFFFFF;
 }
 
 /* Active tab, solar/gregorian switch, today button: vivid + white text */
@@ -56,8 +56,8 @@ html:root:root:root body .app-shell.app-shell section.calendar-card:is(.calendar
   box-shadow:0 6px 16px rgba(90,50,120,.25)!important;
   color:var(--vivid-on)!important;-webkit-text-fill-color:var(--vivid-on)!important;
 }
-html:root:root:root body .app-shell.app-shell section.calendar-card:is(.calendar-palette-period,.calendar-palette-work) .calendar-day.selected :is(strong,span){
-  color:var(--vivid-on)!important;-webkit-text-fill-color:var(--vivid-on)!important;
+html:root:root:root body .app-shell.app-shell section.calendar-card:is(.calendar-palette-period,.calendar-palette-work) .calendar-day.selected :is(strong,span,small){
+  color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;font-weight:900!important;opacity:1!important;
 }
 /* Today (not selected): strong ring in the calendar colour, tinted fill */
 html:root:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-period .calendar-day.is-today:not(.selected){
@@ -77,12 +77,14 @@ html:root:root:root body .app-shell.app-shell section.calendar-card:is(.calendar
 }
 /* Today + selected: deepest vivid gradient, white numbers */
 html:root:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-period .calendar-day.is-today.selected{
-  background:linear-gradient(135deg,#C2185B,#AD1457)!important;background-image:linear-gradient(135deg,#C2185B,#AD1457)!important;
-  border:2px solid #AD1457!important;
+  background:linear-gradient(135deg,#EC4899,#F472B6)!important;background-image:linear-gradient(135deg,#EC4899,#F472B6)!important;
+  border:2px solid #EC4899!important;
+  color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;font-weight:900!important;
 }
 html:root:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-work .calendar-day.is-today.selected{
-  background:linear-gradient(135deg,#BF5700,#9A3412)!important;background-image:linear-gradient(135deg,#BF5700,#9A3412)!important;
-  border:2px solid #C2410C!important;
+  background:linear-gradient(135deg,#F97316,#FB923C)!important;background-image:linear-gradient(135deg,#F97316,#FB923C)!important;
+  border:2px solid #F97316!important;
+  color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;font-weight:900!important;
 }
 
 /* Period days light pink, PMS days light lilac, matching dots */

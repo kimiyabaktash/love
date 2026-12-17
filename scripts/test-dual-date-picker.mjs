@@ -109,31 +109,39 @@ for (const label of [
 ]) assert.ok(appSource.includes(label), label)
 assert.ok((appSource.match(/<DualDatePicker/g) ?? []).length >= 13)
 
-// Readable selected-date text in every picker accent (1.0.338.0): filled
-// surfaces use the strong gradient whose white text is >= 4.5:1 at both
-// ends, the field text is explicit ink, and dark mode keeps the selected
-// day filled instead of washing it out.
+// Model 2 colours chosen by Kimia (1.0.339.0): vivid but lighter than the
+// burnt 1.0.338.0 surfaces. Work tangerine #F97316->#FB923C, period pink
+// #EC4899->#F472B6, white bold text; burnt values must be gone. The
+// selected picker day was invisible because the hover/focus rule had
+// higher specificity than .selected and whitened its background while
+// the text stayed white; hover must now exclude the selected day.
 const pickerCss = readFileSync('src/dual-date-picker.css', 'utf8')
-const luminance = (hex) => {
-  const rgb = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
-    .map((c) => c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
-  return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]
-}
-const whiteContrast = (hex) => 1.05 / (luminance(hex) + 0.05)
-const strongPairs = [...pickerCss.matchAll(/--dual-strong:(#[0-9a-f]{6});--dual-strong-2:(#[0-9a-f]{6})/g)]
-assert.ok(strongPairs.length >= 7, 'every accent defines a strong gradient')
-for (const [, a, b] of strongPairs) {
-  assert.ok(whiteContrast(a) >= 4.5, `white on ${a} is ${whiteContrast(a).toFixed(2)}:1`)
-  assert.ok(whiteContrast(b) >= 4.5, `white on ${b} is ${whiteContrast(b).toFixed(2)}:1`)
-}
-assert.ok(pickerCss.includes('.dual-date-grid button.selected{background:linear-gradient(135deg,var(--dual-strong),var(--dual-strong-2));color:#fff'), 'selected day uses strong gradient')
+for (const pair of ['--dual-strong:#f97316;--dual-strong-2:#fb923c', '--dual-strong:#ec4899;--dual-strong-2:#f472b6'])
+  assert.ok(pickerCss.includes(pair), `model 2 gradient ${pair}`)
+for (const burnt of ['#c94f04', '#9a3412', '#be185d', '#c2410c'])
+  assert.ok(!pickerCss.includes(burnt), `burnt colour ${burnt} removed from picker`)
+assert.ok(pickerCss.includes('.dual-date-grid button.selected{background:linear-gradient(135deg,var(--dual-strong),var(--dual-strong-2));color:#fff'), 'selected day uses model 2 gradient')
+assert.ok(pickerCss.includes('.dual-date-grid button:not(.selected):hover:not(:disabled)'), 'hover cannot whiten the selected day')
+assert.ok(!pickerCss.includes('.dual-date-grid button:hover'), 'no unscoped hover rule over selected day')
+assert.ok(pickerCss.includes('.dual-date-grid{touch-action:pan-y}'), 'picker swipe keeps vertical scroll free')
 assert.ok(pickerCss.includes('.dual-date-trigger-text strong{font-size:13.5px;color:var(--dual-ink)}'), 'selected date text is explicit ink')
 assert.ok(pickerCss.includes(':root[data-theme="dark"] .dual-date-grid button.selected{background:linear-gradient(135deg,var(--dual-strong),var(--dual-strong-2));color:#fff'), 'dark selected day stays filled')
-assert.ok(pickerCss.includes(':root[data-theme="dark"] .dual-date-trigger-text :is(strong,small){color:#fff}'), 'dark field text readable')
-// Main calendar selected day (period pink / work orange) white text too.
+// Swipe changes month in the picker: left = next, right = previous.
+const pickerTsx = readFileSync('src/DualDatePicker.tsx', 'utf8')
+assert.ok(pickerTsx.includes('moveMonth(dx < 0 ? 1 : -1)'), 'picker swipe left=next right=previous')
+assert.ok(pickerTsx.includes('{...swipeHandlers}'), 'picker grid carries swipe handlers')
+// Main calendar model 2 + white bold selected numbers; the generic
+// today+selected dark-text rule in calendar-blue must stay scoped to
+// the events palette so it cannot darken period/work selected numbers.
 const vividCss = readFileSync('src/calendar-vivid.css', 'utf8')
-for (const hex of ['#D81B60', '#AD1457', '#C94F04', '#9A3412', '#C2185B', '#BF5700'])
-  assert.ok(whiteContrast(hex) >= 4.5, `white on vivid ${hex}`)
-assert.ok(!vividCss.includes('#F06292') && !vividCss.includes('#FB923C'), 'pale vivid gradient ends removed')
+for (const grad of ['linear-gradient(120deg,#F97316,#FB923C)', 'linear-gradient(120deg,#EC4899,#F472B6)'])
+  assert.ok(vividCss.includes(grad), `model 2 vivid ${grad}`)
+for (const burnt of ['#C94F04', '#9A3412', '#D81B60', '#AD1457', '#C2185B', '#BF5700'])
+  assert.ok(!vividCss.includes(burnt), `burnt colour ${burnt} removed from vivid calendar`)
+const blueCss = readFileSync('src/calendar-blue.css', 'utf8')
+assert.ok(!blueCss.includes('[class*="calendar-palette-"] .calendar-day.is-today.selected'), 'today+selected dark text scoped to events only')
+const workCompactCss = readFileSync('src/work-event-compact.css', 'utf8')
+assert.ok(workCompactCss.includes('background:linear-gradient(120deg,#F97316,#FB923C)!important'), 'work form button model 2')
+assert.ok(!workCompactCss.includes('#C94F04'), 'burnt work button removed')
 
 console.log('dual date picker tests passed')

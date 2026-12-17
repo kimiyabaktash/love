@@ -147,14 +147,14 @@ html:root:root:root body .app-shell.app-shell section.calendar-card[class*="cale
   color:#831843!important;-webkit-text-fill-color:#831843!important;
 }
 /* Today + selected: pink-peach into sky, pink ring kept, numbers readable. */
-html:root:root:root body .app-shell.app-shell section.calendar-card[class*="calendar-palette-"] .calendar-day.is-today.selected{
+html:root:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-events .calendar-day.is-today.selected{
   background:linear-gradient(135deg,#F9A8D4,#FDBA74 55%,#7DD3FC)!important;
   background-image:linear-gradient(135deg,#F9A8D4,#FDBA74 55%,#7DD3FC)!important;
   border:2px solid #DB2777!important;
   box-shadow:inset 0 0 0 2px #FFFFFF,0 8px 20px rgba(219,39,119,.38)!important;
   color:#831843!important;-webkit-text-fill-color:#831843!important;
 }
-html:root:root:root body .app-shell.app-shell section.calendar-card[class*="calendar-palette-"] .calendar-day.is-today.selected :is(strong,span){
+html:root:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-events .calendar-day.is-today.selected :is(strong,span){
   color:#831843!important;-webkit-text-fill-color:#831843!important;
 }
 /* Legend keeps explaining the pink ring. */

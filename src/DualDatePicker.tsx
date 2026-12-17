@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent, type TouchEvent as ReactTouchEvent } from 'react'
 import { CalendarDays, ChevronLeft, ChevronRight, X } from 'lucide-react'
 import {
   calendarMonthCells,
@@ -98,6 +98,27 @@ export default function DualDatePicker({
   const numberText = (number: number) => language === 'fa' ? number.toLocaleString('fa-IR', { useGrouping: false }) : String(number)
 
   const moveMonth = (delta: number) => setView((current) => shiftCalendarMonth(current.year, current.month, delta))
+  // Swipe changes the month: left = next, right = previous (matching the
+  // main calendar). Vertical scrolling stays free (touch-action: pan-y in
+  // CSS) and the click after a swipe is suppressed so no day is picked.
+  const swipeStart = useRef<{ x: number; y: number } | null>(null)
+  const swipeSuppressUntil = useRef(0)
+  const swipeHandlers = {
+    onTouchStart: (event: ReactTouchEvent) => { const touch = event.touches[0]; if (touch) swipeStart.current = { x: touch.clientX, y: touch.clientY } },
+    onTouchEnd: (event: ReactTouchEvent) => {
+      const start = swipeStart.current
+      swipeStart.current = null
+      const touch = event.changedTouches[0]
+      if (!start || !touch) return
+      const dx = touch.clientX - start.x, dy = touch.clientY - start.y
+      if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        swipeSuppressUntil.current = Date.now() + 450
+        moveMonth(dx < 0 ? 1 : -1)
+      }
+    },
+    onTouchCancel: () => { swipeStart.current = null },
+    onClickCapture: (event: ReactMouseEvent) => { if (Date.now() < swipeSuppressUntil.current) { event.preventDefault(); event.stopPropagation() } },
+  }
   const chooseToday = () => {
     const next = clampIsoDate(today, min, max)
     setDraft(next)
@@ -136,7 +157,7 @@ export default function DualDatePicker({
         </div>
 
         <div className="dual-date-weekdays" aria-hidden="true">{weekdays.map((day) => <span key={day}>{day}</span>)}</div>
-        <div className="dual-date-grid" role="grid" aria-label={`${monthNames[view.month - 1]} ${numberText(view.year)}`}>
+        <div className="dual-date-grid" role="grid" {...swipeHandlers} aria-label={`${monthNames[view.month - 1]} ${numberText(view.year)}`}>
           {Array.from({ length: leadingBlanks }, (_, index) => <span className="dual-date-blank" key={'blank-'+index}/>)}
           {cells.map((cell) => {
             const disabled = (!!min && cell.iso < min) || (!!max && cell.iso > max)
