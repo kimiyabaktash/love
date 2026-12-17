@@ -74,7 +74,24 @@ assert.ok(app.includes('mailbox-grid') && app.includes('openMailbox'), 'mailbox 
 assert.ok(!app.includes('letters-nav-card'), 'old two filter rows removed')
 assert.ok(!app.includes("title:tr('فال حافظ'"), 'fal is never saved as a letter again')
 assert.ok(app.includes('recordTodayFal') && app.includes('falRecords'), 'fal recording wired to falRecords')
+// 1.0.356.0: fal is a collapsed-by-default button like نوشتن نامه‌ی جدید,
+// placed right under it; the card renders only when open.
+assert.ok(app.includes('const [falOpen,setFalOpen]=useState(false)'), 'fal collapsed by default')
+assert.ok(app.includes('fal-launch') && app.includes('aria-expanded={falOpen}') && app.includes('aria-controls="fal-today-panel"'), 'fal launch button wired with aria-expanded')
+assert.ok(app.includes('{falOpen&&<section id="fal-today-panel" className="fal-today-card"'), 'fal card only renders when open')
+assert.ok(app.indexOf('نوشتن نامه‌ی جدید') < app.indexOf('fal-launch') && app.indexOf('fal-launch') < app.indexOf('mailbox-panel-'), 'fal button right under compose button')
+// 1.0.356.0 compact letters top (Kimiya: «توضیحات اضافه حذف بشه و جمع جور تر»):
+// no section subtitle, no mailbox subtitles, no tap-to-open hint line.
+for (const gone of ['نامه‌هایی با مهرِ عشق', 'mailbox-sub', 'mailbox-open-hint'])
+  assert.ok(!app.includes(gone), 'extra letters text removed: ' + gone)
+// 1.0.356.0 mailbox icon model 1 (Kimiya's choice): classic flag mailbox
+// SVG, no heart/lock/star emoji beside mailbox names.
+assert.ok(app.includes('viewBox="0 0 64 64"') && app.includes('M16 50V31a16 13 0 0 1 32 0v19z') && app.includes('M48 12h10l-3 4 3 4H48z'), 'model 1 flag mailbox SVG wired')
+assert.ok(!app.includes('box.heart') && !app.includes('mailbox-seal'), 'no emoji beside names, old mailbox SVG gone')
+const mailboxCss = readFileSync('src/letters-mailbox.css', 'utf8')
+assert.ok(!mailboxCss.includes('.mailbox-sub') && !mailboxCss.includes('.mailbox-open-hint'), 'compact mailbox CSS, no subtitle/hint rules')
+assert.ok(mailboxCss.includes('.fal-launch{') && mailboxCss.includes('.fal-launch.is-open .fal-launch-chevron'), 'fal button styled like compose pill with rotating chevron')
 const together = readFileSync('src/together.tsx', 'utf8')
 assert.ok(together.includes('مهر شده، منتظر باز شدن'), 'sent packet shows sealed-waiting line')
 assert.ok(together.includes('tg-envelope-line'), 'opened packets collapse to one line')
-console.log('PASS: letters-mailbox (four boxes, fal migration/dedupe, no fal in letters)')
+console.log('PASS: letters-mailbox (four boxes, fal button collapsed by default, fal migration/dedupe, no fal in letters)')

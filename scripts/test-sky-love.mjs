@@ -226,7 +226,8 @@ for (const key of ['clear-day','clear-night','cloudy-day','cloudy-night','rain-d
   assert.ok(existsSync('public/assets/weather-' + key + '.webp.b64.txt'), 'lazy b64 art ships: ' + key)
 }
 assert.ok(css.includes('[class*="sky-phase-"]::before') && css.includes('content:none!important'), 'old pseudo decor removed')
-assert.ok(css.includes('.sky-art-storm :is(header,.sky-clock,.sky-date,.sky-sun-title,h4){color:#fff8ec!important'), 'storm text warm white')
+assert.ok(css.includes('.sky-art-storm :is(header,.sky-sun-title,h4){color:#fff8ec!important'), 'storm text warm white')
+assert.ok(!skyTsx.includes('sky-clock') && !skyTsx.includes('sky-date'), 'no big clock/date in weather cards (ساعت ما has the clock)')
 assert.ok(readFileSync('src/weather-assets.ts','utf8').includes('weather-${key}.webp.b64.txt'), 'art lazy-loaded per scene like banners')
 assert.ok(css.includes('.sky-city.sky-phase-night :is(.sky-sun-title,h4,header,header span){color:#fff8ec!important'), 'sunrise/sunset night title warm white')
 assert.ok(css.includes('.sky-city:is(.sky-phase-day,.sky-phase-dawn,.sky-phase-dusk) :is(.sky-sun-title,h4){color:#5b2340!important'), 'sunrise/sunset day title dark readable')
@@ -319,7 +320,7 @@ assert.ok(skyTsx.includes('KP_URL') && skyTsx.includes('us-kp-cache') && skyTsx.
 assert.ok(skyTsx.includes('<Starfield />') && skyTsx.includes('صورت‌های فلکی امشب') && skyTsx.includes('شفق قطبی آنلاین') && skyTsx.includes('بارش شهابی'), 'night sections in moon card')
 assert.ok(css.includes('.sky-starfield') && css.includes('prefers-reduced-motion:reduce){html body .app-shell .sky-starfield i{animation:none'), 'starfield + reduced motion')
 const togetherTsx = readFileSync('src/together.tsx', 'utf8')
-assert.ok(!togetherTsx.includes('TonightSky') && skyTsx.includes('ستاره‌های پاکت‌های دلتنگی ما') && skyTsx.includes('sky-longing-stars'), 'blue card removed, envelope stars in moon card')
+assert.ok(!togetherTsx.includes('TonightSky') && !skyTsx.includes('ستاره‌های پاکت‌های دلتنگی ما') && !skyTsx.includes('sky-longing-stars'), 'blue card and envelope-stars list removed')
 // Sync icon: no badge dot, whole icon takes state color.
 assert.ok(!appTsx.includes('love-sync-badge') && !appTsx.includes('badgeColor'), 'sync badge dot removed')
 for (const hex of ['#F59E0B', '#22C55E', '#0EA5E9', '#F43F5E'])

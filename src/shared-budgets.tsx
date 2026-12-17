@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import type { BudgetEntry, FhsaEntry, FundCategory, LocalState } from './types'
+import OverflowMenu from './OverflowMenu.js'
+import { Pencil, Trash2 } from 'lucide-react'
 
 // 1.0.346.0 — held proposals 17 + 18 inside «حساب مشترک ما» (two separate
 // language/counseling budget cards + «خانه‌ی آینده‌ی ما» FHSA progress).
@@ -357,8 +359,10 @@ export default function SharedBudgets({ data, language, update, part = 'fund' }:
             <span>{entryLabel(e)}
               <small>{dateText(e.date)}{e.note ? ' · ' + e.note : ''}</small></span>
             <b>{e.kind === 'deposit' || e.kind === 'saving-withdrawal' ? '+' : '−'}{money(e.amount, e.currency)}</b>
-            <button type="button" className="sb-mini" onClick={() => editFundEntry(e)}>{tr('ویرایش', 'Edit')}</button>
-            <button type="button" className="sb-mini danger" onClick={() => deleteFundEntry(e)}>{tr('حذف', 'Delete')}</button>
+            <OverflowMenu id={'fund-' + e.id} label={tr('گزینه‌های این ثبت کارت', 'Card entry options')} wrapClassName="sb-menu" buttonClassName="sb-menu-button" iconSize={16}>{(close) => <>
+              <button type="button" role="menuitem" onClick={() => { close(); editFundEntry(e) }}><Pencil size={15} />{tr('ویرایش', 'Edit')}</button>
+              <button type="button" role="menuitem" className="danger" onClick={() => { close(); deleteFundEntry(e) }}><Trash2 size={15} />{tr('حذف', 'Delete')}</button>
+            </>}</OverflowMenu>
           </li>)}</ul>
         </details>}
     </article>}
@@ -382,7 +386,9 @@ export default function SharedBudgets({ data, language, update, part = 'fund' }:
         </>}
       <div className="sb-actions">
         <button type="button" className="primary-button" onClick={() => startForm('fhsa-entry', { currency: fhsaCurrency })}>＋ {tr('ثبت واریزی FHSA', 'Add FHSA contribution')}</button>
-        <button type="button" className="soft-button" onClick={() => { setOpenForm(openForm === 'fhsa-goal' ? null : 'fhsa-goal'); setGoalDraft(goal ? String(goal) : ''); setGoalCurrency(fhsaCurrency) }}>{goal > 0 ? tr('ویرایش هدف', 'Edit goal') : tr('تنظیم هدف', 'Set goal')}</button>
+        {goal > 0
+          ? <OverflowMenu id="fhsa-goal-menu" label={tr('گزینه‌های هدف خانه', 'Home goal options')} wrapClassName="sb-menu" buttonClassName="sb-menu-button" iconSize={16}>{(close) => <button type="button" role="menuitem" onClick={() => { close(); setOpenForm(openForm === 'fhsa-goal' ? null : 'fhsa-goal'); setGoalDraft(String(goal)); setGoalCurrency(fhsaCurrency) }}><Pencil size={15} />{tr('ویرایش هدف', 'Edit goal')}</button>}</OverflowMenu>
+          : <button type="button" className="soft-button" onClick={() => { setOpenForm(openForm === 'fhsa-goal' ? null : 'fhsa-goal'); setGoalDraft(''); setGoalCurrency(fhsaCurrency) }}>{tr('تنظیم هدف', 'Set goal')}</button>}
       </div>
       {openForm === 'fhsa-entry' && <div className="sb-form">
         {amountFields}
@@ -403,8 +409,10 @@ export default function SharedBudgets({ data, language, update, part = 'fund' }:
         <ul>{fhsaEntries.map(e => <li key={e.id} className="is-deposit">
           <span>🏡 {tr('واریزی', 'Contribution')}<small>{dateText(e.date)}{e.note ? ' · ' + e.note : ''}</small></span>
           <b>{money(e.amount, e.currency)}</b>
-          <button type="button" className="sb-mini" onClick={() => startForm('fhsa-entry', { amount: String(e.amount), currency: e.currency, date: e.date, note: e.note ?? '', editingId: e.id })}>{tr('ویرایش', 'Edit')}</button>
-          <button type="button" className="sb-mini danger" onClick={() => deleteFhsaEntry(e)}>{tr('حذف', 'Delete')}</button>
+          <OverflowMenu id={'fhsa-' + e.id} label={tr('گزینه‌های این واریزی', 'Contribution options')} wrapClassName="sb-menu" buttonClassName="sb-menu-button" iconSize={16}>{(close) => <>
+            <button type="button" role="menuitem" onClick={() => { close(); startForm('fhsa-entry', { amount: String(e.amount), currency: e.currency, date: e.date, note: e.note ?? '', editingId: e.id }) }}><Pencil size={15} />{tr('ویرایش', 'Edit')}</button>
+            <button type="button" role="menuitem" className="danger" onClick={() => { close(); deleteFhsaEntry(e) }}><Trash2 size={15} />{tr('حذف', 'Delete')}</button>
+          </>}</OverflowMenu>
         </li>)}</ul>
       </details>}
     </article>}

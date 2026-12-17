@@ -18,7 +18,7 @@ import { MoreVertical } from 'lucide-react'
  * Scroll and visual-viewport changes re-anchor it instead of leaving it
  * behind. Only one menu opens at a time. */
 
-import { clampMenuPosition } from './overflow-menu-position'
+import { clampMenuPosition } from './overflow-menu-position.js'
 
 let openMenuId: string | null = null
 const menuListeners = new Set<(id: string | null) => void>()

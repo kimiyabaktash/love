@@ -33,3 +33,16 @@ html.theme-shared .app-shell .nav-heart-label{display:block!important;width:fit-
 .cycle-history-chevron{color:#d63384;font-size:16px;line-height:1;transition:transform .2s}
 .cycle-history-accordion[open] .cycle-history-chevron{transform:rotate(180deg)}
 .cycle-history-rows{padding:0 2px 12px}
+
+/* 1.0.356.0 editable «ایده‌های مهربانانه» — ⋮ menus only */
+.care-ideas-body{padding:2px 0 12px}
+.care-ideas-head{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#9d174d;font-weight:700}
+.care-idea-menu-wrap{flex:none}
+.care-idea-menu-button{border:0;background:rgba(219,39,119,.1);color:#be185d;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;cursor:pointer}
+.care-ideas .care-invitations{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column}
+.care-ideas .care-invitations li{display:flex;align-items:center;gap:8px;padding:7px 2px;border-top:1px dashed rgba(219,39,119,.18);line-height:1.9;text-align:start}
+.care-ideas .care-invitations li:first-child{border-top:0}
+.care-ideas .care-invitations li>span{flex:1;min-width:0}
+.care-idea-form{display:flex;gap:7px;align-items:center;margin:8px 0}
+.care-idea-form input{flex:1;min-width:0;border:1.5px solid #fbcfe8;border-radius:14px;padding:10px 12px;font:inherit;background:#fff;color:#4a1f3d}
+.care-ideas-empty{color:#9d5a7a;line-height:1.9;margin:8px 0 2px}

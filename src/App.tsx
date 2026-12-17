@@ -12,7 +12,7 @@ import { BUILDER_MOODS, BUILDER_TEXTS, READY_CARDS, backgroundsFor, cardBackgrou
 import { syncStickerLibrary, type StickerSyncProgress } from './sticker-sync'
 import { STICKER_SECTIONS, applyStickerText, defaultStickerSection, latestStickerText, makeStickerTextReset, makeStickerTextVersion, stickersInSection, type StickerSection } from './sticker-text'
 import { Component, Fragment, useEffect, useMemo, useRef, useState, type ReactNode, type SetStateAction, type TouchEvent as ReactTouchEvent, type MouseEvent as ReactMouseEvent } from 'react'
-import { Heart, Home, Smile, Images, Music2, Sparkles, Check, CalendarDays, Wallet, Settings, HeartPulse, Copy, MessageCircle, Plus, Cloud, Send, BookHeart, Trash2, Pencil, X, ChevronLeft, ChevronRight, Gift, ImagePlus, Gamepad2, Sparkles as SparklesIcon, BriefcaseBusiness, Dices, RotateCw, Feather, Bell, SunMoon } from 'lucide-react'
+import { Heart, Home, Smile, Images, Music2, Sparkles, Check, CalendarDays, Wallet, Settings, HeartPulse, Copy, MessageCircle, Plus, Cloud, Send, BookHeart, Trash2, Pencil, X, ChevronLeft, ChevronRight, ChevronDown, Gift, ImagePlus, Gamepad2, Sparkles as SparklesIcon, BriefcaseBusiness, Dices, RotateCw, Feather, Bell, SunMoon } from 'lucide-react'
 import { openDB } from 'idb'
 import type { LocalState, MusicTrack, PeriodCycle, QuizQuestion, WorkEvent } from './types'
 import { APP_VERSION } from './version'
@@ -33,9 +33,10 @@ import { isOnlinePresence, lastSeenText } from './presence'
 import { cleanLyrics, editMusicTrack, musicMatchesSearch, musicSentDateKey, sortMusicBySentDate } from './music-lyrics'
 import { parseMusicLink } from './music-link'
 import { deleteWorkEvent as deleteWorkRecord, editWorkEvent as editWorkRecord, workMovedAwayOn, workOccurrence, workOccurrencesOn, type WorkEditScope } from './work-recurrence'
-import { blankCareLog, CARE_FEELINGS, CARE_HELPS, CARE_INVITATIONS, careLogFeelings, careLogForToday, careLogHelps, careMessage, careMessageForKimia, carePhaseLabel, type CareLog, type CarePhase } from './care-support'
+import { blankCareLog, CARE_HELPS, DEFAULT_CARE_IDEAS, SUPPORT_MESSAGE_PRESETS, careLogFeelings, careLogForToday, careLogHelps, careMessage, careMessageForKimia, carePhaseLabel, type CareLog, type CarePhase } from './care-support'
 import { correctActualPeriodStart, cyclePhaseSegments, cycleStats, accidentalStartRepair, ovulationWindowForNextStart, ovulationWindows, periodDuration, periodHistoryRows, selectedCycleMarkerPercent, toggleSuggestion, upsertPeriodCycle, type PeriodEntryError } from './period-care'
 import { buildMoodTrend, formatMoodDate, moodLabelsOf, moodPeriodRange, MOOD_OPTIONS, normalizeMoods, normalizePeriodCycles, normalizeState as normalizeStateRaw, safeText, summarizeMoodRange } from './state-normalize'
+import { ENERGY_LEVELS, NEED_OPTIONS, energyLabelOfLevel, hasUnifiedFields, mergeUnifiedFields, unifiedFieldsFromCareLog, unifiedFieldsFromRecord, type UnifiedMoodFields } from './mood-unified'
 import { ALBUM_COVERS, ALBUM_ENDINGS, albumCoverOf, albumEndingOf, loadAlbumCover, loadAlbumEnding } from './album-covers'
 
 const localDateKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`
@@ -305,6 +306,11 @@ const albumSeasonOf=(iso:string):AlbumSeason=>{const d=new Date(iso);if(Number.i
 const toFaDigits=(value:string|number)=>String(value).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)])
 const albumNoteText=(note:string)=>{const clean=(note??'').trim();const dateOnly=/^(شنبه|یکشنبه|دوشنبه|سه‌شنبه|چهارشنبه|پنجشنبه|جمعه)?\s*[0-9۰-۹]{1,2}\s+(فروردین|اردیبهشت|خرداد|تیر|مرداد|شهریور|مهر|آبان|آذر|دی|بهمن|اسفند)\s+[0-9۰-۹]{4}$/.test(clean);return dateOnly?'':toFaDigits(clean)}
 
+// 1.0.356.0 — ovulation marker: small green SVG heart (Kimiya's ask),
+// same in every calendar/legend; no 💚 emoji beside the label.
+function OvulationHeart({ size = 11 }: { size?: number }) {
+  return <svg className="ovulation-heart" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#22c55e"/></svg>
+}
 export default function App() {
   const [section, setSection] = useState<Section>('home')
   const [navOpen, setNavOpen] = useState<boolean>(() => localStorage.getItem('us-nav-drawer') !== 'collapsed')
@@ -337,8 +343,19 @@ export default function App() {
   useEffect(() => { if (activityStorageProfile === profile) localStorage.setItem(`us-activity-read-${profile.toLowerCase()}`, JSON.stringify(activityReadIds)) }, [profile, activityStorageProfile, activityReadIds])
   useEffect(() => { if (activityStorageProfile === profile) localStorage.setItem(`us-activity-dismissed-${profile.toLowerCase()}`, JSON.stringify(activityDismissedIds)) }, [profile, activityStorageProfile, activityDismissedIds])
   useEffect(() => { if (!activityTarget) return; const target = document.getElementById(activityTarget); if (target) { target.scrollIntoView({ behavior: 'smooth', block: 'center' }); target.classList.add('activity-target-highlight'); window.setTimeout(() => target.classList.remove('activity-target-highlight'), 1800) } setActivityTarget(null) }, [section, activityTarget])
-  const [moodLabels, setMoodLabels] = useState<Record<string,string[]>>({Kimia:['دلم پر از عشق توئه'],Ramin:['خوبم']})
+  const [moodLabels, setMoodLabels] = useState<Record<string,string[]>>({Kimia:[],Ramin:[]})
   const [moodNotes, setMoodNotes] = useState<Record<string,string>>({Kimia:'',Ramin:''})
+  // 1.0.356.0 unified «حال دل ما»: sticker grid behind a button, 5-step
+  // energy, need/energizer chips; hydrated from today's record + legacy
+  // care log, reset every new day.
+  const [stickerPanelOpen, setStickerPanelOpen] = useState(false)
+  const [moodEnergy, setMoodEnergy] = useState(0)
+  const [moodNeeds, setMoodNeeds] = useState<string[]>([])
+  const [moodHelps, setMoodHelps] = useState<string[]>([])
+  const [moodWish, setMoodWish] = useState('')
+  const [moodCareFeelings, setMoodCareFeelings] = useState<string[]>([])
+  const [moodFormDirty, setMoodFormDirty] = useState(false)
+  const [moodHistoryOpen, setMoodHistoryOpen] = useState(false)
   const [moodSavedNotice, setMoodSavedNotice] = useState('')
   const [quoteIndex, setQuoteIndex] = useState(() => dailyHafezIndex(new Date()))
   useEffect(() => {
@@ -459,7 +476,6 @@ export default function App() {
   const resetBuilder = () => { setBuilderMood('hello'); setBuilderText(''); setBuilderBackground(builderOwner === 'Kimia' ? 'kimia-pink' : builderOwner === 'Ramin' ? 'ramin-sky' : 'both-love') }
   const saveBuilderText = () => { const value = builderCaption; if (!value) return; if ((data.savedCardTexts ?? []).some(t => t.text === value)) return; setData(old => ({ ...old, savedCardTexts: [{ id: crypto.randomUUID(), text: value, author: profile, createdAt: new Date().toISOString() }, ...(old.savedCardTexts ?? [])] })); setSyncNotice(tr('💾 متن تو ذخیره شد؛ دفعه‌ی بعد با یک لمس انتخابش کن.','💾 Your text is saved; pick it with one tap next time.')) }
   const [relationshipView, setRelationshipView] = useState<'day'|'week'|'month'|'year'>('day')
-  const [moodTab, setMoodTab] = useState<'mine'|'partner'|'relationship'>('mine')
   const [selectedMoodIds, setSelectedMoodIds] = useState<string[]>([])
   const [showAllMoodHistory, setShowAllMoodHistory] = useState(false)
   const [quizRole, setQuizRole] = useState<'Kimia'|'Ramin'>('Kimia')
@@ -553,8 +569,6 @@ export default function App() {
   const [pmsDaysInput, setPmsDaysInput] = useState('5')
   const [preparedPeriodMessage, setPreparedPeriodMessage] = useState('')
   const [actualStartInput, setActualStartInput] = useState('')
-  const [showFeelingSuggestions, setShowFeelingSuggestions] = useState(false)
-  const [showHelpSuggestions, setShowHelpSuggestions] = useState(false)
   const [periodEntryTab, setPeriodEntryTab] = useState<'actual' | 'past'>('actual')
   const [periodEntryFeedback, setPeriodEntryFeedback] = useState<{ kind: 'success' | 'error'; text: string } | null>(null)
   const [historyVisibleCount, setHistoryVisibleCount] = useState(5)
@@ -563,8 +577,11 @@ export default function App() {
   const [editCycleEnd, setEditCycleEnd] = useState('')
   const [editCyclePmsDays, setEditCyclePmsDays] = useState('5')
   const [historyFeedback, setHistoryFeedback] = useState<{ kind: 'success' | 'error'; text: string } | null>(null)
-  const [careLogLocal, setCareLogLocal] = useState<CareLog>(() => { try { const v = JSON.parse(localStorage.getItem('us-care-log-private') || 'null'); if (v && typeof v === 'object') return careLogForToday({ date: String(v.date||''), feelings: Array.isArray(v.feelings)?v.feelings:[], customFeeling: String(v.customFeeling||''), energy: String(v.energy||''), helps: Array.isArray(v.helps)?v.helps:[], customHelp: String(v.customHelp||''), wish: String(v.wish||''), updatedAt: String(v.updatedAt||'') }, localDateKey(new Date())) } catch {} return blankCareLog(localDateKey(new Date())) })
+  const [careLogLocal, setCareLogLocal] = useState<CareLog>(() => { try { const v = JSON.parse(localStorage.getItem('us-care-log-private') || 'null'); if (v && typeof v === 'object') return careLogForToday({ date: String(v.date||''), feelings: Array.isArray(v.feelings)?v.feelings:[], customFeeling: String(v.customFeeling||''), energy: String(v.energy||''), helps: Array.isArray(v.helps)?v.helps:[], customHelp: String(v.customHelp||''), wish: String(v.wish||''), needs: Array.isArray(v.needs)?v.needs:[], updatedAt: String(v.updatedAt||'') }, localDateKey(new Date())) } catch {} return blankCareLog(localDateKey(new Date())) })
   const [careNotice, setCareNotice] = useState('')
+  const [careIdeaEdit, setCareIdeaEdit] = useState<{ id: string; text: string } | null>(null)
+  const [supportDraft, setSupportDraft] = useState('')
+  const [supportNotice, setSupportNotice] = useState('')
   const [showOvulation, setShowOvulation] = useState(() => { try { return localStorage.getItem('us-show-ovulation') !== '0' } catch { return true } })
   const [periodUndo, setPeriodUndo] = useState<PeriodCycle[] | null>(null)
   const [careBannerDismissed, setCareBannerDismissed] = useState(() => localStorage.getItem('us-care-banner-dismissed') || '')
@@ -602,6 +619,9 @@ export default function App() {
   // 1.0.354.0 Model 3: four mailboxes, all closed by default; tapping one
   // opens only its panel below the grid, tapping again closes it.
   const [openMailbox,setOpenMailbox]=useState<LetterMailbox|null>(null)
+  // 1.0.356.0 «فال امروز ما» is a button like «نوشتن نامه‌ی جدید»;
+  // collapsed by default, tapping opens the fal card below it.
+  const [falOpen,setFalOpen]=useState(false)
   const [letterComposeMode,setLetterComposeMode]=useState<'future'|'past'>('past')
   const [letterComposeOpen,setLetterComposeOpen]=useState(false)
   const [openLetterId,setOpenLetterId]=useState<string|null>(null)
@@ -843,11 +863,118 @@ export default function App() {
     publishCare({ ovulationWindows: windows })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isKimia, careShare?.shareOvulation, periodCycles, forecastStart])
-  const saveCareLog = () => {
-    const log: CareLog = { ...careLogLocal, customFeeling: careLogLocal.customFeeling?.trim().slice(0,120) || '', customHelp: careLogLocal.customHelp?.trim().slice(0,120) || '', date: careToday, updatedAt: new Date().toISOString() }
-    setCareLogLocal(log); localStorage.setItem('us-care-log-private', JSON.stringify(log))
-    if (careShare?.shareMood) publishCare({ log })
-    setCareNotice(careShare?.shareMood ? tr('ثبت شد و با اجازه‌ی خودت برای رامین هم نمایش داده می‌شود 💗','Saved and, with your permission, shown to Ramin 💗') : tr('فقط روی گوشی خودت ثبت شد و برای رامین نمایش داده نمی‌شود 🌸','Saved only on your phone; not shown to Ramin 🌸'))
+  // 1.0.356.0 — unified «حال دل ما» (model 1): one record per person per
+  // day. Saving updates today's own record in place (earlier days and any
+  // older same-day check-ins stay in history); the legacy care log merges
+  // into the same fields. Kimia's energy/need/energizers stay private
+  // unless her existing shareMood consent is on — then they are part of
+  // the shared record and the care log published for the period section.
+  const moodFormRef = useRef<{ profile: string; day: string; key: string }>({ profile: '', day: '', key: '' })
+  const latestMoodOf = (owner: 'Kimia'|'Ramin') => moodRecords.filter(m=>m.owner===owner).slice().sort((a,b)=>String(b.updatedAt||b.createdAt).localeCompare(String(a.updatedAt||a.createdAt)))[0]
+  const todayMoodOf = (owner: 'Kimia'|'Ramin') => moodRecords.filter(m=>m.owner===owner&&localDateKey(new Date(m.createdAt))===careToday).slice().sort((a,b)=>String(b.updatedAt||b.createdAt).localeCompare(String(a.updatedAt||a.createdAt)))[0]
+  const legacyCareFields = (owner: 'Kimia'|'Ramin'): UnifiedMoodFields => {
+    if (owner !== 'Kimia') return { needs: [], helps: [], careFeelings: [], wish: '' }
+    if (isKimia) return careLogLocal.date === careToday ? unifiedFieldsFromCareLog(careLogLocal) : { needs: [], helps: [], careFeelings: [], wish: '' }
+    return careShare?.shareMood && careShare.log && careShare.log.date === careToday ? unifiedFieldsFromCareLog(careShare.log) : { needs: [], helps: [], careFeelings: [], wish: '' }
+  }
+  // What a top card shows: latest record, with today's legacy care fields
+  // merged in (only where consent allows the viewer to see them).
+  const moodCardData = (owner: 'Kimia'|'Ramin') => {
+    const today = todayMoodOf(owner)
+    const record = today ?? latestMoodOf(owner)
+    const legacy = legacyCareFields(owner)
+    const fields = mergeUnifiedFields(today ? unifiedFieldsFromRecord(today) : { needs: [], helps: [], careFeelings: [], wish: '' }, legacy)
+    const labels = today ? moodLabelsOf(today) : (hasUnifiedFields(legacy) ? [] : record ? moodLabelsOf(record) : [])
+    const careFeelings = fields.careFeelings.filter(f=>!labels.includes(f))
+    return { record, today, labels, fields: { ...fields, careFeelings }, isToday: !!today || hasUnifiedFields(legacy) }
+  }
+  useEffect(() => {
+    const ref = moodFormRef.current
+    if (ref.profile !== profile || ref.day !== careToday) { ref.profile = profile; ref.day = careToday; ref.key = ''; setMoodFormDirty(false); setStickerPanelOpen(false); setMoodSavedNotice('') }
+    const today = todayMoodOf(profile)
+    const key = profile+':'+careToday+':'+(today?.id||'')+':'+(today?.updatedAt||today?.createdAt||'')+':'+(isKimia?careLogLocal.updatedAt:'')
+    if (ref.key === key || moodFormDirty) return
+    ref.key = key
+    const fields = mergeUnifiedFields(unifiedFieldsFromRecord(today), legacyCareFields(profile))
+    const recordLabels = today ? moodLabelsOf(today) : []
+    const stickerLabels = recordLabels.filter(label=>MOOD_OPTIONS.some(option=>option.label===label))
+    const textLabels = recordLabels.filter(label=>!MOOD_OPTIONS.some(option=>option.label===label)&&label!=='ثبت حال'&&label!=='ثبت حال امروز')
+    setMoodLabels(old=>({ ...old, [profile]: stickerLabels }))
+    setMoodNotes(old=>({ ...old, [profile]: today?.note || '' }))
+    setMoodEnergy(fields.energyLevel || 0)
+    setMoodNeeds(fields.needs)
+    setMoodHelps(fields.helps)
+    setMoodWish(fields.wish)
+    setMoodCareFeelings([...new Set([...fields.careFeelings, ...textLabels])].filter(f=>!stickerLabels.includes(f)))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile, careToday, moodRecords, careLogLocal, careShare?.shareMood, moodFormDirty])
+  const saveUnifiedMood = () => {
+    const owner = profile
+    const labels = moodLabels[owner] || []
+    const fields: UnifiedMoodFields = { energyLevel: moodEnergy || undefined, needs: moodNeeds, helps: moodHelps, careFeelings: moodCareFeelings, wish: moodWish.trim().slice(0,300) }
+    if (!labels.length && !hasUnifiedFields(fields)) return
+    const now = new Date().toISOString()
+    const recordLabels = labels.length ? labels : (fields.careFeelings.length ? fields.careFeelings : ['ثبت حال امروز'])
+    const selected = MOOD_OPTIONS.filter(m=>recordLabels.includes(m.label))
+    // Privacy: without Kimia's shareMood consent her unified fields never
+    // enter the shared record; they live only in her private care log.
+    const shareFields = !(isKimia && !careShare?.shareMood)
+    const sharedFields = shareFields
+      ? { energyLevel: fields.energyLevel, energy: energyLabelOfLevel(fields.energyLevel) || undefined, needs: fields.needs.length ? fields.needs : undefined, helps: fields.helps.length ? fields.helps : undefined, careFeelings: fields.careFeelings.length ? fields.careFeelings : undefined, wish: fields.wish || undefined }
+      : { energyLevel: undefined, energy: undefined, needs: undefined, helps: undefined, careFeelings: undefined, wish: undefined }
+    const existing = data.moods.filter(m=>m.owner===owner&&localDateKey(new Date(m.createdAt))===careToday).slice().sort((a,b)=>String(b.updatedAt||b.createdAt).localeCompare(String(a.updatedAt||a.createdAt)))[0]
+    const entry = { ...(existing ?? { id: crypto.randomUUID(), owner, creator: owner, userId: owner, createdAt: now }), owner, creator: owner, userId: owner, emoji: selected.map(m=>m.emoji).join('') || '💗', label: recordLabels.join('، '), labels: recordLabels, note: (moodNotes[owner] || '').slice(0,300), ...sharedFields, updatedAt: now }
+    setData(current=>({ ...current, moods: existing ? current.moods.map(m=>m.id===existing.id ? entry : m) : [entry, ...current.moods] }))
+    if (isKimia) {
+      const log: CareLog = { date: careToday, feelings: fields.careFeelings, customFeeling: '', energy: energyLabelOfLevel(fields.energyLevel), helps: fields.helps, customHelp: '', wish: fields.wish, needs: fields.needs, updatedAt: now }
+      setCareLogLocal(log); try { localStorage.setItem('us-care-log-private', JSON.stringify(log)) } catch { /* private mode */ }
+      if (careShare?.shareMood) publishCare({ log })
+    }
+    moodFormRef.current.key = ''
+    setMoodFormDirty(false)
+    setStickerPanelOpen(false)
+    setSelectedMoodIds([])
+    setMoodSavedNotice(owner)
+    setCareNotice(isKimia && !careShare?.shareMood ? tr('حال امروزت ثبت شد 💗 انرژی و نیاز امروزت فقط روی گوشی خودت می‌ماند و برای رامین نمایش داده نمی‌شود 🌸','Saved 💗 Your energy and needs stay only on your phone and are not shown to Ramin 🌸') : tr('حال امروزت ثبت شد و برای '+(owner==='Kimia'?'رامین':'کیمیا')+' هم دیده می‌شود 💗','Saved and visible to '+(owner==='Kimia'?'Ramin':'Kimia')+' too 💗'))
+  }
+  const clearUnifiedMood = () => {
+    setMoodLabels(old=>({ ...old, [profile]: [] }))
+    setMoodNotes(old=>({ ...old, [profile]: '' }))
+    setMoodEnergy(0); setMoodNeeds([]); setMoodHelps([]); setMoodWish(''); setMoodCareFeelings([])
+    setStickerPanelOpen(false); setMoodSavedNotice('')
+    // Dirty until the next save/day/profile so hydration does not refill
+    // the just-cleared form from today's saved record.
+    setMoodFormDirty(true)
+    if (isKimia) {
+      const blank = blankCareLog(careToday)
+      setCareLogLocal(blank)
+      try { localStorage.setItem('us-care-log-private', JSON.stringify(blank)) } catch { /* private mode */ }
+      if (careShare?.shareMood) publishCare({ log: blank })
+    }
+    setCareNotice(tr('انتخاب‌های امروز پاک شد؛ فرم از اول خالی است 🌸','Today’s selections are cleared; the form starts blank 🌸'))
+  }
+  const copyLovingMoodMessage = () => {
+    const labels = moodLabels[profile] || []
+    const details = [labels.length||moodCareFeelings.length ? tr('حس امروزم: ','Today I feel: ')+[...labels,...moodCareFeelings].join('، ') : '', moodEnergy ? tr('انرژی‌ام: ','My energy: ')+energyLabelOfLevel(moodEnergy, language) : '', moodHelps.length ? tr('به من انرژی می‌دهد: ','What energizes me: ')+moodHelps.join('، ') : '', moodNeeds.length ? tr('امروز لازم دارم: ','Today I need: ')+moodNeeds.join('، ') : '', moodWish.trim() ? tr('دوست دارم: ','I would love: ')+moodWish.trim() : '', (moodNotes[profile]||'').trim() ? tr('یادداشت: ','Note: ')+(moodNotes[profile]||'').trim() : ''].filter(Boolean).join('\n')
+    const msg = (isKimia ? careMessage(carePhaseInfo.phase, language, careDaySeed) : tr('کیمیا جان، کنارتم 💗 حال امروزم را برایت نوشتم:','Kimia, I’m here for you 💗 Here is how I feel today:')) + (details ? '\n' + details : '')
+    setPreparedPeriodMessage(msg)
+    void navigator.clipboard?.writeText(msg).catch(()=>undefined)
+    setCareNotice(tr('پیام عاشقانه کپی شد 💗','Loving message copied 💗'))
+  }
+  // Existing shareMood consent governs the unified fields too: turning it
+  // on publishes today's fields into the shared record; turning it off
+  // scrubs them back out (stickers/note were always shared).
+  const toggleShareMood = () => {
+    const next = !careShare?.shareMood
+    const today = data.moods.filter(m=>m.owner==='Kimia'&&localDateKey(new Date(m.createdAt))===careToday).slice().sort((a,b)=>String(b.updatedAt||b.createdAt).localeCompare(String(a.updatedAt||a.createdAt)))[0]
+    if (today) {
+      const fields = mergeUnifiedFields(unifiedFieldsFromRecord(today), unifiedFieldsFromCareLog(careLogLocal))
+      const patch = next
+        ? { energyLevel: fields.energyLevel, energy: energyLabelOfLevel(fields.energyLevel) || undefined, needs: fields.needs.length ? fields.needs : undefined, helps: fields.helps.length ? fields.helps : undefined, careFeelings: fields.careFeelings.length ? fields.careFeelings : undefined, wish: fields.wish || undefined }
+        : { energyLevel: undefined, energy: undefined, needs: undefined, helps: undefined, careFeelings: undefined, wish: undefined }
+      setData(old=>({ ...old, moods: old.moods.map(m=>m.id===today.id ? { ...m, ...patch, updatedAt: new Date().toISOString() } : m) }))
+    }
+    publishCare({ shareMood: next, log: next && careLogLocal.updatedAt && careLogLocal.date===careToday ? careLogLocal : undefined })
   }
   const correctActualStart = (start: string) => {
     // Confirm first: one accidental tap must not move the history.
@@ -876,13 +1003,6 @@ export default function App() {
     setPeriodEntryFeedback({ kind: 'success', text }); setCareNotice(text)
   }
   const toggleOvulationDisplay = () => setShowOvulation((current) => { const next = !current; try { localStorage.setItem('us-show-ovulation', next ? '1' : '0') } catch { /* private mode */ } return next })
-  const clearCareLog = () => {
-    const blank = blankCareLog(careToday)
-    setCareLogLocal(blank)
-    try { localStorage.setItem('us-care-log-private', JSON.stringify(blank)) } catch { /* private mode */ }
-    if (careShare?.shareMood) publishCare({ log: blank })
-    setCareNotice(tr('انتخاب‌های امروز پاک شد؛ فرم از اول خالی است 🌸','Today’s selections are cleared; the form starts blank 🌸'))
-  }
   const careBannerKey = careShare?.shareCycle && careShare.phase !== 'none' ? careShare.phase + ':' + (careShare.updatedAt || '') : ''
   // Ramin: browser notification on phase change while the app/SW can run.
   useEffect(() => {
@@ -896,13 +1016,78 @@ export default function App() {
     else try { new Notification(title, { body }) } catch {}
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isKimia, careBannerKey])
-  const enableCareNotifications = async () => {
-    if (!('Notification' in window)) { setCareNotice(tr('این مرورگر اعلان را پشتیبانی نمی‌کند؛ بنر داخل اپ را می‌بینی 💗','This browser does not support notifications; you will see the in-app banner 💗')); return }
-    const result = await Notification.requestPermission().catch(() => 'denied')
-    setCareNotice(result === 'granted' ? tr('اعلان فعال شد؛ وقتی اپ باز است یا تازه همگام می‌شود، پیام «کنارتم» می‌رسد 💗','Notifications on; the care message arrives when the app is open or freshly synced 💗') : tr('اجازه‌ی اعلان داده نشد؛ بنر داخل اپ همچنان نمایش داده می‌شود 🌸','Notification permission not granted; the in-app banner still shows 🌸'))
-  }
   const periodDateText = (key: string) => language === 'fa' ? jalaliDateLabel(key) : dateLabel(key, 'en')
   const periodNumberText = (value: number) => value.toLocaleString(language === 'fa' ? 'fa-IR' : 'en-CA')
+// 1.0.356.0 «ایده‌های مهربانانه» editable via ⋮ menus (Kimiya's rule:
+  // edit/delete live inside three-dot menus everywhere). Shared records;
+  // defaults seeded once in normalize, deletions tombstone via syncMeta.
+  const renderCareIdeas = () => {
+    const ideas = data.careIdeas ?? []
+    const saveCareIdea = () => {
+      const text = careIdeaEdit?.text.trim().slice(0, 200)
+      if (!careIdeaEdit || !text) return
+      const now = new Date().toISOString()
+      setData(old => ({ ...old, careIdeas: careIdeaEdit.id === 'new'
+        ? [...(old.careIdeas ?? []), { id: crypto.randomUUID(), text, createdAt: now, updatedAt: now }]
+        : (old.careIdeas ?? []).map(x => x.id === careIdeaEdit.id ? { ...x, text, updatedAt: now } : x) }))
+      setCareIdeaEdit(null)
+    }
+    return <details className="care-accordion care-ideas">
+      <summary><b>{tr('ایده‌های مهربانانه، اگر دلت خواست 🌷','Gentle ideas, if you would like 🌷')}</b><span className="care-accordion-chevron" aria-hidden="true">⌄</span></summary>
+      <div className="care-ideas-body">
+        <div className="care-ideas-head">
+          <small>{ideas.length.toLocaleString(language==='fa'?'fa-IR':'en-CA')} {tr('ایده','ideas')}</small>
+          <OverflowMenu id="care-ideas-menu" label={tr('گزینه‌های ایده‌های مهربانانه','Gentle ideas options')} wrapClassName="care-idea-menu-wrap" buttonClassName="care-idea-menu-button" iconSize={17}>{(close)=><>
+            <button type="button" role="menuitem" onClick={()=>{close();setCareIdeaEdit({id:'new',text:''})}}><Plus size={15}/>{tr('افزودن ایده','Add an idea')}</button>
+            <button type="button" role="menuitem" onClick={()=>{close();setData(old=>{const have=new Set((old.careIdeas??[]).map(x=>x.id));const missing=DEFAULT_CARE_IDEAS.filter(x=>!have.has(x.id)).map(x=>({...x,updatedAt:new Date().toISOString()}));return missing.length?{...old,careIdeas:[...(old.careIdeas??[]),...missing]}:old})}}><RotateCw size={15}/>{tr('بازگرداندن ایده‌های پیش‌فرض','Restore default ideas')}</button>
+          </>}</OverflowMenu>
+        </div>
+        {careIdeaEdit&&<div className="care-idea-form">
+          <input value={careIdeaEdit.text} autoFocus maxLength={200} aria-label={tr('متن ایده','Idea text')} placeholder={tr('ایده‌ی مهربانانه‌ات را بنویس…','Write your gentle idea…')} onChange={e=>setCareIdeaEdit({id:careIdeaEdit.id,text:e.target.value})} onKeyDown={e=>{if(e.key==='Enter')saveCareIdea()}}/>
+          <button type="button" className="primary-button" disabled={!careIdeaEdit.text.trim()} onClick={saveCareIdea}>{tr('ذخیره','Save')}</button>
+          <button type="button" className="soft-button" onClick={()=>setCareIdeaEdit(null)}>{tr('لغو','Cancel')}</button>
+        </div>}
+        {ideas.length ? <ul className="care-invitations">{ideas.map(idea=><li key={idea.id}><span>{idea.text}</span>
+          <OverflowMenu id={'care-idea-'+idea.id} label={tr('گزینه‌های این ایده','Options for this idea')} wrapClassName="care-idea-menu-wrap" buttonClassName="care-idea-menu-button" iconSize={16}>{(close)=><>
+            <button type="button" role="menuitem" onClick={()=>{close();setCareIdeaEdit({id:idea.id,text:idea.text})}}><Pencil size={15}/>{tr('ویرایش','Edit')}</button>
+            <button type="button" role="menuitem" className="danger" onClick={()=>{close();if(window.confirm(tr('این ایده حذف شود؟','Delete this idea?')))setData(old=>({...old,careIdeas:(old.careIdeas??[]).filter(x=>x.id!==idea.id)}))}}><Trash2 size={15}/>{tr('حذف','Delete')}</button>
+          </>}</OverflowMenu>
+        </li>)}</ul> : <p className="care-ideas-empty">{tr('هنوز ایده‌ای نیست؛ از منوی سه‌نقطه یکی اضافه کن 🌷','No ideas yet; add one from the three-dot menu 🌷')}</p>}
+      </div>
+    </details>
+  }
+// 1.0.356.0 — پیام حمایتی رامین برای روزهای PMS کیمیا: only while she
+  // is in PMS and only under her cycle-sharing consent (no consent, no
+  // PMS-specific UI for Ramin). Kimia reads them in «حال دل ما»; synced
+  // shared records, delete via ⋮, no closed-app notification.
+  const renderSupportMessages = () => {
+    const messages = [...(data.supportMessages ?? [])].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    const canSend = !isKimia && !!careShare?.shareCycle && careShare.phase === 'pms'
+    if (!canSend && !(isKimia && messages.length)) return null
+    const send = (text: string) => {
+      const clean = text.trim().slice(0, 300)
+      if (!clean) return
+      setData(old => ({ ...old, supportMessages: [{ id: crypto.randomUUID(), text: clean, author: 'Ramin' as const, createdAt: new Date().toISOString() }, ...(old.supportMessages ?? [])] }))
+      setSupportDraft('')
+      setSupportNotice(tr('پیام حمایتی‌ات برای کیمیا فرستاده شد 💗','Your supportive message was sent to Kimia 💗'))
+    }
+    return <section className="support-messages-card" aria-label={tr('پیام حمایتی برای کیمیا','Supportive message for Kimia')}>
+      <h4>{isKimia ? tr('پیام‌های حمایتی رامین برای تو 💗','Ramin’s supportive messages for you 💗') : tr('پیام حمایتی برای کیمیا 💗','A supportive message for Kimia 💗')}</h4>
+      {canSend && <>
+        <div className="support-presets">{SUPPORT_MESSAGE_PRESETS.map(preset => <button type="button" key={preset.fa} onClick={() => send(language === 'fa' ? preset.fa : preset.en)}>{language === 'fa' ? preset.fa : preset.en}</button>)}</div>
+        <div className="support-write">
+          <input value={supportDraft} maxLength={300} aria-label={tr('پیام حمایتی خودت','Your own supportive message')} placeholder={tr('یا با زبان خودت برای کیمیا بنویس…','Or write to Kimia in your own words…')} onChange={e => setSupportDraft(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') send(supportDraft) }} />
+          <button type="button" className="primary-button" disabled={!supportDraft.trim()} onClick={() => send(supportDraft)}>{tr('فرستادن','Send')}</button>
+        </div>
+        {supportNotice && <p className="support-notice" role="status">{supportNotice}</p>}
+      </>}
+      {messages.length > 0 && <ul className="support-message-list">{messages.slice(0, 10).map(message => <li key={message.id}>
+        <span className="support-message-text">{message.text}</span>
+        <small>{formatMoodDate(message.createdAt, language)}</small>
+        <OverflowMenu id={'support-' + message.id} label={tr('گزینه‌های این پیام حمایتی','Supportive message options')} wrapClassName="support-menu" buttonClassName="support-menu-button" iconSize={15}>{(close) => <button type="button" role="menuitem" className="danger" onClick={() => { close(); if (window.confirm(tr('این پیام حمایتی حذف شود؟','Delete this supportive message?'))) setData(old => ({ ...old, supportMessages: (old.supportMessages ?? []).filter(x => x.id !== message.id) })) }}><Trash2 size={15} />{tr('حذف','Delete')}</button>}</OverflowMenu>
+      </li>)}</ul>}
+    </section>
+  }
   const renderPeriodHistory = (editable: boolean) => {
     const rows = periodHistoryRows(displayPeriodCycles, careToday)
     const visibleRows = rows.slice(0, historyVisibleCount)
@@ -920,7 +1105,6 @@ export default function App() {
                   <span>PMS: <b>{periodNumberText(row.cycle.pmsDays)} {tr('روز','days')}</b></span>
                   {row.cycleLengthToNext ? <span>{tr('طول چرخه','Cycle length')}: <b>{periodNumberText(row.cycleLengthToNext)} {tr('روز','days')}</b></span> : null}
                 </div>
-                {editable && (row.isLatest || row.isCurrent) && editingCycleId !== row.cycle.id && <button type="button" className="soft-button cycle-history-direct-edit" onClick={()=>startEditPeriodCycle(row.cycle)}><Pencil size={14}/>{tr('ویرایش این دوره','Edit this period')}</button>}
                 {editable && editingCycleId === row.cycle.id && <div className="cycle-history-edit" id={'cycle-edit-'+row.cycle.id}>
                   <div className="cycle-date-fields">
                     <DualDatePicker label={tr('تاریخ شروع','Start date')} value={editCycleStart} onChange={setEditCycleStart} profile={profile} language={language} max={editCycleEnd||undefined} accent="period"/>
@@ -1101,19 +1285,6 @@ export default function App() {
   const calendarSwipeHandlers = { onTouchStart: calendarSwipeStart, onTouchEnd: calendarSwipeEnd, onTouchCancel: calendarSwipeCancel, onClickCapture: calendarSwipeClickGuard }
   const todayCalendarKey = localDateKey(new Date(nowTick))
   const jumpToToday = () => { const now = new Date(); setCalendarAnchor(now); setSelectedCalendarDate(localDateKey(now)); setNowTick(now.getTime()) }
-  const addMood = (owner: 'Kimia'|'Ramin', labels: string[]) => {
-    if (!labels.length) return
-    const createdAt = new Date().toISOString()
-    const selected = MOOD_OPTIONS.filter((m) => labels.includes(m.label))
-    const entry = { id: crypto.randomUUID(), owner, creator: owner, userId: owner, emoji: selected.map((m) => m.emoji).join('') || '💗', label: selected.map((m) => m.label).join('، '), labels: selected.map((m) => m.label), note: moodNotes[owner] || '', createdAt }
-    // Optimistically prepend the entry to React state: the current mood,
-    // today's status, and the history all update in the same render.
-    setData((current) => ({ ...current, moods: [entry, ...current.moods] }))
-    setMoodNotes((old) => ({ ...old, [owner]: '' }))
-    setSelectedMoodIds([])
-    setShowAllMoodHistory(false)
-    setMoodSavedNotice(owner)
-  }
   // Explicit history cleanup; setData stamps a sync tombstone so the
   // deleted record cannot be restored by a later merge from the other phone.
   const deleteMood = (id: string) => {
@@ -1576,7 +1747,7 @@ export default function App() {
         {recentActivities.length ? <div className="home-activity-list">{recentActivities.map(item=>{const unread=isUnreadActivity(item);return <article key={item.id} className={'home-activity-item '+(item.author==='Kimia'?'author-kimia':'author-ramin')+' '+(unread?'is-unread':'is-read')}><button type="button" className="home-activity-open" onClick={()=>openActivity(item)}><span className="home-activity-kind">{activityKindIcon(item.kind)}</span><span className="home-activity-copy"><strong>{item.title}</strong><small><b className={item.author==='Kimia'?'who-kimia':'who-ramin'}>{item.author==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin')}</b> · {activityKindLabel(item.kind)}</small></span><time>{relativeActivityTime(item.createdAt,language)}</time>{unread&&<i className="activity-unread-dot" aria-label={tr('خوانده‌نشده','Unread')}/>}</button></article>})}</div> : <div className="home-activity-empty"><Heart size={17}/><span>{tr('فعلاً خبر تازه‌ای نیست؛ همین که طرف مقابل چیزی ثبت کند، اینجا می‌بینی 🌸','No new updates yet; your partner’s next shared moment will appear here 🌸')}</span></div>}
         <button type="button" className="home-activity-view-all" onClick={()=>setSection('activity')}>{tr('مشاهده‌ی همه‌ی تازه‌های ما','View all our latest')} <ChevronLeft size={15}/></button>
       </section>
-      <section className="home-relationship-summary home-mood-compact" aria-label={tr('حال دل ما','Our Hearts')} role="button" tabIndex={0} onClick={()=>{setMoodTab('relationship');setSection('mood')}} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setMoodTab('relationship');setSection('mood')}}}>
+      <section className="home-relationship-summary home-mood-compact" aria-label={tr('حال دل ما','Our Hearts')} role="button" tabIndex={0} onClick={()=>setSection('mood')} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setSection('mood')}}}>
         {(()=>{const latest=(owner:'Kimia'|'Ramin')=>moodRecords.filter(m=>m.owner===owner).sort((a,b)=>String(b.createdAt??'').localeCompare(String(a.createdAt??'')))[0];const people=(['Kimia','Ramin'] as const).map(owner=>({owner,record:latest(owner)}));const todayPeople=summarizeMoodRange(moodRecords,moodPeriodRange('day'));const todayScore=todayPeople.every(person=>person.score!==null)?Math.round(todayPeople.reduce((sum,person)=>sum+(person.score??0),0)/2):null;const week=buildMoodTrend(moodRecords,'week');const wavePath=(key:'kimia'|'ramin')=>{const pts=week.map((point,i)=>point[key]===null?null:[week.length===1?50:i*(100/(week.length-1)),28-(point[key] as number)*0.24] as const).filter(Boolean) as (readonly [number,number])[];return pts.map((pt,i)=>(i===0?'M':'L')+pt[0].toFixed(1)+' '+pt[1].toFixed(1)).join(' ')};const feelingChips=(record:typeof people[number]['record'])=>record?moodLabelsOf(record).map(label=>{const option=MOOD_OPTIONS.find(item=>item.label===label);return <span key={label} className="home-mood-feeling"><span aria-hidden="true">{option?.emoji??'💗'}</span>{language==='fa'?label:(option?.en??label)}</span>}):<span className="home-mood-feeling home-mood-empty">{tr('هنوز ثبت نشده','Not shared yet')}</span>;return <>
           <div className="home-mood-compact-top"><span className="home-relationship-icon"><HeartPulse size={18}/></span><h3>{tr('حال دل ما','Our Hearts')}</h3><strong className="home-mood-today-score">{todayScore===null?'—':(language==='fa'?toFaDigits(todayScore):todayScore)}<small>{tr('امتیاز مشترک امروز','Shared score today')}</small></strong></div>
           <div className="home-mood-compact-people">
@@ -1590,7 +1761,7 @@ export default function App() {
             <svg viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true"><path className="home-mood-wave-kimia" d={wavePath('kimia')}/><path className="home-mood-wave-ramin" d={wavePath('ramin')}/></svg>
             <span>{tr('موج این هفته','This week')}</span>
           </div>
-          <button type="button" className="home-mood-checkin" onClick={e=>{e.stopPropagation();setMoodTab('mine');setSection('mood')}}>{tr('حالم رو ثبت کنم','Check in my mood')}</button>
+          <button type="button" className="home-mood-checkin" onClick={e=>{e.stopPropagation();setSection('mood');window.setTimeout(()=>document.getElementById('care-log-home')?.scrollIntoView({behavior:'smooth',block:'start'}),80)}}>{tr('حالم رو ثبت کنم','Check in my mood')}</button>
         </>})()}
       </section>
       <section className="home-album-preview letters-shared-album" aria-label={tr('پیش‌نمایش آلبوم لحظه‌های ما','Shared album preview')}>
@@ -1612,7 +1783,7 @@ export default function App() {
         <div className="sticker-gift-head"><span>{tr('کارت سورپرایز 🎁','Surprise card 🎁')}</span><button type="button" className={'gift-edit-toggle'+(giftEditMode?' active':'')} aria-pressed={giftEditMode} onClick={()=>{setGiftEditMode(v=>!v);setGiftForm(null)}}>✏️ {giftEditMode?tr('تمام شد','Done'):tr('ویرایش گزینه‌ها','Edit options')}</button></div>
         {giftOptionsList.length===0?<div className="gift-empty"><p>{tr('همه‌ی گزینه‌ها حذف شده‌اند.','All options are deleted.')}</p><button type="button" className="gift-restore" onClick={restoreGiftDefaults}>↩️ {tr('برگرداندن گزینه‌های پیش‌فرض','Restore default options')}</button></div>:<>
         <div className="sticker-gift-chooser" role="group" aria-label={tr('انتخاب کارت سورپرایز','Choose the surprise card')}>
-          {giftOptionsList.map(st=><span key={st.id} className={'sticker-gift-chip'+(gift&&gift.id===st.id?' active':'')}><button type="button" className="sticker-gift-option" aria-pressed={!!gift&&gift.id===st.id} onClick={()=>{setGiftStickerId(st.id);setGiftRevealed(false)}}>{st.emoji} {language==='fa'?st.labelFa:st.labelEn}</button>{giftEditMode&&<><button type="button" className="gift-chip-action" aria-label={tr('ویرایش ','Edit ')+(language==='fa'?st.labelFa:st.labelEn)} onClick={()=>setGiftForm({id:st.id,emoji:st.emoji,label:language==='fa'?st.labelFa:st.labelEn,caption:language==='fa'?st.captionFa:st.captionEn})}>✏️</button><button type="button" className="gift-chip-action" aria-label={tr('حذف ','Delete ')+(language==='fa'?st.labelFa:st.labelEn)} onClick={()=>deleteGiftOption(st.id,st.custom)}>🗑️</button></>}</span>)}
+          {giftOptionsList.map(st=><span key={st.id} className={'sticker-gift-chip'+(gift&&gift.id===st.id?' active':'')}><button type="button" className="sticker-gift-option" aria-pressed={!!gift&&gift.id===st.id} onClick={()=>{setGiftStickerId(st.id);setGiftRevealed(false)}}>{st.emoji} {language==='fa'?st.labelFa:st.labelEn}</button>{giftEditMode&&<OverflowMenu id={'gift-'+st.id} label={tr('گزینه‌های این سورپرایز','Surprise options')} wrapClassName="gift-chip-menu" buttonClassName="gift-chip-action" iconSize={15}>{(close)=><><button type="button" role="menuitem" onClick={()=>{close();setGiftForm({id:st.id,emoji:st.emoji,label:language==='fa'?st.labelFa:st.labelEn,caption:language==='fa'?st.captionFa:st.captionEn})}}><Pencil size={15}/>{tr('ویرایش','Edit')}</button><button type="button" role="menuitem" className="danger" onClick={()=>{close();deleteGiftOption(st.id,st.custom)}}><Trash2 size={15}/>{tr('حذف','Delete')}</button></>}</OverflowMenu>}</span>)}
         </div>
         {giftEditMode&&<div className="gift-edit-bar"><button type="button" className="gift-add" onClick={()=>setGiftForm({id:null,emoji:'🎁💗',label:'',caption:''})}>＋ {tr('افزودن سورپرایز','Add a surprise')}</button><button type="button" className="gift-restore" onClick={restoreGiftDefaults}>↩️ {tr('برگرداندن پیش‌فرض‌ها','Restore defaults')}</button></div>}
         {giftForm&&<div className="gift-form">
@@ -1663,26 +1834,24 @@ export default function App() {
               {artUrl ? <img className="sticker-tile-img" src={artUrl} alt={language==='fa'?st.labelFa:st.labelEn}/> : <span className="sticker-tile-emoji" aria-hidden="true">{st.emoji}</span>}
               <small className="sticker-tile-caption">{language==='fa'?st.captionFa:st.captionEn}</small>
             </button>
-            <button type="button" className="sticker-edit-text" aria-label={tr('ویرایش متن زیر استیکر ','Edit text under sticker ')+(language==='fa'?st.labelFa:st.labelEn)} title={tr('ویرایش متن زیر استیکر','Edit text under sticker')} onClick={()=>openStickerTextEditor(st)}>✏️</button>
+            <OverflowMenu id={'sticker-'+st.id} label={tr('گزینه‌های استیکر ','Sticker options ')+(language==='fa'?st.labelFa:st.labelEn)} wrapClassName="sticker-edit-text" buttonClassName="sticker-edit-menu-button" iconSize={16}>{(close)=><button type="button" role="menuitem" onClick={()=>{close();openStickerTextEditor(st)}}><Pencil size={15}/>{tr('ویرایش متن زیر استیکر','Edit text under sticker')}</button>}</OverflowMenu>
             <button type="button" className={'sticker-fav'+(fav?' active':'')} aria-pressed={fav} aria-label={tr(fav?'حذف از علاقه‌مندی‌ها':'افزودن به علاقه‌مندی‌ها',fav?'Remove from favorites':'Add to favorites')} onClick={()=>setStickerFavorites(old=>fav?old.filter(id=>id!==st.id):[...old,st.id])}>{fav?'⭐':'☆'}</button>
           </div> })}
         </div> : <p className="sticker-empty">{tr('هنوز کارتی نیست؛ با «ساخت کارت تازه» بساز ✨','No cards yet; make one with “Make a new card” ✨')}</p> })()}
         {selectedStickerId && (() => { const st = stickerDef(selectedStickerId); if (!st) return null; const artId = stickerArtIdFor(st, st.owner==='both' ? profile : st.owner); const artUrl = artId ? vaultUrls[artId] : undefined; return <div className="sticker-composer">
           <div className="sticker-composer-head">
-            <button type="button" className="sticker-composer-close" aria-label={tr('بستن','Close')} onClick={()=>setSelectedStickerId(null)}>×</button></div>
+            <OverflowMenu id="sticker-composer-menu" label={tr('گزینه‌های این استیکر','This sticker’s options')} wrapClassName="sticker-composer-menu" buttonClassName="sticker-composer-menu-button" iconSize={17}>{(close)=><><button type="button" role="menuitem" onClick={()=>{close();openStickerTextEditor(st)}}><Pencil size={15}/>{tr('ویرایش متن زیر استیکر','Edit text under sticker')}</button>{artId&&<button type="button" role="menuitem" className="danger" onClick={()=>{close();void handleVaultDelete(artId)}}><Trash2 size={15}/>{tr('حذف این استیکر از هر دو گوشی','Delete this sticker from both phones')}</button>}</>}</OverflowMenu><button type="button" className="sticker-composer-close" aria-label={tr('بستن','Close')} onClick={()=>setSelectedStickerId(null)}>×</button></div>
           <figure className="sticker-composer-preview">
             {artUrl ? <img className="sticker-composer-preview-img" src={artUrl} alt=""/> : <span className="sticker-composer-preview-emoji" aria-hidden="true">{st.emoji}</span>}
             <figcaption className="sticker-composer-preview-caption">{stickerCaption.trim()||(language==='fa'?st.captionFa:st.captionEn)}</figcaption>
           </figure>
           <label className="sticker-caption-label">{tr('جمله‌ی تو زیر استیکر','Your words under the sticker')}
             <input value={stickerCaption} onChange={e=>setStickerCaption(e.target.value)} maxLength={140} placeholder={tr('جمله‌ات رو زیر استیکر بنویس…','Write your words under the sticker…')}/></label>
-          <button type="button" className="sticker-action-soft sticker-composer-edit-text" onClick={()=>openStickerTextEditor(st)}>✏️ {tr('ویرایش متن زیر استیکر','Edit text under sticker')}</button>
-          <div className="sticker-composer-actions">
+                    <div className="sticker-composer-actions">
             <button type="button" className="sticker-action-send" disabled={!stickerCaption.trim()} onClick={()=>{sendSticker(st.id, stickerCaption.trim(), false, { artId: artId ?? undefined, owner: st.owner });setSelectedStickerId(null);setStickerCaption('');setSection('home')}}>{tr('💗 فرستادن در اپ','💗 Send in app')}</button>
             <button type="button" className="sticker-action-soft" onClick={()=>{void navigator.clipboard?.writeText(stickerCaption);setSyncNotice(tr('متن کارت کپی شد ✓','Card text copied ✓'))}}>{tr('کپی متن','Copy text')}</button>
             <button type="button" className="sticker-action-soft" onClick={async ()=>{ const url=artUrl; if (url && navigator.share) { try { const blob=await (await fetch(url)).blob(); const file=new File([blob], (artId ?? st.id)+'.'+(blob.type==='image/webp'?'webp':'png'), {type:blob.type}); if (navigator.canShare?.({files:[file]})) { await navigator.share({files:[file], text:stickerCaption}); return } } catch { /* fall through */ } } if (navigator.share) { void navigator.share({ text: stickerCaption }).catch(()=>{}) } else { void navigator.clipboard?.writeText(stickerCaption); setSyncNotice(tr('متن کارت کپی شد ✓','Card text copied ✓')) } }}>{tr('اشتراک‌گذاری','Share')}</button>
-            {artId&&<button type="button" className="sticker-action-soft danger" onClick={()=>void handleVaultDelete(artId)}>{tr('حذف این استیکر از هر دو گوشی','Delete this sticker from both phones')}</button>}
-          </div>
+                      </div>
         </div> })()}
         {(data.stickerSends??[]).length>0&&<div className="sticker-recent"><h5>{tr('آخرین کارت‌های عشق','Latest love cards')}</h5>
           {(data.stickerSends??[]).slice(0,3).map(send=>{ const st=stickerDef(send.stickerId); const artUrl = (send.artId ? vaultUrls[send.artId] : undefined) ?? (st ? stickerArtUrlFor(st, send.author) : vaultUrls[send.stickerId]); return <p key={send.id} className={'sticker-recent-row author-'+send.author.toLowerCase()}>{artUrl ? <img className="sticker-recent-img" src={artUrl} alt=""/> : <span aria-hidden="true">{st?.emoji??'💗'}</span>}<span>{send.caption}{!artUrl&&<small className="sticker-missing-note">{tr('عکس خصوصی این استیکر هنوز روی این گوشی نیست','Private image not on this phone yet')}</small>}</span><small>{send.author==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin')} · {relativeActivityTime(send.createdAt,language)}</small></p> })}
@@ -1730,79 +1899,75 @@ export default function App() {
           </div>
         </div>}
       </section>}
-    {section === 'mood' && <section className="content-card mood-dashboard">
-      <SectionArt kind="mood"/><div className="mood-dashboard-heading"><div><h3>{tr('حال دل ما','Our Hearts')}</h3><p className="muted">{tr('سه نمای ساده و جدا برای حال شخصی و مشترک‌مان.','Three clear views for your personal and shared mood.')}</p></div><span>♡</span></div>
-      <div className="mood-main-tabs" role="tablist" aria-label={tr('نمای حال','Mood views')}>
-        <button type="button" role="tab" aria-selected={moodTab==='mine'} className={'mood-tab-mine mood-tab-'+profile.toLowerCase()+(moodTab==='mine'?' active':'')} onClick={()=>setMoodTab('mine')}>{tr('حال من','My mood')}</button>
-        <button type="button" role="tab" aria-selected={moodTab==='partner'} className={'mood-tab-partner mood-tab-'+(profile==='Kimia'?'ramin':'kimia')+(moodTab==='partner'?' active':'')} onClick={()=>setMoodTab('partner')}>{profile==='Kimia'?tr('حال رامین','Ramin’s mood'):tr('حال کیمیا','Kimia’s mood')}</button>
-        <button type="button" role="tab" aria-selected={moodTab==='relationship'} className={'mood-tab-relationship'+(moodTab==='relationship'?' active':'')} onClick={()=>setMoodTab('relationship')}>{tr('حال رابطه ما','Our relationship')}</button>
+    {section === 'mood' && <section className="content-card mood-dashboard mood-unified">
+      <SectionArt kind="mood"/><div className="mood-dashboard-heading"><div><h3>{tr('حال دل ما','Our Hearts')}</h3><p className="muted">{tr('حال هر دو نفرمان، کنار هم و در یک بخش 💗🩵','Both of our moods, side by side in one place 💗🩵')}</p></div><span>♡</span></div>
+      {isKimia && carePhaseInfo.phase!=='none' && <p className="mood-care-line" role="status">💗 {careMessageForKimia(carePhaseInfo.phase, language, careDaySeed)}</p>}
+      {!isKimia && careShare?.shareCycle && careShare.phase!=='none' && <p className="mood-care-line" role="status">💗 {tr('کیمیا این روزها بیشتر از همیشه به مهربانی تو نیاز دارد؛ به یک پیام، یک لبخند و حسِ «کنارتم».','These days Kimia needs your kindness more than ever; a message, a smile, and the feeling of “I’m here for you.”')}</p>}
+      {renderSupportMessages()}
+      <div className="mood-top-cards">
+        {(['Kimia','Ramin'] as const).map(owner=>{const card=moodCardData(owner);const color=owner==='Kimia'?'kimia':'ramin';const partnerName=owner==='Kimia'?tr('رامین','Ramin'):tr('کیمیا','Kimia');return <article key={owner} className={'personal-mood-card mood-top-card '+color+(owner===profile?' is-mine':'')}>
+          <div className="personal-mood-head"><span className="person-dot"/><strong>{owner==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin')}{owner===profile?' · '+tr('من','me'):''}</strong><small>{card.record?formatMoodDate(card.record.updatedAt||card.record.createdAt,language):tr('هنوز ثبت نشده','No check-in yet')}</small></div>
+          {card.record||card.fields.careFeelings.length?<>
+            <div className="mood-current"><span className="mood-sticker mood-sticker-current">{card.record?.emoji||'💗'}</span><div><b>{card.labels.length?card.labels.map(label=>language==='fa'?label:(MOOD_OPTIONS.find(m=>m.label===label)?.en??label)).join(language==='fa'?'، ':', '):card.fields.careFeelings.join('، ')}</b>{card.labels.length>0&&card.fields.careFeelings.length>0&&<small>{card.fields.careFeelings.join('، ')}</small>}<small>{card.record?.note||tr('بدون یادداشت','No note')}</small></div></div>
+            <div className="mood-top-meta">
+              {card.fields.energyLevel&&<span>{tr('انرژی: ','Energy: ')}<b>{energyLabelOfLevel(card.fields.energyLevel,language)}</b></span>}
+              {(card.fields.needs.length>0||card.fields.wish)&&<span>{tr('امروز از ','Today, from ')}{partnerName}{tr(' لازم دارد: ',' needs: ')}<b>{[...card.fields.needs,card.fields.wish].filter(Boolean).join('، ')}</b></span>}
+              {card.fields.helps.length>0&&<span>{tr('انرژی می‌گیرد از: ','Energized by: ')}<b>{card.fields.helps.join('، ')}</b></span>}
+              <span className={card.isToday?'partner-checked-today':''}>{card.isToday?'● '+tr('امروز ثبت شده','Checked in today'):tr('آخرین وضعیت ثبت‌شده','Latest shared status')}</span>
+            </div>
+          </>:<p className="muted mood-top-empty">{owner===profile?tr('هنوز حالی ثبت نکرده‌ای؛ پایین همین‌جا ثبتش کن 🌸','No check-in yet; add yours right below 🌸'):tr('هنوز حالی ثبت نشده است.','No mood shared yet.')}</p>}
+        </article>})}
       </div>
-      <div className="care-card"><h4>{tr('کنارتم 💗','I’m here for you 💗')}</h4><p>{isKimia ? (carePhaseInfo.phase==='none' ? tr('امروز خارج از بازه‌ی PMS و پریودی؛ هر وقت خواستی حال و چیزهایی را که به تو انرژی می‌دهند همین‌جا پایین ثبت کن 🌸','You are outside your PMS and period window today; log how you feel and what energizes you right below anytime 🌸') : careMessageForKimia(carePhaseInfo.phase, language, careDaySeed)) : (careShare?.shareCycle && careShare.phase!=='none' ? tr('کیمیا این روزها بیشتر از همیشه به مهربانی تو نیاز دارد؛ به یک پیام، یک لبخند و حسِ «کنارتم».','These days Kimia needs your kindness more than ever; a message, a smile, and the feeling of “I’m here for you.”') : tr('وقتی کیمیا اجازه‌ی نمایش وضعیت چرخه‌اش را بدهد، پیام‌های عاشقانه‌ی «کنارتم» اینجا دیده می‌شود 💗','When Kimia allows sharing her cycle status, loving care messages will appear here 💗'))}</p><div className="care-actions"><button type="button" className="primary-button care-write-button" onClick={()=>{if(isKimia){document.getElementById('care-log-home')?.scrollIntoView({behavior:'smooth',block:'start'})}else{setSection('dates');setCalendarTab('period')}}}>{isKimia?tr('برای رامین بنویسم 💗','Write for Ramin 💗'):tr('کارت کنارتم را ببینم 💗','See the care card 💗')}</button></div></div>
-      {isKimia && <>
-          <section id="care-log-home" className="care-card care-log-card" aria-label={tr('ثبت حال امروز','Save today’s feelings')}>
-            <h4>{tr('ثبت حال امروز 💗','Today’s feelings 💗')}</h4>
-            <b>{tr('امروز چه حسی داری؟','How do you feel today?')}</b>
-            <div className="care-manual-row">
-              <label className="care-manual-field"><input type="text" aria-label={tr('حس امروز','Today’s feeling')} value={careLogLocal.customFeeling||''} maxLength={120} onChange={e=>setCareLogLocal(old=>({...old,customFeeling:e.target.value.slice(0,120)}))} placeholder={tr('حست را بنویس…','Write your feeling…')}/></label>
-              <button type="button" className={'care-suggestions-toggle'+(showFeelingSuggestions?' open':'')} aria-expanded={showFeelingSuggestions} aria-controls="care-feeling-suggestions" onClick={()=>setShowFeelingSuggestions((open)=>!open)}>✨ {tr('پیشنهادها','Suggestions')}{careLogLocal.feelings.length>0&&<span className="care-suggestions-count">{periodNumberText(careLogLocal.feelings.length)}</span>}<span aria-hidden="true">{showFeelingSuggestions?'⌃':'⌄'}</span></button>
-            </div>
-            {careLogLocal.feelings.length>0 && <div className="care-selected-chips" aria-label={tr('حس‌های انتخاب‌شده','Selected feelings')}>{careLogLocal.feelings.map(f=><button type="button" key={f} className="care-selected-chip" aria-label={tr('حذف ','Remove ')+f} onClick={()=>setCareLogLocal(old=>({...old,feelings:toggleSuggestion(old.feelings,f)}))}>{f}<X size={13}/></button>)}</div>}
-            {showFeelingSuggestions && <div className="care-suggestions-panel" id="care-feeling-suggestions">
-              <div className="care-suggestions-head"><button type="button" onClick={()=>setShowFeelingSuggestions(false)}>{tr('بستن','Close')} <X size={14}/></button></div>
-              <div className="care-chips">{CARE_FEELINGS.map(f=><button type="button" key={f} aria-pressed={careLogLocal.feelings.includes(f)} className={'care-chip'+(careLogLocal.feelings.includes(f)?' selected':'')} onClick={()=>setCareLogLocal(old=>({...old,feelings:toggleSuggestion(old.feelings,f)}))}>{f}</button>)}</div>
-            </div>}
-            <label>{tr('انرژی امروزت چطور است؟','Your energy today?')}<select value={careLogLocal.energy} onChange={e=>setCareLogLocal(old=>({...old,energy:e.target.value}))}><option value="">{tr('انتخاب کن…','Choose…')}</option><option>{tr('خیلی کم','Very low')}</option><option>{tr('کم','Low')}</option><option>{tr('معمولی','Okay')}</option><option>{tr('خوب','Good')}</option></select></label>
-            <b>{tr('چه چیزی به تو انرژی می‌دهد؟','What energizes you?')}</b>
-            <div className="care-manual-row">
-              <label className="care-manual-field"><input type="text" aria-label={tr('انرژی‌بخش امروز','What energizes you today')} value={careLogLocal.customHelp||''} maxLength={120} onChange={e=>setCareLogLocal(old=>({...old,customHelp:e.target.value.slice(0,120)}))} placeholder={tr('چه چیزی انرژی‌ات می‌دهد؟','What energizes you?')}/></label>
-              <button type="button" className={'care-suggestions-toggle'+(showHelpSuggestions?' open':'')} aria-expanded={showHelpSuggestions} aria-controls="care-help-suggestions" onClick={()=>setShowHelpSuggestions((open)=>!open)}>✨ {tr('پیشنهادها','Suggestions')}{careLogLocal.helps.length>0&&<span className="care-suggestions-count">{periodNumberText(careLogLocal.helps.length)}</span>}<span aria-hidden="true">{showHelpSuggestions?'⌃':'⌄'}</span></button>
-            </div>
-            {careLogLocal.helps.length>0 && <div className="care-selected-chips" aria-label={tr('انرژی‌بخش‌های انتخاب‌شده','Selected energizers')}>{careLogLocal.helps.map(f=><button type="button" key={f} className="care-selected-chip" aria-label={tr('حذف ','Remove ')+f} onClick={()=>setCareLogLocal(old=>({...old,helps:toggleSuggestion(old.helps,f)}))}>{f}<X size={13}/></button>)}</div>}
-            {showHelpSuggestions && <div className="care-suggestions-panel" id="care-help-suggestions">
-              <div className="care-suggestions-head"><button type="button" onClick={()=>setShowHelpSuggestions(false)}>{tr('بستن','Close')} <X size={14}/></button></div>
-              <div className="care-chips">{CARE_HELPS.map(f=><button type="button" key={f} aria-pressed={careLogLocal.helps.includes(f)} className={'care-chip'+(careLogLocal.helps.includes(f)?' selected':'')} onClick={()=>setCareLogLocal(old=>({...old,helps:toggleSuggestion(old.helps,f)}))}>{f}</button>)}</div>
-            </div>}
-            <label>{tr('دوست داری رامین چطور کنارت باشد؟','How would you love Ramin to be there for you?')}<textarea value={careLogLocal.wish} onChange={e=>setCareLogLocal(old=>({...old,wish:e.target.value.slice(0,300)}))} placeholder={tr('مثلاً: باهام حرف بزن…','e.g. Talk with me…')}/></label>
-            <div className="care-actions care-log-actions"><button type="button" className="soft-button care-clear-log" onClick={clearCareLog}>{tr('پاک کردن انتخاب‌های امروز','Clear today’s selections')}</button><button type="button" className="primary-button" onClick={saveCareLog}>{tr('ثبت حال امروز 💗','Save today’s feelings 💗')}</button><button type="button" className="soft-button" onClick={()=>{const details=[careLogFeelings(careLogLocal).length?tr('حس امروزم: ','Today I feel: ')+careLogFeelings(careLogLocal).join('، '):'',careLogLocal.energy?tr('انرژی‌ام: ','My energy: ')+careLogLocal.energy:'',careLogHelps(careLogLocal).length?tr('به من انرژی می‌دهد: ','What energizes me: ')+careLogHelps(careLogLocal).join('، '):'',careLogLocal.wish?tr('دوست دارم: ','I would love: ')+careLogLocal.wish:''].filter(Boolean).join('\n');const msg=careMessage(carePhaseInfo.phase,language,careDaySeed)+(details?'\n'+details:'');setPreparedPeriodMessage(msg);void navigator.clipboard?.writeText(msg).catch(()=>undefined)}}>{tr('کپی پیام عاشقانه','Copy loving message')}</button></div>
-          </section>
-</>}
-      {!isKimia && (careShare?.shareMood && careShare.log && careShare.log.date===careToday
-        ? <div className="care-card"><h4>{tr('حال امروز کیمیا 🩷','Kimia today 🩷')}</h4>{careLogFeelings(careShare.log).length>0&&<p>{careLogFeelings(careShare.log).join('، ')}</p>}{careShare.log.energy&&<p>{tr('انرژی: ','Energy: ')}{careShare.log.energy}</p>}{careLogHelps(careShare.log).length>0&&<p>{tr('به او انرژی می‌دهد: ','Energizes her: ')}{careLogHelps(careShare.log).join('، ')}</p>}{careShare.log.wish&&<p>{tr('دوست دارد: ','She would love: ')}{careShare.log.wish}</p>}</div>
-        : <div className="care-card"><h4>{tr('حال امروز کیمیا 🩷','Kimia today 🩷')}</h4><p>{tr('وقتی کیمیا اجازه‌ی نمایش حال امروزش را بدهد، اینجا دیده می‌شود 💗','When Kimia allows sharing today’s feelings, they will appear here 💗')}</p></div>)}
-      {moodTab==='mine' && <div className="mood-tab-panel">
-        <div className="personal-mood-grid mood-top-grid">{(()=>{const owner=profile;const latest=moodRecords.filter(m=>m.owner===owner).sort((a,b)=>String(b.createdAt??'').localeCompare(String(a.createdAt??'')))[0];const todayKey=localDateKey(new Date());const checkedToday=moodRecords.some(m=>m.owner===owner&&localDateKey(new Date(m.createdAt))===todayKey);const color=owner==='Kimia'?'kimia':'ramin';return <article className={'personal-mood-card '+color+' mood-own-card'}>
-          <div className="personal-mood-head"><span className="person-dot"/><strong>{tr('حال من','My mood')}</strong><small>{latest?formatMoodDate(latest.createdAt,language):tr('هنوز ثبت نشده','No check-in yet')}</small></div>
-          <div className="mood-current">{latest?<><span className="mood-sticker mood-sticker-current">{latest.emoji}</span><div><b>{moodDisplayLabel(latest,language)}</b><small>{latest.note||tr('بدون یادداشت','No note')}</small></div></>:<span className="muted">{tr('هنوز حالی ثبت نکرده‌ای.','You have not checked in yet.')}</span>}</div>
-          <p className="mood-multi-hint">{tr('یک یا چند حس را با هم انتخاب کن؛ با زدن دوباره حذف می‌شود.','Choose one or more feelings together; tap again to remove.')} {(moodLabels[owner]||[]).length>0&&<b>{(moodLabels[owner]||[]).length} {tr('حس انتخاب شده','selected')}</b>}</p>
-          <div className="mood-emoji-picker mood-category-grid">{MOOD_OPTIONS.map(m=>{const selected=(moodLabels[owner]||[]).includes(m.label);return <button type="button" className={selected?'selected':''} key={m.label} aria-pressed={selected} onClick={()=>setMoodLabels(old=>({...old,[owner]:selected?(old[owner]||[]).filter(label=>label!==m.label):[...(old[owner]||[]),m.label]}))} title={language==='fa'?m.label:m.en}><span className="mood-sticker">{m.emoji}</span><small>{language==='fa'?m.label:m.en}</small>{selected&&<span className="mood-selected-check" aria-hidden="true">✓</span>}</button>})}</div>
-          <label className="mood-note-label">{tr('یادداشت کوتاه','Short note')}<textarea value={moodNotes[owner]||''} onChange={e=>setMoodNotes(old=>({...old,[owner]:e.target.value}))} placeholder={tr('امروز چه خبر است؟','How are you feeling today?')}/></label>
-          <button type="button" className={'primary-button mood-today-cta mood-cta-'+color} disabled={!(moodLabels[owner]||[]).length} onClick={()=>addMood(owner,moodLabels[owner]||[])}><Plus size={16}/>{checkedToday?tr('ثبت حال جدید','Add another check-in'):tr('ثبت حال امروز','Check in today')}</button>
-          {moodSavedNotice===owner&&<p className="mood-saved-feedback" role="status">{tr('حال شما ثبت شد و بلافاصله در تاریخچه نمایش داده شد.','Your mood is saved and has appeared in your history.')}</p>}
-        </article>})()}</div>
-        <div className="mood-history mood-history-compact">
-          <div className="mood-history-toolbar"><div><h4>{tr('تاریخچه حال من','My mood history')}</h4><small>{moodRecords.filter(m=>m.owner===profile).length} {tr('ثبت','entries')}</small></div><div className="mood-history-actions">
-            <button type="button" className="soft-button mood-delete-selected" disabled={!selectedMoodIds.some(id=>moodRecords.some(m=>m.id===id&&m.owner===profile))} onClick={deleteSelectedMoods}>{tr('حذف انتخاب‌شده‌ها','Delete selected')} ({selectedMoodIds.filter(id=>moodRecords.some(m=>m.id===id&&m.owner===profile)).length})</button>
-            <button type="button" className="text-button mood-clear-all" disabled={!moodRecords.some(m=>m.owner===profile)} onClick={deleteOwnMoodHistory}>{tr('حذف همه','Delete all')}</button>
-          </div></div>
-          {moodRecords.filter(m=>m.owner===profile).length===0?<p className="muted">{tr('هنوز حالی ثبت نکرده‌ای.','No personal mood entries yet.')}</p>:<>{moodRecords.filter(m=>m.owner===profile).slice().sort((a,b)=>String(b.createdAt??'').localeCompare(String(a.createdAt??''))).slice(0,showAllMoodHistory?moodRecords.length:4).map(m=><div id={'activity-mood-'+m.id} className={'mood-history-row '+(m.owner==='Kimia'?'kimia':'ramin')} key={m.id}>
-            <input className="mood-history-select" type="checkbox" aria-label={tr('انتخاب برای حذف','Select for deletion')} checked={selectedMoodIds.includes(m.id)} onChange={e=>setSelectedMoodIds(current=>e.target.checked?[...current,m.id]:current.filter(id=>id!==m.id))}/>
-            <span className="mood-sticker mood-sticker-history">{m.emoji}</span><div><b>{moodDisplayLabel(m,language)}</b><small>{m.note||'—'} · {formatMoodDate(m.createdAt,language)}</small></div>
-            <button type="button" className="icon-delete mood-history-delete" aria-label={tr('حذف این حال','Delete this mood')} onClick={()=>deleteMood(m.id)}><Trash2 size={15}/></button>
-          </div>)}
-          {moodRecords.filter(m=>m.owner===profile).length>4&&<button type="button" className="mood-history-toggle" onClick={()=>setShowAllMoodHistory(v=>!v)}>{showAllMoodHistory?tr('نمایش کمتر','Show less'):tr('مشاهده همه','View all')} <span>{showAllMoodHistory?'⌃':'⌄'}</span></button>}</>}
+      <section id="care-log-home" className={'care-card care-log-card mood-unified-form mood-form-'+profile.toLowerCase()} aria-label={tr('ثبت حال امروز','Save today’s feelings')}>
+        <h4>{tr('ثبت حال امروز 💗','Today’s feelings 💗')}</h4>
+        <b>{tr('الان چه حسی داری؟','How do you feel right now?')}</b>
+        <button type="button" className="mood-sticker-open" aria-expanded={stickerPanelOpen} aria-controls="mood-sticker-panel" onClick={()=>setStickerPanelOpen(open=>!open)}>
+          <span className="mood-sticker-open-icons" aria-hidden="true">{(moodLabels[profile]||[]).length?(moodLabels[profile]||[]).map(label=>MOOD_OPTIONS.find(m=>m.label===label)?.emoji||'💗').join(' '):'😊 😍 🥺'}</span>
+          <span>{tr('انتخاب حس با استیکر','Choose feelings with stickers')}{(moodLabels[profile]||[]).length>0&&<small> · {(moodLabels[profile]||[]).length} {tr('حس انتخاب شده','selected')}</small>}</span>
+          <span aria-hidden="true">{stickerPanelOpen?'⌃':'⌄'}</span>
+        </button>
+        {(moodLabels[profile]||[]).length>0&&<div className="care-selected-chips mood-selected-chips" aria-label={tr('حس‌های انتخاب‌شده','Selected feelings')}>{(moodLabels[profile]||[]).map(label=>{const option=MOOD_OPTIONS.find(m=>m.label===label);return <button type="button" key={label} className="care-selected-chip" aria-label={tr('حذف ','Remove ')+label} onClick={()=>{setMoodFormDirty(true);setMoodLabels(old=>({...old,[profile]:(old[profile]||[]).filter(item=>item!==label)}))}}>{option?.emoji} {language==='fa'?label:(option?.en??label)}<X size={13}/></button>})}</div>}
+        {moodCareFeelings.length>0&&<div className="care-selected-chips mood-selected-chips" aria-label={tr('حس‌های متنی قبلی','Earlier written feelings')}>{moodCareFeelings.map(f=><button type="button" key={f} className="care-selected-chip mood-legacy-chip" aria-label={tr('حذف ','Remove ')+f} onClick={()=>{setMoodFormDirty(true);setMoodCareFeelings(old=>old.filter(item=>item!==f))}}>{f}<X size={13}/></button>)}</div>}
+        {stickerPanelOpen&&<div className="mood-sticker-panel" id="mood-sticker-panel">
+          <p className="mood-multi-hint">{tr('یک یا چند حس را با هم انتخاب کن؛ با زدن دوباره حذف می‌شود.','Choose one or more feelings together; tap again to remove.')} {(moodLabels[profile]||[]).length>0&&<b>{(moodLabels[profile]||[]).length} {tr('حس انتخاب شده','selected')}</b>}</p>
+          <div className="mood-emoji-picker mood-category-grid">{MOOD_OPTIONS.map(m=>{const selected=(moodLabels[profile]||[]).includes(m.label);return <button type="button" className={selected?'selected':''} key={m.label} aria-pressed={selected} onClick={()=>{setMoodFormDirty(true);setMoodLabels(old=>({...old,[profile]:selected?(old[profile]||[]).filter(label=>label!==m.label):[...(old[profile]||[]),m.label]}))}} title={language==='fa'?m.label:m.en}><span className="mood-sticker">{m.emoji}</span><small>{language==='fa'?m.label:m.en}</small>{selected&&<span className="mood-selected-check" aria-hidden="true">✓</span>}</button>})}</div>
+          <button type="button" className="soft-button mood-sticker-done" onClick={()=>setStickerPanelOpen(false)}>{tr('تمام شد، برگرد به فرم ✓','Done, back to the form ✓')}</button>
+        </div>}
+        <b>{tr('انرژی امروزت چطور است؟','Your energy today?')}</b>
+        <div className="mood-energy-row" role="radiogroup" aria-label={tr('انرژی امروز','Today’s energy')}>
+          {ENERGY_LEVELS.map(item=><button type="button" key={item.level} role="radio" aria-checked={moodEnergy===item.level} className={'mood-energy-step'+(moodEnergy>=item.level&&moodEnergy>0?' filled':'')+(moodEnergy===item.level?' selected':'')} onClick={()=>{setMoodFormDirty(true);setMoodEnergy(moodEnergy===item.level?0:item.level)}}><span className="mood-energy-bar" aria-hidden="true"/><small>{language==='fa'?item.fa:item.en}</small></button>)}
         </div>
-      </div>}
-      {moodTab==='partner' && <div className="mood-tab-panel">
-        {(()=>{const owner=profile==='Kimia'?'Ramin':'Kimia';const latest=moodRecords.filter(m=>m.owner===owner).sort((a,b)=>String(b.createdAt??'').localeCompare(String(a.createdAt??'')))[0];const color=owner==='Kimia'?'kimia':'ramin';return <article className={'personal-mood-card '+color+' mood-partner-card'}>
-          <div className="personal-mood-head"><span className="person-dot"/><strong>{owner==='Kimia'?tr('حال کیمیا','Kimia’s mood'):tr('حال رامین','Ramin’s mood')}</strong><small>{latest?formatMoodDate(latest.createdAt,language):tr('هنوز ثبت نشده','No check-in yet')}</small></div>
-          <div className="mood-current">{latest?<><span className="mood-sticker mood-sticker-current">{latest.emoji}</span><div><b>{moodDisplayLabel(latest,language)}</b><small>{latest.note||tr('بدون یادداشت','No note')}</small></div></>:<span className="muted">{tr('هنوز حالی از طرف مقابل ثبت نشده است.','No partner mood has been shared yet.')}</span>}</div>
-          <div className="partner-mood-status">{latest&&localDateKey(new Date(latest.createdAt))===localDateKey(new Date())?<span className="partner-checked-today">● {tr('امروز ثبت کرده','Checked in today')}</span>:<span>{tr('آخرین وضعیت ثبت‌شده','Latest shared status')}</span>}</div>
-        </article>})()}
-        <div className="mood-history mood-history-compact mood-partner-history"><div className="mood-history-toolbar"><div><h4>{profile==='Kimia'?tr('تاریخچه حال رامین','Ramin’s mood history'):tr('تاریخچه حال کیمیا','Kimia’s mood history')}</h4><small>{moodRecords.filter(m=>m.owner!==(profile)).length} {tr('ثبت · فقط مشاهده','entries · view only')}</small></div></div>
-          {moodRecords.filter(m=>m.owner!==(profile)).length===0?<p className="muted">{tr('هنوز حالی از طرف مقابل ثبت نشده است.','No partner mood entries yet.')}</p>:moodRecords.filter(m=>m.owner!==(profile)).slice().sort((a,b)=>String(b.createdAt??'').localeCompare(String(a.createdAt??''))).slice(0,showAllMoodHistory?moodRecords.length:5).map(m=><div id={'activity-mood-'+m.id} className={'mood-history-row '+(m.owner==='Kimia'?'kimia':'ramin')} key={m.id}><span className="mood-history-spacer"/><span className="mood-sticker mood-sticker-history">{m.emoji}</span><div><b>{moodDisplayLabel(m,language)}</b><small className={'mood-owner-tag '+(m.owner==='Kimia'?'kimia':'ramin')}>🔒 {m.owner==='Kimia'?tr('ثبت کیمیا · فقط مشاهده','By Kimia · view only'):tr('ثبت رامین · فقط مشاهده','By Ramin · view only')}</small><small>{m.note||'—'} · {formatMoodDate(m.createdAt,language)}</small></div><button type="button" className="icon-delete mood-history-delete" aria-label={tr('حذف این ثبت از تاریخچه مشترک','Remove this entry from shared history')} title={tr('حذف از تاریخچه مشترک','Delete from shared history')} onClick={()=>deleteMood(m.id)}><Trash2 size={15}/></button></div>)}
+        <b>{tr('امروز از ','Today, what do you need from ')}{profile==='Kimia'?tr('رامین','Ramin'):tr('کیمیا','Kimia')}{tr(' چی لازم داری؟','?')}</b>
+        <div className="care-chips mood-need-chips">{NEED_OPTIONS.map(option=>{const value=option.fa;return <button type="button" key={value} aria-pressed={moodNeeds.includes(value)} className={'care-chip'+(moodNeeds.includes(value)?' selected':'')} onClick={()=>{setMoodFormDirty(true);setMoodNeeds(old=>toggleSuggestion(old,value))}}>{language==='fa'?option.fa:option.en}</button>})}</div>
+        <label className="mood-wish-label"><input type="text" aria-label={tr('نیاز امروز به زبان خودت','Today’s need in your own words')} value={moodWish} maxLength={300} onChange={e=>{setMoodFormDirty(true);setMoodWish(e.target.value.slice(0,300))}} placeholder={tr('یا به زبان خودت بنویس… (اختیاری)','Or write it your way… (optional)')}/></label>
+        <b>{tr('چه چیزی به تو انرژی می‌دهد؟','What energizes you?')}</b>
+        <div className="care-chips mood-help-chips">{[...new Set([...CARE_HELPS,...moodHelps])].map(f=><button type="button" key={f} aria-pressed={moodHelps.includes(f)} className={'care-chip'+(moodHelps.includes(f)?' selected':'')} onClick={()=>{setMoodFormDirty(true);setMoodHelps(old=>toggleSuggestion(old,f))}}>{f}</button>)}</div>
+        <label className="mood-note-label">{tr('یادداشت کوتاه','Short note')}<textarea value={moodNotes[profile]||''} maxLength={300} onChange={e=>{setMoodFormDirty(true);setMoodNotes(old=>({...old,[profile]:e.target.value.slice(0,300)}))}} placeholder={tr('امروز چه خبر است؟','How are you feeling today?')}/></label>
+        <div className="care-actions care-log-actions mood-unified-actions">
+          <button type="button" className="soft-button care-clear-log" onClick={clearUnifiedMood}>{tr('پاک کردن انتخاب‌های امروز','Clear today’s selections')}</button>
+          <button type="button" className={'primary-button mood-today-cta mood-cta-'+profile.toLowerCase()} disabled={!(moodLabels[profile]||[]).length&&!moodEnergy&&!moodNeeds.length&&!moodHelps.length&&!moodCareFeelings.length&&!moodWish.trim()} onClick={saveUnifiedMood}><Plus size={16}/>{tr('ثبت حال من 💗','Save my mood 💗')}</button>
         </div>
-      </div>}
-      {moodTab==='relationship' && <div className="mood-tab-panel"><section className="relationship-card relationship-engine">
+        {moodSavedNotice===profile&&<p className="mood-saved-feedback" role="status">{tr('حال شما ثبت شد و در کارت بالای همین بخش دیده می‌شود.','Your mood is saved and shown in the card above.')}</p>}
+        {careNotice&&<p className="mood-saved-feedback" role="status">{careNotice}</p>}
+        {(moodSavedNotice===profile||!!todayMoodOf(profile))&&<div className="care-actions mood-copy-row"><button type="button" className="soft-button" onClick={copyLovingMoodMessage}>{tr('کپی پیام عاشقانه 💌','Copy loving message 💌')}</button></div>}
+      </section>
+      <details className="mood-history-details" open={moodHistoryOpen} onToggle={e=>setMoodHistoryOpen((e.currentTarget as HTMLDetailsElement).open)}>
+        <summary><b>{tr('حال‌های قبلی ما','Our earlier moods')}</b><span>{moodRecords.length} {tr('ثبت','entries')}</span><span aria-hidden="true">⌄</span></summary>
+        <div className="mood-history mood-history-compact mood-unified-history">
+          <div className="mood-history-toolbar"><div><h4>{tr('تاریخچه حال ما','Our mood history')}</h4><small>{tr('ثبت‌های هر دو نفر، تازه‌ترین اول','Both partners’ check-ins, newest first')}</small></div><div className="mood-history-actions"><OverflowMenu id="mood-history-menu" label={tr('گزینه‌های تاریخچه حال','Mood history options')} wrapClassName="mood-history-menu-wrap" buttonClassName="mood-history-menu-button" iconSize={17}>{(close)=><><button type="button" role="menuitem" className="danger" disabled={!selectedMoodIds.some(id=>moodRecords.some(m=>m.id===id&&m.owner===profile))} onClick={()=>{close();deleteSelectedMoods()}}><Trash2 size={15}/>{tr('حذف انتخاب‌شده‌ها','Delete selected')} ({selectedMoodIds.filter(id=>moodRecords.some(m=>m.id===id&&m.owner===profile)).length})</button><button type="button" role="menuitem" className="danger" disabled={!moodRecords.some(m=>m.owner===profile)} onClick={()=>{close();deleteOwnMoodHistory()}}><Trash2 size={15}/>{tr('حذف همه‌ی من','Delete all mine')}</button></>}</OverflowMenu></div></div>
+          {moodRecords.length===0?<p className="muted">{tr('هنوز حالی ثبت نشده است.','No mood entries yet.')}</p>:<>{moodRecords.slice().sort((a,b)=>String(b.updatedAt||b.createdAt).localeCompare(String(a.updatedAt||a.createdAt))).slice(0,showAllMoodHistory?moodRecords.length:6).map(m=>{const fields=unifiedFieldsFromRecord(m);return <div id={'activity-mood-'+m.id} className={'mood-history-row '+(m.owner==='Kimia'?'kimia':'ramin')} key={m.id}>
+            {m.owner===profile?<input className="mood-history-select" type="checkbox" aria-label={tr('انتخاب برای حذف','Select for deletion')} checked={selectedMoodIds.includes(m.id)} onChange={e=>setSelectedMoodIds(current=>e.target.checked?[...current,m.id]:current.filter(id=>id!==m.id))}/>:<span className="mood-history-spacer"/>}
+            <span className="mood-sticker mood-sticker-history">{m.emoji}</span><div><b>{m.owner==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin')} · {moodDisplayLabel(m,language)}</b>
+            {fields.careFeelings.filter(f=>!moodLabelsOf(m).includes(f)).length>0&&<small>{fields.careFeelings.filter(f=>!moodLabelsOf(m).includes(f)).join('، ')}</small>}
+            <small>{[m.note||'—',fields.energyLevel?tr('انرژی: ','Energy: ')+energyLabelOfLevel(fields.energyLevel,language):'',fields.needs.length||fields.wish?tr('لازم داشت: ','Needed: ')+[...fields.needs,fields.wish].filter(Boolean).join('، '):'',fields.helps.length?tr('انرژی گرفت از: ','Energized by: ')+fields.helps.join('، '):''].filter(Boolean).join(' · ')} · {formatMoodDate(m.updatedAt||m.createdAt,language)}</small></div>
+            <OverflowMenu id={'mood-'+m.id} label={tr('گزینه‌های این ثبت حال','Options for this mood entry')} wrapClassName="mood-history-menu-wrap" buttonClassName="mood-history-menu-button" iconSize={16}>{(close)=><button type="button" role="menuitem" className="danger" onClick={()=>{close();deleteMood(m.id)}}><Trash2 size={15}/>{tr('حذف از تاریخچه مشترک','Delete from shared history')}</button>}</OverflowMenu>
+          </div>})}
+          {moodRecords.length>6&&<button type="button" className="mood-history-toggle" onClick={()=>setShowAllMoodHistory(v=>!v)}>{showAllMoodHistory?tr('نمایش کمتر','Show less'):tr('مشاهده همه','View all')} <span>{showAllMoodHistory?'⌃':'⌄'}</span></button>}</>}
+        </div>
+      </details>
+      <details className="mood-history-details mood-relationship-details">
+        <summary><b>{tr('روند حال رابطه ما','Our relationship trend')}</b><span aria-hidden="true">⌄</span></summary>
+        <section className="relationship-card relationship-engine">
         <div className="relationship-heading"><div><h3>{tr('حال رابطه ما','Our relationship mood')}</h3><p>{tr('از روند حال هر دوی شما؛ بدون ثبت دستی و جداگانه','Based on both of your mood check-ins')}</p></div><Heart size={23}/></div>
         <div className="relationship-range relationship-period-tabs" role="tablist" aria-label={tr('بازه محاسبه','Calculation period')}>
           {([{id:'day',fa:'روزانه',en:'Day'},{id:'week',fa:'هفتگی',en:'Week'},{id:'month',fa:'ماهانه',en:'Month'},{id:'year',fa:'سالانه',en:'Year'}] as const).map(item=><button type="button" role="tab" aria-selected={relationshipView===item.id} className={relationshipView===item.id?'active':''} key={item.id} onClick={()=>setRelationshipView(item.id)}>{tr(item.fa,item.en)}</button>)}
@@ -1814,7 +1979,8 @@ export default function App() {
           <div className="relationship-trend-panel"><div className="relationship-trend-title"><b>{tr('روند تغییرات حال','Mood trend')}</b><small>{relationshipView==='day'?tr('در طول امروز','Across today'):relationshipView==='week'?tr('روزهای هفته','Days of the week'):relationshipView==='month'?tr('روزهای ماه','Days of the month'):tr('ماه‌های سال','Months of the year')}</small></div><MoodTrendChart records={moodRecords} view={relationshipView} language={language}/></div>
           {!both&&<p className="relationship-data-note">{people.every(p=>p.score===null)?tr('در این بازه هنوز هیچ ثبت حالی وجود ندارد؛ با ثبت حال توسط هر دو نفر، امتیاز مشترک نمایش داده می‌شود.','There are no check-ins in this period. A shared score appears once both partners have checked in.'):tr('اطلاعات این بازه کامل نیست؛ امتیاز مشترک تا زمان ثبت حال هر دو نفر نمایش داده نمی‌شود.','This period has incomplete data. The shared score stays hidden until both partners have checked in.')}</p>}
         </div>})()}
-      </section></div>}
+      </section>
+      </details>
     </section>}
 
     {section === 'fun' && <section className="content-card couple-fun">
@@ -1829,18 +1995,18 @@ export default function App() {
 {<div className="wheel-legend">{(data.wheelItems??[]).filter(x=>x.category===wheelCategory).map((item,i)=><span key={item.id}><i style={{background:wheelColor(i,(data.wheelItems??[]).filter(x=>x.category===wheelCategory).length).fill}}/>{item.text}</span>)}</div>}<button className="primary-button wheel-spin-button" disabled={wheelSpinning||(data.wheelItems??[]).filter(x=>x.category===wheelCategory).length===0} onClick={()=>{const items=(data.wheelItems??[]).filter(x=>x.category===wheelCategory);if(!items.length)return;setWheelSpinning(true);setWheelResult('');const index=Math.floor(Math.random()*items.length);setWheelRotation(v=>v+1440+Math.floor(Math.random()*360)+index*360/items.length);window.setTimeout(()=>{setWheelResult(items[index].text);setWheelSpinning(false)},2200)}}><RotateCw size={17}/>{wheelSpinning?tr('در حال چرخش…','Spinning…'):tr('بچرخون ببینیم چی می‌شه!','Spin it!')}</button>
 {wheelResult&&<div className="wheel-result"><span>🎉</span><strong>{wheelResult}</strong><small>{tr('حکم گردونه صادر شد؛ با لبخند اجراش کنید!','The wheel has spoken—make it a happy one!')}</small></div>}
 <details className="wheel-item-details"><summary><span>{tr('مدیریت آیتم‌های گردونه','Manage wheel items')}</span><small>{(data.wheelItems??[]).filter(x=>x.category===wheelCategory).length} {tr('آیتم','items')} · {tr('افزودن، ویرایش و حذف','Add, edit & remove')}</small></summary>
-<div className="wheel-item-editor"><div className="wheel-add-row"><input value={wheelNewItem} onChange={e=>setWheelNewItem(e.target.value)} placeholder={tr('یک ایده بامزه اضافه کنید…','Add a fun idea…')}/><button className="soft-button" disabled={!wheelNewItem.trim()} onClick={()=>{setData(old=>({...old,wheelItems:[...(old.wheelItems??[]),{id:crypto.randomUUID(),category:wheelCategory,text:wheelNewItem.trim()}]}));setWheelNewItem('')}}><Plus size={15}/>{tr('افزودن','Add')}</button></div><div className="wheel-items-list">{(data.wheelItems??[]).filter(x=>x.category===wheelCategory).map(item=><div key={item.id}><span>{item.text}</span><button aria-label={tr('ویرایش','Edit')} onClick={()=>{const value=window.prompt(tr('متن جدید آیتم','Edit item'),item.text);if(value?.trim())setData(old=>({...old,wheelItems:(old.wheelItems??[]).map(x=>x.id===item.id?{...x,text:value.trim()}:x)}))}}><Pencil size={14}/></button><button aria-label={tr('حذف','Delete')} onClick={()=>setData(old=>({...old,wheelItems:(old.wheelItems??[]).filter(x=>x.id!==item.id)}))}><Trash2 size={14}/></button></div>)}</div></div></details></section>}
+<div className="wheel-item-editor"><div className="wheel-add-row"><input value={wheelNewItem} onChange={e=>setWheelNewItem(e.target.value)} placeholder={tr('یک ایده بامزه اضافه کنید…','Add a fun idea…')}/><button className="soft-button" disabled={!wheelNewItem.trim()} onClick={()=>{setData(old=>({...old,wheelItems:[...(old.wheelItems??[]),{id:crypto.randomUUID(),category:wheelCategory,text:wheelNewItem.trim()}]}));setWheelNewItem('')}}><Plus size={15}/>{tr('افزودن','Add')}</button></div><div className="wheel-items-list">{(data.wheelItems??[]).filter(x=>x.category===wheelCategory).map(item=><div key={item.id}><span>{item.text}</span><OverflowMenu id={'wheel-'+item.id} label={tr('گزینه‌های این آیتم گردونه','Wheel item options')} wrapClassName="wheel-item-menu" buttonClassName="wheel-item-menu-button" iconSize={15}>{(close)=><><button type="button" role="menuitem" onClick={()=>{close();const value=window.prompt(tr('متن جدید آیتم','Edit item'),item.text);if(value?.trim())setData(old=>({...old,wheelItems:(old.wheelItems??[]).map(x=>x.id===item.id?{...x,text:value.trim()}:x)}))}}><Pencil size={15}/>{tr('ویرایش','Edit')}</button><button type="button" role="menuitem" className="danger" onClick={()=>{close();if(window.confirm(tr('این آیتم حذف شود؟','Delete this item?')))setData(old=>({...old,wheelItems:(old.wheelItems??[]).filter(x=>x.id!==item.id)}))}}><Trash2 size={15}/>{tr('حذف','Delete')}</button></>}</OverflowMenu></div>)}</div></div></details></section>}
 {funTab==='dispute' && <section className="dispute-section dispute-tab-panel"><SectionArt kind="peace"/><div className="fun-section-title"><div><h4>{tr('آشتی و گفت‌وگو','Peace & Talk')}</h4><p>{tr('هر دو دیدگاه را ثبت کنید؛ بعد باهم راهی پیدا کنید.','Save both views, then find a way forward together.')}</p></div><Heart size={22}/></div>
 <div className="dispute-form"><label>{tr('موضوع اختلاف یا تصمیم','Topic')}<input value={disputeTopic} onChange={e=>setDisputeTopic(e.target.value)} placeholder={tr('مثلاً برای دیدار بعدی کجا برویم؟','e.g. Where should we go next time?')}/></label>
 <div className="dispute-opinions dispute-editors"><label className="kimia-opinion"><span>💗 {tr('نظر کیمیا','Kimia’s view')}</span><textarea value={disputeKimia} onChange={e=>setDisputeKimia(e.target.value)} placeholder={tr('من ترجیح می‌دهم…','I would prefer…')}/></label><label className="ramin-opinion"><span>💙 {tr('نظر رامین','Ramin’s view')}</span><textarea value={disputeRamin} onChange={e=>setDisputeRamin(e.target.value)} placeholder={tr('من ترجیح می‌دهم…','I would prefer…')}/></label></div>
 <button className="primary-button" disabled={!disputeTopic.trim()} onClick={()=>{setData(old=>({...old,disputes:[{id:crypto.randomUUID(),topic:disputeTopic.trim(),kimia:disputeKimia,ramin:disputeRamin,status:'talking',createdAt:new Date().toISOString()},...(old.disputes??[])]}));setDisputeTopic('');setDisputeKimia('');setDisputeRamin('')}}><Plus size={16}/>{tr('ثبت موضوع','Save topic')}</button></div>
-<div className="dispute-list">{[...(data.disputes??[])].sort((a,b)=>Number(a.status==='solved')-Number(b.status==='solved')).map(item=><article className={'dispute-card'+(item.status==='solved'?' solved':'')} key={item.id}><div className="dispute-card-head"><strong>{item.topic}</strong>{item.status==='solved'&&<span className="dispute-solved-badge">💗 {tr('حل شد، آفرین به ما','Resolved — well done us')}</span>}<select value={item.status} onChange={e=>setData(old=>({...old,disputes:(old.disputes??[]).map(x=>x.id===item.id?{...x,status:e.target.value as 'solved'|'talking'|'turns'}:x)}))}><option value="talking">{tr('در حال گفتگو','In discussion')}</option><option value="turns">{tr('نوبت‌به‌نوبت','Taking turns')}</option><option value="solved">{tr('حل‌شده','Resolved')}</option></select></div><div className="dispute-opinions"><p className="kimia-opinion"><b>{tr('کیمیا:','Kimia:')}</b> {item.kimia||'—'}</p><p className="ramin-opinion"><b>{tr('رامین:','Ramin:')}</b> {item.ramin||'—'}</p></div><div className="dispute-card-actions"><button className="soft-button" onClick={()=>{setWheelCategory('decision');setWheelResult('');setFunTab('wheel');const items=(data.wheelItems??[]).filter(x=>x.category==='decision');if(!items.length)return;const chosen=items[Math.floor(Math.random()*items.length)];setWheelSpinning(true);setWheelRotation(v=>v+1440+Math.floor(Math.random()*360));window.setTimeout(()=>{setWheelResult(chosen.text);setWheelSpinning(false)},2200)}}><Dices size={16}/>{tr('چرخاندن گردونه برای تصمیم‌گیری','Spin the decision wheel')}</button><button className="dispute-delete" onClick={()=>setData(old=>({...old,disputes:(old.disputes??[]).filter(x=>x.id!==item.id)}))}><Trash2 size={14}/>{tr('حذف موضوع','Delete topic')}</button></div></article>)}</div></section>}
+<div className="dispute-list">{[...(data.disputes??[])].sort((a,b)=>Number(a.status==='solved')-Number(b.status==='solved')).map(item=><article className={'dispute-card'+(item.status==='solved'?' solved':'')} key={item.id}><div className="dispute-card-head"><strong>{item.topic}</strong>{item.status==='solved'&&<span className="dispute-solved-badge">💗 {tr('حل شد، آفرین به ما','Resolved — well done us')}</span>}<select value={item.status} onChange={e=>setData(old=>({...old,disputes:(old.disputes??[]).map(x=>x.id===item.id?{...x,status:e.target.value as 'solved'|'talking'|'turns'}:x)}))}><option value="talking">{tr('در حال گفتگو','In discussion')}</option><option value="turns">{tr('نوبت‌به‌نوبت','Taking turns')}</option><option value="solved">{tr('حل‌شده','Resolved')}</option></select></div><div className="dispute-opinions"><p className="kimia-opinion"><b>{tr('کیمیا:','Kimia:')}</b> {item.kimia||'—'}</p><p className="ramin-opinion"><b>{tr('رامین:','Ramin:')}</b> {item.ramin||'—'}</p></div><div className="dispute-card-actions"><button className="soft-button" onClick={()=>{setWheelCategory('decision');setWheelResult('');setFunTab('wheel');const items=(data.wheelItems??[]).filter(x=>x.category==='decision');if(!items.length)return;const chosen=items[Math.floor(Math.random()*items.length)];setWheelSpinning(true);setWheelRotation(v=>v+1440+Math.floor(Math.random()*360));window.setTimeout(()=>{setWheelResult(chosen.text);setWheelSpinning(false)},2200)}}><Dices size={16}/>{tr('چرخاندن گردونه برای تصمیم‌گیری','Spin the decision wheel')}</button><OverflowMenu id={'dispute-'+item.id} label={tr('گزینه‌های این موضوع','Topic options')} wrapClassName="dispute-menu" buttonClassName="dispute-menu-button" iconSize={16}>{(close)=><button type="button" role="menuitem" className="danger" onClick={()=>{close();if(window.confirm(tr('این موضوع حذف شود؟','Delete this topic?')))setData(old=>({...old,disputes:(old.disputes??[]).filter(x=>x.id!==item.id)}))}}><Trash2 size={15}/>{tr('حذف موضوع','Delete topic')}</button>}</OverflowMenu></div></article>)}</div></section>}
       {funTab==='quiz' && <section className="couples-quiz"><SectionArt kind="know"/><div className="quiz-hero"><div className="quiz-hero-icon"><Gamepad2 size={25}/></div><span className="eyebrow">TODAY'S LOVE CHALLENGE</span><h3>{tr('همدیگر را بهتر بشناسیم','Let’s Know Each Other Better')}</h3><p>{tr('جواب‌هایتان را جداگانه ثبت کنید و بعد نتیجه را با هم ببینید.','Answer separately, then reveal how well you know each other.')}</p><div className="quiz-postmark">♡ K + R · LOVE MAIL ♡</div></div>
         <div className="quiz-pack-grid">{quizPacks.map((pack)=><button type="button" key={pack.id} className={'quiz-pack '+(quizPackId===pack.id?'active':'')} onClick={()=>{setQuizPackId(pack.id);setQuizCompared(false);setQuizOption({})}}><span>{pack.icon}</span><strong>{language==='fa'?pack.fa:pack.en}</strong><small>{quizProgress(pack.id).done}/{quizProgress(pack.id).total} {tr('پاسخ کامل','complete')}</small></button>)}<button type="button" className={'quiz-pack '+(quizPackId==='custom'?'active':'')} onClick={()=>{setQuizPackId('custom');setQuizCompared(false);setQuizOption({})}}><span>✎</span><strong>{tr('سوال‌های خودمان','Our questions')}</strong><small>{quizProgress('custom').done}/{quizProgress('custom').total} {tr('پاسخ کامل','complete')}</small></button></div>
         <div className="quiz-custom-toggle"><button type="button" className="soft-button" onClick={()=>{setQuizEditing(null);setQuizCustomText('');setQuizCustomOptions(['','','','']);setQuizShowCreator(v=>!v)}}><Plus size={16}/>{tr('افزودن سؤال به این دسته','Add a question here')}</button>{quizPackId!=='custom'&&<button type="button" className="soft-button" onClick={restoreQuizDefaults}><RotateCw size={15}/>{tr('برگرداندن پیش‌فرض‌ها','Restore defaults')}</button>}</div>
         {quizShowCreator&&<div className="quiz-custom-form"><label>{tr('متن سوال','Question')}<input value={quizCustomText} onChange={e=>setQuizCustomText(e.target.value)}/></label><div className="quiz-custom-options">{quizCustomOptions.map((option,index)=><input key={index} value={option} onChange={e=>setQuizCustomOptions(old=>old.map((v,i)=>i===index?e.target.value:v))} placeholder={tr('گزینه','Option')+' '+(index+1)}/>)}</div><button type="button" className="primary-button" disabled={!quizCustomText.trim()||quizCustomOptions.filter(x=>x.trim()).length<2} onClick={saveQuizQuestion}>{quizEditing?tr('ذخیره ویرایش سؤال','Save edited question'):tr('ذخیره سوال','Save question')}</button></div>}
         {activeQuizQuestions.length===0?<div className="quiz-empty"><SparklesIcon size={28}/><strong>{tr('هنوز سوال شخصی نساخته‌اید','No custom questions yet')}</strong></div>:<><div className="quiz-role-picker"><button className={quizRole==='Kimia'?'kimia-active':''} onClick={()=>{setQuizRole('Kimia');setQuizOption({})}}>💗 {tr('کیمیا','Kimia')}</button><button className={quizRole==='Ramin'?'ramin-active':''} onClick={()=>{setQuizRole('Ramin');setQuizOption({})}}>💙 {tr('رامین','Ramin')}</button></div>
-          <div className="quiz-question-list">{activeQuizQuestions.map((q,index)=>{const answers=data.quizResponses?.[quizPackId]?.[q.id]??{};const options=language==='fa'?q.optionsFa:q.optionsEn;const selected=answers[quizRole];return <article className="quiz-independent-question" key={q.id}><div className="quiz-question-title"><small>{tr('پرسش','Question')} {index+1}</small><strong>{language==='fa'?q.fa:q.en}</strong><span className="quiz-question-actions"><button type="button" aria-label={tr('ویرایش سؤال','Edit question')} onClick={()=>startEditQuiz(q)}><Pencil size={14}/></button><button type="button" aria-label={tr('حذف سؤال','Delete question')} onClick={()=>deleteQuiz(q)}><Trash2 size={14}/></button></span></div><div className="quiz-options">{options.map((option,i)=><button key={i} className={(selected===i?'selected ':'')+(quizOption[q.id]===i?'pending':'')} onClick={()=>setQuizOption(old=>({...old,[q.id]:i}))}><span>{String.fromCharCode(65+i)}</span>{option}</button>)}</div><button className="quiz-save-answer" disabled={quizOption[q.id]===undefined} onClick={()=>{const value=quizOption[q.id];setData(old=>({...old,quizResponses:{...(old.quizResponses??{}),[quizPackId]:{...(old.quizResponses?.[quizPackId]??{}),[q.id]:{...(old.quizResponses?.[quizPackId]?.[q.id]??{}),[quizRole]:value}}}}));setQuizOption(old=>({...old,[q.id]:undefined as unknown as number}));setQuizCompared(false)}}>{tr('ثبت پاسخ','Save answer')} · {quizRole==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin')}</button><div className="quiz-answer-status"><span className="kimia-status">{tr('کیمیا','Kimia')}: {answers.Kimia===undefined?tr('در انتظار','Pending'):tr('ثبت شد','Saved')}</span><span className="ramin-status">{tr('رامین','Ramin')}: {answers.Ramin===undefined?tr('در انتظار','Pending'):tr('ثبت شد','Saved')}</span></div></article>})}</div>
+          <div className="quiz-question-list">{activeQuizQuestions.map((q,index)=>{const answers=data.quizResponses?.[quizPackId]?.[q.id]??{};const options=language==='fa'?q.optionsFa:q.optionsEn;const selected=answers[quizRole];return <article className="quiz-independent-question" key={q.id}><div className="quiz-question-title"><small>{tr('پرسش','Question')} {index+1}</small><strong>{language==='fa'?q.fa:q.en}</strong><span className="quiz-question-actions"><OverflowMenu id={'quiz-'+q.id} label={tr('گزینه‌های این سؤال','Question options')} wrapClassName="quiz-question-menu" buttonClassName="quiz-question-menu-button" iconSize={15}>{(close)=><><button type="button" role="menuitem" onClick={()=>{close();startEditQuiz(q)}}><Pencil size={15}/>{tr('ویرایش سؤال','Edit question')}</button><button type="button" role="menuitem" className="danger" onClick={()=>{close();deleteQuiz(q)}}><Trash2 size={15}/>{tr('حذف سؤال','Delete question')}</button></>}</OverflowMenu></span></div><div className="quiz-options">{options.map((option,i)=><button key={i} className={(selected===i?'selected ':'')+(quizOption[q.id]===i?'pending':'')} onClick={()=>setQuizOption(old=>({...old,[q.id]:i}))}><span>{String.fromCharCode(65+i)}</span>{option}</button>)}</div><button className="quiz-save-answer" disabled={quizOption[q.id]===undefined} onClick={()=>{const value=quizOption[q.id];setData(old=>({...old,quizResponses:{...(old.quizResponses??{}),[quizPackId]:{...(old.quizResponses?.[quizPackId]??{}),[q.id]:{...(old.quizResponses?.[quizPackId]?.[q.id]??{}),[quizRole]:value}}}}));setQuizOption(old=>({...old,[q.id]:undefined as unknown as number}));setQuizCompared(false)}}>{tr('ثبت پاسخ','Save answer')} · {quizRole==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin')}</button><div className="quiz-answer-status"><span className="kimia-status">{tr('کیمیا','Kimia')}: {answers.Kimia===undefined?tr('در انتظار','Pending'):tr('ثبت شد','Saved')}</span><span className="ramin-status">{tr('رامین','Ramin')}: {answers.Ramin===undefined?tr('در انتظار','Pending'):tr('ثبت شد','Saved')}</span></div></article>})}</div>
           <button className="primary-button quiz-compare-button" onClick={()=>setQuizCompared(true)}>{tr('مقایسه جواب‌ها','Compare answers')} ✨</button>
           {(quizCompared||(activeQuizQuestions.length>0&&quizProgress(quizPackId).done===activeQuizQuestions.length))&&(()=>{let matched=0,compared=0;activeQuizQuestions.forEach(q=>{const ans=data.quizResponses?.[quizPackId]?.[q.id];if(ans?.Kimia!==undefined&&ans?.Ramin!==undefined){compared++;if(ans.Kimia===ans.Ramin)matched++}});const percent=compared?Math.round(matched/compared*100):0;return <div className="quiz-compare-results"><strong>{matched} / {compared} {tr('پاسخ یکسان','matching answers')}</strong><div className="quiz-match-bar"><i style={{width:percent+'%'}}/></div><b>{percent}% {tr('تطابق','match')}</b><div className="quiz-side-by-side">{activeQuizQuestions.map(q=>{const ans=data.quizResponses?.[quizPackId]?.[q.id];if(ans?.Kimia===undefined||ans?.Ramin===undefined)return null;return <div key={q.id}><strong>{language==='fa'?q.fa:q.en}</strong><span className="kimia-answer">{(language==='fa'?q.optionsFa:q.optionsEn)[ans.Kimia]}</span><span className="ramin-answer">{(language==='fa'?q.optionsFa:q.optionsEn)[ans.Ramin]}</span>{ans.Kimia===ans.Ramin?<small>♡ {tr('هم‌نظر','Matched')}</small>:<small>{tr('متفاوت؛ فرصت گفت‌وگو','Different — talk about it')}</small>}</div>})}</div></div>})()}
         </>}
@@ -1864,7 +2030,7 @@ export default function App() {
       {(visibleMemories.length>0||!memorySearch)&&<div className={'album2-grid album-book layout-'+(albumView==='food'?'polaroid':activeAlbumModel)} onTouchStart={e=>{albumTouch.current=e.touches[0]?.clientX??null}} onTouchEnd={e=>{const st=albumTouch.current;const en=e.changedTouches[0]?.clientX;albumTouch.current=null;if(st===null||en===undefined||Math.abs(en-st)<45)return;const cur=albumBookPage;if(en<st&&cur<albumBookTotal-1){setAlbumFlip('next');setAlbumPage(cur+1)}else if(en>st&&cur>0){setAlbumFlip('prev');setAlbumPage(cur-1)}}}>{albumBookPage===0&&<article className={'album2-card album-page album-book-cover flip-'+albumFlip} aria-label={tr('جلد آلبوم','Album cover')}><div className={'album-book-cover-art '+albumBookCover} role="img" aria-label={albumBookTitle}/><div className="album-book-cover-copy"><h4>{albumBookTitle}</h4></div></article>}{[...visibleMemories].sort((a,b)=>new Date(b.createdAt).getTime()-new Date(a.createdAt).getTime()).slice(Math.max(0,albumBookPage-1),Math.max(0,albumBookPage-1)+(albumBookPage>0&&albumBookPage<albumBookTotal-1?1:0)).map((memory,memoryIndex,memoryList)=>{const album=(data.albums??[]).find(i=>i.id===memory.albumId);const photos=memory.photos??[];const monthKey=new Date(memory.createdAt).getFullYear()+'-'+new Date(memory.createdAt).getMonth();const prevMonthKey=memoryIndex>0?new Date(memoryList[memoryIndex-1].createdAt).getFullYear()+'-'+new Date(memoryList[memoryIndex-1].createdAt).getMonth():'';return <Fragment key={memory.id+'-'+albumPage}>{monthKey!==prevMonthKey&&<div className="album2-month">{new Intl.DateTimeFormat(language==='fa'?'fa-IR':'en-CA',{month:'long',year:'numeric'}).format(new Date(memory.createdAt))}</div>}<article id={'activity-memory-'+memory.id} className={'album2-card album-page flip-'+albumFlip}>
         <div className="album2-photo">{photos[0]?<button type="button" onClick={()=>setLightbox({memoryId:memory.id,index:0})} aria-label={tr('باز کردن عکس','Open photo')}><img src={photos[0]} alt={memory.title}/></button>:<div className="album2-nophoto"><BookHeart size={22}/></div>}{photos.length>1&&<span className="album2-count">{toFaDigits(photos.length)} {tr('عکس','photos')}</span>}</div>
         <div className="album2-copy"><div className="album2-tags">{album&&<small>{album.title}</small>}{memory.author&&<small className={memory.author==='Kimia'?'who-kimia':'who-ramin'}>{memory.author==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin')}</small>}</div><h4>{memory.title}</h4>{memory.kind==='food'&&<div className="food-rating">{'♥'.repeat(memory.rating??0)}{'♡'.repeat(5-(memory.rating??0))}</div>}{albumNoteText(memory.note)&&<p>{language==='fa'?albumNoteText(memory.note):memory.note}</p>}
-        <div className="album2-foot"><time>{new Intl.DateTimeFormat(language==='fa'?'fa-IR-u-ca-persian':'en-CA',{day:'numeric',month:'long',year:'numeric'}).format(new Date(memory.createdAt))}</time><span className="album2-actions"><button type="button" aria-label={tr('ویرایش','Edit')} onClick={()=>editMemory(memory.id)}><Pencil size={15}/></button><button type="button" aria-label={tr('حذف','Delete')} onClick={()=>{if(window.confirm(tr('این خاطره حذف شود؟','Delete this memory?')))deleteMemory(memory.id)}}><Trash2 size={15}/></button></span></div></div>
+        <div className="album2-foot"><time>{new Intl.DateTimeFormat(language==='fa'?'fa-IR-u-ca-persian':'en-CA',{day:'numeric',month:'long',year:'numeric'}).format(new Date(memory.createdAt))}</time><span className="album2-actions"><OverflowMenu id={'memory-'+memory.id} label={tr('گزینه‌های این خاطره','Memory options')} wrapClassName="memory-menu" buttonClassName="memory-menu-button" iconSize={16}>{(close)=><><button type="button" role="menuitem" onClick={()=>{close();editMemory(memory.id)}}><Pencil size={15}/>{tr('ویرایش','Edit')}</button><button type="button" role="menuitem" className="danger" onClick={()=>{close();if(window.confirm(tr('این خاطره حذف شود؟','Delete this memory?')))deleteMemory(memory.id)}}><Trash2 size={15}/>{tr('حذف','Delete')}</button></>}</OverflowMenu></span></div></div>
         {photos.length>1&&<div className="album2-thumbs">{photos.slice(1,5).map((photo,index)=><button type="button" key={index} onClick={()=>setLightbox({memoryId:memory.id,index:index+1})}><img src={photo} alt=""/></button>)}</div>}
       </article></Fragment>})}{albumBookPage===albumBookTotal-1&&<article className={'album2-card album-page album-book-end flip-'+albumFlip} aria-label={tr('پایان آلبوم','End of album')}><div className={'album-book-end-art '+(albumEnding==='back-cover'?albumBookCover:'ending-'+albumEnding)} aria-hidden="true"/><div className="album-book-end-copy">{albumEnding!=='golomorgh'&&<><span aria-hidden="true">💗</span><h4>{tr('پایان آلبوم','End of album')}</h4></>}<button type="button" onClick={()=>{setAlbumFlip('prev');setAlbumPage(0)}}>{tr('برگشت به جلد','Back to the cover')}</button></div></article>}</div>}
       {(visibleMemories.length>0||!memorySearch)&&<nav className="album-book-nav" aria-label={tr('ورق زدن آلبوم','Album pages')}><button type="button" disabled={albumBookPage<=0} onClick={()=>{setAlbumFlip('prev');setAlbumPage(albumBookPage-1)}}>‹ {tr('صفحه‌ی قبل','Previous')}</button><span>{albumBookPage===0?tr('جلد آلبوم','Album cover'):albumBookPage===albumBookTotal-1?tr('پایان آلبوم','End of album'):tr('صفحه','Page')+' '+toFaDigits(albumBookPage)+' '+tr('از','of')+' '+toFaDigits(visibleMemories.length)} · {toFaDigits(albumBookPage+1)}/{toFaDigits(albumBookTotal)}</span><button type="button" disabled={albumBookPage>=albumBookTotal-1} onClick={()=>{setAlbumFlip('next');setAlbumPage(albumBookPage+1)}}>{tr('ورق بعدی','Next page')} ›</button></nav>}
@@ -1923,7 +2089,7 @@ export default function App() {
       </div>
       <div className="shared-filters"><select value={mediaFilter} onChange={e=>setMediaFilter(e.target.value)}><option value="همه">{tr('همه وضعیت‌ها','All statuses')}</option><option value="در نوبت">{tr('در نوبت','Up next')}</option><option value="در حال تجربه">{tr('در حال تجربه','In progress')}</option><option value="تمام‌شده">{tr('تمام‌شده','Finished')}</option></select></div>
       <div className="shared-list">{(data.sharedMedia??[]).filter(x=>x.kind===tasteTab&&(mediaFilter==='همه'||x.status===mediaFilter||(mediaFilter==='در حال تجربه'&&x.status==='در حال دیدن یا خواندن'))).map(item=><article className="media-card" key={item.id}>
-        <div className="trip-heading"><b>{item.title}</b><button className="icon-delete" aria-label={tr('حذف','Delete')} onClick={()=>{if(window.confirm(tr('این مورد حذف شود؟','Delete this item?')))setData(old=>({...old,sharedMedia:(old.sharedMedia??[]).filter(x=>x.id!==item.id)}))}}><Trash2 size={15}/></button></div>
+        <div className="trip-heading"><b>{item.title}</b><OverflowMenu id={'media-'+item.id} label={tr('گزینه‌های این مورد','Item options')} wrapClassName="shared-item-menu" buttonClassName="shared-item-menu-button" iconSize={16}>{(close)=><button type="button" role="menuitem" className="danger" onClick={()=>{close();if(window.confirm(tr('این مورد حذف شود؟','Delete this item?')))setData(old=>({...old,sharedMedia:(old.sharedMedia??[]).filter(x=>x.id!==item.id)}))}}><Trash2 size={15}/>{tr('حذف','Delete')}</button>}</OverflowMenu></div>
         {item.note&&<p className="taste-shared-note">{item.note}</p>}
         <label className="taste-status-label">{tr('وضعیت','Status')}<select value={item.status==='در حال دیدن یا خواندن'?'در حال تجربه':item.status} onChange={e=>setData(old=>({...old,sharedMedia:(old.sharedMedia??[]).map(x=>x.id===item.id?{...x,status:e.target.value as typeof x.status}:x)}))}><option>در نوبت</option><option>در حال تجربه</option><option>تمام‌شده</option></select></label>
         <div className="review-grid"><label className="kimia-review">♡ کیمیا · {tr('امتیاز از ۱۰','Rating / 10')}<input type="number" min="0" max="10" value={item.kimiaRating} onChange={e=>setData(old=>({...old,sharedMedia:(old.sharedMedia??[]).map(x=>x.id===item.id?{...x,kimiaRating:Math.min(10,Math.max(0,Number(e.target.value)))}:x)}))}/><textarea placeholder={tr('نظر کوتاه کیمیا','Kimia’s note')} value={item.kimiaNote} onChange={e=>setData(old=>({...old,sharedMedia:(old.sharedMedia??[]).map(x=>x.id===item.id?{...x,kimiaNote:e.target.value}:x)}))}/></label><label className="ramin-review">♡ رامین · {tr('امتیاز از ۱۰','Rating / 10')}<input type="number" min="0" max="10" value={item.raminRating} onChange={e=>setData(old=>({...old,sharedMedia:(old.sharedMedia??[]).map(x=>x.id===item.id?{...x,raminRating:Math.min(10,Math.max(0,Number(e.target.value)))}:x)}))}/><textarea placeholder={tr('نظر کوتاه رامین','Ramin’s note')} value={item.raminNote} onChange={e=>setData(old=>({...old,sharedMedia:(old.sharedMedia??[]).map(x=>x.id===item.id?{...x,raminNote:e.target.value}:x)}))}/></label></div>
@@ -1960,10 +2126,10 @@ export default function App() {
           const isForecastPms=calendarTab==='period'&&!isPeriod&&!isPms&&forecastAfterLatest&&!!latestCycle&&dayBetween(iso,addDateDays(forecastStart!,-latestCycle.pmsDays),addDateDays(forecastStart!,-1))
           const isOvulation=calendarTab==='period'&&ovulationVisible&&!isPeriod&&!isPms&&!isForecast&&!isForecastPms&&ovulationWindowList.some((window)=>dayBetween(iso,window.start,window.end))
           const classes=['calendar-day',selected?'selected':'',isToday?'is-today':'',hasWork?'has-work':'',isPeriod||isForecast?'cycle-period-day':'',isPms||isForecastPms?'cycle-pms-day':'',isOvulation?'cycle-ovulation-day':''].filter(Boolean).join(' ')
-          return <button type="button" key={iso} className={classes} onClick={()=>setSelectedCalendarDate(iso)} aria-current={isToday?'date':undefined} aria-label={new Intl.DateTimeFormat(calendarMode==='persian'?'fa-IR-u-ca-persian':language==='fa'?'fa-IR-u-ca-gregory-nu-latn':'en-US-u-ca-gregory',{dateStyle:'full'}).format(day)}><strong>{calendarMode==='persian'?persianDate(day,{day:'numeric'}):new Intl.DateTimeFormat(language==='fa'?'fa-IR-u-ca-gregory-nu-latn':'en-US-u-ca-gregory',{day:'numeric'}).format(day)}</strong><span className="calendar-secondary-date">{calendarMode==='persian'?new Intl.DateTimeFormat('en-US-u-ca-gregory',{day:'numeric'}).format(day):persianDate(day,{day:'numeric'})}</span><span className="calendar-day-dots">{(isPeriod||isForecast)&&<i className="dot-period"/>}{(isPms||isForecastPms)&&<i className="dot-pms"/>}{isOvulation&&<i className="dot-ovulation"/>}{hasEvents&&<i className="dot-event"/>}{hasWork&&<i className="dot-work"/>}</span></button>
+          return <button type="button" key={iso} className={classes} onClick={()=>setSelectedCalendarDate(iso)} aria-current={isToday?'date':undefined} aria-label={new Intl.DateTimeFormat(calendarMode==='persian'?'fa-IR-u-ca-persian':language==='fa'?'fa-IR-u-ca-gregory-nu-latn':'en-US-u-ca-gregory',{dateStyle:'full'}).format(day)}><strong>{calendarMode==='persian'?persianDate(day,{day:'numeric'}):new Intl.DateTimeFormat(language==='fa'?'fa-IR-u-ca-gregory-nu-latn':'en-US-u-ca-gregory',{day:'numeric'}).format(day)}</strong><span className="calendar-secondary-date">{calendarMode==='persian'?new Intl.DateTimeFormat('en-US-u-ca-gregory',{day:'numeric'}).format(day):persianDate(day,{day:'numeric'})}</span><span className="calendar-day-dots">{(isPeriod||isForecast)&&<i className="dot-period"/>}{(isPms||isForecastPms)&&<i className="dot-pms"/>}{isOvulation&&<OvulationHeart/>}{hasEvents&&<i className="dot-event"/>}{hasWork&&<i className="dot-work"/>}</span></button>
         })}
       </div>
-      <div className="calendar-legend"><span className="legend-today"><i className="dot-today"/> {tr('امروز','Today')}</span>{calendarTab==='events'?<span><i className="dot-event"/> {tr('رویداد','Event')}</span>:calendarTab==='work'?<span><i className="dot-work"/> {tr('کار/جلسه','Work')}</span>:displayPeriodCycles.length?<><span><i className="dot-period"/> {tr('پریود','Period')}</span>{ovulationVisible&&<span><i className="dot-ovulation"/> {tr('تخمک‌گذاری 💚','Ovulation 💚')}</span>}<span><i className="dot-pms"/> PMS</span></>:ovulationVisible?<span><i className="dot-ovulation"/> {tr('تخمک‌گذاری 💚','Ovulation 💚')}</span>:null}</div>
+      <div className="calendar-legend"><span className="legend-today"><i className="dot-today"/> {tr('امروز','Today')}</span>{calendarTab==='events'?<span><i className="dot-event"/> {tr('رویداد','Event')}</span>:calendarTab==='work'?<span><i className="dot-work"/> {tr('کار/جلسه','Work')}</span>:displayPeriodCycles.length?<><span><i className="dot-period"/> {tr('پریود','Period')}</span>{ovulationVisible&&<span><OvulationHeart/> {tr('تخمک‌گذاری','Ovulation')}</span>}<span><i className="dot-pms"/> PMS</span></>:ovulationVisible?<span><OvulationHeart/> {tr('تخمک‌گذاری','Ovulation')}</span>:null}</div>
       {calendarTab==='period' && displayPeriodCycles.length>0 && <div className="period-phase-map period-phase-under-calendar" aria-label={tr('نقشه‌ی فازهای چرخه','Cycle phase map')}>
         <div className="period-phase-bar" dir="ltr">
           {periodPhaseSegments.map((segment)=><span key={segment.id} className={'period-phase-segment '+segment.key} style={{width:segment.percent+'%'}}/>)}
@@ -1971,7 +2137,7 @@ export default function App() {
         </div>
         <div className="period-phase-legend">
           <span><i className="legend-period"/>{tr('پریود','Period')} · {periodNumberText(periodPhaseSegments[0].days)} {tr('روز','days')}</span>
-          {ovulationVisible&&<span><i className="legend-ovulation"/>{tr('تخمک‌گذاری 💚','Ovulation 💚')} · {tr('تخمینی','estimated')}</span>}
+          {ovulationVisible&&<span><OvulationHeart/>{tr('تخمک‌گذاری','Ovulation')} · {tr('تخمینی','estimated')}</span>}
           <span><i className="legend-calm"/>{tr('روزهای عادی','Calm days')} · {periodNumberText(calmSegmentDays)} {tr('روز','days')}</span>
           <span><i className="legend-pms"/>PMS · {periodNumberText(periodPhaseSegments[periodPhaseSegments.length-1].days)} {tr('روز','days')}</span>
         </div>
@@ -1993,8 +2159,8 @@ export default function App() {
               : <button type="button" className="primary-button" onClick={()=>startEditPeriodCycle(repairTodayStart.cycle)}>{tr('اصلاح تاریخ‌های این دوره','Fix this period’s dates')}</button>}
           </div>}
           {isKimia&&<div className="period-status-cards">
-            <div className="period-status-card is-phase"><span aria-hidden="true">🌸</span><div><small>{tr('وضعیت امروز','Today')}</small><strong>{todayIsOvulation&&carePhaseInfo.phase==='none'?tr('بازه‌ی تخمک‌گذاری 💚','Ovulation window 💚'):carePhaseLabel(carePhaseInfo.phase, language)}{carePhaseInfo.predicted?tr(' · پیش‌بینی',' · estimated'):''}</strong></div></div>
-            <div className="period-status-card is-ovulation"><span aria-hidden="true">💚</span><div><small>{tr('تخمک‌گذاری تخمینی','Estimated ovulation')}</small><strong>{!showOvulation?tr('نمایش خاموش است','Display is off'):nextOvulation?periodDateText(nextOvulation.start)+' '+tr('تا','to')+' '+periodDateText(nextOvulation.end):tr('پس از ثبت ۲ دوره','After 2 periods')}</strong></div></div>
+            <div className="period-status-card is-phase"><span aria-hidden="true">🌸</span><div><small>{tr('وضعیت امروز','Today')}</small><strong>{todayIsOvulation&&carePhaseInfo.phase==='none'?tr('بازه‌ی تخمک‌گذاری','Ovulation window'):carePhaseLabel(carePhaseInfo.phase, language)}{carePhaseInfo.predicted?tr(' · پیش‌بینی',' · estimated'):''}</strong></div></div>
+            <div className="period-status-card is-ovulation"><span aria-hidden="true"><OvulationHeart size={22}/></span><div><small>{tr('تخمک‌گذاری تخمینی','Estimated ovulation')}</small><strong>{!showOvulation?tr('نمایش خاموش است','Display is off'):nextOvulation?periodDateText(nextOvulation.start)+' '+tr('تا','to')+' '+periodDateText(nextOvulation.end):tr('پس از ثبت ۲ دوره','After 2 periods')}</strong></div></div>
           </div>}
           {isKimia&&<button type="button" className="soft-button period-quick-start" onClick={()=>correctActualStart(careToday)}>{tr('امروز پریودم شروع شد 🌸','My period started today 🌸')}</button>}
           {isKimia&&periodUndo&&<div className="period-undo-bar" role="status"><span>{tr('اگر اشتباهی ثبت شد، همین‌جا برگردان 🌸','If that was a mistake, undo it here 🌸')}</span><button type="button" onClick={undoActualStart}>{tr('برگرداندن ثبت','Undo')}</button></div>}
@@ -2007,18 +2173,18 @@ export default function App() {
                 <div><small>{tr('شروع احتمالی بعدی','Next estimated start')}</small><strong>{forecastStart?(language==='fa'?jalaliDateLabel(forecastStart):dateLabel(forecastStart,'en')):tr('پس از ثبت ۲ دوره','After 2 periods')}</strong>{forecastStart&&forecastEnd&&<span>{tr('تا ','to ')}{language==='fa'?jalaliDateLabel(forecastEnd):dateLabel(forecastEnd,'en')}</span>}</div>
                 <div><small>{tr('میانگین طول چرخه','Average cycle')}</small><strong>{averageCycleLength?averageCycleLength.toLocaleString(language==='fa'?'fa-IR':'en-CA')+' '+tr('روز','days'):tr('پس از ۲ شروع','After 2 starts')}</strong></div>
               </div>
+              {renderCareIdeas()}
             </> : <>
               {careShare?.shareCycle && careShare.phase!=='none' ? <><p><b>{carePhaseLabel(careShare.phase, language)}{careShare.predicted?tr(' (پیش‌بینی)',' (estimated)'):''}</b></p><p>{careMessage(careShare.phase, language, careDaySeed)}</p></> : <p>{tr('هنوز اجازه‌ی نمایش وضعیت داده نشده؛ یک احوال‌پرسی عاشقانه همیشه قشنگ است 💗','Cycle sharing is not enabled yet; a loving check-in is always beautiful 💗')}</p>}
-              {careShare?.shareMood && careShare.log && careShare.log.date===careToday && <div className="care-log-summary"><b>{tr('حال امروز کیمیا 🩷','Kimia today 🩷')}</b>{careLogFeelings(careShare.log).length>0&&<div>{careLogFeelings(careShare.log).join('، ')}</div>}{careShare.log.energy&&<div>{tr('انرژی: ','Energy: ')}{careShare.log.energy}</div>}{careLogHelps(careShare.log).length>0&&<div>{tr('به او انرژی می‌دهد: ','Energizes her: ')}{careLogHelps(careShare.log).join('، ')}</div>}{careShare.log.wish&&<div>{tr('دوست دارد: ','She would love: ')}{careShare.log.wish}</div>}</div>}
-              <details className="care-accordion"><summary><b>{tr('ایده‌های مهربانانه، اگر دلت خواست 🌷','Gentle ideas, if you would like 🌷')}</b><span className="care-accordion-chevron" aria-hidden="true">⌄</span></summary><ul className="care-invitations">{CARE_INVITATIONS.map(x=><li key={x}>{x}</li>)}</ul></details>
-              <div className="care-actions"><button type="button" className="primary-button" onClick={()=>{const msg=tr('کیمیا جان، کنارتم 💗 ','Kimia, I’m here for you 💗 ')+careMessage(careShare?.shareCycle?careShare.phase:'none',language,careDaySeed);setPreparedPeriodMessage(msg);void navigator.clipboard?.writeText(msg).catch(()=>undefined)}}>{tr('کپی پیام برای کیمیا','Copy message for Kimia')}</button><button type="button" className="soft-button" onClick={()=>void enableCareNotifications()}>{tr('فعال کردن اعلان کنارتم 🔔','Enable care notifications 🔔')}</button></div>
+              {careShare?.shareMood && careShare.log && careShare.log.date===careToday && <div className="care-log-summary"><b>{tr('حال امروز کیمیا 🩷','Kimia today 🩷')}</b>{careLogFeelings(careShare.log).length>0&&<div>{careLogFeelings(careShare.log).join('، ')}</div>}{careShare.log.energy&&<div>{tr('انرژی: ','Energy: ')}{careShare.log.energy}</div>}{careLogHelps(careShare.log).length>0&&<div>{tr('به او انرژی می‌دهد: ','Energizes her: ')}{careLogHelps(careShare.log).join('، ')}</div>}{(careShare.log.needs?.length||careShare.log.wish)&&<div>{tr('امروز لازم دارد: ','Today she needs: ')}{[...(careShare.log.needs??[]),careShare.log.wish].filter(Boolean).join('، ')}</div>}</div>}
+              {renderCareIdeas()}
+              <div className="care-actions"><button type="button" className="primary-button" onClick={()=>{const msg=tr('کیمیا جان، کنارتم 💗 ','Kimia, I’m here for you 💗 ')+careMessage(careShare?.shareCycle?careShare.phase:'none',language,careDaySeed);setPreparedPeriodMessage(msg);void navigator.clipboard?.writeText(msg).catch(()=>undefined)}}>{tr('کپی پیام برای کیمیا','Copy message for Kimia')}</button></div>
               <div className="cycle-gentle-message ramin-support-action"><span>💗</span><button type="button" onClick={prepareSupportiveMessage}><MessageCircle size={16}/>{tr('آماده کردن پیام حمایتی برای کیمیا','Prepare a supportive message for Kimia')}</button></div>
               {preparedPeriodMessage&&<div className="period-message-preview"><p>{preparedPeriodMessage}</p><button type="button" onClick={()=>void navigator.clipboard?.writeText(preparedPeriodMessage)}><Copy size={15}/>{tr('کپی پیام','Copy message')}</button></div>}
-              <p className="care-note">{tr('اعلان با اپ بسته هنوز فعال نیست؛ بنر داخل اپ نمایش داده می‌شود.','Notifications while the app is closed are not active yet; the in-app banner still shows.')}</p>
             </>}
             {careNotice && <p role="status">{careNotice}</p>}
           </div>
-          {!isKimia&&ovulationVisible&&<div className="period-status-cards"><div className="period-status-card is-ovulation"><span aria-hidden="true">💚</span><div><small>{tr('تخمک‌گذاری تخمینی کیمیا','Kimia’s estimated ovulation')}</small><strong>{todayIsOvulation?tr('امروز در بازه‌ی تخمینی است 💚','Today is in the estimated window 💚'):nextOvulation?periodDateText(nextOvulation.start)+' '+tr('تا','to')+' '+periodDateText(nextOvulation.end):tr('بازه‌ی تازه‌ای ثبت نشده','No upcoming window yet')}</strong></div></div></div>}
+          {!isKimia&&ovulationVisible&&<div className="period-status-cards"><div className="period-status-card is-ovulation"><span aria-hidden="true"><OvulationHeart size={22}/></span><div><small>{tr('تخمک‌گذاری تخمینی کیمیا','Kimia’s estimated ovulation')}</small><strong>{todayIsOvulation?tr('امروز در بازه‌ی تخمینی است','Today is in the estimated window'):nextOvulation?periodDateText(nextOvulation.start)+' '+tr('تا','to')+' '+periodDateText(nextOvulation.end):tr('بازه‌ی تازه‌ای ثبت نشده','No upcoming window yet')}</strong></div></div></div>}
           {!isKimia&&careShare?.shareHistory&&renderPeriodHistory(false)}
           {isKimia&&<>
           <div className="care-card care-log-link-card">
@@ -2029,10 +2195,10 @@ export default function App() {
               <details className="care-settings">
                 <summary><span className="care-settings-icon"><Settings size={18}/></span><b>{tr('تنظیمات','Settings')}</b><span className="care-settings-count">{[careShare?.shareCycle,careShare?.shareMood,careShare?.shareHistory,careShare?.shareOvulation].filter(Boolean).length.toLocaleString(language==='fa'?'fa-IR':'en-CA')} {tr('از ۴ اجازه روشن است','of 4 permissions on')}</span><span className="care-settings-chevron" aria-hidden="true">⌄</span></summary>
               <div className="care-toggles">
-                <div className="care-toggle"><div><b>{tr('نمایش تخمک‌گذاری 💚','Show ovulation 💚')}</b><small>{tr('بازه‌ی سبز روشن در نوار چرخه و تقویم؛ تخمینی و بر اساس ثبت‌های توست.','The light-green window in the cycle bar and calendar; an estimate from your records.')}</small></div><button type="button" role="switch" aria-checked={showOvulation} aria-label={tr('نمایش تخمک‌گذاری','Show ovulation')} className="care-switch" onClick={toggleOvulationDisplay}/></div>
-                <div className="care-toggle"><div><b>{tr('نمایش تخمک‌گذاری به رامین 💚','Share ovulation with Ramin 💚')}</b><small>{tr('فقط بازه‌ی سبز تخمینی در تقویم رامین؛ جدا از بقیه‌ی اجازه‌ها و پیش‌فرض خاموش.','Only the estimated green window in Ramin’s calendar; separate from the other permissions and off by default.')}</small></div><button type="button" role="switch" aria-checked={!!careShare?.shareOvulation} aria-label={tr('نمایش تخمک‌گذاری به رامین','Share ovulation with Ramin')} className="care-switch" onClick={()=>publishCare({ shareOvulation: !careShare?.shareOvulation, ovulationWindows: !careShare?.shareOvulation ? ovulationWindows(sortedPeriodCycles, forecastStart).map((w)=>({start:w.start,end:w.end})) : undefined })}/></div>
+                <div className="care-toggle"><div><b>{tr('نمایش تخمک‌گذاری','Show ovulation')}</b><small>{tr('بازه‌ی سبز روشن در نوار چرخه و تقویم؛ تخمینی و بر اساس ثبت‌های توست.','The light-green window in the cycle bar and calendar; an estimate from your records.')}</small></div><button type="button" role="switch" aria-checked={showOvulation} aria-label={tr('نمایش تخمک‌گذاری','Show ovulation')} className="care-switch" onClick={toggleOvulationDisplay}/></div>
+                <div className="care-toggle"><div><b>{tr('نمایش تخمک‌گذاری به رامین','Share ovulation with Ramin')}</b><small>{tr('فقط بازه‌ی سبز تخمینی در تقویم رامین؛ جدا از بقیه‌ی اجازه‌ها و پیش‌فرض خاموش.','Only the estimated green window in Ramin’s calendar; separate from the other permissions and off by default.')}</small></div><button type="button" role="switch" aria-checked={!!careShare?.shareOvulation} aria-label={tr('نمایش تخمک‌گذاری به رامین','Share ovulation with Ramin')} className="care-switch" onClick={()=>publishCare({ shareOvulation: !careShare?.shareOvulation, ovulationWindows: !careShare?.shareOvulation ? ovulationWindows(sortedPeriodCycles, forecastStart).map((w)=>({start:w.start,end:w.end})) : undefined })}/></div>
                 <div className="care-toggle"><div><b>{tr('نمایش وضعیت چرخه به رامین','Share cycle status with Ramin')}</b><small>{tr('فقط فاز امروز؛ تاریخ‌ها روی گوشی تو می‌ماند.','Only today’s phase; dates stay on your phone.')}</small></div><button type="button" role="switch" aria-checked={!!careShare?.shareCycle} aria-label={tr('نمایش وضعیت چرخه به رامین','Share cycle status')} className="care-switch" onClick={()=>publishCare({ shareCycle: !careShare?.shareCycle, phase: carePhaseInfo.phase, predicted: carePhaseInfo.predicted })}/></div>
-                <div className="care-toggle"><div><b>{tr('نمایش حال و چیزهای انرژی‌بخش به رامین','Share feelings & energizers with Ramin')}</b><small>{tr('فقط ثبت امروز، جدا از اجازه‌ی بالا.','Only today’s log, separate from the toggle above.')}</small></div><button type="button" role="switch" aria-checked={!!careShare?.shareMood} aria-label={tr('نمایش حال به رامین','Share feelings')} className="care-switch" onClick={()=>publishCare({ shareMood: !careShare?.shareMood, log: !careShare?.shareMood && careLogLocal.updatedAt && careLogLocal.date===careToday ? careLogLocal : undefined })}/></div>
+                <div className="care-toggle"><div><b>{tr('نمایش حال و چیزهای انرژی‌بخش به رامین','Share feelings & energizers with Ramin')}</b><small>{tr('فقط ثبت امروز، جدا از اجازه‌ی بالا.','Only today’s log, separate from the toggle above.')}</small></div><button type="button" role="switch" aria-checked={!!careShare?.shareMood} aria-label={tr('نمایش حال به رامین','Share feelings')} className="care-switch" onClick={toggleShareMood}/></div>
                 <div className="care-toggle"><div><b>{tr('نمایش تاریخچه‌ی دوره‌ها به رامین','Share period history with Ramin')}</b><small>{tr('دوره‌های گذشته در تقویم رامین؛ خاموش‌کردن نسخه‌ی اشتراکی را پاک می‌کند.','Past cycles in Ramin’s calendar; turning it off removes the shared copy.')}</small></div><button type="button" role="switch" aria-checked={!!careShare?.shareHistory} aria-label={tr('نمایش تاریخچه‌ی دوره‌ها به رامین','Share period history')} className="care-switch" onClick={()=>publishCare({ shareHistory: !careShare?.shareHistory, history: !careShare?.shareHistory ? sortedPeriodCycles.map((c)=>({startDate:c.startDate,endDate:c.endDate,pmsDays:c.pmsDays})) : undefined })}/></div>
               </div>
               </details>
@@ -2061,8 +2227,8 @@ export default function App() {
           <details className="care-accordion period-details-accordion"><summary><b>{tr('جزئیات چرخه و تاریخ انتخاب‌شده 🌷','Cycle details & selected date 🌷')}</b><span className="care-accordion-chevron" aria-hidden="true">⌄</span></summary>
             <div className="care-accordion-body period-details-body">
               <div className={'period-selected-status '+(selectedIsPeriod||selectedForecastPeriod?'is-period':selectedIsPms||selectedForecastPms?'is-pms':selectedIsOvulation?'is-ovulation':'is-calm')}>
-                <span className="period-selected-icon" aria-hidden="true">{selectedIsPeriod||selectedForecastPeriod?'🌸':selectedIsPms||selectedForecastPms?'🌷':selectedIsOvulation?'💚':'💗'}</span>
-                <div><small>{periodDateText(selectedCalendarDate)}</small><strong>{selectedIsPeriod?tr('روزهای پریود','Period days'):selectedIsPms?tr('روزهای PMS','PMS days'):selectedForecastPeriod?tr('احتمال شروع پریود','Period may start around here'):selectedForecastPms?tr('احتمال PMS','PMS may be around here'):selectedIsOvulation?tr('بازه‌ی تخمینی تخمک‌گذاری 💚','Estimated ovulation window 💚'):tr('خارج از بازه‌ی ثبت‌شده','Outside tracked dates')}</strong>{(selectedForecastPeriod||selectedForecastPms||selectedIsOvulation)&&<p>{tr('تخمینی و قطعی نیست.','An estimate, not a certainty.')}</p>}</div>
+                <span className="period-selected-icon" aria-hidden="true">{selectedIsPeriod||selectedForecastPeriod?'🌸':selectedIsPms||selectedForecastPms?'🌷':selectedIsOvulation?<OvulationHeart size={20}/>:'💗'}</span>
+                <div><small>{periodDateText(selectedCalendarDate)}</small><strong>{selectedIsPeriod?tr('روزهای پریود','Period days'):selectedIsPms?tr('روزهای PMS','PMS days'):selectedForecastPeriod?tr('احتمال شروع پریود','Period may start around here'):selectedForecastPms?tr('احتمال PMS','PMS may be around here'):selectedIsOvulation?tr('بازه‌ی تخمینی تخمک‌گذاری','Estimated ovulation window'):tr('خارج از بازه‌ی ثبت‌شده','Outside tracked dates')}</strong>{(selectedForecastPeriod||selectedForecastPms||selectedIsOvulation)&&<p>{tr('تخمینی و قطعی نیست.','An estimate, not a certainty.')}</p>}</div>
               </div>
               <div className="period-stats-grid">
                 <div><small>{tr('میانگین طول چرخه','Average cycle')}</small><strong>{averageCycleLength?periodNumberText(averageCycleLength)+' '+tr('روز','days'):tr('پس از ۲ شروع','After 2 starts')}</strong></div>
@@ -2071,7 +2237,7 @@ export default function App() {
                 <div><small>{tr('شروع احتمالی بعدی','Next likely start')}</small><strong>{periodStats.likelyStartWindow?(periodStats.likelyStartWindow.start===periodStats.likelyStartWindow.end?periodDateText(periodStats.likelyStartWindow.start):periodDateText(periodStats.likelyStartWindow.start)+' '+tr('تا','to')+' '+periodDateText(periodStats.likelyStartWindow.end)):tr('پس از ثبت ۲ دوره','After 2 periods')}</strong></div>
               </div>
               <p className="period-estimate-note">{tr('عددها تخمینی و بر اساس ثبت‌های توست 🌸','Estimates based on your records 🌸')}</p>
-              {selectedCyclePhase&&<div className="cycle-gentle-message period-gentle-message"><span>{selectedIsPeriod||selectedForecastPeriod?'🌸':selectedIsOvulation?'💚':'🌷'}</span><p><b>{tr('کنارتم 💗','I’m here for you 💗')}</b> {tr('کیمیا این روزها بیشتر از همیشه به مهربانی تو نیاز دارد؛ به یک پیام، یک لبخند و حسِ «کنارتم».','These days Kimia needs your kindness more than ever; a message, a smile, and the feeling of “I’m here for you.”')}</p><button type="button" onClick={preparePeriodMessage}><MessageCircle size={16}/>{tr('آماده کردن پیام برای رامین','Prepare a message for Ramin')}</button></div>}
+              {selectedCyclePhase&&<div className="cycle-gentle-message period-gentle-message"><span>{selectedIsPeriod||selectedForecastPeriod?'🌸':selectedIsOvulation?<OvulationHeart size={18}/>:'🌷'}</span><p><b>{tr('کنارتم 💗','I’m here for you 💗')}</b> {tr('کیمیا این روزها بیشتر از همیشه به مهربانی تو نیاز دارد؛ به یک پیام، یک لبخند و حسِ «کنارتم».','These days Kimia needs your kindness more than ever; a message, a smile, and the feeling of “I’m here for you.”')}</p><button type="button" onClick={preparePeriodMessage}><MessageCircle size={16}/>{tr('آماده کردن پیام برای رامین','Prepare a message for Ramin')}</button></div>}
               {preparedPeriodMessage&&<div className="period-message-preview"><p>{preparedPeriodMessage}</p><button type="button" onClick={()=>void navigator.clipboard?.writeText(preparedPeriodMessage)}><Copy size={15}/>{tr('کپی پیام','Copy message')}</button></div>}
             </div>
           </details>
@@ -2137,7 +2303,7 @@ export default function App() {
     </section>}
     {section === 'shared' && <section className="content-card shared-hub">
       {sharedTab!=='letters' &&       <button type="button" className="account-back-link" onClick={()=>setSection('money')}><ChevronRight size={16}/> {tr('بازگشت به حساب ما','Back to Our Account')}</button>}
-      {sharedTab==='letters'?<><SectionArt kind="letters"/><div className="mood-dashboard-heading"><div><h3>{tr('نامه و دلنوشته','Letters & Notes')}</h3><p className="muted">{tr('نامه‌هایی با مهرِ عشق','Sealed with love')}</p></div><span>♡</span></div></>:sharedTab==='trips'?<><SectionArt kind="trips"/><div className="mood-dashboard-heading"><div><h3>{tr('سفرهای ما','Our Trips')}</h3><p className="muted">{tr('سفرهای دونفره‌مان، از رؤیا تا چمدان','Our trips together, from dream to suitcase')}</p></div><span>♡</span></div></>:sharedTab==='home'?<><SectionArt kind="future"/><div className="mood-dashboard-heading"><div><h3>{tr('خانه‌ی آینده‌ی ما','Our Future Home')}</h3><p className="muted">{tr('پیشرفت FHSA رامین، قدم‌به‌قدم تا خانه‌مان','Ramin’s FHSA progress, step by step to our home')}</p></div><span>♡</span></div></>:<><SectionArt kind="shopping"/><div className="mood-dashboard-heading"><div><h3>{tr('سبد ما','Our Basket')}</h3><p className="muted">{tr('لیست خرید مشترکمان، برای خانه و سفر و هدیه','Our shared shopping list for home, trips and gifts')}</p></div><span>♡</span></div></>}
+      {sharedTab==='letters'?<><SectionArt kind="letters"/><div className="mood-dashboard-heading"><div><h3>{tr('نامه و دلنوشته','Letters & Notes')}</h3></div><span>♡</span></div></>:sharedTab==='trips'?<><SectionArt kind="trips"/><div className="mood-dashboard-heading"><div><h3>{tr('سفرهای ما','Our Trips')}</h3><p className="muted">{tr('سفرهای دونفره‌مان، از رؤیا تا چمدان','Our trips together, from dream to suitcase')}</p></div><span>♡</span></div></>:sharedTab==='home'?<><SectionArt kind="future"/><div className="mood-dashboard-heading"><div><h3>{tr('خانه‌ی آینده‌ی ما','Our Future Home')}</h3><p className="muted">{tr('پیشرفت FHSA رامین، قدم‌به‌قدم تا خانه‌مان','Ramin’s FHSA progress, step by step to our home')}</p></div><span>♡</span></div></>:<><SectionArt kind="shopping"/><div className="mood-dashboard-heading"><div><h3>{tr('سبد ما','Our Basket')}</h3><p className="muted">{tr('لیست خرید مشترکمان، برای خانه و سفر و هدیه','Our shared shopping list for home, trips and gifts')}</p></div><span>♡</span></div></>}
       {sharedTab==='home' && <SharedBudgets data={data} profile={profile} language={language} update={setData} part="home"/>}
       {sharedTab==='shopping' && <div className="shared-panel">
         
@@ -2149,7 +2315,7 @@ export default function App() {
           <input value={shopNote} onChange={e=>setShopNote(e.target.value)} placeholder={tr('یادداشت کوتاه (اختیاری)','Short note (optional)')}/>
           <button className="primary-button" disabled={!shopTitle.trim()} onClick={()=>{setData(old=>({...old,shoppingItems:[{id:crypto.randomUUID(),title:shopTitle.trim(),category:shopCategory,priority:shopPriority,price:Number(shopPrice)||0,currency:shopCurrency,note:shopNote.trim(),bought:false,createdAt:new Date().toISOString()},...(old.shoppingItems??[])]}));setShopTitle('');setShopPrice('');setShopNote('')}}><Plus size={16}/> افزودن به سبد</button></div>
         <div className="shared-filters"><select value={shopFilter} onChange={e=>setShopFilter(e.target.value)}><option>همه</option><option>خانه و روزمره</option><option>هدیه و آرزوها</option><option>سفر و مناسبت</option><option>باقی‌مانده</option><option>خریده‌شده</option></select></div>
-        <div className="shared-list">{(data.shoppingItems??[]).filter(x=>shopFilter==='همه'||x.category===shopFilter||(shopFilter==='باقی‌مانده'&&!x.bought)||(shopFilter==='خریده‌شده'&&x.bought)).map(item=><article className={'shared-entry '+(item.bought?'is-done':'')} key={item.id}><label><input type="checkbox" checked={item.bought} onChange={e=>{if(e.target.checked&&item.price>0&&window.confirm(tr('هزینه این خرید هم در حساب ما ثبت شود؟','Also record this purchase in Our Account?')))transferExpense({title:item.title,amount:item.price,currency:item.currency,sourceType:'shopping',sourceId:item.id,sourceLabel:'سبد ما'});setData(old=>({...old,shoppingItems:(old.shoppingItems??[]).map(x=>x.id===item.id?{...x,bought:e.target.checked}:x)}))}}/><span><b>{item.title}</b><small>{item.category} · {item.priority==='necessary'?'ضروری':'دوست‌داشتنی'}{item.note?' · '+item.note:''}</small></span></label><strong>{item.price?item.price.toLocaleString()+' '+item.currency:'—'}</strong>{item.price>0&&!(data.accountExpenses??[]).some(x=>x.sourceType==='shopping'&&x.sourceId===item.id)&&<button className="account-transfer-chip" onClick={()=>transferExpense({title:item.title,amount:item.price,currency:item.currency,sourceType:'shopping',sourceId:item.id,sourceLabel:'سبد ما'})}>＋ {tr('ثبت در حساب ما','Add to account')}</button>}{(data.accountExpenses??[]).some(x=>x.sourceType==='shopping'&&x.sourceId===item.id)&&<span className="account-source-chip">✓ {tr('در حساب ثبت شد','In account')}</span>}<button className="icon-delete" onClick={()=>setData(old=>({...old,shoppingItems:(old.shoppingItems??[]).filter(x=>x.id!==item.id)}))}><Trash2 size={15}/></button></article>)}</div>
+        <div className="shared-list">{(data.shoppingItems??[]).filter(x=>shopFilter==='همه'||x.category===shopFilter||(shopFilter==='باقی‌مانده'&&!x.bought)||(shopFilter==='خریده‌شده'&&x.bought)).map(item=><article className={'shared-entry '+(item.bought?'is-done':'')} key={item.id}><label><input type="checkbox" checked={item.bought} onChange={e=>{if(e.target.checked&&item.price>0&&window.confirm(tr('هزینه این خرید هم در حساب ما ثبت شود؟','Also record this purchase in Our Account?')))transferExpense({title:item.title,amount:item.price,currency:item.currency,sourceType:'shopping',sourceId:item.id,sourceLabel:'سبد ما'});setData(old=>({...old,shoppingItems:(old.shoppingItems??[]).map(x=>x.id===item.id?{...x,bought:e.target.checked}:x)}))}}/><span><b>{item.title}</b><small>{item.category} · {item.priority==='necessary'?'ضروری':'دوست‌داشتنی'}{item.note?' · '+item.note:''}</small></span></label><strong>{item.price?item.price.toLocaleString()+' '+item.currency:'—'}</strong>{item.price>0&&!(data.accountExpenses??[]).some(x=>x.sourceType==='shopping'&&x.sourceId===item.id)&&<button className="account-transfer-chip" onClick={()=>transferExpense({title:item.title,amount:item.price,currency:item.currency,sourceType:'shopping',sourceId:item.id,sourceLabel:'سبد ما'})}>＋ {tr('ثبت در حساب ما','Add to account')}</button>}{(data.accountExpenses??[]).some(x=>x.sourceType==='shopping'&&x.sourceId===item.id)&&<span className="account-source-chip">✓ {tr('در حساب ثبت شد','In account')}</span>}<OverflowMenu id={'shop-'+item.id} label={tr('گزینه‌های این خرید','Shopping item options')} wrapClassName="shared-item-menu" buttonClassName="shared-item-menu-button" iconSize={16}>{(close)=><button type="button" role="menuitem" className="danger" onClick={()=>{close();if(window.confirm(tr('این مورد از سبد حذف شود؟','Remove this from the basket?')))setData(old=>({...old,shoppingItems:(old.shoppingItems??[]).filter(x=>x.id!==item.id)}))}}><Trash2 size={15}/>{tr('حذف','Delete')}</button>}</OverflowMenu></article>)}</div>
         <div className="shared-total"><b>جمع تقریبی باقی‌مانده</b>{['تومان','CAD','USD'].map(currency=><span key={currency}>{currency}: {(data.shoppingItems??[]).filter(x=>!x.bought&&x.currency===currency).reduce((sum,x)=>sum+x.price,0).toLocaleString()}</span>)}</div>
       </div>}
       {sharedTab==='trips' && <div className="shared-panel"><div className="shared-form"><input value={tripTitle} onChange={e=>setTripTitle(e.target.value)} placeholder="عنوان سفر"/><input value={tripDestination} onChange={e=>setTripDestination(e.target.value)} placeholder="مقصد"/><div className="shared-fields trip-date-fields"><DualDatePicker label={tr('تاریخ شروع سفر (اختیاری)','Trip start date (optional)')} value={tripStartDate} onChange={(iso)=>{setTripStartDate(iso);const dual=iso?formatDualDate(iso,profile==='Kimia'?'jalaali':'gregorian',language):null;setTripDates(iso&&tripEndDate?dual!.primary+' '+tr('تا','to')+' '+formatDualDate(tripEndDate,profile==='Kimia'?'jalaali':'gregorian',language).primary:iso?dual!.primary+' · '+dual!.secondary:'')}} profile={profile} language={language} max={tripEndDate||undefined} allowClear accent="blue"/><DualDatePicker label={tr('تاریخ پایان سفر (اختیاری)','Trip end date (optional)')} value={tripEndDate} onChange={(iso)=>{setTripEndDate(iso);const dual=iso?formatDualDate(iso,profile==='Kimia'?'jalaali':'gregorian',language):null;setTripDates(iso&&tripStartDate?formatDualDate(tripStartDate,profile==='Kimia'?'jalaali':'gregorian',language).primary+' '+tr('تا','to')+' '+dual!.primary:iso?dual!.primary+' · '+dual!.secondary:'')}} profile={profile} language={language} min={tripStartDate||undefined} allowClear accent="blue"/></div><input value={tripDates} onChange={e=>setTripDates(e.target.value)} placeholder={tr('بازه زمانی تقریبی یا توضیح تاریخ؛ مثلاً تابستان ۱۴۰۶','Approximate date range or note; e.g. summer 2027')}/><textarea value={tripChecklist} onChange={e=>setTripChecklist(e.target.value)} placeholder="وسایل چمدان؛ هر مورد در یک خط"/><textarea value={tripExperiences} onChange={e=>setTripExperiences(e.target.value)} placeholder="جاها و تجربه‌هایی که می‌خواهیم؛ هر مورد در یک خط"/><div className="shared-fields"><input type="number" min="0" value={tripBudget} onChange={e=>setTripBudget(e.target.value)} placeholder="برآورد هزینه"/><select value={tripCurrency} onChange={e=>setTripCurrency(e.target.value as 'تومان'|'CAD'|'USD')}><option>CAD</option><option>USD</option><option>تومان</option></select></div><button className="primary-button" disabled={!tripTitle.trim()||!tripDestination.trim()} onClick={()=>{const tasks=(s:string)=>s.split('\n').map(x=>x.trim()).filter(Boolean).map(text=>({id:crypto.randomUUID(),text,done:false}));setData(old=>({...old,trips:[{id:crypto.randomUUID(),title:tripTitle.trim(),destination:tripDestination.trim(),dateRange:tripDates.trim(),checklist:tasks(tripChecklist),experiences:tasks(tripExperiences),budget:Number(tripBudget)||0,currency:tripCurrency,completed:false,createdAt:new Date().toISOString()},...(old.trips??[])]}));setTripTitle('');setTripDestination('');setTripDates('');setTripStartDate('');setTripEndDate('');setTripChecklist('');setTripExperiences('');setTripBudget('')}}><Plus size={16}/> ثبت سفر</button></div>
@@ -2160,28 +2326,49 @@ export default function App() {
             All closed by default; tapping one opens only its panel. */}
         <div className="mailbox-grid" role="group" aria-label={tr('صندوق‌های نامه','Letter mailboxes')}>
           {([
-            { id:'kimia' as LetterMailbox, label:tr('صندوق کیمیا','Kimia’s mailbox'), heart:'🩷', sub:tr('نامه‌های کیمیا','Kimia’s letters'), count:letterMailboxCounts.kimia, unit:tr('نامه','letters'), badge:0 },
-            { id:'ramin' as LetterMailbox, label:tr('صندوق رامین','Ramin’s mailbox'), heart:'🩵', sub:tr('نامه‌های رامین','Ramin’s letters'), count:letterMailboxCounts.ramin, unit:tr('نامه','letters'), badge:0 },
-            { id:'future' as LetterMailbox, label:tr('صندوق آینده','Future mailbox'), heart:'🔒', sub:tr('تا روز موعود مهر و موم','Sealed until their day'), count:letterMailboxCounts.future, unit:tr('نامه','letters'), badge:0 },
-            { id:'longing' as LetterMailbox, label:tr('صندوق دلتنگی','Longing mailbox'), heart:'⭐', sub:tr('پاکت‌های مهرشده‌ی ما','Our sealed envelopes'), count:letterMailboxCounts.longing, unit:tr('پاکت','envelopes'), badge:sealedLongingForMe },
+            { id:'kimia' as LetterMailbox, label:tr('صندوق کیمیا','Kimia’s mailbox'), count:letterMailboxCounts.kimia, unit:tr('نامه','letters'), badge:0 },
+            { id:'ramin' as LetterMailbox, label:tr('صندوق رامین','Ramin’s mailbox'), count:letterMailboxCounts.ramin, unit:tr('نامه','letters'), badge:0 },
+            { id:'future' as LetterMailbox, label:tr('صندوق آینده','Future mailbox'), count:letterMailboxCounts.future, unit:tr('نامه','letters'), badge:0 },
+            { id:'longing' as LetterMailbox, label:tr('صندوق دلتنگی','Longing mailbox'), count:letterMailboxCounts.longing, unit:tr('پاکت','envelopes'), badge:sealedLongingForMe },
           ]).map(box=><button key={box.id} type="button" aria-expanded={openMailbox===box.id} className={'mailbox-card mailbox-'+box.id+(openMailbox===box.id?' is-open':'')} onClick={()=>{setOpenMailbox(current=>current===box.id?null:box.id);setOpenLetterId(null)}}>
             {box.badge>0&&<span className="mailbox-badge" aria-label={tr('پاکت مهرشده برای تو','Sealed envelope for you')}>⭐ {language==='fa'?toFaDigits(box.badge):box.badge}</span>}
-            <svg className="mailbox-visual" viewBox="0 0 72 54" aria-hidden="true" focusable="false">
-              <rect x="33" y="34" width="6" height="16" rx="2" className="mailbox-post"/>
-              <path d="M12 40V24a15 15 0 0 1 30 0v16z" className="mailbox-body"/>
-              <rect x="17" y="27" width="20" height="4.5" rx="2.25" className="mailbox-slot"/>
-              <path d="M42 14v14" className="mailbox-flag-pole"/>
-              <path d="M42 14h13l-3.5 4L55 22H42z" className="mailbox-flag"/>
-              <circle cx="27" cy="18" r="4.6" className="mailbox-seal"/>
-              <path d="M27 20.4c-2.6-1.7-3.4-2.9-3.4-4.1 0-.9.7-1.6 1.6-1.6.7 0 1.4.4 1.8 1 .4-.6 1.1-1 1.8-1 .9 0 1.6.7 1.6 1.6 0 1.2-.8 2.4-3.4 4.1z" className="mailbox-seal-heart"/>
+            <svg className="mailbox-visual" viewBox="0 0 64 64" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M16 50V31a16 13 0 0 1 32 0v19z" fill="#fff"/>
+              <path d="M16 35h32"/>
+              <rect x="25" y="40" width="14" height="4" rx="2" fill="currentColor" stroke="none"/>
+              <path d="M48 27V12"/>
+              <path d="M48 12h10l-3 4 3 4H48z" fill="currentColor"/>
+              <path d="M32 50v8"/>
+              <path d="M32 30c-2.2-2.4-5-3.6-5-6 0-1.7 1.3-2.8 2.8-2.8 1 0 1.8.6 2.2 1.4.4-.8 1.2-1.4 2.2-1.4 1.5 0 2.8 1.1 2.8 2.8 0 2.4-2.8 3.6-5 6z" fill="currentColor" stroke="none"/>
             </svg>
-            <strong className="mailbox-name">{box.label} <span aria-hidden="true">{box.heart}</span></strong>
-            <small className="mailbox-sub">{box.sub}</small>
+            <strong className="mailbox-name">{box.label}</strong>
             <span className="mailbox-count">{language==='fa'?toFaDigits(box.count):box.count} {box.unit}</span>
-            <span className="mailbox-open-hint">{openMailbox===box.id?tr('بستن ×','Close ×'):tr('برای باز کردن لمس کن','Tap to open')}</span>
           </button>)}
         </div>
         <button type="button" className="letter-compose-launch letter-compose-launch-top mailbox-compose" onClick={()=>{setLetterComposeMode(openMailbox==='future'?'future':'past');setLetterComposeOpen(true)}}><Feather size={19}/><span>{tr('نوشتن نامه‌ی جدید','Write a new letter')}</span><span className="compose-launch-heart" aria-hidden="true">💌</span></button>
+        <button type="button" className={'fal-launch'+(falOpen?' is-open':'')} aria-expanded={falOpen} aria-controls="fal-today-panel" onClick={()=>setFalOpen(open=>!open)}><span aria-hidden="true">🌙</span><span>{tr('فال امروز ما','Our daily fal')}</span><ChevronDown size={19} className="fal-launch-chevron" aria-hidden="true"/></button>
+        {/* 1.0.356.0 «فال امروز ما» — gold card behind its own button
+            (Kimiya: «یه دکمه مثل نوشتن نامه جدید بشه»); the day's poem
+            is recorded here with its date, never inside letters. */}
+        {falOpen&&<section id="fal-today-panel" className="fal-today-card" aria-label={tr('فال امروز ما','Our daily fal')}>
+          <div className="fal-today-head">
+            <h4>🌙 {tr('فال امروز ما','Our daily fal')}</h4>
+            <small>{jalaliDateLabel(falTodayKey)} · {dateLabel(falTodayKey,language)}</small>
+          </div>
+          <div className="fal-today-poem" dir={language==='fa'?'rtl':'ltr'}>{((language==='fa'?(falTodayRecord?.poemFa??HAFEZ_FALS[quoteIndex].fa):(falTodayRecord?.poemEn??HAFEZ_FALS[quoteIndex].en))).split('\n').map((line,i)=><span key={i}>{line}</span>)}</div>
+          <p className="fal-today-reflection" dir={language==='fa'?'rtl':'ltr'}>{language==='fa'?(falTodayRecord?.reflectionFa??HAFEZ_FALS[quoteIndex].reflectionFa):(falTodayRecord?.reflectionEn??HAFEZ_FALS[quoteIndex].reflectionEn)}</p>
+          <button type="button" className="fal-record-button" onClick={recordTodayFal} disabled={!!falTodayRecord}>{falTodayRecord?<><Check size={16}/>{tr('شعر امروز با تاریخش ثبت شد','Today’s poem is recorded with its date')}</>:<><BookHeart size={16}/>{tr('ثبت شعر امروز با تاریخ','Record today’s poem with its date')}</>}</button>
+          <p className="fal-today-note">{tr('شعر هر روز با تاریخش همین‌جا می‌ماند؛ داخل نامه‌ها نمی‌رود 🤍','Each day’s poem stays here with its date; it never goes inside letters 🤍')}</p>
+          {falHistory.length>0&&<div className="fal-history">
+            <h5>{tr('فال روزهای گذشته','Past days’ fals')}</h5>
+            {falHistory.map(record=><details key={record.id} className="fal-history-item">
+              <summary><span>🌙 {jalaliDateLabel(record.date)}</span><small>{(language==='fa'?record.poemFa:(record.poemEn??record.poemFa)).split('\n')[0]}</small></summary>
+              <div className="fal-history-poem" dir={language==='fa'?'rtl':'ltr'}>{(language==='fa'?record.poemFa:(record.poemEn??record.poemFa)).split('\n').map((line,i)=><span key={i}>{line}</span>)}</div>
+              {(language==='fa'?record.reflectionFa:record.reflectionEn)&&<p className="fal-history-reflection">{language==='fa'?record.reflectionFa:record.reflectionEn}</p>}
+              <small className="fal-history-date">{dateLabel(record.date,language)}</small>
+            </details>)}
+          </div>}
+        </section>}
         {openMailbox&&<div className={'mailbox-panel mailbox-panel-'+openMailbox}>
           <div className="mailbox-panel-head">
             <h4>{openMailbox==='kimia'?tr('صندوق کیمیا 🩷','Kimia’s mailbox 🩷'):openMailbox==='ramin'?tr('صندوق رامین 🩵','Ramin’s mailbox 🩵'):openMailbox==='future'?tr('صندوق آینده 🔒','Future mailbox 🔒'):tr('صندوق دلتنگی ⭐','Longing mailbox ⭐')}</h4>
@@ -2223,34 +2410,12 @@ export default function App() {
                         <div className="letter-sheet-footer"><div className="letter-sheet-signoff"><span className="letter-signoff-inner"><span className="letter-signoff-phrase">{((item.signature?.trim()==='با تمام عشقم'||!item.signature?.trim())?tr('برای تو، با تمام عشقم','For you, with all my love'):item.signature.trim())}</span><b className="letter-signoff-hand">{author==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin')}</b></span></div></div>
                       </div>
                     </div>}
-                    <div className="letter-row-footer"><button className="icon-delete" aria-label={tr('حذف نامه','Delete letter')} onClick={()=>{if(window.confirm(tr('این نامه حذف شود؟','Delete this letter?')))setData(old=>({...old,letters:(old.letters??[]).filter(x=>x.id!==item.id),timeCapsules:(old.timeCapsules??[]).filter(x=>x.id!==item.id)}))}}><Trash2 size={15}/><span>{tr('حذف نامه','Delete letter')}</span></button></div>
+                    <div className="letter-row-footer"><OverflowMenu id={'letter-'+item.id} label={tr('گزینه‌های این نامه','Letter options')} wrapClassName="letter-menu" buttonClassName="letter-menu-button" iconSize={16}>{(close)=><button type="button" role="menuitem" className="danger" onClick={()=>{close();if(window.confirm(tr('این نامه حذف شود؟','Delete this letter?')))setData(old=>({...old,letters:(old.letters??[]).filter(x=>x.id!==item.id),timeCapsules:(old.timeCapsules??[]).filter(x=>x.id!==item.id)}))}}><Trash2 size={15}/>{tr('حذف نامه','Delete letter')}</button>}</OverflowMenu></div>
                   </article>
                 })}</div>:<div className="letter-empty mailbox-empty"><img src={ENVELOPE_EVERYDAY} alt="" loading="lazy"/><p className="muted">{openMailbox==='future'?tr('هنوز نامه‌ای برای آینده مهر نشده؛ با دکمه‌ی نوشتن نامه‌ی جدید، یکی برای روز موعود بنویس 🔒','No future letter sealed yet; write one for its day 🔒'):tr('این صندوق هنوز خالی است؛ اولین پاکت عاشقانه را بسازید 💌','This mailbox is still empty; create the first love letter 💌')}</p></div>
               })()}
             </div>}
         </div>}
-        {/* 1.0.354.0 «فال امروز ما» — its own gold section below the
-            mailboxes; the day's poem is recorded here with its date and
-            never goes inside letters. */}
-        <section className="fal-today-card" aria-label={tr('فال امروز ما','Our daily fal')}>
-          <div className="fal-today-head">
-            <h4>🌙 {tr('فال امروز ما','Our daily fal')}</h4>
-            <small>{jalaliDateLabel(falTodayKey)} · {dateLabel(falTodayKey,language)}</small>
-          </div>
-          <div className="fal-today-poem" dir={language==='fa'?'rtl':'ltr'}>{((language==='fa'?(falTodayRecord?.poemFa??HAFEZ_FALS[quoteIndex].fa):(falTodayRecord?.poemEn??HAFEZ_FALS[quoteIndex].en))).split('\n').map((line,i)=><span key={i}>{line}</span>)}</div>
-          <p className="fal-today-reflection" dir={language==='fa'?'rtl':'ltr'}>{language==='fa'?(falTodayRecord?.reflectionFa??HAFEZ_FALS[quoteIndex].reflectionFa):(falTodayRecord?.reflectionEn??HAFEZ_FALS[quoteIndex].reflectionEn)}</p>
-          <button type="button" className="fal-record-button" onClick={recordTodayFal} disabled={!!falTodayRecord}>{falTodayRecord?<><Check size={16}/>{tr('شعر امروز با تاریخش ثبت شد','Today’s poem is recorded with its date')}</>:<><BookHeart size={16}/>{tr('ثبت شعر امروز با تاریخ','Record today’s poem with its date')}</>}</button>
-          <p className="fal-today-note">{tr('شعر هر روز با تاریخش همین‌جا می‌ماند؛ داخل نامه‌ها نمی‌رود 🤍','Each day’s poem stays here with its date; it never goes inside letters 🤍')}</p>
-          {falHistory.length>0&&<div className="fal-history">
-            <h5>{tr('فال روزهای گذشته','Past days’ fals')}</h5>
-            {falHistory.map(record=><details key={record.id} className="fal-history-item">
-              <summary><span>🌙 {jalaliDateLabel(record.date)}</span><small>{(language==='fa'?record.poemFa:(record.poemEn??record.poemFa)).split('\n')[0]}</small></summary>
-              <div className="fal-history-poem" dir={language==='fa'?'rtl':'ltr'}>{(language==='fa'?record.poemFa:(record.poemEn??record.poemFa)).split('\n').map((line,i)=><span key={i}>{line}</span>)}</div>
-              {(language==='fa'?record.reflectionFa:record.reflectionEn)&&<p className="fal-history-reflection">{language==='fa'?record.reflectionFa:record.reflectionEn}</p>}
-              <small className="fal-history-date">{dateLabel(record.date,language)}</small>
-            </details>)}
-          </div>}
-        </section>
         {letterComposeOpen&&<div className="letter-compose-overlay" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)setLetterComposeOpen(false)}}><section className="letter-compose-sheet" role="dialog" aria-modal="true" aria-labelledby="letter-compose-title" dir={language==='fa'?'rtl':'ltr'}>
           <div className="letter-compose-sheet-head"><div><span className="eyebrow">{tr('یک حرفِ ماندنی','A NOTE TO KEEP')}</span><h4 id="letter-compose-title">{tr('نامه‌ی تازه برای عشق من','A new letter for my love')}</h4></div><button type="button" className="letter-compose-close" onClick={()=>setLetterComposeOpen(false)} aria-label={tr('بستن','Close')}><X size={19}/></button></div>
           <div className="letter-compose">
@@ -2303,7 +2468,7 @@ export default function App() {
       <SharedBudgets data={data} profile={profile} language={language} update={setData}/>
       <div className="account-manual-form"><h4>{tr('ثبت هزینه جدید','Add an expense')}</h4><input value={accountTitle} onChange={e=>setAccountTitle(e.target.value)} placeholder={tr('عنوان هزینه','Expense title')}/><div className="shared-fields"><input type="number" min="0" value={accountAmount} onChange={e=>setAccountAmount(e.target.value)} placeholder={tr('مبلغ واقعی','Actual amount')}/><select value={accountCurrency} onChange={e=>setAccountCurrency(e.target.value as typeof accountCurrency)}><option>CAD</option><option>USD</option><option>تومان</option></select></div><div className="shared-fields account-date-fields"><DualDatePicker label={tr('تاریخ هزینه','Expense date')} value={accountDate} onChange={setAccountDate} profile={profile} language={language} accent="green"/><input value={accountNote} onChange={e=>setAccountNote(e.target.value)} placeholder={tr('یادداشت (اختیاری)','Note (optional)')}/></div><button className="primary-button" disabled={!accountTitle.trim()||!(Number(accountAmount)>0)} onClick={()=>{transferExpense({title:accountTitle.trim(),amount:Number(accountAmount),currency:accountCurrency,date:accountDate,note:accountNote.trim(),sourceType:'manual',sourceId:crypto.randomUUID(),sourceLabel:tr('ثبت دستی','Manual entry')});setAccountTitle('');setAccountAmount('');setAccountNote('')}}><Plus size={16}/> {tr('افزودن هزینه','Add expense')}</button></div>
       <div className="account-ledger-summary"><strong>{tr('هزینه‌های ثبت‌شده','Recorded expenses')}</strong><span>{(data.accountExpenses??[]).length} {tr('مورد','entries')}</span></div>
-      <div className="account-ledger-list">{(data.accountExpenses??[]).slice().sort((a,b)=>String(b.date??'').localeCompare(String(a.date??''))||String(b.createdAt??'').localeCompare(String(a.createdAt??''))).map(expense=><article className="account-expense-card" key={expense.id}><div className="account-expense-main"><strong>{expense.title}</strong><small>{dateLabel(expense.date,language)} · <span className="account-source-chip">{expense.sourceLabel}</span></small>{expense.note&&<p>{expense.note}</p>}</div><b>{expense.amount.toLocaleString()} {expense.currency}</b><button className="icon-delete" aria-label={tr('حذف هزینه','Delete expense')} onClick={()=>{if(!window.confirm(tr('این هزینه از حساب مشترک حذف شود؟','Remove this expense from the shared account?')))return;setData(old=>({...old,accountExpenses:(old.accountExpenses??[]).filter(x=>x.id!==expense.id)}))}}><Trash2 size={15}/></button></article>)}</div>
+      <div className="account-ledger-list">{(data.accountExpenses??[]).slice().sort((a,b)=>String(b.date??'').localeCompare(String(a.date??''))||String(b.createdAt??'').localeCompare(String(a.createdAt??''))).map(expense=><article className="account-expense-card" key={expense.id}><div className="account-expense-main"><strong>{expense.title}</strong><small>{dateLabel(expense.date,language)} · <span className="account-source-chip">{expense.sourceLabel}</span></small>{expense.note&&<p>{expense.note}</p>}</div><b>{expense.amount.toLocaleString()} {expense.currency}</b><OverflowMenu id={'expense-'+expense.id} label={tr('گزینه‌های این هزینه','Expense options')} wrapClassName="shared-item-menu" buttonClassName="shared-item-menu-button" iconSize={16}>{(close)=><button type="button" role="menuitem" className="danger" onClick={()=>{close();if(!window.confirm(tr('این هزینه از حساب مشترک حذف شود؟','Remove this expense from the shared account?')))return;setData(old=>({...old,accountExpenses:(old.accountExpenses??[]).filter(x=>x.id!==expense.id)}))}}><Trash2 size={15}/>{tr('حذف هزینه','Delete expense')}</button>}</OverflowMenu></article>)}</div>
       {(data.accountExpenses??[]).length===0&&<div className="empty-state"><Wallet size={30}/><strong>{tr('هنوز هزینه‌ای ثبت نشده','No expenses yet')}</strong><span>{tr('می‌توانی هزینه را مستقیم وارد کنی یا از سبد خرید و سفرها به حساب منتقل کنی.','Add an expense here or transfer it from shopping and trips.')}</span></div>}
       <p className="account-ledger-footnote">{tr('هر خرید یا مورد سفر با شناسه منبع یکتا ثبت می‌شود؛ انتقال دوباره همان مورد، هزینه تکراری ایجاد نمی‌کند. حذف از این صفحه فقط رکورد حساب را حذف می‌کند و آیتم اصلی در سبد یا سفر باقی می‌ماند.','Each source item can be transferred only once. Deleting an account entry leaves the original shopping/trip item intact.')}</p>
     </section>}

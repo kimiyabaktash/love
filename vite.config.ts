@@ -10,7 +10,7 @@ import react from '@vitejs/plugin-react'
 // strips the query and stores the shell under the canonical URL.
 // Keep in sync with APP_VERSION in src/version.ts; verify-pwa.py fails
 // the build if the HTML asset query and version.json disagree.
-const appVersion = '1.0.355.0'
+const appVersion = '1.0.356.0'
 
 export default defineConfig({
   plugins: [

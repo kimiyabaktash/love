@@ -65,7 +65,8 @@
 .period-selected-status small{color:#9d4a6d;font-size:11px;font-weight:700;line-height:1.7}
 .period-selected-status strong{color:#831843;font-size:15px;line-height:1.7}
 .period-selected-status p{margin:1px 0 0!important;color:#7c4a63;font-size:12px;line-height:1.8!important}
-.period-phase-map{border:1px solid #fbcfe8;border-radius:16px;background:rgba(255,255,255,.72);padding:12px}
+/* 1.0.356.0 — Kimiya: pale pink card behind the cycle bar, not white */
+.period-phase-map{border:1.5px solid #f9a8d4;border-radius:16px;background:linear-gradient(150deg,#fff5f9,#ffe4f0);padding:12px}
 .period-phase-bar{position:relative;display:flex;height:15px;border-radius:99px;overflow:visible;background:#ffe4f1;box-shadow:inset 0 0 0 1px rgba(190,120,180,.45)}
 .period-phase-segment{display:block;height:100%;min-width:0}
 .period-phase-segment.period{background:linear-gradient(90deg,#f472b6,#ec4899);border-radius:99px 0 0 99px}

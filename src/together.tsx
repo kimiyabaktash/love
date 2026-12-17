@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import type { LocalState, LongingEnvelope } from './types'
+import OverflowMenu from './OverflowMenu.js'
+import { Trash2 } from 'lucide-react'
 
 // 1.0.347.0 — held proposals 12, 13 (11 «کنار هم، حتی در سکوت» was
 // removed in 1.0.348.0 at Kimiya's request; old silentMoments records are
@@ -20,9 +22,6 @@ const partnerOf = (p: Person): Person => p === 'Kimia' ? 'Ramin' : 'Kimia'
 const nameOf = (p: Person, fa: boolean) => p === 'Kimia' ? (fa ? 'کیمیا' : 'Kimia') : (fa ? 'رامین' : 'Ramin')
 const heartOf = (p: Person) => p === 'Kimia' ? '🩷' : '🩵'
 const whenText = (iso: string, fa: boolean) => new Intl.DateTimeFormat(fa ? 'fa-IR' : 'en-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(iso))
-
-export const openedEnvelopeStars = (envelopes: LongingEnvelope[] | undefined) =>
-  (envelopes ?? []).filter(e => e.openedAt).slice().sort((a, b) => (a.openedAt ?? '').localeCompare(b.openedAt ?? ''))
 
 export function LongingEnvelopes({ data, profile, language, update }: Props) {
   const fa = language === 'fa'
@@ -79,13 +78,13 @@ export function LongingEnvelopes({ data, profile, language, update }: Props) {
             </button>
             {expanded && <><p className="tg-envelope-body">{e.body}</p>
               <small className="tg-envelope-star">⭐ {tr('ستاره‌اش در آسمان عشق است', 'Its star is in the Sky of Love')}</small>
-              {mine && <button type="button" className="tg-mini danger" onClick={() => remove(e)}>{tr('حذف', 'Delete')}</button>}</>}
+              {mine && <OverflowMenu id={'envelope-' + e.id} label={tr('گزینه‌های این پاکت', 'Envelope options')} wrapClassName="tg-menu" buttonClassName="tg-menu-button" iconSize={16}>{(close) => <button type="button" role="menuitem" className="danger" onClick={() => { close(); remove(e) }}><Trash2 size={15} />{tr('حذف', 'Delete')}</button>}</OverflowMenu>}</>}
           </article>
           return <article key={e.id} className={'tg-envelope tg-envelope-sealed ' + (e.author === 'Kimia' ? 'is-kimia' : 'is-ramin')}>
             <div className="tg-envelope-head">
               <span aria-hidden="true">✉️</span>
               <div><b>{e.title}</b><small>{heartOf(e.author)} {tr('از', 'From')} {nameOf(e.author, fa)} · {whenText(e.createdAt, fa)}</small></div>
-              {mine && <button type="button" className="tg-mini danger" onClick={() => remove(e)}>{tr('حذف', 'Delete')}</button>}
+              {mine && <OverflowMenu id={'envelope-' + e.id} label={tr('گزینه‌های این پاکت', 'Envelope options')} wrapClassName="tg-menu" buttonClassName="tg-menu-button" iconSize={16}>{(close) => <button type="button" role="menuitem" className="danger" onClick={() => { close(); remove(e) }}><Trash2 size={15} />{tr('حذف', 'Delete')}</button>}</OverflowMenu>}
             </div>
             {mine
               ? <p className="tg-sealed-note">{tr('مهر شده، منتظر باز شدن 💌', 'Sealed, waiting to be opened 💌')}</p>

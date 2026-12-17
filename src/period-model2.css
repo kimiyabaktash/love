@@ -51,3 +51,8 @@
 .cycle-history-direct-edit{margin-top:9px;min-height:40px;justify-content:center;font-weight:800}
 .cycle-history-edit{scroll-margin-bottom:200px;scroll-margin-top:90px}
 :root[data-theme="dark"] .period-repair-card{background:linear-gradient(140deg,rgba(70,32,52,.94),rgba(58,36,48,.94));color:#fdf2f8;border-color:#db2777}
+
+/* 1.0.356.0 ovulation = small green SVG heart in all calendars/legends */
+.ovulation-heart{flex:none;display:inline-block;vertical-align:-1px}
+.calendar-day-dots .ovulation-heart{margin-bottom:-1px}
+.calendar-legend .ovulation-heart,.period-phase-legend .ovulation-heart{vertical-align:-1px}

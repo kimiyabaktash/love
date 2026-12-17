@@ -38,8 +38,8 @@ assert.ok(skyLove.includes("['clock', '🕐', tr('ساعت ما'"), 'ساعت م
 assert.ok(skyLove.indexOf("skyTab === 'clock'") < skyLove.indexOf('<TimeConvertCard'), 'clock card inside ساعت ما')
 assert.ok(skyLove.indexOf('<TimeConvertCard') < skyLove.indexOf("skyTab === 'weather'"), 'clock not inside ساعت و هوا')
 assert.ok(!skyLove.includes('<TonightSky'), 'blue آسمان امشب card removed')
-assert.ok(skyLove.includes('sky-longing-stars') && skyLove.includes('ستاره‌های پاکت‌های دلتنگی ما'), 'longing stars in moon card')
-assert.ok(skyLove.indexOf('sky-moon-card') < skyLove.indexOf('sky-longing-stars'), 'stars inside ماه و ستاره‌های ما')
+// 1.0.356.0: Kimiya removed the longing-envelope stars list from the moon card.
+assert.ok(!skyLove.includes('sky-longing-stars') && !skyLove.includes('ستاره‌های پاکت‌های دلتنگی ما'), 'longing stars section removed from moon card')
 assert.doesNotMatch(skyLove, /skyTab === 'moon'|\['moon',/)
 assert.match(skyLove, /saved === 'moon'\) return 'sun'/)
 assert.equal((skyLove.match(/sky-moon-card/g) || []).length, 1)
@@ -69,7 +69,7 @@ const on = norm.normalizeState({ moods: [], dreams: [], memories: [], careShare:
 assert.deepEqual(on.careShare.ovulationWindows, [{ start: '2026-12-20', end: '2026-12-23' }])
 // Ramin's visibility depends only on the new consent, never on cycle/history.
 assert.match(app, /ovulationVisible = profile === 'Kimia' \? showOvulation : !!data\.careShare\?\.shareOvulation/)
-assert.match(app, /نمایش تخمک‌گذاری به رامین 💚/)
+assert.match(app, /نمایش تخمک‌گذاری به رامین/)
 assert.match(app, /if \(!next\.shareOvulation\) next\.ovulationWindows = undefined/)
 
 // 15: the full form lives once, inside «حال دل ما»; period keeps a link card.
@@ -210,7 +210,6 @@ const envelopes = [
   { id: 'e1', title: 'بسته', body: 'متن پنهان', author: 'Kimia', createdAt: '2026-12-17T10:00:00.000Z' },
   { id: 'e2', title: 'بازشده', body: 'متن', author: 'Ramin', createdAt: '2026-12-16T10:00:00.000Z', openedAt: '2026-12-17T09:00:00.000Z', openedBy: 'Kimia' },
 ]
-assert.deepEqual(tg.openedEnvelopeStars(envelopes).map(e => e.id), ['e2'])
 const tgSource = readFileSync('src/together.tsx', 'utf8')
 // 1.0.354.0 compact صندوق دلتنگی: sealed body renders only after opening
 // (expanded opened line), sent packet shows the sealed-waiting line, and
@@ -222,7 +221,7 @@ assert.doesNotMatch(tgSource, /TonightSky|tg-tonight/)
 assert.match(app, /<LongingEnvelopes data=\{data\}/)
 const skySource = readFileSync('src/SkyLove.tsx', 'utf8')
 assert.doesNotMatch(skySource, /TonightSky/)
-assert.match(skySource, /openedEnvelopeStars\(data\.longingEnvelopes\)/)
+assert.doesNotMatch(skySource, /openedEnvelopeStars|sky-longing-stars/)
 // 1.0.355.0 piggy: clean inline SVG, heart on coin, no plus/cross, no emoji.
 const sb355 = readFileSync('src/shared-budgets.tsx', 'utf8')
 assert.match(sb355, /sb-piggy-icon/)

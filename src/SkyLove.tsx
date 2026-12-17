@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import SectionArt from './SectionArt'
 import type { LocalState } from './types'
-import { openedEnvelopeStars } from './together'
 import TimeConvertCard from './time-convert'
 import { AURORA_LABEL_EN, AURORA_LABEL_FA, KP_URL, Starfield, auroraLevel, nextMeteorShower, parseKp, visibleConstellations, type KpReading } from './night-sky'
 import { loadWeatherArt } from './weather-assets'
@@ -113,7 +112,7 @@ export function SkyHomeCard({ language, onOpen }: { language: 'fa' | 'en'; onOpe
   )
 }
 
-export default function SkyLove({ language, profile, data }: Props) {
+export default function SkyLove({ language, profile }: Props) {
   const fa = language === 'fa'
   const tr = (a: string, b: string) => fa ? a : b
   const [cities, setCities] = useState<[SkyCity, SkyCity]>(() => load('us-sky-cities', DEFAULT_CITIES))
@@ -203,11 +202,6 @@ export default function SkyLove({ language, profile, data }: Props) {
 
   useWeatherArt(cities.map((city, i) => artKeyOf(weathers[i].weather, dayPhase(times[i], minutesOfDayIn(city.tz, now)))))
   const clock = (tz: string) => new Intl.DateTimeFormat(fa ? 'fa-IR' : 'en-CA', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: tz }).format(now)
-  const dateLine = (tz: string) => {
-    const persian = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: tz }).format(now)
-    const greg = new Intl.DateTimeFormat(fa ? 'fa-IR-u-ca-gregory' : 'en-CA', { day: 'numeric', month: 'long', year: 'numeric', timeZone: tz }).format(now)
-    return persian + ' · ' + greg
-  }
   const project = (city: SkyCity) => { const pt = mapProject(city.lat, city.lon); return { x: pt.x / 360 * 100, y: pt.y / 145 * 100 } }
   // Pins keep a safe margin inside the frame: the heart is centred on the
   // city point and clamped away from every edge, and its label flips above
@@ -302,8 +296,6 @@ export default function SkyLove({ language, profile, data }: Props) {
                 <span>{i === 0 ? '🩷' : '🩵'} {fa ? city.nameFa : city.nameEn} <span aria-hidden="true">{DAY_PHASE_ICON[dayPhase(t, minutesOfDayIn(city.tz, now))]}{dayPhase(t, minutesOfDayIn(city.tz, now)) === 'night' ? '⭐' : ''}</span></span>
                 <button type="button" className="sky-change-city" onClick={() => openCitySearch(i as 0 | 1)}>{tr('تغییر شهر', 'Change city')}</button>
               </header>
-              <div className="sky-clock">{clock(city.tz)}</div>
-              <div className="sky-date">{dateLine(city.tz)}</div>
               {w.weather ? <>
                 <div className="sky-weather-now">
                   <span className="sky-weather-icon" aria-hidden="true">{weatherLabel(w.weather.code, fa).icon}</span>
@@ -592,14 +584,6 @@ export default function SkyLove({ language, profile, data }: Props) {
                 : tr('امروز در این شهر غروب ماه نداریم', 'No moonset today in this city')}</span>
             </div>
           })}
-        </div>
-        {/* 1.0.355.0 — ستاره‌های پاکت‌های دلتنگی ما, moved here from the
-            removed blue card; packet data untouched, readable light text. */}
-        <div className="sky-night-section sky-longing-stars">
-          <h5>⭐ {tr('ستاره‌های پاکت‌های دلتنگی ما', 'Stars from our longing envelopes')} ({faNum(openedEnvelopeStars(data.longingEnvelopes).length, fa)})</h5>
-          {openedEnvelopeStars(data.longingEnvelopes).length > 0
-            ? <ul>{openedEnvelopeStars(data.longingEnvelopes).slice(-6).map(star => <li key={star.id}>⭐ {star.title} <small>· {new Intl.DateTimeFormat(fa ? 'fa-IR' : 'en-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(star.openedAt!))}</small></li>)}</ul>
-            : <p>{tr('وقتی یک پاکت دلتنگی باز شود، ستاره‌اش همین‌جا در آسمان‌مان روشن می‌شود ⭐', 'When a longing envelope is opened, its star lights up here in our sky ⭐')}</p>}
         </div>
         <p className="sky-love-line">{tr('هر جا که باشیم، امشب هر دو زیر همین ماهیم؛ ماه تو، ماه من 💗', 'Wherever we are, tonight we share the same moon 💗')}</p>
         <p className="sky-note">{tr('فاز و طلوع و غروب ماه روی خود گوشی و با مرکز تقریبی شهر حساب می‌شود و ممکن است چند دقیقه با جدول‌های رسمی فرق داشته باشد.', 'Moon phase and moonrise/moonset are calculated on this phone from the approximate city centre and may differ by a few minutes from official tables.')}</p>

@@ -99,7 +99,7 @@ const homeStart = app.indexOf('home-mood-compact')
 const homeEnd = app.indexOf('home-album-preview', homeStart)
 const homeCard = app.slice(homeStart, homeEnd)
 assert.ok(homeStart > 0 && homeEnd > homeStart, 'compact home mood card exists')
-for (const needle of ['حال دل ما','امتیاز مشترک امروز','موج این هفته','حالم رو ثبت کنم','home-mood-wave-kimia','home-mood-wave-ramin','moodLabelsOf(record)','relativeActivityTime(record.createdAt','setMoodTab(\'mine\')','setMoodTab(\'relationship\')']) {
+for (const needle of ['حال دل ما','امتیاز مشترک امروز','موج این هفته','حالم رو ثبت کنم','home-mood-wave-kimia','home-mood-wave-ramin','moodLabelsOf(record)','relativeActivityTime(record.createdAt','care-log-home']) {
   assert.ok(homeCard.includes(needle), 'home mood card includes ' + needle)
 }
 assert.ok(!homeCard.includes('توضیح محاسبه') && !homeCard.includes('relationship-trend'), 'home card has no big chart or calculation explanation')

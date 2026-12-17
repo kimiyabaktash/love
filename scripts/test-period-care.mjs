@@ -18,12 +18,13 @@ const care = await import(pathToFileURL(bundle).href)
 const appSource = readFileSync('src/App.tsx', 'utf8')
 const careSource = readFileSync('src/care-support.ts', 'utf8')
 
-// Suggestions start closed for both feelings and energizers; manual fields are
-// rendered before the conditional suggestion panels.
-assert.match(appSource, /useState\(false\)[\s\S]*showFeelingSuggestions|showFeelingSuggestions, setShowFeelingSuggestions\] = useState\(false\)/)
-assert.match(appSource, /showHelpSuggestions, setShowHelpSuggestions\] = useState\(false\)/)
-assert.ok(appSource.indexOf('حست را بنویس…') < appSource.indexOf('care-feeling-suggestions'))
-assert.ok(appSource.indexOf('چه چیزی انرژی‌ات می‌دهد؟') < appSource.indexOf('care-help-suggestions'))
+// 1.0.356.0 unified «حال دل ما»: feelings are chosen with stickers behind
+// a button (Kimiya: «یه دکمه باشه میزنیم روش این باز بشه بجای پیشنهاد ها»);
+// no «پیشنهادها» panels or free-text mood input remain.
+assert.ok(!appSource.includes('showFeelingSuggestions') && !appSource.includes('showHelpSuggestions'))
+assert.ok(!appSource.includes('پیشنهادها'))
+assert.ok(appSource.includes('انتخاب حس با استیکر') && appSource.includes('mood-sticker-panel'))
+assert.ok(!appSource.includes('حست را بنویس…'))
 // Extra explanatory copy stays out of the period section; selected
 // suggestions are removable chips, not long summary sentences.
 for (const removed of [
@@ -42,17 +43,15 @@ for (const removed of [
 ]) assert.ok(!appSource.includes(removed), `extra period copy removed: ${removed}`)
 assert.match(appSource, /care-selected-chips/)
 assert.match(appSource, /care-selected-chip/)
-assert.match(appSource, /toggleSuggestion\(old\.feelings,f\)/)
-assert.match(appSource, /toggleSuggestion\(old\.helps,f\)/)
+assert.match(appSource, /toggleSuggestion\(old,value\)/)
+assert.match(appSource, /toggleSuggestion\(old,f\)/)
 assert.match(appSource, /فقط فاز امروز؛ تاریخ‌ها روی گوشی تو می‌ماند/)
 assert.match(appSource, /عددها تخمینی و بر اساس ثبت‌های توست/)
 const periodCss = readFileSync('src/period-care-v2.css', 'utf8')
 assert.match(periodCss, /\.care-selected-chip\{/)
 assert.match(periodCss, /padding-bottom:192px/)
 assert.match(periodCss, /scroll-margin-bottom:190px/)
-assert.match(appSource, /✨ \{tr\('پیشنهادها','Suggestions'\)\}/)
-assert.match(appSource, /aria-expanded=\{showFeelingSuggestions\}/)
-assert.match(appSource, /aria-expanded=\{showHelpSuggestions\}/)
+assert.match(appSource, /aria-expanded=\{stickerPanelOpen\}/)
 
 // Manual text and selected suggestions coexist in the saved/shared log shape.
 let feelings = care.toggleSuggestion([], 'خسته‌ام')
@@ -61,8 +60,7 @@ feelings = care.toggleSuggestion(feelings, 'خسته‌ام')
 assert.deepEqual(feelings, ['دلتنگم'])
 assert.match(careSource, /careLogFeelings[\s\S]*customFeeling/)
 assert.match(careSource, /careLogHelps[\s\S]*customHelp/)
-assert.match(appSource, /careLogFeelings\(careLogLocal\)/)
-assert.match(appSource, /careLogHelps\(careLogLocal\)/)
+assert.match(appSource, /unifiedFieldsFromCareLog\(careLogLocal\)/)
 
 // One combined entry section with two clear paths replaces the separate
 // actual-start and manual-period accordions.
@@ -197,9 +195,10 @@ assert.match(appSource, /setPeriodUndo\(previousCycles\)/)
 assert.match(appSource, /undoActualStart/)
 assert.match(appSource, /period-phase-under-calendar/)
 assert.ok(appSource.indexOf('period-phase-under-calendar') < appSource.indexOf("calendarTab==='period' && <div"))
-assert.match(appSource, /نمایش تخمک‌گذاری 💚/)
+assert.match(appSource, /نمایش تخمک‌گذاری/)
+assert.ok(!appSource.includes('تخمک‌گذاری 💚') && appSource.includes('OvulationHeart'), 'ovulation label without emoji, SVG heart marker')
 assert.match(appSource, /cycle-ovulation-day/)
-assert.match(appSource, /dot-ovulation/)
+assert.ok(!appSource.includes('dot-ovulation') && !appSource.includes('legend-ovulation'), 'no green ovulation dot anywhere')
 // Ramin sees ovulation only under its own separate consent (1.0.345).
 assert.match(appSource, /ovulationVisible = profile === 'Kimia' \? showOvulation : !!data\.careShare\?\.shareOvulation/) // 1.0.345: separate ovulation consent for Ramin
 // The gentle card carries the کنارتم text, never an empty pink card.
@@ -212,6 +211,7 @@ assert.match(model2Css, /cycle-date-fields\{display:grid!important;grid-template
 // normal days white since 1.0.350.0 at Kimiya's request, legend dot too.
 assert.match(periodCss, /period-phase-segment\.period\{background:linear-gradient\(90deg,#f472b6,#ec4899\)/)
 assert.match(periodCss, /period-phase-segment\.calm\{background:#ffffff/)
+assert.match(periodCss, /\.period-phase-map\{border:1\.5px solid #f9a8d4;border-radius:16px;background:linear-gradient\(150deg,#fff5f9,#ffe4f0\)/, 'cycle bar card pale pink, not white')
 assert.doesNotMatch(periodCss, /period-phase-segment\.calm\{background:linear-gradient/)
 assert.match(periodCss, /legend-calm\{background:#ffffff;border:1px solid/)
 assert.match(periodCss, /period-phase-segment\.pms\{background:linear-gradient\(90deg,#c4b5fd,#a78bfa\)/)
@@ -249,7 +249,12 @@ assert.deepEqual(withAccidental.filter((cycle) => cycle.id !== 'accidental'), re
 assert.match(appSource, /period-repair-card/)
 assert.match(appSource, /حذف شروع اشتباهی امروز/)
 assert.match(appSource, /اصلاح تاریخ‌های این دوره/)
-assert.match(appSource, /cycle-history-direct-edit/)
+assert.ok(!appSource.includes('cycle-history-direct-edit'), 'cycle edit only inside ⋮ menu')
 assert.match(appSource, /scrollIntoView/)
 assert.match(appSource, /forecastAfterLatest/)
+// 1.0.356.0 editable gentle ideas + no period closed-app notification UI.
+assert.ok(appSource.includes('renderCareIdeas') && appSource.includes('care-ideas-menu') && appSource.includes('افزودن ایده') && appSource.includes('بازگرداندن ایده‌های پیش‌فرض'), 'care ideas editable via ⋮')
+assert.ok(!appSource.includes('enableCareNotifications') && !appSource.includes('فعال کردن اعلان کنارتم') && !appSource.includes('اعلان با اپ بسته'), 'no period notification button/explanation')
+assert.ok(appSource.includes('renderSupportMessages') && appSource.includes("careShare.phase === 'pms'") && appSource.includes('SUPPORT_MESSAGE_PRESETS'), 'PMS support messages, consent-gated')
+assert.ok(appSource.includes('supportMessages') && appSource.includes('پیام حمایتی برای کیمیا'), 'support messages synced records in حال دل ما')
 console.log('period repair tests passed')

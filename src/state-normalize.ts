@@ -1,6 +1,8 @@
 import type { LocalState, PeriodCycle } from './types'
 import { albumCoverOf } from './album-covers.js'
 import { migrateFalLetters } from './fal-records.js'
+import { energyLabelOfLevel, energyLevelOfLabel } from './mood-unified.js'
+import { DEFAULT_CARE_IDEAS } from './care-support.js'
 
 // Legacy / synced / restored records can contain almost any shape (numbers as
 // strings, null entries, objects where text belongs, epoch numbers instead of
@@ -54,7 +56,7 @@ export const MOOD_OPTIONS: MoodOption[] = [
   { emoji: '😄', label: 'خوشحال و خندانم', en: 'Happy and laughing', score: 5 },
   { emoji: '🤪', label: 'شیطون و بازیگوشم', en: 'Playful and mischievous', score: 5 },
   { emoji: '✨', label: 'ذوق دارم', en: 'Excited', score: 5 },
-  { emoji: '⚡', label: 'سرحال و پرانرژی‌ام', en: 'Fresh and full of energy', score: 5 },
+  { emoji: '🤩', label: 'سرحال و پرانرژی‌ام', en: 'Fresh and full of energy', score: 5 },
   { emoji: '😌', label: 'دلم آرومه شکر', en: 'My heart is calm, grateful', score: 5 },
   { emoji: '😘', label: 'همش تو فکرم هستی', en: 'You are always on my mind', score: 4 },
   { emoji: '🥺', label: 'دلتنگِ آغوشتم', en: 'Missing your hug', score: 4 },
@@ -63,7 +65,7 @@ export const MOOD_OPTIONS: MoodOption[] = [
   { emoji: '🌱', label: 'دارم بهتر می‌شم', en: 'Getting better', score: 3 },
   { emoji: '💻', label: 'درگیر کارم', en: 'Busy with work', score: 3 },
   { emoji: '😴', label: 'خسته و خواب‌آلودم', en: 'Tired and sleepy', score: 2 },
-  { emoji: '🫥', label: 'یه کم بی‌حوصله‌ام', en: 'A little listless', score: 2 },
+  { emoji: '😑', label: 'یه کم بی‌حوصله‌ام', en: 'A little listless', score: 2 },
   { emoji: '🤒', label: 'حالم خوب نیست', en: 'Not feeling well', score: 2 },
   { emoji: '😢', label: 'دلم گرفته', en: 'Feeling down', score: 1 },
   { emoji: '🤯', label: 'کلافه و استرسی‌ام', en: 'Overwhelmed and stressed', score: 1 },
@@ -104,10 +106,19 @@ export const normalizeMoods = (value: unknown): LocalState['moods'] =>
       owner: ownerOf(x),
       creator: ownerOf(x),
       userId: ownerOf(x),
+      // Emoji is re-derived from the label catalog, so icon changes
+      // (1.0.356.0: 🤩 / 😑) reach old history records too.
       emoji: emojis.length ? emojis.join('') : (safeText(x.emoji, '💗') || '💗'),
       label: labels.join('، '),
       labels,
       note: safeText(x.note),
+      updatedAt: safeInstant(x.updatedAt) || undefined,
+      energyLevel: (() => { const n = Math.round(safeNumber(x.energyLevel, 0)); return n >= 1 && n <= 5 ? n : energyLevelOfLabel(x.energy) })(),
+      energy: safeText(x.energy) || energyLabelOfLevel(Math.round(safeNumber(x.energyLevel, 0))) || undefined,
+      needs: textArray(x.needs).length ? textArray(x.needs) : undefined,
+      helps: textArray(x.helps).length ? textArray(x.helps) : undefined,
+      careFeelings: textArray(x.careFeelings).length ? textArray(x.careFeelings) : undefined,
+      wish: safeText(x.wish) || undefined,
     }
   }) as LocalState['moods']
 
@@ -186,7 +197,7 @@ export function normalizeState(value: unknown, fallbackWheel: LocalState['wheelI
   out.shoppingItems = records(raw.shoppingItems).map((x, i) => ({ ...base(x, i), title: safeText(x.title), category: safeText(x.category), priority: x.priority === 'nice' ? 'nice' : 'necessary', price: safeNumber(x.price), currency: currencyOf(x.currency), note: safeText(x.note), bought: safeBool(x.bought) }))
   out.trips = records(raw.trips).map((x, i) => ({ ...base(x, i), title: safeText(x.title), destination: safeText(x.destination), dateRange: safeText(x.dateRange), sourceDreamId: safeText(x.sourceDreamId) || undefined, checklist: records(x.checklist).map(task), experiences: records(x.experiences).map(task), budget: safeNumber(x.budget), currency: currencyOf(x.currency), completed: safeBool(x.completed) }))
   out.sharedMedia = records(raw.sharedMedia).map((x, i) => ({ ...base(x, i), kind: ['فیلم', 'سریال', 'کتاب'].includes(x.kind) ? x.kind : 'فیلم', title: safeText(x.title), note: safeText(x.note) || undefined, status: ['در نوبت', 'در حال تجربه', 'در حال دیدن یا خواندن', 'تمام‌شده'].includes(x.status) ? x.status : 'در نوبت', kimiaRating: Math.min(5, Math.max(0, safeNumber(x.kimiaRating))), kimiaNote: safeText(x.kimiaNote), raminRating: Math.min(5, Math.max(0, safeNumber(x.raminRating))), raminNote: safeText(x.raminNote) }))
-  if (isRec(raw.careShare)) { const c=raw.careShare; const log=isRec(c.log)?{date:safeDateKey(c.log.date),feelings:textArray(c.log.feelings),customFeeling:safeText(c.log.customFeeling).slice(0,120),energy:safeText(c.log.energy),helps:textArray(c.log.helps),customHelp:safeText(c.log.customHelp).slice(0,120),wish:safeText(c.log.wish),updatedAt:safeInstant(c.log.updatedAt)}:undefined; out.careShare={shareCycle:safeBool(c.shareCycle),shareMood:safeBool(c.shareMood),shareHistory:safeBool(c.shareHistory),shareOvulation:safeBool(c.shareOvulation),ovulationWindows:safeBool(c.shareOvulation)&&Array.isArray(c.ovulationWindows)?c.ovulationWindows.filter(isRec).map((w:any)=>({start:safeDateKey(w.start),end:safeDateKey(w.end)})).filter((w:any)=>w.start&&w.end):undefined,history:safeBool(c.shareHistory)&&Array.isArray(c.history)?c.history.filter(isRec).map((h:any)=>({startDate:safeDateKey(h.startDate),endDate:safeDateKey(h.endDate),pmsDays:Math.max(0,Math.min(14,Number(h.pmsDays)||0))})).filter((h:any)=>h.startDate&&h.endDate):undefined,phase:['approaching-pms','pms','period'].includes(safeText(c.phase))?safeText(c.phase):'none',predicted:safeBool(c.predicted),log:c.shareMood&&log?log:undefined,updatedAt:safeInstant(c.updatedAt)}; if(!out.careShare.shareCycle){out.careShare.phase='none';out.careShare.predicted=false} }
+  if (isRec(raw.careShare)) { const c=raw.careShare; const log=isRec(c.log)?{date:safeDateKey(c.log.date),feelings:textArray(c.log.feelings),customFeeling:safeText(c.log.customFeeling).slice(0,120),energy:safeText(c.log.energy),helps:textArray(c.log.helps),customHelp:safeText(c.log.customHelp).slice(0,120),wish:safeText(c.log.wish),needs:textArray(c.log.needs),updatedAt:safeInstant(c.log.updatedAt)}:undefined; out.careShare={shareCycle:safeBool(c.shareCycle),shareMood:safeBool(c.shareMood),shareHistory:safeBool(c.shareHistory),shareOvulation:safeBool(c.shareOvulation),ovulationWindows:safeBool(c.shareOvulation)&&Array.isArray(c.ovulationWindows)?c.ovulationWindows.filter(isRec).map((w:any)=>({start:safeDateKey(w.start),end:safeDateKey(w.end)})).filter((w:any)=>w.start&&w.end):undefined,history:safeBool(c.shareHistory)&&Array.isArray(c.history)?c.history.filter(isRec).map((h:any)=>({startDate:safeDateKey(h.startDate),endDate:safeDateKey(h.endDate),pmsDays:Math.max(0,Math.min(14,Number(h.pmsDays)||0))})).filter((h:any)=>h.startDate&&h.endDate):undefined,phase:['approaching-pms','pms','period'].includes(safeText(c.phase))?safeText(c.phase):'none',predicted:safeBool(c.predicted),log:c.shareMood&&log?log:undefined,updatedAt:safeInstant(c.updatedAt)}; if(!out.careShare.shareCycle){out.careShare.phase='none';out.careShare.predicted=false} }
   out.dailyTasks = records(raw.dailyTasks).map((x, i) => ({ ...base(x, i), text: safeText(x.text).slice(0, 160), owner: x.owner === 'Kimia' || x.owner === 'Ramin' || x.owner === 'both' ? x.owner : 'both', date: safeDateKey(x.date) || safeInstant(x.createdAt).slice(0, 10), done: safeBool(x.done), important: safeBool(x.important) || undefined, updatedAt: safeInstant(x.updatedAt) || undefined, doneAt: safeInstant(x.doneAt) || undefined })).filter((x) => x.text && x.date)
   out.mealRecords = records(raw.mealRecords).map((x, i) => ({ ...base(x, i), date: safeDateKey(x.date), person: x.person === 'Ramin' ? 'Ramin' : 'Kimia', meal: ['breakfast', 'lunch', 'dinner'].includes(x.meal) ? x.meal : 'lunch', status: x.status === 'eaten' || x.status === 'skipped' ? x.status : undefined, snoozeUntil: safeInstant(x.snoozeUntil) || undefined, updatedAt: safeInstant(x.updatedAt) || undefined })).filter((x) => x.date)
   // Unified fund (1.0.351.0): legacy two-budget session records become
@@ -224,6 +235,12 @@ export function normalizeState(value: unknown, fallbackWheel: LocalState['wheelI
   const falSplit = migrateFalLetters(out.letters, falExisting as never)
   out.letters = falSplit.letters
   out.falRecords = falSplit.falRecords
+  // 1.0.356.0 editable «ایده‌های مهربانانه»: seed defaults once (only when
+  // the field never existed); an empty stored list stays empty.
+  out.careIdeas = raw.careIdeas === undefined
+    ? DEFAULT_CARE_IDEAS.map((x) => ({ ...x }))
+    : records(raw.careIdeas).map((x, i) => ({ ...base(x, i), text: safeText(x.text).slice(0, 200), updatedAt: safeInstant(x.updatedAt) || undefined })).filter((x) => x.text)
+  out.supportMessages = records(raw.supportMessages).map((x, i) => ({ ...base(x, i), text: safeText(x.text).slice(0, 300), author: 'Ramin' as const })).filter((x) => x.text)
   out.mealTimeSettings = records(raw.mealTimeSettings).filter((x) => x.id === 'Kimia' || x.id === 'Ramin').map((x) => ({ ...x, breakfast: safeTime(x.breakfast, '08:30'), lunch: safeTime(x.lunch, '13:00'), dinner: safeTime(x.dinner, '20:30'), createdAt: safeInstant(x.createdAt), updatedAt: safeInstant(x.updatedAt) || undefined }))
   for (const k of ['deletedMusicIds', 'deletedEventIds', 'deletedDreamIds', 'deletedMemoryIds', 'deletedAlbumIds']) out[k] = textArray(raw[k])
   if (isRec(raw.quizResponses)) {

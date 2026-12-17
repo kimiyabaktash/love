@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { DailyTask, LocalState, MealKind, MealRecord, MealTimeSetting, TaskOwner } from './types'
+import OverflowMenu from './OverflowMenu.js'
+import { Pencil, Trash2 } from 'lucide-react'
 
 // 1.0.341.0 — daily to-do lists + meal reminders, kept in their own module
 // 1.0.344.0 — Kimiya: home keeps only a small summary card low on the page;
@@ -284,10 +286,10 @@ export default function DailyTasksCard({ data, profile, language, update, varian
                     {carry && !task.done && <small className="dt-carry">{carry}</small>}
                   </span>
                 )}
-                <button type="button" className="dt-icon-button" aria-label={tr('ویرایش', 'Edit')}
-                  onClick={() => { setEditingId(task.id); setEditingText(task.text) }}>✏️</button>
-                <button type="button" className="dt-icon-button" aria-label={tr('حذف', 'Delete')}
-                  onClick={() => { if (window.confirm(tr('این کار حذف شود؟', 'Delete this task?'))) deleteTask(task.id) }}>🗑️</button>
+                <OverflowMenu id={'task-' + task.id} label={tr('گزینه‌های این کار', 'Task options')} wrapClassName="dt-menu" buttonClassName="dt-icon-button" iconSize={16}>{(close) => <>
+                  <button type="button" role="menuitem" onClick={() => { close(); setEditingId(task.id); setEditingText(task.text) }}><Pencil size={15} />{tr('ویرایش', 'Edit')}</button>
+                  <button type="button" role="menuitem" className="danger" onClick={() => { close(); if (window.confirm(tr('این کار حذف شود؟', 'Delete this task?'))) deleteTask(task.id) }}><Trash2 size={15} />{tr('حذف', 'Delete')}</button>
+                </>}</OverflowMenu>
               </li>
             )
           })}

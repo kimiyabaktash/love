@@ -1,0 +1,65 @@
+/* 1.0.356.0 — unified «حال دل ما» (model 1): two equal top cards, one
+   form, sticker grid behind a button. Imported last. */
+html body .app-shell section.mood-unified .mood-care-line{margin:10px 0 2px;padding:10px 14px;border-radius:16px;background:linear-gradient(120deg,#FDF2F8,#EFF6FF);border:1px solid #F3D9E8;color:#6D28D9;text-align:center;line-height:1.9;font-size:13.5px}
+html body .app-shell section.mood-unified .mood-top-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+html body .app-shell section.mood-unified .mood-top-card{margin:0;padding:14px 12px;border-radius:20px;text-align:center}
+html body .app-shell section.mood-unified .mood-top-card.kimia{background:linear-gradient(160deg,#FFF5F8,#FCE7F3)!important;border:1.5px solid #F9A8D4!important}
+html body .app-shell section.mood-unified .mood-top-card.ramin{background:linear-gradient(160deg,#F0F9FF,#E0F2FE)!important;border:1.5px solid #7DD3FC!important}
+html body .app-shell section.mood-unified .mood-top-card .personal-mood-head{justify-content:center;flex-wrap:wrap;gap:4px 8px;text-align:center}
+html body .app-shell section.mood-unified .mood-top-card .mood-current{flex-direction:column;align-items:center;text-align:center;gap:6px}
+html body .app-shell section.mood-unified .mood-top-meta{display:grid;gap:5px;margin-top:10px;font-size:12.5px;line-height:1.8;color:#5B435F}
+html body .app-shell section.mood-unified .mood-top-meta b{color:#831843}
+html body .app-shell section.mood-unified .mood-top-card.ramin .mood-top-meta b{color:#075985}
+html body .app-shell section.mood-unified .mood-top-empty{line-height:1.9}
+html body .app-shell section.mood-unified .mood-unified-form{text-align:center}
+html body .app-shell section.mood-unified .mood-unified-form>b{display:block;margin:16px 0 8px;color:#9D174D}
+html body .app-shell section.mood-unified .mood-form-ramin>b{color:#0369A1}
+html body .app-shell section.mood-unified .mood-sticker-open{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:13px 16px;border-radius:18px;border:2px dashed #F472B6;background:linear-gradient(120deg,#FFF5F8,#EFF6FF);color:#831843;font:inherit;font-weight:900;font-size:15px;cursor:pointer}
+html body .app-shell section.mood-unified .mood-form-ramin .mood-sticker-open{border-color:#38BDF8;color:#075985}
+html body .app-shell section.mood-unified .mood-sticker-open-icons{font-size:19px;letter-spacing:2px}
+html body .app-shell section.mood-unified .mood-sticker-open small{font-weight:700;color:#BE185D}
+html body .app-shell section.mood-unified .mood-selected-chips{justify-content:center;margin-top:10px}
+html body .app-shell section.mood-unified .mood-sticker-panel{margin-top:12px;padding:12px 10px;border-radius:18px;background:rgba(255,255,255,.65);border:1px solid #F3D9E8}
+html body .app-shell section.mood-unified .mood-sticker-panel .mood-multi-hint{text-align:center;margin:0 0 10px}
+html body .app-shell section.mood-unified .mood-sticker-done{margin-top:12px}
+html body .app-shell section.mood-unified .mood-energy-row{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;max-width:430px;margin:0 auto}
+html body .app-shell section.mood-unified .mood-energy-step{display:grid;gap:6px;justify-items:center;padding:9px 2px;border-radius:14px;border:1.5px solid #F3D9E8;background:#fff;color:#6B5570;font:inherit;cursor:pointer}
+html body .app-shell section.mood-unified .mood-energy-bar{width:100%;max-width:52px;height:9px;border-radius:99px;background:#F3D7E2}
+html body .app-shell section.mood-unified .mood-energy-step.filled .mood-energy-bar{background:linear-gradient(90deg,#F9A8D4,#EC4899)}
+html body .app-shell section.mood-unified .mood-form-ramin .mood-energy-step.filled .mood-energy-bar{background:linear-gradient(90deg,#7DD3FC,#0284C7)}
+html body .app-shell section.mood-unified .mood-energy-step.selected{border-color:#EC4899;box-shadow:0 0 0 3px rgba(236,72,153,.18);font-weight:900;color:#831843}
+html body .app-shell section.mood-unified .mood-form-ramin .mood-energy-step.selected{border-color:#0284C7;box-shadow:0 0 0 3px rgba(2,132,199,.18);color:#075985}
+html body .app-shell section.mood-unified .mood-energy-step small{font-size:11.5px}
+html body .app-shell section.mood-unified :is(.mood-need-chips,.mood-help-chips){justify-content:center}
+html body .app-shell section.mood-unified .mood-wish-label{display:block;max-width:430px;margin:2px auto 0}
+html body .app-shell section.mood-unified .mood-unified-actions{justify-content:center;flex-wrap:wrap;margin-top:16px}
+html body .app-shell section.mood-unified .mood-copy-row{justify-content:center;margin-top:10px}
+html body .app-shell section.mood-unified .mood-history-details{margin:12px 0;border:1px solid #F3D9E8;border-radius:20px;background:linear-gradient(150deg,#FFF5F8,#F5F3FF 55%,#EFF6FF);padding:6px 14px}
+html body .app-shell section.mood-unified .mood-history-details>summary{display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;padding:11px 4px;color:#831843;list-style:none}
+html body .app-shell section.mood-unified .mood-history-details>summary::-webkit-details-marker{display:none}
+html body .app-shell section.mood-unified .mood-unified-history{margin-top:4px}
+@media(max-width:560px){html body .app-shell section.mood-unified .mood-top-cards{grid-template-columns:1fr 1fr;gap:8px}html body .app-shell section.mood-unified .mood-top-card{padding:12px 8px}html body .app-shell section.mood-unified .mood-top-meta{font-size:12px}}
+:root[data-theme="dark"] body .app-shell section.mood-unified .mood-care-line{background:linear-gradient(120deg,#3B2136,#1E3448);border-color:#5B4266;color:#F5D0FE}
+:root[data-theme="dark"] body .app-shell section.mood-unified .mood-top-card.kimia{background:linear-gradient(160deg,#3B2136,#46243C)!important;border-color:#9D4E79!important}
+:root[data-theme="dark"] body .app-shell section.mood-unified .mood-top-card.ramin{background:linear-gradient(160deg,#1E3448,#1C3A55)!important;border-color:#3E6E96!important}
+:root[data-theme="dark"] body .app-shell section.mood-unified .mood-top-meta{color:#EDE3F2}
+:root[data-theme="dark"] body .app-shell section.mood-unified .mood-top-meta b{color:#FBCFE8}
+:root[data-theme="dark"] body .app-shell section.mood-unified .mood-top-card.ramin .mood-top-meta b{color:#BAE6FD}
+:root[data-theme="dark"] body .app-shell section.mood-unified .mood-history-details{background:linear-gradient(150deg,#3B2136,#2E2745 55%,#1E3448);border-color:#5B4266}
+:root[data-theme="dark"] body .app-shell section.mood-unified .mood-history-details>summary{color:#FCE7F3}
+
+/* 1.0.356.0 پیام حمایتی رامین در روزهای PMS کیمیا */
+.support-messages-card{margin:12px 0;padding:14px;border-radius:20px;border:1.5px solid #f9a8d4;background:linear-gradient(150deg,#fff5f9,#ffe4f0 60%,#e0f2fe);color:#831843}
+.support-messages-card h4{margin:0 0 10px;font-size:15.5px;text-align:center}
+.support-presets{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+.support-presets button{border:1.5px solid #f3b8d4;background:rgba(255,255,255,.9);color:#9d174d;border-radius:999px;padding:8px 13px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;line-height:1.7}
+.support-write{display:flex;gap:7px;margin-top:10px;align-items:center}
+.support-write input{flex:1;min-width:0;border:1.5px solid #fbcfe8;border-radius:14px;padding:10px 12px;font:inherit;background:#fff;color:#4a1f3d}
+.support-notice{text-align:center;color:#be185d;font-weight:800;margin:9px 0 0}
+.support-message-list{list-style:none;margin:11px 0 0;padding:0;display:flex;flex-direction:column}
+.support-message-list li{display:flex;align-items:center;gap:8px;padding:8px 2px;border-top:1px dashed rgba(219,39,119,.22);line-height:1.9}
+.support-message-list li:first-child{border-top:0}
+.support-message-text{flex:1;min-width:0;font-weight:700}
+.support-message-list small{color:#9d5a7a;flex:none}
+.support-menu{flex:none;display:inline-flex}
+.support-menu-button{width:30px;height:30px;border-radius:50%;border:1.5px solid #F3C6D8;background:rgba(255,255,255,.9);color:#BE185D;display:grid;place-items:center;cursor:pointer;padding:0}

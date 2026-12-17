@@ -1,5 +1,5 @@
 export type CarePhase = 'approaching-pms' | 'pms' | 'period' | 'none'
-export type CareLog = { date: string; feelings: string[]; customFeeling?: string; energy: string; helps: string[]; customHelp?: string; wish: string; updatedAt: string }
+export type CareLog = { date: string; feelings: string[]; customFeeling?: string; energy: string; helps: string[]; customHelp?: string; wish: string; needs?: string[]; updatedAt: string }
 
 export const blankCareLog = (date = ''): CareLog => ({ date, feelings: [], customFeeling: '', energy: '', helps: [], customHelp: '', wish: '', updatedAt: '' })
 
@@ -76,6 +76,15 @@ export const CARE_INVITATIONS = [
   '🌷 پرسیدن اینکه امروز چه چیزی حالش را بهتر می‌کند',
 ]
 
+// 1.0.356.0 — «ایده‌های مهربانانه» are editable shared records (add /
+// edit / delete via ⋮ menus). Defaults seed once with stable ids in
+// normalizeState; deletions tombstone through syncMeta like every other
+// record list, so a deleted default never comes back on reload/sync.
+export type CareIdea = { id: string; text: string; createdAt: string; updatedAt?: string }
+export const DEFAULT_CARE_IDEAS: CareIdea[] = CARE_INVITATIONS.map((text, i) => ({
+  id: 'care-idea-' + (i + 1), text, createdAt: '2026-01-01T00:00:00.000Z',
+}))
+
 export function careMessage(phase: CarePhase, language: 'fa' | 'en', daySeed: number): string {
   if (phase === 'none') return language === 'fa' ? 'امروز کیمیا خارج از بازه‌ی PMS و پریود است؛ با این حال یک احوال‌پرسی عاشقانه همیشه قشنگ است 💗' : 'Kimia is outside her PMS and period window today; a loving check-in is still always beautiful 💗'
   const list = MESSAGES[phase][language]
@@ -127,3 +136,15 @@ export function careMessageForKimia(phase: CarePhase, language: 'fa' | 'en', day
   const list = KIMIA_MESSAGES[phase][language]
   return list[Math.abs(daySeed) % list.length]
 }
+
+
+// 1.0.356.0 — Ramin's special supportive messages for Kimiya's PMS days.
+// Sent only while she is in PMS and only under her cycle-sharing consent;
+// no closed-app notification (she declined those). Synced shared records.
+export type SupportMessage = { id: string; text: string; author: 'Ramin'; createdAt: string }
+export const SUPPORT_MESSAGE_PRESETS = [
+  { fa: 'کنارتم، حتی از دور 💗', en: 'I’m here for you, even from far away 💗' },
+  { fa: 'دوستت دارم، استراحت کن 🌷', en: 'I love you; please rest 🌷' },
+  { fa: 'هر وقت خواستی حرف بزنیم، من هستم 🩵', en: 'Whenever you want to talk, I’m here 🩵' },
+  { fa: 'امروز لازم نیست قوی باشی؛ من کنارت هستم 💞', en: 'You don’t have to be strong today; I’m beside you 💞' },
+]

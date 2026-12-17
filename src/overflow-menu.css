@@ -42,3 +42,14 @@ html[data-theme="dark"] body .app-shell .overflow-menu-panel>button.delete-actio
 
 html body .app-shell .work-event-form{scroll-margin-top:14px!important;padding-bottom:26px!important}
 html body .app-shell section.calendar-card{padding-bottom:150px!important}
+
+/* 1.0.356.0 — Kimiya's rule: edit/delete live inside ⋮ menus everywhere.
+   Compact round trigger for the newly moved item actions. */
+html body .app-shell :is(.gift-chip-menu,.wheel-item-menu,.dispute-menu,.quiz-question-menu,.memory-menu,.shared-item-menu,.letter-menu,.mood-history-menu-wrap,.sb-menu,.tg-menu,.dt-menu){flex:none;display:inline-flex}
+html body .app-shell :is(.gift-chip-action,.wheel-item-menu-button,.dispute-menu-button,.quiz-question-menu-button,.memory-menu-button,.shared-item-menu-button,.letter-menu-button,.mood-history-menu-button,.sb-menu-button,.tg-menu-button,.sticker-composer-menu-button){
+  width:32px;height:32px;border-radius:50%;border:1.5px solid #F3C6D8;background:rgba(255,255,255,.9);
+  color:#BE185D;display:grid;place-items:center;cursor:pointer;padding:0}
+html body .app-shell .sticker-edit-text .sticker-edit-menu-button{
+  width:34px;height:34px;border-radius:50%;border:0;cursor:pointer;background:rgba(255,255,255,.88);
+  color:#BE185D;display:grid;place-items:center;padding:0}
+html body .app-shell .sticker-composer-head{display:flex;align-items:center;gap:8px;justify-content:flex-end}

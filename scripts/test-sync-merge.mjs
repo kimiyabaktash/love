@@ -37,6 +37,12 @@ assert.deepEqual(presence.mergePresence({ Kimia: 'bad' }, undefined), {})
 // Presence alone never stamps as a user edit (no sync-loop/unsaved spam).
 const stamped = stampChanges(pLocal, { ...pLocal, presence: { Kimia: '2026-12-17T12:00:00Z' } }, 999)
 assert.equal(stamped.syncMeta, undefined)
+// 1.0.356.0 careIdeas: deleted default does not resurrect; edited wins.
+const ideaLocal = { ...base, careIdeas: [{ id: 'care-idea-1', text: 'edited' }], syncMeta: { modified: { careIdeas: { 'care-idea-1': 200 } }, deleted: { careIdeas: { 'care-idea-2': 300 } }, fields: {} } }
+const ideaRemote = { ...base, careIdeas: [{ id: 'care-idea-1', text: 'default' }, { id: 'care-idea-2', text: 'default2' }], syncMeta: { modified: {}, deleted: {}, fields: {} } }
+const ideaMerged = mergeStates(ideaLocal, ideaRemote)
+assert.deepEqual(ideaMerged.careIdeas.map(x => x.id), ['care-idea-1'], 'deleted care idea stays deleted')
+assert.equal(ideaMerged.careIdeas[0].text, 'edited', 'edited care idea wins')
 const appSource = readFileSync('src/App.tsx', 'utf8')
 assert.ok(appSource.includes('hashSyncState') && appSource.includes('presence: _presence'), 'presence excluded from unsaved hash')
 assert.ok(appSource.includes("tr('آنلاین','Online')") && appSource.includes('presence-dot'), 'آنلاین label with green dot')

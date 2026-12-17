@@ -67,4 +67,10 @@ for (const needle of ['Escape', 'pointerdown', "'scroll'", 'claimMenu', 'aria-ex
 const css = readFileSync('src/overflow-menu.css', 'utf8')
 assert.ok(css.includes('position:fixed') && css.includes('100vw - 24px'), 'fixed clamped panel')
 assert.ok(!menu.includes('clampMenuPosition(rect, 230, 240'), 'no imaginary fixed 240px menu height')
+// 1.0.356.0 Kimiya's rule: item edit/delete inside ⋮ menus app-wide.
+for (const id of ['care-idea-', 'gift-', 'sticker-', 'mood-', 'wheel-', 'dispute-', 'quiz-', 'memory-', 'media-', 'shop-', 'letter-', 'expense-'])
+  assert.ok(app.includes("id={'" + id) || app.includes('id="' + id), '⋮ menu for ' + id)
+for (const file of ['src/daily-tasks.tsx', 'src/shared-budgets.tsx', 'src/together.tsx'])
+  assert.ok(readFileSync(file, 'utf8').includes('OverflowMenu'), '⋮ menus in ' + file)
+assert.ok(!app.includes('icon-delete'), 'no visible trash-icon delete buttons left in App')
 console.log('overflow-menu tests passed')

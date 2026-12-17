@@ -97,4 +97,8 @@ assert.equal(withException.workEvents[0].recurrence.exceptions['2026-12-21'].mov
 assert.equal(withException.workEvents[0].recurrence.exceptions['2026-12-21'].timeZone, 'America/Regina')
 assert.equal(withException.workEvents[0].recurrence.exceptions['bad-key'], undefined)
 
+// 1.0.356.0 careIdeas seed once; empty stored list stays empty.
+assert.equal(m.normalizeState({}).careIdeas.length, 6, 'care ideas seeded when field absent')
+assert.deepEqual(m.normalizeState({ careIdeas: [] }).careIdeas, [], 'deleted-all care ideas do not reseed')
+assert.equal(m.normalizeState({ careIdeas: [{ id: 'x', text: 'ایده‌ی من' }, { id: 'y', text: '' }] }).careIdeas.length, 1)
 console.log('state-normalize malformed-fixture tests: all passed')
