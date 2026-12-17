@@ -125,36 +125,70 @@ type Props = { data: LocalState; profile: Person; language: 'fa' | 'en'; update:
 
 const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
 
-export function TitheIcon({ size = 30 }: { size?: number }) {
-  return <svg className="sb-tithe-icon" width={size} height={size} viewBox="0 0 64 64" role="img" aria-label="عشریه" focusable="false">
-    <path d="M32 34 V20" stroke="#15803d" strokeWidth="3.5" strokeLinecap="round" />
-    <path d="M32 24 C24 24 18 18 18 10 C26 10 32 15 32 24 Z" fill="#4ade80" />
-    <path d="M32 20 C32 12 38 7 46 7 C46 15 40 20 32 20 Z" fill="#22c55e" />
-    <path d="M8 40 C16 50 24 55 32 55 C40 55 48 50 56 40 L50 36 C44 43 38 46 32 46 C26 46 20 43 14 36 Z" fill="#fbbf24" />
-    <path d="M8 40 L4 32 L14 36 Z" fill="#f59e0b" /><path d="M56 40 L60 32 L50 36 Z" fill="#f59e0b" />
+// 1.0.359.0 — Kimiya chose Model 3 «طلایی و عاشقانه»: every emoji in
+// the shared-card section became an inline SVG (gold heart badge, gold
+// chip, deposit/withdrawal heart coins, savings jar, tithe heart-sprout).
+const heartPath = 'M24 40C13 31 8.5 24.5 8.5 18.5 8.5 13.5 12.3 10 16.8 10c3 0 5.7 1.6 7.2 4.1C25.5 11.6 28.2 10 31.2 10c4.5 0 8.3 3.5 8.3 8.5 0 6-4.5 12.5-15.5 21.5Z'
+export function HeartIcon({ size = 16, color = '#f9a8d4' }: { size?: number; color?: string }) {
+  return <svg className="sb-heart-icon" width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d={heartPath} fill={color} /></svg>
+}
+function GoldHeartBadge() {
+  return <svg className="sb-gold-badge" width="36" height="36" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+    <circle cx="24" cy="24" r="20" fill="rgba(253,230,138,.12)" stroke="#fcd34d" strokeWidth="2" />
+    <path d="M24 36C14.5 28.5 10.5 22.8 10.5 17.8c0-4.4 3.3-7.4 7.3-7.4 2.6 0 5 1.4 6.2 3.6 1.2-2.2 3.6-3.6 6.2-3.6 4 0 7.3 3 7.3 7.4 0 5-4 10.7-13.5 18.2Z" fill="#fcd34d" />
   </svg>
 }
-
-// 1.0.355.0 — قلک is a clean inline SVG (Kimiya: «svg استفاده کن»):
-// cute pink pig, coin slot, gold coin with a heart — no plus/cross.
-export function PiggyIcon({ size = 34 }: { size?: number }) {
-  return <svg className="sb-piggy-icon" width={size} height={size} viewBox="0 0 64 64" role="img" aria-label="قلک" focusable="false">
-    <path d="M10 36c-4.5-.5-6.5-4-4.8-7.6 1.3-2.7 4.6-3.2 6.3-1.2" fill="none" stroke="#ec4899" strokeWidth="3" strokeLinecap="round" />
-    <rect x="19" y="50" width="6.5" height="8" rx="2.4" fill="#f472b6" />
-    <rect x="39" y="50" width="6.5" height="8" rx="2.4" fill="#f472b6" />
-    <ellipse cx="32" cy="39" rx="23" ry="16.5" fill="#f9a8d4" />
-    <ellipse cx="28" cy="34" rx="13" ry="8" fill="#fbcfe8" opacity=".65" />
-    <path d="M21 27l-3.5-9.5L28 21z" fill="#f472b6" />
-    <path d="M22.4 25.4l-1.7-4.8 5 2z" fill="#fbcfe8" />
-    <circle cx="49" cy="37" r="9.5" fill="#fbcfe8" />
-    <ellipse cx="54" cy="38" rx="4.6" ry="5.6" fill="#f472b6" />
-    <circle cx="52.6" cy="36.6" r="1.05" fill="#9d174d" /><circle cx="55.4" cy="36.6" r="1.05" fill="#9d174d" />
-    <circle cx="43" cy="31.5" r="2.3" fill="#4a2545" />
-    <circle cx="43.8" cy="30.7" r=".8" fill="#fff" />
-    <path d="M45 44c1.6 1.3 3.8 1.3 5.4 0" fill="none" stroke="#be185d" strokeWidth="1.7" strokeLinecap="round" />
-    <rect x="23" y="21.5" width="16" height="3.6" rx="1.8" fill="#9d174d" transform="rotate(-3 31 23)" />
-    <circle cx="31" cy="12.5" r="7.5" fill="#fde68a" stroke="#f59e0b" strokeWidth="2.2" />
-    <path d="M31 16.6c-3.4-2.2-4.5-3.8-4.5-5.4 0-1.2 1-2.1 2.1-2.1.9 0 1.9.5 2.4 1.3.5-.8 1.5-1.3 2.4-1.3 1.1 0 2.1.9 2.1 2.1 0 1.6-1.1 3.2-4.5 5.4z" fill="#d97706" />
+function GoldChipIcon() {
+  return <svg className="sb-bankcard-chip-svg" width="48" height="36" viewBox="0 0 48 36" aria-hidden="true" focusable="false">
+    <defs><linearGradient id="sb-gold-chip" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fde68a" /><stop offset="1" stopColor="#d97706" /></linearGradient></defs>
+    <rect x="1" y="1" width="46" height="34" rx="8" fill="url(#sb-gold-chip)" stroke="#92400e" />
+    <path d="M1 12h15v12H1M47 12H32v12h15M16 1v11h16V1M16 35V24h16v11" fill="none" stroke="#78350f" strokeWidth="1.6" />
+  </svg>
+}
+function ConstellationArc() {
+  return <svg className="sb-constellation" width="150" height="86" viewBox="0 0 150 86" aria-hidden="true" focusable="false">
+    <path d="M6 78C42 24 92 6 144 16" fill="none" stroke="#fcd34d" strokeWidth="1.6" strokeDasharray="3 6" strokeLinecap="round" opacity=".65" />
+    <circle cx="34" cy="46" r="2.4" fill="#fde68a" /><circle cx="82" cy="20" r="3" fill="#fde68a" /><circle cx="124" cy="24" r="2.4" fill="#fde68a" />
+    <path d="M58 30l1.6 4 4 1.6-4 1.6L58 41l-1.6-3.8-4-1.6 4-1.6Z" fill="#fde68a" opacity=".9" />
+  </svg>
+}
+export function DepositIcon({ size = 32 }: { size?: number }) {
+  return <svg width={size} height={size} viewBox="0 0 48 48" role="img" aria-label="واریز" focusable="false">
+    <circle cx="24" cy="25" r="19" fill="#fde68a" stroke="#d97706" strokeWidth="2.2" />
+    <path d="M24 38C16 31.5 12.5 26.8 12.5 22.2c0-3.8 2.9-6.4 6.4-6.4 2.1 0 4 1.1 5.1 2.9 1.1-1.8 3-2.9 5.1-2.9 3.5 0 6.4 2.6 6.4 6.4 0 4.6-3.5 9.3-11.5 15.8Z" fill="#db2777" />
+    <path d="M24 3v7M20.5 6.5h7" stroke="#92400e" strokeWidth="2.6" strokeLinecap="round" />
+  </svg>
+}
+export function WithdrawIcon({ size = 32 }: { size?: number }) {
+  return <svg width={size} height={size} viewBox="0 0 48 48" role="img" aria-label="برداشت" focusable="false">
+    <circle cx="24" cy="25" r="19" fill="#e0e7ff" stroke="#6366f1" strokeWidth="2.2" />
+    <path d="M24 38C16 31.5 12.5 26.8 12.5 22.2c0-3.8 2.9-6.4 6.4-6.4 2.1 0 4 1.1 5.1 2.9 1.1-1.8 3-2.9 5.1-2.9 3.5 0 6.4 2.6 6.4 6.4 0 4.6-3.5 9.3-11.5 15.8Z" fill="#818cf8" />
+    <path d="M17 6.5h14" stroke="#4338ca" strokeWidth="3.2" strokeLinecap="round" />
+  </svg>
+}
+// پس‌انداز jar (replaces the piggy per Model 3): pink jar, gold
+// heart-coin dropping in, pink heart on the glass.
+export function SavingJarIcon({ size = 34 }: { size?: number }) {
+  return <svg className="sb-jar-icon" width={size} height={size} viewBox="0 0 56 52" role="img" aria-label="قلک پس‌انداز" focusable="false">
+    <path d="M13 48h30l-3-27H16Z" fill="#fbcfe8" stroke="#db2777" strokeWidth="2.4" strokeLinejoin="round" />
+    <path d="M16 21c4.5-8.5 19.5-8.5 24 0" fill="none" stroke="#db2777" strokeWidth="2.4" strokeLinecap="round" />
+    <circle cx="28" cy="10" r="7.5" fill="#fde68a" stroke="#d97706" strokeWidth="2" />
+    <path d="M28 14.6C25.2 12.5 24 10.8 24 9.4c0-1.2 1-2 2-2 .8 0 1.6.5 2 1.2.4-.7 1.2-1.2 2-1.2 1 0 2 .8 2 2 0 1.4-1.2 3.1-4 5.2Z" fill="#db2777" />
+    <path d="M28 43C22.8 38.8 20.5 35.6 20.5 32.8c0-2.5 1.9-4.2 4.2-4.2 1.4 0 2.6.7 3.3 1.9.7-1.2 1.9-1.9 3.3-1.9 2.3 0 4.2 1.7 4.2 4.2 0 2.8-2.3 6-7.5 10.2Z" fill="#db2777" />
+  </svg>
+}
+export function TitheIcon({ size = 32 }: { size?: number }) {
+  return <svg className="sb-tithe-icon" width={size} height={size} viewBox="0 0 48 48" role="img" aria-label="عشریه" focusable="false">
+    <path d={heartPath} fill="#d1fae5" stroke="#059669" strokeWidth="2.4" strokeLinejoin="round" />
+    <path d="M24 36V24" stroke="#059669" strokeWidth="2.2" strokeLinecap="round" />
+    <path d="M24 26c0-6-4-9.5-10.5-9.5 0 6.5 3.5 9.5 10.5 9.5Z" fill="#6ee7b7" stroke="#059669" strokeWidth="1.7" />
+    <path d="M24 22c0-6 4-9.5 10.5-9.5 0 6.5-3.5 9.5-10.5 9.5Z" fill="#34d399" stroke="#059669" strokeWidth="1.7" />
+  </svg>
+}
+function FlowerIcon() {
+  return <svg className="sb-flower-icon" width="20" height="20" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+    <g fill="#f9a8d4"><circle cx="24" cy="12" r="8" /><circle cx="35" cy="20" r="8" /><circle cx="31" cy="33" r="8" /><circle cx="17" cy="33" r="8" /><circle cx="13" cy="20" r="8" /></g>
+    <circle cx="24" cy="23" r="6" fill="#fde68a" stroke="#d97706" />
   </svg>
 }
 
@@ -270,37 +304,38 @@ export default function SharedBudgets({ data, language, update, part = 'fund' }:
   const savingKind: FundActionKind = savingOut ? 'saving-withdrawal' : 'saving'
   const savingAllowed = fundActionAllowed(data.budgetEntries, savingKind, parsedAmount(), currency, editingId)
   const entryLabel = (e: BudgetEntry) => {
-    if (e.kind === 'deposit') return '＋ ' + tr('واریز', 'Deposit') + ' · ' + (e.by === 'Kimia' ? '🩷 ' + tr('کیمیا', 'Kimia') : '🩵 ' + tr('رامین', 'Ramin'))
+    if (e.kind === 'deposit') return '＋ ' + tr('واریز', 'Deposit') + ' · ' + (e.by === 'Kimia' ? tr('کیمیا', 'Kimia') : tr('رامین', 'Ramin'))
     if (e.kind === 'saving') return tr('پس‌انداز در قلک', 'Saved in the piggy')
     if (e.kind === 'saving-withdrawal') return tr('برداشت از قلک', 'Taken out of the piggy')
-    if (e.kind === 'tithe') return '🌱 ' + tr('عشریه', 'Tithe')
+    if (e.kind === 'tithe') return tr('عشریه', 'Tithe')
     return '− ' + tr('برداشت', 'Withdrawal')
   }
 
   return <section className="sb-section" aria-label={part === 'home' ? tr('خانه‌ی آینده‌ی ما', 'Our future home') : tr('کارت مشترک ما', 'Our shared card')}>
     {part === 'fund' && <article className="sb-card sb-fund">
       <div className="sb-bankcard">
+        <ConstellationArc />
         <div className="sb-bankcard-top">
-          <span className="sb-bankcard-title">💗 {tr('کارت مشترک ما', 'Our shared card')}</span>
-          <span className="sb-bankcard-chip" aria-hidden="true" />
+          <span className="sb-bankcard-title"><GoldHeartBadge />{tr('کارت مشترک ما', 'Our shared card')}</span>
         </div>
+        <div className="sb-bankcard-chiprow"><GoldChipIcon /><span className="sb-bankcard-dots" aria-hidden="true">•••• ••••</span></div>
         {summaries.map(sm => <div key={sm.currency} className="sb-bankcard-balance">
           <small>{tr('موجودی', 'Balance')}{summaries.length > 1 ? ' · ' + sm.currency : ''}</small>
           <strong>{money(sm.balance, sm.currency)}</strong>
         </div>)}
-        <div className="sb-bankcard-names" aria-hidden="true"><span>🩷 {tr('کیمیا', 'Kimia')}</span><span>🩵 {tr('رامین', 'Ramin')}</span></div>
+        <div className="sb-bankcard-names"><span><HeartIcon color="#f9a8d4" />{tr('کیمیا', 'Kimia')}</span><span><HeartIcon color="#7dd3fc" />{tr('رامین', 'Ramin')}</span></div>
       </div>
       {/* 1.0.355.0 — one neat equal row under the card: واریز، برداشت،
-          پس‌انداز (SVG piggy + small قلک total), عشریه. */}
+          پس‌انداز (SVG jar + small قلک total), عشریه. */}
       <div className="sb-actions sb-actions-four">
-        <button type="button" className="primary-button" onClick={() => startForm('fund-deposit')}><span>＋ {tr('واریز', 'Deposit')}</span></button>
-        <button type="button" className="soft-button" onClick={() => startForm('fund-expense')}><span>− {tr('برداشت', 'Withdraw')}</span></button>
-        <button type="button" className="soft-button sb-saving-button" onClick={() => startForm('fund-saving')}><span className="sb-action-main"><PiggyIcon size={22} /> {tr('پس‌انداز', 'Save')}</span><small className="sb-saving-total">{tr('قلک', 'Piggy')}: {summaries.map(sm => money(sm.saved, sm.currency)).join(' · ')}</small></button>
-        <button type="button" className="soft-button sb-tithe-button" onClick={() => startForm('fund-tithe', { amount: tithes[0]?.remaining ? String(tithes[0].remaining) : '', currency: tithes[0]?.currency ?? 'تومان' })}><span className="sb-action-main"><TitheIcon size={22} /> {tr('عشریه', 'Tithe')}</span></button>
+        <button type="button" className="soft-button sb-deposit-button" onClick={() => startForm('fund-deposit')}><span className="sb-action-main"><DepositIcon size={32} />{tr('واریز', 'Deposit')}</span></button>
+        <button type="button" className="soft-button sb-withdraw-button" onClick={() => startForm('fund-expense')}><span className="sb-action-main"><WithdrawIcon size={32} />{tr('برداشت', 'Withdraw')}</span></button>
+        <button type="button" className="soft-button sb-saving-button" onClick={() => startForm('fund-saving')}><span className="sb-action-main"><SavingJarIcon size={32} />{tr('پس‌انداز', 'Save')}</span><small className="sb-saving-total">{tr('قلک', 'Piggy')}: {summaries.map(sm => money(sm.saved, sm.currency)).join(' · ')}</small></button>
+        <button type="button" className="soft-button sb-tithe-button" onClick={() => startForm('fund-tithe', { amount: tithes[0]?.remaining ? String(tithes[0].remaining) : '', currency: tithes[0]?.currency ?? 'تومان' })}><span className="sb-action-main"><TitheIcon size={32} />{tr('عشریه', 'Tithe')}</span></button>
       </div>
       {openForm === 'fund-deposit' && <div className="sb-form">
         {amountFields}
-        <label>{tr('واریز توسط', 'Sent by')}<select value={by} onChange={e => setBy(e.target.value as Person)}><option value="Ramin">🩵 {tr('رامین', 'Ramin')}</option><option value="Kimia">🩷 {tr('کیمیا', 'Kimia')}</option></select></label>
+        <label>{tr('واریز توسط', 'Sent by')}<select value={by} onChange={e => setBy(e.target.value as Person)}><option value="Ramin">{tr('رامین', 'Ramin')}</option><option value="Kimia">{tr('کیمیا', 'Kimia')}</option></select></label>
         <label>{tr('یادداشت (اختیاری)', 'Note (optional)')}<input value={note} onChange={e => setNote(e.target.value)} maxLength={120} /></label>
         {formActions(() => saveFundEntry('deposit'))}
       </div>}
@@ -311,21 +346,21 @@ export default function SharedBudgets({ data, language, update, part = 'fund' }:
       </div>}
       {openForm === 'fund-saving' && <div className="sb-form">
         <div className="sb-saving-toggle" role="group" aria-label={tr('پس‌انداز', 'Savings')}>
-          <button type="button" className={!savingOut ? 'is-on' : ''} onClick={() => setSavingOut(false)}><PiggyIcon size={20} /> {tr('به قلک', 'Into the piggy')}</button>
+          <button type="button" className={!savingOut ? 'is-on' : ''} onClick={() => setSavingOut(false)}><SavingJarIcon size={22} /> {tr('به قلک', 'Into the piggy')}</button>
           <button type="button" className={savingOut ? 'is-on' : ''} onClick={() => setSavingOut(true)}>{tr('برداشت از قلک', 'Out of the piggy')}</button>
         </div>
         {amountFields}
         <label>{tr('یادداشت (اختیاری)', 'Note (optional)')}<input value={note} onChange={e => setNote(e.target.value)} maxLength={120} /></label>
         {parsedAmount() > 0 && !savingAllowed && <p className="sb-guard" role="alert">{savingOut
           ? tr('این مبلغ از موجودی قلک بیشتر است', 'That is more than the piggy holds')
-          : tr('این مبلغ از موجودی کارت بیشتر است 💗', 'That is more than the card balance 💗')}</p>}
+          : tr('این مبلغ از موجودی کارت بیشتر است', 'That is more than the card balance')}</p>}
         <div className="sb-form-actions">
           <button type="button" className="primary-button" disabled={!savingAllowed || !date} onClick={() => saveFundEntry(savingKind)}>{editingId ? tr('ذخیره‌ی ویرایش', 'Save edit') : tr('ثبت', 'Save')}</button>
           <button type="button" className="soft-button" onClick={closeForm}>{tr('بستن', 'Close')}</button>
         </div>
       </div>}
       {openForm === 'fund-tithe' && <div className="sb-form sb-tithe-panel">
-        <div className="sb-tithe-head"><TitheIcon size={36} /><b>{tr('عشریه‌ی', 'Tithe of')} {monthName(currentMonthKey)}</b></div>
+        <div className="sb-tithe-head"><TitheIcon size={38} /><b>{tr('عشریه‌ی', 'Tithe of')} {monthName(currentMonthKey)}</b></div>
         {tithes.map(t => <div key={t.currency} className="sb-stats sb-stats-tithe">
           <div><small>{tr('مانده‌ی حساب', 'Account balance')}{tithes.length > 1 ? ' · ' + t.currency : ''}</small><b>{money(t.balance, t.currency)}</b></div>
           <div><small>{tr('عشریه‌ی این ماه (یک‌دهم)', 'This month’s tithe (one tenth)')}</small><b>{money(t.due, t.currency)}</b></div>
@@ -348,12 +383,12 @@ export default function SharedBudgets({ data, language, update, part = 'fund' }:
       </div>}
       {summaries.map(sm => <div key={sm.currency} className="sb-fund-summary">
         <div className="sb-stats sb-stats-two">
-          <div><small>{tr('کل واریزها', 'Total deposits')}</small><b>{money(sm.received, sm.currency)}</b></div>
-          <div><small>{tr('کل برداشت‌ها', 'Total withdrawals')}</small><b>{money(sm.spent, sm.currency)}</b></div>
+          <div><small className="sb-total-label"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V6M6 11l6-6 6 6" fill="none" stroke="#d97706" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>{tr('کل واریزها', 'Total deposits')}</small><b>{money(sm.received, sm.currency)}</b></div>
+          <div><small className="sb-total-label"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v14M6 13l6 6 6-6" fill="none" stroke="#6366f1" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>{tr('کل برداشت‌ها', 'Total withdrawals')}</small><b>{money(sm.spent, sm.currency)}</b></div>
         </div>
       </div>)}
       {fundEntries.length === 0
-        ? <p className="sb-empty">{tr('هنوز چیزی ثبت نشده 🌸', 'Nothing recorded yet 🌸')}</p>
+        ? <p className="sb-empty sb-empty-flower"><FlowerIcon />{tr('هنوز چیزی ثبت نشده', 'Nothing recorded yet')}</p>
         : <details className="sb-history" open><summary>{tr('تاریخچه‌ی کارت', 'Card history')} ({num(fundEntries.length)})</summary>
           <ul>{fundEntries.map(e => <li key={e.id} className={e.kind === 'deposit' || e.kind === 'saving-withdrawal' ? 'is-deposit' : e.kind === 'saving' ? 'is-saving' : e.kind === 'tithe' ? 'is-tithe' : 'is-expense'}>
             <span>{entryLabel(e)}
