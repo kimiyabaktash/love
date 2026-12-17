@@ -11,6 +11,10 @@ import { Pencil, Trash2 } from 'lucide-react'
 // deletes. 1.0.357.0 — Kimiya removed the meals feature: no meals UI and
 // no meal reminders anywhere; the old mealRecords/mealTimeSettings data
 // stays untouched in the model/sync so the other phone keeps working.
+// 1.0.360.0 — layout only (Kimiya's model 2): the old white section bar
+// is gone; «کارهای روزانه» is a segment next to «برنامه‌های این روز»
+// under «ثبت برنامه‌ی تازه», so the card renders headerless there and
+// reports its counts up for the segment label. List inside unchanged.
 
 export type Person = 'Kimia' | 'Ramin'
 export const dateKeyOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
@@ -43,6 +47,8 @@ type Props = {
   onOpen?: () => void // home summary: open the full card in the calendar
   expanded?: boolean // calendar: separate «کارهای روزانه» section open state
   onExpandedChange?: (open: boolean) => void
+  hideHeader?: boolean // 1.0.360.0: segmented «برنامه‌ها/کارهای روزانه» owns the header
+  onCountsChange?: (done: number, total: number) => void // counts of the selected person's list, for the segment label
 }
 const OWNERS: { owner: TaskOwner; fa: string; en: string; heart: string }[] = [
   { owner: 'Ramin', fa: 'رامین', en: 'Ramin', heart: '🩵' },
@@ -51,7 +57,7 @@ const OWNERS: { owner: TaskOwner; fa: string; en: string; heart: string }[] = [
 ]
 const faNum = (n: number, language: 'fa' | 'en') => language === 'fa' ? n.toLocaleString('fa-IR') : String(n)
 
-export default function DailyTasksCard({ data, profile, language, update, variant, date, onOpen, expanded, onExpandedChange }: Props) {
+export default function DailyTasksCard({ data, profile, language, update, variant, date, onOpen, expanded, onExpandedChange, hideHeader, onCountsChange }: Props) {
   const fa = language === 'fa'
   const tr = (a: string, b: string) => fa ? a : b
   const [now, setNow] = useState(() => new Date())
@@ -65,7 +71,7 @@ export default function DailyTasksCard({ data, profile, language, update, varian
   const [editingText, setEditingText] = useState('')
   const [openLocal, setOpenLocal] = useState(false)
   const [showDone, setShowDone] = useState(false)
-  const sectionOpen = expanded ?? openLocal
+  const sectionOpen = hideHeader ? true : (expanded ?? openLocal)
   const toggleSection = () => { const next = !sectionOpen; setOpenLocal(next); onExpandedChange?.(next) }
 
   const dayTasks = useMemo(() => tasksForDate(data.dailyTasks, day, today), [data.dailyTasks, day, today])
@@ -73,6 +79,9 @@ export default function DailyTasksCard({ data, profile, language, update, varian
   const openTasks = visible.filter((t) => !t.done)
   const doneTasks = visible.filter((t) => t.done)
   const doneCount = doneTasks.length
+  // Same counting basis as the old section bar: the selected person's
+  // list for the selected day. Reported up for the segment label.
+  useEffect(() => { onCountsChange?.(doneCount, visible.length) }, [doneCount, visible.length, onCountsChange])
 
   const addTask = () => {
     const text = draft.trim().slice(0, 160)
@@ -144,11 +153,11 @@ export default function DailyTasksCard({ data, profile, language, update, varian
 
   return (
     <section className={'dt-card dt-' + variant} aria-label={tr('کارهای روزانه', 'Daily tasks')}>
-      <button type="button" className="dt-section-toggle" aria-expanded={sectionOpen} onClick={toggleSection}>
-        <strong>📝 {tr('کارهای روزانه', 'Daily tasks')}</strong>
+      {!hideHeader && <button type="button" className="dt-section-toggle" aria-expanded={sectionOpen} onClick={toggleSection}>
+        <strong>{tr('کارهای روزانه', 'Daily tasks')}</strong>
         <span className="dt-progress">{tr(`${faNum(doneCount, language)} از ${faNum(visible.length, language)} انجام شد`, `${doneCount} of ${visible.length} done`)}</span>
         <span className="dt-section-chevron" aria-hidden="true">{sectionOpen ? '⌃' : '⌄'}</span>
-      </button>
+      </button>}
       {sectionOpen && <>
       <div className="dt-owners" role="tablist" aria-label={tr('فهرست کارها', 'Task list')}>
         {OWNERS.map((o) => (

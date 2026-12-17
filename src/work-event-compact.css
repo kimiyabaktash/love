@@ -152,3 +152,33 @@ html body .app-shell section.calendar-card .work-form-open-button.is-open .work-
   html body .app-shell section.calendar-card .work-form-collapse,
   html body .app-shell section.calendar-card .work-form-chevron{transition:none!important}
 }
+
+/* 1.0.360.0 — Kimiya's model 2: «برنامه‌های این روز» and «کارهای روزانه»
+   as two segments under «ثبت برنامه‌ی تازه» (the old white daily-tasks
+   bar above the schedule button is gone). Orange = work theme; no pink. */
+html body .app-shell section.calendar-card .work-day-segments{
+  display:flex!important;gap:4px!important;margin:14px 0 4px!important;padding:4px!important;
+  background:#FFFFFF!important;border:1px solid #F0DDBE!important;border-radius:999px!important;
+}
+html body .app-shell section.calendar-card .work-day-segment{
+  flex:1 1 0!important;min-width:0!important;min-height:42px!important;padding:8px 4px!important;
+  border:0!important;border-radius:999px!important;background:transparent!important;
+  font:inherit!important;font-size:12.5px!important;font-weight:750!important;color:#8A6A4D!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;cursor:pointer!important;
+}
+html body .app-shell section.calendar-card .work-day-segment.active{
+  background:linear-gradient(120deg,#F97316,#FB923C)!important;color:#FFFFFF!important;
+  -webkit-text-fill-color:#FFFFFF!important;font-weight:900!important;
+  box-shadow:0 4px 12px rgba(249,115,22,.35)!important;
+}
+html body .app-shell section.calendar-card .work-day-segment:focus-visible{
+  outline:3px solid rgba(249,115,22,.4)!important;outline-offset:2px!important;
+}
+html.dark body .app-shell section.calendar-card .work-day-segments{
+  background:#2A1D12!important;border-color:#5C3D1E!important;
+}
+html.dark body .app-shell section.calendar-card .work-day-segment{color:#E7C9A3!important}
+html.dark body .app-shell section.calendar-card .work-day-segment.active{color:#FFFFFF!important}
+html body .app-shell section.calendar-card .work-day-tasks-panel{padding-bottom:96px!important}
+html body .app-shell section.calendar-card .work-day-tasks-panel[hidden],
+html body .app-shell section.calendar-card .work-events-list[hidden]{display:none!important}
