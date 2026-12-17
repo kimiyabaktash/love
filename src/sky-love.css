@@ -458,10 +458,6 @@ html body .app-shell .sky-starfield i{position:absolute;border-radius:50%;backgr
 @keyframes sky-twinkle{from{opacity:.25}to{opacity:.95}}
 @media (prefers-reduced-motion:reduce){html body .app-shell .sky-starfield i{animation:none!important}}
 html body .app-shell .sky-moon-card>*{position:relative}
-html body .app-shell .sky-night-section{margin-top:16px;padding:13px 12px;border-radius:18px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);text-align:start}
-html body .app-shell .sky-night-section h5{margin:0 0 8px;font-size:16px;color:#fff8ec}
-html body .app-shell .sky-night-section p{margin:5px 0;line-height:1.9;color:#f5f0ff}
-html body .app-shell .sky-night-section small{color:#cfc7f5}
 
 
 /* 1.0.355.0 — «ساعت ما» own sub-tab */

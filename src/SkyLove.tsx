@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import SectionArt from './SectionArt'
 import type { LocalState } from './types'
 import TimeConvertCard from './time-convert'
-import { AURORA_LABEL_EN, AURORA_LABEL_FA, KP_URL, Starfield, auroraLevel, nextMeteorShower, parseKp, visibleConstellations, type KpReading } from './night-sky'
+import { Starfield } from './night-sky'
 import { loadWeatherArt } from './weather-assets'
 import { WORLD_LAND_PATH, IRAN_PATH, CANADA_PATH, mapProject } from './world-map'
 import {
@@ -217,25 +217,6 @@ export default function SkyLove({ language, profile }: Props) {
     return persian + ' · ' + greg
   }
   const moon = moonPhase(now)
-  // Live aurora Kp from NOAA SWPC (online only; cached value shown with
-  // its time when offline — never faked).
-  const [kp, setKp] = useState<KpReading | null>(() => load<KpReading | null>('us-kp-cache', null))
-  const [kpLive, setKpLive] = useState(false)
-  useEffect(() => {
-    let alive = true
-    fetch(KP_URL).then(r => r.ok ? r.json() : Promise.reject(new Error('kp'))).then(json => {
-      const reading = parseKp(json)
-      if (!alive || !reading) return
-      setKp(reading); setKpLive(true)
-      try { localStorage.setItem('us-kp-cache', JSON.stringify(reading)) } catch { /* cache is best-effort */ }
-    }).catch(() => { if (alive) setKpLive(false) })
-    return () => { alive = false }
-  }, [])
-  const tonightAt22 = (city: SkyCity) => {
-    const [y, m, d] = cityDateKey(city.tz, now).split('-').map(Number)
-    return new Date(Date.UTC(y, m - 1, d, 22) - tzOffsetMinutes(city.tz, now) * 60000)
-  }
-  const shower = nextMeteorShower(now)
 
   return (
     <section className="sky-love" aria-label={tr('آسمان عشق', 'Sky of Love')}>
@@ -436,39 +417,8 @@ export default function SkyLove({ language, profile }: Props) {
           <span className={'sky-pin is-ramin' + (p1.y > 72 ? ' label-above' : '')} style={{ left: p1.x + '%', top: p1.y + '%' }}><span className="sky-pin-heart" aria-hidden="true">🩵</span><small>{fa ? cities[1].nameFa : cities[1].nameEn}</small></span>
         </div>
         <p className="sky-distance-line"><span>{tr('فاصله‌ی تقریبی', 'Approximate distance')} <b>{faNum(Math.round(distance).toLocaleString(fa ? 'fa-IR' : 'en-CA'), fa)} {tr('کیلومتر', 'km')}</b></span><span aria-hidden="true">·</span><span>{tr('اختلاف ساعت', 'Time difference')} <b>{faNum(diffH, fa)} {tr('ساعت', 'hours')}</b></span></p>
-        <div className="sky-night-section">
-          <h5>✨ {tr('صورت‌های فلکی امشب', 'Tonight’s constellations')} <small>({tr('تقریبی، ساعت ۲۲ هر شهر', 'approx., 22:00 in each city')})</small></h5>
-          {cities.map((city, i) => {
-            const visible = visibleConstellations(city.lat, city.lon, tonightAt22(city)).slice(0, 5)
-            return <p key={city.id + i} className="sky-constellations">
-              <b>{i === 0 ? '🩷' : '🩵'} {fa ? city.nameFa : city.nameEn}:</b>{' '}
-              {visible.length
-                ? visible.map(c => (fa ? c.nameFa : c.nameEn) + ' (' + (fa ? c.directionFa : c.directionEn) + ')').join(' · ')
-                : tr('امشب صورت فلکی شاخصی بالای افق نیست', 'No notable constellation above the horizon tonight')}
-            </p>
-          })}
-        </div>
-        <div className="sky-night-section">
-          <h5>🌌 {tr('شفق قطبی آنلاین', 'Aurora, live online')}</h5>
-          {kp ? <>
-            <p>{tr('شاخص Kp الان', 'Kp index now')}: <b>{faNum(kp.kp.toFixed(1), fa)}</b>
-              {' · '}{kpLive ? tr('آنلاین از NOAA', 'live from NOAA') : tr('الان آنلاین نیست؛ آخرین مقدار ذخیره‌شده', 'offline now; last saved value')}
-              {' · '}{new Intl.DateTimeFormat(fa ? 'fa-IR' : 'en-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(kp.timeTag + 'Z'))}</p>
-            {cities.map((city, i) => <p key={city.id + i}>
-              {i === 0 ? '🩷' : '🩵'} {fa ? city.nameFa : city.nameEn}: <b>{fa ? AURORA_LABEL_FA[auroraLevel(kp.kp, city.lat)] : AURORA_LABEL_EN[auroraLevel(kp.kp, city.lat)]}</b>
-            </p>)}
-          </> : <p>{tr('الان آنلاین نیست و مقدار ذخیره‌شده‌ای هم نداریم؛ شفق را حدس نمی‌زنیم 🌌', 'Offline with no saved value; we will not guess the aurora 🌌')}</p>}
-        </div>
-        <div className="sky-night-section">
-          <h5>☄️ {tr('بارش شهابی', 'Meteor shower')}</h5>
-          <p><b>{fa ? shower.shower.nameFa : shower.shower.nameEn}</b>
-            {' · '}{shower.active ? tr('الان فعال است', 'active now') : tr('اوج بعدی', 'next peak') + ': ' + dualDate(shower.peak)}
-            {shower.active && <>{' · '}{tr('اوج', 'peak')}: {dualDate(shower.peak)}</>}
-            {' · '}{tr('حدود', 'about')} {faNum(shower.shower.zhr, fa)} {tr('شهاب در ساعت در اوج', 'meteors/hour at peak')}</p>
-          <p>{tr('بهترین دید: بعد از نیمه‌شب، دور از نور شهر', 'Best viewing: after midnight, away from city lights')}
-            {' · '}{tr('مزاحمت نور ماه', 'Moonlight interference')}: <b>{moon.illumination > 0.7 ? tr('زیاد', 'high') : moon.illumination > 0.4 ? tr('متوسط', 'medium') : tr('کم', 'low')}</b>
-            {' '}<small>({tr('تقریبی', 'approx.')})</small></p>
-        </div>
+        {/* 1.0.358.0 — Kimiya: «این بخش حذف بشه»: constellations,
+            aurora Kp and meteor-shower blocks removed from here. */}
         <p className="sky-love-line">{tr('این همه راه، ولی دلمون به هم نزدیکه 💗', 'All this distance, yet our hearts are close 💗')}</p>
       </article>
 
