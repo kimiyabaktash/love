@@ -22,6 +22,7 @@ import SectionArt from './SectionArt'
 import DualDatePicker from './DualDatePicker'
 import SkyLove, { SkyHomeCard } from './SkyLove'
 import DailyTasksCard from './daily-tasks'
+import TimeConvertCard from './time-convert'
 import { formatDualDate } from './date-calendar'
 import { createBackupZip, readBackupFile } from './backup'
 import { StickerScriptUpgradeError, stickerSyncTransport, syncSharedData } from './google-drive'
@@ -739,11 +740,16 @@ export default function App() {
   const forecastAfterLatest = !!forecastStart && (!latestCycle || forecastStart > latestCycle.endDate)
   const selectedForecastPeriod = forecastAfterLatest && !!forecastEnd && dayBetween(selectedCalendarDate, forecastStart!, forecastEnd)
   const selectedForecastPms = forecastAfterLatest && !!latestCycle && dayBetween(selectedCalendarDate, addDateDays(forecastStart!, -latestCycle.pmsDays), addDateDays(forecastStart!, -1))
-  const ovulationWindowList = ovulationWindows(displayPeriodCycles, forecastStart)
-  const nextOvulation = ovulationWindowForNextStart(forecastStart)
-  // Kimia controls her own display; Ramin only ever sees ovulation when
-  // both her cycle-status and history consents already allow it.
-  const ovulationVisible = profile === 'Kimia' ? showOvulation : !!(data.careShare?.shareCycle && data.careShare?.shareHistory)
+  // Kimia controls her own display. Ramin sees ovulation only with her
+  // separate «نمایش تخمک‌گذاری به رامین» consent (default off); then only
+  // the published estimated windows reach his phone, not her history.
+  const ovulationVisible = profile === 'Kimia' ? showOvulation : !!data.careShare?.shareOvulation
+  const ovulationWindowList = profile === 'Kimia'
+    ? ovulationWindows(displayPeriodCycles, forecastStart)
+    : (data.careShare?.shareOvulation ? (data.careShare.ovulationWindows ?? []).map((w) => ({ day: w.start, start: w.start, end: w.end })) : [])
+  const nextOvulation = profile === 'Kimia'
+    ? ovulationWindowForNextStart(forecastStart)
+    : (ovulationWindowList.filter((w) => w.end >= localDateKey(new Date())).sort((a, b) => a.start.localeCompare(b.start))[0] ?? null)
   const selectedIsOvulation = ovulationVisible && ovulationWindowList.some((window) => dayBetween(selectedCalendarDate, window.start, window.end))
   const todayIsOvulation = ovulationVisible && ovulationWindowList.some((window) => dayBetween(localDateKey(new Date()), window.start, window.end))
   const selectedCyclePhase = selectedIsPeriod || selectedIsPms || selectedForecastPeriod || selectedForecastPms || selectedIsOvulation
@@ -795,6 +801,7 @@ export default function App() {
     delete (next as Record<string, unknown>).predictedStart; delete (next as Record<string, unknown>).phaseDate
     if (!next.shareMood) next.log = undefined
     if (!next.shareHistory) next.history = undefined
+    if (!next.shareOvulation) next.ovulationWindows = undefined
     return { ...old, careShare: next }
   })
   // Kimia's phone publishes only the phase snapshot, and only with her toggle on.
@@ -812,6 +819,15 @@ export default function App() {
     publishCare({ history })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isKimia, careShare?.shareHistory, periodCycles])
+  // Only with Kimia's separate ovulation permission: publish the estimated
+  // windows (kept fresh as her records change); off removes them above.
+  useEffect(() => {
+    if (!isKimia || !careShare?.shareOvulation) return
+    const windows = ovulationWindows(sortedPeriodCycles, forecastStart).map((w) => ({ start: w.start, end: w.end }))
+    if (JSON.stringify(careShare.ovulationWindows ?? []) === JSON.stringify(windows)) return
+    publishCare({ ovulationWindows: windows })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isKimia, careShare?.shareOvulation, periodCycles, forecastStart])
   const saveCareLog = () => {
     const log: CareLog = { ...careLogLocal, customFeeling: careLogLocal.customFeeling?.trim().slice(0,120) || '', customHelp: careLogLocal.customHelp?.trim().slice(0,120) || '', date: careToday, updatedAt: new Date().toISOString() }
     setCareLogLocal(log); localStorage.setItem('us-care-log-private', JSON.stringify(log))
@@ -1663,7 +1679,38 @@ export default function App() {
         <button type="button" role="tab" aria-selected={moodTab==='partner'} className={'mood-tab-partner mood-tab-'+(profile==='Kimia'?'ramin':'kimia')+(moodTab==='partner'?' active':'')} onClick={()=>setMoodTab('partner')}>{profile==='Kimia'?tr('حال رامین','Ramin’s mood'):tr('حال کیمیا','Kimia’s mood')}</button>
         <button type="button" role="tab" aria-selected={moodTab==='relationship'} className={'mood-tab-relationship'+(moodTab==='relationship'?' active':'')} onClick={()=>setMoodTab('relationship')}>{tr('حال رابطه ما','Our relationship')}</button>
       </div>
-      <div className="care-card"><h4>{tr('کنارتم 💗','I’m here for you 💗')}</h4><p>{isKimia ? (carePhaseInfo.phase==='none' ? tr('امروز خارج از بازه‌ی PMS و پریودی؛ هر وقت خواستی حال و چیزهایی را که به تو انرژی می‌دهند در تقویم ثبت کن 🌸','You are outside your PMS and period window today; log how you feel and what energizes you in the calendar anytime 🌸') : careMessageForKimia(carePhaseInfo.phase, language, careDaySeed)) : (careShare?.shareCycle && careShare.phase!=='none' ? tr('کیمیا این روزها بیشتر از همیشه به مهربانی تو نیاز دارد؛ به یک پیام، یک لبخند و حسِ «کنارتم».','These days Kimia needs your kindness more than ever; a message, a smile, and the feeling of “I’m here for you.”') : tr('وقتی کیمیا اجازه‌ی نمایش وضعیت چرخه‌اش را بدهد، پیام‌های عاشقانه‌ی «کنارتم» اینجا دیده می‌شود 💗','When Kimia allows sharing her cycle status, loving care messages will appear here 💗'))}</p><div className="care-actions"><button type="button" className="primary-button care-write-button" onClick={()=>{setSection('dates');setCalendarTab('period')}}>{isKimia?tr('برای رامین بنویسم 💗','Write for Ramin 💗'):tr('کارت کنارتم را ببینم 💗','See the care card 💗')}</button></div></div>
+      <div className="care-card"><h4>{tr('کنارتم 💗','I’m here for you 💗')}</h4><p>{isKimia ? (carePhaseInfo.phase==='none' ? tr('امروز خارج از بازه‌ی PMS و پریودی؛ هر وقت خواستی حال و چیزهایی را که به تو انرژی می‌دهند همین‌جا پایین ثبت کن 🌸','You are outside your PMS and period window today; log how you feel and what energizes you right below anytime 🌸') : careMessageForKimia(carePhaseInfo.phase, language, careDaySeed)) : (careShare?.shareCycle && careShare.phase!=='none' ? tr('کیمیا این روزها بیشتر از همیشه به مهربانی تو نیاز دارد؛ به یک پیام، یک لبخند و حسِ «کنارتم».','These days Kimia needs your kindness more than ever; a message, a smile, and the feeling of “I’m here for you.”') : tr('وقتی کیمیا اجازه‌ی نمایش وضعیت چرخه‌اش را بدهد، پیام‌های عاشقانه‌ی «کنارتم» اینجا دیده می‌شود 💗','When Kimia allows sharing her cycle status, loving care messages will appear here 💗'))}</p><div className="care-actions"><button type="button" className="primary-button care-write-button" onClick={()=>{if(isKimia){document.getElementById('care-log-home')?.scrollIntoView({behavior:'smooth',block:'start'})}else{setSection('dates');setCalendarTab('period')}}}>{isKimia?tr('برای رامین بنویسم 💗','Write for Ramin 💗'):tr('کارت کنارتم را ببینم 💗','See the care card 💗')}</button></div></div>
+      {isKimia && <>
+          <section id="care-log-home" className="care-card care-log-card" aria-label={tr('ثبت حال امروز','Save today’s feelings')}>
+            <h4>{tr('ثبت حال امروز 💗','Today’s feelings 💗')}</h4>
+            <b>{tr('امروز چه حسی داری؟','How do you feel today?')}</b>
+            <div className="care-manual-row">
+              <label className="care-manual-field"><input type="text" aria-label={tr('حس امروز','Today’s feeling')} value={careLogLocal.customFeeling||''} maxLength={120} onChange={e=>setCareLogLocal(old=>({...old,customFeeling:e.target.value.slice(0,120)}))} placeholder={tr('حست را بنویس…','Write your feeling…')}/></label>
+              <button type="button" className={'care-suggestions-toggle'+(showFeelingSuggestions?' open':'')} aria-expanded={showFeelingSuggestions} aria-controls="care-feeling-suggestions" onClick={()=>setShowFeelingSuggestions((open)=>!open)}>✨ {tr('پیشنهادها','Suggestions')}{careLogLocal.feelings.length>0&&<span className="care-suggestions-count">{periodNumberText(careLogLocal.feelings.length)}</span>}<span aria-hidden="true">{showFeelingSuggestions?'⌃':'⌄'}</span></button>
+            </div>
+            {careLogLocal.feelings.length>0 && <div className="care-selected-chips" aria-label={tr('حس‌های انتخاب‌شده','Selected feelings')}>{careLogLocal.feelings.map(f=><button type="button" key={f} className="care-selected-chip" aria-label={tr('حذف ','Remove ')+f} onClick={()=>setCareLogLocal(old=>({...old,feelings:toggleSuggestion(old.feelings,f)}))}>{f}<X size={13}/></button>)}</div>}
+            {showFeelingSuggestions && <div className="care-suggestions-panel" id="care-feeling-suggestions">
+              <div className="care-suggestions-head"><button type="button" onClick={()=>setShowFeelingSuggestions(false)}>{tr('بستن','Close')} <X size={14}/></button></div>
+              <div className="care-chips">{CARE_FEELINGS.map(f=><button type="button" key={f} aria-pressed={careLogLocal.feelings.includes(f)} className={'care-chip'+(careLogLocal.feelings.includes(f)?' selected':'')} onClick={()=>setCareLogLocal(old=>({...old,feelings:toggleSuggestion(old.feelings,f)}))}>{f}</button>)}</div>
+            </div>}
+            <label>{tr('انرژی امروزت چطور است؟','Your energy today?')}<select value={careLogLocal.energy} onChange={e=>setCareLogLocal(old=>({...old,energy:e.target.value}))}><option value="">{tr('انتخاب کن…','Choose…')}</option><option>{tr('خیلی کم','Very low')}</option><option>{tr('کم','Low')}</option><option>{tr('معمولی','Okay')}</option><option>{tr('خوب','Good')}</option></select></label>
+            <b>{tr('چه چیزی به تو انرژی می‌دهد؟','What energizes you?')}</b>
+            <div className="care-manual-row">
+              <label className="care-manual-field"><input type="text" aria-label={tr('انرژی‌بخش امروز','What energizes you today')} value={careLogLocal.customHelp||''} maxLength={120} onChange={e=>setCareLogLocal(old=>({...old,customHelp:e.target.value.slice(0,120)}))} placeholder={tr('چه چیزی انرژی‌ات می‌دهد؟','What energizes you?')}/></label>
+              <button type="button" className={'care-suggestions-toggle'+(showHelpSuggestions?' open':'')} aria-expanded={showHelpSuggestions} aria-controls="care-help-suggestions" onClick={()=>setShowHelpSuggestions((open)=>!open)}>✨ {tr('پیشنهادها','Suggestions')}{careLogLocal.helps.length>0&&<span className="care-suggestions-count">{periodNumberText(careLogLocal.helps.length)}</span>}<span aria-hidden="true">{showHelpSuggestions?'⌃':'⌄'}</span></button>
+            </div>
+            {careLogLocal.helps.length>0 && <div className="care-selected-chips" aria-label={tr('انرژی‌بخش‌های انتخاب‌شده','Selected energizers')}>{careLogLocal.helps.map(f=><button type="button" key={f} className="care-selected-chip" aria-label={tr('حذف ','Remove ')+f} onClick={()=>setCareLogLocal(old=>({...old,helps:toggleSuggestion(old.helps,f)}))}>{f}<X size={13}/></button>)}</div>}
+            {showHelpSuggestions && <div className="care-suggestions-panel" id="care-help-suggestions">
+              <div className="care-suggestions-head"><button type="button" onClick={()=>setShowHelpSuggestions(false)}>{tr('بستن','Close')} <X size={14}/></button></div>
+              <div className="care-chips">{CARE_HELPS.map(f=><button type="button" key={f} aria-pressed={careLogLocal.helps.includes(f)} className={'care-chip'+(careLogLocal.helps.includes(f)?' selected':'')} onClick={()=>setCareLogLocal(old=>({...old,helps:toggleSuggestion(old.helps,f)}))}>{f}</button>)}</div>
+            </div>}
+            <label>{tr('دوست داری رامین چطور کنارت باشد؟','How would you love Ramin to be there for you?')}<textarea value={careLogLocal.wish} onChange={e=>setCareLogLocal(old=>({...old,wish:e.target.value.slice(0,300)}))} placeholder={tr('مثلاً: باهام حرف بزن…','e.g. Talk with me…')}/></label>
+            <div className="care-actions care-log-actions"><button type="button" className="soft-button care-clear-log" onClick={clearCareLog}>{tr('پاک کردن انتخاب‌های امروز','Clear today’s selections')}</button><button type="button" className="primary-button" onClick={saveCareLog}>{tr('ثبت حال امروز 💗','Save today’s feelings 💗')}</button><button type="button" className="soft-button" onClick={()=>{const details=[careLogFeelings(careLogLocal).length?tr('حس امروزم: ','Today I feel: ')+careLogFeelings(careLogLocal).join('، '):'',careLogLocal.energy?tr('انرژی‌ام: ','My energy: ')+careLogLocal.energy:'',careLogHelps(careLogLocal).length?tr('به من انرژی می‌دهد: ','What energizes me: ')+careLogHelps(careLogLocal).join('، '):'',careLogLocal.wish?tr('دوست دارم: ','I would love: ')+careLogLocal.wish:''].filter(Boolean).join('\n');const msg=careMessage(carePhaseInfo.phase,language,careDaySeed)+(details?'\n'+details:'');setPreparedPeriodMessage(msg);void navigator.clipboard?.writeText(msg).catch(()=>undefined)}}>{tr('کپی پیام عاشقانه','Copy loving message')}</button></div>
+          </section>
+</>}
+      {!isKimia && (careShare?.shareMood && careShare.log && careShare.log.date===careToday
+        ? <div className="care-card"><h4>{tr('حال امروز کیمیا 🩷','Kimia today 🩷')}</h4>{careLogFeelings(careShare.log).length>0&&<p>{careLogFeelings(careShare.log).join('، ')}</p>}{careShare.log.energy&&<p>{tr('انرژی: ','Energy: ')}{careShare.log.energy}</p>}{careLogHelps(careShare.log).length>0&&<p>{tr('به او انرژی می‌دهد: ','Energizes her: ')}{careLogHelps(careShare.log).join('، ')}</p>}{careShare.log.wish&&<p>{tr('دوست دارد: ','She would love: ')}{careShare.log.wish}</p>}</div>
+        : <div className="care-card"><h4>{tr('حال امروز کیمیا 🩷','Kimia today 🩷')}</h4><p>{tr('وقتی کیمیا اجازه‌ی نمایش حال امروزش را بدهد، اینجا دیده می‌شود 💗','When Kimia allows sharing today’s feelings, they will appear here 💗')}</p></div>)}
       {moodTab==='mine' && <div className="mood-tab-panel">
         <div className="personal-mood-grid mood-top-grid">{(()=>{const owner=profile;const latest=moodRecords.filter(m=>m.owner===owner).sort((a,b)=>String(b.createdAt??'').localeCompare(String(a.createdAt??'')))[0];const todayKey=localDateKey(new Date());const checkedToday=moodRecords.some(m=>m.owner===owner&&localDateKey(new Date(m.createdAt))===todayKey);const color=owner==='Kimia'?'kimia':'ramin';return <article className={'personal-mood-card '+color+' mood-own-card'}>
           <div className="personal-mood-head"><span className="person-dot"/><strong>{tr('حال من','My mood')}</strong><small>{latest?formatMoodDate(latest.createdAt,language):tr('هنوز ثبت نشده','No check-in yet')}</small></div>
@@ -1858,7 +1905,7 @@ export default function App() {
           return <button type="button" key={iso} className={classes} onClick={()=>setSelectedCalendarDate(iso)} aria-current={isToday?'date':undefined} aria-label={new Intl.DateTimeFormat(calendarMode==='persian'?'fa-IR-u-ca-persian':language==='fa'?'fa-IR-u-ca-gregory-nu-latn':'en-US-u-ca-gregory',{dateStyle:'full'}).format(day)}><strong>{calendarMode==='persian'?persianDate(day,{day:'numeric'}):new Intl.DateTimeFormat(language==='fa'?'fa-IR-u-ca-gregory-nu-latn':'en-US-u-ca-gregory',{day:'numeric'}).format(day)}</strong><span className="calendar-secondary-date">{calendarMode==='persian'?new Intl.DateTimeFormat('en-US-u-ca-gregory',{day:'numeric'}).format(day):persianDate(day,{day:'numeric'})}</span><span className="calendar-day-dots">{(isPeriod||isForecast)&&<i className="dot-period"/>}{(isPms||isForecastPms)&&<i className="dot-pms"/>}{isOvulation&&<i className="dot-ovulation"/>}{hasEvents&&<i className="dot-event"/>}{hasWork&&<i className="dot-work"/>}</span></button>
         })}
       </div>
-      <div className="calendar-legend"><span className="legend-today"><i className="dot-today"/> {tr('امروز','Today')}</span>{calendarTab==='events'?<span><i className="dot-event"/> {tr('رویداد','Event')}</span>:calendarTab==='work'?<span><i className="dot-work"/> {tr('کار/جلسه','Work')}</span>:displayPeriodCycles.length?<><span><i className="dot-period"/> {tr('پریود','Period')}</span>{ovulationVisible&&<span><i className="dot-ovulation"/> {tr('تخمک‌گذاری 💚','Ovulation 💚')}</span>}<span><i className="dot-pms"/> PMS</span></>:null}</div>
+      <div className="calendar-legend"><span className="legend-today"><i className="dot-today"/> {tr('امروز','Today')}</span>{calendarTab==='events'?<span><i className="dot-event"/> {tr('رویداد','Event')}</span>:calendarTab==='work'?<span><i className="dot-work"/> {tr('کار/جلسه','Work')}</span>:displayPeriodCycles.length?<><span><i className="dot-period"/> {tr('پریود','Period')}</span>{ovulationVisible&&<span><i className="dot-ovulation"/> {tr('تخمک‌گذاری 💚','Ovulation 💚')}</span>}<span><i className="dot-pms"/> PMS</span></>:ovulationVisible?<span><i className="dot-ovulation"/> {tr('تخمک‌گذاری 💚','Ovulation 💚')}</span>:null}</div>
       {calendarTab==='period' && displayPeriodCycles.length>0 && <div className="period-phase-map period-phase-under-calendar" aria-label={tr('نقشه‌ی فازهای چرخه','Cycle phase map')}>
         <div className="period-phase-bar" dir="ltr">
           {periodPhaseSegments.map((segment)=><span key={segment.id} className={'period-phase-segment '+segment.key} style={{width:segment.percent+'%'}}/>)}
@@ -1913,38 +1960,19 @@ export default function App() {
             </>}
             {careNotice && <p role="status">{careNotice}</p>}
           </div>
+          {!isKimia&&ovulationVisible&&<div className="period-status-cards"><div className="period-status-card is-ovulation"><span aria-hidden="true">💚</span><div><small>{tr('تخمک‌گذاری تخمینی کیمیا','Kimia’s estimated ovulation')}</small><strong>{todayIsOvulation?tr('امروز در بازه‌ی تخمینی است 💚','Today is in the estimated window 💚'):nextOvulation?periodDateText(nextOvulation.start)+' '+tr('تا','to')+' '+periodDateText(nextOvulation.end):tr('بازه‌ی تازه‌ای ثبت نشده','No upcoming window yet')}</strong></div></div></div>}
           {!isKimia&&careShare?.shareHistory&&renderPeriodHistory(false)}
           {isKimia&&<>
-          <section className="care-card care-log-card" aria-label={tr('ثبت حال امروز','Save today’s feelings')}>
+          <div className="care-card care-log-link-card">
             <h4>{tr('ثبت حال امروز 💗','Today’s feelings 💗')}</h4>
-            <b>{tr('امروز چه حسی داری؟','How do you feel today?')}</b>
-            <div className="care-manual-row">
-              <label className="care-manual-field"><input type="text" aria-label={tr('حس امروز','Today’s feeling')} value={careLogLocal.customFeeling||''} maxLength={120} onChange={e=>setCareLogLocal(old=>({...old,customFeeling:e.target.value.slice(0,120)}))} placeholder={tr('حست را بنویس…','Write your feeling…')}/></label>
-              <button type="button" className={'care-suggestions-toggle'+(showFeelingSuggestions?' open':'')} aria-expanded={showFeelingSuggestions} aria-controls="care-feeling-suggestions" onClick={()=>setShowFeelingSuggestions((open)=>!open)}>✨ {tr('پیشنهادها','Suggestions')}{careLogLocal.feelings.length>0&&<span className="care-suggestions-count">{periodNumberText(careLogLocal.feelings.length)}</span>}<span aria-hidden="true">{showFeelingSuggestions?'⌃':'⌄'}</span></button>
-            </div>
-            {careLogLocal.feelings.length>0 && <div className="care-selected-chips" aria-label={tr('حس‌های انتخاب‌شده','Selected feelings')}>{careLogLocal.feelings.map(f=><button type="button" key={f} className="care-selected-chip" aria-label={tr('حذف ','Remove ')+f} onClick={()=>setCareLogLocal(old=>({...old,feelings:toggleSuggestion(old.feelings,f)}))}>{f}<X size={13}/></button>)}</div>}
-            {showFeelingSuggestions && <div className="care-suggestions-panel" id="care-feeling-suggestions">
-              <div className="care-suggestions-head"><button type="button" onClick={()=>setShowFeelingSuggestions(false)}>{tr('بستن','Close')} <X size={14}/></button></div>
-              <div className="care-chips">{CARE_FEELINGS.map(f=><button type="button" key={f} aria-pressed={careLogLocal.feelings.includes(f)} className={'care-chip'+(careLogLocal.feelings.includes(f)?' selected':'')} onClick={()=>setCareLogLocal(old=>({...old,feelings:toggleSuggestion(old.feelings,f)}))}>{f}</button>)}</div>
-            </div>}
-            <label>{tr('انرژی امروزت چطور است؟','Your energy today?')}<select value={careLogLocal.energy} onChange={e=>setCareLogLocal(old=>({...old,energy:e.target.value}))}><option value="">{tr('انتخاب کن…','Choose…')}</option><option>{tr('خیلی کم','Very low')}</option><option>{tr('کم','Low')}</option><option>{tr('معمولی','Okay')}</option><option>{tr('خوب','Good')}</option></select></label>
-            <b>{tr('چه چیزی به تو انرژی می‌دهد؟','What energizes you?')}</b>
-            <div className="care-manual-row">
-              <label className="care-manual-field"><input type="text" aria-label={tr('انرژی‌بخش امروز','What energizes you today')} value={careLogLocal.customHelp||''} maxLength={120} onChange={e=>setCareLogLocal(old=>({...old,customHelp:e.target.value.slice(0,120)}))} placeholder={tr('چه چیزی انرژی‌ات می‌دهد؟','What energizes you?')}/></label>
-              <button type="button" className={'care-suggestions-toggle'+(showHelpSuggestions?' open':'')} aria-expanded={showHelpSuggestions} aria-controls="care-help-suggestions" onClick={()=>setShowHelpSuggestions((open)=>!open)}>✨ {tr('پیشنهادها','Suggestions')}{careLogLocal.helps.length>0&&<span className="care-suggestions-count">{periodNumberText(careLogLocal.helps.length)}</span>}<span aria-hidden="true">{showHelpSuggestions?'⌃':'⌄'}</span></button>
-            </div>
-            {careLogLocal.helps.length>0 && <div className="care-selected-chips" aria-label={tr('انرژی‌بخش‌های انتخاب‌شده','Selected energizers')}>{careLogLocal.helps.map(f=><button type="button" key={f} className="care-selected-chip" aria-label={tr('حذف ','Remove ')+f} onClick={()=>setCareLogLocal(old=>({...old,helps:toggleSuggestion(old.helps,f)}))}>{f}<X size={13}/></button>)}</div>}
-            {showHelpSuggestions && <div className="care-suggestions-panel" id="care-help-suggestions">
-              <div className="care-suggestions-head"><button type="button" onClick={()=>setShowHelpSuggestions(false)}>{tr('بستن','Close')} <X size={14}/></button></div>
-              <div className="care-chips">{CARE_HELPS.map(f=><button type="button" key={f} aria-pressed={careLogLocal.helps.includes(f)} className={'care-chip'+(careLogLocal.helps.includes(f)?' selected':'')} onClick={()=>setCareLogLocal(old=>({...old,helps:toggleSuggestion(old.helps,f)}))}>{f}</button>)}</div>
-            </div>}
-            <label>{tr('دوست داری رامین چطور کنارت باشد؟','How would you love Ramin to be there for you?')}<textarea value={careLogLocal.wish} onChange={e=>setCareLogLocal(old=>({...old,wish:e.target.value.slice(0,300)}))} placeholder={tr('مثلاً: باهام حرف بزن…','e.g. Talk with me…')}/></label>
-            <div className="care-actions care-log-actions"><button type="button" className="soft-button care-clear-log" onClick={clearCareLog}>{tr('پاک کردن انتخاب‌های امروز','Clear today’s selections')}</button><button type="button" className="primary-button" onClick={saveCareLog}>{tr('ثبت حال امروز 💗','Save today’s feelings 💗')}</button><button type="button" className="soft-button" onClick={()=>{const details=[careLogFeelings(careLogLocal).length?tr('حس امروزم: ','Today I feel: ')+careLogFeelings(careLogLocal).join('، '):'',careLogLocal.energy?tr('انرژی‌ام: ','My energy: ')+careLogLocal.energy:'',careLogHelps(careLogLocal).length?tr('به من انرژی می‌دهد: ','What energizes me: ')+careLogHelps(careLogLocal).join('، '):'',careLogLocal.wish?tr('دوست دارم: ','I would love: ')+careLogLocal.wish:''].filter(Boolean).join('\n');const msg=careMessage(carePhaseInfo.phase,language,careDaySeed)+(details?'\n'+details:'');setPreparedPeriodMessage(msg);void navigator.clipboard?.writeText(msg).catch(()=>undefined)}}>{tr('کپی پیام عاشقانه','Copy loving message')}</button></div>
-          </section>
+            <p>{tr('خانه‌ی ثبت حالت حالا «حال دل ما» است؛ همان‌جا با همان انتخاب‌های امروزت ثبتش کن 🌸','Your daily feelings now live in Our Hearts, with the same selections 🌸')}</p>
+            <div className="care-actions"><button type="button" className="primary-button" onClick={()=>{setSection('mood');window.setTimeout(()=>document.getElementById('care-log-home')?.scrollIntoView({behavior:'smooth',block:'start'}),80)}}>{tr('رفتن به ثبت حال در حال دل ما 💗','Open today’s feelings in Our Hearts 💗')}</button></div>
+          </div>
               <details className="care-settings">
-                <summary><span className="care-settings-icon"><Settings size={18}/></span><b>{tr('تنظیمات','Settings')}</b><span className="care-settings-count">{[careShare?.shareCycle,careShare?.shareMood,careShare?.shareHistory].filter(Boolean).length.toLocaleString(language==='fa'?'fa-IR':'en-CA')} {tr('از ۳ اجازه روشن است','of 3 permissions on')}</span><span className="care-settings-chevron" aria-hidden="true">⌄</span></summary>
+                <summary><span className="care-settings-icon"><Settings size={18}/></span><b>{tr('تنظیمات','Settings')}</b><span className="care-settings-count">{[careShare?.shareCycle,careShare?.shareMood,careShare?.shareHistory,careShare?.shareOvulation].filter(Boolean).length.toLocaleString(language==='fa'?'fa-IR':'en-CA')} {tr('از ۴ اجازه روشن است','of 4 permissions on')}</span><span className="care-settings-chevron" aria-hidden="true">⌄</span></summary>
               <div className="care-toggles">
                 <div className="care-toggle"><div><b>{tr('نمایش تخمک‌گذاری 💚','Show ovulation 💚')}</b><small>{tr('بازه‌ی سبز روشن در نوار چرخه و تقویم؛ تخمینی و بر اساس ثبت‌های توست.','The light-green window in the cycle bar and calendar; an estimate from your records.')}</small></div><button type="button" role="switch" aria-checked={showOvulation} aria-label={tr('نمایش تخمک‌گذاری','Show ovulation')} className="care-switch" onClick={toggleOvulationDisplay}/></div>
+                <div className="care-toggle"><div><b>{tr('نمایش تخمک‌گذاری به رامین 💚','Share ovulation with Ramin 💚')}</b><small>{tr('فقط بازه‌ی سبز تخمینی در تقویم رامین؛ جدا از بقیه‌ی اجازه‌ها و پیش‌فرض خاموش.','Only the estimated green window in Ramin’s calendar; separate from the other permissions and off by default.')}</small></div><button type="button" role="switch" aria-checked={!!careShare?.shareOvulation} aria-label={tr('نمایش تخمک‌گذاری به رامین','Share ovulation with Ramin')} className="care-switch" onClick={()=>publishCare({ shareOvulation: !careShare?.shareOvulation, ovulationWindows: !careShare?.shareOvulation ? ovulationWindows(sortedPeriodCycles, forecastStart).map((w)=>({start:w.start,end:w.end})) : undefined })}/></div>
                 <div className="care-toggle"><div><b>{tr('نمایش وضعیت چرخه به رامین','Share cycle status with Ramin')}</b><small>{tr('فقط فاز امروز؛ تاریخ‌ها روی گوشی تو می‌ماند.','Only today’s phase; dates stay on your phone.')}</small></div><button type="button" role="switch" aria-checked={!!careShare?.shareCycle} aria-label={tr('نمایش وضعیت چرخه به رامین','Share cycle status')} className="care-switch" onClick={()=>publishCare({ shareCycle: !careShare?.shareCycle, phase: carePhaseInfo.phase, predicted: carePhaseInfo.predicted })}/></div>
                 <div className="care-toggle"><div><b>{tr('نمایش حال و چیزهای انرژی‌بخش به رامین','Share feelings & energizers with Ramin')}</b><small>{tr('فقط ثبت امروز، جدا از اجازه‌ی بالا.','Only today’s log, separate from the toggle above.')}</small></div><button type="button" role="switch" aria-checked={!!careShare?.shareMood} aria-label={tr('نمایش حال به رامین','Share feelings')} className="care-switch" onClick={()=>publishCare({ shareMood: !careShare?.shareMood, log: !careShare?.shareMood && careLogLocal.updatedAt && careLogLocal.date===careToday ? careLogLocal : undefined })}/></div>
                 <div className="care-toggle"><div><b>{tr('نمایش تاریخچه‌ی دوره‌ها به رامین','Share period history with Ramin')}</b><small>{tr('دوره‌های گذشته در تقویم رامین؛ خاموش‌کردن نسخه‌ی اشتراکی را پاک می‌کند.','Past cycles in Ramin’s calendar; turning it off removes the shared copy.')}</small></div><button type="button" role="switch" aria-checked={!!careShare?.shareHistory} aria-label={tr('نمایش تاریخچه‌ی دوره‌ها به رامین','Share period history')} className="care-switch" onClick={()=>publishCare({ shareHistory: !careShare?.shareHistory, history: !careShare?.shareHistory ? sortedPeriodCycles.map((c)=>({startDate:c.startDate,endDate:c.endDate,pmsDays:c.pmsDays})) : undefined })}/></div>
@@ -2048,6 +2076,7 @@ export default function App() {
             : <>This week’s exception: held on {item.occurrenceException?.toDate?WEEKDAY_EN[dateFromKey(item.occurrenceException.toDate).getDay()]:''} instead of {WEEKDAY_EN[dateFromKey(item.date).getDay()]}.</>}</p>)}
         </div>
       </div>}
+      <TimeConvertCard language={language}/>
     </section>}
     {section === 'shared' && <section className="content-card shared-hub">
       {sharedTab!=='letters' &&       <button type="button" className="account-back-link" onClick={()=>setSection('money')}><ChevronRight size={16}/> {tr('بازگشت به حساب ما','Back to Our Account')}</button>}

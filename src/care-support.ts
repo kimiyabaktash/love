@@ -15,6 +15,10 @@ export type CareShare = {
   shareMood: boolean
   shareHistory?: boolean
   history?: { startDate: string; endDate: string; pmsDays: number }[]
+  // Separate consent (default off): estimated ovulation windows for Ramin.
+  // Only the windows themselves are published, never the period history.
+  shareOvulation?: boolean
+  ovulationWindows?: { start: string; end: string }[]
   phase: CarePhase
   predicted?: boolean
   log?: CareLog

@@ -200,8 +200,8 @@ assert.ok(appSource.indexOf('period-phase-under-calendar') < appSource.indexOf("
 assert.match(appSource, /نمایش تخمک‌گذاری 💚/)
 assert.match(appSource, /cycle-ovulation-day/)
 assert.match(appSource, /dot-ovulation/)
-// Ramin sees ovulation only under the existing separate consents.
-assert.match(appSource, /shareCycle && data\.careShare\?\.shareHistory/)
+// Ramin sees ovulation only under its own separate consent (1.0.345).
+assert.match(appSource, /ovulationVisible = profile === 'Kimia' \? showOvulation : !!data\.careShare\?\.shareOvulation/) // 1.0.345: separate ovulation consent for Ramin
 // The gentle card carries the کنارتم text, never an empty pink card.
 assert.match(appSource, /period-gentle-message[\s\S]*کنارتم 💗/)
 const model2Css = readFileSync('src/period-model2.css', 'utf8')
