@@ -306,7 +306,7 @@ const albumSeasonOf=(iso:string):AlbumSeason=>{const d=new Date(iso);if(Number.i
 const toFaDigits=(value:string|number)=>String(value).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)])
 const albumNoteText=(note:string)=>{const clean=(note??'').trim();const dateOnly=/^(شنبه|یکشنبه|دوشنبه|سه‌شنبه|چهارشنبه|پنجشنبه|جمعه)?\s*[0-9۰-۹]{1,2}\s+(فروردین|اردیبهشت|خرداد|تیر|مرداد|شهریور|مهر|آبان|آذر|دی|بهمن|اسفند)\s+[0-9۰-۹]{4}$/.test(clean);return dateOnly?'':toFaDigits(clean)}
 
-// 1.0.356.0 — ovulation marker: small green SVG heart (Kimiya's ask),
+// 1.0.357.0 — ovulation marker: small green SVG heart (Kimiya's ask),
 // same in every calendar/legend; no 💚 emoji beside the label.
 function OvulationHeart({ size = 11 }: { size?: number }) {
   return <svg className="ovulation-heart" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#22c55e"/></svg>
@@ -563,6 +563,10 @@ export default function App() {
   const [eventTitle, setEventTitle] = useState('')
   const [eventEditingId, setEventEditingId] = useState<string | null>(null)
   const [eventNote, setEventNote] = useState('')
+  // 1.0.357.0 — «ثبت رویداد» form is a collapsible button, closed by
+  // default (Kimiya's newest instruction overrides the always-open form);
+  // Edit in an event's ⋮ menu opens it automatically.
+  const [eventFormOpen, setEventFormOpen] = useState(false)
   const [periodCycles, setPeriodCycles] = useState<PeriodCycle[]>(() => { try { return normalizePeriodCycles(JSON.parse(localStorage.getItem('us-private-period-cycles') || '[]')) } catch { return [] } })
   const [periodStartInput, setPeriodStartInput] = useState('')
   const [periodEndInput, setPeriodEndInput] = useState('')
@@ -636,6 +640,9 @@ export default function App() {
   const [accountCurrency,setAccountCurrency]=useState<'تومان'|'CAD'|'USD'>('CAD')
   const [accountDate,setAccountDate]=useState(localDateKey(new Date()))
   const [accountNote,setAccountNote]=useState('')
+  // 1.0.357.0 — «ثبت هزینه جدید» form is a collapsible button too,
+  // closed by default; adding an expense clears and closes it.
+  const [accountFormOpen,setAccountFormOpen]=useState(false)
 
   const transferExpense = (entry: {title:string; amount:number; currency:'تومان'|'CAD'|'USD'; date?:string; note?:string; sourceType:'shopping'|'trip'|'trip-task'|'manual'; sourceId:string; sourceLabel:string}) => {
       if (!Number.isFinite(entry.amount) || entry.amount <= 0) return
@@ -863,7 +870,7 @@ export default function App() {
     publishCare({ ovulationWindows: windows })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isKimia, careShare?.shareOvulation, periodCycles, forecastStart])
-  // 1.0.356.0 — unified «حال دل ما» (model 1): one record per person per
+  // 1.0.357.0 — unified «حال دل ما» (model 1): one record per person per
   // day. Saving updates today's own record in place (earlier days and any
   // older same-day check-ins stay in history); the legacy care log merges
   // into the same fields. Kimia's energy/need/energizers stay private
@@ -1056,7 +1063,7 @@ export default function App() {
       </div>
     </details>
   }
-// 1.0.356.0 — پیام حمایتی رامین برای روزهای PMS کیمیا: only while she
+// 1.0.357.0 — پیام حمایتی رامین برای روزهای PMS کیمیا: only while she
   // is in PMS and only under her cycle-sharing consent (no consent, no
   // PMS-specific UI for Ramin). Kimia reads them in «حال دل ما»; synced
   // shared records, delete via ⋮, no closed-app notification.
@@ -1155,14 +1162,16 @@ export default function App() {
     resetMusicForm()
   }
   const deleteMusicTrack = (id: string) => { setData((current) => ({ ...current, music: (current.music ?? []).filter((track) => track.id !== id), deletedMusicIds: [...new Set([...(current.deletedMusicIds ?? []), id])] })); if (musicEditingId === id) resetMusicForm() }
-  // 1.0.351.0 — form always open (Kimiya: «بستن فرم نمیخواد»); edit loads
-  // the event prefilled and saving updates that same event in place.
-  const resetEventForm = () => { setEventTitle(''); setEventNote(''); setEventEditingId(null) }
+  // 1.0.357.0 — collapsible form, closed by default; edit loads the event
+  // prefilled, opens the form, and saving updates that event in place.
+  // Saving or cancelling closes the form again.
+  const resetEventForm = () => { setEventTitle(''); setEventNote(''); setEventEditingId(null); setEventFormOpen(false) }
   const startEditCalendarEvent = (event: { id: string; title: string; note?: string; date: string; startAt?: string }) => {
     const day = eventLocalDate(event)
     setEventEditingId(event.id); setEventTitle(event.title); setEventNote(event.note ?? '')
     setSelectedCalendarDate(day); setCalendarAnchor(dateFromKey(day))
-    window.requestAnimationFrame(() => document.getElementById('calendar-event-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+    setEventFormOpen(true)
+    window.setTimeout(() => document.getElementById('calendar-event-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80)
   }
   const addCalendarEvent = () => {
     if (!eventTitle.trim()) return
@@ -2144,7 +2153,8 @@ export default function App() {
       </div>}
       {calendarTab==='events' && <div className="calendar-tab-panel" role="tabpanel">
         <SectionArt kind="special" className="section-art-special"/><div className="calendar-occasions"><b>{tr('روزهای خاص ما','Our Special Days')}</b>{selectedOccasions.length?selectedOccasions.map((occasion,index)=><span key={index}>✧ {occasion}</span>):<small>{tr('روز خاصی در فهرست داخلی برای این روز ثبت نشده.','No special day listed for this date.')}</small>}</div>
-        <div className="calendar-event-form" id="calendar-event-form" dir={language==='fa'?'rtl':'ltr'}><h4>{eventEditingId?tr('ویرایش رویداد','Edit event'):tr('ثبت رویداد تازه','Add a new event')}</h4><DualDatePicker label={tr('تاریخ رویداد','Event date')} value={selectedCalendarDate} onChange={(iso)=>{setSelectedCalendarDate(iso);setCalendarAnchor(dateFromKey(iso))}} profile={profile} language={language} accent="calendar"/><label>{tr('عنوان رویداد','Event title')}<input value={eventTitle} onChange={event=>setEventTitle(event.target.value)} onKeyDown={event=>{if(event.key==='Enter')addCalendarEvent()}} placeholder={tr('عنوان؛ تولد، سالگرد، قرار دونفره…','Title: birthday, anniversary, date…')}/></label><label>{tr('توضیحات (اختیاری)','Note (optional)')}<textarea value={eventNote} onChange={event=>setEventNote(event.target.value)} placeholder={tr('توضیحات کوتاه (اختیاری)','Short note (optional)')}/></label><button type="button" className="primary-button event-save-button" onClick={addCalendarEvent} disabled={!eventTitle.trim()}><Plus size={16}/>{eventEditingId?tr('ذخیره‌ی ویرایش','Save edit'):tr('ثبت رویداد','Save event')}</button>{eventEditingId&&<button type="button" className="event-cancel-form" onClick={resetEventForm}>{tr('لغو ویرایش','Cancel edit')}</button>}</div>
+        <button type="button" className={'collapsible-form-button event-form-open-button'+(eventFormOpen?' is-open':'')} aria-expanded={eventFormOpen} aria-controls="calendar-event-form" onClick={()=>setEventFormOpen(v=>!v)}><Plus size={17}/>{eventEditingId?tr('ویرایش رویداد','Edit event'):tr('ثبت رویداد تازه','Add a new event')}<span className="collapsible-form-chevron" aria-hidden="true">{eventFormOpen?'▴':'▾'}</span></button>
+        <div className={'collapsible-form'+(eventFormOpen?' is-open':'')} aria-hidden={!eventFormOpen}><div className="collapsible-form-inner"><div className="calendar-event-form" id="calendar-event-form" dir={language==='fa'?'rtl':'ltr'}><h4>{eventEditingId?tr('ویرایش رویداد','Edit event'):tr('ثبت رویداد تازه','Add a new event')}</h4><DualDatePicker label={tr('تاریخ رویداد','Event date')} value={selectedCalendarDate} onChange={(iso)=>{setSelectedCalendarDate(iso);setCalendarAnchor(dateFromKey(iso))}} profile={profile} language={language} accent="calendar"/><label>{tr('عنوان رویداد','Event title')}<input value={eventTitle} onChange={event=>setEventTitle(event.target.value)} onKeyDown={event=>{if(event.key==='Enter')addCalendarEvent()}} placeholder={tr('عنوان؛ تولد، سالگرد، قرار دونفره…','Title: birthday, anniversary, date…')}/></label><label>{tr('توضیحات (اختیاری)','Note (optional)')}<textarea value={eventNote} onChange={event=>setEventNote(event.target.value)} placeholder={tr('توضیحات کوتاه (اختیاری)','Short note (optional)')}/></label><button type="button" className="primary-button event-save-button" onClick={addCalendarEvent} disabled={!eventTitle.trim()}><Plus size={16}/>{eventEditingId?tr('ذخیره‌ی ویرایش','Save edit'):tr('ثبت رویداد','Save event')}</button>{eventEditingId&&<button type="button" className="event-cancel-form" onClick={resetEventForm}>{tr('لغو ویرایش','Cancel edit')}</button>}</div></div></div>
         <div className="calendar-events"><h4>{tr('رویدادهای این روز','Events on this day')} <span>{selectedEvents.length}</span></h4>{selectedEvents.length?selectedEvents.map(event=><article className="calendar-event" key={event.id}><span className="event-dot">♡</span><div><strong>{event.title}</strong>{event.note&&<small>{event.note}</small>}</div><OverflowMenu id={'event-menu-'+event.id} label={tr('گزینه‌های رویداد','Event options')} wrapClassName="event-menu-wrap" buttonClassName="event-menu-button" iconSize={17}>{(close)=><><button type="button" role="menuitem" onClick={()=>{close();startEditCalendarEvent(event)}}><Pencil size={14}/>{tr('ویرایش','Edit')}</button><button type="button" role="menuitem" className="menu-danger" onClick={()=>{close();if(window.confirm(tr('این رویداد حذف شود؟','Delete this event?')))deleteCalendarEvent(event.id)}}><Trash2 size={14}/>{tr('حذف','Delete')}</button></>}</OverflowMenu></article>):<p className="muted">{tr('برای این روز هنوز رویدادی ثبت نشده.','No events saved for this day yet.')}</p>}</div>
         <div className="calendar-all-events"><h4>{tr('همهٔ رویدادها','All events')}</h4>{(data.events??[]).length?[...(data.events??[])].sort((a,b)=>a.date.localeCompare(b.date)).map(event=><button type="button" key={event.id} onClick={()=>{const day=eventLocalDate(event);setSelectedCalendarDate(day);setCalendarAnchor(dateFromKey(day))}}><strong>{event.title}</strong><span>{calendarMode==='persian'?persianDate(dateFromKey(eventLocalDate(event)),{dateStyle:'medium'}):new Intl.DateTimeFormat(language==='fa'?'fa-IR-u-ca-gregory-nu-latn':'en-CA-u-ca-gregory',{dateStyle:'medium'}).format(dateFromKey(eventLocalDate(event)))}</span></button>):<p className="muted">{tr('رویدادی ثبت نشده است.','No events yet.')}</p>}</div>
       </div>}
@@ -2466,7 +2476,8 @@ export default function App() {
         <button type="button" className="account-hub-shortcut home-shortcut" onClick={()=>{setSharedTab('home');setSection('shared')}}>🏡 <span><b>{tr('خانه‌ی آینده‌ی ما','Our future home')}</b><small>{tr('پیشرفت FHSA رامین','Ramin’s FHSA progress')}</small></span><ChevronLeft size={17}/></button>
       </div>
       <SharedBudgets data={data} profile={profile} language={language} update={setData}/>
-      <div className="account-manual-form"><h4>{tr('ثبت هزینه جدید','Add an expense')}</h4><input value={accountTitle} onChange={e=>setAccountTitle(e.target.value)} placeholder={tr('عنوان هزینه','Expense title')}/><div className="shared-fields"><input type="number" min="0" value={accountAmount} onChange={e=>setAccountAmount(e.target.value)} placeholder={tr('مبلغ واقعی','Actual amount')}/><select value={accountCurrency} onChange={e=>setAccountCurrency(e.target.value as typeof accountCurrency)}><option>CAD</option><option>USD</option><option>تومان</option></select></div><div className="shared-fields account-date-fields"><DualDatePicker label={tr('تاریخ هزینه','Expense date')} value={accountDate} onChange={setAccountDate} profile={profile} language={language} accent="green"/><input value={accountNote} onChange={e=>setAccountNote(e.target.value)} placeholder={tr('یادداشت (اختیاری)','Note (optional)')}/></div><button className="primary-button" disabled={!accountTitle.trim()||!(Number(accountAmount)>0)} onClick={()=>{transferExpense({title:accountTitle.trim(),amount:Number(accountAmount),currency:accountCurrency,date:accountDate,note:accountNote.trim(),sourceType:'manual',sourceId:crypto.randomUUID(),sourceLabel:tr('ثبت دستی','Manual entry')});setAccountTitle('');setAccountAmount('');setAccountNote('')}}><Plus size={16}/> {tr('افزودن هزینه','Add expense')}</button></div>
+      <button type="button" className={'collapsible-form-button account-form-open-button'+(accountFormOpen?' is-open':'')} aria-expanded={accountFormOpen} aria-controls="account-manual-form" onClick={()=>setAccountFormOpen(v=>!v)}><Plus size={17}/>{tr('ثبت هزینه جدید','Add an expense')}<span className="collapsible-form-chevron" aria-hidden="true">{accountFormOpen?'▴':'▾'}</span></button>
+      <div className={'collapsible-form'+(accountFormOpen?' is-open':'')} aria-hidden={!accountFormOpen}><div className="collapsible-form-inner"><div className="account-manual-form" id="account-manual-form"><h4>{tr('ثبت هزینه جدید','Add an expense')}</h4><input value={accountTitle} onChange={e=>setAccountTitle(e.target.value)} placeholder={tr('عنوان هزینه','Expense title')}/><div className="shared-fields"><input type="number" min="0" value={accountAmount} onChange={e=>setAccountAmount(e.target.value)} placeholder={tr('مبلغ واقعی','Actual amount')}/><select value={accountCurrency} onChange={e=>setAccountCurrency(e.target.value as typeof accountCurrency)}><option>CAD</option><option>USD</option><option>تومان</option></select></div><div className="shared-fields account-date-fields"><DualDatePicker label={tr('تاریخ هزینه','Expense date')} value={accountDate} onChange={setAccountDate} profile={profile} language={language} accent="green"/><input value={accountNote} onChange={e=>setAccountNote(e.target.value)} placeholder={tr('یادداشت (اختیاری)','Note (optional)')}/></div><button className="primary-button" disabled={!accountTitle.trim()||!(Number(accountAmount)>0)} onClick={()=>{transferExpense({title:accountTitle.trim(),amount:Number(accountAmount),currency:accountCurrency,date:accountDate,note:accountNote.trim(),sourceType:'manual',sourceId:crypto.randomUUID(),sourceLabel:tr('ثبت دستی','Manual entry')});setAccountTitle('');setAccountAmount('');setAccountNote('');setAccountFormOpen(false)}}><Plus size={16}/> {tr('افزودن هزینه','Add expense')}</button></div></div></div>
       <div className="account-ledger-summary"><strong>{tr('هزینه‌های ثبت‌شده','Recorded expenses')}</strong><span>{(data.accountExpenses??[]).length} {tr('مورد','entries')}</span></div>
       <div className="account-ledger-list">{(data.accountExpenses??[]).slice().sort((a,b)=>String(b.date??'').localeCompare(String(a.date??''))||String(b.createdAt??'').localeCompare(String(a.createdAt??''))).map(expense=><article className="account-expense-card" key={expense.id}><div className="account-expense-main"><strong>{expense.title}</strong><small>{dateLabel(expense.date,language)} · <span className="account-source-chip">{expense.sourceLabel}</span></small>{expense.note&&<p>{expense.note}</p>}</div><b>{expense.amount.toLocaleString()} {expense.currency}</b><OverflowMenu id={'expense-'+expense.id} label={tr('گزینه‌های این هزینه','Expense options')} wrapClassName="shared-item-menu" buttonClassName="shared-item-menu-button" iconSize={16}>{(close)=><button type="button" role="menuitem" className="danger" onClick={()=>{close();if(!window.confirm(tr('این هزینه از حساب مشترک حذف شود؟','Remove this expense from the shared account?')))return;setData(old=>({...old,accountExpenses:(old.accountExpenses??[]).filter(x=>x.id!==expense.id)}))}}><Trash2 size={15}/>{tr('حذف هزینه','Delete expense')}</button>}</OverflowMenu></article>)}</div>
       {(data.accountExpenses??[]).length===0&&<div className="empty-state"><Wallet size={30}/><strong>{tr('هنوز هزینه‌ای ثبت نشده','No expenses yet')}</strong><span>{tr('می‌توانی هزینه را مستقیم وارد کنی یا از سبد خرید و سفرها به حساب منتقل کنی.','Add an expense here or transfer it from shopping and trips.')}</span></div>}

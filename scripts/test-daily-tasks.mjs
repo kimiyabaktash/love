@@ -1,6 +1,8 @@
-// 1.0.341.0 — daily tasks + meals: carry-over without duplication, meal
-// states (due/overdue/snooze/eaten/skipped), per-person times, and merge
-// safety of the new keyed record sections between two phones.
+// 1.0.341.0 — daily tasks: carry-over without duplication and merge
+// safety of the keyed record sections between two phones.
+// 1.0.357.0 — meals UI/reminders removed at Kimiya's request; the old
+// mealRecords/mealTimeSettings data must still normalize and merge so a
+// phone on an older version keeps syncing without losing records.
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
@@ -11,7 +13,7 @@ process.on('exit', () => rmSync(out, { recursive: true, force: true }))
 execFileSync(join(process.cwd(), 'node_modules/.bin/tsc'),
   ['src/daily-tasks.tsx', 'src/sync-merge.ts', 'src/state-normalize.ts', '--module', 'esnext', '--moduleResolution', 'bundler',
    '--target', 'es2022', '--jsx', 'react-jsx', '--skipLibCheck', '--outDir', out], { stdio: 'inherit' })
-const { tasksForDate, carryLabel, mealState, mealTimeOf, mealRecordId, nextMeal } = await import(join(out, 'daily-tasks.js'))
+const { tasksForDate, carryLabel } = await import(join(out, 'daily-tasks.js'))
 const { mergeStates, stampChanges } = await import(join(out, 'sync-merge.js'))
 const { normalizeState } = await import(join(out, 'state-normalize.js'))
 
@@ -28,21 +30,7 @@ assert.equal(carryLabel(task('a', '2026-12-16'), today, 'fa'), 'از دیروز'
 assert.equal(carryLabel(task('a', '2026-12-10'), today, 'fa'), 'از قبل مانده')
 assert.equal(carryLabel(task('a', today), today, 'fa'), '')
 
-const at = (hhmm) => new Date(today + 'T' + hhmm + ':00')
-assert.equal(mealState(undefined, '13:00', at('12:59')), 'upcoming')
-assert.equal(mealState(undefined, '13:00', at('13:00')), 'due')
-assert.equal(mealState(undefined, '13:00', at('13:29')), 'due')
-assert.equal(mealState(undefined, '13:00', at('13:30')), 'overdue', 'one gentle second reminder after 30 min')
-const snoozed = { id: mealRecordId(today, 'Ramin', 'lunch'), date: today, person: 'Ramin', meal: 'lunch', snoozeUntil: at('13:40').toISOString(), createdAt: '' }
-assert.equal(mealState(snoozed, '13:00', at('13:10')), 'snoozed')
-assert.equal(mealState(snoozed, '13:00', at('13:41')), 'due', 'due again after snooze')
-assert.equal(mealState(snoozed, '13:00', at('14:11')), 'overdue')
-assert.equal(mealState({ ...snoozed, status: 'eaten' }, '13:00', at('15:00')), 'eaten')
-assert.equal(mealState({ ...snoozed, status: 'skipped' }, '13:00', at('15:00')), 'skipped')
-assert.equal(mealTimeOf(undefined, 'Ramin', 'breakfast'), '08:30', 'default breakfast')
-assert.equal(mealTimeOf(undefined, 'Kimia', 'dinner'), '20:30', 'default dinner')
-assert.equal(mealTimeOf([{ id: 'Ramin', breakfast: '07:15', lunch: '12:00', dinner: '19:00', createdAt: '' }], 'Ramin', 'lunch'), '12:00', 'per-person time')
-assert.equal(mealTimeOf([{ id: 'Ramin', breakfast: '07:15', lunch: '12:00', dinner: '19:00', createdAt: '' }], 'Kimia', 'lunch'), '13:00', 'other person keeps default')
+const snoozed = { id: today + ':Ramin:lunch', date: today, person: 'Ramin', meal: 'lunch', snoozeUntil: today + 'T13:40:00.000Z', createdAt: '' }
 
 // Normalize: old saved data without the new fields stays valid; malformed
 // new records are coerced, not thrown on.
@@ -70,13 +58,6 @@ assert.equal(merged.dailyTasks.find((t) => t.id === 'a').done, true, 'newer chec
 const deleted = stampChanges(checked, { ...checked, dailyTasks: [] }, 3000)
 assert.ok(!mergeStates(checked, deleted).dailyTasks.some((t) => t.id === 'a'), 'delete tombstone removes task')
 
-// Home summary next-meal: earliest unsettled meal; settled ones skipped.
-assert.equal(nextMeal(undefined, undefined, 'Ramin', at('07:00')).kind, 'breakfast')
-assert.equal(nextMeal([{ ...snoozed, id: mealRecordId(today, 'Ramin', 'breakfast'), meal: 'breakfast', status: 'eaten', snoozeUntil: undefined }], undefined, 'Ramin', at('09:00')).kind, 'lunch')
-const allSettled = ['breakfast', 'lunch', 'dinner'].map((meal) => ({ id: mealRecordId(today, 'Kimia', meal), date: today, person: 'Kimia', meal, status: 'eaten', createdAt: '' }))
-assert.equal(nextMeal(allSettled, undefined, 'Kimia', at('21:00')), null, 'all meals settled')
-assert.equal(nextMeal(undefined, [{ id: 'Ramin', breakfast: '07:15', lunch: '12:00', dinner: '19:00', createdAt: '' }], 'Ramin', at('12:45')).state, 'overdue')
-
 // Wiring: small home summary low on home + full card in calendar, no new tab.
 const app = readFileSync('src/App.tsx', 'utf8')
 assert.ok(app.includes('variant="home" onOpen='), 'small home summary wired to open calendar')
@@ -86,10 +67,20 @@ const dt = readFileSync('src/daily-tasks.tsx', 'utf8')
 assert.ok(dt.includes('dt-home-summary'), 'home renders summary card')
 assert.ok(dt.includes('dt-section-toggle') && dt.includes('کارهای روزانه'), 'separate tappable daily section in calendar')
 assert.ok(!readFileSync('src/daily-tasks.css', 'utf8').includes('line-through'), 'done tasks get a tick, no strikethrough')
-assert.ok(dt.includes('dt-home-summary'), 'meals no longer full-size on home')
+assert.ok(!dt.includes('وعده') && !dt.includes('dt-meal') && !dt.includes('mealRow') && !dt.includes('Notification'), 'no meals UI or meal reminders left')
+assert.ok(!readFileSync('src/daily-tasks.css', 'utf8').includes('dt-meal'), 'meal css removed')
 assert.equal((app.match(/variant="calendar"/g) || []).length, 1, 'full daily card only once, in work tab')
 assert.ok(app.indexOf('variant="calendar"') > app.indexOf("calendarTab==='work'"), 'daily section inside کار و جلسه tab')
 assert.ok(app.includes("setCalendarTab('work');setDailyTasksOpen(true)"), 'home summary opens work tab daily section expanded')
 assert.ok(!app.includes("id: 'tasks'"), 'no new tab')
 assert.ok(readFileSync('src/main.tsx', 'utf8').includes("import './daily-tasks.css'"), 'dedicated css imported')
+// 1.0.357.0 Model 1 notebook: add row first under person pills, ⋮ corner
+// menu with edit/star/delete, done collapsed at bottom, short empty line.
+assert.ok(dt.indexOf('dt-add') < dt.indexOf('openTasks.map(taskRow)'), 'add row first, before tasks')
+assert.ok(dt.includes('dt-done-toggle') && dt.includes('انجام‌شده‌ها'), 'done tasks collapsed at bottom')
+assert.ok(dt.includes('مهمش کن') && dt.includes('برداشتن ستاره'), 'star toggle inside the ⋮ menu')
+assert.ok(dt.includes('کاری نیست'), 'short empty line')
+const dtCss = readFileSync('src/daily-tasks.css', 'utf8')
+assert.ok(dtCss.includes('border-bottom:1.5px dashed') && dtCss.includes('border-radius:50%'), 'notebook dashed rows + round tick')
+assert.ok(dtCss.includes('.dt-calendar .dt-menu{margin-inline-start:auto'), '⋮ pinned to row corner')
 console.log('daily-tasks tests passed')

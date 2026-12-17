@@ -1,0 +1,44 @@
+/* 1.0.357.0 — «ثبت رویداد تازه» (تقویم) و «ثبت هزینه جدید» (حساب) مثل
+   «ثبت برنامه» دکمه‌ی کشویی شدند: پیش‌فرض بسته، با زدن دکمه نرم باز
+   می‌شوند و نوشته‌های فرم با بستن دستی پاک نمی‌شود. رنگ هر دکمه از
+   بخش خودش است: بنفش ملایم رویدادها و سبز حساب. */
+html body .app-shell .collapsible-form-button{
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;
+  width:100%!important;min-height:48px!important;padding:10px 16px!important;
+  border-radius:16px!important;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;
+  font:inherit!important;font-size:15px!important;font-weight:900!important;cursor:pointer!important;
+}
+html body .app-shell .collapsible-form-button :is(svg,span){
+  color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;stroke:#FFFFFF!important;fill:none!important;
+}
+html body .app-shell section.calendar-card .event-form-open-button{
+  margin-top:14px!important;border:1.5px solid #7C5CB0!important;
+  background:linear-gradient(120deg,#7C5CB0,#A78BCA)!important;
+}
+html body .app-shell section.calendar-card .event-form-open-button:focus-visible{
+  outline:3px solid rgba(124,92,176,.4)!important;outline-offset:2px!important;
+}
+html body .app-shell .account-form-open-button{
+  border:1.5px solid #166534!important;
+  background:linear-gradient(120deg,#166534,#16A34A)!important;
+}
+html body .app-shell .account-form-open-button:focus-visible{
+  outline:3px solid rgba(22,163,74,.4)!important;outline-offset:2px!important;
+}
+html body .app-shell .collapsible-form{
+  display:grid!important;grid-template-rows:0fr!important;
+  transition:grid-template-rows .38s ease,opacity .3s ease!important;
+  opacity:0!important;visibility:hidden!important;
+}
+html body .app-shell .collapsible-form.is-open{
+  grid-template-rows:1fr!important;opacity:1!important;visibility:visible!important;
+}
+html body .app-shell .collapsible-form-inner{
+  overflow:hidden!important;min-height:0!important;
+}
+html body .app-shell .collapsible-form-chevron{
+  display:inline-block!important;font-size:14px!important;line-height:1!important;
+}
+@media (prefers-reduced-motion: reduce){
+  html body .app-shell .collapsible-form{transition:none!important}
+}

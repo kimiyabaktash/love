@@ -112,6 +112,7 @@ import './together.css'
 import './nav-tile-colors.css'
 import './letters-mailbox.css'
 import './mood-unified.css'
+import './collapsible-forms.css'
 
 class GlobalBoundary extends Component<{children:ReactNode},{failed:boolean;detail:string}>{
   state={failed:false,detail:''}

@@ -1,4 +1,5 @@
-/* 1.0.341.0 — daily to-do + meals card (home + calendar). Self-contained:
+/* 1.0.341.0 — daily to-do card (home + calendar); meals removed in
+   1.0.357.0 at Kimiya's request. Self-contained:
    pink is only Kimia's identity accent, blue Ramin's; no work-theme colors. */
 .dt-card{background:linear-gradient(160deg,#fffaf2,#f4fbfa);border:1px solid rgba(20,120,110,.16);border-radius:20px;padding:14px;margin:14px 0;box-shadow:0 8px 24px rgba(90,60,40,.07)}
 .dt-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -30,29 +31,6 @@
 .dt-edit input{flex:1;min-width:0;min-height:40px;border:1px solid rgba(0,0,0,.16);border-radius:11px;padding:0 10px;font:inherit}
 .dt-edit button{border:0;border-radius:11px;padding:0 14px;font:inherit;font-weight:800;background:#ccfbf1;color:#115e59;cursor:pointer}
 .dt-empty{margin:12px 2px 2px;color:#6b7280;font-size:13px;line-height:1.9}
-.dt-meals{margin-top:14px;border-top:1px dashed rgba(20,120,110,.25);padding-top:11px}
-.dt-meals-head{display:flex;align-items:center;justify-content:space-between}
-.dt-meals-head strong{font-size:14px}
-.dt-gear{width:40px;height:40px;border:0;background:transparent;font-size:16px;cursor:pointer;border-radius:12px}
-.dt-meal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:7px}
-.dt-meal{background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:15px;padding:9px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
-.dt-meal-icon{font-size:19px}
-.dt-meal b{font-size:13px}
-.dt-meal small{color:#6b7280;font-size:12px}
-.dt-meal-state{font-size:11px;font-weight:800;border-radius:999px;padding:3px 8px;background:#eff6ff;color:#0369a1;line-height:1.6}
-.dt-meal.is-eaten .dt-meal-state{background:#dcfce7;color:#166534}
-.dt-meal.is-skipped .dt-meal-state{background:#f3f4f6;color:#6b7280}
-.dt-meal.is-snoozed .dt-meal-state{background:#fef3c7;color:#92400e}
-.dt-meal.is-due{border:2px solid #fb923c;background:#fff7ed}
-.dt-meal.is-due .dt-meal-state{background:#ffedd5;color:#9a3412}
-.dt-meal.is-overdue{border:2px solid #f97316;background:#fff1e6}
-.dt-meal.is-overdue .dt-meal-state{background:#fed7aa;color:#7c2d12}
-.dt-meal-actions{display:flex;flex-direction:column;gap:5px;width:100%;margin-top:6px}
-.dt-meal-actions button,.dt-meal-undo{min-height:38px;border:1px solid rgba(13,148,136,.35);background:#f0fdfa;color:#115e59;border-radius:11px;font:inherit;font-size:12px;font-weight:800;cursor:pointer;padding:4px 6px;line-height:1.5}
-.dt-meal-actions button:first-child{background:#14b8a6;color:#fff;border-color:#14b8a6}
-.dt-meal-undo{margin-top:6px;border-color:rgba(0,0,0,.12);background:#fff;color:#6b7280}
-.dt-meal-time{margin-top:7px;min-height:40px;border:1px solid rgba(0,0,0,.16);border-radius:11px;font:inherit;padding:0 6px;max-width:100%}
-.dt-note{font-size:11px;color:#6b7280;line-height:1.9;margin:8px 2px 0}
 .dt-calendar{margin:12px 0 4px}
 @media (prefers-reduced-motion:reduce){.dt-card *{transition:none!important;animation:none!important}}
 
@@ -66,3 +44,25 @@
 .dt-section-toggle{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;border:0;background:transparent;font:inherit;cursor:pointer;padding:2px;text-align:start}
 .dt-section-toggle strong{flex:1;font-size:16px}
 .dt-section-chevron{font-size:18px;color:#0f766e;font-weight:900}
+
+/* 1.0.357.0 — Model 1 «دفتر کاغذی جمع‌وجور» (Kimiya's choice, with her
+   refinements: add row first under the person pills, ⋮ in each row's
+   corner). Compact notebook rows on dashed lines, round tick circle,
+   completed tasks collapsed at the bottom. No big cards. */
+.dt-calendar{background:linear-gradient(180deg,#fffdf6,#fffaf2);padding:12px 14px}
+.dt-calendar .dt-owners{gap:6px;margin:10px 0 8px}
+.dt-calendar .dt-owner{flex:0 1 auto;min-height:36px;padding:4px 13px;border-radius:999px;font-size:13px}
+.dt-calendar .dt-add input{min-height:42px;border-radius:12px}
+.dt-calendar .dt-star{min-width:42px;min-height:42px;border-radius:12px}
+.dt-calendar .dt-add-button{min-height:42px;border-radius:12px;padding:0 15px}
+.dt-calendar .dt-list{gap:0;margin-top:6px}
+.dt-calendar .dt-task{background:transparent;border:0;border-bottom:1.5px dashed rgba(20,120,110,.28);border-radius:0;padding:8px 2px}
+.dt-calendar .dt-task.is-done{background:transparent;border-color:rgba(20,120,110,.18)}
+.dt-calendar .dt-task.is-done .dt-task-text{color:#3f5f58}
+.dt-calendar .dt-check{width:30px;height:30px;border-radius:50%;border:2px solid #14b8a6;background:#fff;font-size:16px}
+.dt-calendar .dt-task.is-done .dt-check{background:#14b8a6;border-color:#14b8a6;color:#fff}
+.dt-calendar .dt-menu{margin-inline-start:auto;flex:0 0 auto}
+.dt-calendar .dt-icon-button{width:34px;height:34px;color:#0f766e}
+.dt-calendar .dt-empty{margin:10px 2px 2px;font-size:13px}
+.dt-done-toggle{display:flex;align-items:center;gap:6px;width:100%;min-height:40px;margin-top:6px;padding:4px 2px;border:0;background:transparent;font:inherit;font-size:13px;font-weight:900;color:#0f766e;cursor:pointer;text-align:start}
+.dt-calendar .dt-done-list{margin-top:0}

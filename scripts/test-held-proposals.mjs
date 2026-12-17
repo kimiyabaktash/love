@@ -234,10 +234,16 @@ const navIds = [...navBlock.matchAll(/id: '(\w+)' as const/g)].map(m => m[1])
 assert.deepEqual(navIds, ['home', 'sky', 'dates', 'mood', 'shared', 'love', 'memories', 'music', 'dreams', 'fun', 'money', 'settings'])
 console.log('held proposals release C tests passed (silence section removed)')
 
-// 1.0.350.0/1.0.351.0: «ثبت رویداد تازه» restyled like «ثبت برنامه» but
-// always open (Kimiya: «بستن فرم نمیخواد»); edit lives in the ⋮ menu next
-// to the trash and updates the same event in place.
-assert.doesNotMatch(app, /eventFormOpen|event-form-collapse|event-form-open-button/)
+// 1.0.357.0: «ثبت رویداد تازه» and «ثبت هزینه جدید» are collapsible
+// buttons, closed by default (Kimiya's newest instruction overrides the
+// 1.0.351.0 always-open form); edit lives in the ⋮ menu, opens the form
+// automatically, and updates the same event in place.
+assert.match(app, /const \[eventFormOpen, setEventFormOpen\] = useState\(false\)/)
+assert.match(app, /event-form-open-button[^>]*aria-expanded=\{eventFormOpen\} aria-controls="calendar-event-form"/)
+assert.match(app, /setEventFormOpen\(true\)/)
+assert.match(app, /const \[accountFormOpen,setAccountFormOpen\]=useState\(false\)/)
+assert.match(app, /account-form-open-button[^>]*aria-expanded=\{accountFormOpen\} aria-controls="account-manual-form"/)
+assert.match(app, /setAccountFormOpen\(false\)/)
 assert.match(app, /<div className="calendar-event-form" id="calendar-event-form"/)
 assert.match(app, /ثبت رویداد تازه/)
 assert.match(app, /label=\{tr\('تاریخ رویداد'/)
@@ -253,7 +259,7 @@ assert.match(app, /لغو ویرایش/)
 const eventCss = readFileSync('src/calendar-event-form.css', 'utf8')
 assert.doesNotMatch(eventCss, /event-form-collapse|event-form-open-button/)
 assert.doesNotMatch(eventCss, /#F97316|#FB923C/)
-console.log('couple event always-open form + edit menu tests passed')
+console.log('couple event + expense collapsible form tests passed')
 
 // 1.0.350.0: tab tile palette fits content; all 12 distinct and no
 // adjacent pair (6-column grid, horizontal or vertical) shares a color —
