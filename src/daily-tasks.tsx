@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { DailyTask, LocalState, MealKind, MealRecord, MealTimeSetting, TaskOwner } from './types'
 
 // 1.0.341.0 — daily to-do lists + meal reminders, kept in their own module
+// 1.0.344.0 — Kimiya: home keeps only a small summary card low on the page;
+// the full lists + meals live in the calendar as the main place.
 // so App.tsx only wires them in. Records live in the shared state as keyed
 // arrays (dailyTasks / mealRecords / mealTimeSettings), so the existing
 // record merge syncs them between the two phones with tombstone deletes.
@@ -57,6 +59,19 @@ export function mealState(record: MealRecord | undefined, time: string, now: Dat
   return now.getTime() - dueAt >= 30 * 60000 ? 'overdue' : 'due'
 }
 
+// Next meal still to act on today (not eaten/skipped), earliest first;
+// null when every meal is settled. Drives the small home summary card.
+export function nextMeal(records: MealRecord[] | undefined, settings: MealTimeSetting[] | undefined, person: Person, now: Date) {
+  const today = dateKeyOf(now)
+  const pending = MEALS.map((meal) => {
+    const time = mealTimeOf(settings, person, meal.kind)
+    const record = (records ?? []).find((r) => r.id === mealRecordId(today, person, meal.kind))
+    return { ...meal, time, state: mealState(record, time, now) }
+  }).filter((m) => m.state !== 'eaten' && m.state !== 'skipped')
+  pending.sort((a, b) => a.time.localeCompare(b.time))
+  return pending[0] ?? null
+}
+
 type Update = (fn: (state: LocalState) => LocalState) => void
 type Props = {
   data: LocalState
@@ -65,6 +80,9 @@ type Props = {
   update: Update
   variant: 'home' | 'calendar'
   date?: string // calendar: selected day; home: today
+  onOpen?: () => void // home summary: open the full card in the calendar
+  expanded?: boolean // calendar: separate «کارهای روزانه» section open state
+  onExpandedChange?: (open: boolean) => void
 }
 const OWNERS: { owner: TaskOwner; fa: string; en: string; heart: string }[] = [
   { owner: 'Ramin', fa: 'رامین', en: 'Ramin', heart: '🩵' },
@@ -74,7 +92,7 @@ const OWNERS: { owner: TaskOwner; fa: string; en: string; heart: string }[] = [
 const faNum = (n: number, language: 'fa' | 'en') => language === 'fa' ? n.toLocaleString('fa-IR') : String(n)
 const faTime = (time: string, language: 'fa' | 'en') => language === 'fa' ? time.replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]) : time
 
-export default function DailyTasksCard({ data, profile, language, update, variant, date }: Props) {
+export default function DailyTasksCard({ data, profile, language, update, variant, date, onOpen, expanded, onExpandedChange }: Props) {
   const fa = language === 'fa'
   const tr = (a: string, b: string) => fa ? a : b
   const [now, setNow] = useState(() => new Date())
@@ -87,6 +105,9 @@ export default function DailyTasksCard({ data, profile, language, update, varian
   const [editingId, setEditingId] = useState('')
   const [editingText, setEditingText] = useState('')
   const [showTimes, setShowTimes] = useState(false)
+  const [openLocal, setOpenLocal] = useState(false)
+  const sectionOpen = expanded ?? openLocal
+  const toggleSection = () => { const next = !sectionOpen; setOpenLocal(next); onExpandedChange?.(next) }
 
   const dayTasks = useMemo(() => tasksForDate(data.dailyTasks, day, today), [data.dailyTasks, day, today])
   const visible = dayTasks.filter((t) => t.owner === owner)
@@ -183,12 +204,45 @@ export default function DailyTasksCard({ data, profile, language, update, varian
     </div>
   )
 
+  if (variant === 'home') {
+    const allToday = tasksForDate(data.dailyTasks, today, today)
+    const allDone = allToday.filter((t) => t.done).length
+    const remaining = allToday.length - allDone
+    const partner: Person = profile === 'Kimia' ? 'Ramin' : 'Kimia'
+    const mine = nextMeal(data.mealRecords, data.mealTimeSettings, profile, now)
+    const theirs = nextMeal(data.mealRecords, data.mealTimeSettings, partner, now)
+    const mealLine = (m: ReturnType<typeof nextMeal>) => !m
+      ? tr('همه‌ی وعده‌های امروز ثبت شد ✓', 'All meals settled today ✓')
+      : `${m.icon} ${fa ? m.fa : m.en} ${faTime(m.time, language)}${m.state === 'overdue' ? tr(' · دیر شده، یه چیزی بخور 💗', ' · overdue 💗') : m.state === 'due' ? tr(' · وقتشه 🍽️', " · it's time 🍽️") : m.state === 'snoozed' ? tr(' · نیم ساعت دیگه ⏰', ' · in 30 min ⏰') : ''}`
+    return (
+      <button type="button" className="dt-card dt-home-summary" onClick={onOpen}
+        aria-label={tr('کارهای امروز و وعده‌ها؛ دیدن کامل در تقویم', "Today's tasks and meals; open in calendar")}>
+        <span className="dt-head">
+          <strong>📝 {tr('کارهای امروز و وعده‌ها', "Today's tasks & meals")}</strong>
+          <span className="dt-progress">{tr(`${faNum(allDone, language)} از ${faNum(allToday.length, language)} انجام شد`, `${allDone} of ${allToday.length} done`)}</span>
+        </span>
+        <span className="dt-summary-line">
+          {allToday.length === 0 ? tr('امروز کاری ثبت نشده 🌿', 'No tasks today 🌿')
+            : remaining === 0 ? tr('همه‌ی کارهای امروز انجام شد 🎉', 'All tasks done today 🎉')
+            : tr(`${faNum(remaining, language)} کار مانده`, `${remaining} tasks left`)}
+          {' · '}{tr('وعده‌ی بعدی تو:', 'Your next meal:')} {mealLine(mine)}
+        </span>
+        <span className="dt-summary-line dt-summary-partner">
+          {partner === 'Kimia' ? tr('کیمیا 🩷', 'Kimia 🩷') : tr('رامین 🩵', 'Ramin 🩵')}: {mealLine(theirs)}
+          <span className="dt-summary-open">{tr('اصلش در تقویم ›', 'Open in calendar ›')}</span>
+        </span>
+      </button>
+    )
+  }
+
   return (
-    <section className={'dt-card dt-' + variant} aria-label={variant === 'home' ? tr('کارهای امروز', "Today's tasks") : tr('کارهای این روز', "This day's tasks")}>
-      <div className="dt-head">
-        <h3>📝 {variant === 'home' ? tr('کارهای امروز', "Today's tasks") : tr('کارهای این روز', "This day's tasks")}</h3>
+    <section className={'dt-card dt-' + variant} aria-label={tr('کارهای روزانه و وعده‌ها', 'Daily tasks and meals')}>
+      <button type="button" className="dt-section-toggle" aria-expanded={sectionOpen} onClick={toggleSection}>
+        <strong>📝 {tr('کارهای روزانه', 'Daily tasks')}</strong>
         <span className="dt-progress">{tr(`${faNum(doneCount, language)} از ${faNum(visible.length, language)} انجام شد`, `${doneCount} of ${visible.length} done`)}</span>
-      </div>
+        <span className="dt-section-chevron" aria-hidden="true">{sectionOpen ? '⌃' : '⌄'}</span>
+      </button>
+      {sectionOpen && <>
       <div className="dt-owners" role="tablist" aria-label={tr('فهرست کارها', 'Task list')}>
         {OWNERS.map((o) => (
           <button key={o.owner} type="button" role="tab" aria-selected={owner === o.owner}
@@ -239,9 +293,10 @@ export default function DailyTasksCard({ data, profile, language, update, varian
           })}
         </ul>
       ) : <p className="dt-empty">{tr('برای این فهرست کاری نیست؛ مثل کاغذ، یک خط بنویس و افزودن را بزن 🌿', 'Nothing here yet — write one line and tap Add 🌿')}</p>}
-      {variant === 'home' && (owner === 'both'
+      {owner === 'both'
         ? <>{mealRow('Ramin')}{mealRow('Kimia')}</>
-        : mealRow(owner))}
+        : mealRow(owner)}
+      </>}
     </section>
   )
 }

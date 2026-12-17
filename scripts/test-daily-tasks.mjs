@@ -11,7 +11,7 @@ process.on('exit', () => rmSync(out, { recursive: true, force: true }))
 execFileSync(join(process.cwd(), 'node_modules/.bin/tsc'),
   ['src/daily-tasks.tsx', 'src/sync-merge.ts', 'src/state-normalize.ts', '--module', 'esnext', '--moduleResolution', 'bundler',
    '--target', 'es2022', '--jsx', 'react-jsx', '--skipLibCheck', '--outDir', out], { stdio: 'inherit' })
-const { tasksForDate, carryLabel, mealState, mealTimeOf, mealRecordId } = await import(join(out, 'daily-tasks.js'))
+const { tasksForDate, carryLabel, mealState, mealTimeOf, mealRecordId, nextMeal } = await import(join(out, 'daily-tasks.js'))
 const { mergeStates, stampChanges } = await import(join(out, 'sync-merge.js'))
 const { normalizeState } = await import(join(out, 'state-normalize.js'))
 
@@ -70,10 +70,26 @@ assert.equal(merged.dailyTasks.find((t) => t.id === 'a').done, true, 'newer chec
 const deleted = stampChanges(checked, { ...checked, dailyTasks: [] }, 3000)
 assert.ok(!mergeStates(checked, deleted).dailyTasks.some((t) => t.id === 'a'), 'delete tombstone removes task')
 
-// Wiring: home card + calendar card, no new tab, approved colors untouched.
+// Home summary next-meal: earliest unsettled meal; settled ones skipped.
+assert.equal(nextMeal(undefined, undefined, 'Ramin', at('07:00')).kind, 'breakfast')
+assert.equal(nextMeal([{ ...snoozed, id: mealRecordId(today, 'Ramin', 'breakfast'), meal: 'breakfast', status: 'eaten', snoozeUntil: undefined }], undefined, 'Ramin', at('09:00')).kind, 'lunch')
+const allSettled = ['breakfast', 'lunch', 'dinner'].map((meal) => ({ id: mealRecordId(today, 'Kimia', meal), date: today, person: 'Kimia', meal, status: 'eaten', createdAt: '' }))
+assert.equal(nextMeal(allSettled, undefined, 'Kimia', at('21:00')), null, 'all meals settled')
+assert.equal(nextMeal(undefined, [{ id: 'Ramin', breakfast: '07:15', lunch: '12:00', dinner: '19:00', createdAt: '' }], 'Ramin', at('12:45')).state, 'overdue')
+
+// Wiring: small home summary low on home + full card in calendar, no new tab.
 const app = readFileSync('src/App.tsx', 'utf8')
-assert.ok(app.includes('variant="home"'), 'home card wired')
-assert.equal((app.match(/variant="calendar"/g) || []).length, 2, 'calendar card in events + work panels')
+assert.ok(app.includes('variant="home" onOpen='), 'small home summary wired to open calendar')
+assert.ok(app.indexOf('variant="home"') > app.indexOf('home-album-preview'), 'home summary sits low, after album preview')
+assert.ok(app.indexOf('variant="home"') > app.indexOf('خانه‌ی عشق') || app.indexOf('variant="home"') > app.indexOf('home-page-heading'), 'home summary below home heading')
+const dt = readFileSync('src/daily-tasks.tsx', 'utf8')
+assert.ok(dt.includes('dt-home-summary'), 'home renders summary card')
+assert.ok(dt.includes('dt-section-toggle') && dt.includes('کارهای روزانه'), 'separate tappable daily section in calendar')
+assert.ok(!readFileSync('src/daily-tasks.css', 'utf8').includes('line-through'), 'done tasks get a tick, no strikethrough')
+assert.ok(dt.includes('dt-home-summary'), 'meals no longer full-size on home')
+assert.equal((app.match(/variant="calendar"/g) || []).length, 1, 'full daily card only once, in work tab')
+assert.ok(app.indexOf('variant="calendar"') > app.indexOf("calendarTab==='work'"), 'daily section inside کار و جلسه tab')
+assert.ok(app.includes("setCalendarTab('work');setDailyTasksOpen(true)"), 'home summary opens work tab daily section expanded')
 assert.ok(!app.includes("id: 'tasks'"), 'no new tab')
 assert.ok(readFileSync('src/main.tsx', 'utf8').includes("import './daily-tasks.css'"), 'dedicated css imported')
 console.log('daily-tasks tests passed')
