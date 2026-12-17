@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import SectionArt from './SectionArt'
 import type { LocalState } from './types'
 import { TonightSky } from './together'
+import TimeConvertCard from './time-convert'
 import { loadWeatherArt } from './weather-assets'
 import { WORLD_LAND_PATH, IRAN_PATH, CANADA_PATH, mapProject } from './world-map'
 import {
@@ -420,6 +421,7 @@ export default function SkyLove({ language, profile, data }: Props) {
 
       {skyTab === 'moon' && <>
       <TonightSky data={data} language={language} cities={cities}/>
+      <TimeConvertCard language={language}/>
       <article className="sky-moon-card">
         <h4>🌙 {tr('ماه و ستاره‌های ما', 'Our moon & stars')}</h4>
         <div className="sky-moon-visual" role="img" aria-label={tr('شکل ماه امشب: ', 'Tonight’s moon: ') + (fa ? moon.nameFa : moon.nameEn)}>

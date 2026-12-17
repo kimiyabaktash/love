@@ -25,7 +25,25 @@ const reginaEvening = tc.zonedTimeToUtc('2026-12-17', '21:00', tc.REGINA_TZ)
 assert.equal(new Intl.DateTimeFormat('en-CA', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: tc.ISFAHAN_TZ }).format(reginaEvening), '06:30')
 assert.equal(tc.dayShift(reginaEvening, tc.ISFAHAN_TZ, '2026-12-17'), 1)
 assert.equal(tc.hoursAhead(new Date('2026-12-17T12:00:00Z')), 9.5)
-assert.match(app, /<TimeConvertCard language=\{language\}\/>/)
+// 1.0.350.0: converter moved to آسمان عشق (moon tab, under TonightSky),
+// World-Clock style; nothing left in the calendar.
+const skyLove = readFileSync('src/SkyLove.tsx', 'utf8')
+assert.match(skyLove, /<TonightSky data=\{data\} language=\{language\} cities=\{cities\}\/>\s*<TimeConvertCard language=\{language\}\/>/)
+assert.doesNotMatch(app, /TimeConvertCard/)
+const tcSource = readFileSync('src/time-convert.tsx', 'utf8')
+assert.match(tcSource, /world-clock-scrubber/)
+assert.match(tcSource, /type="range" min=\{0\} max=\{1440\}/)
+assert.match(tcSource, /برگرد به الان/)
+assert.match(tcSource, /ساعت عقب‌تر از اصفهان/)
+assert.doesNotMatch(tcSource, /Vancouver|Toronto|ونکوور|تورنتو/)
+// Scrubber preview: اصفهان 03:00 -> رجاینا 17:30 روز قبل (-9.5h, day shift).
+const preview = tc.previewInstant('2026-12-17', 180)
+assert.equal(new Intl.DateTimeFormat('en-CA', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: tc.REGINA_TZ }).format(preview), '17:30')
+assert.equal(tc.dayShift(preview, tc.REGINA_TZ, '2026-12-17'), -1)
+assert.deepEqual(tc.wallParts(tc.ISFAHAN_TZ, preview), { hour: 3, minute: 0, second: 0 })
+const previewEnd = tc.previewInstant('2026-12-17', 1440)
+assert.equal(tc.wallParts(tc.ISFAHAN_TZ, previewEnd).hour, 0)
+assert.equal(tc.dayShift(previewEnd, tc.ISFAHAN_TZ, '2026-12-17'), 1)
 
 // 16: consent off strips published windows in normalization; on keeps them.
 const off = norm.normalizeState({ moods: [], dreams: [], memories: [], careShare: { shareCycle: true, shareMood: false, shareHistory: true, shareOvulation: false, ovulationWindows: [{ start: '2026-12-20', end: '2026-12-23' }], phase: 'none', updatedAt: '' } })
@@ -111,3 +129,36 @@ const navBlock = app.slice(app.indexOf('const nav = ['), app.indexOf('const allA
 const navIds = [...navBlock.matchAll(/id: '(\w+)' as const/g)].map(m => m[1])
 assert.deepEqual(navIds, ['home', 'sky', 'dates', 'mood', 'shared', 'love', 'memories', 'music', 'dreams', 'fun', 'money', 'settings'])
 console.log('held proposals release C tests passed (silence section removed)')
+
+// 1.0.350.0: «ثبت رویداد تازه» drawer like «ثبت برنامه» — closed by
+// default behind its button, same fields/save, closes after save.
+assert.match(app, /const \[eventFormOpen, setEventFormOpen\] = useState\(false\)/)
+assert.match(app, /event-form-open-button/)
+assert.match(app, /aria-controls="calendar-event-form"/)
+assert.match(app, /event-form-collapse'\+\(eventFormOpen\?' is-open':''\)/)
+assert.match(app, /ثبت رویداد تازه/)
+assert.match(app, /label=\{tr\('تاریخ رویداد'/)
+assert.match(app, /عنوان رویداد/)
+assert.match(app, /const addCalendarEvent = \(\) => \{[\s\S]*?setEventFormOpen\(false\)/)
+const eventCss = readFileSync('src/calendar-event-form.css', 'utf8')
+assert.match(eventCss, /event-form-collapse\{[^}]*grid-template-rows:0fr/)
+assert.match(eventCss, /event-form-collapse\.is-open\{[^}]*grid-template-rows:1fr/)
+assert.doesNotMatch(eventCss, /#F97316|#FB923C/)
+console.log('couple event drawer form tests passed')
+
+// 1.0.350.0: tab tile palette fits content; all 12 distinct and no
+// adjacent pair (6-column grid, horizontal or vertical) shares a color —
+// especially بازی (magenta) beside حساب (emerald).
+const tileCss = readFileSync('src/nav-tile-colors.css', 'utf8')
+const tileOrder = ['home', 'sky', 'dates', 'mood', 'shared', 'love', 'memories', 'music', 'dreams', 'fun', 'money', 'settings']
+const tileColors = tileOrder.map(id => {
+  const m = tileCss.match(new RegExp('nav-tile-' + id + '\\{background:linear-gradient\\(150deg,(#[0-9a-f]{6})', 'i'))
+  assert.ok(m, 'tile color for ' + id)
+  return m[1].toLowerCase()
+})
+assert.equal(new Set(tileColors).size, 12)
+for (let i = 0; i < 12; i++) {
+  if (i % 6 < 5) assert.notEqual(tileColors[i], tileColors[i + 1], 'horizontal neighbours ' + i)
+  if (i < 6) assert.notEqual(tileColors[i], tileColors[i + 6], 'vertical neighbours ' + i)
+}
+console.log('tab tile palette tests passed')

@@ -208,9 +208,12 @@ const model2Css = readFileSync('src/period-model2.css', 'utf8')
 assert.match(model2Css, /period-phase-segment\.ovulation\{background:linear-gradient\(90deg,#bbf7d0,#86efac\)\}/)
 assert.match(model2Css, /period-entry-tabs button\.active\{background:linear-gradient\(135deg,#ec4899,#f472b6\)!important\}/)
 assert.match(model2Css, /cycle-date-fields\{display:grid!important;grid-template-columns:1fr!important/)
-// Existing bar palette is preserved exactly.
+// Bar palette: period pink / ovulation green / PMS purple preserved;
+// normal days white since 1.0.350.0 at Kimiya's request, legend dot too.
 assert.match(periodCss, /period-phase-segment\.period\{background:linear-gradient\(90deg,#f472b6,#ec4899\)/)
-assert.match(periodCss, /period-phase-segment\.calm\{background:linear-gradient\(90deg,#bae6fd,#a7f3d0\)\}/)
+assert.match(periodCss, /period-phase-segment\.calm\{background:#ffffff/)
+assert.doesNotMatch(periodCss, /period-phase-segment\.calm\{background:linear-gradient/)
+assert.match(periodCss, /legend-calm\{background:#ffffff;border:1px solid/)
 assert.match(periodCss, /period-phase-segment\.pms\{background:linear-gradient\(90deg,#c4b5fd,#a78bfa\)/)
 console.log('period model 2 tests passed')
 

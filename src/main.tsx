@@ -97,6 +97,7 @@ import './period-compact.css'
 import './period-care-v2.css'
 import './dual-date-picker.css'
 import './work-event-compact.css'
+import './calendar-event-form.css'
 import './library-fit.css'
 import './sky-love.css'
 import './music-compact.css'
@@ -108,6 +109,7 @@ import './period-model2.css'
 import './time-convert.css'
 import './shared-budgets.css'
 import './together.css'
+import './nav-tile-colors.css'
 
 class GlobalBoundary extends Component<{children:ReactNode},{failed:boolean;detail:string}>{
   state={failed:false,detail:''}
