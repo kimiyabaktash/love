@@ -1,0 +1,166 @@
+/* 1.0.259.0 — نامه و دلنوشته decluttered (Kimia screenshot 1000069487):
+   title «نامه و دلنوشته» first at the top of the header with the subtitle
+   under it, the red rose envelope smaller with no white frame and a soft
+   shadow, compact one-line filter chips with the count beside the label
+   (no separate circle, no clipped text), and a normal-sized compose
+   button, so the letters themselves appear sooner. No dull lilac frame,
+   no harsh magenta-blue gradient. Imported last; logic untouched. */
+
+:root[data-section-theme="letters"]{
+  --section-gradient:linear-gradient(120deg,#FBCFE8 0%,#FED7AA 52%,#BAE6FD 100%)!important;
+  --section-soft:#FFF5F8!important;--section-soft-2:#FFF7ED!important;
+  --section-border:rgba(244,114,182,.32)!important;
+}
+
+/* ---- Header: title first, compact, envelope integrated ---- */
+html:root:root:root body .app-shell.app-shell .letters-reference-heading{
+  background:linear-gradient(120deg,#FFF1F2 0%,#FCE7F3 38%,#FFF7ED 72%,#E0F2FE 100%)!important;
+  background-image:linear-gradient(120deg,#FFF1F2 0%,#FCE7F3 38%,#FFF7ED 72%,#E0F2FE 100%)!important;
+  border:1.5px solid #F3C6D8!important;border-radius:22px!important;
+  padding:12px 14px!important;margin:0 0 10px!important;
+  box-shadow:0 8px 22px rgba(219,39,119,.10)!important;color:#831843!important;
+}
+html:root:root:root body .app-shell.app-shell .letters-heading-row{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:12px!important;width:100%!important;min-width:0!important;
+}
+html:root:root:root body .app-shell.app-shell .letters-heading-row>div{
+  min-width:0!important;text-align:start!important;
+}
+html:root:root:root body .app-shell.app-shell .letters-heading-row h3{
+  margin:0!important;font-size:clamp(20px,5.6vw,24px)!important;line-height:1.45!important;
+  font-weight:900!important;color:#831843!important;-webkit-text-fill-color:#831843!important;
+  white-space:nowrap!important;
+}
+html:root:root:root body .app-shell.app-shell .letters-heading-row .eyebrow{
+  display:block!important;margin:2px 0 0!important;font-size:12.5px!important;line-height:1.7!important;
+  font-weight:800!important;letter-spacing:0!important;
+  color:#9D3B63!important;-webkit-text-fill-color:#9D3B63!important;opacity:1!important;
+  white-space:nowrap!important;
+}
+html:root:root:root body .app-shell.app-shell .letters-heading-envelope{
+  width:clamp(82px,23vw,110px)!important;height:auto!important;flex:0 0 auto!important;
+  border:none!important;border-radius:14px!important;transform:rotate(-2deg)!important;
+  box-shadow:0 8px 18px rgba(190,24,93,.20)!important;background:transparent!important;
+}
+
+/* ---- Filters: light, compact one-line chips, count inline ---- */
+html:root:root:root body .app-shell.app-shell .letters-panel .letters-nav-card{
+  display:grid!important;gap:5px!important;margin:0 0 10px!important;padding:0!important;
+  background:transparent!important;background-image:none!important;
+  border:none!important;box-shadow:none!important;border-radius:0!important;
+}
+html:root:root:root body .app-shell.app-shell .letters-panel .letters-nav-caption{
+  font-size:11.5px!important;font-weight:850!important;line-height:1.6!important;margin:0!important;
+  color:#9D3B63!important;-webkit-text-fill-color:#9D3B63!important;opacity:1!important;
+}
+html:root:root:root body .app-shell.app-shell .letters-panel :is(.letters-author-tabs,.letters-tabs){
+  display:grid!important;gap:5px!important;width:100%!important;margin:0!important;padding:0!important;
+  background:transparent!important;background-image:none!important;
+  border:none!important;box-shadow:none!important;
+}
+html:root:root:root body .app-shell.app-shell .letters-panel .letters-author-tabs{
+  grid-template-columns:1.05fr 1fr 1.2fr!important;
+}
+html:root:root:root body .app-shell.app-shell .letters-panel .letters-tabs{
+  grid-template-columns:.72fr 1.08fr 1.45fr!important;
+}
+html:root:root:root body .app-shell.app-shell .letters-panel :is(.letters-author-tabs,.letters-tabs)>button{
+  display:inline-flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:center!important;
+  gap:4px!important;min-width:0!important;min-height:37px!important;padding:6px 5px!important;
+  border-radius:999px!important;background:#FFFFFF!important;background-image:none!important;
+  border:1.5px solid #F3C6D8!important;color:#831843!important;-webkit-text-fill-color:#831843!important;
+  font-size:clamp(10.5px,3vw,12.5px)!important;font-weight:800!important;line-height:1.5!important;
+  white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;
+  box-shadow:none!important;opacity:1!important;
+}
+html:root:root:root body .app-shell.app-shell .letters-panel .letters-tab-count{
+  display:inline!important;min-width:0!important;width:auto!important;height:auto!important;
+  padding:0!important;margin:0!important;background:transparent!important;background-image:none!important;
+  border:none!important;border-radius:0!important;box-shadow:none!important;
+  color:inherit!important;-webkit-text-fill-color:inherit!important;
+  font-size:inherit!important;font-weight:900!important;line-height:inherit!important;flex:none!important;
+}
+html:root:root:root body .app-shell.app-shell .letters-panel .letters-author-tabs>button.chip-all.active{
+  background:linear-gradient(120deg,#FCE7F3,#FED7AA 60%,#E0F2FE)!important;
+  border-color:#F472B6!important;color:#831843!important;-webkit-text-fill-color:#831843!important;
+  box-shadow:0 0 0 1.5px rgba(244,114,182,.35)!important;font-weight:900!important;
+}
+html:root:root:root body .app-shell.app-shell .letters-panel .letters-author-tabs>button.chip-kimia.active{
+  background:linear-gradient(120deg,#FBCFE8,#F9A8D4)!important;border-color:#EC4899!important;
+  color:#831843!important;-webkit-text-fill-color:#831843!important;
+  box-shadow:0 0 0 1.5px rgba(236,72,153,.35)!important;font-weight:900!important;
+}
+html:root:root:root body .app-shell.app-shell .letters-panel .letters-author-tabs>button.chip-ramin.active{
+  background:linear-gradient(120deg,#BAE6FD,#7DD3FC)!important;border-color:#0284C7!important;
+  color:#0C4A6E!important;-webkit-text-fill-color:#0C4A6E!important;
+  box-shadow:0 0 0 1.5px rgba(2,132,199,.32)!important;font-weight:900!important;
+}
+html:root:root:root body .app-shell.app-shell .letters-panel .letters-tabs>button.active{
+  background:linear-gradient(120deg,#FDE8F3,#FFE9D6)!important;border-color:#F472B6!important;
+  color:#831843!important;-webkit-text-fill-color:#831843!important;
+  box-shadow:0 0 0 1.5px rgba(244,114,182,.32)!important;font-weight:900!important;
+}
+
+/* ---- Compose button: normal, elegant ---- */
+html:root:root:root body .app-shell.app-shell .letter-compose-launch-top{
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;
+  width:100%!important;min-height:46px!important;margin:0 0 12px!important;padding:10px 16px!important;
+  border-radius:16px!important;
+  background:linear-gradient(120deg,#F9A8D4,#FDBA74)!important;
+  background-image:linear-gradient(120deg,#F9A8D4,#FDBA74)!important;
+  border:1.5px solid #F472B6!important;color:#831843!important;-webkit-text-fill-color:#831843!important;
+  font-size:14.5px!important;font-weight:900!important;line-height:1.6!important;
+  box-shadow:0 8px 20px rgba(244,114,182,.26)!important;opacity:1!important;
+}
+html:root:root:root body .app-shell.app-shell .letter-compose-launch-top :is(span,svg){
+  color:#831843!important;-webkit-text-fill-color:#831843!important;opacity:1!important;
+}
+html:root:root:root body .app-shell.app-shell .letter-compose-launch-top svg{
+  width:18px!important;height:18px!important;flex:0 0 auto!important;
+}
+html:root:root:root body .app-shell.app-shell .letter-compose-launch-top .compose-launch-heart{
+  font-size:15px!important;line-height:1!important;
+}
+
+/* Letters start sooner */
+html:root:root:root body .app-shell.app-shell .letters-panel{padding-top:0!important}
+html:root:root:root body .app-shell.app-shell .letter-collection{margin-top:0!important}
+
+/* ---- Dark mode ---- */
+:root[data-theme="dark"] body .app-shell.app-shell .letters-reference-heading{
+  background:linear-gradient(120deg,#3B1226,#3A2418 60%,#0C2D48)!important;
+  background-image:linear-gradient(120deg,#3B1226,#3A2418 60%,#0C2D48)!important;
+  border-color:#DB2777!important;color:#FCE7F3!important;
+}
+:root[data-theme="dark"] body .app-shell.app-shell .letters-heading-row h3{
+  color:#FCE7F3!important;-webkit-text-fill-color:#FCE7F3!important;
+}
+:root[data-theme="dark"] body .app-shell.app-shell .letters-heading-row .eyebrow{
+  color:#F9A8D4!important;-webkit-text-fill-color:#F9A8D4!important;
+}
+:root[data-theme="dark"] body .app-shell.app-shell .letters-panel .letters-nav-caption{
+  color:#F9A8D4!important;-webkit-text-fill-color:#F9A8D4!important;
+}
+:root[data-theme="dark"] body .app-shell.app-shell .letters-panel :is(.letters-author-tabs,.letters-tabs)>button{
+  background:#2E211C!important;border-color:#8A4A62!important;
+  color:#FCE7F3!important;-webkit-text-fill-color:#FCE7F3!important;
+}
+:root[data-theme="dark"] body .app-shell.app-shell .letters-panel .letters-author-tabs>button.chip-kimia.active{
+  background:linear-gradient(120deg,#9D174D,#DB2777)!important;color:#FFF1F7!important;-webkit-text-fill-color:#FFF1F7!important;
+}
+:root[data-theme="dark"] body .app-shell.app-shell .letters-panel .letters-author-tabs>button.chip-ramin.active{
+  background:linear-gradient(120deg,#075985,#0284C7)!important;color:#EFF9FF!important;-webkit-text-fill-color:#EFF9FF!important;
+}
+:root[data-theme="dark"] body .app-shell.app-shell .letters-panel :is(
+  .letters-author-tabs>button.chip-all.active,.letters-tabs>button.active){
+  background:linear-gradient(120deg,#7A2A4A,#7A4A28)!important;color:#FFF7ED!important;-webkit-text-fill-color:#FFF7ED!important;
+}
+:root[data-theme="dark"] body .app-shell.app-shell .letter-compose-launch-top{
+  background:linear-gradient(120deg,#DB2777,#EA580C)!important;
+  background-image:linear-gradient(120deg,#DB2777,#EA580C)!important;
+  border-color:#F472B6!important;color:#FFF7ED!important;-webkit-text-fill-color:#FFF7ED!important;
+}
+:root[data-theme="dark"] body .app-shell.app-shell .letter-compose-launch-top :is(span,svg){
+  color:#FFF7ED!important;-webkit-text-fill-color:#FFF7ED!important;
+}

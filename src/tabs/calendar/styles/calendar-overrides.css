@@ -1,0 +1,891 @@
+
+/* Final calendar palette layer — loaded after generated personal/shared themes. */
+.calendar-card:has(.calendar-head-events){--cal:#7138c5;--cal2:#9258e6;--cal-soft:#f0e7ff;--cal-ink:#4d287f}
+.calendar-card:has(.calendar-head-period){--cal:#c51d60;--cal2:#e33d79;--cal-soft:#ffebf2;--cal-ink:#8f1748}
+.calendar-card:has(.calendar-head-work){--cal:#df710d;--cal2:#f39424;--cal-soft:#fff1dc;--cal-ink:#87400a}
+
+/* Category tabs: lively selected state, crisp dark inactive state. */
+.calendar-card .calendar-tabs-top{background:var(--cal-soft)!important;border-color:color-mix(in srgb,var(--cal) 35%,white)!important}
+.calendar-card .calendar-tabs-top button{background:#fff!important;color:var(--cal-ink)!important;border:1px solid color-mix(in srgb,var(--cal) 20%,white)!important}
+.calendar-card .calendar-tabs-top button.active,.calendar-card .calendar-tabs-top button[aria-selected="true"]{
+ background:linear-gradient(115deg,var(--cal),var(--cal2))!important;border-color:var(--cal)!important;color:#fff!important;
+ box-shadow:0 4px 14px color-mix(in srgb,var(--cal) 30%,transparent)!important
+}
+.calendar-card .calendar-tabs-top button.active :is(span,svg,path),
+.calendar-card .calendar-tabs-top button[aria-selected="true"] :is(span,svg,path){color:#fff!important;stroke:currentColor!important}
+
+/* Solar/Gregorian active switch uses exactly the same accent. */
+.calendar-card .calendar-mode-switch{background:#fff!important;border-color:#e8dfef!important}
+.calendar-card .calendar-mode-switch button{background:transparent!important;color:#493b56!important}
+.calendar-card .calendar-mode-switch button.active{background:linear-gradient(115deg,var(--cal),var(--cal2))!important;color:#fff!important;box-shadow:0 3px 9px color-mix(in srgb,var(--cal) 30%,transparent)!important}
+.calendar-card .calendar-mode-switch button.active *{color:#fff!important}
+
+/* The selected day is saturated for BOTH profiles; all of its content is white. */
+.calendar-card .calendar-day.selected{background:linear-gradient(145deg,var(--cal),var(--cal2))!important;border:1px solid var(--cal)!important;color:#fff!important;box-shadow:0 4px 14px color-mix(in srgb,var(--cal) 30%,transparent)!important}
+.calendar-card .calendar-day.selected :is(strong,span,small,i,em,b){color:#fff!important;opacity:1!important}
+.calendar-card .calendar-day.selected .calendar-day-dots i{box-shadow:0 0 0 1px #fff!important}
+
+/* Dark, legible type on all light calendar surfaces and secondary dates. */
+.calendar-card .calendar-weekdays{color:#392d45!important;font-weight:800!important}
+.calendar-card .calendar-day{background:#fff!important;color:#35263f!important;border-color:#e4dbea!important}
+.calendar-card .calendar-day strong{color:#35243f!important}
+.calendar-card .calendar-day>span:not(.calendar-day-dots){color:#3d3448!important}
+.calendar-card .calendar-day small,.calendar-card .calendar-day .calendar-secondary-date{color:#493b52!important;opacity:1!important}
+.calendar-card .calendar-legend,.calendar-card .calendar-legend span,.calendar-card .cycle-legend,.calendar-card .cycle-legend span{color:#403447!important}
+.calendar-card .calendar-selected-date>strong,.calendar-card .calendar-date-references,.calendar-card .calendar-date-references span,.calendar-card .calendar-date-references b{color:#382b43!important}
+.calendar-card .calendar-date-references b{font-weight:800!important}
+
+/* Period and PMS ranges stay warm and distinct; no faded forecast cells. */
+.calendar-card:has(.calendar-head-period) .calendar-day:is(.cycle-period,.cycle-period-day){background:#ffe0eb!important;border-color:#ee91b4!important}
+.calendar-card:has(.calendar-head-period) .calendar-day:is(.cycle-period,.cycle-period-day) strong{color:#8f1748!important}
+.calendar-card:has(.calendar-head-period) .calendar-day:is(.cycle-pms,.cycle-pms-day){background:#ffe9e5!important;border-color:#f0a89b!important}
+.calendar-card:has(.calendar-head-period) .calendar-day:is(.cycle-pms,.cycle-pms-day) strong{color:#8f342b!important}
+.calendar-card:has(.calendar-head-period) .calendar-day:is(.cycle-forecast,.cycle-forecast-day,.cycle-forecast-pms){opacity:1!important}
+.calendar-card:has(.calendar-head-period) .calendar-day :is(.period-marker,.cycle-day-marker){color:#a51a54!important}
+.calendar-card:has(.calendar-head-period) .calendar-day :is(.pms-marker,.pms-day-marker){color:#a13e35!important}
+.calendar-card:has(.calendar-head-period) .legend-period,.calendar-card:has(.calendar-head-period) .dot-period{background:#d92368!important}
+.calendar-card:has(.calendar-head-period) .legend-pms,.calendar-card:has(.calendar-head-period) .dot-pms{background:#ed6b60!important}
+.calendar-card:has(.calendar-head-events) .dot-event{background:#7138c5!important}
+.calendar-card:has(.calendar-head-work) .dot-work{background:#df710d!important}
+
+/* Selected date panel, forms, and native selects follow each calendar's accent. */
+.calendar-card .calendar-tab-panel{--calendar-accent:var(--cal);--calendar-soft:var(--cal-soft);--calendar-ink:var(--cal-ink)}
+.calendar-card .calendar-tab-panel .primary-button{background:var(--cal)!important;border-color:var(--cal)!important;color:#fff!important}
+.calendar-card .calendar-tab-panel .primary-button :is(svg,span){color:#fff!important}
+.calendar-card .calendar-tab-panel :is(h4,label){color:var(--cal-ink)!important}
+.calendar-card .calendar-tab-panel :is(input,textarea,select){background:#fff!important;color:#35263f!important;border-color:#ded3e7!important}
+.calendar-card .calendar-tab-panel select option{background:#fff!important;color:#35263f!important}
+.calendar-card .calendar-tab-panel :is(input,textarea,select):focus{border-color:var(--cal)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--cal) 18%,transparent)!important}
+.calendar-card .calendar-selected-date{background:linear-gradient(115deg,var(--cal-soft),#fff)!important}
+.calendar-card:has(.calendar-head-events) .calendar-occasions{background:#f6f0ff!important;border-color:#d8c5f4!important}
+.calendar-card:has(.calendar-head-events) .calendar-occasions b{color:#4d287f!important}
+.calendar-card:has(.calendar-head-events) .calendar-occasions span{background:#e9ddff!important;color:#4d287f!important}
+.calendar-card:has(.calendar-head-period) .cycle-status-card{background:#fff4f7!important;border-color:#efb0c6!important}
+.calendar-card:has(.calendar-head-period) .cycle-status-card :is(strong,p,small){color:#7f2147!important}
+.calendar-card:has(.calendar-head-work) .work-event-form{background:linear-gradient(130deg,#fff8eb,#ffefd7)!important;border-color:#efc17e!important}
+.calendar-card:has(.calendar-head-work) .work-event-form :is(h4,label){color:#78400f!important}
+.calendar-card:has(.calendar-head-work) .work-event-form :is(input,select){color:#35263f!important;background:#fff!important}
+.calendar-card:has(.calendar-head-work) .work-event-icon{background:#ffe7bd!important;color:#a64e06!important}
+.calendar-card:has(.calendar-head-work) .work-event-item :is(strong,small){color:#49351f!important}
+
+/* Preserve legible category header and compact month/date layout. */
+.calendar-head-events .calendar-month-nav{background:#e6d8fa!important}
+.calendar-head-events .calendar-month-nav strong{color:#4d287f!important}
+.calendar-head-events .calendar-month-nav button{background:#fff!important;color:#6333a0!important}
+.calendar-head-period .calendar-month-nav{background:#fbd3e1!important}
+.calendar-head-period .calendar-month-nav strong{color:#92234f!important}
+.calendar-head-period .calendar-month-nav button{background:#fff!important;color:#b32161!important}
+.calendar-head-work .calendar-month-nav{background:#ffe0ad!important}
+.calendar-head-work .calendar-month-nav strong{color:#88430b!important}
+.calendar-head-work .calendar-month-nav button{background:#fff!important;color:#b75b08!important}
+.calendar-month-nav strong small{color:#493b52!important}
+
+/* Selected cycle days must win over the pale phase-fill rules above. */
+.calendar-card:has(.calendar-head-period) .calendar-day.cycle-period.selected,
+.calendar-card:has(.calendar-head-period) .calendar-day.cycle-period-day.selected,
+.calendar-card:has(.calendar-head-period) .calendar-day.cycle-pms.selected,
+.calendar-card:has(.calendar-head-period) .calendar-day.cycle-pms-day.selected{
+  background:linear-gradient(145deg,#c51d60,#e33d79)!important;
+  border-color:#c51d60!important;color:#fff!important;
+}
+.calendar-card:has(.calendar-head-period) .calendar-day:is(.cycle-period,.cycle-period-day,.cycle-pms,.cycle-pms-day).selected :is(strong,span,small,i,em,b){color:#fff!important}
+
+
+/* Compact, stable selected-date panel — 1.0.94.0.
+   Fixed three-line hierarchy prevents wrapping and height jumps on date changes. */
+.calendar-card .calendar-selected-date{
+  box-sizing:border-box!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  gap:5px!important;
+  min-height:0!important;
+  height:auto!important;
+  margin-top:10px!important;
+  padding:9px 12px!important;
+  border-radius:13px!important;
+  line-height:1.4!important;
+  overflow:hidden!important;
+}
+.calendar-card .calendar-selected-date>strong{
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0!important;
+  font-size:clamp(14px,3.8vw,18px)!important;
+  line-height:1.5!important;
+  font-weight:800!important;
+  color:#382b43!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  direction:auto!important;
+  text-align:start!important;
+  unicode-bidi:plaintext!important;
+}
+.calendar-card .calendar-date-references{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  align-items:center!important;
+  gap:3px!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0!important;
+  font-size:10px!important;
+  line-height:1.45!important;
+  color:#403447!important;
+}
+.calendar-card .calendar-date-references>span{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:baseline!important;
+  justify-content:flex-start!important;
+  gap:7px!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  color:#403447!important;
+  direction:rtl!important;
+  unicode-bidi:plaintext!important;
+}
+.calendar-card .calendar-date-references>span>b{
+  display:inline-block!important;
+  flex:0 0 auto!important;
+  margin:0!important;
+  padding:0!important;
+  color:#574365!important;
+  font-size:9px!important;
+  line-height:1.45!important;
+  font-weight:800!important;
+  white-space:nowrap!important;
+}
+.calendar-card .calendar-date-references>span{
+  text-overflow:ellipsis!important;
+}
+@media(max-width:500px){
+  .calendar-card .calendar-selected-date{gap:4px!important;padding:8px 10px!important;margin-top:9px!important}
+  .calendar-card .calendar-selected-date>strong{font-size:clamp(13px,4vw,16px)!important}
+  .calendar-card .calendar-date-references{font-size:9px!important;gap:2px!important}
+  .calendar-card .calendar-date-references>span{gap:6px!important}
+  .calendar-card .calendar-date-references>span>b{font-size:8px!important}
+}
+
+
+/* Explicit orange selected state for the Work & Meetings tab, independent
+   of the active user's generated personal theme. */
+.calendar-card:has(.calendar-head-work) .calendar-tabs-top button.active,
+.calendar-card:has(.calendar-head-work) .calendar-tabs-top button[aria-selected="true"]{
+  background:linear-gradient(115deg,#df710d,#f39424)!important;
+  background-color:#df710d!important;
+  border-color:#df710d!important;
+  color:#fff!important;
+  box-shadow:0 4px 14px rgba(223,113,13,.30)!important;
+}
+.calendar-card:has(.calendar-head-work) .calendar-tabs-top button.active :is(span,svg,path),
+.calendar-card:has(.calendar-head-work) .calendar-tabs-top button[aria-selected="true"] :is(span,svg,path){
+  color:#fff!important;
+  stroke:currentColor!important;
+}
+
+
+/* One identical calendar skin for Kimia and Ramin.
+   Work & Meetings always uses the same vivid orange accent in either profile. */
+.calendar-card:has(.calendar-head-work){
+  --cal:#df710d!important;
+  --cal2:#f39424!important;
+  --cal-soft:#fff1dc!important;
+  --cal-ink:#87400a!important;
+}
+.calendar-card:has(.calendar-head-work) .calendar-tabs-top{
+  background:#fff1dc!important;
+  border-color:#efc17e!important;
+}
+.calendar-card:has(.calendar-head-work) .calendar-tabs-top button[aria-selected="true"],
+.calendar-card:has(.calendar-head-work) .calendar-tabs-top button.active{
+  background:#df710d!important;
+  background-image:linear-gradient(115deg,#df710d,#f39424)!important;
+  border-color:#df710d!important;
+  color:#fff!important;
+  box-shadow:0 4px 14px rgba(223,113,13,.30)!important;
+}
+.calendar-card:has(.calendar-head-work) .calendar-tabs-top button[aria-selected="true"] *,
+.calendar-card:has(.calendar-head-work) .calendar-tabs-top button.active *{
+  color:#fff!important;
+  fill:currentColor!important;
+  stroke:currentColor!important;
+}
+.calendar-card:has(.calendar-head-work) .calendar-head{
+  background:linear-gradient(120deg,#fff1dc,#ffe0ad)!important;
+  border-color:#efc17e!important;
+}
+.calendar-card:has(.calendar-head-work) .calendar-head :is(h3,p,.muted){color:#78400f!important}
+.calendar-card:has(.calendar-head-work) .calendar-month-nav{
+  background:#ffe0ad!important;
+  border-color:#efc17e!important;
+}
+.calendar-card:has(.calendar-head-work) .calendar-month-nav strong,
+.calendar-card:has(.calendar-head-work) .calendar-month-nav strong small{color:#78400f!important}
+.calendar-card:has(.calendar-head-work) .calendar-month-nav button{
+  background:#fff!important;
+  color:#b75b08!important;
+  border-color:#efc17e!important;
+}
+.calendar-card:has(.calendar-head-work) .calendar-mode-switch{
+  background:#fff!important;
+  border-color:#efc17e!important;
+}
+.calendar-card:has(.calendar-head-work) .calendar-mode-switch button{color:#78400f!important}
+.calendar-card:has(.calendar-head-work) .calendar-mode-switch button.active{
+  background:linear-gradient(115deg,#df710d,#f39424)!important;
+  color:#fff!important;
+}
+.calendar-card:has(.calendar-head-work) .calendar-mode-switch button.active *{color:#fff!important}
+.calendar-card:has(.calendar-head-work) .calendar-day.selected{
+  background:linear-gradient(145deg,#df710d,#f39424)!important;
+  border-color:#df710d!important;
+  color:#fff!important;
+}
+.calendar-card:has(.calendar-head-work) .calendar-day.selected :is(strong,span,small,i,em,b){color:#fff!important}
+.calendar-card:has(.calendar-head-work) .calendar-selected-date{
+  background:linear-gradient(115deg,#fff1dc,#fff)!important;
+  border-color:#efc17e!important;
+}
+.calendar-card:has(.calendar-head-work) .calendar-selected-date>strong,
+.calendar-card:has(.calendar-head-work) .calendar-date-references{color:#49351f!important}
+.calendar-card:has(.calendar-head-work) .dot-work{background:#df710d!important}
+html.theme-ramin .calendar-card:has(.calendar-head-work) .calendar-tabs-top button[aria-selected="true"],
+html.theme-ramin .calendar-card:has(.calendar-head-work) .calendar-tabs-top button.active{
+  background:#df710d!important;
+  background-image:linear-gradient(115deg,#df710d,#f39424)!important;
+  color:#fff!important;
+}
+html.theme-ramin .calendar-card:has(.calendar-head-work) .calendar-tabs-top button[aria-selected="true"] *,
+html.theme-ramin .calendar-card:has(.calendar-head-work) .calendar-tabs-top button.active *{color:#fff!important}
+
+
+/* FINAL SHARED CALENDAR PALETTE — same three hues for Kimia and Ramin.
+   No teal/blue/green/brown or off-palette accents are used in calendar UI. */
+.calendar-card:has(.calendar-head-events){
+  --cal:#7138c5!important; --cal2:#9258e6!important;
+  --cal-soft:#f0e7ff!important; --cal-ink:#4d287f!important;
+}
+.calendar-card:has(.calendar-head-period){
+  --cal:#c51d60!important; --cal2:#e33d79!important;
+  --cal-soft:#ffebf2!important; --cal-ink:#8f1748!important;
+}
+.calendar-card:has(.calendar-head-work){
+  --cal:#df710d!important; --cal2:#f39424!important;
+  --cal-soft:#fff1dc!important; --cal-ink:#87400a!important;
+}
+
+/* Header and month navigation: each calendar stays inside its own hue family. */
+.calendar-card:has(.calendar-head-events) .calendar-head-events,
+.calendar-card:has(.calendar-head-period) .calendar-head-period,
+.calendar-card:has(.calendar-head-work) .calendar-head-work{
+  background:linear-gradient(120deg,var(--cal-soft),#fff)!important;
+  border-color:color-mix(in srgb,var(--cal) 30%,white)!important;
+}
+.calendar-card:has(.calendar-head-events) .calendar-head-events :is(h3,p,.muted),
+.calendar-card:has(.calendar-head-period) .calendar-head-period :is(h3,p,.muted),
+.calendar-card:has(.calendar-head-work) .calendar-head-work :is(h3,p,.muted){
+  color:var(--cal-ink)!important;
+}
+.calendar-card:has(.calendar-head-events) .calendar-month-nav,
+.calendar-card:has(.calendar-head-period) .calendar-month-nav,
+.calendar-card:has(.calendar-head-work) .calendar-month-nav{
+  background:var(--cal-soft)!important;
+  border:1px solid color-mix(in srgb,var(--cal) 25%,white)!important;
+}
+.calendar-card:has(.calendar-head-events) .calendar-month-nav :is(strong,small),
+.calendar-card:has(.calendar-head-period) .calendar-month-nav :is(strong,small),
+.calendar-card:has(.calendar-head-work) .calendar-month-nav :is(strong,small){color:var(--cal-ink)!important}
+.calendar-card:has(.calendar-head-events) .calendar-month-nav button,
+.calendar-card:has(.calendar-head-period) .calendar-month-nav button,
+.calendar-card:has(.calendar-head-work) .calendar-month-nav button{
+  background:#fff!important;color:var(--cal-ink)!important;
+  border:1px solid color-mix(in srgb,var(--cal) 25%,white)!important;
+}
+
+/* Tabs and calendar-system switches use the active calendar's own color. */
+.calendar-card:has(.calendar-head-events) .calendar-tabs-top,
+.calendar-card:has(.calendar-head-period) .calendar-tabs-top,
+.calendar-card:has(.calendar-head-work) .calendar-tabs-top{
+  background:var(--cal-soft)!important;
+  border-color:color-mix(in srgb,var(--cal) 30%,white)!important;
+}
+.calendar-card:has(.calendar-head-events) .calendar-tabs-top button,
+.calendar-card:has(.calendar-head-period) .calendar-tabs-top button,
+.calendar-card:has(.calendar-head-work) .calendar-tabs-top button{
+  background:#fff!important;color:var(--cal-ink)!important;
+  border:1px solid color-mix(in srgb,var(--cal) 25%,white)!important;
+}
+.calendar-card:has(.calendar-head-events) .calendar-tabs-top button.active,
+.calendar-card:has(.calendar-head-events) .calendar-tabs-top button[aria-selected="true"],
+.calendar-card:has(.calendar-head-period) .calendar-tabs-top button.active,
+.calendar-card:has(.calendar-head-period) .calendar-tabs-top button[aria-selected="true"],
+.calendar-card:has(.calendar-head-work) .calendar-tabs-top button.active,
+.calendar-card:has(.calendar-head-work) .calendar-tabs-top button[aria-selected="true"]{
+  background:linear-gradient(115deg,var(--cal),var(--cal2))!important;
+  border-color:var(--cal)!important;color:#fff!important;
+  box-shadow:0 4px 12px color-mix(in srgb,var(--cal) 28%,transparent)!important;
+}
+.calendar-card:has(.calendar-head-events) .calendar-tabs-top button.active *,
+.calendar-card:has(.calendar-head-period) .calendar-tabs-top button.active *,
+.calendar-card:has(.calendar-head-work) .calendar-tabs-top button.active *,
+.calendar-card:has(.calendar-head-events) .calendar-tabs-top button[aria-selected="true"] *,
+.calendar-card:has(.calendar-head-period) .calendar-tabs-top button[aria-selected="true"] *,
+.calendar-card:has(.calendar-head-work) .calendar-tabs-top button[aria-selected="true"]{color:#fff!important;fill:currentColor!important;stroke:currentColor!important}
+.calendar-card:has(.calendar-head-events) .calendar-mode-switch,
+.calendar-card:has(.calendar-head-period) .calendar-mode-switch,
+.calendar-card:has(.calendar-head-work) .calendar-mode-switch{background:#fff!important;border-color:color-mix(in srgb,var(--cal) 25%,white)!important}
+.calendar-card:has(.calendar-head-events) .calendar-mode-switch button,
+.calendar-card:has(.calendar-head-period) .calendar-mode-switch button,
+.calendar-card:has(.calendar-head-work) .calendar-mode-switch button{color:var(--cal-ink)!important}
+.calendar-card:has(.calendar-head-events) .calendar-mode-switch button.active,
+.calendar-card:has(.calendar-head-period) .calendar-mode-switch button.active,
+.calendar-card:has(.calendar-head-work) .calendar-mode-switch button.active{
+  background:linear-gradient(115deg,var(--cal),var(--cal2))!important;color:#fff!important;
+}
+.calendar-card:has(.calendar-head-events) .calendar-mode-switch button.active *,
+.calendar-card:has(.calendar-head-period) .calendar-mode-switch button.active *,
+.calendar-card:has(.calendar-head-work) .calendar-mode-switch button.active *{color:#fff!important}
+
+/* Calendar grid: neutral white cells, dark readable labels, saturated selected day. */
+.calendar-card .calendar-weekdays{color:#403447!important;font-weight:800!important}
+.calendar-card .calendar-day{background:#fff!important;color:#30263a!important;border-color:#e4dbea!important}
+.calendar-card .calendar-day strong{color:#30263a!important}
+.calendar-card .calendar-day .calendar-secondary-date,
+.calendar-card .calendar-day>span:not(.calendar-day-dots),
+.calendar-card .calendar-day small{color:#51455c!important;opacity:1!important}
+.calendar-card:has(.calendar-head-events) .calendar-day.selected,
+.calendar-card:has(.calendar-head-period) .calendar-day.selected,
+.calendar-card:has(.calendar-head-work) .calendar-day.selected{
+  background:linear-gradient(145deg,var(--cal),var(--cal2))!important;
+  border-color:var(--cal)!important;color:#fff!important;
+}
+.calendar-card:has(.calendar-head-events) .calendar-day.selected :is(strong,span,small,i,b),
+.calendar-card:has(.calendar-head-period) .calendar-day.selected :is(strong,span,small,i,b),
+.calendar-card:has(.calendar-head-work) .calendar-day.selected :is(strong,span,small,i,b){color:#fff!important;opacity:1!important}
+.calendar-card:has(.calendar-head-events) .calendar-day.selected .calendar-day-dots i,
+.calendar-card:has(.calendar-head-period) .calendar-day.selected .calendar-day-dots i,
+.calendar-card:has(.calendar-head-work) .calendar-day.selected .calendar-day-dots i{box-shadow:0 0 0 1px #fff!important}
+
+/* Purple is reserved for couple events and all their markers/surfaces. */
+.calendar-card:has(.calendar-head-events) .dot-event,
+.calendar-card:has(.calendar-head-events) .event-marker,
+.calendar-card:has(.calendar-head-events) .legend-event{background:#7138c5!important}
+.calendar-card:has(.calendar-head-events) .calendar-occasions{
+  background:#f0e7ff!important;border-color:#cbb5ef!important;color:#4d287f!important;
+}
+.calendar-card:has(.calendar-head-events) .calendar-occasions :is(b,span,small){color:#4d287f!important}
+.calendar-card:has(.calendar-head-events) .calendar-occasions span{background:#e4d5ff!important}
+
+/* Magenta is the only accent for period AND PMS (including forecast markers). */
+.calendar-card:has(.calendar-head-period) .calendar-day:is(.cycle-period,.cycle-period-day,.cycle-forecast,.cycle-forecast-day){
+  background:#ffebf2!important;border-color:#e9a4c0!important;
+}
+.calendar-card:has(.calendar-head-period) .calendar-day:is(.cycle-pms,.cycle-pms-day,.cycle-forecast-pms){
+  background:#fff3f7!important;border-color:#efbfd1!important;
+}
+.calendar-card:has(.calendar-head-period) .calendar-day:is(.cycle-period,.cycle-period-day,.cycle-pms,.cycle-pms-day,.cycle-forecast,.cycle-forecast-day,.cycle-forecast-pms) :is(strong,span,small){
+  color:#8f1748!important;
+}
+.calendar-card:has(.calendar-head-period) .calendar-day :is(.period-marker,.pms-marker,.forecast-marker,.forecast-pms-marker,.cycle-day-marker,.pms-day-marker){color:#c51d60!important}
+.calendar-card:has(.calendar-head-period) :is(.dot-period,.dot-pms,.legend-period,.legend-pms){background:#c51d60!important}
+.calendar-card:has(.calendar-head-period) .cycle-status-card,
+.calendar-card:has(.calendar-head-period) .cycle-tracker,
+.calendar-card:has(.calendar-head-period) .cycle-entry,
+.calendar-card:has(.calendar-head-period) .cycle-entry-form{
+  background:#ffebf2!important;border-color:#e9a4c0!important;color:#8f1748!important;
+}
+.calendar-card:has(.calendar-head-period) :is(.cycle-status-card,.cycle-tracker,.cycle-entry,.cycle-entry-form) :is(h3,h4,strong,p,small,label,span){color:#8f1748!important}
+
+/* Orange is the only accent for work and meetings in both profiles. */
+.calendar-card:has(.calendar-head-work) .dot-work,
+.calendar-card:has(.calendar-head-work) .work-event-icon{background:#df710d!important;color:#fff!important}
+.calendar-card:has(.calendar-head-work) .work-event-form{
+  background:#fff1dc!important;border-color:#efc17e!important;
+}
+.calendar-card:has(.calendar-head-work) .work-event-form :is(h4,label){color:#87400a!important}
+.calendar-card:has(.calendar-head-work) .work-event-form :is(input,select,textarea){
+  background:#fff!important;color:#30263a!important;border-color:#e8bd83!important;
+}
+.calendar-card:has(.calendar-head-work) .work-event-form .primary-button,
+.calendar-card:has(.calendar-head-work) .work-event-form button[type="submit"]{
+  background:linear-gradient(115deg,#df710d,#f39424)!important;border-color:#df710d!important;color:#fff!important;
+}
+.calendar-card:has(.calendar-head-work) .work-event-item{
+  background:#fff1dc!important;border-color:#efc17e!important;
+}
+.calendar-card:has(.calendar-head-work) .work-event-item :is(strong,small,span){color:#87400a!important}
+.calendar-card:has(.calendar-head-work) .work-event-item button{color:#87400a!important}
+
+/* Selected-date card, legends, forms and text obey light/dark contrast. */
+.calendar-card:has(.calendar-head-events) .calendar-selected-date,
+.calendar-card:has(.calendar-head-period) .calendar-selected-date,
+.calendar-card:has(.calendar-head-work) .calendar-selected-date{
+  background:linear-gradient(115deg,var(--cal-soft),#fff)!important;
+  border:1px solid color-mix(in srgb,var(--cal) 22%,white)!important;
+}
+.calendar-card .calendar-selected-date :is(strong,span,b){color:#30263a!important}
+.calendar-card .calendar-legend,.calendar-card .calendar-legend span,
+.calendar-card .cycle-legend,.calendar-card .cycle-legend span{color:#403447!important}
+.calendar-card .calendar-tab-panel :is(h4,label){color:var(--cal-ink)!important}
+.calendar-card .calendar-tab-panel :is(input,textarea,select){
+  background:#fff!important;color:#30263a!important;border-color:color-mix(in srgb,var(--cal) 25%,white)!important;
+}
+.calendar-card .calendar-tab-panel select option{background:#fff!important;color:#30263a!important}
+.calendar-card .calendar-tab-panel .primary-button{
+  background:linear-gradient(115deg,var(--cal),var(--cal2))!important;border-color:var(--cal)!important;color:#fff!important;
+}
+.calendar-card .calendar-tab-panel .primary-button *{color:#fff!important}
+
+/* Explicitly outrank the legacy Ramin-only grey/teal work-calendar overrides. */
+html.profile-ramin .calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-head-work,
+html.theme-ramin .calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-head-work{
+  background:linear-gradient(120deg,#fff1dc,#fff)!important;border-color:#efc17e!important;
+}
+html.profile-ramin .calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-head-work :is(h3,p,.muted),
+html.theme-ramin .calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-head-work :is(h3,p,.muted),
+html.profile-ramin .calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-head-work .calendar-month-nav strong,
+html.theme-ramin .calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-head-work .calendar-month-nav strong{color:#87400a!important}
+html.profile-ramin .calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-day.selected,
+html.theme-ramin .calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-day.selected{
+  background:linear-gradient(145deg,#df710d,#f39424)!important;border-color:#df710d!important;
+}
+html.profile-ramin .calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-day.selected :is(strong,span,small),
+html.theme-ramin .calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-day.selected :is(strong,span,small){color:#fff!important}
+html.profile-ramin .calendar-card:has(.work-event-form[data-owner="Ramin"]) .dot-work,
+html.theme-ramin .calendar-card:has(.work-event-form[data-owner="Ramin"]) .dot-work{background:#df710d!important}
+html.profile-ramin .calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-tab-panel,
+html.theme-ramin .calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-tab-panel{
+  --calendar-accent:#df710d!important;--calendar-soft:#fff1dc!important;--calendar-ink:#87400a!important;
+}
+html.profile-ramin .calendar-card:has(.work-event-form[data-owner="Ramin"]) .work-event-form,
+html.theme-ramin .calendar-card:has(.work-event-form[data-owner="Ramin"]) .work-event-form{
+  background:#fff1dc!important;border-color:#efc17e!important;
+}
+html.profile-ramin .calendar-card:has(.work-event-form[data-owner="Ramin"]) .work-event-icon,
+html.theme-ramin .calendar-card:has(.work-event-form[data-owner="Ramin"]) .work-event-icon{background:#df710d!important;color:#fff!important}
+
+
+/* RELEASE 1.0.98.0 — highest-priority calendar palette.
+   Explicit profile-scoped rules neutralize generated Ramin theme CSS. */
+html.theme-ramin .app-shell .calendar-card,
+html.theme-kimia .app-shell .calendar-card,
+html.theme-shared .app-shell .calendar-card{
+  --cal:#7138c5!important;
+  --cal2:#9258e6!important;
+  --cal-soft:#f0e7ff!important;
+  --cal-ink:#4d287f!important;
+}
+html.theme-ramin .app-shell .calendar-card:has(.calendar-head-period),
+html.theme-kimia .app-shell .calendar-card:has(.calendar-head-period),
+html.theme-shared .app-shell .calendar-card:has(.calendar-head-period){
+  --cal:#c51d60!important;--cal2:#e33d79!important;
+  --cal-soft:#ffebf2!important;--cal-ink:#8f1748!important;
+}
+html.theme-ramin .app-shell .calendar-card:has(.calendar-head-work),
+html.theme-kimia .app-shell .calendar-card:has(.calendar-head-work),
+html.theme-shared .app-shell .calendar-card:has(.calendar-head-work){
+  --cal:#df710d!important;--cal2:#f39424!important;
+  --cal-soft:#fff1dc!important;--cal-ink:#87400a!important;
+}
+html.theme-ramin .app-shell .calendar-card:has(.calendar-head-events),
+html.theme-kimia .app-shell .calendar-card:has(.calendar-head-events),
+html.theme-shared .app-shell .calendar-card:has(.calendar-head-events){
+  --cal:#7138c5!important;--cal2:#9258e6!important;
+  --cal-soft:#f0e7ff!important;--cal-ink:#4d287f!important;
+}
+
+/* The actual active tab buttons have role=tab and aria-selected. */
+html.theme-ramin .app-shell .calendar-card .calendar-tabs-top [role="tab"],
+html.theme-kimia .app-shell .calendar-card .calendar-tabs-top [role="tab"],
+html.theme-shared .app-shell .calendar-card .calendar-tabs-top [role="tab"]{
+  color:var(--cal-ink)!important;background:#fff!important;border-color:var(--cal-soft)!important;
+}
+html.theme-ramin .app-shell .calendar-card .calendar-tabs-top [role="tab"][aria-selected="true"],
+html.theme-kimia .app-shell .calendar-card .calendar-tabs-top [role="tab"][aria-selected="true"],
+html.theme-shared .app-shell .calendar-card .calendar-tabs-top [role="tab"][aria-selected="true"]{
+  background:var(--cal)!important;background-image:linear-gradient(120deg,var(--cal),var(--cal2))!important;
+  color:#fff!important;border-color:var(--cal)!important;
+}
+html.theme-ramin .app-shell .calendar-card .calendar-tabs-top [role="tab"][aria-selected="true"] *,
+html.theme-kimia .app-shell .calendar-card .calendar-tabs-top [role="tab"][aria-selected="true"] *,
+html.theme-shared .app-shell .calendar-card .calendar-tabs-top [role="tab"][aria-selected="true"] *{
+  color:#fff!important;fill:currentColor!important;stroke:currentColor!important;
+}
+html.theme-ramin .app-shell .calendar-card .calendar-head,
+html.theme-kimia .app-shell .calendar-card .calendar-head,
+html.theme-shared .app-shell .calendar-card .calendar-head{
+  background:var(--cal-soft)!important;border-color:var(--cal-soft)!important;
+}
+html.theme-ramin .app-shell .calendar-card .calendar-head :is(h3,p,.muted),
+html.theme-kimia .app-shell .calendar-card .calendar-head :is(h3,p,.muted),
+html.theme-shared .app-shell .calendar-card .calendar-head :is(h3,p,.muted){
+  color:var(--cal-ink)!important;
+}
+html.theme-ramin .app-shell .calendar-card .calendar-month-nav,
+html.theme-kimia .app-shell .calendar-card .calendar-month-nav,
+html.theme-shared .app-shell .calendar-card .calendar-month-nav{
+  background:var(--cal-soft)!important;border-color:var(--cal-soft)!important;
+}
+html.theme-ramin .app-shell .calendar-card .calendar-month-nav :is(strong,small),
+html.theme-kimia .app-shell .calendar-card .calendar-month-nav :is(strong,small),
+html.theme-shared .app-shell .calendar-card .calendar-month-nav :is(strong,small){
+  color:var(--cal-ink)!important;
+}
+html.theme-ramin .app-shell .calendar-card .calendar-mode-switch button.active,
+html.theme-kimia .app-shell .calendar-card .calendar-mode-switch button.active,
+html.theme-shared .app-shell .calendar-card .calendar-mode-switch button.active{
+  background:var(--cal)!important;color:#fff!important;
+}
+html.theme-ramin .app-shell .calendar-card .calendar-day.selected,
+html.theme-kimia .app-shell .calendar-card .calendar-day.selected,
+html.theme-shared .app-shell .calendar-card .calendar-day.selected{
+  background:var(--cal)!important;background-image:linear-gradient(135deg,var(--cal),var(--cal2))!important;
+  border-color:var(--cal)!important;color:#fff!important;
+}
+html.theme-ramin .app-shell .calendar-card .calendar-day.selected *,
+html.theme-kimia .app-shell .calendar-card .calendar-day.selected *,
+html.theme-shared .app-shell .calendar-card .calendar-day.selected *{color:#fff!important;opacity:1!important}
+html.theme-ramin .app-shell .calendar-card .calendar-selected-date,
+html.theme-kimia .app-shell .calendar-card .calendar-selected-date,
+html.theme-shared .app-shell .calendar-card .calendar-selected-date{
+  background:var(--cal-soft)!important;border-color:var(--cal-soft)!important;
+}
+html.theme-ramin .app-shell .calendar-card .calendar-selected-date *,
+html.theme-kimia .app-shell .calendar-card .calendar-selected-date *,
+html.theme-shared .app-shell .calendar-card .calendar-selected-date *{color:var(--cal-ink)!important}
+html.theme-ramin .app-shell .calendar-card .calendar-weekdays,
+html.theme-kimia .app-shell .calendar-card .calendar-weekdays,
+html.theme-shared .app-shell .calendar-card .calendar-weekdays{color:#35263f!important}
+html.theme-ramin .app-shell .calendar-card .calendar-day,
+html.theme-kimia .app-shell .calendar-card .calendar-day,
+html.theme-shared .app-shell .calendar-card .calendar-day{
+  background:#fff!important;color:#30263a!important;border-color:#e4dbea!important;
+}
+html.theme-ramin .app-shell .calendar-card .calendar-day :is(strong,span,small),
+html.theme-kimia .app-shell .calendar-card .calendar-day :is(strong,span,small),
+html.theme-shared .app-shell .calendar-card .calendar-day :is(strong,span,small){color:#403447!important}
+html.theme-ramin .app-shell .calendar-card .calendar-day.selected :is(strong,span,small),
+html.theme-kimia .app-shell .calendar-card .calendar-day.selected :is(strong,span,small),
+html.theme-shared .app-shell .calendar-card .calendar-day.selected :is(strong,span,small){color:#fff!important}
+
+/* PMS and period markers stay in magenta only; event dots purple; work dots orange. */
+html.theme-ramin .app-shell .calendar-card:has(.calendar-head-period) .calendar-day:is(.cycle-period-day,.cycle-pms-day),
+html.theme-kimia .app-shell .calendar-card:has(.calendar-head-period) .calendar-day:is(.cycle-period-day,.cycle-pms-day),
+html.theme-shared .app-shell .calendar-card:has(.calendar-head-period) .calendar-day:is(.cycle-period-day,.cycle-pms-day){
+  background:#ffebf2!important;border-color:#e9a4c0!important;
+}
+html.theme-ramin .app-shell .calendar-card:has(.calendar-head-period) .calendar-day:is(.cycle-period-day,.cycle-pms-day) :is(strong,span,small),
+html.theme-kimia .app-shell .calendar-card:has(.calendar-head-period) .calendar-day:is(.cycle-period-day,.cycle-pms-day) :is(strong,span,small),
+html.theme-shared .app-shell .calendar-card:has(.calendar-head-period) .calendar-day:is(.cycle-period-day,.cycle-pms-day) :is(strong,span,small){color:#8f1748!important}
+html.theme-ramin .app-shell .calendar-card:has(.calendar-head-period) .calendar-day.selected,
+html.theme-kimia .app-shell .calendar-card:has(.calendar-head-period) .calendar-day.selected,
+html.theme-shared .app-shell .calendar-card:has(.calendar-head-period) .calendar-day.selected{background:#c51d60!important;color:#fff!important}
+html.theme-ramin .app-shell .calendar-card .dot-event,
+html.theme-kimia .app-shell .calendar-card .dot-event,
+html.theme-shared .app-shell .calendar-card .dot-event{background:#7138c5!important}
+html.theme-ramin .app-shell .calendar-card .dot-period,
+html.theme-ramin .app-shell .calendar-card .dot-pms,
+html.theme-kimia .app-shell .calendar-card .dot-period,
+html.theme-kimia .app-shell .calendar-card .dot-pms,
+html.theme-shared .app-shell .calendar-card .dot-period,
+html.theme-shared .app-shell .calendar-card .dot-pms{background:#c51d60!important}
+html.theme-ramin .app-shell .calendar-card .dot-work,
+html.theme-kimia .app-shell .calendar-card .dot-work,
+html.theme-shared .app-shell .calendar-card .dot-work{background:#df710d!important}
+html.theme-ramin .app-shell .calendar-card:has(.calendar-head-work) .work-event-form,
+html.theme-kimia .app-shell .calendar-card:has(.calendar-head-work) .work-event-form,
+html.theme-shared .app-shell .calendar-card:has(.calendar-head-work) .work-event-form{background:#fff1dc!important;border-color:#efc17e!important}
+html.theme-ramin .app-shell .calendar-card:has(.calendar-head-work) .work-event-form :is(h4,label),
+html.theme-kimia .app-shell .calendar-card:has(.calendar-head-work) .work-event-form :is(h4,label),
+html.theme-shared .app-shell .calendar-card:has(.calendar-head-work) .work-event-form :is(h4,label){color:#87400a!important}
+html.theme-ramin .app-shell .calendar-card:has(.calendar-head-work) .work-event-icon,
+html.theme-kimia .app-shell .calendar-card:has(.calendar-head-work) .work-event-icon,
+html.theme-shared .app-shell .calendar-card:has(.calendar-head-work) .work-event-icon{background:#df710d!important;color:#fff!important}
+html.theme-ramin .app-shell .calendar-card:has(.calendar-head-work) .work-event-item,
+html.theme-kimia .app-shell .calendar-card:has(.calendar-head-work) .work-event-item,
+html.theme-shared .app-shell .calendar-card:has(.calendar-head-work) .work-event-item{background:#fff1dc!important;border-color:#efc17e!important}
+html.theme-ramin .app-shell .calendar-card:has(.calendar-head-work) .work-event-item :is(strong,small,span),
+html.theme-kimia .app-shell .calendar-card:has(.calendar-head-work) .work-event-item :is(strong,small,span),
+html.theme-shared .app-shell .calendar-card:has(.calendar-head-work) .work-event-item :is(strong,small,span){color:#87400a!important}
+
+
+/* 1.0.99.0 — calendar appearance is driven only by the selected calendar type.
+   No profile/theme selector participates in these palette rules. */
+html:root .app-shell .calendar-card.calendar-palette-events {
+  --cal:#7C3AED!important; --cal2:#8B5CF6!important;
+  --cal-soft:#F5F3FF!important; --cal-ink:#1F2937!important;
+}
+html:root .app-shell .calendar-card.calendar-palette-period {
+  --cal:#DB2777!important; --cal2:#E11D48!important;
+  --cal-soft:#FDF2F8!important; --cal-ink:#1F2937!important;
+}
+html:root .app-shell .calendar-card.calendar-palette-work {
+  --cal:#EA580C!important; --cal2:#F97316!important;
+  --cal-soft:#FFF7ED!important; --cal-ink:#1F2937!important;
+}
+
+/* Category header and date navigation use the selected category's soft surface. */
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-head {
+  background:var(--cal-soft)!important;
+  border-color:color-mix(in srgb,var(--cal) 24%,white)!important;
+}
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-head :is(h3,p,.muted) {
+  color:#1F2937!important;
+}
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-month-nav {
+  background:var(--cal-soft)!important;
+  border:1px solid color-mix(in srgb,var(--cal) 25%,white)!important;
+  box-shadow:0 5px 18px color-mix(in srgb,var(--cal) 12%,transparent)!important;
+}
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-month-nav :is(strong,small) {
+  color:#1F2937!important; opacity:1!important;
+}
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-month-nav button {
+  background:#FFFFFF!important; color:#1F2937!important;
+  border:1px solid color-mix(in srgb,var(--cal) 28%,white)!important;
+}
+
+/* Both active calendar tab and active Solar/Gregorian switch use one exact accent. */
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-tabs-top {
+  background:var(--cal-soft)!important;
+  border-color:color-mix(in srgb,var(--cal) 25%,white)!important;
+}
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-tabs-top [role="tab"] {
+  background:#FFFFFF!important; color:#1F2937!important;
+  border:1px solid color-mix(in srgb,var(--cal) 22%,white)!important;
+}
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-tabs-top [role="tab"][aria-selected="true"],
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-tabs-top [role="tab"].active,
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-mode-switch button.active {
+  background:var(--cal)!important; background-image:none!important;
+  border-color:var(--cal)!important; color:#FFFFFF!important;
+  box-shadow:0 5px 14px color-mix(in srgb,var(--cal) 28%,transparent)!important;
+}
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-tabs-top [role="tab"][aria-selected="true"] *,
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-tabs-top [role="tab"].active *,
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-mode-switch button.active * {
+  color:#FFFFFF!important; fill:#FFFFFF!important; stroke:#FFFFFF!important;
+}
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-mode-switch {
+  background:#FFFFFF!important;
+  border:1px solid color-mix(in srgb,var(--cal) 25%,white)!important;
+}
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-mode-switch button {
+  background:transparent!important; color:#1F2937!important;
+}
+
+/* High-contrast neutral cells and pure-white selected-day typography, including
+   both date numerals, corner numerals, nested labels and all icons. */
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-weekdays {
+  color:#1F2937!important; opacity:1!important;
+}
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-day {
+  background:#FFFFFF!important; color:#1F2937!important;
+  border-color:#E5E7EB!important;
+}
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-day :is(strong,span,small) {
+  color:#4B5563!important; opacity:1!important;
+}
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-day strong {
+  color:#1F2937!important;
+}
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-day.selected {
+  background:var(--cal)!important; background-image:none!important;
+  border-color:var(--cal)!important; color:#FFFFFF!important;
+  box-shadow:0 5px 15px color-mix(in srgb,var(--cal) 28%,transparent)!important;
+}
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-day.selected :is(strong,span,small,i,em,b,svg) {
+  color:#FFFFFF!important; fill:#FFFFFF!important; stroke:#FFFFFF!important;
+  opacity:1!important;
+}
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-day.selected .calendar-day-dots i {
+  box-shadow:0 0 0 1px #FFFFFF!important;
+}
+
+/* The selected-date panel remains light with dark, readable text in every mode. */
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-selected-date {
+  background:var(--cal-soft)!important;
+  border:1px solid color-mix(in srgb,var(--cal) 24%,white)!important;
+  box-shadow:0 5px 18px color-mix(in srgb,var(--cal) 10%,transparent)!important;
+}
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-selected-date :is(strong,span,b,small) {
+  color:#1F2937!important; opacity:1!important;
+}
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-legend,
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-legend span,
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-date-references {
+  color:#4B5563!important; opacity:1!important;
+}
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-tab-panel :is(h4,label) {
+  color:#1F2937!important;
+}
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-tab-panel :is(input,textarea,select) {
+  background:#FFFFFF!important; color:#1F2937!important;
+  border-color:color-mix(in srgb,var(--cal) 28%,white)!important;
+}
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-tab-panel :is(input,textarea,select)::placeholder {
+  color:#6B7280!important; opacity:1!important;
+}
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-tab-panel .primary-button {
+  background:var(--cal)!important; background-image:none!important;
+  border-color:var(--cal)!important; color:#FFFFFF!important;
+}
+html:root .app-shell .calendar-card[class*="calendar-palette-"] .calendar-tab-panel .primary-button * {
+  color:#FFFFFF!important; fill:#FFFFFF!important; stroke:#FFFFFF!important;
+}
+
+/* Category-specific calendar markers and supporting forms. */
+html:root .app-shell .calendar-palette-events .dot-event,
+html:root .app-shell .calendar-palette-events .event-dot {background:#7C3AED!important;color:#FFFFFF!important}
+html:root .app-shell .calendar-palette-events .calendar-occasions {
+  background:#F5F3FF!important; border-color:#DDD6FE!important; color:#1F2937!important;
+}
+html:root .app-shell .calendar-palette-events .calendar-occasions :is(b,span,small) {color:#1F2937!important}
+html:root .app-shell .calendar-palette-period :is(.dot-period,.dot-pms,.legend-period,.legend-pms) {background:#DB2777!important}
+html:root .app-shell .calendar-palette-period :is(.cycle-status-card,.cycle-tracker,.cycle-entry,.cycle-entry-form) {
+  background:#FDF2F8!important; border-color:#FBCFE8!important;
+}
+html:root .app-shell .calendar-palette-period :is(.cycle-status-card,.cycle-tracker,.cycle-entry,.cycle-entry-form) :is(h3,h4,strong,p,small,label,span) {
+  color:#1F2937!important;
+}
+html:root .app-shell .calendar-palette-work :is(.dot-work,.work-event-icon) {
+  background:#EA580C!important; color:#FFFFFF!important;
+}
+html:root .app-shell .calendar-palette-work .work-event-form,
+html:root .app-shell .calendar-palette-work .work-event-item {
+  background:#FFF7ED!important; border-color:#FED7AA!important;
+}
+html:root .app-shell .calendar-palette-work .work-event-form :is(h4,label),
+html:root .app-shell .calendar-palette-work .work-event-item :is(strong,small,span) {
+  color:#1F2937!important;
+}
+html:root .app-shell .calendar-palette-work .work-event-form :is(input,select,textarea) {
+  background:#FFFFFF!important; color:#1F2937!important; border-color:#FDBA74!important;
+}
+html:root .app-shell .calendar-palette-work .work-event-form .primary-button,
+html:root .app-shell .calendar-palette-work .work-event-form button[type="submit"] {
+  background:#EA580C!important; color:#FFFFFF!important; border-color:#EA580C!important;
+}
+
+
+/* 1.0.101.0 — distinguish period from PMS and refresh work-card surfaces.
+   Shared selectors intentionally apply identically to Kimia and Ramin. */
+
+/* Period = vivid rose-red; PMS = distinct violet. Day halos and legend dots
+   use exactly the same colors as the markers inside the calendar cells. */
+html:root .app-shell .calendar-card.calendar-palette-period .calendar-day.cycle-period-day:not(.selected) {
+  background:linear-gradient(145deg,#FFF1F2 0%,#FFE4E6 100%)!important;
+  border-color:#FDA4AF!important;
+  box-shadow:inset 0 0 0 1px #FECDD3,0 3px 10px #E11D4818!important;
+}
+html:root .app-shell .calendar-card.calendar-palette-period .calendar-day.cycle-pms-day:not(.selected) {
+  background:linear-gradient(145deg,#FAF5FF 0%,#F3E8FF 100%)!important;
+  border-color:#D8B4FE!important;
+  box-shadow:inset 0 0 0 1px #E9D5FF,0 3px 10px #9333EA18!important;
+}
+html:root .app-shell .calendar-card.calendar-palette-period .calendar-day.cycle-period-day:not(.selected) strong {
+  color:#9F1239!important;
+}
+html:root .app-shell .calendar-card.calendar-palette-period .calendar-day.cycle-pms-day:not(.selected) strong {
+  color:#6B21A8!important;
+}
+html:root .app-shell .calendar-card.calendar-palette-period .dot-period,
+html:root .app-shell .calendar-card.calendar-palette-period .legend-period {
+  background:#E11D48!important;
+  box-shadow:0 0 0 2px #FFE4E6!important;
+}
+html:root .app-shell .calendar-card.calendar-palette-period .dot-pms,
+html:root .app-shell .calendar-card.calendar-palette-period .legend-pms {
+  background:#9333EA!important;
+  box-shadow:0 0 0 2px #F3E8FF!important;
+}
+
+/* A selected day keeps the active calendar's magenta fill and white numerals;
+   only the two tiny phase markers remain individually identifiable. */
+html:root .app-shell .calendar-card.calendar-palette-period .calendar-day.selected .dot-period {
+  background:#E11D48!important;box-shadow:0 0 0 1px #FFFFFF!important;
+}
+html:root .app-shell .calendar-card.calendar-palette-period .calendar-day.selected .dot-pms {
+  background:#9333EA!important;box-shadow:0 0 0 1px #FFFFFF!important;
+}
+
+/* Fresh sky-blue surfaces for the work calendar, shared on both profiles.
+   The orange active tab/day and orange save action remain unchanged. */
+html:root .app-shell .calendar-card.calendar-palette-work {
+  background:linear-gradient(155deg,#F8FCFF 0%,#F1F9FF 58%,#F7FBFF 100%)!important;
+  border-color:#C7E7F7!important;
+  box-shadow:0 10px 28px #38A8D51A!important;
+}
+html:root .app-shell .calendar-card.calendar-palette-work .calendar-head-work {
+  background:linear-gradient(115deg,#E6F6FF 0%,#EAFBFF 52%,#F0F9FF 100%)!important;
+  border-color:#A9DDF3!important;
+}
+html:root .app-shell .calendar-card.calendar-palette-work .calendar-head-work :is(h3,p,.muted) {
+  color:#164E68!important;opacity:1!important;
+}
+html:root .app-shell .calendar-card.calendar-palette-work .calendar-head-work .calendar-month-nav {
+  background:linear-gradient(120deg,#DDF3FF,#EAF9FF)!important;
+  border-color:#A9DDF3!important;
+}
+html:root .app-shell .calendar-card.calendar-palette-work .calendar-head-work .calendar-month-nav strong,
+html:root .app-shell .calendar-card.calendar-palette-work .calendar-head-work .calendar-month-nav small {
+  color:#164E68!important;opacity:1!important;
+}
+html:root .app-shell .calendar-card.calendar-palette-work .work-event-form,
+html:root .app-shell .calendar-card.calendar-palette-work .work-event-item {
+  background:linear-gradient(135deg,#F0F9FF 0%,#E7F6FF 58%,#F4FBFF 100%)!important;
+  border:1px solid #B6E0F3!important;
+  box-shadow:0 5px 16px #269BC414!important;
+}
+html:root .app-shell .calendar-card.calendar-palette-work .work-event-form :is(h4,label,.work-timezone-note,.work-time-human),
+html:root .app-shell .calendar-card.calendar-palette-work .work-event-item :is(strong,small,span) {
+  color:#164E68!important;opacity:1!important;
+}
+html:root .app-shell .calendar-card.calendar-palette-work .work-event-form .work-timezone-note {
+  background:linear-gradient(100deg,#DDF3FF,#EAF9FF)!important;
+  border:1px solid #B6E0F3!important;
+  color:#164E68!important;
+}
+html:root .app-shell .calendar-card.calendar-palette-work .work-event-form .work-timezone-note b {
+  color:#0C4A6E!important;
+}
+html:root .app-shell .calendar-card.calendar-palette-work .work-event-form :is(input,select,textarea) {
+  background:#FFFFFF!important;color:#1F2937!important;
+  border:1px solid #9ED4EC!important;
+  box-shadow:inset 0 1px 2px #0C4A6E0A!important;
+}
+html:root .app-shell .calendar-card.calendar-palette-work .work-event-form :is(input,select,textarea)::placeholder {
+  color:#64748B!important;opacity:1!important;
+}
+html:root .app-shell .calendar-card.calendar-palette-work .work-quick-chips button {
+  background:linear-gradient(135deg,#DDF3FF,#C9ECFF)!important;
+  border:1px solid #80C9EA!important;color:#075985!important;
+  box-shadow:0 2px 7px #0284C71A!important;
+}
+html:root .app-shell .calendar-card.calendar-palette-work .work-quick-chips button:hover,
+html:root .app-shell .calendar-card.calendar-palette-work .work-quick-chips button:focus-visible {
+  background:#0284C7!important;border-color:#0284C7!important;
+  color:#FFFFFF!important;outline-color:#0284C7!important;
+}
+html:root .app-shell .calendar-card.calendar-palette-work .work-event-form .work-save-button:not(:disabled),
+html:root .app-shell .calendar-card.calendar-palette-work .work-event-form button[type="submit"]:not(:disabled) {
+  background:linear-gradient(110deg,#EA580C,#F97316)!important;
+  border-color:#C2410C!important;color:#FFFFFF!important;
+  box-shadow:0 4px 12px #EA580C38!important;
+}
+html:root .app-shell .calendar-card.calendar-palette-work .work-event-form .work-save-button:disabled {
+  background:#FED7AA!important;border-color:#FDBA74!important;color:#7C2D12!important;
+}
+html:root .app-shell .calendar-card.calendar-palette-work .work-event-icon {
+  background:linear-gradient(135deg,#CFF0FF,#B7E6FA)!important;
+  color:#075985!important;border:1px solid #9EDAF2!important;
+}

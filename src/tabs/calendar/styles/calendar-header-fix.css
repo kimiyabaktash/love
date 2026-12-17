@@ -1,0 +1,59 @@
+/* v1.0.210.0 — Kimia screenshots: work save button was dull purple/grey
+   (disabled state) and calendar header had an empty gap. Imported LAST. */
+
+/* Header: three segments fill the full width, no empty corner/gap.
+   RTL order: title (right) | امروز (centre) | شمسی/میلادی (left). */
+html body .app-shell section.calendar-card .calendar-title-row{
+  display:grid!important;
+  grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr) minmax(0,1fr)!important;
+  align-items:stretch!important;gap:7px!important;width:100%!important;margin:0!important;
+}
+html body .app-shell section.calendar-card .calendar-head h3{
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  margin:0!important;min-width:0!important;font-size:16.5px!important;white-space:nowrap!important;
+}
+html body .app-shell section.calendar-card .calendar-today-button{
+  width:100%!important;min-width:0!important;padding:4px 6px!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:4px!important;
+}
+html body .app-shell section.calendar-card .calendar-mode-switch{
+  width:100%!important;min-width:0!important;margin:0!important;
+  display:flex!important;align-items:stretch!important;
+}
+html body .app-shell section.calendar-card .calendar-mode-switch>button{
+  flex:1 1 0!important;min-width:0!important;padding:3px 4px!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+}
+@media(max-width:380px){
+  html body .app-shell section.calendar-card .calendar-head h3{font-size:14.5px!important}
+  html body .app-shell section.calendar-card .calendar-today-button{font-size:12px!important}
+  html body .app-shell section.calendar-card .calendar-mode-switch>button{font-size:11.5px!important}
+}
+
+/* ثبت برنامه: vivid orange in BOTH states, never dull purple/grey.
+   Enabled = saturated orange gradient + white; disabled (empty note)
+   = soft peach-orange + dark brown readable text. */
+html body .app-shell section.calendar-card .work-event-form .work-save-button:not(:disabled){
+  background:linear-gradient(120deg,#F97316,#EA580C 55%,#F59E0B)!important;
+  border:1px solid #EA580C!important;color:#fff!important;-webkit-text-fill-color:#fff!important;
+  opacity:1!important;box-shadow:0 6px 16px rgba(234,88,12,.35)!important;font-weight:900!important;
+}
+html body .app-shell section.calendar-card .work-event-form .work-save-button:disabled{
+  background:linear-gradient(120deg,#FED7AA,#FDBA74)!important;
+  border:1px solid #FB923C!important;color:#7C2D12!important;-webkit-text-fill-color:#7C2D12!important;
+  opacity:1!important;box-shadow:none!important;font-weight:900!important;
+}
+html body .app-shell section.calendar-card .work-event-form .work-save-button :is(svg,span){
+  color:inherit!important;-webkit-text-fill-color:currentColor!important;opacity:1!important;
+}
+/* Audit: other calendar primary buttons disabled must not fall back to
+   dull grey-purple either — soft tint of their own palette. */
+html body .app-shell section.calendar-card.calendar-palette-period .calendar-tab-panel .primary-button:disabled{
+  background:linear-gradient(120deg,#FBCFE8,#F9A8D4)!important;color:#831843!important;-webkit-text-fill-color:#831843!important;opacity:1!important;
+}
+html body .app-shell section.calendar-card.calendar-palette-events .calendar-tab-panel .primary-button:disabled{
+  background:linear-gradient(120deg,#DDD6FE,#FBCFE8)!important;color:#4C1D95!important;-webkit-text-fill-color:#4C1D95!important;opacity:1!important;
+}
+html body .app-shell section.calendar-card.calendar-palette-work .calendar-tab-panel .primary-button:disabled{
+  background:linear-gradient(120deg,#FED7AA,#FDBA74)!important;color:#7C2D12!important;-webkit-text-fill-color:#7C2D12!important;opacity:1!important;
+}

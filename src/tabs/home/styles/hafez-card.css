@@ -1,0 +1,142 @@
+/* ============================================================
+   Hafez daily fal — «باغ شیراز» Shiraz garden arch (1.0.171.0),
+   chosen by Kimia. Single rendering (home card), identical for
+   both users, daily fal / no-repeat logic untouched.
+
+   Why the 1.0.164.0 pastel never showed: section-themes.css has
+   a "HARD OVERRIDE" for the shared home —
+   html.theme-shared .app-shell.home-view
+   .home-fortune-card:not([class*=kimia]) — whose :not attribute
+   selector gives it HIGHER specificity than this file's plain
+   class selectors, so its saturated pink→purple→blue gradient
+   won despite this file importing later. The selectors below
+   deliberately outrank it (extra .home-hafiz-banner class +
+   the same :not), for all three html theme classes, so the
+   chosen design really renders on both phones.
+   ============================================================ */
+html.theme-shared .app-shell.home-view .home-fortune-card.home-hafiz-banner:not([class*=kimia]),
+html.theme-kimia .app-shell.home-view .home-fortune-card.home-hafiz-banner:not([class*=kimia]),
+html.theme-ramin .app-shell.home-view .home-fortune-card.home-hafiz-banner:not([class*=kimia]){
+  position:relative!important;overflow:hidden!important;isolation:isolate;
+  background:linear-gradient(170deg,#ECFDF5 0%,#FDF2F8 60%,#FFF7ED 100%)!important;
+  border:2px solid #5EEAD4!important;
+  border-radius:120px 120px 24px 24px!important;
+  box-shadow:0 18px 42px rgba(45,180,160,.22)!important;
+  color:#3B1230!important;
+  padding:clamp(36px,8vw,46px) clamp(46px,12vw,60px) clamp(34px,7vw,42px)!important;
+  text-align:center;
+}
+/* gol-o-morgh frame (model 1 approved by Kimia; 1.0.178.0
+   corner-only clean recrop — no baked-in text, no seams):
+   ornaments hug the corners, feathered into the gradient,
+   always behind text and never intercepting touches */
+html.theme-shared .app-shell.home-view .home-fortune-card .hafez-ornament,
+html.theme-kimia .app-shell.home-view .home-fortune-card .hafez-ornament,
+html.theme-ramin .app-shell.home-view .home-fortune-card .hafez-ornament{
+  position:absolute;z-index:0;pointer-events:none;user-select:none;
+  -webkit-user-drag:none;
+}
+html.theme-shared .app-shell.home-view .home-fortune-card .hafez-ornament-top-start,
+html.theme-kimia .app-shell.home-view .home-fortune-card .hafez-ornament-top-start,
+html.theme-ramin .app-shell.home-view .home-fortune-card .hafez-ornament-top-start{
+  top:-10px;left:-10px;width:min(44%,198px);
+  -webkit-mask-image:linear-gradient(to right,#000 62%,transparent 98%),linear-gradient(to bottom,#000 62%,transparent 98%);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(to right,#000 62%,transparent 98%),linear-gradient(to bottom,#000 62%,transparent 98%);
+  mask-composite:intersect;
+}
+html.theme-shared .app-shell.home-view .home-fortune-card .hafez-ornament-top-end,
+html.theme-kimia .app-shell.home-view .home-fortune-card .hafez-ornament-top-end,
+html.theme-ramin .app-shell.home-view .home-fortune-card .hafez-ornament-top-end{
+  top:-10px;right:-10px;width:min(44%,198px);
+  -webkit-mask-image:linear-gradient(to left,#000 62%,transparent 98%),linear-gradient(to bottom,#000 62%,transparent 98%);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(to left,#000 62%,transparent 98%),linear-gradient(to bottom,#000 62%,transparent 98%);
+  mask-composite:intersect;
+}
+html.theme-shared .app-shell.home-view .home-fortune-card .hafez-ornament-bottom-start,
+html.theme-kimia .app-shell.home-view .home-fortune-card .hafez-ornament-bottom-start,
+html.theme-ramin .app-shell.home-view .home-fortune-card .hafez-ornament-bottom-start{
+  bottom:-10px;left:-10px;width:min(44%,198px);
+  -webkit-mask-image:linear-gradient(to right,#000 62%,transparent 98%),linear-gradient(to top,#000 62%,transparent 98%);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(to right,#000 62%,transparent 98%),linear-gradient(to top,#000 62%,transparent 98%);
+  mask-composite:intersect;
+}
+html.theme-shared .app-shell.home-view .home-fortune-card .hafez-ornament-bottom-end,
+html.theme-kimia .app-shell.home-view .home-fortune-card .hafez-ornament-bottom-end,
+html.theme-ramin .app-shell.home-view .home-fortune-card .hafez-ornament-bottom-end{
+  bottom:-10px;right:-10px;width:min(44%,198px);
+  -webkit-mask-image:linear-gradient(to left,#000 62%,transparent 98%),linear-gradient(to top,#000 62%,transparent 98%);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(to left,#000 62%,transparent 98%),linear-gradient(to top,#000 62%,transparent 98%);
+  mask-composite:intersect;
+}
+/* no big heart overlay, ever */
+html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-watermark,
+html.theme-kimia .app-shell.home-view .home-fortune-card .home-fortune-watermark,
+html.theme-ramin .app-shell.home-view .home-fortune-card .home-fortune-watermark{
+  display:none!important;
+}
+html.theme-shared .app-shell.home-view .home-fortune-card :is(.home-fortune-topline,.home-fortune-content,.home-fortune-actions){
+  position:relative;z-index:1;
+}
+html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-topline{
+  display:flex;flex-direction:column;align-items:center;gap:5px;
+  padding-bottom:13px;
+}
+html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-heading{
+  color:#9D174D!important;font-size:clamp(19px,5.2vw,23px);font-weight:900;line-height:1.7;
+  overflow-wrap:anywhere;
+}
+html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-signature{
+  display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:850;line-height:1.8;
+}
+html.theme-shared .app-shell.home-view .home-fortune-card .fortune-name-kimia{color:#C2187A!important}
+html.theme-shared .app-shell.home-view .home-fortune-card .fortune-name-ramin{color:#0284C7!important}
+html.theme-shared .app-shell.home-view .home-fortune-card .fortune-name-sep{color:#0F766E!important}
+html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-poem{
+  color:#3B1230!important;font-size:clamp(19px,5.6vw,27px);font-weight:800;
+  line-height:2.1;white-space:pre-line;overflow-wrap:anywhere;
+  margin:18px auto 4px;max-width:34ch;
+}
+html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-divider{
+  width:min(220px,60%);height:2px;margin:16px auto 14px;border-radius:2px;
+  background:linear-gradient(90deg,transparent,#2DD4BF,#F472B6,#2DD4BF,transparent)!important;
+}
+html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-reflection-label{
+  color:#0F766E!important;font-size:13px;font-weight:900;letter-spacing:.02em;line-height:1.8;
+}
+html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-reflection{
+  color:#6B4F3F!important;font-size:15.5px;line-height:2.15;font-weight:600;
+  margin:6px auto 0;max-width:46ch;overflow-wrap:anywhere;
+}
+html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-actions{
+  display:flex;justify-content:center;margin-top:20px;
+}
+html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-save{
+  display:inline-flex;align-items:center;gap:8px;min-height:48px;
+  padding:12px 26px;border-radius:999px;border:1px solid rgba(255,255,255,.5);
+  background:linear-gradient(120deg,#C2187A,#E91E8C)!important;
+  color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;
+  font:inherit;font-size:15px;font-weight:850;line-height:1.6;cursor:pointer;
+  box-shadow:0 10px 24px rgba(236,72,153,.32);
+  max-width:100%;overflow-wrap:anywhere;opacity:1!important;
+}
+html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-save svg{
+  color:#FFFFFF!important;opacity:1!important;
+}
+html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-save:active{transform:scale(.98)}
+@media(max-width:480px){
+  html.theme-shared .app-shell.home-view .home-fortune-card.home-hafiz-banner:not([class*=kimia]),
+  html.theme-kimia .app-shell.home-view .home-fortune-card.home-hafiz-banner:not([class*=kimia]),
+  html.theme-ramin .app-shell.home-view .home-fortune-card.home-hafiz-banner:not([class*=kimia]){
+    border-radius:96px 96px 22px 22px!important;
+    padding-top:42px!important;
+    padding-inline:36px!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-save{transition:none!important}
+  html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-save:active{transform:none}
+}

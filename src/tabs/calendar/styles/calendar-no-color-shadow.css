@@ -1,0 +1,92 @@
+/* 1.0.261.0 — remove every coloured shadow/halo from the calendar
+   (Kimia screenshots 1000069488/89 and 1000069491): a lilac frame sat
+   around the tab row, a lilac halo around the solar/gregorian switch
+   and blue/pink glows around the date box and buttons. The calendar is
+   now clean and flat in all three palettes (events sky blue, period
+   vivid pink, work vivid orange) with single-line borders in each
+   palette's own soft colour and at most one faint neutral shadow on
+   the whole card. Today keeps its own-colour ring, without the halo.
+   The events "today" button is sky blue like its calendar, not pink.
+   Imported last; logic, layout and month swipe are untouched. */
+
+/* ---- No coloured shadows anywhere inside the calendar ---- */
+html:root:root:root:root body .app-shell.app-shell section.calendar-card.calendar-card[class*="calendar-palette-"],
+html:root:root:root:root body .app-shell.app-shell section.calendar-card.calendar-card[class*="calendar-palette-"] *,
+html:root:root:root:root body .app-shell.app-shell section.calendar-card.calendar-card[class*="calendar-palette-"] *::before,
+html:root:root:root:root body .app-shell.app-shell section.calendar-card.calendar-card[class*="calendar-palette-"] *::after{
+  box-shadow:none!important;
+  text-shadow:none!important;
+}
+/* One faint neutral shadow for the whole card only */
+html:root:root:root:root body .app-shell.app-shell section.calendar-card.calendar-card[class*="calendar-palette-"]{
+  box-shadow:0 2px 10px rgba(80,70,60,.06)!important;
+  border-color:var(--date-border)!important;
+}
+
+/* ---- No double frames: tab row and switch sit flat ---- */
+html:root:root:root:root body .app-shell.app-shell section.calendar-card.calendar-card[class*="calendar-palette-"] .calendar-tabs-top{
+  background:transparent!important;background-image:none!important;
+  border:0!important;padding:0!important;
+}
+html:root:root:root:root body .app-shell.app-shell section.calendar-card.calendar-card[class*="calendar-palette-"] .calendar-mode-switch{
+  border:1px solid var(--date-border)!important;
+}
+html:root:root:root:root body .app-shell.app-shell section.calendar-card.calendar-card[class*="calendar-palette-"] :is(
+  .calendar-head,.calendar-selected-date-top,.calendar-clocks-only,
+  .calendar-selected-date,.calendar-tab-panel,.calendar-date-references>span){
+  border-color:var(--date-border)!important;
+}
+
+/* ---- Events "today" button: sky blue like its calendar, no pink ---- */
+html:root:root:root:root body .app-shell.app-shell section.calendar-card.calendar-card.calendar-palette-events .calendar-today-button{
+  background:linear-gradient(120deg,#BAE6FD,#7DD3FC)!important;
+  background-image:linear-gradient(120deg,#BAE6FD,#7DD3FC)!important;
+  border:1.5px solid #0284C7!important;
+  color:#082F49!important;-webkit-text-fill-color:#082F49!important;
+  font-weight:900!important;opacity:1!important;
+}
+html:root:root:root:root body .app-shell.app-shell section.calendar-card.calendar-card.calendar-palette-events .calendar-today-button :is(span,svg){
+  color:#082F49!important;-webkit-text-fill-color:#082F49!important;
+  stroke:#082F49!important;fill:none!important;opacity:1!important;
+}
+
+/* ---- Today: own-colour ring, no halo, no white double frame ---- */
+html:root:root:root:root body .app-shell.app-shell section.calendar-card.calendar-card[class*="calendar-palette-"] .calendar-day.is-today{
+  box-shadow:inset 0 0 0 2px var(--today-ring)!important;
+}
+html:root:root:root:root body .app-shell.app-shell section.calendar-card.calendar-card[class*="calendar-palette-"] .calendar-day.is-today.selected{
+  box-shadow:inset 0 0 0 3px var(--today-ring-strong)!important;
+}
+
+/* ---- Focus stays visible without a coloured glow ---- */
+html:root:root:root:root body .app-shell.app-shell section.calendar-card.calendar-card[class*="calendar-palette-"] :is(button,input,textarea,select):focus-visible{
+  outline:2px solid rgba(90,80,70,.45)!important;outline-offset:1px!important;
+}
+
+/* ---- Dark theme: same flat calendar, readable borders ---- */
+html:root:root:root:root[data-theme="dark"] body .app-shell.app-shell section.calendar-card.calendar-card[class*="calendar-palette-"],
+html:root:root:root:root[data-theme="dark"] body .app-shell.app-shell section.calendar-card.calendar-card[class*="calendar-palette-"] *,
+html:root:root:root:root[data-theme="dark"] body .app-shell.app-shell section.calendar-card.calendar-card[class*="calendar-palette-"] *::before,
+html:root:root:root:root[data-theme="dark"] body .app-shell.app-shell section.calendar-card.calendar-card[class*="calendar-palette-"] *::after{
+  box-shadow:none!important;
+  text-shadow:none!important;
+}
+html:root:root:root:root[data-theme="dark"] body .app-shell.app-shell section.calendar-card.calendar-card[class*="calendar-palette-"]{
+  box-shadow:0 2px 10px rgba(0,0,0,.25)!important;
+}
+html:root:root:root:root[data-theme="dark"] body .app-shell.app-shell section.calendar-card.calendar-card[class*="calendar-palette-"] .calendar-day.is-today{
+  box-shadow:inset 0 0 0 2px var(--today-ring)!important;
+}
+html:root:root:root:root[data-theme="dark"] body .app-shell.app-shell section.calendar-card.calendar-card[class*="calendar-palette-"] .calendar-day.is-today.selected{
+  box-shadow:inset 0 0 0 3px var(--today-ring-strong)!important;
+}
+html:root:root:root:root[data-theme="dark"] body .app-shell.app-shell section.calendar-card.calendar-card.calendar-palette-events .calendar-today-button{
+  background:linear-gradient(120deg,#0C4A6E,#075985)!important;
+  background-image:linear-gradient(120deg,#0C4A6E,#075985)!important;
+  border:1.5px solid #38BDF8!important;
+  color:#E0F2FE!important;-webkit-text-fill-color:#E0F2FE!important;
+}
+html:root:root:root:root[data-theme="dark"] body .app-shell.app-shell section.calendar-card.calendar-card.calendar-palette-events .calendar-today-button :is(span,svg){
+  color:#E0F2FE!important;-webkit-text-fill-color:#E0F2FE!important;
+  stroke:#E0F2FE!important;fill:none!important;opacity:1!important;
+}

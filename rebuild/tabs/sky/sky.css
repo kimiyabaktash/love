@@ -1,0 +1,21 @@
+.sky-page { display:grid; gap:1rem; overflow-wrap:anywhere }
+.sky-page > div:first-of-type {
+  color:white; border-radius:1.6rem; padding:1.5rem 1rem;
+  background:radial-gradient(circle at 15% 0%,#82547c,transparent 45%),linear-gradient(125deg,#242447,#464481);
+}
+.sky-page h1 { margin:0 }
+.sky-page p { margin:.5rem 0; font-size:.92rem }
+.sky-page .cities { display:grid; gap:1rem }
+.sky-page article { border-radius:1.4rem; background:#fff; padding:1rem }
+.sky-page select, .sky-page a {
+  max-width:100%; min-height:44px; padding:.6rem 1rem; border-radius:1rem;
+  border:1px solid #cf9db0; color:var(--ink); font:inherit; background:var(--paper);
+}
+.sky-page article select { width:100%; text-align:center }
+.sky-page time { display:block; font-size:2.6rem; color:var(--accent); font-weight:bold; direction:ltr }
+.sky-page dl { display:grid; grid-template-columns:1fr auto; text-align:start; gap:.4rem; margin-bottom:0 }
+.sky-page dd { margin:0; direction:ltr; font-weight:bold }
+.sky-page [role=status]:empty { display:none }
+@media (min-width:44rem) {
+  .sky-page .cities { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}

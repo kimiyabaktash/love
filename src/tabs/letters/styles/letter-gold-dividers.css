@@ -1,0 +1,45 @@
+/* 1.0.278.0 — Kimia: «خط ظریف طلایی برای جدا کردن بخش عنوان و
+   امضا در نامه باشه». A delicate gold hairline under the letter
+   title (between title and body) and another above the signature
+   (between body and the «برای تو، با تمام عشقم ♥ نام» sign-off).
+   Both fade out softly at the ends, in harmony with the sheet
+   ornaments, on every sheet model and in dark mode. Imported last. */
+
+/* ---- Gold hairline under the title ---- */
+html body .app-shell .letter-sheet-wrap .letter-sheet h6.letter-sheet-title{
+  margin-bottom:10px!important;
+}
+html body .app-shell .letter-sheet-wrap .letter-sheet h6.letter-sheet-title::after{
+  content:""!important;display:block!important;
+  width:min(64%,300px)!important;height:1px!important;
+  margin:2px auto 0!important;border:0!important;
+  background:linear-gradient(90deg,transparent,rgba(196,154,92,.35) 18%,rgba(212,175,55,.85) 50%,rgba(196,154,92,.35) 82%,transparent)!important;
+  pointer-events:none!important;
+}
+
+/* ---- Gold hairline above the signature ---- */
+html body .app-shell .letter-sheet .letter-sheet-footer{
+  position:relative!important;
+  padding-top:16px!important;
+}
+html body .app-shell .letter-sheet .letter-sheet-footer::before{
+  content:""!important;position:absolute!important;top:0!important;
+  inset-inline:clamp(10px,4vw,26px)!important;height:1px!important;
+  border:0!important;
+  background:linear-gradient(90deg,transparent,rgba(196,154,92,.35) 18%,rgba(212,175,55,.85) 50%,rgba(196,154,92,.35) 82%,transparent)!important;
+  pointer-events:none!important;
+}
+
+/* ---- Night sheet & dark mode: slightly brighter gold ---- */
+html body .app-shell .letter-sheet.sheet-model-night h6.letter-sheet-title::after,
+html body .app-shell .letter-sheet.sheet-model-night .letter-sheet-footer::before{
+  background:linear-gradient(90deg,transparent,rgba(253,230,138,.35) 18%,rgba(253,224,71,.9) 50%,rgba(253,230,138,.35) 82%,transparent)!important;
+}
+:root[data-theme="dark"] body .app-shell .letter-sheet h6.letter-sheet-title::after,
+:root[data-theme="dark"] body .app-shell .letter-sheet .letter-sheet-footer::before{
+  background:linear-gradient(90deg,transparent,rgba(212,175,55,.4) 18%,rgba(230,193,92,.95) 50%,rgba(212,175,55,.4) 82%,transparent)!important;
+}
+
+@media(max-width:420px){
+  html body .app-shell .letter-sheet .letter-sheet-footer{padding-top:14px!important}
+}

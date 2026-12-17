@@ -1,0 +1,59 @@
+/* Home spacing (1.0.269.0): the legacy .section-heading top margin
+   (29px in styles.css / theme-ramin.css) left a big empty gap between
+   the Hafez fal card and the «خانه‌ی عشق» heading. Bring home gaps to
+   the usual 12–16px rhythm without cards touching each other. */
+html body .app-shell.home-view .home-fortune-card{
+  margin-bottom:0!important}
+html body .app-shell.home-view .section-heading.home-page-heading{
+  margin:14px 2px 10px!important;padding:0!important}
+html body .app-shell.home-view .home-page-heading h2{
+  margin:0!important;line-height:1.5!important}
+html body .app-shell.home-view .home-page-heading .today{
+  margin-top:3px!important}
+html body .app-shell.home-view .home-dual-clock{
+  margin:0 0 12px!important}
+html body .app-shell.home-view :is(.home-activity-card,.home-relationship-summary){
+  margin-top:0!important;margin-bottom:14px!important}
+html body .app-shell.home-view .home-album-preview{
+  margin-top:0!important;margin-bottom:14px!important}
+
+/* 1.0.270.0 — Kimia: «خانه عشق بیاد بالاتر». The theme-ramin legacy
+   heading rule (margin-top:29px) outranked the 1.0.269.0 layer, so the
+   gap stayed. Ultra-specific selectors now win in every theme: fal card
+   to «خانه‌ی عشق» heading is 8px, clocks/activity move up with it. */
+html:root:root body .app-shell.app-shell.home-view .home-fortune-card{
+  margin-bottom:0!important}
+html:root:root body .app-shell.app-shell.home-view .section-heading.home-page-heading{
+  margin:8px 2px 6px!important;padding:0!important;gap:0!important}
+html:root:root body .app-shell.app-shell.home-view .home-page-heading h2{
+  margin:0!important;line-height:1.4!important}
+html:root:root body .app-shell.app-shell.home-view .home-page-heading .today{
+  margin-top:2px!important}
+html:root:root body .app-shell.app-shell.home-view .home-dual-clock{
+  margin:0 0 10px!important}
+html:root:root body .app-shell.app-shell.home-view :is(.home-activity-card,.home-relationship-summary,.home-album-preview){
+  margin-top:0!important;margin-bottom:12px!important}
+
+/* 1.0.271.0 — Kimia: «الان زیادی چسبیده شد». Balanced gap: fal card to
+   «خانه‌ی عشق» heading back to ~17px (between the old distant 29px and
+   the too-tight 8px of 1.0.270.0); clocks/activity keep a tidy rhythm.
+   Same ultra-specific selectors so it wins in every theme. */
+html:root:root body .app-shell.app-shell.home-view .section-heading.home-page-heading{
+  margin:17px 2px 10px!important}
+html:root:root body .app-shell.app-shell.home-view .home-page-heading h2{
+  line-height:1.5!important}
+html:root:root body .app-shell.app-shell.home-view .home-page-heading .today{
+  margin-top:3px!important}
+html:root:root body .app-shell.app-shell.home-view .home-dual-clock{
+  margin:0 0 12px!important}
+html:root:root body .app-shell.app-shell.home-view :is(.home-activity-card,.home-relationship-summary,.home-album-preview){
+  margin-bottom:14px!important}
+
+/* 1.0.273.0 — Kimia: «فعالیتهای اخیر و ساعت هم در بخش خانه یکم با هم
+   فاصله داشته باشن». Balanced ~15px gap between the dual-city clock row
+   and the recent-activity card (was 12px and felt stuck together);
+   heading/clock and activity/next-card rhythm stays tidy in every theme. */
+html:root:root body .app-shell.app-shell.home-view .home-dual-clock{
+  margin:0 0 15px!important}
+html:root:root body .app-shell.app-shell.home-view .home-activity-card{
+  margin-top:0!important;margin-bottom:14px!important}

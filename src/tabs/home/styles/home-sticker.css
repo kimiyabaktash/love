@@ -1,0 +1,97 @@
+/* 1.0.284.0 — «استیکر عاشقانه‌ی ما» روی صفحه‌ی اصلی خانه‌ی عشق.
+   آخرین استیکر فرستاده‌شده بزرگ و بدون کادر سفید دیده می‌شود و جمله‌ی
+   فرستنده دقیقاً زیر خود استیکر می‌آید؛ استیکرها متن چسبیده ندارند و
+   جمله را خود فرستنده هنگام ارسال می‌نویسد. چیدمان برای کیمیا و رامین
+   یک‌شکل است؛ گرادیان پاستیلی صورتی/یاسی/آبی آسمانی در روشن و تیره. */
+html body .app-shell .home-sticker-card{
+  margin:0 0 14px!important;padding:16px 16px 14px!important;border-radius:24px!important;
+  background:linear-gradient(135deg,#FCE7F3 0%,#EDE9FE 52%,#E0F2FE 100%)!important;
+  border:1.5px solid rgba(219,39,119,.28)!important;
+  box-shadow:0 12px 30px rgba(190,80,150,.14)!important;color:#4A1030!important}
+html body .app-shell .home-sticker-heading{display:flex;align-items:center;gap:10px;margin:0 0 6px}
+html body .app-shell .home-sticker-heading>span{flex:0 0 auto;font-size:26px;line-height:1}
+html body .app-shell .home-sticker-heading h3{margin:0!important;font-size:16px!important;line-height:1.6!important;color:#831843!important;-webkit-text-fill-color:#831843!important}
+html body .app-shell .home-sticker-heading p{margin:1px 0 0!important;font-size:11.5px!important;line-height:1.7!important;color:#6D3555!important;-webkit-text-fill-color:#6D3555!important}
+html body .app-shell .home-sticker-figure{margin:4px 0 2px!important;display:flex;flex-direction:column;align-items:center;text-align:center}
+html body .app-shell .home-sticker-img{
+  width:min(210px,62vw)!important;height:auto!important;max-height:230px!important;object-fit:contain!important;display:block!important;
+  background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;border-radius:0!important;filter:none!important}
+html body .app-shell .home-sticker-emoji{font-size:84px;line-height:1.25;display:block}
+html body .app-shell .home-sticker-caption{
+  margin:8px auto 0!important;max-width:92%;font-size:17px!important;font-weight:800!important;line-height:1.9!important;
+  color:#571233!important;-webkit-text-fill-color:#571233!important;text-align:center!important;overflow-wrap:anywhere}
+html body .app-shell .home-sticker-figure.author-ramin .home-sticker-caption{color:#0C3B57!important;-webkit-text-fill-color:#0C3B57!important}
+html body .app-shell .home-sticker-missing{display:block;margin-top:6px;font-size:11.5px;font-weight:700;color:#92400E!important;-webkit-text-fill-color:#92400E!important}
+html body .app-shell .home-sticker-meta{display:block;margin-top:7px;font-size:11.5px;font-weight:700;color:#6D3555!important;-webkit-text-fill-color:#6D3555!important}
+html body .app-shell .home-sticker-who-kimia{color:#BE185D!important;-webkit-text-fill-color:#BE185D!important}
+html body .app-shell .home-sticker-who-ramin{color:#0369A1!important;-webkit-text-fill-color:#0369A1!important}
+html body .app-shell .home-sticker-empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:12px 8px 6px}
+html body .app-shell .home-sticker-empty>span{font-size:34px;line-height:1.3}
+html body .app-shell .home-sticker-empty p{margin:0!important;max-width:94%;font-size:13px!important;line-height:2!important;font-weight:700;color:#571233!important;-webkit-text-fill-color:#571233!important}
+html body .app-shell .home-sticker-send{
+  display:block;width:100%;margin-top:12px;font:inherit;font-size:14.5px;font-weight:800;min-height:50px;
+  color:#fff!important;-webkit-text-fill-color:#fff!important;background:linear-gradient(120deg,#DB2777,#9333EA 58%,#0284C7)!important;
+  border:0!important;border-radius:16px;padding:12px 16px;cursor:pointer;box-shadow:0 10px 24px rgba(194,24,122,.26)}
+
+/* پیش‌نمایش زنده در کامپوزر: جمله دقیقاً زیر خود استیکر */
+html body .app-shell .love-cards-studio .sticker-composer-preview{
+  margin:12px 0 2px!important;display:flex;flex-direction:column;align-items:center;text-align:center;
+  padding:14px 12px 12px;border-radius:20px;background:linear-gradient(150deg,#FFF0F7,#F3E8FF 55%,#E0F2FE);border:1.5px dashed rgba(219,39,119,.35)}
+html body .app-shell .love-cards-studio .sticker-composer-preview-img{
+  width:min(170px,52vw)!important;height:auto!important;max-height:190px!important;object-fit:contain!important;display:block!important;
+  background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;border-radius:0!important;filter:none!important}
+html body .app-shell .love-cards-studio .sticker-composer-preview-emoji{font-size:72px;line-height:1.25;display:block}
+html body .app-shell .love-cards-studio .sticker-composer-preview-caption{
+  margin:8px auto 0!important;max-width:94%;font-size:16px!important;font-weight:800!important;line-height:1.9!important;
+  color:#571233!important;-webkit-text-fill-color:#571233!important;text-align:center!important;overflow-wrap:anywhere}
+html body .app-shell .love-cards-studio .sticker-composer-preview-caption.is-placeholder{
+  font-size:13px!important;font-weight:700!important;color:#8A5A74!important;-webkit-text-fill-color:#8A5A74!important}
+
+/* حالت تیره: همان هویت پاستیلی، عمیق‌تر و خوانا */
+html[data-theme="dark"] body .app-shell .home-sticker-card{
+  background:linear-gradient(135deg,#4A1735 0%,#33224D 52%,#123A52 100%)!important;
+  border-color:rgba(244,114,182,.4)!important;box-shadow:0 12px 30px rgba(0,0,0,.4)!important;color:#FCE7F3!important}
+html[data-theme="dark"] body .app-shell .home-sticker-heading h3{color:#FCE7F3!important;-webkit-text-fill-color:#FCE7F3!important}
+html[data-theme="dark"] body .app-shell .home-sticker-heading p{color:#F3C6DA!important;-webkit-text-fill-color:#F3C6DA!important}
+html[data-theme="dark"] body .app-shell .home-sticker-caption{color:#FFF1F7!important;-webkit-text-fill-color:#FFF1F7!important}
+html[data-theme="dark"] body .app-shell .home-sticker-figure.author-ramin .home-sticker-caption{color:#E0F2FE!important;-webkit-text-fill-color:#E0F2FE!important}
+html[data-theme="dark"] body .app-shell .home-sticker-missing{color:#FCD34D!important;-webkit-text-fill-color:#FCD34D!important}
+html[data-theme="dark"] body .app-shell .home-sticker-meta{color:#F3C6DA!important;-webkit-text-fill-color:#F3C6DA!important}
+html[data-theme="dark"] body .app-shell .home-sticker-who-kimia{color:#F9A8D4!important;-webkit-text-fill-color:#F9A8D4!important}
+html[data-theme="dark"] body .app-shell .home-sticker-who-ramin{color:#7DD3FC!important;-webkit-text-fill-color:#7DD3FC!important}
+html[data-theme="dark"] body .app-shell .home-sticker-empty p{color:#FCE7F3!important;-webkit-text-fill-color:#FCE7F3!important}
+html[data-theme="dark"] body .app-shell .love-cards-studio .sticker-composer-preview{
+  background:linear-gradient(150deg,#4A1735,#33224D 55%,#123A52);border-color:rgba(244,114,182,.45)}
+html[data-theme="dark"] body .app-shell .love-cards-studio .sticker-composer-preview-caption{color:#FFF1F7!important;-webkit-text-fill-color:#FFF1F7!important}
+html[data-theme="dark"] body .app-shell .love-cards-studio .sticker-composer-preview-caption.is-placeholder{color:#E9B8CE!important;-webkit-text-fill-color:#E9B8CE!important}
+
+@media(max-width:420px){
+  html body .app-shell .home-sticker-card{padding:14px 12px 12px!important;border-radius:21px!important}
+  html body .app-shell .home-sticker-caption{font-size:15.5px!important}
+  html body .app-shell .home-sticker-emoji{font-size:68px}
+}
+
+/* 1.0.323: both partners' latest stickers side by side — Kimia pink,
+   Ramin sky blue, identical layout for both viewers; a gentle empty
+   panel invites whoever has not sent one yet. */
+html body .app-shell .home-sticker-duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch;margin-top:8px}
+html body .app-shell .home-sticker-person{margin:0!important;border-radius:20px;padding:12px 8px 10px;display:flex;flex-direction:column;align-items:center;text-align:center;box-sizing:border-box;min-width:0}
+html body .app-shell .home-sticker-person.author-kimia{background:linear-gradient(160deg,rgba(255,240,247,.92),rgba(252,231,243,.72));border:1.5px solid rgba(219,39,119,.35)}
+html body .app-shell .home-sticker-person.author-ramin{background:linear-gradient(160deg,rgba(240,249,255,.92),rgba(224,242,254,.72));border:1.5px solid rgba(2,132,199,.35)}
+html body .app-shell .home-sticker-duo .home-sticker-img{width:min(150px,38vw)!important;max-height:165px!important}
+html body .app-shell .home-sticker-duo .home-sticker-emoji{font-size:64px}
+html body .app-shell .home-sticker-duo .home-sticker-caption{font-size:14.5px!important;max-width:100%}
+html body .app-shell .home-sticker-empty-person{justify-content:center;gap:6px}
+html body .app-shell .home-sticker-empty-person>span{font-size:40px;line-height:1.3}
+html body .app-shell .home-sticker-empty-person p{margin:0!important;font-size:12.5px!important;line-height:2!important;font-weight:700;color:#571233!important;-webkit-text-fill-color:#571233!important}
+html body .app-shell .home-sticker-empty-person.author-ramin p{color:#0C3B57!important;-webkit-text-fill-color:#0C3B57!important}
+html[data-theme="dark"] body .app-shell .home-sticker-person.author-kimia{background:linear-gradient(160deg,rgba(74,23,53,.85),rgba(90,30,64,.65));border-color:rgba(244,114,182,.5)}
+html[data-theme="dark"] body .app-shell .home-sticker-person.author-ramin{background:linear-gradient(160deg,rgba(18,58,82,.85),rgba(20,70,100,.65));border-color:rgba(125,211,252,.5)}
+html[data-theme="dark"] body .app-shell .home-sticker-empty-person p{color:#FCE7F3!important;-webkit-text-fill-color:#FCE7F3!important}
+html[data-theme="dark"] body .app-shell .home-sticker-empty-person.author-ramin p{color:#E0F2FE!important;-webkit-text-fill-color:#E0F2FE!important}
+@media(max-width:420px){
+  html body .app-shell .home-sticker-duo{gap:8px}
+  html body .app-shell .home-sticker-person{padding:10px 6px 8px;border-radius:17px}
+  html body .app-shell .home-sticker-duo .home-sticker-caption{font-size:13.5px!important}
+  html body .app-shell .home-sticker-duo .home-sticker-emoji{font-size:54px}
+}

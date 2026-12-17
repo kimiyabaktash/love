@@ -1,0 +1,178 @@
+/* Relationship mood — Kimia pink → peach → Ramin sky. Imported last. */
+html body .app-shell section.mood-dashboard .relationship-card.relationship-engine{
+  background:linear-gradient(145deg,#FFF1F7 0%,#FFE9DC 48%,#E3F4FF 100%)!important;
+  border:1.5px solid #F6C6DA!important;
+  box-shadow:0 12px 30px rgba(244,114,182,.16),0 4px 14px rgba(56,189,248,.10)!important;
+  color:#4A2438!important;
+}
+html body .app-shell section.mood-dashboard .relationship-heading{color:#EC4899!important}
+html body .app-shell section.mood-dashboard .relationship-heading h3{color:#831843!important}
+html body .app-shell section.mood-dashboard .relationship-heading p{color:#7A4A5E!important;opacity:1!important}
+html body .app-shell section.mood-dashboard .relationship-heading>svg{
+  color:#EC4899!important;stroke:#EC4899!important;fill:rgba(244,114,182,.18)!important;
+  filter:drop-shadow(0 3px 7px rgba(236,72,153,.35));
+}
+/* Range tabs */
+html body .app-shell section.mood-dashboard .relationship-period-tabs{
+  background:linear-gradient(120deg,#FCE7F3,#FFEDD5 52%,#E0F2FE)!important;
+  border:1px solid #F3C9D8!important;border-radius:16px!important;padding:4px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8)!important;
+}
+html body .app-shell section.mood-dashboard .relationship-period-tabs button{
+  background:transparent!important;color:#7A4A5E!important;-webkit-text-fill-color:#7A4A5E!important;
+  opacity:1!important;border:0!important;border-radius:12px!important;font-weight:800!important;
+}
+html body .app-shell section.mood-dashboard .relationship-period-tabs button.active{
+  background:linear-gradient(120deg,#F472B6,#FB923C)!important;
+  color:#fff!important;-webkit-text-fill-color:#fff!important;font-weight:900!important;
+  box-shadow:0 6px 16px rgba(244,114,182,.38),inset 0 1px 0 rgba(255,255,255,.45)!important;
+}
+/* Main mood tab for relationship */
+html body .app-shell section.mood-dashboard .mood-main-tabs button.mood-tab-relationship.active{
+  background:linear-gradient(120deg,#F9A8D4,#FDBA74 52%,#7DD3FC)!important;
+  color:#5B2139!important;-webkit-text-fill-color:#5B2139!important;
+  box-shadow:0 5px 15px rgba(251,146,60,.30),inset 0 0 0 1px rgba(255,255,255,.65)!important;
+}
+/* Period top + joint score */
+html body .app-shell section.mood-dashboard .relationship-period-top{color:#831843!important}
+html body .app-shell section.mood-dashboard .relationship-period-top>span{color:#9D174D!important}
+html body .app-shell section.mood-dashboard .relationship-period-top small{color:#7A4A5E!important;opacity:1!important}
+html body .app-shell section.mood-dashboard .relationship-joint-score{
+  background:linear-gradient(120deg,#FBCFE8 0%,#FED7AA 50%,#BAE6FD 100%)!important;
+  border:1px solid rgba(255,255,255,.75)!important;
+  box-shadow:0 8px 20px rgba(244,114,182,.22),inset 0 1px 0 rgba(255,255,255,.8)!important;
+  color:#5B2139!important;
+}
+html body .app-shell section.mood-dashboard .relationship-joint-score>strong{color:#831843!important}
+html body .app-shell section.mood-dashboard .relationship-joint-score>strong small{color:#9D4A6B!important}
+html body .app-shell section.mood-dashboard .relationship-joint-score>span{color:#5B2139!important}
+/* Person summaries */
+html body .app-shell section.mood-dashboard .relationship-person-summary.kimia{
+  background:linear-gradient(145deg,#FFF7FB,#FCE7F3)!important;border:1.5px solid #F9A8D4!important;
+}
+html body .app-shell section.mood-dashboard .relationship-person-summary.ramin{
+  background:linear-gradient(145deg,#F7FCFF,#E0F2FE)!important;border:1.5px solid #7DD3FC!important;
+}
+html body .app-shell section.mood-dashboard .relationship-person-summary.kimia .relationship-person-name :is(b,strong){color:#9D174D!important}
+html body .app-shell section.mood-dashboard .relationship-person-summary.ramin .relationship-person-name :is(b,strong){color:#075985!important}
+html body .app-shell section.mood-dashboard .relationship-person-summary .relationship-score-track{background:rgba(255,255,255,.85)!important;box-shadow:inset 0 1px 3px rgba(90,40,70,.12)!important}
+html body .app-shell section.mood-dashboard .relationship-person-summary.kimia .relationship-score-track i{background:linear-gradient(90deg,#F9A8D4,#EC4899)!important}
+html body .app-shell section.mood-dashboard .relationship-person-summary.ramin .relationship-score-track i{background:linear-gradient(90deg,#7DD3FC,#0284C7)!important}
+html body .app-shell section.mood-dashboard .relationship-person-meta,
+html body .app-shell section.mood-dashboard .relationship-trend{color:#7A4A5E!important;opacity:1!important}
+/* Trend chart */
+html body .app-shell section.mood-dashboard .relationship-trend-panel{
+  background:linear-gradient(160deg,rgba(255,255,255,.94),rgba(255,241,247,.92) 55%,rgba(224,242,254,.92))!important;
+  border:1.5px solid #F3C9D8!important;box-shadow:0 7px 18px rgba(244,114,182,.12)!important;
+}
+html body .app-shell section.mood-dashboard .relationship-trend-title{color:#831843!important}
+html body .app-shell section.mood-dashboard .relationship-trend-title b{color:#831843!important}
+html body .app-shell section.mood-dashboard .relationship-trend-title small{color:#7A4A5E!important;opacity:1!important}
+html body .app-shell section.mood-dashboard .mood-trend-legend{color:#5B3A4A!important}
+html body .app-shell section.mood-dashboard .mood-trend-legend small{color:#8A6474!important;opacity:1!important}
+html body .app-shell section.mood-dashboard .mood-trend-legend .kimia-line{background:#EC4899!important;height:4px!important}
+html body .app-shell section.mood-dashboard .mood-trend-legend .ramin-line{background:#0284C7!important;height:4px!important}
+html body .app-shell section.mood-dashboard .mood-trend-axis{color:#8A6474!important;opacity:1!important}
+html body .app-shell section.mood-dashboard .mood-trend-empty{color:#7A4A5E!important}
+html body .app-shell section.mood-dashboard .relationship-data-note{
+  background:linear-gradient(120deg,#FFF7ED,#FCE7F3)!important;border:1px solid #FDBA74!important;color:#7C3F21!important;
+}
+/* Dark theme: keep vivid identity, readable */
+:root[data-theme="dark"] body .app-shell section.mood-dashboard .relationship-card.relationship-engine{
+  background:linear-gradient(145deg,#3A1F33,#3D2A24 50%,#17334A)!important;border-color:#7A435F!important;color:#FCE7F3!important;
+}
+:root[data-theme="dark"] body .app-shell section.mood-dashboard .relationship-heading h3{color:#FBCFE8!important}
+:root[data-theme="dark"] body .app-shell section.mood-dashboard .relationship-heading p{color:#F3C9D8!important}
+:root[data-theme="dark"] body .app-shell section.mood-dashboard .relationship-period-tabs{background:linear-gradient(120deg,#4A2740,#4A3428 52%,#1E3A52)!important;border-color:#7A435F!important}
+:root[data-theme="dark"] body .app-shell section.mood-dashboard .relationship-period-tabs button:not(.active){color:#FCE7F3!important;-webkit-text-fill-color:#FCE7F3!important}
+:root[data-theme="dark"] body .app-shell section.mood-dashboard .relationship-joint-score{background:linear-gradient(120deg,#9D3A6E,#B45A32 52%,#2477A8)!important;color:#fff!important}
+:root[data-theme="dark"] body .app-shell section.mood-dashboard .relationship-joint-score :is(strong,span,small){color:#fff!important}
+:root[data-theme="dark"] body .app-shell section.mood-dashboard .relationship-trend-panel{background:rgba(35,24,38,.92)!important;border-color:#7A435F!important}
+:root[data-theme="dark"] body .app-shell section.mood-dashboard :is(.relationship-trend-title b,.relationship-period-top>span){color:#FBCFE8!important}
+:root[data-theme="dark"] body .app-shell section.mood-dashboard :is(.relationship-period-top small,.relationship-trend-title small,.mood-trend-legend,.mood-trend-axis,.relationship-person-meta,.relationship-trend){color:#EBC9D8!important}
+
+/* One mood list, ordered by score */
+html body .app-shell section.mood-dashboard .mood-own-card>.mood-emoji-picker{margin-top:14px}
+html body .app-shell section.mood-dashboard .mood-own-card>.mood-emoji-picker button{background:linear-gradient(150deg,#FFF1F7,#EFF8FF)!important;border:1.5px solid #F9A8D4!important}
+html body .app-shell section.mood-dashboard .mood-own-card>.mood-emoji-picker button.selected{outline:2.5px solid #EC4899;outline-offset:1px}
+
+/* Balanced 17-option mood picker: no single orphan in the last row. */
+html body .app-shell section.mood-dashboard .mood-category-grid{
+  display:flex!important;flex-wrap:wrap!important;justify-content:center!important;align-items:stretch!important;
+  gap:6px!important;width:100%!important;min-width:0!important;margin:14px 0 16px!important;
+}
+html body .app-shell section.mood-dashboard .mood-category-grid>button{
+  flex:0 0 calc((100% - 30px)/6)!important;width:calc((100% - 30px)/6)!important;min-width:0!important;
+  height:82px!important;min-height:82px!important;padding:7px 4px!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:5px!important;text-align:center!important;
+}
+html body .app-shell section.mood-dashboard .mood-category-grid>button .mood-sticker{
+  flex:none!important;width:34px!important;height:34px!important;font-size:24px!important;line-height:1!important;
+}
+html body .app-shell section.mood-dashboard .mood-category-grid>button small{
+  display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;
+  font-size:10px!important;line-height:1.45!important;font-weight:650!important;text-align:center!important;
+  white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:break-word!important;word-break:normal!important;
+}
+@media(max-width:620px){
+  html body .app-shell section.mood-dashboard .mood-category-grid{gap:6px!important}
+  html body .app-shell section.mood-dashboard .mood-category-grid>button{
+    flex-basis:calc((100% - 12px)/3)!important;width:calc((100% - 12px)/3)!important;
+    height:78px!important;min-height:78px!important;padding:7px 5px!important;
+  }
+  html body .app-shell section.mood-dashboard .mood-category-grid>button .mood-sticker{width:32px!important;height:32px!important;font-size:23px!important}
+  html body .app-shell section.mood-dashboard .mood-category-grid>button small{font-size:10.5px!important;line-height:1.5!important}
+}
+@media(max-width:360px){
+  html body .app-shell section.mood-dashboard .mood-category-grid{gap:5px!important}
+  html body .app-shell section.mood-dashboard .mood-category-grid>button{
+    flex-basis:calc((100% - 10px)/3)!important;width:calc((100% - 10px)/3)!important;
+    height:76px!important;min-height:76px!important;padding:6px 3px!important;
+  }
+  html body .app-shell section.mood-dashboard .mood-category-grid>button small{font-size:10px!important}
+}
+
+/* Multi-feeling check-in: clear selected state and tap-again removal. */
+html body .app-shell section.mood-dashboard .mood-multi-hint{margin:12px 2px 2px!important;font-size:11.5px!important;line-height:1.8!important;color:#7A4A5E!important;text-align:center!important}
+html body .app-shell section.mood-dashboard .mood-multi-hint b{color:#BE185D!important;white-space:nowrap!important}
+html body .app-shell section.mood-dashboard .mood-category-grid>button{position:relative!important}
+html body .app-shell section.mood-dashboard .mood-category-grid>button .mood-selected-check{
+  position:absolute!important;top:5px!important;inset-inline-end:5px!important;width:19px!important;height:19px!important;
+  display:grid!important;place-items:center!important;border-radius:50%!important;background:#EC4899!important;color:#fff!important;
+  font-size:12px!important;font-weight:900!important;line-height:1!important;box-shadow:0 2px 7px rgba(236,72,153,.35)!important;
+}
+html body .app-shell section.mood-dashboard .personal-mood-card.ramin .mood-category-grid>button .mood-selected-check{background:#0284C7!important;box-shadow:0 2px 7px rgba(2,132,199,.35)!important}
+html body .app-shell section.mood-dashboard .mood-today-cta:disabled{opacity:.45!important;cursor:not-allowed!important;filter:grayscale(.25)!important}
+html body .app-shell section.mood-dashboard .mood-current .mood-sticker-current{width:auto!important;min-width:38px!important;max-width:118px!important;overflow:visible!important;white-space:nowrap!important}
+html body .app-shell section.mood-dashboard .mood-history-row .mood-sticker-history{width:auto!important;min-width:34px!important;max-width:96px!important;overflow:visible!important;white-space:nowrap!important}
+:root[data-theme="dark"] body .app-shell section.mood-dashboard .mood-multi-hint{color:#F3C9D8!important}
+:root[data-theme="dark"] body .app-shell section.mood-dashboard .mood-multi-hint b{color:#F9A8D4!important}
+
+/* Compact home mood card: latest feelings, today's shared score, week wave. */
+html body .app-shell.home-view .home-mood-compact{cursor:pointer!important;padding:14px!important}
+html body .app-shell.home-view .home-mood-compact-top{display:flex!important;align-items:center!important;gap:9px!important}
+html body .app-shell.home-view .home-mood-compact-top h3{margin:0!important;font-size:17px!important;flex:1!important}
+html body .app-shell.home-view .home-mood-today-score{display:flex!important;flex-direction:column!important;align-items:center!important;font-size:22px!important;line-height:1.1!important;color:#9D174D!important}
+html body .app-shell.home-view .home-mood-today-score small{font-size:10px!important;font-weight:700!important;color:#7A4A5E!important;white-space:nowrap!important}
+html body .app-shell.home-view .home-mood-compact-people{display:grid!important;grid-template-columns:1fr 1fr!important;gap:9px!important;margin-top:11px!important}
+html body .app-shell.home-view .home-mood-compact-person{border-radius:16px!important;padding:10px!important;min-width:0!important}
+html body .app-shell.home-view .home-mood-compact-person.kimia{background:linear-gradient(145deg,rgba(255,214,232,.95),rgba(255,240,246,.95))!important;border:1px solid rgba(236,72,153,.28)!important}
+html body .app-shell.home-view .home-mood-compact-person.ramin{background:linear-gradient(145deg,rgba(186,230,253,.95),rgba(240,249,255,.95))!important;border:1px solid rgba(56,189,248,.35)!important}
+html body .app-shell.home-view .home-mood-compact-person>b{display:block!important;font-size:13px!important;margin-bottom:7px!important}
+html body .app-shell.home-view .home-mood-compact-person.kimia>b{color:#BE185D!important}
+html body .app-shell.home-view .home-mood-compact-person.ramin>b{color:#0369A1!important}
+html body .app-shell.home-view .home-mood-feelings{display:flex!important;flex-wrap:wrap!important;gap:5px!important}
+html body .app-shell.home-view .home-mood-feeling{display:inline-flex!important;align-items:center!important;gap:4px!important;background:rgba(255,255,255,.78)!important;border-radius:999px!important;padding:3px 8px!important;font-size:11px!important;line-height:1.7!important;color:#4A2535!important;max-width:100%!important}
+html body .app-shell.home-view .home-mood-compact-person>small{display:block!important;margin-top:7px!important;font-size:10.5px!important;color:#7A4A5E!important}
+html body .app-shell.home-view .home-mood-week-wave{display:flex!important;align-items:center!important;gap:9px!important;margin-top:11px!important}
+html body .app-shell.home-view .home-mood-week-wave svg{flex:1!important;height:32px!important;min-width:0!important}
+html body .app-shell.home-view .home-mood-week-wave path{fill:none!important;stroke-width:2.4!important;stroke-linecap:round!important;stroke-linejoin:round!important;vector-effect:non-scaling-stroke!important}
+html body .app-shell.home-view .home-mood-wave-kimia{stroke:#EC4899!important}
+html body .app-shell.home-view .home-mood-wave-ramin{stroke:#38BDF8!important}
+html body .app-shell.home-view .home-mood-week-wave>span{font-size:10.5px!important;font-weight:700!important;color:#7A4A5E!important;white-space:nowrap!important}
+html body .app-shell.home-view .home-mood-checkin{display:block!important;width:100%!important;margin-top:11px!important;border:0!important;border-radius:999px!important;padding:10px 14px!important;background:linear-gradient(90deg,#F9A8D4,#7DD3FC)!important;color:#4A1030!important;font:inherit!important;font-size:13.5px!important;font-weight:800!important;cursor:pointer!important}
+:root[data-theme="dark"] body .app-shell.home-view .home-mood-today-score{color:#F9A8D4!important}
+:root[data-theme="dark"] body .app-shell.home-view .home-mood-today-score small,
+:root[data-theme="dark"] body .app-shell.home-view .home-mood-week-wave>span,
+:root[data-theme="dark"] body .app-shell.home-view .home-mood-compact-person>small{color:#F3C9D8!important}

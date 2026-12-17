@@ -1,0 +1,47 @@
+/* 1.0.275.0 — Kimia: «متن داخل نامه با فونت نستعلیق نوشته بشه مثل
+   امضا و متن متناسب باشه». Replaces the bold Vazirmatn letter body
+   (1.0.262.0): the letter body and title now use IranNastaliq like
+   the closing signature, at a proportional readable size with tall
+   line-height so Nastaliq strokes/dots never clip or overlap, and
+   natural right alignment instead of stretched justify spacing. */
+
+/* ---- Letter title: Nastaliq ---- */
+html body .app-shell .letter-sheet h6{
+  font-family:'IranNastaliq','Noto Nastaliq Urdu',serif!important;
+  font-size:clamp(26px,7vw,32px)!important;font-weight:400!important;
+  line-height:2.2!important;letter-spacing:0!important;
+  padding-block:6px!important;margin-block:4px!important;
+  overflow:visible!important;overflow-wrap:anywhere!important;
+}
+
+/* ---- Letter body: Nastaliq, proportional, natural alignment ---- */
+html body .app-shell .letter-sheet .letter-sheet-body{
+  font-family:'IranNastaliq','Noto Nastaliq Urdu',serif!important;
+  font-size:clamp(19px,5.2vw,21px)!important;font-weight:400!important;
+  line-height:2.2!important;letter-spacing:0!important;
+  text-align:right!important;text-justify:auto!important;
+  white-space:pre-wrap!important;overflow-wrap:anywhere!important;
+  overflow:visible!important;padding-block:8px!important;
+}
+
+/* ---- Compose fields match the letter they produce ---- */
+html body .app-shell .letter-compose > input{
+  font-family:'IranNastaliq','Noto Nastaliq Urdu',serif!important;
+  font-size:20px!important;font-weight:400!important;
+  line-height:2.1!important;letter-spacing:0!important;
+  padding-block:6px!important;overflow:visible!important;
+}
+html body .app-shell .letter-compose > textarea{
+  font-family:'IranNastaliq','Noto Nastaliq Urdu',serif!important;
+  font-size:19px!important;font-weight:400!important;
+  line-height:2.2!important;letter-spacing:0!important;
+  text-align:right!important;padding-block:8px!important;
+  overflow:visible!important;
+}
+
+@media(max-width:420px){
+  html body .app-shell .letter-sheet h6{font-size:25px!important}
+  html body .app-shell .letter-sheet .letter-sheet-body{font-size:18.5px!important}
+  html body .app-shell .letter-compose > input{font-size:19px!important}
+  html body .app-shell .letter-compose > textarea{font-size:18.5px!important}
+}

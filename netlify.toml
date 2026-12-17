@@ -1,0 +1,19 @@
+[build]
+  base = "."
+  command = "node desktop/build-netlify.mjs"
+  publish = "dist-netlify"
+
+[[redirects]]
+  from = "/love/manifest.webmanifest"
+  to = "/manifest.webmanifest"
+  status = 200
+
+[[redirects]]
+  from = "/love/*"
+  to = "/:splat"
+  status = 302
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
