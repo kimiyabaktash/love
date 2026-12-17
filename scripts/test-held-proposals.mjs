@@ -105,8 +105,9 @@ assert.match(tgSource, /روشنایی ماه تقریبی/)
 assert.match(app, /<LongingEnvelopes data=\{data\}/)
 const skySource = readFileSync('src/SkyLove.tsx', 'utf8')
 assert.match(skySource, /<TonightSky data=\{data\}/)
-// Tab order: home, mood, dates, shared, memories, sky, money, love, music, dreams, fun, settings.
+// Tab order (1.0.349.0, exactly as Kimiya specified, two rows of six):
+// خانه، آسمان، تقویم، حال دل، نامه، هدیه / خاطرات، کتابخانه، رویا، بازی، حساب، تنظیمات.
 const navBlock = app.slice(app.indexOf('const nav = ['), app.indexOf('const allActivities'))
 const navIds = [...navBlock.matchAll(/id: '(\w+)' as const/g)].map(m => m[1])
-assert.deepEqual(navIds, ['home', 'mood', 'dates', 'shared', 'memories', 'sky', 'money', 'love', 'music', 'dreams', 'fun', 'settings'])
+assert.deepEqual(navIds, ['home', 'sky', 'dates', 'mood', 'shared', 'love', 'memories', 'music', 'dreams', 'fun', 'money', 'settings'])
 console.log('held proposals release C tests passed (silence section removed)')

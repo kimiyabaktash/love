@@ -1395,12 +1395,13 @@ export default function App() {
   const restoreQuizDefaults = () => { if(!window.confirm(tr('سؤال‌های پیش‌فرض این دسته برگردند؟ سؤال‌های خودتان می‌مانند.','Restore default questions? Your own questions stay.')))return
     setData((old)=>({...old,quizCustomQuestions:(old.quizCustomQuestions??[]).filter((q)=>!(q.packId===quizPackId && quizPacks.some((pack)=>pack.id===q.packId && pack.questions.some((_,i)=>pack.id+'-'+i===q.id))))})) }
 
-  // 1.0.347.0 — tab order: daily + romantic first, settings last.
+  // 1.0.349.0 — tab order exactly as Kimiya specified (two rows of six):
+  // خانه، آسمان، تقویم، حال دل، نامه، هدیه / خاطرات، کتابخانه، رویا، بازی، حساب، تنظیمات.
   const nav = [
-    { id: 'home' as const, label: tr('خانه‌ی عشق','Love Home'), icon: Home }, { id: 'mood' as const, label: tr('حال دل ما','Our Hearts'), icon: Smile }, { id: 'dates' as const, label: tr('تقویم ما','Our Calendar'), icon: CalendarDays },
-    { id: 'shared' as const, label: tr('نامه و دلنوشته','Letters & Notes'), icon: BookHeart }, { id: 'memories' as const, label: tr('خاطرات ما','Our Memories'), icon: Images }, { id: 'sky' as const, label: tr('آسمان عشق','Sky of Love'), icon: SunMoon },
-    { id: 'money' as const, label: tr('حساب مشترک ما','Our Shared Account'), icon: Wallet }, { id: 'love' as const, label: tr('هدیه‌های عاشقانه','Love Gifts'), icon: Gift }, { id: 'music' as const, label: tr('کتابخانه‌ی عشق','Love Library'), icon: Music2 },
-    { id: 'dreams' as const, label: tr('رؤیاهای ما','Our Dreams'), icon: Sparkles }, { id: 'fun' as const, label: tr('بازی و سرگرمی','Games & Fun'), icon: Dices }, { id: 'settings' as const, label: tr('تنظیمات','Settings'), icon: Settings },
+    { id: 'home' as const, label: tr('خانه‌ی عشق','Love Home'), icon: Home }, { id: 'sky' as const, label: tr('آسمان عشق','Sky of Love'), icon: SunMoon }, { id: 'dates' as const, label: tr('تقویم ما','Our Calendar'), icon: CalendarDays },
+    { id: 'mood' as const, label: tr('حال دل ما','Our Hearts'), icon: Smile }, { id: 'shared' as const, label: tr('نامه و دلنوشته','Letters & Notes'), icon: BookHeart }, { id: 'love' as const, label: tr('هدیه‌های عاشقانه','Love Gifts'), icon: Gift },
+    { id: 'memories' as const, label: tr('خاطرات ما','Our Memories'), icon: Images }, { id: 'music' as const, label: tr('کتابخانه‌ی عشق','Love Library'), icon: Music2 }, { id: 'dreams' as const, label: tr('رؤیاهای ما','Our Dreams'), icon: Sparkles },
+    { id: 'fun' as const, label: tr('بازی و سرگرمی','Games & Fun'), icon: Dices }, { id: 'money' as const, label: tr('حساب مشترک ما','Our Shared Account'), icon: Wallet }, { id: 'settings' as const, label: tr('تنظیمات','Settings'), icon: Settings },
   ]
   const allActivities = useMemo(() => {
     type Act = { id:string; recordId:string; section:Section; kind:string; title:string; author:string; createdAt:string; destination:string; targetId:string; albumId?:string; unlockDate?:string; unlockAt?:string }
