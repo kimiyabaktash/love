@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import type { LocalState, LongingEnvelope } from './types'
 
 // 1.0.347.0 — held proposals 12, 13 (11 «کنار هم، حتی در سکوت» was
@@ -6,8 +6,9 @@ import type { LocalState, LongingEnvelope } from './types'
 // dropped in normalization/sync-merge and never shown again).
 // 12 «پاکت‌های دلتنگی ما» in نامه و دلنوشته — sealed until opened; opening
 //    one adds a star to آسمان عشق.
-// 13 «آسمان امشب ما» in آسمان عشق — their shared decorative sky with an
-//    animated aurora; NOT a real aurora forecast or live weather claim.
+// 13 «آسمان امشب ما» was removed in 1.0.355.0 at Kimiya's request
+//    («این آبیه حذف بشه»); its longing stars now show in the
+//    «ماه و ستاره‌های ما» card (SkyLove), packet data untouched.
 // Records are keyed arrays in the shared state, so the existing record
 // merge syncs them; an offline partner sees them on the next sync.
 
@@ -92,37 +93,4 @@ export function LongingEnvelopes({ data, profile, language, update }: Props) {
           </article>
         })}</div>}
   </section>
-}
-
-export function TonightSky({ data, language, cities }: { data: LocalState; language: 'fa' | 'en'; cities: { nameFa: string; nameEn: string; tz: string }[] }) {
-  const fa = language === 'fa'
-  const tr = (a: string, b: string) => fa ? a : b
-  const [now, setNow] = useState(() => new Date())
-  useEffect(() => { const t = window.setInterval(() => setNow(new Date()), 30000); return () => window.clearInterval(t) }, [])
-  const stars = openedEnvelopeStars(data.longingEnvelopes)
-  const clock = (tz: string) => new Intl.DateTimeFormat(fa ? 'fa-IR' : 'en-CA', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: tz }).format(now)
-  const faNum = (v: number) => fa ? String(v).replace(/[0-9]/g, d => '۰۱۲۳۴۵۶۷۸۹'[+d]) : String(v)
-
-  return <article className="tg-tonight" aria-label={tr('آسمان امشب ما', 'Our sky tonight')}>
-    <div className="tg-aurora" aria-hidden="true"><i /><i /><i /></div>
-    <div className="tg-tonight-stars" aria-hidden="true">
-      {stars.map((s, i) => <span key={s.id} className="tg-star" style={{ insetInlineStart: (8 + ((i * 37) % 84)) + '%', top: (10 + ((i * 23) % 46)) + '%' }} title={s.title}>⭐</span>)}
-      <span className="tg-star tg-star-soft" style={{ insetInlineStart: '16%', top: '18%' }}>✦</span>
-      <span className="tg-star tg-star-soft" style={{ insetInlineStart: '78%', top: '12%' }}>✧</span>
-      <span className="tg-star tg-star-soft" style={{ insetInlineStart: '58%', top: '30%' }}>✦</span>
-    </div>
-    <h4>🌌 {tr('آسمان امشب ما', 'Our sky tonight')}</h4>
-    <div className="tg-tonight-cities">
-      {cities.map((city, i) => <div key={city.tz + i} className={i === 0 ? 'is-kimia' : 'is-ramin'}>
-        <small>{i === 0 ? '🩷' : '🩵'} {fa ? city.nameFa : city.nameEn}</small>
-        <strong>{clock(city.tz)}</strong>
-      </div>)}
-    </div>
-    {stars.length > 0
-      ? <div className="tg-tonight-envelope-stars">
-          <p>⭐ {tr('ستاره‌های پاکت‌های دلتنگی ما', 'Stars from our longing envelopes')} ({faNum(stars.length)})</p>
-          <ul>{stars.slice(-6).map(s => <li key={s.id}>⭐ {s.title} <small>· {whenText(s.openedAt!, fa)}</small></li>)}</ul>
-        </div>
-      : <p className="tg-tonight-note">{tr('وقتی یک پاکت دلتنگی باز شود، ستاره‌اش همین‌جا در آسمان امشب‌مان روشن می‌شود ⭐', 'When a longing envelope is opened, its star lights up here in our sky tonight ⭐')}</p>}
-  </article>
 }

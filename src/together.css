@@ -21,28 +21,3 @@
 .tg-sealed-note{color:#7a5c72;line-height:1.9}
 .tg-mini{border:0;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
 .tg-mini.danger{background:#ffe4e6;color:#be123c}
-.tg-tonight{position:relative;overflow:hidden;border-radius:26px;padding:22px 18px;margin-bottom:16px;text-align:center;color:#f5f0ff;background:linear-gradient(170deg,#1e1b4b,#312e81 45%,#164e63 100%)}
-.tg-aurora{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.tg-aurora i{position:absolute;inset-inline:-20%;height:55%;border-radius:50%;filter:blur(26px);opacity:.55;animation:tg-aurora-drift 11s ease-in-out infinite alternate}
-.tg-aurora i:nth-child(1){top:-18%;background:linear-gradient(90deg,transparent,#6ee7b7,#34d399,transparent)}
-.tg-aurora i:nth-child(2){top:-6%;background:linear-gradient(90deg,transparent,#f9a8d4,#a78bfa,transparent);animation-duration:14s;animation-delay:-4s}
-.tg-aurora i:nth-child(3){top:6%;background:linear-gradient(90deg,transparent,#7dd3fc,#6ee7b7,transparent);animation-duration:17s;animation-delay:-8s}
-@keyframes tg-aurora-drift{from{transform:translateX(-4%) skewX(-7deg)}to{transform:translateX(4%) skewX(7deg)}}
-.tg-tonight-stars{position:absolute;inset:0;pointer-events:none}
-.tg-star{position:absolute;font-size:17px;animation:tg-twinkle 2.8s ease-in-out infinite alternate}
-.tg-star-soft{color:#fde68a;font-size:14px}
-@keyframes tg-twinkle{from{opacity:.45;transform:scale(.9)}to{opacity:1;transform:scale(1.12)}}
-.tg-tonight h4{position:relative;margin:6px 0 8px;font-size:21px;color:#fff}
-.tg-tonight-moon{position:relative;margin:0 0 14px;color:#e9d5ff;font-weight:700}
-.tg-tonight-cities{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:11px}
-.tg-tonight-cities>div{background:rgba(255,255,255,.13);border-radius:17px;padding:12px;display:flex;flex-direction:column;gap:3px;backdrop-filter:blur(3px)}
-.tg-tonight-cities .is-kimia{box-shadow:inset 0 0 0 2px rgba(249,168,212,.55)}
-.tg-tonight-cities .is-ramin{box-shadow:inset 0 0 0 2px rgba(125,211,252,.6)}
-.tg-tonight-cities small{color:#e9d5ff;font-weight:800}
-.tg-tonight-cities strong{font-size:28px;color:#fff;direction:ltr;unicode-bidi:isolate}
-.tg-tonight-envelope-stars{position:relative;margin-top:15px;background:rgba(255,255,255,.12);border-radius:17px;padding:12px}
-.tg-tonight-envelope-stars p{margin:0 0 8px;font-weight:800;color:#fde68a}
-.tg-tonight-envelope-stars ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;color:#f5f0ff}
-.tg-tonight-envelope-stars small{color:#c4b5fd}
-.tg-tonight-note{position:relative;color:#ddd6fe;line-height:1.9;font-size:14px;margin:13px 0 0}
-@media (prefers-reduced-motion:reduce){.tg-aurora i,.tg-star{animation:none!important}}

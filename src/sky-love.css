@@ -467,3 +467,13 @@ html body .app-shell .sky-night-section{margin-top:16px;padding:13px 12px;border
 html body .app-shell .sky-night-section h5{margin:0 0 8px;font-size:16px;color:#fff8ec}
 html body .app-shell .sky-night-section p{margin:5px 0;line-height:1.9;color:#f5f0ff}
 html body .app-shell .sky-night-section small{color:#cfc7f5}
+
+/* 1.0.355.0 — ستاره‌های پاکت‌های دلتنگی ما inside «ماه و ستاره‌های ما» */
+html body .app-shell .sky-longing-stars{text-align:start}
+html body .app-shell .sky-longing-stars ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+html body .app-shell .sky-longing-stars li{color:#fff8ec;line-height:1.8}
+html body .app-shell .sky-longing-stars small{color:#e9e2ff}
+
+/* 1.0.355.0 — «ساعت ما» own sub-tab */
+html body .app-shell .sky-tab-clock.is-active{background:linear-gradient(130deg,#e0e7ff,#fce7f3)}
+:root[data-theme="dark"] body .app-shell .sky-tab-clock.is-active{background:linear-gradient(130deg,#2e2a5c,#5b2740)}

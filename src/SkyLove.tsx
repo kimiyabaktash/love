@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import SectionArt from './SectionArt'
 import type { LocalState } from './types'
-import { TonightSky } from './together'
+import { openedEnvelopeStars } from './together'
 import TimeConvertCard from './time-convert'
 import { AURORA_LABEL_EN, AURORA_LABEL_FA, KP_URL, Starfield, auroraLevel, nextMeteorShower, parseKp, visibleConstellations, type KpReading } from './night-sky'
 import { loadWeatherArt } from './weather-assets'
@@ -132,10 +132,10 @@ export default function SkyLove({ language, profile, data }: Props) {
   const searchInputRef = useRef<HTMLInputElement | null>(null)
   const [heading, setHeading] = useState<number | null>(null)
   const [compassMsg, setCompassMsg] = useState('')
-  const [skyTab, setSkyTab] = useState<'weather'|'prayer'|'map'|'sun'|'seasons'>(() => {
+  const [skyTab, setSkyTab] = useState<'clock'|'weather'|'prayer'|'map'|'sun'|'seasons'>(() => {
     const saved = load<string>('us-sky-tab', 'weather')
     if (saved === 'moon') return 'sun' // moon card moved to طلوع و غروب ما (1.0.353.0)
-    return (['weather','prayer','map','sun','seasons'].includes(saved) ? saved : 'weather') as 'weather'|'prayer'|'map'|'sun'|'seasons'
+    return (['clock','weather','prayer','map','sun','seasons'].includes(saved) ? saved : 'weather') as 'clock'|'weather'|'prayer'|'map'|'sun'|'seasons'
   })
   const notifiedRef = useRef<string>('')
 
@@ -251,12 +251,12 @@ export default function SkyLove({ language, profile, data }: Props) {
         <p>{tr('یک آسمان بالای سر هر دومونه؛ ساعت، هوا، طلوع و غروب و اوقات شرعی هر دو نفر، کنار هم 💗', 'One sky above us both: time, weather, sunrise, sunset and prayer times for both of us 💗')}</p>
       </div>
 
-      {/* 1.0.353.0 — Kimiya moved the clock to «ساعت و هوا» and the moon
-          card to the end of «طلوع و غروب ما»; the empty moon sub-tab is
-          gone and «آسمان امشب ما» stays at the top of آسمان عشق. */}
-      <TonightSky data={data} language={language} cities={cities}/>
+      {/* 1.0.355.0 — Kimiya: «این آبیه حذف بشه»: the dark-blue
+          «آسمان امشب ما» card is gone (city times live in «ساعت ما»);
+          longing-packet stars moved into «ماه و ستاره‌های ما» below. */}
       <nav className="sky-tabs" role="tablist" aria-label={tr('بخش‌های آسمان عشق', 'Sky of Love sections')}>
         {([
+          ['clock', '🕐', tr('ساعت ما', 'Our clock')],
           ['weather', '☀️', tr('ساعت و هوا', 'Time & weather')],
           ['prayer', '🕌', tr('اوقات شرعی', 'Prayer times')],
           ['map', '🧭', tr('نقشه و قطب‌نما', 'Map & compass')],
@@ -268,6 +268,12 @@ export default function SkyLove({ language, profile, data }: Props) {
             onClick={() => setSkyTab(id)}><span aria-hidden="true">{icon}</span> {label}</button>
         ))}
       </nav>
+
+      {/* 1.0.355.0 — Kimiya: «این ساعت یه بخش جدا داشته باشه»: the
+          اصفهان/رجاینا clock (analog + digital + ۰۰–۲۴ slider + city
+          cards) is its own «ساعت ما» sub-tab; «ساعت و هوا» is weather
+          only and the clock appears nowhere else. */}
+      {skyTab === 'clock' && <TimeConvertCard language={language}/>}
 
       {skyTab === 'weather' && <>
       {searchFor !== null && <div className="sky-search" ref={searchRef} role="dialog" aria-label={tr('انتخاب شهر', 'Choose a city')}>
@@ -317,8 +323,6 @@ export default function SkyLove({ language, profile, data }: Props) {
           )
         })}
       </div>
-      <TimeConvertCard language={language}/>
-
       </>}
 
 
@@ -588,6 +592,14 @@ export default function SkyLove({ language, profile, data }: Props) {
                 : tr('امروز در این شهر غروب ماه نداریم', 'No moonset today in this city')}</span>
             </div>
           })}
+        </div>
+        {/* 1.0.355.0 — ستاره‌های پاکت‌های دلتنگی ما, moved here from the
+            removed blue card; packet data untouched, readable light text. */}
+        <div className="sky-night-section sky-longing-stars">
+          <h5>⭐ {tr('ستاره‌های پاکت‌های دلتنگی ما', 'Stars from our longing envelopes')} ({faNum(openedEnvelopeStars(data.longingEnvelopes).length, fa)})</h5>
+          {openedEnvelopeStars(data.longingEnvelopes).length > 0
+            ? <ul>{openedEnvelopeStars(data.longingEnvelopes).slice(-6).map(star => <li key={star.id}>⭐ {star.title} <small>· {new Intl.DateTimeFormat(fa ? 'fa-IR' : 'en-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(star.openedAt!))}</small></li>)}</ul>
+            : <p>{tr('وقتی یک پاکت دلتنگی باز شود، ستاره‌اش همین‌جا در آسمان‌مان روشن می‌شود ⭐', 'When a longing envelope is opened, its star lights up here in our sky ⭐')}</p>}
         </div>
         <p className="sky-love-line">{tr('هر جا که باشیم، امشب هر دو زیر همین ماهیم؛ ماه تو، ماه من 💗', 'Wherever we are, tonight we share the same moon 💗')}</p>
         <p className="sky-note">{tr('فاز و طلوع و غروب ماه روی خود گوشی و با مرکز تقریبی شهر حساب می‌شود و ممکن است چند دقیقه با جدول‌های رسمی فرق داشته باشد.', 'Moon phase and moonrise/moonset are calculated on this phone from the approximate city centre and may differ by a few minutes from official tables.')}</p>

@@ -28,14 +28,18 @@ assert.equal(tc.hoursAhead(new Date('2026-12-17T12:00:00Z')), 9.5)
 // 1.0.350.0: converter moved to آسمان عشق, World-Clock style; nothing
 // left in the calendar. 1.0.353.0: Kimiya moved it into «ساعت و هوا»,
 // the moon card to the very end of «طلوع و غروب ما», the empty moon
-// sub-tab removed, «آسمان امشب ما» kept at the top of آسمان عشق.
+// sub-tab removed. 1.0.355.0: Kimiya «این آبیه حذف بشه» — the dark-blue
+// «آسمان امشب ما» card is removed; longing stars live in the moon card.
 const skyLove = readFileSync('src/SkyLove.tsx', 'utf8')
 assert.doesNotMatch(app, /TimeConvertCard/)
 assert.equal((skyLove.match(/<TimeConvertCard/g) || []).length, 1)
-assert.ok(skyLove.indexOf("skyTab === 'weather'") < skyLove.indexOf('<TimeConvertCard'), 'clock card inside ساعت و هوا')
-assert.ok(skyLove.indexOf('<TimeConvertCard') < skyLove.indexOf("skyTab === 'prayer'"), 'clock card not past ساعت و هوا')
-assert.equal((skyLove.match(/<TonightSky/g) || []).length, 1)
-assert.ok(skyLove.indexOf('<TonightSky') < skyLove.indexOf('sky-tabs'), 'آسمان امشب at top of آسمان عشق')
+// 1.0.355.0: clock is its own «ساعت ما» sub-tab, not inside ساعت و هوا.
+assert.ok(skyLove.includes("['clock', '🕐', tr('ساعت ما'"), 'ساعت ما sub-tab button')
+assert.ok(skyLove.indexOf("skyTab === 'clock'") < skyLove.indexOf('<TimeConvertCard'), 'clock card inside ساعت ما')
+assert.ok(skyLove.indexOf('<TimeConvertCard') < skyLove.indexOf("skyTab === 'weather'"), 'clock not inside ساعت و هوا')
+assert.ok(!skyLove.includes('<TonightSky'), 'blue آسمان امشب card removed')
+assert.ok(skyLove.includes('sky-longing-stars') && skyLove.includes('ستاره‌های پاکت‌های دلتنگی ما'), 'longing stars in moon card')
+assert.ok(skyLove.indexOf('sky-moon-card') < skyLove.indexOf('sky-longing-stars'), 'stars inside ماه و ستاره‌های ما')
 assert.doesNotMatch(skyLove, /skyTab === 'moon'|\['moon',/)
 assert.match(skyLove, /saved === 'moon'\) return 'sun'/)
 assert.equal((skyLove.match(/sky-moon-card/g) || []).length, 1)
@@ -130,7 +134,15 @@ assert.deepEqual(migratedPiggy.budgetEntries.map(e => e.kind), ['deposit', 'expe
 assert.equal(sb.fundSummaries(migratedPiggy.budgetEntries).find(f => f.currency === 'تومان').saved, 250)
 const sbSource = readFileSync('src/shared-budgets.tsx', 'utf8')
 assert.match(sbSource, /کارت مشترک ما/)
-assert.match(sbSource, /قلک پس‌انداز/)
+// 1.0.355.0 card tidy: no category chips/selection, no piggy pill in the
+// card, four equal actions under the card, piggy total small on پس‌انداز,
+// totals below the buttons.
+assert.doesNotMatch(sbSource, /sb-category-totals|دسته‌ی برداشت|sb-bankcard-piggy/)
+assert.match(sbSource, /sb-actions-four/)
+assert.match(sbSource, /sb-saving-total/)
+assert.ok(sbSource.indexOf('sb-bankcard-balance') < sbSource.indexOf('sb-actions-four'), 'balance in card above actions')
+assert.ok(sbSource.indexOf('sb-actions-four') < sbSource.indexOf('کل واریزها'), 'totals below the buttons')
+assert.ok(sbSource.indexOf('کل واریزها') < sbSource.indexOf('تاریخچه‌ی کارت'), 'history below totals')
 assert.match(sbSource, /PiggyIcon/)
 assert.match(sbSource, /'واریز'/)
 assert.match(sbSource, /'برداشت'/)
@@ -171,6 +183,12 @@ assert.equal(normB.budgetEntries.length, 5)
 assert.equal(normB.fhsaEntries.length, 0)
 assert.deepEqual(normB.fhsaGoal.goal, 8000)
 assert.match(app, /<SharedBudgets data=\{data\}/)
+// 1.0.355.0: خانه‌ی آینده‌ی ما is its own section beside سبد/ماجراجویی.
+assert.match(app, /home-shortcut/)
+assert.match(app, /setSharedTab\('home'\)/)
+assert.match(app, /part="home"/)
+assert.equal((app.match(/<SharedBudgets/g) || []).length, 2, 'bank card + future-home section, no duplicate')
+assert.equal((sbSource.match(/sb-card sb-home/g) || []).length, 1, 'one FHSA card only')
 console.log('held proposals release B tests passed')
 
 // Release C (12, 13, 14): sealed envelopes + stars, tonight sky honesty,
@@ -200,12 +218,16 @@ const tgSource = readFileSync('src/together.tsx', 'utf8')
 assert.match(tgSource, /مهر شده، منتظر باز شدن/)
 assert.match(tgSource, /tg-envelope-line/)
 assert.doesNotMatch(tgSource, /برای لحظه‌ای که دلتنگ هم می‌شویم؛ پاکت بسته می‌ماند/)
-// 1.0.353.0: decorative aurora/moon text deduped out of TonightSky;
-// real Kp aurora + moon now live in the moon card (sky-love tests).
-assert.doesNotMatch(tgSource, /نه پیش‌بینی واقعی شفق یا هوا|روشنایی ماه تقریبی/)
+assert.doesNotMatch(tgSource, /TonightSky|tg-tonight/)
 assert.match(app, /<LongingEnvelopes data=\{data\}/)
 const skySource = readFileSync('src/SkyLove.tsx', 'utf8')
-assert.match(skySource, /<TonightSky data=\{data\}/)
+assert.doesNotMatch(skySource, /TonightSky/)
+assert.match(skySource, /openedEnvelopeStars\(data\.longingEnvelopes\)/)
+// 1.0.355.0 piggy: clean inline SVG, heart on coin, no plus/cross, no emoji.
+const sb355 = readFileSync('src/shared-budgets.tsx', 'utf8')
+assert.match(sb355, /sb-piggy-icon/)
+assert.ok(!sb355.includes('🐷') && !sb355.includes('🐖'), 'no pig emoji in savings area')
+assert.doesNotMatch(sb355, /M31 8\.5 v7/, 'no plus/cross on the coin')
 // Tab order (1.0.349.0, exactly as Kimiya specified, two rows of six):
 // خانه، آسمان، تقویم، حال دل، نامه، هدیه / خاطرات، کتابخانه، رویا، بازی، حساب، تنظیمات.
 const navBlock = app.slice(app.indexOf('const nav = ['), app.indexOf('const allActivities'))

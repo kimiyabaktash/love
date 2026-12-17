@@ -115,7 +115,11 @@ export function fhsaSummary(entries: FhsaEntry[] | undefined, goal: number, curr
 }
 
 type Update = (fn: (state: LocalState) => LocalState) => void
-type Props = { data: LocalState; profile: Person; language: 'fa' | 'en'; update: Update }
+type Props = { data: LocalState; profile: Person; language: 'fa' | 'en'; update: Update
+  // 1.0.355.0: «خانه‌ی آینده‌ی ما» is its own section beside سبد ما and
+  // ماجراجویی ما — part='home' renders only the FHSA card, part='fund'
+  // only the bank card. Same data/forms/sync either way.
+  part?: 'fund' | 'home' }
 
 const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
 
@@ -129,23 +133,30 @@ export function TitheIcon({ size = 30 }: { size?: number }) {
   </svg>
 }
 
+// 1.0.355.0 — قلک is a clean inline SVG (Kimiya: «svg استفاده کن»):
+// cute pink pig, coin slot, gold coin with a heart — no plus/cross.
 export function PiggyIcon({ size = 34 }: { size?: number }) {
   return <svg className="sb-piggy-icon" width={size} height={size} viewBox="0 0 64 64" role="img" aria-label="قلک" focusable="false">
-    <ellipse cx="32" cy="38" rx="24" ry="17" fill="#f9a8d4" />
-    <circle cx="50" cy="36" r="9" fill="#fbcfe8" />
-    <ellipse cx="53" cy="36" rx="4.5" ry="5.5" fill="#f472b6" />
-    <circle cx="51.5" cy="34.5" r="1" fill="#9d174d" /><circle cx="54.5" cy="34.5" r="1" fill="#9d174d" />
-    <circle cx="42" cy="30" r="2.2" fill="#4a2545" />
-    <path d="M20 24 L16 14 L27 19 Z" fill="#f472b6" />
-    <rect x="24" y="20" width="15" height="3.4" rx="1.7" fill="#9d174d" transform="rotate(-4 31 22)" />
-    <circle cx="31" cy="12" r="7" fill="#fde68a" stroke="#f59e0b" strokeWidth="2" />
-    <path d="M31 8.5 v7 M28.5 10.5 h5" stroke="#b45309" strokeWidth="1.8" strokeLinecap="round" />
-    <rect x="18" y="52" width="6" height="7" rx="2" fill="#f472b6" /><rect x="40" y="52" width="6" height="7" rx="2" fill="#f472b6" />
-    <path d="M9 34 q-6 -2 -4 -8" fill="none" stroke="#f472b6" strokeWidth="3" strokeLinecap="round" />
+    <path d="M10 36c-4.5-.5-6.5-4-4.8-7.6 1.3-2.7 4.6-3.2 6.3-1.2" fill="none" stroke="#ec4899" strokeWidth="3" strokeLinecap="round" />
+    <rect x="19" y="50" width="6.5" height="8" rx="2.4" fill="#f472b6" />
+    <rect x="39" y="50" width="6.5" height="8" rx="2.4" fill="#f472b6" />
+    <ellipse cx="32" cy="39" rx="23" ry="16.5" fill="#f9a8d4" />
+    <ellipse cx="28" cy="34" rx="13" ry="8" fill="#fbcfe8" opacity=".65" />
+    <path d="M21 27l-3.5-9.5L28 21z" fill="#f472b6" />
+    <path d="M22.4 25.4l-1.7-4.8 5 2z" fill="#fbcfe8" />
+    <circle cx="49" cy="37" r="9.5" fill="#fbcfe8" />
+    <ellipse cx="54" cy="38" rx="4.6" ry="5.6" fill="#f472b6" />
+    <circle cx="52.6" cy="36.6" r="1.05" fill="#9d174d" /><circle cx="55.4" cy="36.6" r="1.05" fill="#9d174d" />
+    <circle cx="43" cy="31.5" r="2.3" fill="#4a2545" />
+    <circle cx="43.8" cy="30.7" r=".8" fill="#fff" />
+    <path d="M45 44c1.6 1.3 3.8 1.3 5.4 0" fill="none" stroke="#be185d" strokeWidth="1.7" strokeLinecap="round" />
+    <rect x="23" y="21.5" width="16" height="3.6" rx="1.8" fill="#9d174d" transform="rotate(-3 31 23)" />
+    <circle cx="31" cy="12.5" r="7.5" fill="#fde68a" stroke="#f59e0b" strokeWidth="2.2" />
+    <path d="M31 16.6c-3.4-2.2-4.5-3.8-4.5-5.4 0-1.2 1-2.1 2.1-2.1.9 0 1.9.5 2.4 1.3.5-.8 1.5-1.3 2.4-1.3 1.1 0 2.1.9 2.1 2.1 0 1.6-1.1 3.2-4.5 5.4z" fill="#d97706" />
   </svg>
 }
 
-export default function SharedBudgets({ data, language, update }: Props) {
+export default function SharedBudgets({ data, language, update, part = 'fund' }: Props) {
   const fa = language === 'fa'
   const tr = (a: string, b: string) => fa ? a : b
   const num = (v: number) => v.toLocaleString(fa ? 'fa-IR' : 'en-CA')
@@ -153,34 +164,25 @@ export default function SharedBudgets({ data, language, update }: Props) {
   const dateText = (key: string) => fa
     ? new Intl.DateTimeFormat('fa-IR-u-ca-persian', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(key + 'T12:00:00'))
     : new Intl.DateTimeFormat('en-CA', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(key + 'T12:00:00'))
-  const categoryLabel = (e: BudgetEntry) => {
-    const cat = e.category ?? (e.budget === 'counseling' ? 'counseling' : 'language')
-    if (cat === 'language') return '🗣️ ' + tr('زبان', 'Language')
-    if (cat === 'counseling') return '🕊️ ' + tr('مشاوره', 'Counseling')
-    return '🌸 ' + (e.categoryLabel || tr('چیزهای دیگه', 'Other'))
-  }
-
   const [openForm, setOpenForm] = useState<string | null>(null)
   const [amount, setAmount] = useState('')
   const [date, setDate] = useState(todayKey())
   const [by, setBy] = useState<Person>('Ramin')
   const [currency, setCurrency] = useState<Currency>('تومان')
   const [note, setNote] = useState('')
-  const [category, setCategory] = useState<FundCategory>('language')
-  const [categoryLabelDraft, setCategoryLabelDraft] = useState('')
   const [savingOut, setSavingOut] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [goalDraft, setGoalDraft] = useState('')
   const [goalCurrency, setGoalCurrency] = useState<Currency>(data.fhsaGoal?.currency ?? 'CAD')
 
-  const startForm = (key: string, defaults: Partial<{ amount: string; currency: Currency; by: Person; date: string; note: string; editingId: string | null; category: FundCategory; categoryLabel: string; savingOut: boolean }> = {}) => {
+  const startForm = (key: string, defaults: Partial<{ amount: string; currency: Currency; by: Person; date: string; note: string; editingId: string | null; savingOut: boolean }> = {}) => {
     setOpenForm(openForm === key && !defaults.editingId ? null : key)
     setAmount(defaults.amount ?? ''); setDate(defaults.date ?? todayKey())
     setBy(defaults.by ?? 'Ramin'); setCurrency(defaults.currency ?? 'تومان')
     setNote(defaults.note ?? ''); setEditingId(defaults.editingId ?? null)
-    setCategory(defaults.category ?? 'language'); setCategoryLabelDraft(defaults.categoryLabel ?? ''); setSavingOut(defaults.savingOut ?? false)
+    setSavingOut(defaults.savingOut ?? false)
   }
-  const closeForm = () => { setOpenForm(null); setEditingId(null); setAmount(''); setNote(''); setCategoryLabelDraft('') }
+  const closeForm = () => { setOpenForm(null); setEditingId(null); setAmount(''); setNote('') }
   const parsedAmount = () => Number(amount.replace(/[,٬\s]/g, ''))
 
   const saveFundEntry = (kind: FundActionKind) => {
@@ -191,9 +193,8 @@ export default function SharedBudgets({ data, language, update }: Props) {
     const fields = {
       kind, amount: value, currency, date, note: note.trim() || undefined, updatedAt: now,
       by: kind === 'deposit' ? by : undefined,
-      category: kind === 'expense' ? category : undefined,
-      categoryLabel: kind === 'expense' && category === 'other' ? (categoryLabelDraft.trim() || undefined) : undefined,
-      budget: undefined,
+      // 1.0.355.0: no category selection (one balance only); category
+      // fields are left untouched so old entries keep their data.
     }
     update(old => {
       const list = old.budgetEntries ?? []
@@ -209,7 +210,7 @@ export default function SharedBudgets({ data, language, update }: Props) {
   const editFundEntry = (e: BudgetEntry) => startForm(
     e.kind === 'deposit' ? 'fund-deposit' : e.kind === 'saving' || e.kind === 'saving-withdrawal' ? 'fund-saving' : e.kind === 'tithe' ? 'fund-tithe' : 'fund-expense', {
     amount: String(e.amount), currency: e.currency, by: e.by ?? 'Ramin', date: e.date, note: e.note ?? '',
-    editingId: e.id, category: e.category ?? (e.budget === 'counseling' ? 'counseling' : 'language'), categoryLabel: e.categoryLabel ?? '',
+    editingId: e.id,
     savingOut: e.kind === 'saving-withdrawal',
   })
 
@@ -268,14 +269,14 @@ export default function SharedBudgets({ data, language, update }: Props) {
   const savingAllowed = fundActionAllowed(data.budgetEntries, savingKind, parsedAmount(), currency, editingId)
   const entryLabel = (e: BudgetEntry) => {
     if (e.kind === 'deposit') return '＋ ' + tr('واریز', 'Deposit') + ' · ' + (e.by === 'Kimia' ? '🩷 ' + tr('کیمیا', 'Kimia') : '🩵 ' + tr('رامین', 'Ramin'))
-    if (e.kind === 'saving') return '🐷 ' + tr('پس‌انداز در قلک', 'Saved in the piggy')
-    if (e.kind === 'saving-withdrawal') return '🐷 ' + tr('برداشت از قلک', 'Taken out of the piggy')
+    if (e.kind === 'saving') return tr('پس‌انداز در قلک', 'Saved in the piggy')
+    if (e.kind === 'saving-withdrawal') return tr('برداشت از قلک', 'Taken out of the piggy')
     if (e.kind === 'tithe') return '🌱 ' + tr('عشریه', 'Tithe')
-    return '− ' + tr('برداشت', 'Withdrawal') + ' · ' + categoryLabel(e)
+    return '− ' + tr('برداشت', 'Withdrawal')
   }
 
-  return <section className="sb-section" aria-label={tr('کارت مشترک ما و خانه‌ی آینده‌ی ما', 'Our shared card and our future home')}>
-    <article className="sb-card sb-fund">
+  return <section className="sb-section" aria-label={part === 'home' ? tr('خانه‌ی آینده‌ی ما', 'Our future home') : tr('کارت مشترک ما', 'Our shared card')}>
+    {part === 'fund' && <article className="sb-card sb-fund">
       <div className="sb-bankcard">
         <div className="sb-bankcard-top">
           <span className="sb-bankcard-title">💗 {tr('کارت مشترک ما', 'Our shared card')}</span>
@@ -285,29 +286,15 @@ export default function SharedBudgets({ data, language, update }: Props) {
           <small>{tr('موجودی', 'Balance')}{summaries.length > 1 ? ' · ' + sm.currency : ''}</small>
           <strong>{money(sm.balance, sm.currency)}</strong>
         </div>)}
-        <div className="sb-bankcard-piggy">
-          <PiggyIcon />
-          <span>{tr('قلک پس‌انداز', 'Savings piggy')}</span>
-          {summaries.map(sm => <b key={sm.currency}>{money(sm.saved, sm.currency)}</b>)}
-        </div>
         <div className="sb-bankcard-names" aria-hidden="true"><span>🩷 {tr('کیمیا', 'Kimia')}</span><span>🩵 {tr('رامین', 'Ramin')}</span></div>
       </div>
-      {summaries.map(sm => <div key={sm.currency} className="sb-fund-summary">
-        <div className="sb-stats sb-stats-two">
-          <div><small>{tr('کل واریزها', 'Total deposits')}</small><b>{money(sm.received, sm.currency)}</b></div>
-          <div><small>{tr('کل برداشت‌ها', 'Total withdrawals')}</small><b>{money(sm.spent, sm.currency)}</b></div>
-        </div>
-        <div className="sb-category-totals" aria-label={tr('برداشت‌ها به تفکیک دسته', 'Withdrawals by category')}>
-          <span>🗣️ {tr('زبان', 'Language')}: <b>{money(sm.byCategory.language, sm.currency)}</b></span>
-          <span>🕊️ {tr('مشاوره', 'Counseling')}: <b>{money(sm.byCategory.counseling, sm.currency)}</b></span>
-          <span>🌸 {tr('چیزهای دیگه', 'Other')}: <b>{money(sm.byCategory.other, sm.currency)}</b></span>
-        </div>
-      </div>)}
-      <div className="sb-actions sb-actions-three">
-        <button type="button" className="primary-button" onClick={() => startForm('fund-deposit')}>＋ {tr('واریز', 'Deposit')}</button>
-        <button type="button" className="soft-button" onClick={() => startForm('fund-expense')}>− {tr('برداشت', 'Withdraw')}</button>
-        <button type="button" className="soft-button sb-saving-button" onClick={() => startForm('fund-saving')}><PiggyIcon size={22} /> {tr('پس‌انداز', 'Save')}</button>
-        <button type="button" className="soft-button sb-tithe-button" onClick={() => startForm('fund-tithe', { amount: tithes[0]?.remaining ? String(tithes[0].remaining) : '', currency: tithes[0]?.currency ?? 'تومان' })}><TitheIcon size={22} /> {tr('عشریه', 'Tithe')}</button>
+      {/* 1.0.355.0 — one neat equal row under the card: واریز، برداشت،
+          پس‌انداز (SVG piggy + small قلک total), عشریه. */}
+      <div className="sb-actions sb-actions-four">
+        <button type="button" className="primary-button" onClick={() => startForm('fund-deposit')}><span>＋ {tr('واریز', 'Deposit')}</span></button>
+        <button type="button" className="soft-button" onClick={() => startForm('fund-expense')}><span>− {tr('برداشت', 'Withdraw')}</span></button>
+        <button type="button" className="soft-button sb-saving-button" onClick={() => startForm('fund-saving')}><span className="sb-action-main"><PiggyIcon size={22} /> {tr('پس‌انداز', 'Save')}</span><small className="sb-saving-total">{tr('قلک', 'Piggy')}: {summaries.map(sm => money(sm.saved, sm.currency)).join(' · ')}</small></button>
+        <button type="button" className="soft-button sb-tithe-button" onClick={() => startForm('fund-tithe', { amount: tithes[0]?.remaining ? String(tithes[0].remaining) : '', currency: tithes[0]?.currency ?? 'تومان' })}><span className="sb-action-main"><TitheIcon size={22} /> {tr('عشریه', 'Tithe')}</span></button>
       </div>
       {openForm === 'fund-deposit' && <div className="sb-form">
         {amountFields}
@@ -317,14 +304,6 @@ export default function SharedBudgets({ data, language, update }: Props) {
       </div>}
       {openForm === 'fund-expense' && <div className="sb-form">
         {amountFields}
-        <label>{tr('دسته‌ی برداشت', 'Withdrawal category')}
-          <select value={category} onChange={e => setCategory(e.target.value as FundCategory)}>
-            <option value="language">🗣️ {tr('زبان', 'Language')}</option>
-            <option value="counseling">🕊️ {tr('مشاوره', 'Counseling')}</option>
-            <option value="other">🌸 {tr('چیزهای دیگه', 'Other things')}</option>
-          </select>
-        </label>
-        {category === 'other' && <label>{tr('برای چی؟ (اختیاری)', 'For what? (optional)')}<input value={categoryLabelDraft} onChange={e => setCategoryLabelDraft(e.target.value)} maxLength={60} placeholder={tr('مثلاً کتاب، کلاس، خرید…', 'e.g. book, class, shopping…')} /></label>}
         <label>{tr('یادداشت (اختیاری)', 'Note (optional)')}<input value={note} onChange={e => setNote(e.target.value)} maxLength={120} /></label>
         {formActions(() => saveFundEntry('expense'))}
       </div>}
@@ -336,7 +315,7 @@ export default function SharedBudgets({ data, language, update }: Props) {
         {amountFields}
         <label>{tr('یادداشت (اختیاری)', 'Note (optional)')}<input value={note} onChange={e => setNote(e.target.value)} maxLength={120} /></label>
         {parsedAmount() > 0 && !savingAllowed && <p className="sb-guard" role="alert">{savingOut
-          ? tr('این مبلغ از موجودی قلک بیشتر است 🐷', 'That is more than the piggy holds 🐷')
+          ? tr('این مبلغ از موجودی قلک بیشتر است', 'That is more than the piggy holds')
           : tr('این مبلغ از موجودی کارت بیشتر است 💗', 'That is more than the card balance 💗')}</p>}
         <div className="sb-form-actions">
           <button type="button" className="primary-button" disabled={!savingAllowed || !date} onClick={() => saveFundEntry(savingKind)}>{editingId ? tr('ذخیره‌ی ویرایش', 'Save edit') : tr('ثبت', 'Save')}</button>
@@ -365,6 +344,12 @@ export default function SharedBudgets({ data, language, update }: Props) {
           </li>)}</ul>
         </div>}
       </div>}
+      {summaries.map(sm => <div key={sm.currency} className="sb-fund-summary">
+        <div className="sb-stats sb-stats-two">
+          <div><small>{tr('کل واریزها', 'Total deposits')}</small><b>{money(sm.received, sm.currency)}</b></div>
+          <div><small>{tr('کل برداشت‌ها', 'Total withdrawals')}</small><b>{money(sm.spent, sm.currency)}</b></div>
+        </div>
+      </div>)}
       {fundEntries.length === 0
         ? <p className="sb-empty">{tr('هنوز چیزی ثبت نشده 🌸', 'Nothing recorded yet 🌸')}</p>
         : <details className="sb-history" open><summary>{tr('تاریخچه‌ی کارت', 'Card history')} ({num(fundEntries.length)})</summary>
@@ -376,9 +361,9 @@ export default function SharedBudgets({ data, language, update }: Props) {
             <button type="button" className="sb-mini danger" onClick={() => deleteFundEntry(e)}>{tr('حذف', 'Delete')}</button>
           </li>)}</ul>
         </details>}
-    </article>
+    </article>}
 
-    <article className="sb-card sb-home">
+    {part === 'home' && <article className="sb-card sb-home">
       <h5>🏡 {tr('خانه‌ی آینده‌ی ما', 'Our future home')}</h5>
       <p className="sb-home-sub">{tr('پیشرفت FHSA رامین 🩵', 'Ramin’s FHSA progress 🩵')}</p>
       {goal <= 0 && fhsaEntries.length === 0
@@ -422,6 +407,6 @@ export default function SharedBudgets({ data, language, update }: Props) {
           <button type="button" className="sb-mini danger" onClick={() => deleteFhsaEntry(e)}>{tr('حذف', 'Delete')}</button>
         </li>)}</ul>
       </details>}
-    </article>
+    </article>}
   </section>
 }

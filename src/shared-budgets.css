@@ -51,9 +51,6 @@
 .sb-fund{background:linear-gradient(155deg,#fff1f7,#f3efff 55%,#e8f6ff)}
 .sb-fund-summary{margin-top:12px}
 .sb-fund-summary:first-of-type{margin-top:0}
-.sb-category-totals{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
-.sb-category-totals span{background:rgba(255,255,255,.75);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700;color:#6d4a63}
-.sb-category-totals b{color:#9d174d}
 .sb-history li.is-expense b{color:#9d174d}
 
 /* 1.0.353.0 — کارت بانکی مشترک ما + قلک پس‌انداز، بدون توضیحات */
@@ -67,10 +64,7 @@
   background:linear-gradient(145deg,#fde68a,#f59e0b);box-shadow:inset 0 0 0 2px rgba(146,64,14,.45),inset 0 -8px 0 rgba(146,64,14,.18)}
 .sb-bankcard-balance{display:flex;flex-direction:column;gap:0;margin-top:14px}
 .sb-bankcard-balance small{font-weight:800;opacity:.92}
-.sb-bankcard-balance strong{font-size:36px;line-height:1.35;text-shadow:0 2px 10px rgba(120,20,90,.35)}
-.sb-bankcard-piggy{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:12px;
-  background:rgba(255,255,255,.24);border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:6px 16px;font-weight:900}
-.sb-bankcard-piggy b{font-size:18px}
+.sb-bankcard-balance strong{font-size:42px;line-height:1.35;text-shadow:0 2px 10px rgba(120,20,90,.35)}
 .sb-piggy-icon{flex:none;vertical-align:middle}
 .sb-bankcard-names{display:flex;justify-content:space-between;margin-top:12px;font-weight:800;opacity:.95}
 .sb-stats-two{grid-template-columns:1fr 1fr}
@@ -94,3 +88,15 @@
 .sb-tithe-history li span{font-weight:900;color:#14532d}
 .sb-tithe-history li small{color:#3f6212;font-weight:700}
 .sb-history li.is-tithe b{color:#15803d}
+
+/* 1.0.355.0 — مرتب‌سازی کارت: موجودی بزرگ بالای کارت، چهار دکمه‌ی
+   هم‌اندازه در یک ردیف زیر کارت، جمع قلک کوچک زیر پس‌انداز */
+.sb-actions-four{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.sb-actions-four>button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:11px 4px;font-weight:900;font-size:15px;min-height:58px}
+.sb-action-main{display:inline-flex;align-items:center;gap:5px}
+.sb-saving-total{font-size:11px;font-weight:800;opacity:.85}
+
+/* 1.0.355.0 — «خانه‌ی آینده‌ی ما» beside سبد ما / ماجراجویی ما */
+.account-hub-shortcut.home-shortcut{background:linear-gradient(135deg,#fff7e8,#ffe4f0);border-color:#f5d9c8}
+@media(min-width:601px){.account-hub-shortcuts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.sb-home{margin-top:0}
