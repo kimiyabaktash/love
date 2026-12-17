@@ -49,3 +49,31 @@ assert.match(app, /رفتن به ثبت حال در حال دل ما/)
 assert.match(app, /پاک کردن انتخاب‌های امروز/)
 
 console.log('held proposals release A tests passed')
+
+// Release B (17, 18): budget + FHSA summaries and wiring.
+const sb = await bundle('src/shared-budgets.tsx', 'shared-budgets.mjs')
+const entries = [
+  { id: '1', budget: 'language', kind: 'deposit', amount: 1000, currency: 'تومان', date: '2026-12-01', by: 'Kimia', createdAt: '' },
+  { id: '2', budget: 'language', kind: 'deposit', amount: 500, currency: 'تومان', date: '2026-12-05', by: 'Ramin', createdAt: '' },
+  { id: '3', budget: 'language', kind: 'session', amount: 300, currency: 'تومان', date: '2026-12-06', createdAt: '' },
+  { id: '4', budget: 'language', kind: 'session', amount: 300, currency: 'تومان', date: '2026-12-13', createdAt: '' },
+  { id: '5', budget: 'counseling', kind: 'deposit', amount: 200, currency: 'CAD', date: '2026-12-01', createdAt: '' },
+  { id: '6', budget: 'language', kind: 'deposit', amount: 50, currency: 'CAD', date: '2026-12-02', createdAt: '' },
+]
+const lang = sb.budgetSummary(entries, 'language', { id: 'language', sessionCost: 300, currency: 'تومان', createdAt: '' })
+assert.deepEqual([lang.deposits, lang.spent, lang.balance, lang.sessionsUsed, lang.sessionsLeft], [1500, 600, 900, 2, 3])
+assert.deepEqual(lang.otherCurrencies, [{ currency: 'CAD', balance: 50 }])
+assert.equal(sb.budgetSummary([], 'counseling', undefined).sessionsLeft, null)
+const fhsa = sb.fhsaSummary([
+  { id: 'a', amount: 4000, currency: 'CAD', date: '2026-12-01', createdAt: '' },
+  { id: 'b', amount: 1000, currency: 'CAD', date: '2026-12-10', createdAt: '' },
+  { id: 'c', amount: 900, currency: 'تومان', date: '2026-12-10', createdAt: '' },
+], 8000, 'CAD')
+assert.deepEqual([fhsa.contributed, fhsa.remaining, fhsa.percent, fhsa.otherCurrencyCount], [5000, 3000, 63, 1])
+assert.equal(sb.fhsaSummary([], 0, 'CAD').percent, 0)
+const normB = norm.normalizeState({ moods: [], dreams: [], memories: [], budgetEntries: entries, fhsaEntries: [{ id: 'x', amount: -5, currency: 'EUR', date: 'junk' }], fhsaGoal: { goal: '8000', currency: 'CAD' } })
+assert.equal(normB.budgetEntries.length, 6)
+assert.equal(normB.fhsaEntries.length, 0)
+assert.deepEqual(normB.fhsaGoal.goal, 8000)
+assert.match(app, /<SharedBudgets data=\{data\}/)
+console.log('held proposals release B tests passed')
