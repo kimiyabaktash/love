@@ -103,6 +103,7 @@ import './music-compact.css'
 import './header-photo-tall.css'
 import './album-compact-layout.css'
 import './headers-compact.css'
+import './daily-tasks.css'
 
 class GlobalBoundary extends Component<{children:ReactNode},{failed:boolean;detail:string}>{
   state={failed:false,detail:''}
