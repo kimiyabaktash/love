@@ -83,4 +83,18 @@ assert.equal(cycles.length, 2); assert.equal(cycles[0].pmsDays, 14); assert.equa
 assert.deepEqual(m.normalizePeriodCycles('junk'), [])
 assert.deepEqual(m.normalizePeriodCycles({ a: 1 }), [])
 
+// One-off meeting exception (moved date + city) survives normalization,
+// so a moved meeting is still moved after reload/sync.
+const withException = m.normalizeState({ workEvents: [{
+  id: 'w1', date: '2026-12-14', owner: 'Kimia', startTime: '16:00', endTime: '18:00',
+  note: 'کلاس', createdAt: '2026-12-14T00:00:00.000Z',
+  recurrence: { weekdays: [1], exceptions: {
+    '2026-12-21': { startTime: '17:00', endTime: '19:00', note: 'جلسه', movedTo: '2026-12-23', timeZone: 'America/Regina' },
+    'bad-key': { movedTo: 'not-a-date', timeZone: 42 },
+  } },
+}] }, [])
+assert.equal(withException.workEvents[0].recurrence.exceptions['2026-12-21'].movedTo, '2026-12-23')
+assert.equal(withException.workEvents[0].recurrence.exceptions['2026-12-21'].timeZone, 'America/Regina')
+assert.equal(withException.workEvents[0].recurrence.exceptions['bad-key'], undefined)
+
 console.log('state-normalize malformed-fixture tests: all passed')

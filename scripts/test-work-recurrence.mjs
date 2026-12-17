@@ -72,7 +72,7 @@ assert.ok(appSource.includes('فقط همین جلسه') && appSource.includes('
 assert.ok(!appSource.includes("tr('ویرایش فقط همین جلسه'") && !appSource.includes("tr('ویرایش همه‌ی تکرارها'") && !appSource.includes("tr('حذف فقط همین جلسه'"), 'old four-option menu removed')
 assert.ok(appSource.includes('OverflowMenu') && appSource.includes("id={'work-'"), 'shared clamped menu flips up near the bottom nav')
 assert.ok(appSource.includes("getElementById('work-event-form')?.scrollIntoView"), 'edit scrolls the prefilled form into view')
-assert.ok(appSource.includes('setSelectedCalendarDate(occurrenceDate)'), 'edit prefills the occurrence date')
+assert.ok(appSource.includes('setSelectedCalendarDate(item.date)'), 'edit prefills the occurrence own (possibly moved) date')
 assert.ok(appSource.includes('ویرایش جلسه'), 'edit form heading is clear')
 assert.ok(compactCss.includes('left:8px') && compactCss.includes('grid-template-columns:1fr 1fr'), 'menu pinned top-left, two time columns')
 
@@ -97,3 +97,67 @@ assert.equal(workOccurrence(qabEdited[0], '2026-12-21')?.startTime, '14:00')
 assert.equal(workOccurrence(qabEdited[0], '2026-12-28')?.startTime, '13:00', 'other Mondays unchanged')
 assert.deepEqual(JSON.parse(JSON.stringify([qab])), [qab], 'cancel leaves data untouched')
 console.log('work edit-flow tests passed')
+
+// 1.0.338.0 — one-off edit as a calendar exception: moving only this
+// meeting to another day (and city) leaves the original date empty, shows
+// it on the new date in grid + list, and keeps every other repeat intact.
+let moved = editWorkEvent([series], 'weekly-1', '2027-01-04', 'one',
+  { startTime: '17:00', endTime: '19:00', note: 'جلسه‌ی جابه‌جا', date: '2027-01-06', dateFrom: '2027-01-04', timeZone: 'America/Regina' })
+assert.equal(workOccurrence(moved[0], '2027-01-04'), null, 'original date no longer shows the moved meeting')
+const movedOcc = workOccurrence(moved[0], '2027-01-06')
+assert.equal(movedOcc?.note, 'جلسه‌ی جابه‌جا', 'moved meeting shows on its new date')
+assert.equal(movedOcc?.occurrenceDate, '2027-01-04', 'exception stays keyed by the original date')
+assert.equal(movedOcc?.date, '2027-01-06')
+assert.equal(movedOcc?.timeZone, 'America/Regina', 'one-off city change is kept')
+assert.equal(workOccurrencesOn(moved, '2027-01-06').length, 1, 'day list shows the moved meeting once')
+assert.equal(workOccurrence(moved[0], '2027-01-11')?.note, 'کلاس', 'other repeats unchanged')
+assert.equal(workOccurrence(moved[0], '2027-01-11')?.timeZone, undefined, 'series city unchanged')
+
+// Editing the moved meeting again (form shows the moved date) can move it
+// back; deleting only it removes the moved occurrence, not the series.
+moved = editWorkEvent(moved, 'weekly-1', '2027-01-04', 'one',
+  { startTime: '16:00', endTime: '18:00', note: 'کلاس', date: '2027-01-04', dateFrom: '2027-01-06' })
+assert.equal(workOccurrence(moved[0], '2027-01-06'), null, 'moved back: new date empty again')
+assert.ok(workOccurrence(moved[0], '2027-01-04'), 'moved back: original date shows it')
+moved = editWorkEvent(moved, 'weekly-1', '2027-01-04', 'one',
+  { startTime: '17:00', endTime: '19:00', note: 'جلسه‌ی جابه‌جا', date: '2027-01-06', dateFrom: '2027-01-04' })
+moved = deleteWorkEvent(moved, 'weekly-1', '2027-01-04', 'one')
+assert.equal(workOccurrence(moved[0], '2027-01-06'), null, 'delete only this removes the moved meeting')
+assert.equal(workOccurrence(moved[0], '2027-01-04'), null)
+assert.ok(workOccurrence(moved[0], '2027-01-11'), 'series survives one-off delete')
+
+// An explicit exception survives a later series weekday/end change.
+let kept = editWorkEvent([series], 'weekly-1', '2027-01-04', 'one',
+  { startTime: '17:00', endTime: '19:00', note: 'جلسه‌ی خاص', date: '2027-01-04', dateFrom: '2027-01-04' })
+kept = editWorkEvent(kept, 'weekly-1', '2027-01-11', 'all',
+  { startTime: '15:00', endTime: '17:00', note: 'کلاس تازه', weekdays: [3], until: '2027-01-20', date: '2027-01-11', dateFrom: '2027-01-11' })
+assert.equal(workOccurrence(kept[0], '2027-01-04')?.note, 'جلسه‌ی خاص', 'exception kept after series change')
+
+// Edit all with a date change shifts the whole series and its exceptions;
+// untouched weekday chips rotate with the shift.
+let shifted = editWorkEvent([series], 'weekly-1', '2027-01-04', 'one',
+  { startTime: '17:00', endTime: '19:00', note: 'جلسه‌ی جابه‌جا', date: '2027-01-06', dateFrom: '2027-01-04' })
+shifted = editWorkEvent(shifted, 'weekly-1', '2027-01-11', 'all',
+  { startTime: '16:00', endTime: '18:00', note: 'کلاس', weekdays: [1], until: undefined, date: '2027-01-12', dateFrom: '2027-01-11' })
+assert.equal(shifted[0].date, '2026-12-15', 'series start shifted by the form date change')
+assert.equal(workOccurrence(shifted[0], '2027-01-12')?.note, 'کلاس', 'repeats land on the shifted weekday')
+assert.equal(workOccurrence(shifted[0], '2027-01-11'), null, 'old weekday empty after shift')
+assert.equal(workOccurrence(shifted[0], '2027-01-07')?.note, 'جلسه‌ی جابه‌جا', 'exception shifted with the series')
+assert.equal(workOccurrence(shifted[0], '2027-01-06'), null)
+
+// A plain (non-recurring) meeting edit also moves its date and city.
+const singleMoved = editWorkEvent([single], 'single', '2026-12-14', 'all',
+  { startTime: '10:00', endTime: '11:00', note: 'جلسه', date: '2026-12-20', dateFrom: '2026-12-14', timeZone: 'America/Regina' })
+assert.equal(singleMoved[0].date, '2026-12-20')
+assert.equal(singleMoved[0].timeZone, 'America/Regina')
+assert.equal(workOccurrence(singleMoved[0], '2026-12-14'), null)
+assert.ok(workOccurrence(singleMoved[0], '2026-12-20'))
+
+// «ثبت برنامه» form: closed by default, opens only from its button or
+// from Edit in a meeting menu; save/cancel close it again.
+assert.ok(appSource.includes('const [workFormOpen, setWorkFormOpen] = useState(false)'), 'work form closed by default')
+assert.ok(appSource.includes('work-form-open-button') && appSource.includes('ثبت برنامه‌ی تازه'), 'open button for the work form')
+assert.ok(appSource.includes('{workFormOpen&&<div className="work-event-form"'), 'form renders only when opened')
+assert.ok(appSource.includes('setWorkFormOpen(true)') && appSource.includes('setWorkFormOpen(false)'), 'edit opens, save/cancel closes')
+assert.ok(compactCss.includes('.work-form-open-button'), 'open button styled readable')
+console.log('work exception-move + closed-form tests passed')

@@ -109,4 +109,31 @@ for (const label of [
 ]) assert.ok(appSource.includes(label), label)
 assert.ok((appSource.match(/<DualDatePicker/g) ?? []).length >= 13)
 
+// Readable selected-date text in every picker accent (1.0.338.0): filled
+// surfaces use the strong gradient whose white text is >= 4.5:1 at both
+// ends, the field text is explicit ink, and dark mode keeps the selected
+// day filled instead of washing it out.
+const pickerCss = readFileSync('src/dual-date-picker.css', 'utf8')
+const luminance = (hex) => {
+  const rgb = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((c) => c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
+  return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]
+}
+const whiteContrast = (hex) => 1.05 / (luminance(hex) + 0.05)
+const strongPairs = [...pickerCss.matchAll(/--dual-strong:(#[0-9a-f]{6});--dual-strong-2:(#[0-9a-f]{6})/g)]
+assert.ok(strongPairs.length >= 7, 'every accent defines a strong gradient')
+for (const [, a, b] of strongPairs) {
+  assert.ok(whiteContrast(a) >= 4.5, `white on ${a} is ${whiteContrast(a).toFixed(2)}:1`)
+  assert.ok(whiteContrast(b) >= 4.5, `white on ${b} is ${whiteContrast(b).toFixed(2)}:1`)
+}
+assert.ok(pickerCss.includes('.dual-date-grid button.selected{background:linear-gradient(135deg,var(--dual-strong),var(--dual-strong-2));color:#fff'), 'selected day uses strong gradient')
+assert.ok(pickerCss.includes('.dual-date-trigger-text strong{font-size:13.5px;color:var(--dual-ink)}'), 'selected date text is explicit ink')
+assert.ok(pickerCss.includes(':root[data-theme="dark"] .dual-date-grid button.selected{background:linear-gradient(135deg,var(--dual-strong),var(--dual-strong-2));color:#fff'), 'dark selected day stays filled')
+assert.ok(pickerCss.includes(':root[data-theme="dark"] .dual-date-trigger-text :is(strong,small){color:#fff}'), 'dark field text readable')
+// Main calendar selected day (period pink / work orange) white text too.
+const vividCss = readFileSync('src/calendar-vivid.css', 'utf8')
+for (const hex of ['#D81B60', '#AD1457', '#C94F04', '#9A3412', '#C2185B', '#BF5700'])
+  assert.ok(whiteContrast(hex) >= 4.5, `white on vivid ${hex}`)
+assert.ok(!vividCss.includes('#F06292') && !vividCss.includes('#FB923C'), 'pale vivid gradient ends removed')
+
 console.log('dual date picker tests passed')

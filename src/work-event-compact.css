@@ -96,3 +96,21 @@ html.dark body .app-shell section.calendar-card .work-event-third-zone{color:#FF
   html body .app-shell section.calendar-card .work-event-time>b{font-size:12px!important}
   html body .app-shell section.calendar-card .work-event-title-row strong{font-size:12.5px!important}
 }
+
+/* 1.0.338.0 — «ثبت برنامه» form is closed by default and opens only from
+   its button (or Edit in a meeting menu), so the day's meetings stay at
+   the top instead of being pushed down by the long form. */
+html body .app-shell section.calendar-card .work-form-open-button{
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;
+  width:100%!important;min-height:48px!important;padding:10px 16px!important;margin:0 0 10px!important;
+  border-radius:16px!important;border:1.5px solid #9A3412!important;
+  background:linear-gradient(120deg,#C94F04,#9A3412)!important;
+  color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;
+  font:inherit!important;font-size:15px!important;font-weight:900!important;cursor:pointer!important;
+}
+html body .app-shell section.calendar-card .work-form-open-button :is(svg,span){
+  color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;stroke:#FFFFFF!important;fill:none!important;
+}
+html body .app-shell section.calendar-card .work-form-open-button:focus-visible{
+  outline:3px solid rgba(201,79,4,.4)!important;outline-offset:2px!important;
+}
