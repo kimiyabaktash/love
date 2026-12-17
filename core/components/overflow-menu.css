@@ -1,0 +1,55 @@
+/* Shared three-dot menu panel: fixed, clamped inside the viewport,
+   full-width RTL rows, never under the home heart / bottom nav. */
+html body .app-shell .overflow-menu-panel{
+  position:fixed!important;z-index:400!important;
+  width:min(230px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important;
+  box-sizing:border-box!important;padding:8px!important;border-radius:18px!important;
+  background:#FFFFFF!important;border:1.5px solid #F3B8D4!important;
+  box-shadow:0 20px 46px rgba(120,40,90,.28)!important;
+  display:flex!important;flex-direction:column!important;gap:4px!important;
+  max-height:calc(100dvh - 24px)!important;overflow-y:auto!important;
+}
+html body .app-shell .overflow-menu-panel>button,
+html body .app-shell .overflow-menu-panel .work-menu-scope-title{
+  width:100%!important;min-height:46px!important;padding:10px 13px!important;
+  box-sizing:border-box!important;border:0!important;border-radius:13px!important;
+  background:#FFF5FA!important;color:#6D2447!important;font:inherit!important;
+  font-size:13.5px!important;font-weight:850!important;line-height:1.7!important;
+  display:flex!important;align-items:center!important;gap:9px!important;
+  cursor:pointer!important;text-align:start!important;white-space:normal!important;
+  overflow-wrap:anywhere!important;
+}
+html body .app-shell .overflow-menu-panel>button:hover,
+html body .app-shell .overflow-menu-panel>button:focus-visible{background:#FFE4F0!important;outline:2px solid #F472B6;outline-offset:1px}
+html body .app-shell .overflow-menu-panel>button:disabled{opacity:.45;cursor:default}
+html body .app-shell .overflow-menu-panel>button.danger,
+html body .app-shell .overflow-menu-panel>button.delete-action{background:#FEF2F2!important;color:#B91C1C!important}
+html body .app-shell .overflow-menu-panel .work-menu-scope-title{
+  background:transparent!important;cursor:default!important;justify-content:center!important;color:#9A3412!important;
+}
+html[data-theme="dark"] body .app-shell .overflow-menu-panel,
+html.dark body .app-shell .overflow-menu-panel{
+  background:#2B1B30!important;border-color:#6E4460!important;
+}
+html[data-theme="dark"] body .app-shell .overflow-menu-panel>button,
+html.dark body .app-shell .overflow-menu-panel>button{
+  background:#3A2438!important;color:#FFD9EA!important;
+}
+html[data-theme="dark"] body .app-shell .overflow-menu-panel>button.danger,
+html[data-theme="dark"] body .app-shell .overflow-menu-panel>button.delete-action{
+  background:#451F2A!important;color:#FDA4AF!important;
+}
+
+html body .app-shell .work-event-form{scroll-margin-top:14px!important;padding-bottom:26px!important}
+html body .app-shell section.calendar-card{padding-bottom:150px!important}
+
+/* 1.0.356.0 — Kimiya's rule: edit/delete live inside ⋮ menus everywhere.
+   Compact round trigger for the newly moved item actions. */
+html body .app-shell :is(.gift-chip-menu,.wheel-item-menu,.dispute-menu,.quiz-question-menu,.memory-menu,.shared-item-menu,.letter-menu,.mood-history-menu-wrap,.sb-menu,.tg-menu,.dt-menu){flex:none;display:inline-flex}
+html body .app-shell :is(.gift-chip-action,.wheel-item-menu-button,.dispute-menu-button,.quiz-question-menu-button,.memory-menu-button,.shared-item-menu-button,.letter-menu-button,.mood-history-menu-button,.sb-menu-button,.tg-menu-button,.sticker-composer-menu-button){
+  width:32px;height:32px;border-radius:50%;border:1.5px solid #F3C6D8;background:rgba(255,255,255,.9);
+  color:#BE185D;display:grid;place-items:center;cursor:pointer;padding:0}
+html body .app-shell .sticker-edit-text .sticker-edit-menu-button{
+  width:34px;height:34px;border-radius:50%;border:0;cursor:pointer;background:rgba(255,255,255,.88);
+  color:#BE185D;display:grid;place-items:center;padding:0}
+html body .app-shell .sticker-composer-head{display:flex;align-items:center;gap:8px;justify-content:flex-end}

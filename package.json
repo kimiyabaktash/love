@@ -2,10 +2,10 @@
   "name": "kimia-love",
   "private": true,
   "type": "module",
-  "version": "1.0.338",
-  "appVersion": "1.0.338.0",
+  "version": "1.0.361",
+  "appVersion": "1.0.361.1",
   "scripts": {
-    "test": "node --test rebuild/core/session.test.cjs rebuild/tabs/home/cards.test.mjs rebuild/tabs/home/home.test.mjs rebuild/tabs/sky/sky.test.mjs",
-    "build": "node desktop/build-offline.mjs && node desktop/build-netlify.mjs"
+    "test": "node --test core/session.test.cjs tabs/home/cards.test.mjs tabs/home/home.test.mjs tabs/sky/sky.test.mjs",
+    "build": "node core/build/build-offline.mjs && node core/build/build-netlify.mjs"
   }
 }

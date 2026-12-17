@@ -1,0 +1,129 @@
+/* 1.0.346.0 — بودجه‌ی زبان و مشاوره + خانه‌ی آینده‌ی ما (FHSA رامین)
+   1.0.351.0 — بودجه یک صندوق یکپارچه شد: «پولی که رامین فرستاده» با
+   مانده‌ی واحد و جمع دسته‌ها؛ کارت خانه‌ی آینده سر جایش ماند. */
+.sb-section{margin:18px 0}
+.sb-section>h4{text-align:center;font-size:19px;color:#7c2d5e;margin:0 0 14px}
+.sb-grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:640px){.sb-grid{grid-template-columns:1fr 1fr}}
+.sb-card{border-radius:24px;padding:18px;border:1px solid rgba(190,120,180,.25);text-align:center}
+.sb-language{background:linear-gradient(155deg,#fff1f7,#ffe9f3 55%,#e8f6ff)}
+.sb-counseling{background:linear-gradient(155deg,#eef7ff,#f3efff 55%,#fff1f7)}
+.sb-home{background:linear-gradient(155deg,#fff7e8,#fff1f7 50%,#e8f6ff);margin-top:14px}
+.sb-card h5{margin:0 0 10px;font-size:18px;color:#7c2d5e}
+.sb-home-sub{margin:-4px 0 12px;font-weight:800;color:#0369a1}
+.sb-balance{display:flex;flex-direction:column;gap:2px;align-items:center;background:rgba(255,255,255,.8);border-radius:18px;padding:12px}
+.sb-balance small{color:#7a5c72;font-weight:800}
+.sb-balance strong{font-size:28px;color:#9d174d;line-height:1.3}
+.sb-balance span{color:#0369a1;font-weight:800}
+.sb-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.sb-stats>div{background:rgba(255,255,255,.65);border-radius:14px;padding:9px 4px;display:flex;flex-direction:column;gap:3px}
+.sb-stats small{color:#7a5c72;font-size:12px;font-weight:700}
+.sb-stats b{color:#4a2545;font-size:15px}
+.sb-other{color:#7a5c72;font-size:13px;margin:8px 0 0}
+.sb-cost-row{margin-top:12px}
+.sb-cost-row label{display:flex;flex-direction:column;gap:6px;font-weight:800;color:#6d4a63;font-size:14px}
+.sb-cost-inputs{display:flex;gap:8px;justify-content:center}
+.sb-cost-inputs input{flex:1;min-width:0}
+.sb-card input,.sb-card select{font:inherit;padding:10px 12px;border-radius:13px;border:1px solid rgba(190,120,180,.4);background:#fff;color:#4a2545;text-align:center;box-sizing:border-box}
+.sb-actions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.sb-form{margin-top:13px;background:rgba(255,255,255,.82);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:11px}
+.sb-form label{display:flex;flex-direction:column;gap:5px;font-weight:800;color:#6d4a63;font-size:14px;text-align:start}
+.sb-form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sb-form input,.sb-form select{width:100%}
+.sb-form-actions{display:flex;gap:9px;justify-content:center}
+.sb-empty{color:#7a5c72;line-height:1.9;margin:13px 0 0}
+.sb-history{margin-top:13px;text-align:start}
+.sb-history summary{cursor:pointer;font-weight:800;color:#7c2d5e;text-align:center;padding:8px}
+.sb-history ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.sb-history li{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.75);border-radius:14px;padding:9px 11px}
+.sb-history li>span{flex:1;display:flex;flex-direction:column;font-weight:700;color:#4a2545}
+.sb-history li small{color:#7a5c72;font-weight:600}
+.sb-history li.is-deposit b{color:#15803d}
+.sb-history li.is-session b{color:#9d174d}
+.sb-mini{border:0;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:800;background:#f3e8ff;color:#6d28d9;cursor:pointer}
+.sb-mini.danger{background:#ffe4e6;color:#be123c}
+.sb-progress{height:20px;border-radius:999px;background:rgba(255,255,255,.85);box-shadow:inset 0 0 0 2px rgba(56,189,248,.35);overflow:hidden}
+.sb-progress span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#f9a8d4,#f472b6 45%,#7dd3fc);transition:width .5s ease}
+.sb-home-percent{margin:9px 0 0;color:#5b3350}
+.sb-home-percent strong{font-size:24px;color:#9d174d}
+@media (prefers-reduced-motion:reduce){.sb-progress span{transition:none}}
+
+.sb-fund{background:linear-gradient(155deg,#fff1f7,#f3efff 55%,#e8f6ff)}
+.sb-fund-summary{margin-top:12px}
+.sb-fund-summary:first-of-type{margin-top:0}
+.sb-history li.is-expense b{color:#9d174d}
+
+/* 1.0.353.0 — کارت بانکی مشترک ما + قلک پس‌انداز، بدون توضیحات */
+.sb-bankcard{border-radius:26px;padding:20px 18px 16px;text-align:center;color:#fff;
+  background:linear-gradient(135deg,#f472b6 0%,#c084fc 48%,#38bdf8 100%);
+  box-shadow:0 14px 30px rgba(190,90,180,.35),inset 0 1px 0 rgba(255,255,255,.55);position:relative;overflow:hidden}
+.sb-bankcard::after{content:"💗";position:absolute;inset-inline-end:14px;bottom:34px;font-size:44px;opacity:.28;pointer-events:none}
+.sb-bankcard-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sb-bankcard-title{font-size:19px;font-weight:900;text-shadow:0 1px 6px rgba(120,20,90,.35)}
+.sb-bankcard-chip{width:46px;height:34px;border-radius:8px;flex:none;
+  background:linear-gradient(145deg,#fde68a,#f59e0b);box-shadow:inset 0 0 0 2px rgba(146,64,14,.45),inset 0 -8px 0 rgba(146,64,14,.18)}
+.sb-bankcard-balance{display:flex;flex-direction:column;gap:0;margin-top:14px}
+.sb-bankcard-balance small{font-weight:800;opacity:.92}
+.sb-bankcard-balance strong{font-size:42px;line-height:1.35;text-shadow:0 2px 10px rgba(120,20,90,.35)}
+.sb-piggy-icon{flex:none;vertical-align:middle}
+.sb-bankcard-names{display:flex;justify-content:space-between;margin-top:12px;font-weight:800;opacity:.95}
+.sb-stats-two{grid-template-columns:1fr 1fr}
+.sb-actions-three .primary-button,.sb-actions-three .soft-button{display:inline-flex;align-items:center;gap:6px}
+.sb-saving-button{background:#fce7f3!important;color:#9d174d!important}
+.sb-saving-toggle{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sb-saving-toggle button{font:inherit;font-weight:900;border:1px solid rgba(190,120,180,.4);background:#fff;color:#7a5c72;
+  border-radius:999px;padding:10px 8px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.sb-saving-toggle button.is-on{background:linear-gradient(120deg,#f9a8d4,#fbcfe8);color:#9d174d;border-color:#f472b6}
+.sb-guard{margin:0;color:#be123c;font-weight:800;text-align:center}
+.sb-history li.is-saving b{color:#db2777}
+.sb-tithe-button{background:#dcfce7!important;color:#15803d!important}
+.sb-tithe-icon{flex:none;vertical-align:middle}
+.sb-tithe-head{display:flex;align-items:center;justify-content:center;gap:9px;color:#15803d;font-size:17px}
+.sb-stats-tithe{grid-template-columns:repeat(2,1fr)}
+@media(min-width:640px){.sb-stats-tithe{grid-template-columns:repeat(4,1fr)}}
+.sb-tithe-history{text-align:start}
+.sb-tithe-history>b{color:#15803d}
+.sb-tithe-history ul{list-style:none;margin:7px 0 0;padding:0;display:flex;flex-direction:column;gap:7px}
+.sb-tithe-history li{background:rgba(220,252,231,.65);border-radius:13px;padding:8px 11px;display:flex;flex-direction:column;gap:2px}
+.sb-tithe-history li span{font-weight:900;color:#14532d}
+.sb-tithe-history li small{color:#3f6212;font-weight:700}
+.sb-history li.is-tithe b{color:#15803d}
+
+/* 1.0.355.0 — مرتب‌سازی کارت: موجودی بزرگ بالای کارت، چهار دکمه‌ی
+   هم‌اندازه در یک ردیف زیر کارت، جمع قلک کوچک زیر پس‌انداز */
+.sb-actions-four{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.sb-actions-four>button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:11px 4px;font-weight:900;font-size:15px;min-height:58px}
+.sb-action-main{display:inline-flex;align-items:center;gap:5px}
+.sb-saving-total{font-size:11px;font-weight:800;opacity:.85}
+
+/* 1.0.355.0 — «خانه‌ی آینده‌ی ما» beside سبد ما / ماجراجویی ما */
+.account-hub-shortcut.home-shortcut{background:linear-gradient(135deg,#fff7e8,#ffe4f0);border-color:#f5d9c8}
+@media(min-width:601px){.account-hub-shortcuts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.sb-home{margin-top:0}
+
+/* 1.0.359.0 — Model 3 «طلایی و عاشقانه» (Kimiya's choice): dark luxe
+   card (indigo→purple→deep pink), gold title/badge/chip, gold dashed
+   constellation, SVG heart-coin/jar/tithe icons above button labels. */
+.sb-bankcard{background:linear-gradient(135deg,#312e81 0%,#7e22ce 55%,#be185d 100%);
+  box-shadow:0 14px 30px rgba(76,29,149,.4),inset 0 1px 0 rgba(253,230,138,.35)}
+.sb-bankcard::after{content:none}
+.sb-constellation{position:absolute;top:2px;inset-inline-start:6px;pointer-events:none}
+.sb-bankcard-top{position:relative}
+.sb-bankcard-title{color:#fde68a;display:inline-flex;align-items:center;gap:8px;text-shadow:0 1px 8px rgba(49,46,129,.6)}
+.sb-gold-badge{flex:none}
+.sb-bankcard-chiprow{display:flex;align-items:center;justify-content:space-between;margin-top:12px;position:relative}
+.sb-bankcard-dots{letter-spacing:3px;opacity:.8;font-weight:800}
+.sb-bankcard-balance{position:relative}
+.sb-bankcard-balance small{color:#fde68a}
+.sb-bankcard-balance strong{color:#fff;text-shadow:0 2px 12px rgba(49,46,129,.55)}
+.sb-bankcard-names{position:relative}
+.sb-bankcard-names span{display:inline-flex;align-items:center;gap:6px}
+.sb-heart-icon{flex:none}
+.sb-actions-four .sb-action-main{flex-direction:column;gap:4px}
+.sb-actions-four>button{min-height:76px;padding:10px 2px}
+.sb-deposit-button{background:#fffbeb!important;color:#92400e!important}
+.sb-withdraw-button{background:#eef2ff!important;color:#4338ca!important}
+.sb-jar-icon{flex:none}
+.sb-total-label{display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.sb-empty-flower{display:flex;align-items:center;justify-content:center;gap:7px}
+.sb-flower-icon{flex:none}

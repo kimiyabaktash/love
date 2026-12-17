@@ -1,0 +1,1573 @@
+
+/* 1.0.17.0 — cleaner dream cards and achievement archive */
+.dreams-redesign{background:linear-gradient(180deg,#fff 0%,#fcfaff 100%)}
+.dream-group{margin-top:24px}.dream-group h4{display:flex;align-items:center;gap:9px;margin:0 0 11px;color:#685779;font-size:14px}.dream-group h4 span{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:#f0e9f8;color:#9276b1;font-size:11px}
+.dream-entry{display:flex;align-items:center;gap:11px;flex-wrap:wrap;padding:13px 12px;border:1px solid #eee7f5;border-radius:15px;background:rgba(255,255,255,.92);margin:8px 0;min-width:0}
+.dream-entry>input[type=checkbox]{accent-color:#9b7bc1;width:17px;height:17px;flex:0 0 auto}
+.dream-text{flex:1;min-width:90px;color:#5e506e;font-size:14px;line-height:1.8;overflow-wrap:anywhere}
+.dream-actions{display:flex;align-items:center;gap:5px;margin-inline-start:auto}
+.dream-icon-action{width:32px;height:32px;display:grid;place-items:center;border:1px solid #eee6f4;border-radius:10px;background:#faf7fd;color:#9079aa;cursor:pointer}
+.dream-icon-action:disabled{opacity:.4;cursor:default}.dream-delete-icon{color:#c27b91;background:#fff7fa}
+.dream-completed{background:#fbf9fd;border-color:#eee8f4}.dream-achieved{padding:4px 9px;border-radius:99px;background:#f2eafa;color:#8b6aac;font-size:11px;white-space:nowrap}.dream-completed time{color:#9889a7;font-size:11px;white-space:nowrap}
+.dream-edit-inline{display:flex;align-items:center;gap:5px;flex:1;min-width:180px}.dream-edit-inline input{flex:1;min-width:0;border:1px solid #e7dced;border-radius:9px;padding:8px;background:#fff;font:inherit;color:#5e506e}.dream-edit-inline button{width:31px;height:31px;border:0;border-radius:9px;background:#f1eafa;color:#8b6aac;display:grid;place-items:center}
+.dream-empty{padding:15px;border:1px dashed #e7dced;border-radius:13px;text-align:center;font-size:12px}
+@media(max-width:560px){.dream-entry{gap:8px;padding:11px 9px}.dream-text{font-size:13px}.dream-actions{gap:3px}.dream-icon-action{width:29px;height:29px}.dream-completed time{margin-inline-start:25px}}
+
+/* Dream overflow menu and achieved-state color */
+.dream-menu-wrap{position:relative}
+.dream-menu-trigger{background:#f4effa;border-color:#e8def1;color:#80639e}
+.dream-action-menu{position:absolute;z-index:30;inset-inline-end:0;top:calc(100% + 6px);min-width:190px;padding:6px;background:#fff;border:1px solid #e9dff0;border-radius:13px;box-shadow:0 10px 28px rgba(91,67,117,.14);display:flex;flex-direction:column;gap:3px}
+.dream-action-menu button{display:flex;align-items:center;gap:9px;width:100%;padding:9px 10px;border:0;border-radius:9px;background:transparent;color:#655472;text-align:start;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
+.dream-action-menu button:hover{background:#f7f1fb}.dream-action-menu button:disabled{opacity:.45;cursor:default}.dream-action-menu .delete-action{color:#bd718b}
+.dream-completed{background:linear-gradient(105deg,#f0e9f8 0%,#f8eef5 100%);border-color:#dfd0eb;box-shadow:inset 3px 0 0 #a88ac8}
+.dream-completed .dream-text{color:#806494;font-weight:600}
+.dream-completed .dream-achieved{background:#e7d9f2;color:#76558f}
+.dream-completed .dream-icon-action{background:#f8f2fc;border-color:#e5d9ef}
+
+/* Dynamic, labeled lucky wheel */
+.wheel-tab-panel .lucky-wheel{width:min(76vw,270px);max-width:100%;aspect-ratio:1}
+.wheel-tab-panel .lucky-wheel svg{overflow:visible}
+.wheel-tab-panel .wheel-pointer{top:-1px;filter:drop-shadow(0 2px 2px #4a285b30)}
+.wheel-tab-panel .wheel-stage{padding-top:18px}
+@media(max-width:560px){.wheel-tab-panel .lucky-wheel{width:min(78vw,250px)}}
+
+
+/* 1.0.21.0 — poetic, balanced home dashboard */
+.welcome-card{position:relative;overflow:hidden}
+.welcome-time{position:relative;z-index:1;margin:14px 0 0!important;padding:7px 13px;border-radius:999px;display:inline-flex;align-items:center;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.28);color:#fff!important;font-size:12px!important;font-weight:700;letter-spacing:.1px}
+.home-dashboard{align-items:stretch;gap:14px}
+.home-dashboard .feature-card{min-width:0;padding:17px 18px;display:flex;flex-direction:column;gap:10px;justify-content:flex-start}
+.home-dashboard .card-title{display:flex;align-items:center;gap:9px;margin:0 0 2px;font-size:13px;font-weight:800;color:#6b587d}
+.home-two-moods{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.home-person-mood{min-width:0;padding:11px;border-radius:14px;border:1px solid #eee5f3;background:#fff}
+.home-kimia{background:linear-gradient(145deg,#fff8fb,#fff0f6);border-color:#f5dfeb}
+.home-ramin{background:linear-gradient(145deg,#f8fbff,#eef6ff);border-color:#dfeafa}
+.home-person-line{display:flex;flex-direction:column;gap:6px;min-width:0}
+.home-person-line>b{font-size:12px;color:#695878}
+.home-person-line>span{font-size:12px;line-height:1.7;color:#685778;font-weight:700;overflow-wrap:anywhere}
+.home-person-line>small{font-size:10px;line-height:1.8;color:#95879f}
+.home-mood-empty{font-size:11px!important;color:#a093aa!important;font-weight:500!important}
+.home-mood-card>.soft-button{align-self:flex-start;margin-top:auto}
+.home-memory-card{width:100%;text-align:start;color:inherit;font:inherit;cursor:pointer;border:1px solid #eee7f3;background:linear-gradient(145deg,#fff 0%,#f9f6ff 100%);transition:transform .18s,box-shadow .18s}
+.home-memory-card:active{transform:scale(.99)}
+.home-memory-card h3{font-size:16px;line-height:1.7;color:#5f4b73;margin:0}
+.home-memory-card p{font-size:12px;line-height:1.9;color:#8c7e99;margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.home-memory-link{margin-top:auto;color:#9477b3;font-size:11px;font-weight:750}
+.home-dream-count{display:flex;align-items:baseline;gap:8px}
+.home-dream-count strong{font-size:32px;line-height:1;color:#9275b5;font-weight:850}
+.home-dream-count span{font-size:12px;color:#9688a3}
+.home-dream-card>p{font-size:12px;line-height:1.9;color:#8b7e97;margin:0}
+.home-dream-card .text-button{align-self:flex-start;margin-top:auto}
+.home-poem-card{grid-column:1/-1!important;position:relative;overflow:hidden;background:radial-gradient(circle at 92% 8%,rgba(255,255,255,.82),transparent 32%),linear-gradient(135deg,#f4edff 0%,#eee6fb 46%,#f9eff8 100%)!important;border:1px solid #e5d8f2!important;box-shadow:0 10px 30px rgba(126,94,158,.09)}
+.home-poem-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.home-poem-heading h3{font-size:16px;color:#654d7e;margin:4px 0 0}
+.home-poem-kicker{font-size:9px;letter-spacing:1.4px;color:#a18bb8;font-weight:800}
+.home-poem-flower{width:39px;height:39px;display:grid;place-items:center;border-radius:14px;background:#ffffff9c;color:#a78bc9;font-size:24px}
+.home-poem-meta{font-size:11px;color:#9a86b2;margin-top:3px}
+.home-poem-text{white-space:pre-line;margin:0;padding:13px 15px;border-inline-start:3px solid #b79bd5;color:#59466e;font-size:17px;line-height:2.05;font-weight:750}
+.home-poem-reflection{font-size:12px;line-height:2;color:#756582;margin:0}
+.home-poem-actions,.home-poem-bottom{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.home-poem-actions button,.home-poem-refresh{min-height:34px;padding:7px 11px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-size:11px;font-weight:750;cursor:pointer}
+.home-poem-copy{border:1px solid #e2d6ef;background:#ffffffa8;color:#80679a}
+.home-poem-save{border:1px solid #d9c9eb;background:#8e72b0;color:#fff}
+.home-poem-bottom{justify-content:space-between;padding-top:9px;border-top:1px solid #dfd2ed}
+.home-poem-refresh{border:0;background:#fff9;color:#8666a7}
+.home-personal-toggle{display:flex;align-items:center;gap:6px;color:#88769b;font-size:10px;line-height:1.6;cursor:pointer}
+.home-personal-toggle input{accent-color:#9b7bc1;width:14px;height:14px}
+.home-personal-note{padding:11px 13px;border-radius:13px;background:#ffffffa8;border:1px dashed #d9c9e9}
+.home-personal-note small{display:block;color:#9b82b3;font-size:10px;font-weight:750}
+.home-personal-note strong{display:block;color:#705786;font-size:12px;margin-top:5px}
+.home-personal-note p{white-space:pre-line;margin:5px 0;color:#786984;font-size:11px;line-height:1.9}
+.home-personal-note>span{font-size:10px;color:#a38cb8}
+@media(max-width:560px){
+ .home-dashboard{gap:10px}
+ .home-dashboard .feature-card{padding:14px 13px;gap:9px}
+ .home-two-moods{grid-template-columns:1fr 1fr;gap:7px}
+ .home-person-line>span{font-size:11px}
+ .home-poem-text{font-size:15px;line-height:2}
+ .home-poem-bottom{align-items:flex-start}
+ .home-personal-toggle{max-width:58%;align-items:flex-start}
+}
+@media(min-width:720px){.home-poem-card{padding:22px 24px!important}.home-poem-text{font-size:19px}}
+
+
+/* Put the daily poem in the former welcome-banner position */
+.home-hero-poem{display:flex;flex-direction:column;align-items:stretch;gap:11px;text-align:start;padding:22px 24px!important;border:1px solid #e5d8f2!important;border-radius:24px!important;background:radial-gradient(circle at 92% 8%,rgba(255,255,255,.88),transparent 34%),linear-gradient(135deg,#f4edff 0%,#eee6fb 48%,#f9eff8 100%)!important;color:#654d7e!important;box-shadow:0 12px 32px rgba(126,94,158,.10)}
+.home-hero-poem .home-poem-heading{width:100%}
+.home-hero-poem .home-poem-heading h3{font-size:19px;color:#654d7e;margin:5px 0 0}
+.home-hero-poem .home-poem-kicker{color:#9b83b5}
+.home-hero-poem .home-poem-meta{color:#927ca8}
+.home-hero-poem .home-poem-text{color:#59466e;border-inline-start-color:#b79bd5}
+.home-hero-poem .home-poem-reflection{color:#756582}
+.home-hero-poem .home-poem-bottom{border-top-color:#dfd2ed}
+.home-hero-poem .home-poem-copy{background:#ffffffb8}
+.home-hero-poem .home-poem-flower{background:#ffffffa8}
+@media(max-width:560px){.home-hero-poem{padding:17px 15px!important;gap:9px}.home-hero-poem .home-poem-heading h3{font-size:16px}}
+
+
+/* Home refresh 1.0.22.0 — quiet, balanced white and lilac surfaces */
+.home-welcome-banner{display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden;padding:24px 26px!important;border:1px solid #e9def4!important;border-radius:23px!important;background:radial-gradient(circle at 90% 0%,rgba(255,255,255,.9),transparent 34%),linear-gradient(125deg,#f5efff 0%,#eee7fa 56%,#faf2fa 100%)!important;color:#655078!important;box-shadow:0 8px 24px rgba(113,87,143,.07)}
+.home-welcome-copy{position:relative;z-index:1}
+.home-welcome-kicker{display:block;margin-bottom:9px;color:#a18ab7;font-size:9px;letter-spacing:.13em;font-weight:800}
+.home-welcome-copy h2{margin:0;color:#654d7d;font-size:clamp(17px,3vw,22px);line-height:1.65;font-weight:800}
+.home-welcome-copy strong{display:inline-block;margin-top:8px;color:#9878b5;font-size:12px;font-weight:800}
+.home-welcome-banner>p{margin:0;padding-top:10px;border-top:1px solid rgba(177,151,199,.24);color:#887797;font-size:12px;line-height:1.9}
+.home-hero-poem{gap:13px;padding:19px 22px!important;border:1px solid #eee7f4!important;border-radius:21px!important;background:#fff!important;box-shadow:0 7px 22px rgba(102,78,127,.055)!important;color:#655477!important}
+.home-hero-poem .home-poem-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.home-hero-poem .home-poem-heading h3{margin:3px 0 0;color:#655078;font-size:16px}
+.home-hero-poem .home-poem-kicker{color:#a08bb5;font-size:9px}
+.home-hero-poem .home-poem-meta{margin-top:1px;color:#a18eaf;font-size:10px}
+.home-hero-poem .home-poem-text{margin:0;padding:8px 14px;border-inline-start:2px solid #d6c5e7;color:#574667;font-size:16px;line-height:2.05;white-space:pre-line}
+.home-hero-poem .home-poem-reflection{margin:0;color:#887a94;font-size:11px;line-height:1.95}
+.home-personal-toggle-inline{flex:0 0 auto;max-width:none!important;white-space:nowrap;padding:5px 8px;border-radius:999px;background:#f8f4fb;color:#8d79a0;font-size:10px}
+.home-personal-toggle-inline input{width:13px;height:13px}
+.home-poem-actions-clean{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:2px}
+.home-poem-actions-clean button{min-height:34px;padding:7px 11px;border-radius:11px;font-size:10px}
+.home-poem-actions-clean .home-poem-refresh{order:0;background:#9275b1;color:#fff;padding-inline:15px}
+.home-poem-actions-clean .home-poem-copy{order:1;background:#faf7fc;border-color:#eee6f4;color:#806b94}
+.home-poem-actions-clean .home-poem-save{order:2;background:#f5effa;border-color:#e9def2;color:#82699b}
+.home-hero-poem .home-poem-bottom{display:none}
+.home-hero-poem .home-personal-note{border:0;background:#faf7fc;padding:10px 12px}
+.home-dashboard{gap:13px}
+.home-dashboard .feature-card{border:1px solid #eee8f3;border-radius:19px;box-shadow:0 5px 18px rgba(102,78,127,.045);padding:17px;gap:12px;background:#fff}
+.home-mood-card{display:flex;flex-direction:column}
+.home-two-moods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:10px}
+.home-person-mood{height:100%;min-width:0;box-sizing:border-box;padding:12px;border-radius:14px;border:1px solid #f0e8f2}
+.home-person-line{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:6px;min-width:0;height:100%}
+.home-person-line>b{font-size:12px;line-height:1.5}
+.home-person-line>span{font-size:11px;line-height:1.65;overflow-wrap:anywhere;word-break:normal}
+.home-person-line>small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.9em;font-size:10px;line-height:1.55;overflow-wrap:anywhere}
+.home-mood-empty{display:block;min-height:2.9em;line-height:1.6}
+.home-mood-card>.soft-button{margin-top:2px}
+.home-memory-card,.home-dream-card{min-width:0;box-sizing:border-box}
+.home-dashboard .card-title{gap:9px;color:#675577;font-size:13px}
+@media(max-width:560px){
+ .home-welcome-banner{padding:19px 17px!important;gap:9px}
+ .home-welcome-copy h2{font-size:17px}
+ .home-welcome-banner>p{font-size:11px}
+ .home-hero-poem{padding:16px 14px!important;gap:11px}
+ .home-hero-poem .home-poem-heading h3{font-size:14px}
+ .home-hero-poem .home-poem-text{font-size:14px;line-height:1.95;padding-inline:10px}
+ .home-hero-poem .home-poem-reflection{font-size:10px}
+ .home-poem-actions-clean{gap:6px}
+ .home-poem-actions-clean button{padding:7px 9px;font-size:9px}
+ .home-two-moods{gap:7px}
+ .home-person-mood{padding:9px}
+ .home-person-line>span{font-size:10px}
+ .home-person-line>small{font-size:9px}
+}
+
+
+/* 1.0.23.0 — vivid welcome banner, stronger poem contrast and aligned actions */
+.home-welcome-banner{
+  border:1px solid rgba(255,255,255,.3)!important;
+  background:
+    radial-gradient(circle at 92% 8%,rgba(255,255,255,.22),transparent 31%),
+    radial-gradient(circle at 5% 100%,rgba(225,190,255,.2),transparent 38%),
+    linear-gradient(118deg,#6736a0 0%,#8750bb 48%,#b45ba9 100%)!important;
+  color:#fff!important;
+  box-shadow:0 12px 30px rgba(105,58,151,.23),inset 0 1px 0 rgba(255,255,255,.18)!important;
+}
+.home-welcome-kicker{color:rgba(255,255,255,.78)!important}
+.home-welcome-copy h2{color:#fff!important;text-shadow:0 1px 12px rgba(46,20,75,.13)}
+.home-welcome-copy strong{color:#fff!important;font-size:13px;text-shadow:0 1px 8px rgba(46,20,75,.12)}
+.home-welcome-banner>p{border-top-color:rgba(255,255,255,.27)!important;color:rgba(255,255,255,.94)!important}
+.home-hero-poem{
+  background:#fff!important;
+  border:1px solid #e9e1f0!important;
+  box-shadow:0 7px 22px rgba(76,48,103,.075)!important;
+}
+.home-hero-poem .home-poem-heading h3{color:#382746!important;font-weight:850}
+.home-hero-poem .home-poem-kicker{color:#8a6ca6!important}
+.home-hero-poem .home-poem-meta{color:#776887!important}
+.home-hero-poem .home-poem-text{
+  color:#352440!important;
+  border-inline-start-color:#9870bd!important;
+  font-weight:800;
+}
+.home-hero-poem .home-poem-reflection{color:#62586b!important}
+.home-hero-poem .home-personal-note{background:#faf8fc!important;border:1px solid #eee6f4!important}
+.home-hero-poem .home-personal-note small{color:#775b94!important}
+.home-hero-poem .home-personal-note strong{color:#453450!important}
+.home-hero-poem .home-personal-note p{color:#62586b!important}
+.home-personal-toggle-inline{
+  gap:6px!important;
+  padding:4px 8px!important;
+  border:1px solid #e9e0f1!important;
+  background:#faf8fc!important;
+  color:#655174!important;
+  font-size:10px!important;
+  line-height:1.35!important;
+}
+.home-personal-toggle-inline input{
+  width:13px!important;height:13px!important;margin:0!important;
+  accent-color:#8653b1;
+}
+.home-poem-actions-clean{
+  display:grid!important;
+  grid-template-columns:minmax(0,1.25fr) minmax(66px,.62fr) minmax(0,1.42fr);
+  align-items:stretch!important;
+  gap:8px!important;
+  width:100%;
+}
+.home-poem-actions-clean button{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:6px!important;
+  min-width:0!important;
+  min-height:40px!important;
+  height:40px!important;
+  padding:7px 10px!important;
+  border-radius:12px!important;
+  white-space:nowrap;
+  line-height:1.2!important;
+  font-size:11px!important;
+  font-weight:800!important;
+}
+.home-poem-actions-clean .home-poem-refresh{
+  background:linear-gradient(135deg,#7544a6,#9664bd)!important;
+  border:1px solid #7544a6!important;
+  color:#fff!important;
+  box-shadow:0 4px 10px rgba(117,68,166,.18);
+}
+.home-poem-actions-clean .home-poem-copy,
+.home-poem-actions-clean .home-poem-save{
+  background:#fff!important;
+  border:1px solid #d9c9e8!important;
+  color:#71518e!important;
+}
+.home-poem-actions-clean button:active{transform:translateY(1px)}
+@media(max-width:560px){
+  .home-welcome-banner{background:radial-gradient(circle at 92% 8%,rgba(255,255,255,.2),transparent 31%),linear-gradient(118deg,#6736a0 0%,#8750bb 48%,#b45ba9 100%)!important}
+  .home-poem-actions-clean{grid-template-columns:minmax(0,1.2fr) minmax(58px,.58fr) minmax(0,1.35fr);gap:5px!important}
+  .home-poem-actions-clean button{height:39px!important;min-height:39px!important;padding:6px 5px!important;font-size:9px!important;gap:4px!important}
+  .home-personal-toggle-inline{padding:4px 6px!important;font-size:9px!important}
+}
+@media(max-width:370px){
+  .home-poem-actions-clean{grid-template-columns:1.15fr .58fr 1.3fr}
+  .home-poem-actions-clean button{font-size:8px!important}
+}
+
+
+/* 1.0.24.0 — Hafez ghazal hero banner, styled like the shared-world reference */
+.home-hafiz-banner .home-welcome-copy h2.home-hafiz-verse{
+  max-width:100%;
+  margin:12px 0 4px;
+  color:#fff!important;
+  font-size:clamp(21px,4.2vw,31px);
+  line-height:1.9;
+  font-weight:750;
+  white-space:pre-line;
+  text-wrap:pretty;
+}
+.home-hafiz-banner .home-welcome-copy strong{
+  margin-top:16px;
+  color:#fff!important;
+  font-size:14px;
+}
+.home-hafiz-banner>p{color:rgba(255,255,255,.94)!important;font-size:12px}
+@media(max-width:560px){
+  .home-hafiz-banner .home-welcome-copy h2.home-hafiz-verse{
+    margin-top:8px;font-size:clamp(18px,5vw,24px);line-height:1.95;
+  }
+}
+
+
+/* 1.0.27.0 — combine the Hafez poem and interpretation in the pastel hero card */
+.home-fortune-card{
+  position:relative;
+  isolation:isolate;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:0;
+  overflow:hidden;
+  padding:25px 28px!important;
+  border:1px solid rgba(255,255,255,.28)!important;
+  border-radius:24px!important;
+  color:#fff!important;
+  background:radial-gradient(circle at 92% 7%,rgba(255,255,255,.22),transparent 32%),linear-gradient(118deg,#9b72cf 0%,#bd8bce 52%,#e9a8c8 100%)!important;
+  box-shadow:0 12px 30px rgba(105,58,151,.18),inset 0 1px 0 rgba(255,255,255,.2)!important;
+}
+.home-fortune-watermark{
+  position:absolute;z-index:-1;top:8px;right:18px;
+  color:rgba(255,255,255,.095);pointer-events:none;transform:rotate(12deg);
+}
+.home-fortune-topline{display:flex;align-items:center;justify-content:space-between;gap:14px;direction:rtl;min-height:28px}
+.home-fortune-heading{margin:0;color:#fff;font-size:19px;font-weight:850;text-align:start}
+.home-fortune-content{animation:homeFortuneFade .38s ease both;min-width:0}
+@keyframes homeFortuneFade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.home-fortune-poem{
+  margin-top:15px;max-height:220px;overflow-y:auto;padding-inline:2px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.3) transparent;color:#fff;font-size:clamp(18px,3.8vw,25px);
+  font-weight:760;line-height:2;white-space:pre-line;text-align:justify;text-align-last:center;
+  text-shadow:0 1px 10px rgba(55,25,78,.12);
+}
+.home-fortune-divider{
+  width:100%;height:1px;margin:17px 0 13px;
+  background:rgba(255,255,255,.34);
+}
+.home-fortune-reflection-label{
+  color:rgba(255,255,255,.9);font-size:12px;font-weight:850;text-align:start;
+}
+.home-fortune-reflection{
+  margin:7px 0 0;color:#fff!important;
+  font-size:12px;line-height:1.95;text-align:justify;text-align-last:start;
+}
+.home-fortune-signature{margin:0;color:rgba(255,255,255,.78);font-size:12px;font-weight:650;text-align:left;letter-spacing:.1px;white-space:nowrap}
+ .home-fortune-actions{
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px;
+}
+.home-fortune-actions button{
+  min-width:0;min-height:40px;padding:8px 11px;border-radius:13px;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  font-size:11px;font-weight:800;white-space:nowrap;
+  border:1px solid rgba(255,255,255,.52);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+.home-fortune-refresh{
+  color:#76519a;background:rgba(255,255,255,.94);
+  box-shadow:0 4px 12px rgba(75,38,108,.12);
+}
+.home-fortune-save{
+  color:#fff;background:rgba(255,255,255,.14);
+  border-color:rgba(255,255,255,.62)!important;
+}
+.home-fortune-actions button:active{transform:translateY(1px)}
+@media(max-width:560px){
+  .home-fortune-card{padding:21px 18px!important}
+  .home-fortune-topline{gap:8px}.home-fortune-heading{font-size:18px}.home-fortune-signature{font-size:10px}
+  .home-fortune-poem{font-size:clamp(17px,5vw,22px);line-height:1.9;max-height:190px}
+  .home-fortune-reflection{font-size:11px}
+  .home-fortune-actions{gap:7px}
+  .home-fortune-actions button{font-size:10px;padding:8px 7px}
+}
+
+
+/* 1.0.30.0 — focused letters page refinement */
+.shared-hub{padding-bottom:calc(132px + env(safe-area-inset-bottom))}
+.shared-hub>.account-back-link{margin:0 0 12px;padding:8px 11px;min-height:34px}
+.letters-hero{margin-bottom:14px}
+.letters-hero .eyebrow{display:inline-block;margin-bottom:5px;color:#9b79ad;font-size:10px;font-weight:800;letter-spacing:0}
+.letters-hero h3{margin:0 0 5px}
+.letters-hero p{max-width:560px}
+.letters-panel{padding:4px 0 20px}
+.letters-tabs{gap:9px;margin:14px 0 16px;padding:5px;background:#f3edf8;border:1px solid #ece3f2}
+.letters-tabs button{min-height:44px;border:1px solid transparent;background:#fff9fd;color:#88758f;opacity:.82;transition:background .18s ease,color .18s ease,box-shadow .18s ease,opacity .18s ease}
+.letters-tabs button.active{background:linear-gradient(120deg,#fff,#f9edf8);border-color:#dfcde9;color:#79508f;box-shadow:0 3px 10px #62407816;opacity:1;font-weight:800}
+.letter-compose{gap:14px;padding:17px}
+.letter-compose h5{margin-bottom:1px}
+.letter-compose input:not([type=file]),.letter-compose textarea{box-sizing:border-box;min-width:0;font:inherit;font-size:13px}
+.letter-compose textarea{min-height:138px;resize:vertical}
+.letter-date-label small{font-size:11px;line-height:1.8;color:#9b8aa2}
+.letter-photo-picker{min-height:44px}
+.letter-author-note{margin-top:1px}
+.letter-compose>.primary-button{width:100%;min-height:46px;margin-top:1px}
+.letter-collection{padding-bottom:8px}
+@media(max-width:600px){
+  .shared-hub{padding-bottom:calc(145px + env(safe-area-inset-bottom))}
+  .letters-hero{gap:11px;padding:15px}
+  .letters-tabs button{padding:11px 6px;font-size:12px}
+  .letter-compose{gap:13px;padding:14px}
+  .letter-compose textarea{min-height:145px}
+  .letter-photo-picker{width:100%;box-sizing:border-box}
+  .letter-photo-picker input{width:100%;max-width:100%}
+}
+.sync-pill.sync-ok{background:#e9f7ef;color:#2f9a5f}.sync-pill.sync-offline{background:#fdecee;color:#d0384d}.sync-pill.sync-pending,.sync-pill.sync-busy{background:#f1edff;color:#7f63c4}.sync-pill.sync-busy:disabled{opacity:1}.sync-spin{display:inline-flex;animation:sync-rotate 1s linear infinite}@keyframes sync-rotate{to{transform:rotate(360deg)}}@media(max-width:650px){.sync-pill .sync-label{display:none}}
+.onboarding-drive .oauth-field{text-align:start;margin-bottom:10px}.onboarding-actions{display:grid;gap:9px;margin-top:14px}.onboarding-actions .primary-button,.onboarding-actions .soft-button{width:100%;padding:12px}.manual-backup-text{min-height:70px;font-size:11px;margin:8px 0}
+.sync-pill.upload-now{background:#f4efff;color:#7f63c4;border:0;font-family:inherit;cursor:pointer;font-variant-numeric:tabular-nums}.sync-pill.upload-now:disabled{opacity:.6}.sync-pill.upload-now span{font-size:11px}@media(max-width:650px){.sync-pill.upload-now{font-size:11px;padding:7px 9px}}
+.sync-log-modal{max-height:88vh;overflow:auto;text-align:start}.sync-log-modal h2{text-align:center}.sync-log-modal h4{margin:16px 0 8px;font-size:13px}.sync-log-status{display:grid;gap:6px;font-size:12px}.sync-log-status div{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;background:#fbf9fd;border-radius:10px}.sync-log-status span{color:#8a7d99}.auto-upload-toggle{display:flex;align-items:center;gap:8px;font-size:12px;margin:12px 0 4px}.sync-log-list{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:260px;overflow:auto}.sync-log-list li{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:10px;background:#f2fbf6;font-size:11px}.sync-log-list li.fail{background:#fdeef0}.sync-log-list li b{font-size:13px}.sync-log-list li.ok b{color:#2f9a5f}.sync-log-list li.fail b{color:#d0384d}.sync-log-list strong,.sync-log-list small{display:block}.sync-log-list small{color:#6f6380;margin-top:2px;line-height:1.7}.sync-log-list li.empty{background:#fbf9fd;color:#8a7d99}
+
+
+/* Kimia — Pink Violet Bloom: canonical personal palette */
+:root{
+  color:#50364B;background:#FFF7FC;
+  --pink:#EB78B5;--purple:#A77BD5;--blue:#8BBCE9;
+  --ink:#50364B;--muted:#927D91;
+}
+body{
+  color:var(--ink);
+  background:radial-gradient(circle at 10% 0%,#FCEAF4 0,transparent 28rem),radial-gradient(circle at 100% 20%,#F1E8FA 0,transparent 26rem),#FFF7FC;
+}
+.brand-mark{background:linear-gradient(135deg,#D52C91,#A77BD5);box-shadow:0 7px 20px #D52C9140}
+.brand strong span{color:#A77BD5}
+.welcome-card{background:linear-gradient(115deg,#7045A5 0%,#D52C91 53%,#EB78B5 100%);box-shadow:0 18px 45px #D52C9138}
+.section-heading .eyebrow{color:#A77BD5}
+.icon-bubble{background:#FCE8F3;color:#D52C91}
+.icon-bubble.blue{background:#EAF5FC;color:#6399CF}
+.icon-bubble.lilac{background:#F1E8FA;color:#A77BD5}
+.soft-button{background:#FCEBF4;color:#A33D78}
+.primary-button{background:linear-gradient(110deg,#D52C91,#EB78B5)}
+.big-number{color:#A77BD5}
+.quote-card{background:linear-gradient(130deg,#FFF2E8,#FFF0F7)}
+.quote-card>span{color:#F0C66D}
+.quote-card p{color:#B64C5D}
+.quote-card small{color:#D95E9D}
+.calendar-month-nav{background:#F7ECF5}
+.calendar-month-nav strong{color:#7045A5}
+.calendar-day.selected{background:#F9EAF4;border-color:#D98ABD;box-shadow:0 3px 10px #D52C9122}
+.calendar-day.selected strong{color:#A33D78}
+.calendar-selected-date{background:linear-gradient(110deg,#F5EAF8,#FFF0F7)}
+.calendar-selected-date>strong{color:#7045A5}
+.event-dot{background:#FCE8F3;color:#D52C91}
+.calendar-events h4 span{background:#F4EAF7;color:#A77BD5}
+.music-icon{background:linear-gradient(135deg,#F7E9FA,#FCEAF2);color:#A77BD5}
+.memory-heart{color:#D98EAE}
+.album-tab.active{border-color:#DDA6C8;background:#FCEEF6;color:#A33D78}
+.nav-item.active{background:#FCEAF4;color:#D52C91}
+input:focus,textarea:focus{border-color:#C78AC0}
+html,body{transition:background-color .22s ease,color .22s ease}
+
+/* Mood update controls follow the owner card, not the viewer's active profile. */
+.personal-mood-card.kimia .person-dot{background:#D83E91}
+.personal-mood-card.ramin .person-dot{background:#63A9A0}
+.personal-mood-card.kimia .primary-button{background:linear-gradient(110deg,#D83E91,#A94BC0);color:#fff}
+.personal-mood-card.ramin .primary-button{background:linear-gradient(110deg,#398F9D,#69B58D);color:#fff}
+.personal-mood-card.kimia .mood-emoji-picker button.selected{border-color:#D83E91;background:#FCEAF4;box-shadow:0 0 0 2px #D83E9120}
+.personal-mood-card.ramin .mood-emoji-picker button.selected{border-color:#63A9A0;background:#EAF7F3;box-shadow:0 0 0 2px #63A9A020}
+.personal-mood-card.kimia .mood-note-label:focus-within{color:#B5367D}
+.personal-mood-card.kimia textarea:focus{border-color:#D83E91;box-shadow:0 0 0 3px #D83E9118}
+.personal-mood-card.ramin textarea:focus{border-color:#63A9A0;box-shadow:0 0 0 3px #63A9A018}
+
+/* Couple entertainment: playful lavender palette, no beige/yellow tint. */
+.couple-fun{background:linear-gradient(145deg,#FBF8FF,#F1EAF9)!important}
+.couple-fun .fun-hero{background:linear-gradient(115deg,#9875C4 0%,#B69AD9 55%,#D7B9E8 100%)!important;box-shadow:0 12px 28px #9875C42B}
+.couple-fun .fun-hero h3,.couple-fun .fun-hero p,.couple-fun .fun-hero .eyebrow{color:#fff!important}
+.couple-fun .fun-hero-icon{background:#fff;color:#865EAD;box-shadow:0 5px 16px #49305B24}
+.couple-fun .wheel-section,.couple-fun .dispute-section{background:#fff;border-color:#E3D6F0}
+.couple-fun .fun-section-title{color:#895EAF}
+.couple-fun .fun-section-title h4{color:#493957}
+.couple-fun .wheel-category-tabs button{background:#F5F0FA;border-color:#E3D6F0;color:#705487}
+.couple-fun .wheel-category-tabs button.active{background:#8965B3;border-color:#8965B3;color:#fff}
+.couple-fun .fun-main-tabs .quiz-tab.active{color:#A34D9B;background:#F8EFFE;border-color:#EAD8F5}
+.couple-fun .fun-main-tabs .wheel-tab.active{color:#7952A5;background:#F0E8F8;border-color:#DCC9ED}
+.couple-fun .fun-main-tabs .dispute-tab.active{color:#C04468;background:#FCECF2;border-color:#F2D1DE}
+.couple-fun .wheel-item-details{background:#FBF9FE;border-color:#E6DDF0}
+.couple-fun .wheel-spin-button{background:linear-gradient(110deg,#8965B3,#B18BD2);color:#fff}
+
+
+/* 1.0.48.0 — shared dispute area: lavender only, clear selected states and readable text. */
+.couple-fun .dispute-form{background:linear-gradient(145deg,#F8F3FC,#F1EAF8)!important;border:1px solid #DCCBEA!important}
+.couple-fun .dispute-form label,.couple-fun .dispute-opinions label{color:#59436D!important}
+.couple-fun .dispute-editors .kimia-opinion{background:#FCEAF4!important;border-color:#E9BBD5!important;color:#963D72!important}
+.couple-fun .dispute-editors .ramin-opinion{background:#F0EAF8!important;border-color:#D7C5E9!important;color:#674B88!important}
+.couple-fun .dispute-editors textarea{background:#fff!important;color:#40334D!important;border:1px solid #D8C6E7!important}
+.couple-fun .dispute-editors textarea::placeholder{color:#8B7B99!important;opacity:1}
+.couple-fun .dispute-card{background:#fff!important;border-color:#DCCBEA!important;color:#40334D!important}
+.couple-fun .dispute-card-head,.couple-fun .dispute-card-head strong{color:#493957!important}
+.couple-fun .dispute-card .kimia-opinion{background:#FCEAF4!important;border:1px solid #E9BBD5!important;color:#963D72!important;border-radius:11px;padding:9px 11px}
+.couple-fun .dispute-card .ramin-opinion{background:#F0EAF8!important;border:1px solid #D7C5E9!important;color:#674B88!important;border-radius:11px;padding:9px 11px}
+.couple-fun .dispute-card select{background:#F4EFF9!important;color:#493957!important;border:1px solid #CDB9E0!important}
+.couple-fun .dispute-card-actions .soft-button{background:#EDE3F7!important;color:#60427F!important;border:1px solid #D4C1E7!important}
+.couple-fun .dispute-delete{color:#A43D62!important}
+.couple-fun .fun-main-tabs button{color:#62536F!important}
+.couple-fun .fun-main-tabs button.active{font-weight:800!important;box-shadow:0 0 0 2px #A985CE33,0 4px 12px #49305B18!important}
+.couple-fun .fun-main-tabs .quiz-tab.active{background:#EDE3F7!important;color:#593779!important;border-color:#BFA5D9!important}
+.couple-fun .fun-main-tabs .wheel-tab.active{background:#E7DDF4!important;color:#553477!important;border-color:#B69AD5!important}
+.couple-fun .fun-main-tabs .dispute-tab.active{background:#F8E5EF!important;color:#8F315C!important;border-color:#DFAAC5!important}
+.couple-fun .wheel-category-tabs button.active{background:#704C98!important;border-color:#704C98!important;color:#fff!important}
+.couple-fun .quiz-pack.active,.couple-fun .quiz-options button.selected{background:#EEE5F7!important;border:1px solid #A985CE!important;color:#49345F!important;box-shadow:0 0 0 2px #A985CE35!important}
+.couple-fun .quiz-role-picker button.kimia-active,.couple-fun .quiz-role-picker button.ramin-active{background:#704C98!important;border-color:#704C98!important;color:#fff!important;box-shadow:0 0 0 2px #A985CE35!important}
+.couple-fun .quiz-save-answer,.couple-fun .quiz-compare-button{background:#704C98!important;color:#fff!important}
+.couple-fun :is(button,input,textarea,select):focus-visible{outline:3px solid #9876BE!important;outline-offset:2px}
+.couple-fun button:disabled{opacity:.58}
+
+
+/* 1.0.49.0 — readable selected controls and cool lavender dispute palette. */
+.couple-fun .dispute-section :is(.dispute-form,.dispute-card){background-color:#fff!important;color:#40334D!important;border-color:#DCCBEA!important}
+.couple-fun .dispute-form{background:linear-gradient(145deg,#F8F3FC,#F1EAF8)!important}
+.couple-fun .dispute-section :is(h1,h2,h3,h4,p,strong,label,span,small){color:#493957!important}
+.couple-fun .dispute-section .kimia-opinion{background:#FCEAF4!important;color:#963D72!important;border-color:#E9BBD5!important}
+.couple-fun .dispute-section .ramin-opinion{background:#F0EAF8!important;color:#674B88!important;border-color:#D7C5E9!important}
+.couple-fun .dispute-section :is(textarea,input,select){background:#fff!important;color:#40334D!important;border:1px solid #CDB9E0!important}
+.couple-fun .dispute-section :is(textarea,input,select)::placeholder{color:#8B7B99!important;opacity:1!important}
+.couple-fun .dispute-section button:is(.active,[aria-selected="true"],[aria-pressed="true"],.selected){background:#704C98!important;color:#fff!important;border-color:#704C98!important}
+
+
+/* 1.0.50.0 — stronger dispute readability and a larger lucky wheel. */
+.couple-fun .dispute-tab-panel {
+  padding: 18px !important;
+  border: 1px solid #DCCBEA !important;
+  border-radius: 20px !important;
+  background: linear-gradient(145deg,#FCFAFF 0%,#F6F0FB 100%) !important;
+  color: #40334D !important;
+}
+.couple-fun .dispute-tab-panel .fun-section-title {
+  padding: 4px 2px 14px !important;
+  border-bottom: 1px solid #E8DDF1 !important;
+  color: #8057A4 !important;
+}
+.couple-fun .dispute-tab-panel .fun-section-title h4 { color:#40334D !important;font-size:18px !important; }
+.couple-fun .dispute-tab-panel .fun-section-title p { color:#766783 !important;line-height:1.8 !important; }
+.couple-fun .dispute-tab-panel .dispute-form {
+  gap: 14px !important;
+  padding: 16px !important;
+  border: 1px solid #DDCDEB !important;
+  border-radius: 17px !important;
+  background: #F1EAF8 !important;
+}
+.couple-fun .dispute-tab-panel .dispute-form > label {
+  color:#493957 !important;
+  font-size:13px !important;
+  font-weight:800 !important;
+}
+.couple-fun .dispute-tab-panel .dispute-form input,
+.couple-fun .dispute-tab-panel .dispute-form textarea {
+  width:100% !important;
+  box-sizing:border-box !important;
+  background:#FFFFFF !important;
+  color:#33263F !important;
+  border:1.5px solid #CDB9DF !important;
+  border-radius:12px !important;
+  padding:12px 13px !important;
+  font-size:14px !important;
+  line-height:1.8 !important;
+}
+.couple-fun .dispute-tab-panel .dispute-form :is(input,textarea)::placeholder {
+  color:#93849F !important;
+  opacity:1 !important;
+}
+.couple-fun .dispute-tab-panel .dispute-editors {
+  gap:12px !important;
+  align-items:stretch !important;
+}
+.couple-fun .dispute-tab-panel .dispute-editors label {
+  min-width:0 !important;
+  padding:13px !important;
+  border-radius:15px !important;
+  border:1.5px solid transparent !important;
+  gap:9px !important;
+  font-size:13px !important;
+  font-weight:800 !important;
+}
+.couple-fun .dispute-tab-panel .dispute-editors .kimia-opinion {
+  background:linear-gradient(145deg,#FFF1F7,#FCE7F1) !important;
+  border-color:#E9B7D0 !important;
+  color:#963D72 !important;
+}
+.couple-fun .dispute-tab-panel .dispute-editors .ramin-opinion {
+  background:linear-gradient(145deg,#F5F0FC,#EDE5F7) !important;
+  border-color:#CDB9E3 !important;
+  color:#674B88 !important;
+}
+.couple-fun .dispute-tab-panel .dispute-editors label > span { color:inherit !important;font-size:13px !important; }
+.couple-fun .dispute-tab-panel .dispute-editors textarea {
+  min-height:112px !important;
+  background:rgba(255,255,255,.94) !important;
+  color:#33263F !important;
+  border:1.5px solid #D7C5E5 !important;
+  border-radius:11px !important;
+  padding:11px !important;
+  font-size:13px !important;
+  line-height:1.85 !important;
+}
+.couple-fun .dispute-tab-panel .dispute-editors textarea:focus,
+.couple-fun .dispute-tab-panel .dispute-form input:focus {
+  outline:none !important;
+  border-color:#9875BD !important;
+  box-shadow:0 0 0 3px #9875BD26 !important;
+}
+.couple-fun .dispute-tab-panel .dispute-form > .primary-button {
+  min-height:46px !important;
+  border:0 !important;
+  border-radius:13px !important;
+  background:linear-gradient(110deg,#79529F,#A17AC2) !important;
+  color:#FFFFFF !important;
+  font-weight:800 !important;
+  box-shadow:0 6px 16px #79529F2B !important;
+}
+.couple-fun .dispute-tab-panel .dispute-card {
+  padding:15px !important;
+  border:1px solid #DED1EA !important;
+  border-radius:16px !important;
+  background:#FFFFFF !important;
+  color:#40334D !important;
+  box-shadow:0 5px 16px #54316B0B !important;
+}
+.couple-fun .dispute-tab-panel .dispute-card-head { gap:10px !important;align-items:flex-start !important;color:#40334D !important; }
+.couple-fun .dispute-tab-panel .dispute-card-head strong { color:#40334D !important;font-size:14px !important;line-height:1.8 !important; }
+.couple-fun .dispute-tab-panel .dispute-card-head select {
+  flex:0 0 auto !important;
+  background:#F1EAF8 !important;
+  color:#563D70 !important;
+  border:1.5px solid #CDB9DF !important;
+  border-radius:10px !important;
+  font-weight:750 !important;
+}
+.couple-fun .dispute-tab-panel .dispute-card .dispute-opinions { gap:9px !important;margin-top:12px !important; }
+.couple-fun .dispute-tab-panel .dispute-card .kimia-opinion {
+  background:#FFF0F6 !important;
+  border:1px solid #E9B7D0 !important;
+  border-radius:12px !important;
+  padding:11px 12px !important;
+  color:#87345F !important;
+  line-height:1.9 !important;
+}
+.couple-fun .dispute-tab-panel .dispute-card .ramin-opinion {
+  background:#F2ECFA !important;
+  border:1px solid #D4C3E7 !important;
+  border-radius:12px !important;
+  padding:11px 12px !important;
+  color:#5E437E !important;
+  line-height:1.9 !important;
+}
+.couple-fun .dispute-tab-panel .dispute-card .kimia-opinion b { color:#87345F !important; }
+.couple-fun .dispute-tab-panel .dispute-card .ramin-opinion b { color:#5E437E !important; }
+.couple-fun .dispute-tab-panel .dispute-card-actions { gap:9px !important; }
+.couple-fun .dispute-tab-panel .dispute-card-actions .soft-button {
+  background:#EDE4F6 !important;
+  color:#563D70 !important;
+  border:1px solid #D4C3E7 !important;
+  border-radius:11px !important;
+  font-weight:750 !important;
+}
+.couple-fun .dispute-tab-panel .dispute-delete { color:#A43D62 !important;font-weight:750 !important; }
+
+/* Give the wheel enough room on phones and desktop; no mobile down-scaling. */
+.couple-fun .wheel-tab-panel .wheel-stage {
+  width:100% !important;
+  max-width:430px !important;
+  min-height:370px !important;
+  margin:20px auto 14px !important;
+  padding:28px 8px 12px !important;
+  display:flex !important;
+  justify-content:center !important;
+  align-items:center !important;
+  transform:none !important;
+}
+.couple-fun .wheel-tab-panel .lucky-wheel {
+  width:min(88vw,340px) !important;
+  max-width:100% !important;
+  border-width:8px !important;
+  box-shadow:0 10px 30px #54316B3B,0 0 0 5px #EDE4F6 !important;
+}
+.couple-fun .wheel-tab-panel .wheel-pointer {
+  top:0 !important;
+  font-size:32px !important;
+  z-index:3 !important;
+}
+.couple-fun .wheel-tab-panel .wheel-spin-button {
+  min-height:48px !important;
+  min-width:min(300px,92%) !important;
+  border-radius:14px !important;
+  background:linear-gradient(110deg,#79529F,#A17AC2) !important;
+  color:#FFFFFF !important;
+  font-size:14px !important;
+  font-weight:800 !important;
+  box-shadow:0 7px 18px #79529F30 !important;
+}
+@media(max-width:560px) {
+  .couple-fun .dispute-tab-panel { padding:13px !important; }
+  .couple-fun .dispute-tab-panel .dispute-editors { grid-template-columns:1fr !important; }
+  .couple-fun .dispute-tab-panel .dispute-card .dispute-opinions { grid-template-columns:1fr !important; }
+  .couple-fun .wheel-tab-panel .wheel-stage {
+    max-width:100% !important;
+    min-height:0 !important;
+    padding:30px 0 14px !important;
+    margin:14px auto 12px !important;
+    transform:none !important;
+  }
+  .couple-fun .wheel-tab-panel .lucky-wheel { width:min(88vw,340px) !important; }
+}
+
+
+/* Per-person mood identity: each mood keeps its owner's colours on either profile. */
+.home-person-mood.home-kimia{background:linear-gradient(145deg,#FFF1F7,#FBE4F0)!important;border:1px solid #EFC0D8!important;box-shadow:inset 3px 0 0 #D83E91,0 5px 14px #D83E9110!important}
+.home-person-mood.home-kimia .home-person-line>b,.home-person-mood.home-kimia .home-person-line>span{color:#A83270!important}
+.home-person-mood.home-kimia .home-person-line>small{color:#95617D!important}
+.home-person-mood.home-ramin{background:linear-gradient(145deg,#E7F7F1,#E5F2FA)!important;border:1px solid #B9DFD5!important;box-shadow:inset 3px 0 0 #398F9D,0 5px 14px #398F9D12!important}
+.home-person-mood.home-ramin .home-person-line>b,.home-person-mood.home-ramin .home-person-line>span{color:#286F79!important}
+.home-person-mood.home-ramin .home-person-line>small{color:#5E8586!important}
+.personal-mood-card.kimia{background:linear-gradient(145deg,#FFF4F9,#FCE8F2)!important;border:1.5px solid #EABBD3!important;box-shadow:0 10px 26px #D83E9118!important}
+.personal-mood-card.kimia .person-dot{background:#D83E91!important;box-shadow:0 0 0 4px #D83E9118}
+.personal-mood-card.kimia .personal-mood-head strong,.personal-mood-card.kimia .mood-current b{color:#A83270!important}
+.personal-mood-card.kimia .mood-note-label{color:#A83270!important}
+.personal-mood-card.kimia .mood-emoji-picker button.selected{border-color:#D83E91!important;background:#FCE1EF!important;outline:2px solid #D83E9120!important}
+.personal-mood-card.kimia .primary-button{background:linear-gradient(110deg,#D83E91,#A94BC0)!important;color:#fff!important}
+.personal-mood-card.kimia textarea:focus{border-color:#D83E91!important;box-shadow:0 0 0 3px #D83E9118!important}
+.personal-mood-card.ramin{background:linear-gradient(145deg,#E8F7F2,#E8F3FA)!important;border:1.5px solid #B5DDD2!important;box-shadow:0 10px 26px #398F9D18!important}
+.personal-mood-card.ramin .person-dot{background:#398F9D!important;box-shadow:0 0 0 4px #398F9D18}
+.personal-mood-card.ramin .personal-mood-head strong,.personal-mood-card.ramin .mood-current b{color:#286F79!important}
+.personal-mood-card.ramin .mood-note-label{color:#286F79!important}
+.personal-mood-card.ramin .mood-emoji-picker button.selected{border-color:#398F9D!important;background:#DDF2ED!important;outline:2px solid #398F9D20!important}
+.personal-mood-card.ramin .primary-button{background:linear-gradient(110deg,#287E88,#398F9D 55%,#69B58D)!important;color:#fff!important}
+.personal-mood-card.ramin textarea:focus{border-color:#398F9D!important;box-shadow:0 0 0 3px #398F9D20!important}
+.mood-history-row.kimia{background:#FFF4F9;border-radius:11px;border-bottom-color:#F0D3E2}
+.mood-history-row.kimia b{color:#A83270!important}
+.mood-history-row.ramin{background:#EFF8F5;border-radius:11px;border-bottom-color:#CFE8DF}
+.mood-history-row.ramin b{color:#286F79!important}
+.relationship-card{background:linear-gradient(145deg,#FBF7FF 0%,#F1E9FA 58%,#F8ECF5 100%)!important;border:1.5px solid #DCCBEA!important;box-shadow:0 10px 28px #8F70B31A!important}
+.relationship-card .relationship-heading{color:#8B68B1!important}
+.relationship-card .relationship-heading h3,.relationship-card .relationship-chart-head h4{color:#59416F!important}
+.relationship-card .relationship-heading p,.relationship-card .relationship-form label{color:#78668A!important}
+.relationship-card :is(input,textarea,select){background:#fff!important;color:#493957!important;border-color:#D5C3E6!important}
+.relationship-card :is(input,textarea,select):focus{border-color:#9875C4!important;box-shadow:0 0 0 3px #9875C420!important}
+.relationship-card .relationship-range{background:#E8DDF2!important}
+.relationship-card .relationship-range button{color:#73598B!important}
+.relationship-card .relationship-range button.active{background:#9875C4!important;color:#fff!important;box-shadow:0 2px 7px #704C9828!important}
+.relationship-card .relationship-chart{border-bottom-color:#DCCBEA!important}
+.relationship-card .relationship-chart button i{background:linear-gradient(#D69BCB,#9875C4)!important}
+.relationship-card .relationship-chart button.active i{background:linear-gradient(#C93659,#8154AD)!important;box-shadow:0 0 0 3px #EEDFF2!important}
+.relationship-card .relationship-detail{background:#fff!important;color:#59416F!important;border:1px solid #E5D9EF!important}
+.relationship-card .relationship-detail :is(small,p){color:#78668A!important}
+
+
+
+/* 1.0.53.0 — Ramin's dispute opinion uses his blue-teal personal identity. */
+.couple-fun .dispute-tab-panel .dispute-editors .ramin-opinion {
+  background:linear-gradient(145deg,#EAF6FB 0%,#E3F3F4 58%,#E4F2EF 100%) !important;
+  border-color:#A9D4DA !important;
+  color:#245F70 !important;
+}
+.couple-fun .dispute-tab-panel .dispute-editors .ramin-opinion > span,
+.couple-fun .dispute-tab-panel .dispute-editors .ramin-opinion strong { color:#245F70 !important; }
+.couple-fun .dispute-tab-panel .dispute-editors .ramin-opinion textarea {
+  background:#FFFFFF !important;color:#24464B !important;border-color:#B8D9DE !important;
+}
+.couple-fun .dispute-tab-panel .dispute-editors .ramin-opinion textarea:focus {
+  border-color:#398F9D !important;box-shadow:0 0 0 3px #398F9D20 !important;
+}
+.couple-fun .dispute-tab-panel .dispute-card .ramin-opinion {
+  background:linear-gradient(145deg,#EAF6FB 0%,#E3F3F4 58%,#E4F2EF 100%) !important;
+  border:1px solid #A9D4DA !important;color:#245F70 !important;
+}
+.couple-fun .dispute-tab-panel .dispute-card .ramin-opinion b,
+.couple-fun .dispute-tab-panel .dispute-card .ramin-opinion :is(span,p,small) { color:#245F70 !important; }
+
+
+/* 1.0.54.0 — Kimia Pink Bloom. */
+html.theme-kimia{--pink:#FF91C8;--purple:#D5AAF5;--blue:#A9C9FA;--ink:#493957;--muted:#88778F;color:#493957;background:#FFF7FC}
+html.theme-kimia body{color:#493957;background:radial-gradient(circle at 8% 0%,#FFE4F1 0,transparent 29rem),radial-gradient(circle at 100% 18%,#F0E7FF 0,transparent 27rem),#FFF7FC}
+html.theme-kimia .brand-mark{background:linear-gradient(135deg,#F05AA8,#D56BC5 52%,#B99AEF);box-shadow:0 7px 20px #D56BC540}
+html.theme-kimia .brand strong span,html.theme-kimia .section-heading .eyebrow,html.theme-kimia .setting-row strong{color:#B04D91}
+html.theme-kimia .welcome-card:not(.home-fortune-card){background:linear-gradient(115deg,#D83E91,#B65CC4 52%,#9D82DC);box-shadow:0 18px 45px #C45CA844}
+html.theme-kimia .feature-card,html.theme-kimia .content-card{border-color:#F0D8E8;box-shadow:0 8px 24px #A64E800D}
+html.theme-kimia .icon-bubble{background:#FFE8F3;color:#D83E91}html.theme-kimia .icon-bubble.blue{background:#EAF3FF;color:#659BD5}html.theme-kimia .icon-bubble.lilac{background:#F0E8FF;color:#9874CE}
+html.theme-kimia .primary-button{background:linear-gradient(110deg,#D83E91,#B65CC4 58%,#9277D0);color:#fff}
+html.theme-kimia .soft-button{background:#FCEAF4;color:#A83270;border:1px solid #F2CFE1}
+html.theme-kimia .text-button,html.theme-kimia .big-number{color:#B04D91}
+html.theme-kimia .nav-item.active{background:#FBE8F3;color:#A83270}html.theme-kimia .bottom-nav{border-color:#F0D8E8}
+html.theme-kimia :is(input,textarea,select):focus{border-color:#D96BA8;box-shadow:0 0 0 3px #D83E911A}
+html.theme-kimia .calendar-month-nav,html.theme-kimia .calendar-selected-date{background:linear-gradient(110deg,#FBEAF4,#F0E9FC)}
+html.theme-kimia .calendar-day.selected{background:#FBEAF4;border-color:#D99BC3}html.theme-kimia .calendar-day.selected strong{color:#A83270}
+html.theme-kimia .event-dot{background:#FFE8F3;color:#C43B83}
+html.theme-kimia .home-fortune-card{background:radial-gradient(circle at 92% 7%,rgba(255,255,255,.22),transparent 32%),linear-gradient(118deg,#FF91C8,#D5AAF5 52%,#78C7FF)!important;color:#fff!important;box-shadow:0 12px 30px rgba(105,58,151,.18),inset 0 1px 0 rgba(255,255,255,.2)!important}
+html.theme-kimia .home-fortune-card :is(h1,h2,h3,h4,p,span,small,strong){color:#fff!important}
+html.theme-kimia .home-fortune-card .home-fortune-refresh{color:#76519A!important;background:#fff!important}
+html.theme-kimia .home-fortune-card .home-fortune-save{color:#fff!important;background:rgba(255,255,255,.16)!important}
+html.theme-kimia .personal-mood-card.kimia{background:linear-gradient(145deg,#FFF1F7,#FBE4F0)!important;border:1.5px solid #EFC0D8!important;box-shadow:0 10px 26px #D83E9118!important}
+html.theme-kimia .personal-mood-card.kimia .person-dot{background:#D83E91!important}
+html.theme-kimia .personal-mood-card.kimia .primary-button{background:linear-gradient(110deg,#D83E91,#A94BC0)!important;color:#fff!important}
+html.theme-kimia .personal-mood-card.ramin{background:linear-gradient(145deg,#EAF6FB,#E4F2F7)!important;border-color:#B8D9E5!important}
+html.theme-kimia .personal-mood-card.ramin .person-dot{background:#55AEEB!important}
+html.theme-kimia .dispute-section .kimia-opinion{background:#FCEAF4!important;border-color:#EFC0D8!important;color:#963D72!important}
+html.theme-kimia .dispute-section .ramin-opinion{background:#EAF6FB!important;border-color:#B8D9E5!important;color:#245F70!important}
+html.theme-kimia,html.theme-kimia body,html.theme-kimia body *{transition:background-color .24s ease,color .24s ease,border-color .24s ease,box-shadow .24s ease}
+@media(prefers-reduced-motion:reduce){html.theme-kimia,html.theme-kimia body,html.theme-kimia body *{transition:none!important}}
+
+
+/* 1.0.60.0 — prevent horizontal overflow in the couple entertainment area on narrow screens. */
+.couple-fun{
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  overflow-x:clip;
+}
+.couple-fun,
+.couple-fun *{
+  box-sizing:border-box;
+  min-width:0;
+}
+.couple-fun > *,
+.couple-fun :is(.fun-hero,.fun-main-tabs,.wheel-section,.dispute-section,.couples-quiz,.quiz-pack-grid,.quiz-question,.quiz-options,.dispute-form,.dispute-editors,.wheel-item-editor){
+  max-width:100%;
+}
+.couple-fun .fun-hero{
+  flex-wrap:wrap;
+}
+.couple-fun .fun-hero > div{
+  flex:1 1 180px;
+  overflow-wrap:anywhere;
+}
+.couple-fun .fun-main-tabs button{
+  flex-wrap:wrap;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  line-height:1.5;
+  text-align:center;
+}
+.couple-fun :is(input,textarea,select,button){
+  max-width:100%;
+}
+@media(max-width:420px){
+  .couple-fun{padding:14px!important;gap:16px!important}
+  .couple-fun .fun-main-tabs{gap:4px;padding:5px}
+  .couple-fun .fun-main-tabs button{padding:9px 3px;font-size:10px;gap:4px}
+  .couple-fun .wheel-section,.couple-fun .dispute-section{padding:12px}
+  .couple-fun .wheel-stage{padding:8px 0}
+  .couple-fun .wheel-add-row{flex-wrap:wrap}
+  .couple-fun .wheel-add-row input{flex:1 1 150px}
+}
+
+
+/* 1.0.64.0 — mood picker labels, balanced 4-column layout and personal accent colors. */
+.mood-emoji-picker{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:8px!important;
+  align-items:stretch;
+}
+.mood-emoji-picker button{
+  min-width:0;
+  min-height:66px;
+  padding:7px 3px!important;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  border:1px solid #E2E8F0!important;
+  border-radius:13px!important;
+  background:#FFFFFF!important;
+  color:#475569;
+  line-height:1.35;
+  transition:background .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease;
+}
+.mood-emoji-picker button .mood-emoji{font-size:23px;line-height:1.15}
+.mood-emoji-picker button small{
+  display:block;
+  width:100%;
+  min-height:1.3em;
+  overflow-wrap:anywhere;
+  text-align:center;
+  font-size:9px;
+  line-height:1.35;
+  color:#64748B;
+}
+.mood-emoji-picker button.selected{transform:translateY(-1px)}
+html.theme-kimia .personal-mood-card.kimia{background:#FDF2F8!important;border:1px solid #FBCFE8!important}
+html.theme-kimia .personal-mood-card.kimia .person-dot{background:#EC4899!important}
+html.theme-kimia .personal-mood-card.kimia .mood-emoji-picker button.selected{border:1.5px solid #EC4899!important;background:#FDF2F8!important;box-shadow:0 0 0 3px rgba(236,72,153,.12)!important}
+html.theme-kimia .personal-mood-card.kimia .primary-button{background:linear-gradient(135deg,#EC4899 0%,#BE185D 60%,#9333EA 100%)!important;box-shadow:0 7px 18px rgba(236,72,153,.18)!important}
+@media(max-width:360px){.mood-emoji-picker{gap:6px!important}.mood-emoji-picker button{min-height:62px}.mood-emoji-picker button small{font-size:8px}}
+
+
+/* 1.0.65.0 — deterministic mood picker layout for both profiles. */
+.mood-emoji-picker{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:8px!important;
+  align-items:stretch!important;
+}
+.mood-emoji-picker button{
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:5px!important;min-width:0!important;width:100%!important;min-height:76px!important;
+  padding:7px 4px!important;border:1px solid #E8DEEB!important;border-radius:12px!important;
+  background:#FFFFFF!important;white-space:normal!important;overflow-wrap:anywhere!important;
+}
+.mood-emoji-picker button .mood-emoji{font-size:22px!important;line-height:1.2}
+.mood-emoji-picker button small{display:block!important;max-width:100%;font-size:10px!important;line-height:1.35!important;text-align:center!important}
+html.theme-kimia .personal-mood-card.kimia .mood-emoji-picker button.selected{
+  border:1.5px solid #EC4899!important;background:#FDF2F8!important;color:#BE185D!important;
+  box-shadow:0 0 0 3px rgba(236,72,153,.12)!important;outline:0!important;
+}
+@media(max-width:380px){.mood-emoji-picker{gap:5px!important}.mood-emoji-picker button{min-height:70px!important;padding:6px 2px!important}.mood-emoji-picker button small{font-size:9px!important}}
+
+/* Dual-calendar layout: compact controls, localized day numbers, and clear selected states. */
+.calendar-title-row{align-items:flex-start;gap:14px}.calendar-title-row>div:first-child{min-width:0}.calendar-mode-switch{display:inline-flex;gap:3px;margin-top:9px;padding:3px;border:1px solid #e4d9f0;border-radius:11px;background:#f6f1fb}.calendar-mode-switch button{border:0;border-radius:8px;padding:6px 13px;background:transparent;color:#756583;font:inherit;font-size:11px;font-weight:700;cursor:pointer}.calendar-mode-switch button.active{background:#174b78;color:#fff;box-shadow:0 2px 7px #174b7830}.calendar-month-nav strong{display:flex;flex-direction:column;gap:3px;min-width:135px}.calendar-month-primary{font-size:13px;color:#59436f;white-space:nowrap}.calendar-month-nav strong small{font-size:10px;font-weight:500;color:#9686a5;white-space:nowrap}.calendar-tabs-top{display:flex;flex-wrap:nowrap;gap:7px;overflow-x:auto;scrollbar-width:none;margin-top:13px;padding:2px 0 5px}.calendar-tabs-top::-webkit-scrollbar{display:none}.calendar-tabs-top button{flex:0 0 auto;min-height:36px;padding:7px 11px;border:1px solid #e8e1f0;border-radius:999px;background:#fff;color:#665b75;font-size:11px;white-space:nowrap}.calendar-tabs-top button svg{width:14px;height:14px}.calendar-tabs-top button.active,.calendar-tabs-top button[aria-selected="true"]{background:#174b78!important;border-color:#174b78!important;color:#fff!important}.calendar-tabs-top button.active span,.calendar-tabs-top button.active svg,.calendar-tabs-top button[aria-selected="true"] span,.calendar-tabs-top button[aria-selected="true"] svg{color:#fff!important}.calendar-weekdays[dir="rtl"]{direction:rtl}.calendar-weekdays[dir="ltr"]{direction:ltr}.calendar-day{padding-bottom:15px}.calendar-day .calendar-secondary-date{position:absolute;left:7px;bottom:6px;font-size:9px;line-height:1;color:#91839f}.calendar-day-dots{position:absolute;right:5px;bottom:5px;display:flex;gap:3px}.calendar-day-dots i{position:static!important;width:4px!important;height:4px!important}.calendar-day strong{margin-top:4px}.calendar-grid[dir="rtl"]{direction:rtl}.calendar-grid[dir="ltr"]{direction:ltr}.calendar-selected-date{margin-top:16px}.calendar-selected-date>div{display:grid;gap:5px}.calendar-selected-date>div span{font-size:11px;color:#786b89}
+@media(max-width:560px){.calendar-head{gap:10px}.calendar-title-row{width:100%;flex-wrap:wrap}.calendar-title-row>div:first-child{width:100%}.calendar-month-nav{width:100%;justify-content:space-between}.calendar-tabs-top{margin-top:10px}.calendar-tabs-top button{font-size:10px;padding:7px 9px}.calendar-day .calendar-secondary-date{left:4px;bottom:5px;font-size:8px}.calendar-day-dots{right:4px;bottom:5px}}
+
+/* Home recent-activity feed */
+.home-activity-card{margin:0 0 16px;padding:15px 16px;border:1px solid #e9e0f2;border-radius:18px;background:linear-gradient(135deg,#fff 0%,#fcf8ff 100%);box-shadow:0 7px 22px #6650800a}.home-activity-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.home-activity-heading>div{display:flex;align-items:center;gap:9px;min-width:0}.home-activity-icon{display:grid;place-items:center;flex:0 0 34px;height:34px;border-radius:11px;background:#f0eaff;color:#8e70bd}.home-activity-heading h3{margin:0;color:#554268;font-size:14px}.home-activity-heading p{margin:3px 0 0;color:#9a8ba6;font-size:10px}.home-activity-count{flex:0 0 auto;padding:5px 9px;border-radius:20px;background:#f3edf9;color:#8268a5;font-size:10px;font-weight:700}.home-activity-list{display:grid;gap:6px}.home-activity-item{display:flex;align-items:center;gap:6px;padding:7px 8px;border-radius:12px;background:#fff;border:1px solid #f0eaf4;transition:background .2s,border-color .2s}.home-activity-item.is-unread{background:#fbf7ff;border-color:#e5d9f2}.home-activity-open{display:flex;align-items:center;gap:9px;flex:1;min-width:0;padding:0;border:0;background:transparent;text-align:start;color:inherit}.home-activity-kind{display:grid;place-items:center;flex:0 0 31px;height:31px;border-radius:10px;background:#f7f0fb;font-size:16px}.home-activity-copy{display:grid;gap:3px;min-width:0;flex:1}.home-activity-copy strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#51445f;font-size:11px}.home-activity-copy small{color:#9a8da5;font-size:9px}.home-activity-open time{flex:0 0 auto;color:#a092ad;font-size:9px;white-space:nowrap}.home-activity-actions{display:flex;align-items:center;gap:2px}.home-activity-actions button{display:grid;place-items:center;width:27px;height:27px;padding:0;border:0;border-radius:8px;background:transparent;color:#9a8ca8}.home-activity-actions button:hover{background:#f0e8f6;color:#76569a}.home-activity-empty{display:flex;align-items:center;gap:9px;padding:13px 10px;border-radius:12px;background:#fff;color:#9b8da6;font-size:10px;line-height:1.8}.home-activity-empty svg{flex:0 0 auto;color:#c08eb3}.activity-target-highlight{outline:2px solid #b69bd8!important;box-shadow:0 0 0 5px #b69bd833!important;transition:box-shadow .2s}
+@media(max-width:420px){.home-activity-card{padding:13px 11px}.home-activity-open{gap:7px}.home-activity-open time{font-size:8px}.home-activity-actions button{width:24px;height:25px}}
+
+
+/* Mood history controls and automatic relationship mood engine — v1.0.68.0 */
+.mood-history-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}.mood-history-toolbar h4{margin:0 0 4px}.mood-history-toolbar>div:first-child small{color:#887b92;font-size:11px}.mood-history-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.mood-history-actions button{font-size:11px;padding:7px 10px}.mood-history-actions button:disabled{opacity:.45;cursor:not-allowed}.mood-history-row{align-items:center}.mood-history-row>div{flex:1;min-width:0}.mood-history-select{width:17px;height:17px;accent-color:#a34c91;flex:none}.mood-history-spacer{width:17px;flex:none}.mood-history-delete{flex:none}.relationship-period-tabs{display:flex;gap:4px;flex-wrap:wrap;margin:14px 0 8px}.relationship-period-tabs button{font-size:12px;padding:8px 13px}.relationship-period-summary{margin-top:12px}.relationship-period-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;color:#614875}.relationship-period-top>span{font-weight:800}.relationship-period-top small{font-size:10px;color:#81738e;max-width:70%;text-align:end}.relationship-joint-score{display:flex;align-items:center;gap:12px;margin:12px 0;padding:14px 16px;border-radius:16px;background:linear-gradient(120deg,#f7eafa,#eaf1ff);color:#604879}.relationship-joint-score>strong{font-size:30px;line-height:1}.relationship-joint-score>strong small{font-size:12px}.relationship-joint-score>span{font-size:12px;font-weight:700}.relationship-person-summaries{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.relationship-person-summary{padding:13px;border-radius:15px;background:#fff;border:1px solid #e8ddec;display:grid;gap:8px}.relationship-person-summary.kimia{border-color:#efc7db;background:#fff7fb}.relationship-person-summary.ramin{border-color:#c7deed;background:#f4faff}.relationship-person-name,.relationship-person-meta{display:flex;justify-content:space-between;align-items:center;gap:8px}.relationship-person-name b{font-size:13px}.relationship-person-name strong{font-size:16px;color:#5d4771}.relationship-score-track{height:8px;border-radius:10px;background:#ece7f0;overflow:hidden}.relationship-score-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#db75ae,#8e77c9)}.relationship-person-summary.ramin .relationship-score-track i{background:linear-gradient(90deg,#63aee1,#547fc5)}.relationship-person-meta,.relationship-trend{font-size:10px;color:#81758b}.relationship-trend{font-weight:700}.relationship-data-note{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:#fff4e9;color:#805c3a;font-size:11px;line-height:1.8}.relationship-engine .relationship-heading{margin-bottom:4px}
+@media(max-width:620px){.mood-history-toolbar{align-items:flex-start}.mood-history-actions{width:100%}.mood-history-actions button{flex:1}.relationship-person-summaries{grid-template-columns:1fr}.relationship-period-top{display:grid}.relationship-period-top small{max-width:none;text-align:start}.relationship-period-tabs button{flex:1;padding:8px 7px}}
+
+
+/* Mood page hierarchy, trend chart and compact history — v1.0.69.0 */
+.mood-top-grid{align-items:stretch;margin-top:14px}.mood-top-grid .personal-mood-card{align-content:start}.mood-partner-card{min-height:210px;grid-template-rows:auto 1fr auto}.mood-partner-card .mood-current{align-self:center;padding:10px 0}.partner-mood-status{font-size:11px;color:#7b7185;border-top:1px solid #e9e0ec;padding-top:9px}.partner-checked-today{color:#398F76;font-weight:700}.mood-today-cta{display:flex!important;align-items:center;justify-content:center;gap:7px}.mood-empty-hint{font-size:10px;text-align:center;color:#8a7e91}.relationship-trend-panel{margin-top:16px;padding:13px 14px;border-radius:16px;background:#ffffffb8;border:1px solid #e4d9ed}.relationship-trend-title{display:flex;justify-content:space-between;gap:8px;align-items:center;color:#59416F;margin-bottom:8px}.relationship-trend-title small{font-size:10px;color:#867990}.mood-trend-wrap{width:100%;min-width:0}.mood-trend-legend{display:flex;align-items:center;gap:13px;flex-wrap:wrap;font-size:10px;color:#665872}.mood-trend-legend span{display:flex;align-items:center;gap:5px}.mood-trend-legend i{display:inline-block;width:18px;height:3px;border-radius:5px}.mood-trend-legend .kimia-line{background:#D83E91}.mood-trend-legend .ramin-line{background:#398F9D}.mood-trend-legend small{margin-inline-start:auto;color:#8d8298}.mood-trend-svg{display:block;width:100%;height:auto;max-height:190px;overflow:visible;margin-top:5px}.mood-trend-axis{display:flex;justify-content:space-between;gap:2px;margin-inline-start:20px;color:#8d8298;font-size:9px}.mood-trend-empty{padding:20px 8px;text-align:center;color:#8a7e91;font-size:11px}.mood-history-compact{margin:18px 0 2px;padding:14px;border:1px solid #eadfed;border-radius:18px;background:#fffafd}.mood-history-compact .mood-history-toolbar{margin-bottom:9px}.mood-history-toggle{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;border:1px solid #eadfed;border-radius:12px;background:#fff;padding:9px;margin-top:10px;color:#79538d;font-size:12px;font-weight:700}.mood-history-compact .mood-history-row{margin:4px 0}.mood-history-compact .mood-history-row>div{overflow:hidden}.mood-history-compact .mood-history-row small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mood-history-compact .mood-history-actions{flex-wrap:wrap}.mood-history-compact .mood-history-actions button{font-size:10px}
+@media(max-width:620px){.mood-top-grid{grid-template-columns:1fr}.mood-partner-card{min-height:0}.mood-trend-legend{gap:9px}.mood-trend-legend small{width:100%;margin:0}.relationship-trend-panel{padding:10px 8px}.mood-history-compact{padding:10px}.mood-history-compact .mood-history-toolbar{gap:8px}.mood-history-compact .mood-history-actions{width:100%}.mood-history-compact .mood-history-actions button{flex:1}}
+
+
+/* 1.0.70.0 — focused relationship summary and three-view mood dashboard */
+.home-relationship-summary{margin:0 0 16px;padding:16px 18px;border:1px solid rgba(156,125,193,.22);border-radius:20px;background:linear-gradient(125deg,rgba(255,255,255,.96),rgba(248,243,255,.94));box-shadow:0 8px 24px rgba(90,62,120,.07)}
+.home-relationship-top{display:flex;align-items:center;gap:11px}
+.home-relationship-icon{width:38px;height:38px;display:grid;place-items:center;flex:0 0 auto;border-radius:13px;background:linear-gradient(135deg,#f7d8eb,#e7ddfb);color:#a33b83}
+.home-relationship-top h3{margin:0;font-size:15px;font-weight:850;color:#49365e}
+.home-relationship-top p{margin:3px 0 0;font-size:12px;line-height:1.7;color:#766984}
+.home-relationship-score{margin-inline-start:auto;color:#7c4da3;font-size:22px;font-weight:900;white-space:nowrap}
+.home-relationship-score small{font-size:10px;margin-inline-start:2px}
+.home-relationship-people{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px}
+.home-relationship-person{min-width:0;display:flex;flex-direction:column;gap:4px;padding:10px 11px;border-radius:13px;background:#fff;border:1px solid #eee7f4}
+.home-relationship-person b{font-size:11px}
+.home-relationship-person span{font-size:12px;font-weight:750;color:#493d55;overflow-wrap:anywhere}
+.home-relationship-person small{font-size:10px;color:#8b8194}
+.home-relationship-person.kimia b{color:#c13d87}.home-relationship-person.ramin b{color:#287e99}
+.home-relationship-link{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:12px;padding:10px 12px;border:0;border-radius:12px;background:linear-gradient(100deg,#8e68bd,#d36ca7);color:#fff;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.home-activity-mark-all{margin-inline-start:auto;border:0;background:transparent;color:#8756a8;font:inherit;font-size:11px;font-weight:800;cursor:pointer}
+.home-activity-heading{flex-wrap:wrap}
+.mood-main-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:5px;margin:4px 0 17px;border-radius:15px;background:rgba(133,108,160,.10)}
+.mood-main-tabs button{min-width:0;padding:11px 5px;border:0;border-radius:11px;background:transparent;color:#665875;font:inherit;font-size:12px;font-weight:800;line-height:1.5;cursor:pointer;transition:background .18s,color .18s,box-shadow .18s}
+.mood-main-tabs button.active{background:linear-gradient(120deg,#865bb4,#c34d91);color:#fff;box-shadow:0 4px 12px rgba(126,74,155,.22)}
+.theme-ramin .mood-main-tabs button.active,.profile-ramin .mood-main-tabs button.active{background:linear-gradient(120deg,#287f9d,#5c9fbc)}
+.mood-tab-panel{animation:moodPanelIn .18s ease-out}
+@keyframes moodPanelIn{from{opacity:.6;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.mood-tab-panel .mood-history{margin-top:16px}
+.mood-tab-panel .personal-mood-grid{grid-template-columns:minmax(0,1fr)}
+.mood-tab-panel .personal-mood-card{max-width:none}
+@media(max-width:420px){.home-relationship-summary{padding:13px}.home-relationship-people{gap:7px}.home-relationship-person{padding:9px}.mood-main-tabs{gap:4px}.mood-main-tabs button{font-size:11px;padding:10px 2px}}
+
+
+/* 1.0.72.0 — consistent, high-contrast mood stickers across picker, current mood and history. */
+.mood-emoji-picker button .mood-sticker,.mood-current .mood-sticker,.mood-history-row .mood-sticker{display:inline-flex;align-items:center;justify-content:center;flex:none;width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#F7EAF3,#EDEBFA);border:1px solid #E9D9EB;box-shadow:inset 0 1px 0 #ffffffb8;font-family:system-ui,sans-serif;font-size:21px;line-height:1;}
+.mood-emoji-picker button .mood-sticker{width:40px;height:40px;border-radius:13px;font-size:22px;}
+.mood-current .mood-sticker-current{width:48px;height:48px;border-radius:15px;font-size:26px;}
+.mood-history-row .mood-sticker-history{width:34px;height:34px;border-radius:11px;font-size:19px;}
+.personal-mood-card.kimia .mood-sticker{background:linear-gradient(145deg,#FCE7F3,#F2E9FF);border-color:#F3C9DF;}
+.personal-mood-card.ramin .mood-sticker{background:linear-gradient(145deg,#E4F4F7,#E5EDFF);border-color:#C8E3EA;}
+.mood-emoji-picker button.selected .mood-sticker{box-shadow:0 0 0 2px currentColor,0 2px 7px #60406018;}
+.mood-history-row.kimia .mood-sticker-history{background:linear-gradient(145deg,#FCE7F3,#F2E9FF);border-color:#F3C9DF;}
+.mood-history-row.ramin .mood-sticker-history{background:linear-gradient(145deg,#E4F4F7,#E5EDFF);border-color:#C8E3EA;}
+@media(max-width:380px){.mood-emoji-picker button .mood-sticker{width:36px;height:36px;font-size:20px}.mood-current .mood-sticker-current{width:44px;height:44px}}
+
+
+/* 1.0.73.0 — clear ownership and deletion affordances in mood history. */
+.mood-history-compact .mood-history-actions .mood-delete-selected:not(:disabled){background:linear-gradient(110deg,#9D70C8,#C16C9D)!important;color:#fff!important;border:1px solid #9867B8!important;font-weight:750;box-shadow:0 3px 9px #9D70C82b;}
+.mood-history-compact .mood-history-actions .mood-clear-all:not(:disabled){background:#FFF0F1!important;color:#B33E55!important;border:1px solid #EAB7C0!important;padding-inline:11px;}
+.mood-history-compact .mood-history-actions button:disabled{opacity:1!important;cursor:not-allowed!important;background:#F0EDF2!important;color:#A39AAA!important;border:1px solid #E2DDE5!important;box-shadow:none!important;}
+.mood-partner-history .mood-owner-tag{display:inline-flex;width:max-content;max-width:100%;align-items:center;padding:3px 7px;border-radius:8px;font-size:9px;font-weight:750;line-height:1.5;white-space:normal;}
+.mood-partner-history .mood-owner-tag.kimia{background:#FCEAF4;color:#A83270;}
+.mood-partner-history .mood-owner-tag.ramin{background:#E7F3F8;color:#286F86;}
+.mood-partner-history .mood-history-row>div{gap:4px;}
+
+
+/* 1.0.74.0 — work schedule time-zone clarity and quick entry. */
+.work-event-form .work-time-human{display:block;margin-top:-2px;color:#805b27;font-size:10px;font-weight:750;text-align:center;}
+.work-event-form .work-timezone-note{display:block;padding:8px 10px;border-radius:10px;background:#fff4dc;color:#805018;font-size:10px;line-height:1.7;}
+.work-event-form .work-timezone-note b{color:#633b08;}
+.work-quick-chips{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 -2px;}
+.work-quick-chips button{border:1px solid #d9b16f;border-radius:999px;padding:7px 11px;background:#fffaf0;color:#75440d;font:inherit;font-size:10px;font-weight:750;}
+.work-quick-chips button:focus-visible{outline:2px solid #9b5b0c;outline-offset:2px;}
+.work-event-form .work-save-button:not(:disabled){background:#98500a!important;border-color:#98500a!important;color:#fff!important;box-shadow:0 3px 10px #98500a38;}
+.work-event-form .work-save-button:disabled{background:#d8d1c8!important;border-color:#c8bfb3!important;color:#fff!important;opacity:1;}
+.work-event-item .work-counterpart-time{color:#87612c;font-weight:700;}
+.work-event-item .work-event-zone{color:#95816a;font-size:9px;}
+.work-event-item>div{display:grid;gap:3px;}
+@media(max-width:420px){.work-quick-chips{gap:5px}.work-quick-chips button{padding:6px 9px;font-size:9px}}
+
+/* v1.0.77.0 — grouped, borderless mood selector */
+.mood-categories{display:grid;gap:15px;margin:15px 0 18px}
+.mood-category{min-width:0}
+.mood-category>h4{margin:0 0 8px!important;padding:0 2px;color:var(--ink,#51465f);font-size:12px!important;font-weight:750;line-height:1.7}
+.mood-category-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px!important}
+.mood-category-grid button{min-width:0;min-height:82px!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:6px!important;padding:8px 4px!important;border:0!important;outline:0!important;border-radius:15px!important;background:transparent!important;box-shadow:none!important;color:var(--ink,#51465f);transition:background .18s ease,box-shadow .18s ease,transform .18s ease}
+.mood-category-grid button:hover{background:#f7f1f8!important}
+.mood-category-grid button.selected{border:0!important;outline:0!important;transform:translateY(-1px);background:linear-gradient(145deg,#fbeaf3,#f0eafd)!important;box-shadow:0 5px 16px rgba(160,112,160,.13)!important}
+.personal-mood-card.kimia .mood-category-grid button.selected{background:linear-gradient(145deg,#fce5f0,#f6eaf6)!important;box-shadow:0 5px 16px rgba(216,62,145,.14)!important}
+.personal-mood-card.ramin .mood-category-grid button.selected{background:linear-gradient(145deg,#e7f2fc,#edf0fb)!important;box-shadow:0 5px 16px rgba(76,145,190,.15)!important}
+.mood-category-grid button .mood-sticker{border:0!important;box-shadow:none!important;background:transparent!important;width:38px;height:38px;font-size:24px!important}
+.mood-category-grid button small{display:block!important;max-width:100%;font-size:10px!important;line-height:1.45!important;text-align:center;overflow-wrap:anywhere}
+@media(max-width:620px){.mood-category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:380px){.mood-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mood-category-grid button{min-height:76px!important}}
+
+
+/* v1.0.79.0 — consistent four-column mood picker with soft theme selection */
+.mood-category-grid{
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  column-gap:6px!important;row-gap:7px!important;
+}
+.mood-category-grid button{
+  min-width:0!important;min-height:76px!important;
+  padding:7px 3px!important;gap:5px!important;
+  border:1px solid transparent!important;border-radius:16px!important;
+  background:rgba(255,255,255,.42)!important;
+  box-shadow:0 1px 5px rgba(75,55,95,.035)!important;
+}
+.mood-category-grid button:hover{
+  background:rgba(255,255,255,.78)!important;
+  box-shadow:0 3px 10px rgba(75,55,95,.07)!important;
+}
+.personal-mood-card.kimia .mood-category-grid button.selected,
+html.theme-kimia .personal-mood-card.kimia .mood-category-grid button.selected{
+  border-color:transparent!important;outline:0!important;
+  background:linear-gradient(145deg,#FCE7F3,#F2EAFE)!important;
+  color:#9F356F!important;
+  box-shadow:0 4px 13px rgba(216,62,145,.13),inset 0 0 0 1px rgba(216,62,145,.09)!important;
+}
+.personal-mood-card.ramin .mood-category-grid button.selected,
+html.theme-kimia .personal-mood-card.ramin .mood-category-grid button.selected{
+  border-color:transparent!important;outline:0!important;
+  background:linear-gradient(145deg,#E5F2FF,#EEF0FF)!important;
+  color:#356D9D!important;
+  box-shadow:0 4px 13px rgba(66,137,194,.14),inset 0 0 0 1px rgba(66,137,194,.10)!important;
+}
+.mood-category-grid button .mood-sticker{
+  display:grid!important;place-items:center;width:34px!important;height:34px!important;
+  border:0!important;border-radius:11px!important;background:transparent!important;
+  font-size:23px!important;line-height:1!important;
+}
+.mood-category-grid button small{
+  font-size:clamp(8px,2.35vw,10px)!important;line-height:1.4!important;
+  font-weight:600;word-break:normal;overflow-wrap:anywhere;
+}
+@media(max-width:620px){
+  .mood-category-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
+  .mood-category-grid button{min-height:72px!important;padding:6px 2px!important;border-radius:14px!important}
+  .mood-category-grid button .mood-sticker{width:30px!important;height:30px!important;font-size:21px!important}
+  .mood-category-grid button small{font-size:8.5px!important}
+}
+@media(max-width:380px){
+  .mood-category-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important}
+  .mood-category-grid button{min-height:68px!important;padding:5px 1px!important}
+  .mood-category-grid button .mood-sticker{font-size:19px!important}
+  .mood-category-grid button small{font-size:8px!important}
+}
+
+
+/* v1.0.81.0 — one continuous, balanced four-column mood grid */
+.mood-category-grid{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  grid-auto-flow:row;align-items:stretch;gap:7px!important;margin:15px 0 18px;
+}
+.mood-category-grid button{
+  min-width:0!important;min-height:76px!important;padding:7px 3px!important;
+  display:flex!important;flex-direction:column;align-items:center;justify-content:center;
+  gap:5px!important;border:1px solid transparent!important;border-radius:15px!important;
+  outline:0!important;background:rgba(255,255,255,.38)!important;
+  box-shadow:none!important;color:var(--ink,#51465f);
+  transition:background .18s ease,box-shadow .18s ease,transform .18s ease;
+}
+.mood-category-grid button:hover{background:rgba(255,255,255,.72)!important;box-shadow:0 2px 9px rgba(75,55,95,.055)!important}
+.mood-category-grid button.selected{transform:translateY(-1px);border-color:transparent!important;outline:0!important}
+.personal-mood-card.kimia .mood-category-grid button.selected,
+html.theme-kimia .personal-mood-card.kimia .mood-category-grid button.selected{
+  background:linear-gradient(145deg,#FCE7F3,#F2EAFE)!important;color:#9F356F!important;
+  box-shadow:0 3px 11px rgba(216,62,145,.12),inset 0 0 0 1px rgba(216,62,145,.07)!important;
+}
+.personal-mood-card.ramin .mood-category-grid button.selected,
+html.theme-kimia .personal-mood-card.ramin .mood-category-grid button.selected{
+  background:linear-gradient(145deg,#E5F2FF,#EEF0FF)!important;color:#356D9D!important;
+  box-shadow:0 3px 11px rgba(66,137,194,.12),inset 0 0 0 1px rgba(66,137,194,.07)!important;
+}
+.mood-category-grid button .mood-sticker{
+  display:grid!important;place-items:center;width:34px!important;height:34px!important;
+  border:0!important;border-radius:10px!important;background:transparent!important;
+  box-shadow:none!important;font-size:23px!important;line-height:1!important;
+}
+.mood-category-grid button small{
+  display:block!important;max-width:100%;font-size:clamp(8px,2.35vw,10px)!important;
+  line-height:1.4!important;font-weight:600;text-align:center;overflow-wrap:anywhere;
+}
+@media(max-width:620px){.mood-category-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important}.mood-category-grid button{min-height:70px!important;padding:5px 2px!important;border-radius:13px!important}.mood-category-grid button .mood-sticker{width:30px!important;height:30px!important;font-size:21px!important}.mood-category-grid button small{font-size:8.5px!important}}
+@media(max-width:380px){.mood-category-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important}.mood-category-grid button{min-height:66px!important;padding:4px 1px!important}.mood-category-grid button .mood-sticker{font-size:19px!important}.mood-category-grid button small{font-size:8px!important}}
+
+
+/* v1.0.82.0 — exactly 16 personal moods, one uninterrupted 4×4 grid, soft theme halo. */
+.mood-category-grid{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  grid-auto-flow:row;align-items:stretch;gap:6px!important;margin:15px 0 18px;
+}
+.mood-category-grid button{
+  min-width:0!important;min-height:74px!important;padding:6px 2px!important;
+  display:flex!important;flex-direction:column;align-items:center;justify-content:center;
+  gap:5px!important;border:0!important;outline:0!important;border-radius:14px!important;
+  background:transparent!important;box-shadow:none!important;color:var(--ink,#51465f);
+  transition:background .18s ease,box-shadow .18s ease,transform .18s ease;
+}
+.mood-category-grid button:hover{background:rgba(255,255,255,.48)!important;box-shadow:none!important}
+.mood-category-grid button.selected{
+  border:0!important;outline:0!important;transform:translateY(-1px);
+}
+.personal-mood-card.kimia .mood-category-grid button.selected,
+html.theme-kimia .personal-mood-card.kimia .mood-category-grid button.selected{
+  background:rgba(248,220,235,.52)!important;color:#963866!important;
+  box-shadow:0 0 0 1px rgba(216,62,145,.035),0 0 17px 5px rgba(216,62,145,.14)!important;
+}
+.personal-mood-card.ramin .mood-category-grid button.selected,
+html.theme-kimia .personal-mood-card.ramin .mood-category-grid button.selected{
+  background:rgba(218,235,251,.55)!important;color:#356D9D!important;
+  box-shadow:0 0 0 1px rgba(66,137,194,.035),0 0 17px 5px rgba(66,137,194,.15)!important;
+}
+.mood-category-grid button .mood-sticker{
+  display:grid!important;place-items:center;width:34px!important;height:34px!important;
+  border:0!important;border-radius:10px!important;background:transparent!important;
+  box-shadow:none!important;font-size:23px!important;line-height:1!important;
+}
+.mood-category-grid button small{
+  display:block!important;max-width:100%;font-size:clamp(8px,2.35vw,10px)!important;
+  line-height:1.4!important;font-weight:600;text-align:center;overflow-wrap:anywhere;
+}
+@media(max-width:620px){
+  .mood-category-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important}
+  .mood-category-grid button{min-height:70px!important;padding:5px 2px!important}
+  .mood-category-grid button .mood-sticker{width:30px!important;height:30px!important;font-size:21px!important}
+  .mood-category-grid button small{font-size:8.5px!important}
+}
+@media(max-width:380px){
+  .mood-category-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important}
+  .mood-category-grid button{min-height:66px!important;padding:4px 1px!important}
+  .mood-category-grid button .mood-sticker{font-size:19px!important}
+  .mood-category-grid button small{font-size:8px!important}
+}
+
+
+/* v1.0.83.0 — precise 4×4 mood picker and instant save feedback */
+.mood-category-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-flow:row!important;gap:5px!important;width:100%;min-width:0;margin:14px 0 16px}
+.mood-category-grid button{min-width:0!important;min-height:68px!important;padding:5px 2px!important;border:0!important;outline:0!important;border-radius:13px!important;background:transparent!important;box-shadow:none!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px!important}
+.mood-category-grid button:hover{background:rgba(255,255,255,.42)!important;box-shadow:none!important}
+.mood-category-grid button.selected{border:0!important;outline:0!important;transform:translateY(-1px);}
+.personal-mood-card.kimia .mood-category-grid button.selected{background:rgba(248,220,235,.52)!important;color:#963866!important;box-shadow:0 0 17px 5px rgba(216,62,145,.14)!important}
+.personal-mood-card.ramin .mood-category-grid button.selected{background:rgba(218,235,251,.55)!important;color:#356D9D!important;box-shadow:0 0 17px 5px rgba(66,137,194,.15)!important}
+.mood-category-grid button .mood-sticker{display:grid!important;place-items:center;width:32px!important;height:32px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;font-family:system-ui,sans-serif;font-size:23px!important;line-height:1!important}
+.mood-category-grid button small{display:block!important;max-width:100%;font-size:clamp(8px,2.35vw,10px)!important;line-height:1.35!important;font-weight:600;text-align:center;overflow-wrap:anywhere}
+.mood-saved-feedback{margin:0;padding:8px 10px;border-radius:11px;background:rgba(255,255,255,.58);color:#6d5574;font-size:11px;text-align:center}
+@media(max-width:620px){.mood-category-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important}.mood-category-grid button{min-height:65px!important;padding:4px 1px!important}.mood-category-grid button .mood-sticker{width:29px!important;height:29px!important;font-size:21px!important}.mood-category-grid button small{font-size:8.5px!important}}
+@media(max-width:380px){.mood-category-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:3px!important}.mood-category-grid button{min-height:62px!important;padding:3px 1px!important}.mood-category-grid button .mood-sticker{font-size:19px!important}.mood-category-grid button small{font-size:7.8px!important}}
+
+/* Calendar reading order: date references, weekdays, month grid, then occasions and entry forms. */
+.calendar-card{display:flex;flex-direction:column}
+.calendar-card>.calendar-head{order:0}
+.calendar-card>.calendar-selected-date{order:1;margin-top:12px}
+.calendar-card>.calendar-weekdays{order:2;margin-top:16px}
+.calendar-card>.calendar-grid{order:3}
+.calendar-card>.calendar-legend{order:4}
+.calendar-card>.calendar-tab-panel{order:5;padding-top:8px}
+.calendar-date-references{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px!important;margin-top:10px}
+.calendar-date-references span{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:10px!important;line-height:1.6}
+.calendar-date-references b{font-size:9px;color:#927ba7}
+.calendar-tabs-top{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px!important;width:100%;overflow:visible!important;scrollbar-width:none;margin:12px 0 0!important;padding:5px!important}
+.calendar-tabs-top button{display:flex;flex-direction:row!important;align-items:center;justify-content:center;gap:6px!important;min-width:0;min-height:42px;padding:8px 5px!important;border:1px solid #e8e1f0!important;border-radius:12px!important;background:#fff!important;font-size:11px!important;line-height:1.35;white-space:normal!important;text-align:center}
+.calendar-tabs-top button span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.calendar-tabs-top button svg{flex:0 0 auto;width:15px;height:15px}
+.calendar-tabs-top button.active,.calendar-tabs-top button[aria-selected="true"]{background:#174b78!important;border-color:#174b78!important;color:#fff!important}
+.calendar-tabs-top button.active span,.calendar-tabs-top button.active svg,.calendar-tabs-top button[aria-selected="true"] span,.calendar-tabs-top button[aria-selected="true"] svg{color:#fff!important}
+@media(max-width:560px){
+ .calendar-tabs-top{gap:5px!important;padding:4px!important}
+ .calendar-tabs-top button{gap:4px!important;padding:8px 3px!important;font-size:9px!important;min-height:40px}
+ .calendar-tabs-top button svg{width:13px;height:13px}
+ .calendar-date-references{gap:5px!important}
+ .calendar-date-references span{font-size:9px!important}
+ .calendar-date-references b{font-size:8px}
+}
+
+
+/* Calendar refinements — 1.0.86.0 */
+.calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-head-work{background:linear-gradient(115deg,#edf3f5,#f2eff5)!important;border-color:#d7e0e4!important}
+.calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-head-work h3,
+.calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-head-work p{color:#536d79!important}
+.calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-head-work .calendar-month-nav strong{color:#536d79!important}
+.calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-day.selected{background:#6f8f9d!important;border-color:#6f8f9d!important;box-shadow:0 3px 10px rgba(91,124,139,.18)!important}
+.calendar-card:has(.work-event-form[data-owner="Ramin"]) .dot-work{background:#7895a2!important}
+.calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-card{--calendar-accent:#6f8f9d}
+.calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-tab-panel{--calendar-accent:#6f8f9d!important;--calendar-soft:#edf3f5!important;--calendar-ink:#536d79!important}
+.calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-tab-panel .primary-button{background:#6f8f9d!important;border-color:#6f8f9d!important}
+.calendar-card:has(.work-event-form[data-owner="Ramin"]) .work-event-form{border-color:#dce4e7!important;background:linear-gradient(135deg,#f7f8f7,#f0f4f5)!important}
+.calendar-card:has(.work-event-form[data-owner="Ramin"]) .work-event-icon{background:#e3edf0!important;color:#607f8c!important}
+.calendar-card:has(.work-event-form[data-owner="Ramin"]) .work-event-item{border-color:#dce5e8!important}
+.calendar-card:has(.calendar-head-period) .dot-period{background:#d78ca8!important}
+.calendar-card:has(.calendar-head-period) .dot-pms{background:#a995c2!important}
+.calendar-card:has(.calendar-head-period) .calendar-day.cycle-period-day{background:#fbf0f3!important;border-color:#e9cbd6!important}
+.calendar-card:has(.calendar-head-period) .calendar-day.cycle-pms-day{background:#f4f0f8!important;border-color:#ddd4e9!important}
+.calendar-card:has(.calendar-head-period) .calendar-day.cycle-period-day strong{color:#a96f86!important}
+.calendar-card:has(.calendar-head-period) .calendar-day.cycle-pms-day strong{color:#88749f!important}
+.cycle-legend .legend-period{background:#d78ca8!important}
+.cycle-legend .legend-pms{background:#a995c2!important}
+@media(max-width:560px){.work-owner-label{margin-bottom:10px}}
+
+
+/* Calendar date readability — 1.0.87.0 */
+.calendar-selected-date{color:#493b55!important}
+.calendar-selected-date>strong{color:#4e365f!important;font-weight:800;white-space:nowrap;direction:ltr;unicode-bidi:plaintext;font-size:clamp(13px,3.5vw,20px);line-height:1.5;max-width:100%;overflow-x:auto;scrollbar-width:thin}
+.calendar-date-references{display:grid!important;grid-template-columns:minmax(0,1fr);gap:8px!important;color:#4f435a!important}
+.calendar-date-references>span{display:flex;align-items:baseline;gap:8px;min-width:0;color:#4f435a!important;font-size:12px!important;line-height:1.65;white-space:nowrap}
+.calendar-date-references>span b{flex:0 0 auto;color:#49304f!important;font-size:11px;font-weight:800}
+.calendar-day .calendar-secondary-date{color:#65566f!important;font-size:10px!important;font-weight:800!important;text-shadow:0 1px 0 #fff;letter-spacing:.1px}
+.calendar-day strong{color:#3d304b!important;font-weight:800!important}
+.calendar-day.selected{background:#6f6381!important;border-color:#6f6381!important}
+.calendar-day.selected strong,.calendar-day.selected>span:not(.calendar-day-dots),.calendar-day.selected .calendar-secondary-date{color:#fff!important;text-shadow:0 1px 1px rgba(30,20,40,.22)!important}
+.calendar-day.selected .calendar-day-dots i{box-shadow:0 0 0 1px rgba(255,255,255,.95)!important}
+.calendar-card:has(.calendar-head-events) .calendar-day.selected{background:#246b83!important;border-color:#246b83!important}
+.calendar-card:has(.calendar-head-period) .calendar-day.selected{background:#87566f!important;border-color:#87566f!important}
+.calendar-card:has(.calendar-head-work) .calendar-day.selected{background:#6f7f87!important;border-color:#6f7f87!important}
+.calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-day.selected{background:#607e8b!important;border-color:#607e8b!important}
+@media(max-width:560px){
+ .calendar-selected-date{padding:12px}
+ .calendar-selected-date>strong{font-size:clamp(12px,3.4vw,16px);letter-spacing:-.2px}
+ .calendar-date-references>span{font-size:11px!important}
+ .calendar-date-references>span b{font-size:10px}
+ .calendar-day .calendar-secondary-date{font-size:9px!important;left:4px;bottom:5px}
+}
+
+ 
+/* v1.0.88.0 — calm turquoise theme for Ramin */
+html.profile-ramin{
+  --ramin-accent:#70AAA9;
+  --ramin-accent-strong:#477F82;
+  --ramin-soft:#EAF4F2;
+  --ramin-soft-deep:#DCEDEA;
+  --ramin-border:#C9E0DC;
+  --ramin-ink:#45696B;
+}
+html.profile-ramin .brand-mark{
+  background:linear-gradient(135deg,#80B9B5 0%,#659DA3 100%)!important;
+  box-shadow:0 7px 20px rgba(91,151,151,.22)!important;
+}
+html.profile-ramin .brand-mark svg{color:#fff!important}
+html.profile-ramin .profile-indicator.profile-ramin{
+  color:#416F73!important;
+  background:#E5F1EF!important;
+  border:1px solid #C8DFDB!important;
+}
+html.profile-ramin .profile-indicator.profile-ramin svg{color:#5B9695!important}
+html.profile-ramin .profile-ramin,
+html.profile-ramin .profile-indicator.profile-ramin{--profile-accent:#70AAA9}
+html.profile-ramin .primary-button{
+  background:linear-gradient(110deg,#6FA8A8,#82B8B0)!important;
+  border-color:#6FA8A8!important;
+  color:#fff!important;
+}
+html.profile-ramin .nav-item.active{
+  background:#E8F2F0!important;color:#477F82!important;
+}
+html.profile-ramin .text-button,
+html.profile-ramin .setting-row strong{color:#5B898A!important}
+html.profile-ramin .icon-bubble.blue{
+  background:#E7F2F0!important;color:#568D8D!important;
+}
+html.profile-ramin .personal-mood-card.ramin .mood-category-grid button.selected{
+  background:rgba(211,235,229,.72)!important;color:#416F73!important;
+  box-shadow:0 0 16px 4px rgba(91,151,145,.13)!important;
+}
+html.profile-ramin .mood-category-grid button.selected{
+  color:#416F73!important;
+}
+html.profile-ramin .calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-head-work{
+  background:linear-gradient(115deg,#EAF4F2,#F1F5F3)!important;
+  border-color:#C9E0DC!important;
+}
+html.profile-ramin .calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-head-work h3,
+html.profile-ramin .calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-head-work p,
+html.profile-ramin .calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-head-work .calendar-month-nav strong{
+  color:#456F70!important;
+}
+html.profile-ramin .calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-day.selected{
+  background:#6D9F9F!important;border-color:#6D9F9F!important;
+  box-shadow:0 3px 10px rgba(86,139,137,.17)!important;
+}
+html.profile-ramin .calendar-card:has(.work-event-form[data-owner="Ramin"]) .dot-work{background:#79AAA6!important}
+html.profile-ramin .calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-tab-panel{
+  --calendar-accent:#6D9F9F!important;--calendar-soft:#EAF4F2!important;--calendar-ink:#456F70!important;
+}
+html.profile-ramin .calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-tab-panel .primary-button{
+  background:#6D9F9F!important;border-color:#6D9F9F!important;
+}
+html.profile-ramin .calendar-card:has(.work-event-form[data-owner="Ramin"]) .work-event-form{
+  border-color:#D2E4E0!important;background:linear-gradient(135deg,#F8FAF8,#EEF5F2)!important;
+}
+html.profile-ramin .calendar-card:has(.work-event-form[data-owner="Ramin"]) .work-event-icon{
+  background:#E2EFEC!important;color:#527F80!important;
+}
+html.profile-ramin .calendar-card:has(.work-event-form[data-owner="Ramin"]) .work-event-item{border-color:#D2E4E0!important}
+html.profile-ramin .personal-mood-card.ramin .mood-saved-feedback{
+  background:#EDF5F2!important;color:#456F70!important;
+}
+
+ 
+/* v1.0.89.0 — shared calendar warmth, contrast and responsive alignment */
+.calendar-card>.calendar-head{
+  background:linear-gradient(135deg,#FBF5F1 0%,#F8F1F7 58%,#F1F6F4 100%)!important;
+  border:1px solid #EADDE5!important;
+  border-radius:18px!important;
+  padding:15px!important;
+}
+.calendar-head h3{color:#514052!important;font-weight:800!important}
+.calendar-head p.muted{color:#746477!important;font-weight:600!important}
+.calendar-month-nav strong,.calendar-month-nav .calendar-month-primary{
+  color:#514052!important;font-weight:800!important;
+}
+.calendar-month-nav .calendar-month-primary{white-space:nowrap!important;word-break:keep-all!important}
+.calendar-month-nav strong small{
+  color:#67586A!important;font-weight:700!important;line-height:1.55!important;
+}
+.calendar-month-nav button{
+  color:#725A70!important;background:#fff!important;border:1px solid #E7DCE5!important;
+}
+.calendar-mode-switch button{
+  color:#66556A!important;background:#fff!important;border:1px solid #E6DCE7!important;
+  font-weight:750!important;
+}
+.calendar-mode-switch button.active,
+.calendar-mode-switch button[aria-pressed="true"]{
+  color:#fff!important;background:#896B88!important;border-color:#896B88!important;
+  box-shadow:0 3px 9px rgba(137,107,136,.18)!important;
+}
+.calendar-tabs-top{
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  align-items:stretch!important;gap:7px!important;
+}
+.calendar-tabs-top button{
+  min-width:0!important;width:100%!important;min-height:48px!important;
+  padding:7px 5px!important;border:1px solid #E6DCE7!important;
+  border-radius:13px!important;background:#fff!important;
+  color:#625365!important;font-weight:750!important;
+  white-space:normal!important;overflow:visible!important;
+}
+.calendar-tabs-top button span{
+  min-width:0!important;white-space:normal!important;overflow:visible!important;
+  text-overflow:clip!important;overflow-wrap:normal!important;word-break:normal!important;
+  text-align:center!important;line-height:1.35!important;
+}
+.calendar-tabs-top button svg{color:#806B82!important;flex:0 0 auto}
+.calendar-tabs-top button.active,
+.calendar-tabs-top button[aria-selected="true"]{
+  background:linear-gradient(135deg,#8D6D8B,#A17D91)!important;
+  border-color:#8D6D8B!important;color:#fff!important;
+  box-shadow:0 4px 11px rgba(141,109,139,.2)!important;
+}
+.calendar-tabs-top button.active span,.calendar-tabs-top button.active svg,
+.calendar-tabs-top button[aria-selected="true"] span,.calendar-tabs-top button[aria-selected="true"] svg{color:#fff!important}
+.calendar-weekdays span{color:#55475A!important;font-weight:800!important}
+.calendar-day{
+  color:#403447!important;border-color:#E8DFE8!important;
+  background:#fff!important;
+}
+.calendar-day strong{color:#403447!important;font-weight:850!important}
+.calendar-day .calendar-secondary-date{
+  color:#62516A!important;font-weight:850!important;font-size:10px!important;
+  text-shadow:none!important;
+}
+.calendar-day.cycle-period-day:not(.selected) strong{color:#985B73!important}
+.calendar-day.cycle-pms-day:not(.selected) strong{color:#765E91!important}
+.calendar-selected-date{
+  background:linear-gradient(135deg,#FCF7F2,#F8F2F7)!important;
+  border:1px solid #E9DDE4!important;border-radius:15px!important;
+  color:#493B50!important;
+}
+.calendar-selected-date>strong{
+  color:#49364D!important;font-weight:850!important;
+  white-space:nowrap!important;word-break:keep-all!important;
+}
+.calendar-date-references{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  gap:7px!important;color:#514455!important;
+}
+.calendar-date-references>span{
+  display:flex!important;align-items:baseline!important;gap:8px!important;
+  min-width:0!important;color:#514455!important;font-size:12px!important;
+  font-weight:700!important;line-height:1.7!important;white-space:normal!important;
+  overflow-wrap:anywhere!important;
+}
+.calendar-date-references>span b{
+  flex:0 0 auto!important;color:#624663!important;font-size:11px!important;
+  font-weight:850!important;
+}
+.calendar-legend{color:#574A5D!important;font-weight:700!important}
+.calendar-legend span{color:#574A5D!important}
+.calendar-tab-panel{color:#514653!important}
+.calendar-tab-panel label,.calendar-tab-panel small,.calendar-tab-panel p,
+.calendar-tab-panel .muted{color:#655768!important}
+
+/* One warm selected-day treatment in every tab, profile and calendar system. */
+.calendar-card .calendar-day.selected,
+.calendar-card:has(.calendar-head-events) .calendar-day.selected,
+.calendar-card:has(.calendar-head-period) .calendar-day.selected,
+.calendar-card:has(.calendar-head-work) .calendar-day.selected,
+.calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-day.selected{
+  background:linear-gradient(145deg,#D9934F 0%,#C77A3D 100%)!important;
+  border:1px solid #B96D35!important;
+  box-shadow:0 4px 12px rgba(183,108,52,.25)!important;
+}
+.calendar-card .calendar-day.selected strong,
+.calendar-card .calendar-day.selected>span:not(.calendar-day-dots),
+.calendar-card .calendar-day.selected .calendar-secondary-date{
+  color:#fff!important;font-weight:900!important;
+  text-shadow:0 1px 2px rgba(91,48,20,.35)!important;
+}
+.calendar-card .calendar-day.selected .calendar-day-dots i{
+  box-shadow:0 0 0 1.5px #fff,0 1px 3px rgba(75,43,20,.28)!important;
+}
+.calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-head-work{
+  background:linear-gradient(135deg,#FBF5F1,#F5F1F6)!important;
+  border-color:#EADDE5!important;
+}
+.calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-head-work h3,
+.calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-head-work p,
+.calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-head-work .calendar-month-nav strong{
+  color:#514052!important;
+}
+.calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-tab-panel{
+  --calendar-accent:#8B718C!important;--calendar-soft:#F5EFF5!important;--calendar-ink:#514052!important;
+}
+.calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-tab-panel .primary-button{
+  background:linear-gradient(110deg,#8D718D,#A18499)!important;border-color:#8D718D!important;
+}
+.calendar-card:has(.work-event-form[data-owner="Ramin"]) .work-event-form{
+  border-color:#E8DDE6!important;background:linear-gradient(135deg,#FCF8F5,#F6F2F7)!important;
+}
+.calendar-card:has(.work-event-form[data-owner="Ramin"]) .work-event-icon{
+  background:#EFE5EF!important;color:#775D79!important;
+}
+.calendar-card:has(.work-event-form[data-owner="Ramin"]) .work-event-item{border-color:#E8DDE6!important}
+@media(max-width:560px){
+  .calendar-card>.calendar-head{padding:12px!important}
+  .calendar-tabs-top{gap:5px!important;padding:3px!important}
+  .calendar-tabs-top button{min-height:50px!important;padding:6px 3px!important;font-size:9px!important}
+  .calendar-tabs-top button svg{width:13px!important;height:13px!important}
+  .calendar-date-references>span{font-size:11px!important;line-height:1.65!important}
+  .calendar-date-references>span b{font-size:10px!important}
+  .calendar-day .calendar-secondary-date{font-size:9px!important}
+  .calendar-month-nav strong small{font-size:9px!important}
+}
+@media(max-width:360px){
+  .calendar-tabs-top{gap:3px!important}
+  .calendar-tabs-top button{font-size:8px!important;padding-inline:2px!important}
+}
+
+
+/* 1.0.90.0 — restore Kimia calendar color and warmth without changing date readability */
+html:not(.profile-ramin) .calendar-card>.calendar-head{
+  background:linear-gradient(125deg,#FFF3DF 0%,#FFF0F5 54%,#F4EEFF 100%)!important;
+  border-color:#F0D9E4!important;
+  box-shadow:0 5px 16px rgba(192,137,157,.09)!important;
+}
+html:not(.profile-ramin) .calendar-mode-switch button.active,
+html:not(.profile-ramin) .calendar-mode-switch button[aria-pressed="true"]{
+  color:#fff!important;
+  background:linear-gradient(135deg,#8658C5 0%,#A66AC8 52%,#C66FAD 100%)!important;
+  border-color:#9360BE!important;
+  box-shadow:0 3px 10px rgba(145,91,185,.25)!important;
+}
+html:not(.profile-ramin) .calendar-tabs-top button.active,
+html:not(.profile-ramin) .calendar-tabs-top button[aria-selected="true"]{
+  color:#fff!important;
+  background:linear-gradient(130deg,#8658C5 0%,#A56AC7 55%,#C56EAA 100%)!important;
+  border-color:#9460BE!important;
+  box-shadow:0 4px 12px rgba(145,91,185,.24)!important;
+}
+html:not(.profile-ramin) .calendar-tabs-top button.active span,
+html:not(.profile-ramin) .calendar-tabs-top button.active svg,
+html:not(.profile-ramin) .calendar-tabs-top button[aria-selected="true"] span,
+html:not(.profile-ramin) .calendar-tabs-top button[aria-selected="true"] svg{
+  color:#fff!important;
+}
+
+/* 1.0.91.0 — distinct header heart for each profile */
+.topbar .profile-indicator .profile-heart{
+  display:inline-flex;align-items:center;justify-content:center;
+  font-family:"Apple Color Emoji","Segoe UI Emoji",sans-serif;
+  font-size:15px;line-height:1;vertical-align:-1px;
+}
+
+
+/* Calendar palette refresh — v1.0.92.0: vivid category colours with explicit contrast. */
+.calendar-head-events{
+  background:linear-gradient(118deg,#eee4ff 0%,#e5d7ff 52%,#f6e8ff 100%)!important;
+  border-color:#b99ae9!important;
+}
+.calendar-head-events h3{color:#4d287f!important}
+.calendar-head-events p{color:#654394!important}
+.calendar-head-events .calendar-month-nav{background:#e5d7fa!important}
+.calendar-head-events .calendar-month-nav strong{color:#4d287f!important}
+.calendar-head-events .calendar-month-nav button{color:#6736a4!important;background:#fff!important}
+.calendar-head-period{
+  background:linear-gradient(118deg,#ffe0eb 0%,#ffd9e3 52%,#ffe8df 100%)!important;
+  border-color:#ed9ab9!important;
+}
+.calendar-head-period h3{color:#92234f!important}
+.calendar-head-period p{color:#a33a62!important}
+.calendar-head-period .calendar-month-nav{background:#fbd3e1!important}
+.calendar-head-period .calendar-month-nav strong{color:#92234f!important}
+.calendar-head-period .calendar-month-nav button{color:#b32161!important;background:#fff!important}
+.calendar-head-work{
+  background:linear-gradient(118deg,#ffedcf 0%,#ffe2b5 52%,#fff0d7 100%)!important;
+  border-color:#efb45e!important;
+}
+.calendar-head-work h3{color:#88430b!important}
+.calendar-head-work p{color:#99500e!important}
+.calendar-head-work .calendar-month-nav{background:#ffe0ad!important}
+.calendar-head-work .calendar-month-nav strong{color:#88430b!important}
+.calendar-head-work .calendar-month-nav button{color:#b75b08!important;background:#fff!important}
+
+.calendar-card:has(.calendar-head-events) .calendar-tabs-top{background:#f2eaff!important;border-color:#b99ae9!important}
+.calendar-card:has(.calendar-head-events) .calendar-tabs-top button{color:#60368f!important}
+.calendar-card:has(.calendar-head-events) .calendar-tabs-top button.active{background:#7041b5!important;color:#fff!important;box-shadow:0 4px 13px #7041b54a!important}
+.calendar-card:has(.calendar-head-period) .calendar-tabs-top{background:#ffedf3!important;border-color:#ed9ab9!important}
+.calendar-card:has(.calendar-head-period) .calendar-tabs-top button{color:#a02d5c!important}
+.calendar-card:has(.calendar-head-period) .calendar-tabs-top button.active{background:#c51f63!important;color:#fff!important;box-shadow:0 4px 13px #c51f6345!important}
+.calendar-card:has(.calendar-head-work) .calendar-tabs-top{background:#fff3df!important;border-color:#efb45e!important}
+.calendar-card:has(.calendar-head-work) .calendar-tabs-top button{color:#98500e!important}
+.calendar-card:has(.calendar-head-work) .calendar-tabs-top button.active{background:#df7410!important;color:#fff!important;box-shadow:0 4px 13px #df741045!important}
+
+/* Light calendar cells always use dark, readable labels and secondary dates. */
+.calendar-weekdays{color:#51445f!important;font-weight:800!important}
+.calendar-day{background:#fff!important;color:#352b43!important;border-color:#e7deed!important}
+.calendar-day strong{color:#35243f!important}
+.calendar-day>span:not(.calendar-day-dots){color:#39485a!important}
+.calendar-day small{color:#4c4057!important}
+.calendar-legend{color:#40354b!important;font-weight:700!important}
+.calendar-legend span{color:#40354b!important}
+.calendar-card:has(.calendar-head-events) .dot-event{background:#7041b5!important}
+.calendar-card:has(.calendar-head-period) .dot-period{background:#d92368!important}
+.calendar-card:has(.calendar-head-period) .dot-pms{background:#ed6b75!important}
+.calendar-card:has(.calendar-head-work) .dot-work{background:#df7410!important}
+
+/* Selected days are saturated; every date label and icon switches to white. */
+.calendar-card:has(.calendar-head-events) .calendar-day.selected{background:#7041b5!important;border-color:#5b3298!important;box-shadow:0 5px 16px #7041b54d!important;color:#fff!important}
+.calendar-card:has(.calendar-head-period) .calendar-day.selected{background:#c51f63!important;border-color:#a91952!important;box-shadow:0 5px 16px #c51f634d!important;color:#fff!important}
+.calendar-card:has(.calendar-head-work) .calendar-day.selected{background:#df7410!important;border-color:#bb5e08!important;box-shadow:0 5px 16px #df74104d!important;color:#fff!important}
+.calendar-card .calendar-day.selected strong,
+.calendar-card .calendar-day.selected>span:not(.calendar-day-dots),
+.calendar-card .calendar-day.selected small{color:#fff!important}
+.calendar-card .calendar-day.selected .calendar-day-dots i{box-shadow:0 0 0 1px #fff,0 0 5px #fff9!important}
+
+/* Period and PMS dates remain distinct but warm, with dark labels on pale fills. */
+.calendar-card:has(.calendar-head-period) .calendar-day.cycle-period-day{background:#ffe5ee!important;border-color:#ef9db9!important}
+.calendar-card:has(.calendar-head-period) .calendar-day.cycle-period-day strong{color:#92234f!important}
+.calendar-card:has(.calendar-head-period) .calendar-day.cycle-pms-day{background:#fff0e9!important;border-color:#f1b5a4!important}
+.calendar-card:has(.calendar-head-period) .calendar-day.cycle-pms-day strong{color:#963f38!important}
+.calendar-card:has(.calendar-head-period) .calendar-day.cycle-period-day.selected,
+.calendar-card:has(.calendar-head-period) .calendar-day.cycle-pms-day.selected{background:#c51f63!important}
+.calendar-card:has(.calendar-head-period) .cycle-status-card{border-color:#efabc2!important;background:#fff5f8!important}
+.calendar-card:has(.calendar-head-period) .cycle-status-card strong{color:#a51e56!important}
+.calendar-card:has(.calendar-head-period) .cycle-icon{background:#ffdfeb!important;color:#b91d5e!important}
+.calendar-card:has(.calendar-head-period) .cycle-legend,
+.calendar-card:has(.calendar-head-period) .cycle-legend span{color:#493744!important}
+.calendar-card:has(.calendar-head-period) .legend-period{background:#d92368!important}
+.calendar-card:has(.calendar-head-period) .legend-pms{background:#ed6b75!important}
+
+/* Selected-date panel and supporting labels keep dark text on soft category tints. */
+.calendar-card:has(.calendar-head-events) .calendar-selected-date{background:linear-gradient(115deg,#f3edff,#faf5ff)!important}
+.calendar-card:has(.calendar-head-period) .calendar-selected-date{background:linear-gradient(115deg,#fff0f5,#fff5ef)!important}
+.calendar-card:has(.calendar-head-work) .calendar-selected-date{background:linear-gradient(115deg,#fff4e3,#fff8ed)!important}
+.calendar-selected-date>strong{color:#382944!important}
+.calendar-selected-date .calendar-date-references,
+.calendar-selected-date .calendar-date-references span,
+.calendar-selected-date .calendar-date-references b{color:#40354b!important}
+.calendar-card:has(.calendar-head-events) .calendar-occasions{background:#f7f1ff!important;border-color:#d7c4f2!important}
+.calendar-card:has(.calendar-head-events) .calendar-occasions b{color:#4d287f!important}
+.calendar-card:has(.calendar-head-events) .calendar-occasions span{background:#e9dcff!important;color:#4d287f!important}
+.calendar-card:has(.calendar-head-work) .work-event-form{border-color:#efc17e!important;background:linear-gradient(130deg,#fff9ef,#ffefd7)!important}
+.calendar-card:has(.calendar-head-work) .work-event-form h4,
+.calendar-card:has(.calendar-head-work) .work-events-list h4{color:#87440d!important}
+.calendar-card:has(.calendar-head-work) .work-event-form label{color:#78400f!important}
+.calendar-card:has(.calendar-head-work) .work-event-form input,
+.calendar-card:has(.calendar-head-work) .work-event-form select{color:#382b20!important}
+.calendar-card:has(.calendar-head-work) .work-event-icon{background:#ffebc7!important;color:#a64e06!important}
+.calendar-card:has(.calendar-head-work) .work-event-item strong,
+.calendar-card:has(.calendar-head-work) .work-event-item small{color:#49351f!important}
+.calendar-card:has(.calendar-head-work) .calendar-legend .dot-work{background:#df7410!important}
+
+
+/* Keep the controls inside each calendar on the same category accent. */
+.calendar-card:has(.calendar-head-events) .calendar-tab-panel{--calendar-accent:#7041b5;--calendar-soft:#f0e7ff;--calendar-ink:#4d287f}
+.calendar-card:has(.calendar-head-period) .calendar-tab-panel{--calendar-accent:#c51f63;--calendar-soft:#fff0f5;--calendar-ink:#92234f}
+.calendar-card:has(.calendar-head-work) .calendar-tab-panel{--calendar-accent:#df7410;--calendar-soft:#fff0d6;--calendar-ink:#88430b}
+.calendar-card:has(.calendar-head-events) .event-dot{background:#eee4ff!important;color:#60368f!important}
+.calendar-card:has(.calendar-head-period) .event-dot{background:#ffe0eb!important;color:#a51e56!important}
+.calendar-card:has(.calendar-head-work) .event-dot{background:#ffebc7!important;color:#a64e06!important}
+.calendar-head-events .calendar-mode-switch button.active{background:#7041b5!important;color:#fff!important}
+.calendar-head-period .calendar-mode-switch button.active{background:#c51f63!important;color:#fff!important}
+.calendar-head-work .calendar-mode-switch button.active{background:#df7410!important;color:#fff!important}

@@ -1,0 +1,2 @@
+.profile-settings-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 15px;margin:14px 0 20px;border-radius:16px;background:#faf7fd;border:1px solid #eee6f5}
+.profile-settings-row>div{display:flex;flex-direction:column;gap:4px}.profile-settings-row small{font-size:12px;color:#8c7d9e}

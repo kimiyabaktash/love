@@ -1,0 +1,23 @@
+/* 1.0.347.0 — پاکت‌های دلتنگی، آسمان امشب ما (بخش سکوت در 1.0.348.0 حذف شد) */
+.tg-envelopes{background:linear-gradient(155deg,#fff1f7,#ffeef6 50%,#eef7ff)}
+.tg-sub{color:#7a5c72;line-height:1.9;margin:0 0 13px}
+.tg-notice{color:#9d174d;font-weight:700;line-height:1.9}
+.tg-empty{color:#7a5c72;line-height:1.9}
+.tg-form{margin-top:13px;background:rgba(255,255,255,.85);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:11px}
+.tg-form label{display:flex;flex-direction:column;gap:5px;font-weight:800;color:#6d4a63;font-size:14px;text-align:start}
+.tg-form input,.tg-form textarea{font:inherit;padding:11px 12px;border-radius:13px;border:1px solid rgba(190,120,180,.4);background:#fff;color:#4a2545;width:100%;box-sizing:border-box}
+.tg-form-actions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}
+.tg-envelope-list{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+.tg-envelope{background:rgba(255,255,255,.85);border-radius:19px;padding:15px;text-align:start}
+.tg-envelope.is-kimia{box-shadow:inset 0 0 0 2px rgba(244,114,182,.35)}
+.tg-envelope.is-ramin{box-shadow:inset 0 0 0 2px rgba(56,189,248,.4)}
+.tg-envelope-head{display:flex;align-items:center;gap:10px}
+.tg-envelope-head>span{font-size:27px}
+.tg-envelope-head>div{flex:1;display:flex;flex-direction:column}
+.tg-envelope-head b{color:#4a2545;font-size:17px}
+.tg-envelope-head small{color:#7a5c72}
+.tg-envelope-body{white-space:pre-wrap;line-height:2;color:#4a2545;background:linear-gradient(155deg,#fff7fb,#eef7ff);border-radius:14px;padding:12px 14px}
+.tg-envelope-star{color:#b45309;font-weight:800}
+.tg-sealed-note{color:#7a5c72;line-height:1.9}
+.tg-mini{border:0;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.tg-mini.danger{background:#ffe4e6;color:#be123c}

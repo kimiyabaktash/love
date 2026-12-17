@@ -1,0 +1,84 @@
+import { readdirSync, appendFileSync, readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync } from 'node:fs'
+import { dirname, join, resolve, relative } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const root = fileURLToPath(new URL('../../', import.meta.url))
+const out = join(root, 'dist-netlify')
+const read = file => readFileSync(file, 'utf8')
+rmSync(out, {recursive:true, force:true})
+mkdirSync(out)
+function copy(file, name) {
+  const target = join(out, name)
+  mkdirSync(dirname(target), {recursive:true})
+  copyFileSync(file, target)
+}
+
+// Only adjacent sheets with the same scope are combined. Moving a group across
+// another link would change equal-specificity overrides in the legacy theme.
+const groups = []
+let html = read(join(root, 'index.html')).replace(/ *<link rel="stylesheet"(?: data-tab="([a-z]+)")? (?:data-)?href="([^"]+)">/g, (_, tab, href) => {
+  const file = resolve(root, href)
+  if (relative(root,file).startsWith('..') || !file.endsWith('.css')) throw Error(href)
+  if (!groups.length || groups.at(-1).tab !== tab) groups.push({tab, files:[]})
+  groups.at(-1).files.push(file)
+  return groups.at(-1).files.length === 1 ? '<!--css:'+ (groups.length - 1) +'-->' : ''
+})
+if (!groups.length) throw Error('Missing styles')
+mkdirSync(join(out,'assets'))
+groups.forEach(({tab,files}, i) => {
+  const url = i === 0 ? 'assets/index.css' : 'assets/'+(tab || 'shared-base')+'-'+i+'.css'
+  writeFileSync(join(out,url),files.map(read).join('\n'))
+  const attr = tab ? 'data-tab="'+tab+'" data-href' : 'href'
+  html = html.replace('<!--css:'+i+'-->','  <link rel="stylesheet" '+attr+'="/'+url+'">')
+})
+html = html.replace('</head>', '  <link rel="manifest" href="/manifest.webmanifest">\n</head>')
+// The hosted preview only needs the ES module entry. Leave the local BAT untouched.
+html = html.replace(/<script>[^]*?<\/script>/, '<script type="module" src="/app.js"></script>')
+if (!html.includes('src="/app.js"') || html.includes('/love/')) throw Error('Unexpected entry page')
+writeFileSync(join(out, 'index.html'), html)
+
+const seen = new Set()
+function addScript(file) {
+  if (seen.has(file)) return
+  seen.add(file)
+  const name = relative(root, file)
+  if (name.startsWith('..') || !name.endsWith('.js')) throw Error(name)
+  copy(file, name)
+  for (const [, path] of read(file).matchAll(/(?:\bfrom\s+|\bimport\s*\(?\s*)['"](\.{1,2}\/[^'"]+\.js)['"]/g)) {
+    addScript(resolve(dirname(file), path))
+  }
+}
+for (const [, path] of html.matchAll(/<script[^>]+src="([^"]+)"/g)) addScript(resolve(root, path.replace(/^\//,'')))
+const assets = join(root, 'core/public')
+copy(join(assets,'icon-192.png'), 'core/public/icon-192.png')
+copy(join(assets, 'infinite-love-exact.webp'), 'core/public/infinite-love-exact.webp')
+// Lazy tab scripts are classic scripts for compatibility with file URLs.
+for (const dir of readdirSync(join(root,'tabs'))) {
+  for (const file of readdirSync(join(root,'tabs',dir))) {
+    if (file.endsWith('.js') && dir !== 'sky' && (dir !== 'home' || ['model.js','home.js'].includes(file))) addScript(join(root,'tabs',dir,file))
+  }
+}
+const artwork = join(assets,'assets')
+const banners = {}
+for (const name of readdirSync(artwork)) {
+  if (!/^(?:weather-|header-|season-|cover-|ending-|food-love-header)[a-z0-9-]*\.webp\.b64\.txt$/.test(name)) continue
+  const file = join(artwork,name)
+  if (/^(weather|cover|ending)-/.test(name)) copy(file,'assets/'+name)
+  else {
+    const key = name.split('.')[0]
+    const url = 'assets/'+key+'.webp'
+    writeFileSync(join(out,url),Buffer.from(read(file).trim(),'base64'))
+    banners[key] = 'url("/'+url+'")'
+  }
+}
+appendFileSync(join(out,'assets/index.css'),'\n:root{'+Object.entries(banners).map(([key,value])=>'--hdr-'+key+':'+value).join(';')+'}\n')
+const manifest = JSON.parse(read(join(assets, 'manifest.webmanifest')))
+Object.assign(manifest, {id:'/', scope:'/', start_url:'/'})
+for (const icon of manifest.icons) {
+  const name = icon.src.replace(/^\.\//,'')
+  if (!/^icon-\d+\.png$/.test(name)) throw Error(name)
+  copy(join(assets, name), name)
+  icon.src = '/' + name
+}
+writeFileSync(join(out,'manifest.webmanifest'), JSON.stringify(manifest, null, 2))
+console.log('Preview built:', groups.length, 'CSS groups and', seen.size, 'scripts')

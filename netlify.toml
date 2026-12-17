@@ -1,6 +1,6 @@
 [build]
   base = "."
-  command = "node desktop/build-netlify.mjs"
+  command = "node core/build/build-netlify.mjs"
   publish = "dist-netlify"
 
 [[redirects]]
