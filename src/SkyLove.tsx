@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import SectionArt from './SectionArt'
+import type { LocalState } from './types'
+import { TonightSky } from './together'
 import { loadWeatherArt } from './weather-assets'
 import { WORLD_LAND_PATH, IRAN_PATH, CANADA_PATH, mapProject } from './world-map'
 import {
@@ -13,6 +15,7 @@ import {
 type Props = {
   language: 'fa' | 'en'
   profile: 'Kimia' | 'Ramin'
+  data: LocalState
 }
 
 const load = <T,>(key: string, fallback: T): T => {
@@ -108,7 +111,7 @@ export function SkyHomeCard({ language, onOpen }: { language: 'fa' | 'en'; onOpe
   )
 }
 
-export default function SkyLove({ language, profile }: Props) {
+export default function SkyLove({ language, profile, data }: Props) {
   const fa = language === 'fa'
   const tr = (a: string, b: string) => fa ? a : b
   const [cities, setCities] = useState<[SkyCity, SkyCity]>(() => load('us-sky-cities', DEFAULT_CITIES))
@@ -416,6 +419,7 @@ export default function SkyLove({ language, profile }: Props) {
       </>}
 
       {skyTab === 'moon' && <>
+      <TonightSky data={data} language={language} cities={cities}/>
       <article className="sky-moon-card">
         <h4>🌙 {tr('ماه و ستاره‌های ما', 'Our moon & stars')}</h4>
         <div className="sky-moon-visual" role="img" aria-label={tr('شکل ماه امشب: ', 'Tonight’s moon: ') + (fa ? moon.nameFa : moon.nameEn)}>

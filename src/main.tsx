@@ -107,6 +107,7 @@ import './daily-tasks.css'
 import './period-model2.css'
 import './time-convert.css'
 import './shared-budgets.css'
+import './together.css'
 
 class GlobalBoundary extends Component<{children:ReactNode},{failed:boolean;detail:string}>{
   state={failed:false,detail:''}

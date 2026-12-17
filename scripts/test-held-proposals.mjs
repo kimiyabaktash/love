@@ -77,3 +77,33 @@ assert.equal(normB.fhsaEntries.length, 0)
 assert.deepEqual(normB.fhsaGoal.goal, 8000)
 assert.match(app, /<SharedBudgets data=\{data\}/)
 console.log('held proposals release B tests passed')
+
+// Release C (11, 12, 13, 14): silent moments, sealed envelopes + stars,
+// tonight sky honesty, tab order.
+const tg = await bundle('src/together.tsx', 'together.mjs')
+const moments = [
+  { id: 'm1', author: 'Kimia', createdAt: '2026-12-17T10:00:00.000Z' },
+  { id: 'm2', author: 'Ramin', createdAt: '2026-12-17T11:00:00.000Z' },
+  { id: 'm3', author: 'Kimia', createdAt: '2026-12-17T12:00:00.000Z' },
+]
+assert.equal(tg.latestSilentFromPartner(moments, 'Ramin').id, 'm3')
+assert.equal(tg.latestSilentFromPartner(moments, 'Kimia').id, 'm2')
+assert.equal(tg.latestSilentFromPartner([], 'Kimia'), null)
+const envelopes = [
+  { id: 'e1', title: 'بسته', body: 'متن پنهان', author: 'Kimia', createdAt: '2026-12-17T10:00:00.000Z' },
+  { id: 'e2', title: 'بازشده', body: 'متن', author: 'Ramin', createdAt: '2026-12-16T10:00:00.000Z', openedAt: '2026-12-17T09:00:00.000Z', openedBy: 'Kimia' },
+]
+assert.deepEqual(tg.openedEnvelopeStars(envelopes).map(e => e.id), ['e2'])
+const tgSource = readFileSync('src/together.tsx', 'utf8')
+assert.match(tgSource, /متنش تا بازش نکنی دیده نمی‌شود/)
+assert.match(tgSource, /نه پیش‌بینی واقعی شفق یا هوا/)
+assert.match(tgSource, /روشنایی ماه تقریبی/)
+assert.match(app, /<SilentTogetherCard data=\{data\}/)
+assert.match(app, /<LongingEnvelopes data=\{data\}/)
+const skySource = readFileSync('src/SkyLove.tsx', 'utf8')
+assert.match(skySource, /<TonightSky data=\{data\}/)
+// Tab order: home, mood, dates, shared, memories, sky, money, love, music, dreams, fun, settings.
+const navBlock = app.slice(app.indexOf('const nav = ['), app.indexOf('const allActivities'))
+const navIds = [...navBlock.matchAll(/id: '(\w+)' as const/g)].map(m => m[1])
+assert.deepEqual(navIds, ['home', 'mood', 'dates', 'shared', 'memories', 'sky', 'money', 'love', 'music', 'dreams', 'fun', 'settings'])
+console.log('held proposals release C tests passed')
