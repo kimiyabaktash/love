@@ -25,11 +25,23 @@ const reginaEvening = tc.zonedTimeToUtc('2026-12-17', '21:00', tc.REGINA_TZ)
 assert.equal(new Intl.DateTimeFormat('en-CA', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: tc.ISFAHAN_TZ }).format(reginaEvening), '06:30')
 assert.equal(tc.dayShift(reginaEvening, tc.ISFAHAN_TZ, '2026-12-17'), 1)
 assert.equal(tc.hoursAhead(new Date('2026-12-17T12:00:00Z')), 9.5)
-// 1.0.350.0: converter moved to آسمان عشق (moon tab, under TonightSky),
-// World-Clock style; nothing left in the calendar.
+// 1.0.350.0: converter moved to آسمان عشق, World-Clock style; nothing
+// left in the calendar. 1.0.353.0: Kimiya moved it into «ساعت و هوا»,
+// the moon card to the very end of «طلوع و غروب ما», the empty moon
+// sub-tab removed, «آسمان امشب ما» kept at the top of آسمان عشق.
 const skyLove = readFileSync('src/SkyLove.tsx', 'utf8')
-assert.match(skyLove, /<TonightSky data=\{data\} language=\{language\} cities=\{cities\}\/>\s*<TimeConvertCard language=\{language\}\/>/)
 assert.doesNotMatch(app, /TimeConvertCard/)
+assert.equal((skyLove.match(/<TimeConvertCard/g) || []).length, 1)
+assert.ok(skyLove.indexOf("skyTab === 'weather'") < skyLove.indexOf('<TimeConvertCard'), 'clock card inside ساعت و هوا')
+assert.ok(skyLove.indexOf('<TimeConvertCard') < skyLove.indexOf("skyTab === 'prayer'"), 'clock card not past ساعت و هوا')
+assert.equal((skyLove.match(/<TonightSky/g) || []).length, 1)
+assert.ok(skyLove.indexOf('<TonightSky') < skyLove.indexOf('sky-tabs'), 'آسمان امشب at top of آسمان عشق')
+assert.doesNotMatch(skyLove, /skyTab === 'moon'|\['moon',/)
+assert.match(skyLove, /saved === 'moon'\) return 'sun'/)
+assert.equal((skyLove.match(/sky-moon-card/g) || []).length, 1)
+assert.ok(skyLove.indexOf("skyTab === 'sun'") < skyLove.indexOf('sky-moon-card'), 'moon card inside طلوع و غروب ما')
+assert.ok(skyLove.indexOf('sky-moon-card') > skyLove.indexOf('sky-arc-labels'), 'moon card after sunrise/sunset content')
+assert.ok(skyLove.indexOf('sky-moon-card') < skyLove.indexOf("skyTab === 'seasons'"), 'moon card at end of طلوع و غروب ما page')
 const tcSource = readFileSync('src/time-convert.tsx', 'utf8')
 assert.match(tcSource, /world-clock-scrubber/)
 assert.match(tcSource, /type="range" min=\{0\} max=\{1440\}/)
@@ -84,7 +96,7 @@ const toman = funds.find(f => f.currency === 'تومان')
 assert.deepEqual([toman.received, toman.spent, toman.balance], [1500, 600, 900])
 assert.deepEqual(toman.byCategory, { language: 300, counseling: 200, other: 100 })
 assert.equal(funds.find(f => f.currency === 'CAD').balance, 50)
-assert.deepEqual(sb.fundSummaries([]), [{ currency: 'تومان', received: 0, spent: 0, balance: 0, byCategory: { language: 0, counseling: 0, other: 0 } }])
+assert.deepEqual(sb.fundSummaries([]), [{ currency: 'تومان', received: 0, spent: 0, balance: 0, saved: 0, tithePaid: 0, byCategory: { language: 0, counseling: 0, other: 0 } }])
 // Migration: legacy two-budget records load into the unified ledger,
 // sessions become expenses in their old category, settings dropped.
 const migrated = norm.normalizeState({ moods: [], dreams: [], memories: [],
@@ -98,10 +110,55 @@ const migrated = norm.normalizeState({ moods: [], dreams: [], memories: [],
 assert.equal(migrated.budgetSettings, undefined)
 assert.deepEqual(migrated.budgetEntries.map(e => [e.kind, e.category ?? null]), [['deposit', null], ['expense', 'language'], ['expense', 'counseling']])
 assert.equal(sb.fundSummaries(migrated.budgetEntries)[0].balance, 500)
+// 1.0.353.0 — shared bank card + piggy: saving moves موجودی into the قلک,
+// piggy withdrawal brings it back; guards per currency, edit-safe.
+const piggyEntries = [...entries,
+  { id: '6', kind: 'saving', amount: 400, currency: 'تومان', date: '2026-12-09', createdAt: '' },
+  { id: '7', kind: 'saving-withdrawal', amount: 150, currency: 'تومان', date: '2026-12-10', createdAt: '' },
+]
+const piggy = sb.fundSummaries(piggyEntries).find(f => f.currency === 'تومان')
+assert.deepEqual([piggy.balance, piggy.saved, piggy.spent], [650, 250, 600])
+assert.equal(sb.fundActionAllowed(piggyEntries, 'saving', 650, 'تومان'), true)
+assert.equal(sb.fundActionAllowed(piggyEntries, 'saving', 651, 'تومان'), false)
+assert.equal(sb.fundActionAllowed(piggyEntries, 'saving-withdrawal', 250, 'تومان'), true)
+assert.equal(sb.fundActionAllowed(piggyEntries, 'saving-withdrawal', 251, 'تومان'), false)
+assert.equal(sb.fundActionAllowed(piggyEntries, 'saving', 50, 'CAD'), true)
+assert.equal(sb.fundActionAllowed(piggyEntries, 'saving', 51, 'CAD'), false)
+assert.equal(sb.fundActionAllowed(piggyEntries, 'saving', 1050, 'تومان', '6'), true)
+const migratedPiggy = norm.normalizeState({ moods: [], dreams: [], memories: [], budgetEntries: piggyEntries })
+assert.deepEqual(migratedPiggy.budgetEntries.map(e => e.kind), ['deposit', 'expense', 'expense', 'expense', 'deposit', 'saving', 'saving-withdrawal'])
+assert.equal(sb.fundSummaries(migratedPiggy.budgetEntries).find(f => f.currency === 'تومان').saved, 250)
 const sbSource = readFileSync('src/shared-budgets.tsx', 'utf8')
-assert.match(sbSource, /پولی که رامین فرستاده/)
-assert.match(sbSource, /ثبت واریزی رامین/)
+assert.match(sbSource, /کارت مشترک ما/)
+assert.match(sbSource, /قلک پس‌انداز/)
+assert.match(sbSource, /PiggyIcon/)
+assert.match(sbSource, /'واریز'/)
+assert.match(sbSource, /'برداشت'/)
+assert.match(sbSource, /'پس‌انداز'/)
+assert.doesNotMatch(sbSource, /رامین به حساب کیمیا می‌فرستد و کیمیا خودش|بودجه‌ی در دست کیمیا|پولی که رامین فرستاده/)
 assert.doesNotMatch(sbSource, /بودجه‌ی زبان|بودجه‌ی مشاوره|هزینه‌ی هر جلسه|ثبت جلسه/)
+// 1.0.353.0 — عشریه: one tenth of the month's remaining balance, its own
+// section/icon; payment deducts موجودی, nothing auto-deducts.
+assert.equal(sb.jalaliMonthKey('2026-12-17'), '1405-09')
+const titheEntries = [
+  { id: 't1', kind: 'deposit', amount: 10000, currency: 'تومان', date: '2026-11-05', by: 'Ramin', createdAt: '' },
+  { id: 't2', kind: 'expense', category: 'language', amount: 2000, currency: 'تومان', date: '2026-11-10', createdAt: '' },
+  { id: 't3', kind: 'tithe', amount: 800, currency: 'تومان', date: '2026-11-15', createdAt: '' },
+  { id: 't4', kind: 'deposit', amount: 5000, currency: 'تومان', date: '2026-12-05', by: 'Ramin', createdAt: '' },
+]
+const titheNow = sb.titheSummaries(titheEntries, '1405-09')[0]
+assert.deepEqual([titheNow.balance, titheNow.basis, titheNow.due, titheNow.paid, titheNow.remaining], [12200, 12200, 1220, 0, 1220])
+const tithePaidEntries = [...titheEntries, { id: 't5', kind: 'tithe', amount: 1220, currency: 'تومان', date: '2026-12-17', createdAt: '' }]
+const titheAfter = sb.titheSummaries(tithePaidEntries, '1405-09')[0]
+assert.deepEqual([titheAfter.balance, titheAfter.basis, titheAfter.due, titheAfter.paid, titheAfter.remaining], [10980, 12200, 1220, 1220, 0])
+assert.equal(sb.fundSummaries(tithePaidEntries)[0].tithePaid, 2020)
+const tithePast = sb.titheHistory(tithePaidEntries, '1405-09')
+assert.deepEqual(tithePast.map(t => [t.monthKey, t.basis, t.due, t.paid]), [['1405-08', 8000, 800, 800]])
+const migratedTithe = norm.normalizeState({ moods: [], dreams: [], memories: [], budgetEntries: tithePaidEntries })
+assert.deepEqual(migratedTithe.budgetEntries.map(e => e.kind), ['deposit', 'expense', 'tithe', 'deposit', 'tithe'])
+assert.match(sbSource, /TitheIcon/)
+assert.match(sbSource, /عشریه‌ی این ماه \(یک‌دهم\)/)
+assert.match(sbSource, /ثبت پرداخت عشریه/)
 const fhsa = sb.fhsaSummary([
   { id: 'a', amount: 4000, currency: 'CAD', date: '2026-12-01', createdAt: '' },
   { id: 'b', amount: 1000, currency: 'CAD', date: '2026-12-10', createdAt: '' },
@@ -138,8 +195,9 @@ const envelopes = [
 assert.deepEqual(tg.openedEnvelopeStars(envelopes).map(e => e.id), ['e2'])
 const tgSource = readFileSync('src/together.tsx', 'utf8')
 assert.match(tgSource, /متنش تا بازش نکنی دیده نمی‌شود/)
-assert.match(tgSource, /نه پیش‌بینی واقعی شفق یا هوا/)
-assert.match(tgSource, /روشنایی ماه تقریبی/)
+// 1.0.353.0: decorative aurora/moon text deduped out of TonightSky;
+// real Kp aurora + moon now live in the moon card (sky-love tests).
+assert.doesNotMatch(tgSource, /نه پیش‌بینی واقعی شفق یا هوا|روشنایی ماه تقریبی/)
 assert.match(app, /<LongingEnvelopes data=\{data\}/)
 const skySource = readFileSync('src/SkyLove.tsx', 'utf8')
 assert.match(skySource, /<TonightSky data=\{data\}/)
@@ -161,6 +219,9 @@ assert.match(app, /عنوان رویداد/)
 assert.match(app, /const \[eventEditingId, setEventEditingId\] = useState<string \| null>\(null\)/)
 assert.match(app, /OverflowMenu id=\{'event-menu-'\+event\.id\}/)
 assert.match(app, /startEditCalendarEvent\(event\)/)
+// 1.0.353.0: حذف هم داخل سه‌نقطه است؛ آیکون سطل جدا کنار رویداد نیست.
+assert.match(app, /menu-danger[^>]*onClick=\{\(\)=>\{close\(\);if\(window\.confirm\(tr\('این رویداد حذف شود؟'/)
+assert.doesNotMatch(app, /aria-label=\{tr\('حذف رویداد','Delete event'\)\}/)
 assert.match(app, /events: \(current\.events \?\? \[\]\)\.map\(\(event\) => event\.id === editingId/)
 assert.match(app, /لغو ویرایش/)
 const eventCss = readFileSync('src/calendar-event-form.css', 'utf8')

@@ -1,4 +1,5 @@
 import type { LocalState, SyncMeta } from './types'
+import { mergePresence } from './presence.js'
 
 // Conflict-free merge of two copies of the shared state.
 //
@@ -105,6 +106,8 @@ export function mergeStates(local: LocalState, remote: LocalState | null | undef
       out[key] = b !== undefined && (a === undefined || rt > lt) ? b : a
     }
   }
+  const presence = mergePresence(local.presence, remote.presence)
+  if (Object.keys(presence).length) out.presence = presence
   if (local.quizResponses || remote.quizResponses) out.quizResponses = mergeQuiz(local.quizResponses, remote.quizResponses, (rm.fields?.quizResponses ?? 0) > (lm.fields?.quizResponses ?? 0))
   out.syncMeta = meta
   return out as unknown as LocalState
@@ -124,7 +127,7 @@ export function stampChanges(prev: LocalState, next: LocalState, now = Date.now(
   const fields: Record<string, number> = { ...(base.fields ?? {}) }
   let changed = false
   for (const key of new Set([...Object.keys(P), ...Object.keys(N)])) {
-    if (key === 'syncMeta' || key === 'lastSyncedAt') continue
+    if (key === 'syncMeta' || key === 'lastSyncedAt' || key === 'presence') continue // presence never stamps as a user edit
     const a = P[key], b = N[key]
     if (a === b) continue
     if (recordSection(a, b)) {

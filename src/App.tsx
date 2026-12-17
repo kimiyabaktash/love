@@ -28,6 +28,7 @@ import { formatDualDate } from './date-calendar'
 import { createBackupZip, readBackupFile } from './backup'
 import { StickerScriptUpgradeError, stickerSyncTransport, syncSharedData } from './google-drive'
 import { mergeStates, restoreBackup, stampChanges } from './sync-merge'
+import { isOnlinePresence, lastSeenText } from './presence'
 import { cleanLyrics, editMusicTrack, musicMatchesSearch, musicSentDateKey, sortMusicBySentDate } from './music-lyrics'
 import { parseMusicLink } from './music-link'
 import { deleteWorkEvent as deleteWorkRecord, editWorkEvent as editWorkRecord, workMovedAwayOn, workOccurrence, workOccurrencesOn, type WorkEditScope } from './work-recurrence'
@@ -206,6 +207,12 @@ const initial: LocalState = { moods: [], dreams: [], memories: [], music: [], de
 const UPLOAD_INTERVAL = 7 * 60 * 1000
 const DOWNLOAD_INTERVAL = 5 * 60 * 1000
 
+// Presence stamps ride along with sync but never count as unsaved
+// changes on their own (1.0.353.0), so the sync pill stays quiet.
+function hashSyncState(value: LocalState): string {
+  const { presence: _presence, ...rest } = value
+  return hashState(rest)
+}
 function hashState(value: unknown): string {
   const text = JSON.stringify(value)
   let hash = 5381
@@ -214,12 +221,15 @@ function hashState(value: unknown): string {
 }
 
 function SyncArrowsIcon({ size = 22, busy = false, state }: { size?: number; busy?: boolean; state?: 'download'|'upload'|'done'|'pending'|'error' }) {
-  // 1.0.352.0 — Kimiya chose model 2: one heart with two rotating sync
-  // arrows around it (pure inline SVG, no image). The arrows sit in the
-  // love-sync-orbit group so they spin while syncing; the heart stays still.
-  const badge = state==='download' ? '↓' : state==='upload' ? '↑' : state==='done' ? '✓' : state==='error' ? '!' : state==='pending' ? '•' : ''
-  const badgeColor = state==='done' ? '#22C55E' : state==='error' ? '#F43F5E' : state==='pending' ? '#F59E0B' : '#0EA5E9'
-  return <svg className={'love-sync-icon'+(busy?' is-syncing':'')+(state?' sync-state-'+state:'')} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width={size} height={size} aria-hidden="true"><g className="love-sync-orbit" fill="none" strokeLinecap="round" strokeLinejoin="round"><path d="M20 12a8 8 0 0 1-13.7 5.6" stroke="#38BDF8" strokeWidth="1.9"/><path d="M4 12a8 8 0 0 1 13.7-5.6" stroke="#EC4899" strokeWidth="1.9"/><path d="M18.2 3.4v3.4h-3.4" stroke="#EC4899" strokeWidth="1.9"/><path d="M5.8 20.6v-3.4h3.4" stroke="#38BDF8" strokeWidth="1.9"/></g><path d="M12 16.8c-2.9-2.3-4.9-4.2-4.9-6.3 0-1.5 1.1-2.7 2.5-2.7 1 0 1.9.5 2.4 1.3.5-.8 1.4-1.3 2.4-1.3 1.4 0 2.5 1.2 2.5 2.7 0 2.1-2 4-4.9 6.3z" fill="#F472B6"/>{badge&&<g className="love-sync-badge"><circle cx="19" cy="19" r="4.4" fill={badgeColor} stroke="#fff" strokeWidth="1.4"/><text x="19" y="19.2" textAnchor="middle" dominantBaseline="central" fontSize={state==='pending'?'9':'7.5'} fontWeight="900" fill="#fff">{badge}</text></g>}</svg>
+  // 1.0.352.0 model 2 (heart + rotating arrows); 1.0.353.0 — Kimiya:
+  // «کل رنگ آیکون عوض بشه این نقطه رو بردار» — no badge dot; the WHOLE
+  // icon (heart + both arrows, shades of one hue) takes the state color:
+  // pending amber, done green, upload/download blue, error/offline red.
+  const colors = state==='pending' ? { heart:'#F59E0B', a:'#D97706', b:'#FBBF24' }
+    : state==='done' ? { heart:'#22C55E', a:'#16A34A', b:'#4ADE80' }
+    : state==='error' ? { heart:'#F43F5E', a:'#E11D48', b:'#FB7185' }
+    : { heart:'#0EA5E9', a:'#0284C7', b:'#38BDF8' }
+  return <svg className={'love-sync-icon'+(busy?' is-syncing':'')+(state?' sync-state-'+state:'')} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width={size} height={size} aria-hidden="true"><g className="love-sync-orbit" fill="none" strokeLinecap="round" strokeLinejoin="round"><path d="M20 12a8 8 0 0 1-13.7 5.6" stroke={colors.b} strokeWidth="1.9"/><path d="M4 12a8 8 0 0 1 13.7-5.6" stroke={colors.a} strokeWidth="1.9"/><path d="M18.2 3.4v3.4h-3.4" stroke={colors.a} strokeWidth="1.9"/><path d="M5.8 20.6v-3.4h3.4" stroke={colors.b} strokeWidth="1.9"/></g><path d="M12 16.8c-2.9-2.3-4.9-4.2-4.9-6.3 0-1.5 1.1-2.7 2.5-2.7 1 0 1.9.5 2.4 1.3.5-.8 1.4-1.3 2.4-1.3 1.4 0 2.5 1.2 2.5 2.7 0 2.1-2 4-4.9 6.3z" fill={colors.heart}/></svg>
 }
 
 let dbPromise: ReturnType<typeof openDB> | null = null
@@ -1202,7 +1212,7 @@ export default function App() {
   const lastAutoAttemptAt = useRef(0)
   const latestData = useRef(data)
   latestData.current = data
-  const dataHash = useMemo(() => hashState(data), [data])
+  const dataHash = useMemo(() => hashSyncState(data), [data])
   const needsSync = !driveConnected || Boolean(driveError) || dataHash !== syncedHash
   type SyncLog = { at: string; kind: 'upload' | 'download'; ok: boolean; message: string }
   const [syncLogs, setSyncLogs] = useState<SyncLog[]>(() => { try { const v=JSON.parse(localStorage.getItem('us-sync-logs') || '[]');return Array.isArray(v)?v.filter((x:any)=>x&&typeof x==='object'&&typeof x.at==='string'&&typeof x.message==='string'):[] } catch { return [] } })
@@ -1247,12 +1257,12 @@ export default function App() {
       localStorage.setItem('us-drive-connected', 'true')
       setDriveConnected(true); setOnline(true); syncFailures.current = 0; nextAutoSyncAt.current = 0
       if (kind === 'upload') {
-        const newHash = hashState(merged)
+        const newHash = hashSyncState(merged)
         setSyncedHash(newHash)
         localStorage.setItem('us-drive-synced-hash', newHash)
         setNextUploadAt(Date.now() + UPLOAD_INTERVAL)
       }
-      const changedLocally = hashState(merged) !== hashState(snapshot)
+      const changedLocally = hashSyncState(merged) !== hashSyncState(snapshot)
       // Anything typed while the request was in flight is merged on top (its newer edit times win).
       setDataRaw((current) => normalizeState(current === snapshot ? merged : mergeStates(current, merged)))
       const syncedAt = new Date().toISOString()
@@ -1341,6 +1351,31 @@ export default function App() {
     return () => { window.clearInterval(timer); window.removeEventListener('focus', download); window.removeEventListener('online', download) }
   }, [ready, driveSession])
 
+
+  // Last-seen presence: stamp this profile on open, every 3 minutes
+  // while visible, and on return to foreground. A quiet upload (at most
+  // every 4 minutes) carries it to the other phone; presence alone never
+  // flags unsaved changes (hashSyncState excludes it) and never loops.
+  const lastPresenceUploadAt = useRef(0)
+  useEffect(() => {
+    if (!ready) return
+    const stamp = () => {
+      if (document.visibilityState !== 'visible') return
+      const at = new Date().toISOString()
+      setDataRaw((current) => current.presence?.[profile] === at ? current
+        : { ...current, presence: { ...current.presence, [profile]: at } })
+      const nowMs = Date.now()
+      if (driveSession && online && autoUpload && nowMs - lastPresenceUploadAt.current >= 4 * 60_000) {
+        lastPresenceUploadAt.current = nowMs
+        window.setTimeout(() => { void syncRef.current(false, 'upload') }, 800)
+      }
+    }
+    stamp()
+    const timer = window.setInterval(stamp, 3 * 60_000)
+    const onVisible = () => { if (document.visibilityState === 'visible') stamp() }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => { window.clearInterval(timer); document.removeEventListener('visibilitychange', onVisible) }
+  }, [ready, profile, driveSession, online, autoUpload])
 
   const quizPacks = [
     { id:'beginning', fa:'شروع رابطه ما', en:'Our beginning', icon:'💌', questions:[
@@ -1940,7 +1975,7 @@ export default function App() {
       {calendarTab==='events' && <div className="calendar-tab-panel" role="tabpanel">
         <SectionArt kind="special" className="section-art-special"/><div className="calendar-occasions"><b>{tr('روزهای خاص ما','Our Special Days')}</b>{selectedOccasions.length?selectedOccasions.map((occasion,index)=><span key={index}>✧ {occasion}</span>):<small>{tr('روز خاصی در فهرست داخلی برای این روز ثبت نشده.','No special day listed for this date.')}</small>}</div>
         <div className="calendar-event-form" id="calendar-event-form" dir={language==='fa'?'rtl':'ltr'}><h4>{eventEditingId?tr('ویرایش رویداد','Edit event'):tr('ثبت رویداد تازه','Add a new event')}</h4><DualDatePicker label={tr('تاریخ رویداد','Event date')} value={selectedCalendarDate} onChange={(iso)=>{setSelectedCalendarDate(iso);setCalendarAnchor(dateFromKey(iso))}} profile={profile} language={language} accent="calendar"/><label>{tr('عنوان رویداد','Event title')}<input value={eventTitle} onChange={event=>setEventTitle(event.target.value)} onKeyDown={event=>{if(event.key==='Enter')addCalendarEvent()}} placeholder={tr('عنوان؛ تولد، سالگرد، قرار دونفره…','Title: birthday, anniversary, date…')}/></label><label>{tr('توضیحات (اختیاری)','Note (optional)')}<textarea value={eventNote} onChange={event=>setEventNote(event.target.value)} placeholder={tr('توضیحات کوتاه (اختیاری)','Short note (optional)')}/></label><button type="button" className="primary-button event-save-button" onClick={addCalendarEvent} disabled={!eventTitle.trim()}><Plus size={16}/>{eventEditingId?tr('ذخیره‌ی ویرایش','Save edit'):tr('ثبت رویداد','Save event')}</button>{eventEditingId&&<button type="button" className="event-cancel-form" onClick={resetEventForm}>{tr('لغو ویرایش','Cancel edit')}</button>}</div>
-        <div className="calendar-events"><h4>{tr('رویدادهای این روز','Events on this day')} <span>{selectedEvents.length}</span></h4>{selectedEvents.length?selectedEvents.map(event=><article className="calendar-event" key={event.id}><span className="event-dot">♡</span><div><strong>{event.title}</strong>{event.note&&<small>{event.note}</small>}</div><OverflowMenu id={'event-menu-'+event.id} label={tr('گزینه‌های رویداد','Event options')} wrapClassName="event-menu-wrap" buttonClassName="event-menu-button" iconSize={17}>{(close)=><button type="button" role="menuitem" onClick={()=>{close();startEditCalendarEvent(event)}}><Pencil size={14}/>{tr('ویرایش','Edit')}</button>}</OverflowMenu><button type="button" onClick={()=>{if(window.confirm(tr('این رویداد حذف شود؟','Delete this event?')))deleteCalendarEvent(event.id)}} aria-label={tr('حذف رویداد','Delete event')}><Trash2 size={16}/></button></article>):<p className="muted">{tr('برای این روز هنوز رویدادی ثبت نشده.','No events saved for this day yet.')}</p>}</div>
+        <div className="calendar-events"><h4>{tr('رویدادهای این روز','Events on this day')} <span>{selectedEvents.length}</span></h4>{selectedEvents.length?selectedEvents.map(event=><article className="calendar-event" key={event.id}><span className="event-dot">♡</span><div><strong>{event.title}</strong>{event.note&&<small>{event.note}</small>}</div><OverflowMenu id={'event-menu-'+event.id} label={tr('گزینه‌های رویداد','Event options')} wrapClassName="event-menu-wrap" buttonClassName="event-menu-button" iconSize={17}>{(close)=><><button type="button" role="menuitem" onClick={()=>{close();startEditCalendarEvent(event)}}><Pencil size={14}/>{tr('ویرایش','Edit')}</button><button type="button" role="menuitem" className="menu-danger" onClick={()=>{close();if(window.confirm(tr('این رویداد حذف شود؟','Delete this event?')))deleteCalendarEvent(event.id)}}><Trash2 size={14}/>{tr('حذف','Delete')}</button></>}</OverflowMenu></article>):<p className="muted">{tr('برای این روز هنوز رویدادی ثبت نشده.','No events saved for this day yet.')}</p>}</div>
         <div className="calendar-all-events"><h4>{tr('همهٔ رویدادها','All events')}</h4>{(data.events??[]).length?[...(data.events??[])].sort((a,b)=>a.date.localeCompare(b.date)).map(event=><button type="button" key={event.id} onClick={()=>{const day=eventLocalDate(event);setSelectedCalendarDate(day);setCalendarAnchor(dateFromKey(day))}}><strong>{event.title}</strong><span>{calendarMode==='persian'?persianDate(dateFromKey(eventLocalDate(event)),{dateStyle:'medium'}):new Intl.DateTimeFormat(language==='fa'?'fa-IR-u-ca-gregory-nu-latn':'en-CA-u-ca-gregory',{dateStyle:'medium'}).format(dateFromKey(eventLocalDate(event)))}</span></button>):<p className="muted">{tr('رویدادی ثبت نشده است.','No events yet.')}</p>}</div>
       </div>}
       {calendarTab==='period' && <div className="calendar-tab-panel" role="tabpanel">
@@ -2246,6 +2281,20 @@ export default function App() {
     {section === 'sky' && <SkyLove language={language} profile={profile} data={data}/>}
     {section === 'activity' && <section className="content-card activity-page" aria-label={tr('تازه‌های ما','Our latest')}>
       <SectionArt kind="activity"/><div className="activity-page-head"><span className="activity-page-icon"><Bell size={22}/></span><div><h3>{tr('تازه‌های ما','Our latest')}</h3><p>{tr('همه‌ی تازه‌های دنیای دونفره‌تان، از تازه‌ترین','Everything new in your shared world, newest first')}</p></div>{unreadActivityCount>0&&<span className="activity-unread-badge">{language==='fa'?toFaDigits(unreadActivityCount):unreadActivityCount}</span>}</div>
+      <div className="presence-card" aria-label={tr('آخرین حضور ما در اپ','Our last seen in the app')}>
+        {(['Kimia','Ramin'] as const).map(person => {
+          const seen = data.presence?.[person]
+          const onlineNow = isOnlinePresence(seen, clock)
+          return <div key={person} className={'presence-row presence-' + person.toLowerCase()}>
+            <span className="presence-name">{person==='Kimia' ? '🩷 ' + tr('کیمیا','Kimia') : '🩵 ' + tr('رامین','Ramin')}</span>
+            {onlineNow
+              ? <span className="presence-online"><i className="presence-dot" aria-hidden="true"/>{tr('آنلاین','Online')}</span>
+              : <span className="presence-last">{tr('آخرین بار','Last seen')} {lastSeenText(seen, clock, language==='fa')}</span>}
+            {seen && <small className="presence-abs">{new Intl.DateTimeFormat(language==='fa'?'fa-IR':'en-CA',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(seen))}</small>}
+          </div>
+        })}
+        <small className="presence-note">{tr('با هر همگام‌سازی به‌روز می‌شود 💗','Updates with each sync 💗')}</small>
+      </div>
       {allActivities.length ? (['today','yesterday','earlier'] as const).map(group=>{const items=allActivities.filter(item=>{const d=localDateKey(new Date(item.createdAt));const today=localDateKey(new Date());const y=new Date();y.setDate(y.getDate()-1);return group==='today'?d===today:group==='yesterday'?d===localDateKey(y):d<localDateKey(y)});if(!items.length)return null;return <div key={group} className="activity-group"><h4>{group==='today'?tr('امروز','Today'):group==='yesterday'?tr('دیروز','Yesterday'):tr('قبل‌تر','Earlier')}</h4><div className="activity-list">{items.map(item=>{const unread=isUnreadActivity(item);return <article key={item.id} className={'activity-item kind-'+item.kind+' '+(item.author==='Kimia'?'author-kimia':item.author==='Ramin'?'author-ramin':'author-shared')+' '+(unread?'is-unread':'')}><button type="button" className="activity-open" onClick={()=>openActivity(item)}><span className="activity-kind-icon">{activityKindIcon(item.kind)}</span><span className="activity-copy"><strong>{item.title}</strong><small>{item.author==='shared'?<b className="who-shared">{tr('مشترک','Shared')}</b>:<b className={item.author==='Kimia'?'who-kimia':'who-ramin'}>{item.author==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin')}</b>} · {activityKindLabel(item.kind)} · {item.destination}</small></span><time>{relativeActivityTime(item.createdAt,language)}</time>{unread&&<i className="activity-unread-dot" aria-label={tr('خوانده‌نشده','Unread')}/>}</button></article>})}</div></div>}) : <div className="activity-empty"><Bell size={26}/><strong>{tr('هنوز فعالیتی ثبت نشده','No activity yet')}</strong><span>{tr('نامه، خاطره، رؤیا و بقیه‌ی تازه‌ها اینجا جمع می‌شوند 🌸','Letters, memories, dreams and more will gather here 🌸')}</span></div>}
     </section>}
     {section === 'settings' && <section className="content-card"><SectionArt kind="settings"/><h3>{tr('تنظیمات و حریم خصوصی','Settings & privacy')}</h3><div className="profile-settings-row"><div><strong>{tr('کاربر فعلی','Current user')}</strong><small>{profile==='Kimia'?tr('کیمیا','Kimia'):tr('رامین','Ramin')}</small></div><button type="button" className="soft-button" onClick={()=>setShowProfileModal(true)}>{tr('تغییر کاربر فعلی','Change current user')}</button></div><div className="profile-settings-row language-settings-row"><div><strong>{tr('زبان برنامه','App language')}</strong><small>{tr('زبان نمایش منوها و بخش‌های اپ را انتخاب کن.','Choose the display language for the app.')}</small></div><select aria-label={tr('زبان برنامه','App language')} value={language} onChange={(event)=>changeLanguage(event.target.value as 'fa'|'en')}><option value="fa">فارسی</option><option value="en">English</option></select></div><div className="profile-settings-row"><div><strong>{tr('اعلان‌ها و تازه‌های ما','Alerts & our latest')}</strong><small>{tr('زنگوله‌ی خانه‌ی عشق تازه‌ها را نشان می‌دهد؛ یادآوری اذان در تنظیمات آسمان عشق است و فقط وقتی اپ باز است کار می‌کند.','The Love Home bell shows the latest; the prayer reminder lives in Sky of Love settings and works only while the app is open.')}</small></div><button type="button" className="soft-button" onClick={()=>setSection('activity')}>{tr('دیدن تازه‌های ما','View our latest')}</button></div><ThemeSettings language={language}/><div className="profile-settings-row"><div><strong>{tr('به‌روزرسانی اپ','App update')}</strong><small>{tr('نسخه‌ی فعلی','Current version')} {APP_VERSION} · {tr('بدون پاک شدن اطلاعات، نسخه‌ی تازه را می‌گیرد.','Fetches the fresh version without deleting data.')}</small></div><button type="button" className="soft-button" onClick={()=>{const recover=(window as unknown as {__loveRecover?:()=>void}).__loveRecover;if(recover)recover();else{const u=new URL(window.location.href);u.searchParams.set('love-rescue','1');window.location.replace(u.toString())}}}>{tr('بررسی به‌روزرسانی','Check for update')}</button></div><div className="backup-tools"><h4>پشتیبان‌گیری و بازیابی کامل اطلاعات</h4><p className="muted">فایل پشتیبان شامل اطلاعات اپ و تاریخچه چرخه شخصی همین دستگاه است. آن را در جای امن نگه دارید.</p><button className="soft-button" onClick={()=>{const blob=createBackupZip({format:'us-couple-backup',version:APP_VERSION,createdAt:new Date().toISOString(),data,periodCycles});const url=URL.createObjectURL(blob);const anchor=document.createElement('a');anchor.href=url;anchor.download=`us-backup-${localDateKey(new Date())}.zip`;anchor.click();window.setTimeout(()=>URL.revokeObjectURL(url),2000);setBackupNotice('✓ فایل ZIP پشتیبان شامل همهٔ متن‌ها، عکس‌ها و اطلاعات ساخته شد.')}}>دریافت پشتیبان کامل (ZIP) <Send size={16}/></button><label className="restore-file">بازیابی از فایل پشتیبان<input type="file" accept=".zip,application/zip,application/json,.json" onChange={async e=>{const input=e.currentTarget;const file=e.target.files?.[0];if(!file)return;try{const parsed=await readBackupFile(file) as {data?:LocalState;periodCycles?:PeriodCycle[]}&LocalState;const payload=parsed.data??parsed;if(!payload||!Array.isArray(payload.moods)||!Array.isArray(payload.memories))throw new Error('invalid');if(!window.confirm('اطلاعات فایل به اطلاعات فعلی اضافه می‌شود و چیزی از اطلاعات فعلی پاک نمی‌شود. ادامه می‌دهید؟'))return;setDataRaw((current)=>normalizeState(restoreBackup(current,payload)));if(Array.isArray(parsed.periodCycles)){const restored=parsed.periodCycles;setPeriodCycles((current)=>{const ids=new Set(current.map((c)=>c.id));return [...current,...restored.filter((c)=>c&&!ids.has(c.id))].sort((a,b)=>String(a.startDate??'').localeCompare(String(b.startDate??'')))})}setBackupNotice('اطلاعات از فایل پشتیبان بازیابی شد. برای اشتراک با دستگاه دیگر، همگام‌سازی Google Drive را انجام دهید.')}catch{setBackupNotice('فایل انتخاب‌شده معتبر نیست یا ساختار پشتیبان را ندارد.')}input.value=''}}/></label>{backupNotice&&<p className="muted" role="status">{backupNotice}</p>}</div><label className="oauth-field"><span>آدرس اسکریپت گوگل (Web App URL)</span><input type="url" dir="ltr" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={driveUrl} onChange={(event) => { const value = event.target.value; setDriveUrl(value); localStorage.setItem('us-drive-script-url', value) }} placeholder="https://script.google.com/macros/s/.../exec"/></label><label className="oauth-field"><span>کلید مخفی</span><input type="password" dir="ltr" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={driveKey} onChange={(event) => { const value = event.target.value; setDriveKey(value); localStorage.setItem('us-drive-script-key', value) }}/><small>یک بار اسکریپت را با جیمیل مشترک در script.google.com منتشر کن (راهنما: docs/apps-script/README.md) و همین آدرس و کلید را روی هر دو گوشی وارد کن.</small></label><div className="drive-status-panel"><div className="drive-status-title"><Cloud size={18}/><strong>{tr('وضعیت کامل اتصال به Google Drive','Google Drive connection status')}</strong></div><div className="setting-row"><span>{tr('اتصال اینترنت','Internet connection')}</span><strong className={online ? 'status-good' : 'status-bad'}>{online ? '● برقرار' : '● قطع'}</strong></div><div className="setting-row"><span>{tr('آدرس و کلید اسکریپت','Script URL & key')}</span><strong className={driveUrl.trim() && driveKey.trim() ? 'status-good' : 'status-bad'}>{driveUrl.trim() && driveKey.trim() ? '● ثبت شده' : '● وارد نشده'}</strong></div><div className="setting-row"><span>{tr('وضعیت ذخیره‌سازی ابری','Cloud storage status')}</span><strong className={lastSynced ? 'status-good' : 'status-wait'}>{lastSynced ? '● ذخیره موفق تأیید شده' : '● هنوز آزمایش نشده'}</strong></div><div className="setting-row"><span>{tr('آخرین نتیجه','Last result')}</span><strong>{driveStatus}</strong></div><div className="setting-row"><span>{tr('آخرین همگام‌سازی موفق','Last successful sync')}</span><strong>{formatSyncStamp(lastSynced)}</strong></div></div><p className="muted">نیازی به ورود به گوگل روی گوشی نیست؛ اطلاعات در Drive همان جیمیلی ذخیره می‌شود که اسکریپت را منتشر کرده است.</p>{driveError && <p className="error-text">{driveError}</p>}<button className="primary-button" disabled={syncing} onClick={() => void syncWithDrive(true)}>{syncing ? 'در حال همگام‌سازی…' : driveSession ? 'همگام‌سازی اکنون' : 'اتصال و همگام‌سازی'} <Cloud size={16}/></button><button className="soft-button" onClick={() => { const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const anchor = document.createElement('a'); anchor.href = url; anchor.download = 'us-backup.json'; anchor.click(); URL.revokeObjectURL(url) }}>دریافت نسخه پشتیبان <Send size={16}/></button></section>}

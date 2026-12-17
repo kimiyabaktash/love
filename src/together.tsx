@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import type { LocalState, LongingEnvelope } from './types'
-import { moonPhase } from './sky-love'
 
 // 1.0.347.0 — held proposals 12, 13 (11 «کنار هم، حتی در سکوت» was
 // removed in 1.0.348.0 at Kimiya's request; old silentMoments records are
@@ -89,7 +88,6 @@ export function TonightSky({ data, language, cities }: { data: LocalState; langu
   const tr = (a: string, b: string) => fa ? a : b
   const [now, setNow] = useState(() => new Date())
   useEffect(() => { const t = window.setInterval(() => setNow(new Date()), 30000); return () => window.clearInterval(t) }, [])
-  const moon = moonPhase(now)
   const stars = openedEnvelopeStars(data.longingEnvelopes)
   const clock = (tz: string) => new Intl.DateTimeFormat(fa ? 'fa-IR' : 'en-CA', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: tz }).format(now)
   const faNum = (v: number) => fa ? String(v).replace(/[0-9]/g, d => '۰۱۲۳۴۵۶۷۸۹'[+d]) : String(v)
@@ -103,7 +101,6 @@ export function TonightSky({ data, language, cities }: { data: LocalState; langu
       <span className="tg-star tg-star-soft" style={{ insetInlineStart: '58%', top: '30%' }}>✦</span>
     </div>
     <h4>🌌 {tr('آسمان امشب ما', 'Our sky tonight')}</h4>
-    <p className="tg-tonight-moon">{moon.icon} {fa ? moon.nameFa : moon.nameEn} · {tr('روشنایی ماه تقریبی', 'Approx. moon illumination')} {faNum(Math.round(moon.illumination * 100))}٪</p>
     <div className="tg-tonight-cities">
       {cities.map((city, i) => <div key={city.tz + i} className={i === 0 ? 'is-kimia' : 'is-ramin'}>
         <small>{i === 0 ? '🩷' : '🩵'} {fa ? city.nameFa : city.nameEn}</small>
@@ -116,6 +113,5 @@ export function TonightSky({ data, language, cities }: { data: LocalState; langu
           <ul>{stars.slice(-6).map(s => <li key={s.id}>⭐ {s.title} <small>· {whenText(s.openedAt!, fa)}</small></li>)}</ul>
         </div>
       : <p className="tg-tonight-note">{tr('وقتی یک پاکت دلتنگی باز شود، ستاره‌اش همین‌جا در آسمان امشب‌مان روشن می‌شود ⭐', 'When a longing envelope is opened, its star lights up here in our sky tonight ⭐')}</p>}
-    <p className="tg-tonight-note">{tr('این آسمان تزئینیِ مشترک ماست؛ شفق قطبی‌اش نقاشی آسمان دونفره‌مان است، نه پیش‌بینی واقعی شفق یا هوا 🌌', 'This is our shared decorative sky; its aurora is our painted sky, not a real aurora or weather forecast 🌌')}</p>
   </article>
 }

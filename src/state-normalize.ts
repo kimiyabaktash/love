@@ -191,9 +191,19 @@ export function normalizeState(value: unknown, fallbackWheel: LocalState['wheelI
   // Unified fund (1.0.351.0): legacy two-budget session records become
   // expenses in their old category; deposits stay deposits. The old
   // per-session budgetSettings are dropped — nothing else is lost.
+  // 1.0.353.0 last-seen presence: keep only valid ISO stamps per person.
+  if (raw.presence && typeof raw.presence === 'object') {
+    const presence: Record<string, string> = {}
+    for (const person of ['Kimia', 'Ramin']) {
+      const v = (raw.presence as Record<string, unknown>)[person]
+      if (typeof v === 'string' && Number.isFinite(new Date(v).getTime())) presence[person] = v
+    }
+    if (Object.keys(presence).length) out.presence = presence
+  }
   out.budgetEntries = records(raw.budgetEntries).map((x, i) => {
     const legacySession = x.kind === 'session'
-    const kind = x.kind === 'expense' || legacySession ? 'expense' : 'deposit'
+    const kind = x.kind === 'saving' || x.kind === 'saving-withdrawal' || x.kind === 'tithe' ? x.kind
+      : x.kind === 'expense' || legacySession ? 'expense' : 'deposit'
     const category = kind === 'expense'
       ? (x.category === 'counseling' || x.category === 'other' ? x.category : x.category === 'language' ? 'language' : x.budget === 'counseling' ? 'counseling' : 'language')
       : undefined

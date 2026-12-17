@@ -3,6 +3,7 @@ import SectionArt from './SectionArt'
 import type { LocalState } from './types'
 import { TonightSky } from './together'
 import TimeConvertCard from './time-convert'
+import { AURORA_LABEL_EN, AURORA_LABEL_FA, KP_URL, Starfield, auroraLevel, nextMeteorShower, parseKp, visibleConstellations, type KpReading } from './night-sky'
 import { loadWeatherArt } from './weather-assets'
 import { WORLD_LAND_PATH, IRAN_PATH, CANADA_PATH, mapProject } from './world-map'
 import {
@@ -131,9 +132,10 @@ export default function SkyLove({ language, profile, data }: Props) {
   const searchInputRef = useRef<HTMLInputElement | null>(null)
   const [heading, setHeading] = useState<number | null>(null)
   const [compassMsg, setCompassMsg] = useState('')
-  const [skyTab, setSkyTab] = useState<'weather'|'prayer'|'map'|'moon'|'sun'|'seasons'>(() => {
+  const [skyTab, setSkyTab] = useState<'weather'|'prayer'|'map'|'sun'|'seasons'>(() => {
     const saved = load<string>('us-sky-tab', 'weather')
-    return (['weather','prayer','map','moon','sun','seasons'].includes(saved) ? saved : 'weather') as 'weather'|'prayer'|'map'|'moon'|'sun'|'seasons'
+    if (saved === 'moon') return 'sun' // moon card moved to طلوع و غروب ما (1.0.353.0)
+    return (['weather','prayer','map','sun','seasons'].includes(saved) ? saved : 'weather') as 'weather'|'prayer'|'map'|'sun'|'seasons'
   })
   const notifiedRef = useRef<string>('')
 
@@ -221,6 +223,25 @@ export default function SkyLove({ language, profile, data }: Props) {
     return persian + ' · ' + greg
   }
   const moon = moonPhase(now)
+  // Live aurora Kp from NOAA SWPC (online only; cached value shown with
+  // its time when offline — never faked).
+  const [kp, setKp] = useState<KpReading | null>(() => load<KpReading | null>('us-kp-cache', null))
+  const [kpLive, setKpLive] = useState(false)
+  useEffect(() => {
+    let alive = true
+    fetch(KP_URL).then(r => r.ok ? r.json() : Promise.reject(new Error('kp'))).then(json => {
+      const reading = parseKp(json)
+      if (!alive || !reading) return
+      setKp(reading); setKpLive(true)
+      try { localStorage.setItem('us-kp-cache', JSON.stringify(reading)) } catch { /* cache is best-effort */ }
+    }).catch(() => { if (alive) setKpLive(false) })
+    return () => { alive = false }
+  }, [])
+  const tonightAt22 = (city: SkyCity) => {
+    const [y, m, d] = cityDateKey(city.tz, now).split('-').map(Number)
+    return new Date(Date.UTC(y, m - 1, d, 22) - tzOffsetMinutes(city.tz, now) * 60000)
+  }
+  const shower = nextMeteorShower(now)
 
   return (
     <section className="sky-love" aria-label={tr('آسمان عشق', 'Sky of Love')}>
@@ -230,12 +251,15 @@ export default function SkyLove({ language, profile, data }: Props) {
         <p>{tr('یک آسمان بالای سر هر دومونه؛ ساعت، هوا، طلوع و غروب و اوقات شرعی هر دو نفر، کنار هم 💗', 'One sky above us both: time, weather, sunrise, sunset and prayer times for both of us 💗')}</p>
       </div>
 
+      {/* 1.0.353.0 — Kimiya moved the clock to «ساعت و هوا» and the moon
+          card to the end of «طلوع و غروب ما»; the empty moon sub-tab is
+          gone and «آسمان امشب ما» stays at the top of آسمان عشق. */}
+      <TonightSky data={data} language={language} cities={cities}/>
       <nav className="sky-tabs" role="tablist" aria-label={tr('بخش‌های آسمان عشق', 'Sky of Love sections')}>
         {([
           ['weather', '☀️', tr('ساعت و هوا', 'Time & weather')],
           ['prayer', '🕌', tr('اوقات شرعی', 'Prayer times')],
           ['map', '🧭', tr('نقشه و قطب‌نما', 'Map & compass')],
-          ['moon', '🌙', tr('ماه و ستاره‌های ما', 'Our moon & stars')],
           ['sun', '🌅', tr('طلوع و غروب ما', 'Our sunrise & sunset')],
           ['seasons', '🍂', tr('فصل‌های ما', 'Our seasons')],
         ] as const).map(([id, icon, label]) => (
@@ -293,6 +317,7 @@ export default function SkyLove({ language, profile, data }: Props) {
           )
         })}
       </div>
+      <TimeConvertCard language={language}/>
 
       </>}
 
@@ -415,60 +440,42 @@ export default function SkyLove({ language, profile, data }: Props) {
           <span className={'sky-pin is-ramin' + (p1.y > 72 ? ' label-above' : '')} style={{ left: p1.x + '%', top: p1.y + '%' }}><span className="sky-pin-heart" aria-hidden="true">🩵</span><small>{fa ? cities[1].nameFa : cities[1].nameEn}</small></span>
         </div>
         <p className="sky-distance-line"><span>{tr('فاصله‌ی تقریبی', 'Approximate distance')} <b>{faNum(Math.round(distance).toLocaleString(fa ? 'fa-IR' : 'en-CA'), fa)} {tr('کیلومتر', 'km')}</b></span><span aria-hidden="true">·</span><span>{tr('اختلاف ساعت', 'Time difference')} <b>{faNum(diffH, fa)} {tr('ساعت', 'hours')}</b></span></p>
+        <div className="sky-night-section">
+          <h5>✨ {tr('صورت‌های فلکی امشب', 'Tonight’s constellations')} <small>({tr('تقریبی، ساعت ۲۲ هر شهر', 'approx., 22:00 in each city')})</small></h5>
+          {cities.map((city, i) => {
+            const visible = visibleConstellations(city.lat, city.lon, tonightAt22(city)).slice(0, 5)
+            return <p key={city.id + i} className="sky-constellations">
+              <b>{i === 0 ? '🩷' : '🩵'} {fa ? city.nameFa : city.nameEn}:</b>{' '}
+              {visible.length
+                ? visible.map(c => (fa ? c.nameFa : c.nameEn) + ' (' + (fa ? c.directionFa : c.directionEn) + ')').join(' · ')
+                : tr('امشب صورت فلکی شاخصی بالای افق نیست', 'No notable constellation above the horizon tonight')}
+            </p>
+          })}
+        </div>
+        <div className="sky-night-section">
+          <h5>🌌 {tr('شفق قطبی آنلاین', 'Aurora, live online')}</h5>
+          {kp ? <>
+            <p>{tr('شاخص Kp الان', 'Kp index now')}: <b>{faNum(kp.kp.toFixed(1), fa)}</b>
+              {' · '}{kpLive ? tr('آنلاین از NOAA', 'live from NOAA') : tr('الان آنلاین نیست؛ آخرین مقدار ذخیره‌شده', 'offline now; last saved value')}
+              {' · '}{new Intl.DateTimeFormat(fa ? 'fa-IR' : 'en-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(kp.timeTag + 'Z'))}</p>
+            {cities.map((city, i) => <p key={city.id + i}>
+              {i === 0 ? '🩷' : '🩵'} {fa ? city.nameFa : city.nameEn}: <b>{fa ? AURORA_LABEL_FA[auroraLevel(kp.kp, city.lat)] : AURORA_LABEL_EN[auroraLevel(kp.kp, city.lat)]}</b>
+            </p>)}
+          </> : <p>{tr('الان آنلاین نیست و مقدار ذخیره‌شده‌ای هم نداریم؛ شفق را حدس نمی‌زنیم 🌌', 'Offline with no saved value; we will not guess the aurora 🌌')}</p>}
+        </div>
+        <div className="sky-night-section">
+          <h5>☄️ {tr('بارش شهابی', 'Meteor shower')}</h5>
+          <p><b>{fa ? shower.shower.nameFa : shower.shower.nameEn}</b>
+            {' · '}{shower.active ? tr('الان فعال است', 'active now') : tr('اوج بعدی', 'next peak') + ': ' + dualDate(shower.peak)}
+            {shower.active && <>{' · '}{tr('اوج', 'peak')}: {dualDate(shower.peak)}</>}
+            {' · '}{tr('حدود', 'about')} {faNum(shower.shower.zhr, fa)} {tr('شهاب در ساعت در اوج', 'meteors/hour at peak')}</p>
+          <p>{tr('بهترین دید: بعد از نیمه‌شب، دور از نور شهر', 'Best viewing: after midnight, away from city lights')}
+            {' · '}{tr('مزاحمت نور ماه', 'Moonlight interference')}: <b>{moon.illumination > 0.7 ? tr('زیاد', 'high') : moon.illumination > 0.4 ? tr('متوسط', 'medium') : tr('کم', 'low')}</b>
+            {' '}<small>({tr('تقریبی', 'approx.')})</small></p>
+        </div>
         <p className="sky-love-line">{tr('این همه راه، ولی دلمون به هم نزدیکه 💗', 'All this distance, yet our hearts are close 💗')}</p>
       </article>
 
-      </>}
-
-      {skyTab === 'moon' && <>
-      <TonightSky data={data} language={language} cities={cities}/>
-      <TimeConvertCard language={language}/>
-      <article className="sky-moon-card">
-        <h4>🌙 {tr('ماه و ستاره‌های ما', 'Our moon & stars')}</h4>
-        <div className="sky-moon-visual" role="img" aria-label={tr('شکل ماه امشب: ', 'Tonight’s moon: ') + (fa ? moon.nameFa : moon.nameEn)}>
-          <svg viewBox="0 0 120 120" aria-hidden="true">
-            <defs>
-              <radialGradient id="skyMoonFace" cx="42%" cy="40%" r="70%">
-                <stop offset="0%" stopColor="#fffbe8" /><stop offset="70%" stopColor="#fde9b8" /><stop offset="100%" stopColor="#f6c453" />
-              </radialGradient>
-              <clipPath id="skyMoonClip"><circle cx="60" cy="60" r="44" /></clipPath>
-            </defs>
-            {/* Exact two-circle crescent: the lit disc (r=44) minus an
-                equal shadow disc shifted by 2r × illumination — waxing
-                shadow moves left so the crescent opens right, waning
-                shadow moves right so it opens left. Thin crescent,
-                quarter and full moon all fall out of the geometry. */}
-            <circle cx="60" cy="60" r="44" fill="#2b2d5c" />
-            <g clipPath="url(#skyMoonClip)">
-              <circle cx="60" cy="60" r="44" fill="url(#skyMoonFace)" />
-              <circle className="sky-moon-shadow" cx={moon.phase01 < 0.5 ? 60 - 88 * moon.illumination : 60 + 88 * moon.illumination} cy="60" r="44" fill="#2b2d5c" />
-            </g>
-            <circle cx="60" cy="60" r="44" fill="none" stroke="rgba(246,196,83,.8)" strokeWidth="2" />
-          </svg>
-          <span className="sky-moon-stars" aria-hidden="true">✦ ✧ ⭐ ✦ ✧</span>
-        </div>
-        <p className="sky-moon-phase"><b>{moon.icon} {fa ? moon.nameFa : moon.nameEn}</b>
-          {' · '}{tr('روشنایی ماه', 'Illumination')} <b>{faNum(Math.round(moon.illumination * 100), fa)}٪</b>
-          {' · '}{tr('سن ماه', 'Moon age')} <b>{faNum(moon.ageDays.toFixed(1), fa)} {tr('روز', 'days')}</b></p>
-        <p>{tr('ماه کامل بعدی', 'Next full moon')}: <b>{dualDate(moon.nextFull)}</b><br/>
-          {tr('ماه نو بعدی', 'Next new moon')}: <b>{dualDate(moon.nextNew)}</b></p>
-        <div className="sky-moon-cities">
-          {cities.map((city, i) => {
-            const mr = moonRiseSet(city, now)
-            return <div key={city.id + i} className={'sky-moon-city ' + (i === 0 ? 'is-kimia' : 'is-ramin')}>
-              <b>{i === 0 ? '🩷' : '🩵'} {fa ? city.nameFa : city.nameEn}</b>
-              <span>{mr.rise != null
-                ? '🌙 ' + tr('طلوع ماه', 'Moonrise') + ' ' + faNum(fmtClock(mr.rise), fa)
-                : tr('امروز در این شهر طلوع ماه نداریم', 'No moonrise today in this city')}</span>
-              <span>{mr.set != null
-                ? '🌑 ' + tr('غروب ماه', 'Moonset') + ' ' + faNum(fmtClock(mr.set), fa)
-                : tr('امروز در این شهر غروب ماه نداریم', 'No moonset today in this city')}</span>
-            </div>
-          })}
-        </div>
-        <p className="sky-love-line">{tr('هر جا که باشیم، امشب هر دو زیر همین ماهیم؛ ماه تو، ماه من 💗', 'Wherever we are, tonight we share the same moon 💗')}</p>
-        <p className="sky-note">{tr('فاز و طلوع و غروب ماه روی خود گوشی و با مرکز تقریبی شهر حساب می‌شود و ممکن است چند دقیقه با جدول‌های رسمی فرق داشته باشد.', 'Moon phase and moonrise/moonset are calculated on this phone from the approximate city centre and may differ by a few minutes from official tables.')}</p>
-      </article>
       </>}
 
       {skyTab === 'sun' && <>
@@ -538,6 +545,53 @@ export default function SkyLove({ language, profile, data }: Props) {
           )
         })}
       </div>
+      <article className="sky-moon-card">
+        <Starfield />
+        <h4>🌙 {tr('ماه و ستاره‌های ما', 'Our moon & stars')}</h4>
+        <div className="sky-moon-visual" role="img" aria-label={tr('شکل ماه امشب: ', 'Tonight’s moon: ') + (fa ? moon.nameFa : moon.nameEn)}>
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <defs>
+              <radialGradient id="skyMoonFace" cx="42%" cy="40%" r="70%">
+                <stop offset="0%" stopColor="#fffbe8" /><stop offset="70%" stopColor="#fde9b8" /><stop offset="100%" stopColor="#f6c453" />
+              </radialGradient>
+              <clipPath id="skyMoonClip"><circle cx="60" cy="60" r="44" /></clipPath>
+            </defs>
+            {/* Exact two-circle crescent: the lit disc (r=44) minus an
+                equal shadow disc shifted by 2r × illumination — waxing
+                shadow moves left so the crescent opens right, waning
+                shadow moves right so it opens left. Thin crescent,
+                quarter and full moon all fall out of the geometry. */}
+            <circle cx="60" cy="60" r="44" fill="#2b2d5c" />
+            <g clipPath="url(#skyMoonClip)">
+              <circle cx="60" cy="60" r="44" fill="url(#skyMoonFace)" />
+              <circle className="sky-moon-shadow" cx={moon.phase01 < 0.5 ? 60 - 88 * moon.illumination : 60 + 88 * moon.illumination} cy="60" r="44" fill="#2b2d5c" />
+            </g>
+            <circle cx="60" cy="60" r="44" fill="none" stroke="rgba(246,196,83,.8)" strokeWidth="2" />
+          </svg>
+          <span className="sky-moon-stars" aria-hidden="true">✦ ✧ ⭐ ✦ ✧</span>
+        </div>
+        <p className="sky-moon-phase"><b>{moon.icon} {fa ? moon.nameFa : moon.nameEn}</b>
+          {' · '}{tr('روشنایی ماه', 'Illumination')} <b>{faNum(Math.round(moon.illumination * 100), fa)}٪</b>
+          {' · '}{tr('سن ماه', 'Moon age')} <b>{faNum(moon.ageDays.toFixed(1), fa)} {tr('روز', 'days')}</b></p>
+        <p>{tr('ماه کامل بعدی', 'Next full moon')}: <b>{dualDate(moon.nextFull)}</b><br/>
+          {tr('ماه نو بعدی', 'Next new moon')}: <b>{dualDate(moon.nextNew)}</b></p>
+        <div className="sky-moon-cities">
+          {cities.map((city, i) => {
+            const mr = moonRiseSet(city, now)
+            return <div key={city.id + i} className={'sky-moon-city ' + (i === 0 ? 'is-kimia' : 'is-ramin')}>
+              <b>{i === 0 ? '🩷' : '🩵'} {fa ? city.nameFa : city.nameEn}</b>
+              <span>{mr.rise != null
+                ? '🌙 ' + tr('طلوع ماه', 'Moonrise') + ' ' + faNum(fmtClock(mr.rise), fa)
+                : tr('امروز در این شهر طلوع ماه نداریم', 'No moonrise today in this city')}</span>
+              <span>{mr.set != null
+                ? '🌑 ' + tr('غروب ماه', 'Moonset') + ' ' + faNum(fmtClock(mr.set), fa)
+                : tr('امروز در این شهر غروب ماه نداریم', 'No moonset today in this city')}</span>
+            </div>
+          })}
+        </div>
+        <p className="sky-love-line">{tr('هر جا که باشیم، امشب هر دو زیر همین ماهیم؛ ماه تو، ماه من 💗', 'Wherever we are, tonight we share the same moon 💗')}</p>
+        <p className="sky-note">{tr('فاز و طلوع و غروب ماه روی خود گوشی و با مرکز تقریبی شهر حساب می‌شود و ممکن است چند دقیقه با جدول‌های رسمی فرق داشته باشد.', 'Moon phase and moonrise/moonset are calculated on this phone from the approximate city centre and may differ by a few minutes from official tables.')}</p>
+      </article>
       </>}
 
       {skyTab === 'seasons' && <>

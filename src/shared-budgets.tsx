@@ -5,12 +5,17 @@ import type { BudgetEntry, FhsaEntry, FundCategory, LocalState } from './types'
 // language/counseling budget cards + «خانه‌ی آینده‌ی ما» FHSA progress).
 // 1.0.351.0 — Kimiya redesigned 17: Ramin transfers money into her account
 // and SHE manages it, spending on language, counseling or other things.
-// So it is ONE unified fund «پولی که رامین فرستاده» with a single balance,
+// So it is ONE unified fund the unified fund with a single balance,
 // category totals for language/counseling/other, and one history. Legacy
 // two-budget records are migrated in state-normalize (sessions become
 // expenses in their old category); nothing saved is lost. Records are
 // keyed arrays in the shared state, so the existing record merge syncs
 // them between the two phones. No amounts are invented.
+// 1.0.353.0 — Kimiya: no explanatory text; a shared bank-card look with
+// موجودی inside the card and three sections واریز / برداشت / پس‌انداز.
+// پس‌انداز moves money into a piggy bank (قلک, piggy icon) and can be
+// taken back out; guards stop saving more than موجودی or withdrawing
+// more than the piggy holds (per currency).
 
 type Person = 'Kimia' | 'Ramin'
 type Currency = BudgetEntry['currency']
@@ -18,9 +23,10 @@ const CURRENCIES: Currency[] = ['تومان', 'CAD', 'USD']
 export const FUND_CATEGORIES: FundCategory[] = ['language', 'counseling', 'other']
 
 export type FundSummary = {
-  currency: Currency; received: number; spent: number; balance: number
+  currency: Currency; received: number; spent: number; balance: number; saved: number; tithePaid: number
   byCategory: Record<FundCategory, number>
 }
+export type FundActionKind = 'deposit' | 'expense' | 'saving' | 'saving-withdrawal' | 'tithe'
 // One summary per currency present (mixed currencies never silently mix);
 // an empty fund still reports a zero تومان summary for the card.
 export function fundSummaries(entries: BudgetEntry[] | undefined): FundSummary[] {
@@ -30,12 +36,71 @@ export function fundSummaries(entries: BudgetEntry[] | undefined): FundSummary[]
   return currencies.map(currency => {
     const mine = list.filter(e => e.currency === currency)
     const received = mine.filter(e => e.kind === 'deposit').reduce((a, e) => a + e.amount, 0)
-    const expenses = mine.filter(e => e.kind !== 'deposit')
+    const expenses = mine.filter(e => e.kind === 'expense' || e.kind === 'session')
     const spent = expenses.reduce((a, e) => a + e.amount, 0)
+    const saved = mine.filter(e => e.kind === 'saving').reduce((a, e) => a + e.amount, 0)
+      - mine.filter(e => e.kind === 'saving-withdrawal').reduce((a, e) => a + e.amount, 0)
+    const tithePaid = mine.filter(e => e.kind === 'tithe').reduce((a, e) => a + e.amount, 0)
     const byCategory: Record<FundCategory, number> = { language: 0, counseling: 0, other: 0 }
     for (const e of expenses) byCategory[e.category ?? (e.budget === 'counseling' ? 'counseling' : 'language')] += e.amount
-    return { currency, received, spent, balance: received - spent, byCategory }
+    return { currency, received, spent, saved, tithePaid, balance: received - spent - saved - tithePaid, byCategory }
   })
+}
+
+// Guards: پس‌انداز cannot exceed the spendable موجودی and برداشت از قلک
+// cannot exceed what the piggy holds — per currency, ignoring the entry
+// being edited so re-saving it is not blocked by itself.
+export function fundActionAllowed(entries: BudgetEntry[] | undefined, kind: FundActionKind, amount: number, currency: Currency, excludeId?: string | null): boolean {
+  if (!amount || amount <= 0) return false
+  if (kind === 'deposit' || kind === 'expense' || kind === 'tithe') return true
+  const rest = (entries ?? []).filter(e => e.id !== excludeId)
+  const summary = fundSummaries(rest).find(f => f.currency === currency)
+  const balance = summary?.balance ?? 0
+  const saved = summary?.saved ?? 0
+  return kind === 'saving' ? amount <= balance : amount <= saved
+}
+
+
+// ---- عشریه (tithe): one tenth of the money remaining in the account
+// each Jalali month. Nothing is auto-deducted; payment is recorded by
+// hand and deducts from موجودی. The month's basis is the remaining
+// balance before that month's tithe payments, so paying does not shrink
+// the tenth it is paying toward.
+export function jalaliMonthKey(dateKey: string): string {
+  const parts = new Intl.DateTimeFormat('en-u-ca-persian', { year: 'numeric', month: 'numeric' })
+    .formatToParts(new Date(dateKey + 'T12:00:00'))
+  const y = parts.find(p => p.type === 'year')?.value ?? '0'
+  const m = (parts.find(p => p.type === 'month')?.value ?? '0').padStart(2, '0')
+  return `${y}-${m}`
+}
+export type TitheSummary = { currency: Currency; monthKey: string; balance: number; basis: number; due: number; paid: number; remaining: number }
+export function titheSummaries(entries: BudgetEntry[] | undefined, monthKey: string): TitheSummary[] {
+  return fundSummaries(entries).map(f => {
+    const paid = (entries ?? []).filter(e => e.kind === 'tithe' && e.currency === f.currency && jalaliMonthKey(e.date) === monthKey)
+      .reduce((a, e) => a + e.amount, 0)
+    const basis = Math.max(0, f.balance + paid)
+    const due = Math.round(basis / 10)
+    return { currency: f.currency, monthKey, balance: f.balance, basis, due, paid, remaining: Math.max(0, due - paid) }
+  })
+}
+export type TitheMonth = { monthKey: string; currency: Currency; basis: number; due: number; paid: number }
+// Past Jalali months, derived from the records: basis = cumulative
+// remaining balance at that month's end plus that month's tithe paid.
+export function titheHistory(entries: BudgetEntry[] | undefined, currentMonthKey: string): TitheMonth[] {
+  const list = entries ?? []
+  const months = [...new Set(list.map(e => jalaliMonthKey(e.date)))].filter(m => m < currentMonthKey).sort().reverse()
+  const out: TitheMonth[] = []
+  for (const monthKey of months) {
+    const upTo = list.filter(e => jalaliMonthKey(e.date) <= monthKey)
+    for (const f of fundSummaries(upTo)) {
+      const paid = list.filter(e => e.kind === 'tithe' && e.currency === f.currency && jalaliMonthKey(e.date) === monthKey)
+        .reduce((a, e) => a + e.amount, 0)
+      const basis = Math.max(0, f.balance + paid)
+      const due = Math.round(basis / 10)
+      if (due > 0 || paid > 0) out.push({ monthKey, currency: f.currency, basis, due, paid })
+    }
+  }
+  return out
 }
 
 export function fhsaSummary(entries: FhsaEntry[] | undefined, goal: number, currency: Currency) {
@@ -53,6 +118,32 @@ type Update = (fn: (state: LocalState) => LocalState) => void
 type Props = { data: LocalState; profile: Person; language: 'fa' | 'en'; update: Update }
 
 const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
+
+export function TitheIcon({ size = 30 }: { size?: number }) {
+  return <svg className="sb-tithe-icon" width={size} height={size} viewBox="0 0 64 64" role="img" aria-label="عشریه" focusable="false">
+    <path d="M32 34 V20" stroke="#15803d" strokeWidth="3.5" strokeLinecap="round" />
+    <path d="M32 24 C24 24 18 18 18 10 C26 10 32 15 32 24 Z" fill="#4ade80" />
+    <path d="M32 20 C32 12 38 7 46 7 C46 15 40 20 32 20 Z" fill="#22c55e" />
+    <path d="M8 40 C16 50 24 55 32 55 C40 55 48 50 56 40 L50 36 C44 43 38 46 32 46 C26 46 20 43 14 36 Z" fill="#fbbf24" />
+    <path d="M8 40 L4 32 L14 36 Z" fill="#f59e0b" /><path d="M56 40 L60 32 L50 36 Z" fill="#f59e0b" />
+  </svg>
+}
+
+export function PiggyIcon({ size = 34 }: { size?: number }) {
+  return <svg className="sb-piggy-icon" width={size} height={size} viewBox="0 0 64 64" role="img" aria-label="قلک" focusable="false">
+    <ellipse cx="32" cy="38" rx="24" ry="17" fill="#f9a8d4" />
+    <circle cx="50" cy="36" r="9" fill="#fbcfe8" />
+    <ellipse cx="53" cy="36" rx="4.5" ry="5.5" fill="#f472b6" />
+    <circle cx="51.5" cy="34.5" r="1" fill="#9d174d" /><circle cx="54.5" cy="34.5" r="1" fill="#9d174d" />
+    <circle cx="42" cy="30" r="2.2" fill="#4a2545" />
+    <path d="M20 24 L16 14 L27 19 Z" fill="#f472b6" />
+    <rect x="24" y="20" width="15" height="3.4" rx="1.7" fill="#9d174d" transform="rotate(-4 31 22)" />
+    <circle cx="31" cy="12" r="7" fill="#fde68a" stroke="#f59e0b" strokeWidth="2" />
+    <path d="M31 8.5 v7 M28.5 10.5 h5" stroke="#b45309" strokeWidth="1.8" strokeLinecap="round" />
+    <rect x="18" y="52" width="6" height="7" rx="2" fill="#f472b6" /><rect x="40" y="52" width="6" height="7" rx="2" fill="#f472b6" />
+    <path d="M9 34 q-6 -2 -4 -8" fill="none" stroke="#f472b6" strokeWidth="3" strokeLinecap="round" />
+  </svg>
+}
 
 export default function SharedBudgets({ data, language, update }: Props) {
   const fa = language === 'fa'
@@ -77,23 +168,25 @@ export default function SharedBudgets({ data, language, update }: Props) {
   const [note, setNote] = useState('')
   const [category, setCategory] = useState<FundCategory>('language')
   const [categoryLabelDraft, setCategoryLabelDraft] = useState('')
+  const [savingOut, setSavingOut] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [goalDraft, setGoalDraft] = useState('')
   const [goalCurrency, setGoalCurrency] = useState<Currency>(data.fhsaGoal?.currency ?? 'CAD')
 
-  const startForm = (key: string, defaults: Partial<{ amount: string; currency: Currency; by: Person; date: string; note: string; editingId: string | null; category: FundCategory; categoryLabel: string }> = {}) => {
+  const startForm = (key: string, defaults: Partial<{ amount: string; currency: Currency; by: Person; date: string; note: string; editingId: string | null; category: FundCategory; categoryLabel: string; savingOut: boolean }> = {}) => {
     setOpenForm(openForm === key && !defaults.editingId ? null : key)
     setAmount(defaults.amount ?? ''); setDate(defaults.date ?? todayKey())
     setBy(defaults.by ?? 'Ramin'); setCurrency(defaults.currency ?? 'تومان')
     setNote(defaults.note ?? ''); setEditingId(defaults.editingId ?? null)
-    setCategory(defaults.category ?? 'language'); setCategoryLabelDraft(defaults.categoryLabel ?? '')
+    setCategory(defaults.category ?? 'language'); setCategoryLabelDraft(defaults.categoryLabel ?? ''); setSavingOut(defaults.savingOut ?? false)
   }
   const closeForm = () => { setOpenForm(null); setEditingId(null); setAmount(''); setNote(''); setCategoryLabelDraft('') }
   const parsedAmount = () => Number(amount.replace(/[,٬\s]/g, ''))
 
-  const saveFundEntry = (kind: 'deposit' | 'expense') => {
+  const saveFundEntry = (kind: FundActionKind) => {
     const value = parsedAmount()
     if (!value || value <= 0 || !date) return
+    if (!fundActionAllowed(data.budgetEntries, kind, value, currency, editingId)) return
     const now = new Date().toISOString()
     const fields = {
       kind, amount: value, currency, date, note: note.trim() || undefined, updatedAt: now,
@@ -110,12 +203,14 @@ export default function SharedBudgets({ data, language, update }: Props) {
     closeForm()
   }
   const deleteFundEntry = (entry: BudgetEntry) => {
-    if (!window.confirm(tr('این مورد از صندوق حذف شود؟', 'Delete this fund entry?'))) return
+    if (!window.confirm(tr('این مورد از کارت حذف شود؟', 'Delete this card entry?'))) return
     update(old => ({ ...old, budgetEntries: (old.budgetEntries ?? []).filter(e => e.id !== entry.id) }))
   }
-  const editFundEntry = (e: BudgetEntry) => startForm(e.kind === 'deposit' ? 'fund-deposit' : 'fund-expense', {
+  const editFundEntry = (e: BudgetEntry) => startForm(
+    e.kind === 'deposit' ? 'fund-deposit' : e.kind === 'saving' || e.kind === 'saving-withdrawal' ? 'fund-saving' : e.kind === 'tithe' ? 'fund-tithe' : 'fund-expense', {
     amount: String(e.amount), currency: e.currency, by: e.by ?? 'Ramin', date: e.date, note: e.note ?? '',
     editingId: e.id, category: e.category ?? (e.budget === 'counseling' ? 'counseling' : 'language'), categoryLabel: e.categoryLabel ?? '',
+    savingOut: e.kind === 'saving-withdrawal',
   })
 
   const goal = data.fhsaGoal?.goal ?? 0
@@ -159,27 +254,60 @@ export default function SharedBudgets({ data, language, update }: Props) {
   const fundEntries = (data.budgetEntries ?? []).slice().sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt))
   const fhsaEntries = (data.fhsaEntries ?? []).slice().sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt))
 
-  return <section className="sb-section" aria-label={tr('پولی که رامین فرستاده و خانه‌ی آینده‌ی ما', 'Money Ramin sent and our future home')}>
-    <h4>🌱 {tr('بودجه‌ی در دست کیمیا', 'Budget in Kimia’s hands')}</h4>
+  const currentMonthKey = jalaliMonthKey(todayKey())
+  const tithes = titheSummaries(data.budgetEntries, currentMonthKey)
+  const pastTithes = titheHistory(data.budgetEntries, currentMonthKey)
+  const monthName = (monthKey: string) => {
+    const sample = (data.budgetEntries ?? []).find(e => jalaliMonthKey(e.date) === monthKey)
+    const d = sample ? new Date(sample.date + 'T12:00:00') : new Date()
+    return fa
+      ? new Intl.DateTimeFormat('fa-IR-u-ca-persian', { month: 'long', year: 'numeric' }).format(d)
+      : new Intl.DateTimeFormat('en-u-ca-persian', { month: 'long', year: 'numeric' }).format(d)
+  }
+  const savingKind: FundActionKind = savingOut ? 'saving-withdrawal' : 'saving'
+  const savingAllowed = fundActionAllowed(data.budgetEntries, savingKind, parsedAmount(), currency, editingId)
+  const entryLabel = (e: BudgetEntry) => {
+    if (e.kind === 'deposit') return '＋ ' + tr('واریز', 'Deposit') + ' · ' + (e.by === 'Kimia' ? '🩷 ' + tr('کیمیا', 'Kimia') : '🩵 ' + tr('رامین', 'Ramin'))
+    if (e.kind === 'saving') return '🐷 ' + tr('پس‌انداز در قلک', 'Saved in the piggy')
+    if (e.kind === 'saving-withdrawal') return '🐷 ' + tr('برداشت از قلک', 'Taken out of the piggy')
+    if (e.kind === 'tithe') return '🌱 ' + tr('عشریه', 'Tithe')
+    return '− ' + tr('برداشت', 'Withdrawal') + ' · ' + categoryLabel(e)
+  }
+
+  return <section className="sb-section" aria-label={tr('کارت مشترک ما و خانه‌ی آینده‌ی ما', 'Our shared card and our future home')}>
     <article className="sb-card sb-fund">
-      <h5>💗 {tr('پولی که رامین فرستاده', 'Money Ramin sent')}</h5>
-      <p className="sb-home-sub">{tr('رامین به حساب کیمیا می‌فرستد و کیمیا خودش برای زبان، مشاوره یا چیزهای دیگه مدیریتش می‌کند 🩷', 'Ramin sends it to Kimia’s account and she manages it herself for language, counseling or other things 🩷')}</p>
-      {summaries.map(s => <div key={s.currency} className="sb-fund-summary">
-        <div className="sb-balance"><small>{tr('مانده', 'Remaining balance')}{summaries.length > 1 ? ' · ' + s.currency : ''}</small><strong>{money(s.balance, s.currency)}</strong></div>
-        <div className="sb-stats">
-          <div><small>{tr('کل واریزی‌های رامین', 'Total received from Ramin')}</small><b>{money(s.received, s.currency)}</b></div>
-          <div><small>{tr('کل هزینه‌ها', 'Total spent')}</small><b>{money(s.spent, s.currency)}</b></div>
-          <div><small>{tr('مانده', 'Remaining')}</small><b>{money(s.balance, s.currency)}</b></div>
+      <div className="sb-bankcard">
+        <div className="sb-bankcard-top">
+          <span className="sb-bankcard-title">💗 {tr('کارت مشترک ما', 'Our shared card')}</span>
+          <span className="sb-bankcard-chip" aria-hidden="true" />
         </div>
-        <div className="sb-category-totals" aria-label={tr('هزینه‌ها به تفکیک دسته', 'Spending by category')}>
-          <span>🗣️ {tr('زبان', 'Language')}: <b>{money(s.byCategory.language, s.currency)}</b></span>
-          <span>🕊️ {tr('مشاوره', 'Counseling')}: <b>{money(s.byCategory.counseling, s.currency)}</b></span>
-          <span>🌸 {tr('چیزهای دیگه', 'Other')}: <b>{money(s.byCategory.other, s.currency)}</b></span>
+        {summaries.map(sm => <div key={sm.currency} className="sb-bankcard-balance">
+          <small>{tr('موجودی', 'Balance')}{summaries.length > 1 ? ' · ' + sm.currency : ''}</small>
+          <strong>{money(sm.balance, sm.currency)}</strong>
+        </div>)}
+        <div className="sb-bankcard-piggy">
+          <PiggyIcon />
+          <span>{tr('قلک پس‌انداز', 'Savings piggy')}</span>
+          {summaries.map(sm => <b key={sm.currency}>{money(sm.saved, sm.currency)}</b>)}
+        </div>
+        <div className="sb-bankcard-names" aria-hidden="true"><span>🩷 {tr('کیمیا', 'Kimia')}</span><span>🩵 {tr('رامین', 'Ramin')}</span></div>
+      </div>
+      {summaries.map(sm => <div key={sm.currency} className="sb-fund-summary">
+        <div className="sb-stats sb-stats-two">
+          <div><small>{tr('کل واریزها', 'Total deposits')}</small><b>{money(sm.received, sm.currency)}</b></div>
+          <div><small>{tr('کل برداشت‌ها', 'Total withdrawals')}</small><b>{money(sm.spent, sm.currency)}</b></div>
+        </div>
+        <div className="sb-category-totals" aria-label={tr('برداشت‌ها به تفکیک دسته', 'Withdrawals by category')}>
+          <span>🗣️ {tr('زبان', 'Language')}: <b>{money(sm.byCategory.language, sm.currency)}</b></span>
+          <span>🕊️ {tr('مشاوره', 'Counseling')}: <b>{money(sm.byCategory.counseling, sm.currency)}</b></span>
+          <span>🌸 {tr('چیزهای دیگه', 'Other')}: <b>{money(sm.byCategory.other, sm.currency)}</b></span>
         </div>
       </div>)}
-      <div className="sb-actions">
-        <button type="button" className="primary-button" onClick={() => startForm('fund-deposit')}>＋ {tr('ثبت واریزی رامین', 'Record Ramin’s transfer')}</button>
-        <button type="button" className="soft-button" onClick={() => startForm('fund-expense')}>− {tr('ثبت هزینه', 'Record expense')}</button>
+      <div className="sb-actions sb-actions-three">
+        <button type="button" className="primary-button" onClick={() => startForm('fund-deposit')}>＋ {tr('واریز', 'Deposit')}</button>
+        <button type="button" className="soft-button" onClick={() => startForm('fund-expense')}>− {tr('برداشت', 'Withdraw')}</button>
+        <button type="button" className="soft-button sb-saving-button" onClick={() => startForm('fund-saving')}><PiggyIcon size={22} /> {tr('پس‌انداز', 'Save')}</button>
+        <button type="button" className="soft-button sb-tithe-button" onClick={() => startForm('fund-tithe', { amount: tithes[0]?.remaining ? String(tithes[0].remaining) : '', currency: tithes[0]?.currency ?? 'تومان' })}><TitheIcon size={22} /> {tr('عشریه', 'Tithe')}</button>
       </div>
       {openForm === 'fund-deposit' && <div className="sb-form">
         {amountFields}
@@ -189,7 +317,7 @@ export default function SharedBudgets({ data, language, update }: Props) {
       </div>}
       {openForm === 'fund-expense' && <div className="sb-form">
         {amountFields}
-        <label>{tr('دسته‌ی هزینه', 'Expense category')}
+        <label>{tr('دسته‌ی برداشت', 'Withdrawal category')}
           <select value={category} onChange={e => setCategory(e.target.value as FundCategory)}>
             <option value="language">🗣️ {tr('زبان', 'Language')}</option>
             <option value="counseling">🕊️ {tr('مشاوره', 'Counseling')}</option>
@@ -200,15 +328,50 @@ export default function SharedBudgets({ data, language, update }: Props) {
         <label>{tr('یادداشت (اختیاری)', 'Note (optional)')}<input value={note} onChange={e => setNote(e.target.value)} maxLength={120} /></label>
         {formActions(() => saveFundEntry('expense'))}
       </div>}
+      {openForm === 'fund-saving' && <div className="sb-form">
+        <div className="sb-saving-toggle" role="group" aria-label={tr('پس‌انداز', 'Savings')}>
+          <button type="button" className={!savingOut ? 'is-on' : ''} onClick={() => setSavingOut(false)}><PiggyIcon size={20} /> {tr('به قلک', 'Into the piggy')}</button>
+          <button type="button" className={savingOut ? 'is-on' : ''} onClick={() => setSavingOut(true)}>{tr('برداشت از قلک', 'Out of the piggy')}</button>
+        </div>
+        {amountFields}
+        <label>{tr('یادداشت (اختیاری)', 'Note (optional)')}<input value={note} onChange={e => setNote(e.target.value)} maxLength={120} /></label>
+        {parsedAmount() > 0 && !savingAllowed && <p className="sb-guard" role="alert">{savingOut
+          ? tr('این مبلغ از موجودی قلک بیشتر است 🐷', 'That is more than the piggy holds 🐷')
+          : tr('این مبلغ از موجودی کارت بیشتر است 💗', 'That is more than the card balance 💗')}</p>}
+        <div className="sb-form-actions">
+          <button type="button" className="primary-button" disabled={!savingAllowed || !date} onClick={() => saveFundEntry(savingKind)}>{editingId ? tr('ذخیره‌ی ویرایش', 'Save edit') : tr('ثبت', 'Save')}</button>
+          <button type="button" className="soft-button" onClick={closeForm}>{tr('بستن', 'Close')}</button>
+        </div>
+      </div>}
+      {openForm === 'fund-tithe' && <div className="sb-form sb-tithe-panel">
+        <div className="sb-tithe-head"><TitheIcon size={36} /><b>{tr('عشریه‌ی', 'Tithe of')} {monthName(currentMonthKey)}</b></div>
+        {tithes.map(t => <div key={t.currency} className="sb-stats sb-stats-tithe">
+          <div><small>{tr('مانده‌ی حساب', 'Account balance')}{tithes.length > 1 ? ' · ' + t.currency : ''}</small><b>{money(t.balance, t.currency)}</b></div>
+          <div><small>{tr('عشریه‌ی این ماه (یک‌دهم)', 'This month’s tithe (one tenth)')}</small><b>{money(t.due, t.currency)}</b></div>
+          <div><small>{tr('پرداخت‌شده', 'Paid')}</small><b>{money(t.paid, t.currency)}</b></div>
+          <div><small>{tr('باقی‌مانده', 'Still to pay')}</small><b>{money(t.remaining, t.currency)}</b></div>
+        </div>)}
+        {amountFields}
+        <label>{tr('گیرنده / یادداشت (اختیاری)', 'Recipient / note (optional)')}<input value={note} onChange={e => setNote(e.target.value)} maxLength={120} /></label>
+        <div className="sb-form-actions">
+          <button type="button" className="primary-button" disabled={!parsedAmount() || !date} onClick={() => saveFundEntry('tithe')}>{editingId ? tr('ذخیره‌ی ویرایش', 'Save edit') : tr('ثبت پرداخت عشریه', 'Record tithe payment')}</button>
+          <button type="button" className="soft-button" onClick={closeForm}>{tr('بستن', 'Close')}</button>
+        </div>
+        {pastTithes.length > 0 && <div className="sb-tithe-history">
+          <b>{tr('ماه‌های گذشته', 'Past months')}</b>
+          <ul>{pastTithes.map(t => <li key={t.monthKey + t.currency}>
+            <span>{monthName(t.monthKey)}</span>
+            <small>{tr('مانده', 'Balance')}: {money(t.basis, t.currency)} · {tr('عشریه', 'Tithe')}: {money(t.due, t.currency)} · {tr('پرداخت‌شده', 'Paid')}: {money(t.paid, t.currency)}</small>
+          </li>)}</ul>
+        </div>}
+      </div>}
       {fundEntries.length === 0
-        ? <p className="sb-empty">{tr('هنوز چیزی ثبت نشده؛ اولین واریزی رامین را همین‌جا وارد کنید 🌸', 'Nothing recorded yet; add Ramin’s first transfer here 🌸')}</p>
-        : <details className="sb-history" open><summary>{tr('تاریخچه‌ی واریزی‌ها و هزینه‌ها', 'Transfers & expenses history')} ({num(fundEntries.length)})</summary>
-          <ul>{fundEntries.map(e => <li key={e.id} className={e.kind === 'deposit' ? 'is-deposit' : 'is-expense'}>
-            <span>{e.kind === 'deposit'
-              ? '＋ ' + tr('واریزی', 'Transfer') + ' · ' + (e.by === 'Kimia' ? '🩷 ' + tr('کیمیا', 'Kimia') : '🩵 ' + tr('رامین', 'Ramin'))
-              : '− ' + tr('هزینه', 'Expense') + ' · ' + categoryLabel(e)}
+        ? <p className="sb-empty">{tr('هنوز چیزی ثبت نشده 🌸', 'Nothing recorded yet 🌸')}</p>
+        : <details className="sb-history" open><summary>{tr('تاریخچه‌ی کارت', 'Card history')} ({num(fundEntries.length)})</summary>
+          <ul>{fundEntries.map(e => <li key={e.id} className={e.kind === 'deposit' || e.kind === 'saving-withdrawal' ? 'is-deposit' : e.kind === 'saving' ? 'is-saving' : e.kind === 'tithe' ? 'is-tithe' : 'is-expense'}>
+            <span>{entryLabel(e)}
               <small>{dateText(e.date)}{e.note ? ' · ' + e.note : ''}</small></span>
-            <b>{e.kind === 'deposit' ? '+' : '−'}{money(e.amount, e.currency)}</b>
+            <b>{e.kind === 'deposit' || e.kind === 'saving-withdrawal' ? '+' : '−'}{money(e.amount, e.currency)}</b>
             <button type="button" className="sb-mini" onClick={() => editFundEntry(e)}>{tr('ویرایش', 'Edit')}</button>
             <button type="button" className="sb-mini danger" onClick={() => deleteFundEntry(e)}>{tr('حذف', 'Delete')}</button>
           </li>)}</ul>

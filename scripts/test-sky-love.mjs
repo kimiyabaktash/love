@@ -170,15 +170,19 @@ assert.ok(skyTsx.includes('sky-compass-guide') && skyTsx.includes('گوشی را
 assert.ok(css.includes('.sky-compass-card{margin-bottom:24px}'), 'compass card bottom space')
 // 1.0.352.0 — Kimiya: compass card first, map card after it.
 assert.ok(skyTsx.indexOf('sky-compass-card') < skyTsx.indexOf('sky-map-card'), 'compass before map')
-// Six sub-sections, call/meeting removed, duplicates merged: the sun arc
-// lives only in 'طلوع و غروب ما', moon only in 'ماه و ستاره‌های ما',
-// seasons only in 'فصل‌های ما'; home card stays a short summary.
+// Sub-sections, call/meeting removed, duplicates merged: the sun arc
+// lives only in 'طلوع و غروب ما' with the moon card at its very end
+// (1.0.353.0, empty moon sub-tab removed), seasons only in 'فصل‌های ما';
+// home card stays a short summary.
 for (const gone of ['تماس و دیدار', 'بهترین ساعت تماس', 'نقطه‌ی دیدار', 'bestCallWindows'])
   assert.ok(!skyTsx.includes(gone), 'removed duplicate/call section: ' + gone)
 assert.equal((skyTsx.match(/sky-arc/g) || []).length >= 1, true)
 assert.ok(skyTsx.indexOf("skyTab === 'sun'") < skyTsx.indexOf('sky-arc'), 'sun arc inside sunrise/sunset section')
 assert.ok(skyTsx.indexOf('sky-arc') > skyTsx.indexOf("skyTab === 'map'"), 'sun arc not in weather/prayer/map')
-assert.ok(css.includes('.sky-tabs{grid-template-columns:repeat(3,1fr)}'), 'six tabs in two tidy rows of three')
+assert.ok(css.includes('.sky-tabs{grid-template-columns:repeat(3,1fr)}'), 'tabs in tidy rows of three')
+assert.ok(!skyTsx.includes("skyTab === 'moon'") && !skyTsx.includes("['moon',"), 'empty moon sub-tab removed')
+assert.ok(skyTsx.indexOf('sky-moon-card') > skyTsx.indexOf("skyTab === 'sun'"), 'moon card inside sunrise/sunset')
+assert.ok(skyTsx.indexOf('<TimeConvertCard') > skyTsx.indexOf("skyTab === 'weather'") && skyTsx.indexOf('<TimeConvertCard') < skyTsx.indexOf("skyTab === 'prayer'"), 'clock card inside ساعت و هوا')
 assert.ok(skyTsx.includes('moonRiseSet(city, now)') && skyTsx.includes('امروز در این شهر طلوع ماه نداریم'), 'honest moonrise per chosen city')
 assert.ok(skyTsx.includes('seasonInfo(city, now)') && skyTsx.includes('upcomingSeasonalDays(now)'), 'seasons per chosen city + special days')
 // 1.0.318: moon text readable, calendar clock removed, map pins unclipped.
@@ -277,4 +281,48 @@ assert.ok(css.includes('.sky-arc p{display:inline-block;background:var(--sky-pan
 // shifted 2r x illumination, waxing opens right, waning opens left.
 assert.ok(skyTsx.includes('sky-moon-shadow') && skyTsx.includes('60 - 88 * moon.illumination') && skyTsx.includes('60 + 88 * moon.illumination'), 'two-circle crescent geometry')
 assert.ok(!skyTsx.includes('<ellipse cx={moon.phase01'), 'no vertical ellipse moon')
+
+// 1.0.353.0 — real night sky: constellations (sidereal, local), meteor
+// showers (calendar, local), aurora Kp (live NOAA online, honest offline).
+const nightOut = mkdtempSync(join(process.cwd(), 'node_modules/.cache/night-sky-test-'))
+execFileSync(join(process.cwd(), 'node_modules/.bin/tsc'),
+  ['src/night-sky.tsx', '--module', 'esnext', '--moduleResolution', 'bundler',
+   '--target', 'es2022', '--jsx', 'react-jsx', '--outDir', nightOut], { stdio: 'inherit' })
+const night = await import(join(nightOut, 'night-sky.js'))
+// Mid-December 22:00 Isfahan: Orion/Taurus up; summer constellation Cygnus not.
+const decNight = new Date('2026-12-17T18:30:00Z') // 22:00 Tehran
+const isfVisible = night.visibleConstellations(isfahan.lat, isfahan.lon, decNight).map(c => c.id)
+assert.ok(isfVisible.includes('orion') && isfVisible.includes('taurus'), 'winter constellations up in Isfahan: ' + isfVisible)
+assert.ok(!isfVisible.includes('cygnus') && !isfVisible.includes('scorpius'), 'summer constellations down')
+const regVisible = night.visibleConstellations(regina.lat, regina.lon, new Date('2026-12-18T04:00:00Z')) // 22:00 Regina
+assert.ok(regVisible.length >= 3 && regVisible[0].directionFa.length > 0, 'Regina constellations with direction')
+// Showers: 17 Dec -> Ursids peak 22 Dec upcoming/active window; Geminids just peaked.
+const showerDec = night.nextMeteorShower(new Date(2026, 11, 17))
+assert.equal(showerDec.shower.id, 'geminids'); assert.equal(showerDec.active, true)
+const showerLateDec = night.nextMeteorShower(new Date(2026, 11, 25))
+assert.equal(showerLateDec.shower.id, 'ursids'); assert.equal(showerLateDec.active, true)
+const showerAug = night.nextMeteorShower(new Date(2026, 7, 10))
+assert.equal(showerAug.shower.id, 'perseids'); assert.equal(showerAug.active, true)
+const showerJan = night.nextMeteorShower(new Date(2026, 0, 20))
+assert.equal(showerJan.shower.id, 'lyrids')
+// Kp parsing + offline fallback (null, never faked) + aurora levels.
+assert.deepEqual(night.parseKp([{ time_tag: '2026-12-17T00:00:00', Kp: 2 }, { time_tag: '2026-12-17T03:00:00', Kp: 5.33 }]),
+  { kp: 5.33, timeTag: '2026-12-17T03:00:00' })
+assert.equal(night.parseKp([]), null)
+assert.equal(night.parseKp('offline'), null)
+assert.equal(night.auroraLevel(5, regina.lat), 'likely')
+assert.equal(night.auroraLevel(4, regina.lat), 'possible')
+assert.equal(night.auroraLevel(5, isfahan.lat), 'none')
+assert.equal(night.auroraLevel(9, isfahan.lat), 'low')
+assert.ok(skyTsx.includes('KP_URL') && skyTsx.includes('us-kp-cache') && skyTsx.includes('الان آنلاین نیست'), 'live Kp fetch + cached offline state')
+assert.ok(skyTsx.includes('<Starfield />') && skyTsx.includes('صورت‌های فلکی امشب') && skyTsx.includes('شفق قطبی آنلاین') && skyTsx.includes('بارش شهابی'), 'night sections in moon card')
+assert.ok(css.includes('.sky-starfield') && css.includes('prefers-reduced-motion:reduce){html body .app-shell .sky-starfield i{animation:none'), 'starfield + reduced motion')
+const togetherTsx = readFileSync('src/together.tsx', 'utf8')
+assert.ok(!togetherTsx.includes('tg-tonight-moon') && togetherTsx.includes('ستاره‌های پاکت‌های دلتنگی'), 'TonightSky deduped, envelope stars kept')
+// Sync icon: no badge dot, whole icon takes state color.
+assert.ok(!appTsx.includes('love-sync-badge') && !appTsx.includes('badgeColor'), 'sync badge dot removed')
+for (const hex of ['#F59E0B', '#22C55E', '#0EA5E9', '#F43F5E'])
+  assert.ok(appTsx.includes(hex), 'sync state color ' + hex)
+console.log('PASS: night sky + sync icon color')
+
 console.log('PASS: sky-love (weather, prayer, map, compass, moon, sun, seasons, wiring)')

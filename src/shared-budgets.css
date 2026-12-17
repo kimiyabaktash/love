@@ -55,3 +55,42 @@
 .sb-category-totals span{background:rgba(255,255,255,.75);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700;color:#6d4a63}
 .sb-category-totals b{color:#9d174d}
 .sb-history li.is-expense b{color:#9d174d}
+
+/* 1.0.353.0 — کارت بانکی مشترک ما + قلک پس‌انداز، بدون توضیحات */
+.sb-bankcard{border-radius:26px;padding:20px 18px 16px;text-align:center;color:#fff;
+  background:linear-gradient(135deg,#f472b6 0%,#c084fc 48%,#38bdf8 100%);
+  box-shadow:0 14px 30px rgba(190,90,180,.35),inset 0 1px 0 rgba(255,255,255,.55);position:relative;overflow:hidden}
+.sb-bankcard::after{content:"💗";position:absolute;inset-inline-end:14px;bottom:34px;font-size:44px;opacity:.28;pointer-events:none}
+.sb-bankcard-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sb-bankcard-title{font-size:19px;font-weight:900;text-shadow:0 1px 6px rgba(120,20,90,.35)}
+.sb-bankcard-chip{width:46px;height:34px;border-radius:8px;flex:none;
+  background:linear-gradient(145deg,#fde68a,#f59e0b);box-shadow:inset 0 0 0 2px rgba(146,64,14,.45),inset 0 -8px 0 rgba(146,64,14,.18)}
+.sb-bankcard-balance{display:flex;flex-direction:column;gap:0;margin-top:14px}
+.sb-bankcard-balance small{font-weight:800;opacity:.92}
+.sb-bankcard-balance strong{font-size:36px;line-height:1.35;text-shadow:0 2px 10px rgba(120,20,90,.35)}
+.sb-bankcard-piggy{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:12px;
+  background:rgba(255,255,255,.24);border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:6px 16px;font-weight:900}
+.sb-bankcard-piggy b{font-size:18px}
+.sb-piggy-icon{flex:none;vertical-align:middle}
+.sb-bankcard-names{display:flex;justify-content:space-between;margin-top:12px;font-weight:800;opacity:.95}
+.sb-stats-two{grid-template-columns:1fr 1fr}
+.sb-actions-three .primary-button,.sb-actions-three .soft-button{display:inline-flex;align-items:center;gap:6px}
+.sb-saving-button{background:#fce7f3!important;color:#9d174d!important}
+.sb-saving-toggle{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sb-saving-toggle button{font:inherit;font-weight:900;border:1px solid rgba(190,120,180,.4);background:#fff;color:#7a5c72;
+  border-radius:999px;padding:10px 8px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.sb-saving-toggle button.is-on{background:linear-gradient(120deg,#f9a8d4,#fbcfe8);color:#9d174d;border-color:#f472b6}
+.sb-guard{margin:0;color:#be123c;font-weight:800;text-align:center}
+.sb-history li.is-saving b{color:#db2777}
+.sb-tithe-button{background:#dcfce7!important;color:#15803d!important}
+.sb-tithe-icon{flex:none;vertical-align:middle}
+.sb-tithe-head{display:flex;align-items:center;justify-content:center;gap:9px;color:#15803d;font-size:17px}
+.sb-stats-tithe{grid-template-columns:repeat(2,1fr)}
+@media(min-width:640px){.sb-stats-tithe{grid-template-columns:repeat(4,1fr)}}
+.sb-tithe-history{text-align:start}
+.sb-tithe-history>b{color:#15803d}
+.sb-tithe-history ul{list-style:none;margin:7px 0 0;padding:0;display:flex;flex-direction:column;gap:7px}
+.sb-tithe-history li{background:rgba(220,252,231,.65);border-radius:13px;padding:8px 11px;display:flex;flex-direction:column;gap:2px}
+.sb-tithe-history li span{font-weight:900;color:#14532d}
+.sb-tithe-history li small{color:#3f6212;font-weight:700}
+.sb-history li.is-tithe b{color:#15803d}
