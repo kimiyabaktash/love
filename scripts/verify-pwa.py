@@ -143,7 +143,7 @@ if workers["sw.js"] != workers["service-worker.js"]:
     fail("sw.js and service-worker.js must stay identical")
 sw = workers["sw.js"]
 for needle, why in (
-    ("infinite-love-pwa-v332", "cache name must be bumped with the release"),
+    ("infinite-love-pwa-v333", "cache name must be bumped with the release"),
     ("event.waitUntil(self.skipWaiting())", "install must be instant, never gated on shell download"),
     ("clientVersion(client)", "activation must navigate clients not on this version"),
     ("migrateReusableAssets", "downloaded banners must migrate to the new cache"),

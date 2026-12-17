@@ -1,9 +1,6 @@
 import type { LocalState } from './types'
 import { mergeStates } from './sync-merge'
-import {
-  normalizeStickerManifest, StickerSyncConflictError,
-  type StickerSyncEntry, type StickerSyncManifest, type StickerSyncTransport,
-} from './sticker-sync'
+import type { StickerBlobTransport } from './sticker-photo'
 
 // Sync goes through a small Google Apps Script web app deployed by the couple
 // from their own Gmail (see docs/apps-script/Code.gs). No OAuth client ID or
@@ -125,14 +122,15 @@ export async function syncSharedData(config: DriveConfig, local: LocalState, upl
   throw new Error('گوشی دیگر هم‌زمان در حال آپلود بود؛ چند لحظه بعد دوباره امتحان کن. هیچ اطلاعاتی از بین نرفته است.')
 }
 
-// --- Private sticker sync (same Apps Script, same secret key) ---
-// Optimized sticker images are separate private Drive files named by
-// hash; the manifest is a small private JSON file. Nothing is shared
-// publicly and no image ever enters the public repository/Pages.
+// --- Private sticker images (same Apps Script, same secret key) ---
+// A sent sticker's slimmed image is one private Drive file named by
+// its SHA-256 hash, uploaded once and downloaded by the receiver of
+// that send. There is no library sync and no manifest. Nothing is
+// shared publicly and no image enters the public repository/Pages.
 
 export class StickerScriptUpgradeError extends Error {
   constructor() {
-    super('اسکریپت گوگل هنوز نسخه‌ی قدیمی است و همگام‌سازی استیکرها را نمی‌شناسد. صاحب اسکریپت باید کد تازه‌ی docs/apps-script/Code.gs را جایگزین کند و یک بار Deploy ← Manage deployments ← Edit ← Version: New version بزند؛ استیکرها روی گوشی امن و در انتظار همگام‌سازی می‌مانند.')
+    super('اسکریپت گوگل هنوز نسخه‌ی قدیمی است و فرستادن عکس استیکر را نمی‌شناسد. صاحب اسکریپت باید کد تازه‌ی docs/apps-script/Code.gs را جایگزین کند و یک بار Deploy ← Manage deployments ← Edit ← Version: New version بزند؛ استیکر روی گوشی امن است و عکسش بعداً فرستاده می‌شود.')
   }
 }
 
@@ -159,36 +157,27 @@ async function callStickerScript<T>(config: DriveConfig, payload: Record<string,
   } catch (error) {
     const message = error instanceof Error ? error.message : ''
     if (message.includes('unknown action')) throw new StickerScriptUpgradeError()
-    if (message === 'conflict' || error instanceof ConflictError) throw new StickerSyncConflictError()
     throw error
   }
 }
 
-export function stickerSyncTransport(config: DriveConfig): StickerSyncTransport {
+export function stickerBlobTransport(config: DriveConfig): StickerBlobTransport {
   return {
-    async pullManifest() {
-      const result = await callStickerScript<StickerSyncManifest | null>(config, { action: 'stickerManifestPull' })
-      return { manifest: result.data ? normalizeStickerManifest(result.data) : null, rev: result.rev }
-    },
-    async pushManifest(manifest, baseRev) {
-      const result = await callStickerScript(config, { action: 'stickerManifestPush', baseRev, manifest })
-      return { rev: result.rev }
-    },
     async hasBlob(hash) {
       const result = await callStickerScript<{ exists: boolean }>(config, { action: 'stickerBlobHas', hash })
       return Boolean(result.data?.exists)
     },
-    async putBlob(entry: StickerSyncEntry, blob: Blob) {
+    async putBlob(hash, mime, blob) {
       await callStickerScript(config, {
-        action: 'stickerBlobPut', hash: entry.hash, mime: entry.mime,
+        action: 'stickerBlobPut', hash, mime,
         dataBase64: await blobToBase64(blob),
       })
     },
-    async getBlob(entry: StickerSyncEntry) {
+    async getBlob(hash, mime) {
       const result = await callStickerScript<{ mime: string; dataBase64: string }>(
-        config, { action: 'stickerBlobGet', hash: entry.hash })
-      if (!result.data?.dataBase64) throw new Error('تصویر خصوصی یک استیکر در فضای مشترک پیدا نشد؛ همگام‌سازی بعداً خودکار دوباره تلاش می‌کند و چیزی پاک نشده است.')
-      return base64ToBlob(result.data.dataBase64, result.data.mime || entry.mime)
+        config, { action: 'stickerBlobGet', hash })
+      if (!result.data?.dataBase64) throw new Error('عکس این استیکر هنوز به فضای مشترک نرسیده است؛ وقتی رسید خودکار دیده می‌شود و چیزی پاک نشده است.')
+      return base64ToBlob(result.data.dataBase64, result.data.mime || mime)
     },
   }
 }

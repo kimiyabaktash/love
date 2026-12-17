@@ -32,10 +32,15 @@ export type TimeCapsule = { id:string; title:string; body:string; unlockDate:str
 
 export type LoveLetter = { id:string; title:string; body:string; author:'Kimia'|'Ramin'; date:string; unlockDate?:string; photo?:string; voiceNoteUrl?:string; envelopeStyle?:'blush'|'lavender'; waxSeal?:'glass'|'rose'|'pearl'; envelopeModel?:string; sheetModel?:'rose'|'golomorgh'|'pastel'|'night'|'shiraz'|'snow'|'autumn'|'music'|'sky'|'gold'; writtenAt?:string; unlockAt?:string; signature?:string; signatureModel?:'rose'|'heart'|'golomorgh'|'music'|'blossom'|'ribbon'|'shiraz'|'gold'|'wax'|'satin'|'minimal'; createdAt:string }
 
-export type StickerSend = { id:string; stickerId:string; caption:string; author:'Kimia'|'Ramin'; gift?:boolean; artId?:string; owner?:'Kimia'|'Ramin'|'both'; background?:string; createdAt:string }
+// A sent sticker carries its image like a photo: imageHash points at
+// the slimmed image blob in the couple's private Drive space (never
+// base64 in shared state). stickerDef is a small metadata snapshot so
+// the receiver's library can add the sticker and send it back.
+export type StickerSendDef = { id:string; owner:'Kimia'|'Ramin'|'both'; category:string; emoji:string; labelFa:string; labelEn:string; captionFa:string; captionEn:string }
+export type StickerSend = { id:string; stickerId:string; caption:string; author:'Kimia'|'Ramin'; gift?:boolean; artId?:string; owner?:'Kimia'|'Ramin'|'both'; background?:string; imageHash?:string; imageMime?:string; imageSize?:number; stickerDef?:StickerSendDef; createdAt:string }
 // A card made in the card builder: sticker mood/art, editable text and
-// background sync privately as a record; the image itself stays in the
-// private sticker vault/Drive space.
+// background are shared as a record; the image itself stays in the
+// private sticker vault and travels only when the card is sent.
 export type CustomLoveCard = { id:string; owner:'Kimia'|'Ramin'|'both'; mood:string; artId?:string; captionFa:string; captionEn:string; background:string; author:'Kimia'|'Ramin'; createdAt:string; updatedAt:string }
 export type SavedCardText = { id:string; text:string; author:'Kimia'|'Ramin'; createdAt:string }
 // Scratch-gift option override/addition. Records matching a default sticker id

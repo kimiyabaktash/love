@@ -1,46 +1,78 @@
-import { openDB } from 'idb'
+import { openDB, type IDBPDatabase } from 'idb'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { STICKERS, type StickerCategoryId, type StickerDef, type StickerOwner } from './sticker-manifest'
 import { isKimiaArtId, isPrivateStickerArtId, isBothArtId, isRaminArtId, parseBothArtId, parseKimiaArtId, parseRaminArtId } from './sticker-card-art'
-import { activeStickerEntries, type StickerSyncEntry, type StickerSyncManifest } from './sticker-sync'
+import {
+  STICKER_MAX_EDGE, STICKER_QUALITY_LADDER, STICKER_SLIM_VERSION,
+  STICKER_TARGET_BYTES, stickerNeedsSlim,
+} from './sticker-photo'
 
-/* Private sticker vault.
+/* Private sticker vault — LOCAL to this phone.
  *
  * Cartoon-likeness sticker images are NEVER bundled in this public
- * repository or on GitHub Pages. One phone imports the pack once into
- * this IndexedDB vault; optimized copies then sync automatically through
- * the couple's private Drive space (sticker-sync.ts), so the other phone
- * never has to import a pack. The imported original stays on the
- * importing phone; only the optimized copy travels. Emoji remains the
- * fallback until the private image has arrived on a phone. */
+ * repository or on GitHub Pages, and the library does not sync.
+ * Images live once in the `blobs` store keyed by SHA-256 hash;
+ * library records in `stickers` only point at a hash. When a sticker
+ * is sent, its slimmed image travels with that send through the
+ * couple's private Drive space (sticker-photo.ts / google-drive.ts);
+ * a received sticker is cached here and added to this library.
+ * Import/export pack remains the backup path.
+ *
+ * Every kept image is slimmed: transparent margins trimmed, at most
+ * 512px on the long edge, WebP ~0.78 targeting <=90KB. Originals and
+ * superseded versions are not kept (Kimiya, 2026-12-17).
+ */
 
-export type VaultVersion = { blob: Blob; mime: string; hash: string; updatedAt: string; custom?: StickerDef }
 export type VaultRecord = {
   id: string
-  /** Optimized display/sync copy (transparent WebP when possible). */
-  blob: Blob
+  hash?: string
   mime: string
+  size?: number
   updatedAt: string
   custom?: StickerDef
-  /** Untouched imported file, kept only on the importing phone. */
+  deletedAt?: string
+  slimVersion?: number
+  slimFailedAt?: string
+  // Legacy fields (pre-1.0.361.0 records); read for migration only.
+  blob?: Blob
   originalBlob?: Blob
   originalMime?: string
-  hash?: string
-  deletedAt?: string
-  /** Superseded versions kept locally so a conflict never loses artwork. */
-  versions?: Record<string, VaultVersion>
+  versions?: Record<string, { blob: Blob; mime: string; hash: string; updatedAt: string; custom?: StickerDef }>
 }
-export type VaultState = { urls: Record<string, string>; custom: StickerDef[]; ids: string[] }
+
+export type StickerBlobEntry = {
+  hash: string
+  blob: Blob
+  mime: string
+  size: number
+  updatedAt: string
+  /** Confirmed present in the couple's private Drive space. */
+  uploaded?: boolean
+  /** Sent while offline / upload failed; retry when possible. */
+  pendingUpload?: boolean
+}
+
+export type VaultState = {
+  urls: Record<string, string>
+  hashUrls: Record<string, string>
+  custom: StickerDef[]
+  ids: string[]
+  pendingHashes: string[]
+}
 
 const DB = 'infinite-love-private-stickers'
 const STORE = 'stickers'
+const BLOBS = 'blobs'
 const PACK_FORMAT = 'infinite-love-private-stickers'
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024
 const MAX_PACK_BYTES = 40 * 1024 * 1024
 
-let dbPromise: ReturnType<typeof openDB> | null = null
-const getDb = () => (dbPromise ??= openDB(DB, 1, {
-  upgrade(database) { if (!database.objectStoreNames.contains(STORE)) database.createObjectStore(STORE, { keyPath: 'id' }) },
+let dbPromise: Promise<IDBPDatabase> | null = null
+const getDb = () => (dbPromise ??= openDB(DB, 2, {
+  upgrade(database) {
+    if (!database.objectStoreNames.contains(STORE)) database.createObjectStore(STORE, { keyPath: 'id' })
+    if (!database.objectStoreNames.contains(BLOBS)) database.createObjectStore(BLOBS, { keyPath: 'hash' })
+  },
 }))
 
 const knownIds = new Set(STICKERS.map((s) => s.id))
@@ -48,8 +80,6 @@ const CATEGORIES = new Set<string>(['greeting', 'romantic', 'fun', 'support', 'd
 const OWNERS = new Set<string>(['Kimia', 'Ramin', 'both'])
 
 /** Map an imported file name to a stable sticker id when possible. */
-/* The 12 prepared Ramin cartoon files map to their love cards, so
- * importing the photos/pack puts each sticker on its own card. */
 const RAMIN_FILE_IDS: Record<string, string> = {
   'ramin-01-thumbs-up': 'ramin-thumbs-up',
   'ramin-02-arms-crossed': 'ramin-arms-crossed',
@@ -71,7 +101,6 @@ export function stickerIdFromFileName(name: string): string {
   if (RAMIN_FILE_IDS[stem]) return RAMIN_FILE_IDS[stem]
   if (isKimiaArtId(stem) || isRaminArtId(stem) || isBothArtId(stem)) return stem
   if (knownIds.has(stem)) return stem
-  // Prepared assets are named like ramin-01-thumbs-up / kimia-02-salam.
   const unnumbered = stem.replace(/^(kimia|ramin|both)-\d+-/, '$1-')
   if (RAMIN_FILE_IDS[unnumbered]) return RAMIN_FILE_IDS[unnumbered]
   if (knownIds.has(unnumbered)) return unnumbered
@@ -79,50 +108,120 @@ export function stickerIdFromFileName(name: string): string {
   return slug ? `custom-${slug}` : `custom-${crypto.randomUUID().slice(0, 8)}`
 }
 
-const SYNC_MAX_EDGE = 768
-const SYNC_KEEP_BYTES = 180 * 1024
-
-/** Optimized transparent copy for private sync: at most 768px on the long
- * edge, WebP when the browser can encode it. The original imported file
- * is stored separately and never travels. */
-async function shrinkImage(file: Blob): Promise<{ blob: Blob; mime: string }> {
-  if (!file.type.startsWith('image/')) throw new Error('not-image')
-  if (file.size > MAX_IMAGE_BYTES) throw new Error('too-large')
-  if (file.type === 'image/gif' && file.size <= 1024 * 1024) return { blob: file, mime: file.type }
-  try {
-    const bitmap = await createImageBitmap(file)
-    const scale = Math.min(1, SYNC_MAX_EDGE / Math.max(bitmap.width, bitmap.height))
-    if (scale === 1 && file.size <= SYNC_KEEP_BYTES && (file.type === 'image/webp' || file.type === 'image/png')) {
-      bitmap.close(); return { blob: file, mime: file.type }
-    }
-    const canvas = document.createElement('canvas')
-    canvas.width = Math.max(1, Math.round(bitmap.width * scale))
-    canvas.height = Math.max(1, Math.round(bitmap.height * scale))
-    const ctx = canvas.getContext('2d')
-    if (!ctx) throw new Error('canvas')
-    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
-    bitmap.close()
-    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/webp', 0.82))
-    if (blob && blob.type === 'image/webp' && blob.size < file.size) return { blob, mime: 'image/webp' }
-    if (scale === 1 && (file.type === 'image/webp' || file.type === 'image/png')) return { blob: file, mime: file.type }
-    const png = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
-    if (png && png.size < file.size) return { blob: png, mime: 'image/png' }
-    return blob ? { blob, mime: blob.type } : { blob: file, mime: file.type }
-  } catch (error) {
-    if (error instanceof Error && (error.message === 'not-image' || error.message === 'too-large')) throw error
-    return { blob: file, mime: file.type }
-  }
-}
-
 export async function stickerHash(blob: Blob): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', await blob.arrayBuffer())
   return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('')
 }
 
+/* --- Slimming: trim transparent margins, cap the long edge, WebP. --- */
+
+type Crop = { x: number; y: number; width: number; height: number }
+
+/** Alpha bounding box (with a small padding) of a decoded image. */
+function alphaCrop(bitmap: ImageBitmap): Crop {
+  const full: Crop = { x: 0, y: 0, width: bitmap.width, height: bitmap.height }
+  try {
+    const probeEdge = 512
+    const scale = Math.min(1, probeEdge / Math.max(bitmap.width, bitmap.height))
+    const w = Math.max(1, Math.round(bitmap.width * scale))
+    const h = Math.max(1, Math.round(bitmap.height * scale))
+    const canvas = document.createElement('canvas')
+    canvas.width = w; canvas.height = h
+    const ctx = canvas.getContext('2d', { willReadFrequently: true })
+    if (!ctx) return full
+    ctx.drawImage(bitmap, 0, 0, w, h)
+    const data = ctx.getImageData(0, 0, w, h).data
+    let minX = w, minY = h, maxX = -1, maxY = -1
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        if (data[(y * w + x) * 4 + 3] > 8) {
+          if (x < minX) minX = x
+          if (x > maxX) maxX = x
+          if (y < minY) minY = y
+          if (y > maxY) maxY = y
+        }
+      }
+    }
+    if (maxX < 0) return full
+    // Fully opaque (e.g. a JPEG photo): nothing to trim.
+    if (minX === 0 && minY === 0 && maxX === w - 1 && maxY === h - 1) return full
+    const pad = Math.max(2, Math.round(Math.max(w, h) * 0.02))
+    minX = Math.max(0, minX - pad); minY = Math.max(0, minY - pad)
+    maxX = Math.min(w - 1, maxX + pad); maxY = Math.min(h - 1, maxY + pad)
+    const inv = 1 / scale
+    return {
+      x: Math.floor(minX * inv),
+      y: Math.floor(minY * inv),
+      width: Math.min(bitmap.width, Math.ceil((maxX - minX + 1) * inv)),
+      height: Math.min(bitmap.height, Math.ceil((maxY - minY + 1) * inv)),
+    }
+  } catch {
+    return full
+  }
+}
+
+function encodeCanvas(canvas: HTMLCanvasElement, mime: string, quality?: number): Promise<Blob | null> {
+  return new Promise((resolve) => canvas.toBlob(resolve, mime, quality))
+}
+
+/**
+ * Slim one sticker image: trim transparent margins, at most 512px on
+ * the long edge, WebP quality ladder targeting <=90KB. Animated GIFs
+ * are kept untouched so their animation never breaks (small ones are
+ * already light; a huge GIF stays as-is rather than becoming a still).
+ * Throws on undecodable input so migration can leave a record intact.
+ */
+export async function slimStickerImage(file: Blob): Promise<{ blob: Blob; mime: string }> {
+  if (!file.type.startsWith('image/')) throw new Error('not-image')
+  if (file.size > MAX_IMAGE_BYTES) throw new Error('too-large')
+  if (file.type === 'image/gif') return { blob: file, mime: file.type }
+  const bitmap = await createImageBitmap(file)
+  try {
+    const crop = alphaCrop(bitmap)
+    const trimmed = crop.width < bitmap.width || crop.height < bitmap.height
+    // Already slim and nothing to trim: keep the exact bytes.
+    if (!trimmed && file.type === 'image/webp' && file.size <= STICKER_TARGET_BYTES
+      && Math.max(bitmap.width, bitmap.height) <= STICKER_MAX_EDGE) {
+      return { blob: file, mime: file.type }
+    }
+    let best: { blob: Blob; mime: string } | null = null
+    for (const edge of [STICKER_MAX_EDGE, 448, 384]) {
+      const scale = Math.min(1, edge / Math.max(crop.width, crop.height))
+      const canvas = document.createElement('canvas')
+      canvas.width = Math.max(1, Math.round(crop.width * scale))
+      canvas.height = Math.max(1, Math.round(crop.height * scale))
+      const ctx = canvas.getContext('2d')
+      if (!ctx) throw new Error('canvas')
+      ctx.drawImage(bitmap, crop.x, crop.y, crop.width, crop.height, 0, 0, canvas.width, canvas.height)
+      for (const quality of STICKER_QUALITY_LADDER) {
+        const blob = await encodeCanvas(canvas, 'image/webp', quality)
+        if (!blob || blob.type !== 'image/webp') break
+        if (!best || blob.size < best.blob.size) best = { blob, mime: 'image/webp' }
+        if (blob.size <= STICKER_TARGET_BYTES) return best
+        if (edge !== STICKER_MAX_EDGE && quality <= 0.58) break
+      }
+      if (best && edge === 384) break
+      // No WebP encoder (older Safari): PNG at shrinking edges.
+      if (!best) {
+        const png = await encodeCanvas(canvas, 'image/png')
+        if (png) {
+          best = { blob: png, mime: 'image/png' }
+          if (png.size <= STICKER_TARGET_BYTES) return best
+        }
+      }
+    }
+    if (best && best.blob.size < file.size) return best
+    if (!trimmed && Math.max(bitmap.width, bitmap.height) <= STICKER_MAX_EDGE) {
+      return { blob: file, mime: file.type }
+    }
+    return best ?? { blob: file, mime: file.type }
+  } finally {
+    bitmap.close()
+  }
+}
+
 const GENERIC_LABEL_FA = 'استیکر عاشقانه'
 const GENERIC_LABEL_EN = 'Love sticker'
-/* Imported photos saved from chats often carry numeric/file-like names
- * (e.g. 1000069523). Never show a file name as a card title. */
 function cleanStickerLabel(label: string | undefined, fallback: string): string {
   const value = (label ?? '').trim()
   if (!value) return fallback
@@ -135,148 +234,228 @@ function cleanCustomDef(def: StickerDef): StickerDef {
   return { ...def, labelFa: cleanStickerLabel(def.labelFa, GENERIC_LABEL_FA), labelEn: cleanStickerLabel(def.labelEn, GENERIC_LABEL_EN) }
 }
 
-export async function loadVault(): Promise<VaultState> {
-  const records = (await (await getDb()).getAll(STORE)) as VaultRecord[]
-  const urls: Record<string, string> = {}
-  const custom: StickerDef[] = []
-  for (const record of records) {
-    if (record.deletedAt) continue
-    urls[record.id] = URL.createObjectURL(record.blob)
-    if (record.custom && !knownIds.has(record.id) && !isPrivateStickerArtId(record.id)) custom.push(cleanCustomDef(record.custom))
-  }
-  return { urls, custom, ids: Object.keys(urls) }
+async function putBlobEntry(entry: StickerBlobEntry): Promise<void> {
+  const db = await getDb()
+  const existing = await db.get(BLOBS, entry.hash) as StickerBlobEntry | undefined
+  await db.put(BLOBS, {
+    ...entry,
+    uploaded: entry.uploaded ?? existing?.uploaded,
+    pendingUpload: entry.pendingUpload ?? existing?.pendingUpload,
+  })
 }
 
-async function archiveCurrent(record: VaultRecord | undefined): Promise<Record<string, VaultVersion>> {
-  const versions = { ...(record?.versions ?? {}) }
-  if (record && !record.deletedAt) {
-    const hash = record.hash ?? await stickerHash(record.blob)
-    versions[hash] = { blob: record.blob, mime: record.mime, hash, updatedAt: record.updatedAt, ...(record.custom ? { custom: record.custom } : {}) }
+export async function loadVault(): Promise<VaultState> {
+  const db = await getDb()
+  const [records, blobEntries] = await Promise.all([
+    db.getAll(STORE) as Promise<VaultRecord[]>,
+    db.getAll(BLOBS) as Promise<StickerBlobEntry[]>,
+  ])
+  const byHash = new Map(blobEntries.map((entry) => [entry.hash, entry]))
+  const urls: Record<string, string> = {}
+  const hashUrls: Record<string, string> = {}
+  const custom: StickerDef[] = []
+  const urlFor = (hash: string | undefined, inline: Blob | undefined): string | undefined => {
+    if (hash && hashUrls[hash]) return hashUrls[hash]
+    const blob = (hash ? byHash.get(hash)?.blob : undefined) ?? inline
+    if (!blob) return undefined
+    const url = URL.createObjectURL(blob)
+    if (hash) hashUrls[hash] = url
+    return url
   }
-  return versions
+  for (const entry of blobEntries) urlFor(entry.hash, undefined)
+  for (const record of records) {
+    if (record.deletedAt) continue
+    const url = urlFor(record.hash, record.blob)
+    if (url) urls[record.id] = url
+    if (record.custom && !knownIds.has(record.id) && !isPrivateStickerArtId(record.id)) {
+      custom.push(cleanCustomDef(record.custom))
+    }
+  }
+  return {
+    urls, hashUrls, custom,
+    ids: Object.keys(urls),
+    pendingHashes: blobEntries.filter((e) => e.pendingUpload && !e.uploaded).map((e) => e.hash),
+  }
 }
 
 async function saveRecord(id: string, file: Blob, custom?: StickerDef): Promise<void> {
   const db = await getDb()
   const existing = await db.get(STORE, id) as VaultRecord | undefined
-  const { blob, mime } = await shrinkImage(file)
-  const hash = await stickerHash(blob)
-  const versions = await archiveCurrent(existing)
-  delete versions[hash]
+  let slim: { blob: Blob; mime: string }
+  let slimVersion: number | undefined = STICKER_SLIM_VERSION
+  try {
+    slim = await slimStickerImage(file)
+  } catch (error) {
+    if (error instanceof Error && (error.message === 'not-image' || error.message === 'too-large')) throw error
+    slim = { blob: file, mime: file.type }
+    slimVersion = undefined
+  }
+  const hash = await stickerHash(slim.blob)
+  await putBlobEntry({
+    hash, blob: slim.blob, mime: slim.mime, size: slim.blob.size,
+    updatedAt: new Date().toISOString(),
+  })
   const record: VaultRecord = {
-    id, blob, mime, hash,
-    originalBlob: file, originalMime: file.type,
+    id, hash, mime: slim.mime, size: slim.blob.size,
     updatedAt: new Date().toISOString(),
     ...(custom ? { custom } : existing?.custom ? { custom: existing.custom } : {}),
-    ...(Object.keys(versions).length ? { versions } : {}),
+    ...(slimVersion ? { slimVersion } : {}),
   }
   await db.put(STORE, record)
 }
 
-/** Delete = tombstone. The image stays hidden on this phone and the
- * tombstone syncs, so the other phone hides it too; re-importing the
- * sticker (newer than the tombstone) brings it back on both. */
+/** Delete from THIS phone's library only; sent history keeps its image. */
 export async function deleteVaultSticker(id: string): Promise<void> {
   const db = await getDb()
   const existing = await db.get(STORE, id) as VaultRecord | undefined
   if (!existing) return
   const now = new Date().toISOString()
-  await db.put(STORE, { ...existing, deletedAt: now, updatedAt: now })
+  const { blob: _b, originalBlob: _o, originalMime: _m, versions: _v, ...rest } = existing
+  await db.put(STORE, { ...rest, deletedAt: now, updatedAt: now, slimVersion: STICKER_SLIM_VERSION })
 }
 
-/** Make sure every visible record has an optimized sync copy + hash.
- * Records imported by older app versions are upgraded in place; their
- * current image becomes both the kept original and the sync source. */
-export async function prepareVaultForSync(): Promise<VaultRecord[]> {
+export type StickerImageRef = { hash: string; mime: string; size: number; blob: Blob; uploaded: boolean }
+
+/** The slimmed image behind a library id, slimming legacy records first. */
+export async function getStickerImage(id: string): Promise<StickerImageRef | null> {
   const db = await getDb()
-  const records = (await db.getAll(STORE)) as VaultRecord[]
-  const prepared: VaultRecord[] = []
-  for (const record of records) {
-    if (record.deletedAt) { prepared.push(record); continue }
-    if (record.hash && record.blob) { prepared.push(record); continue }
-    const { blob, mime } = await shrinkImage(record.blob)
-    const next: VaultRecord = {
-      ...record, blob, mime, hash: await stickerHash(blob),
-      originalBlob: record.originalBlob ?? record.blob,
-      originalMime: record.originalMime ?? record.mime,
-    }
-    await db.put(STORE, next)
-    prepared.push(next)
+  let record = await db.get(STORE, id) as VaultRecord | undefined
+  if (!record || record.deletedAt) return null
+  if (stickerNeedsSlim({
+    slimVersion: record.slimVersion,
+    hasOriginal: Boolean(record.originalBlob),
+    hasVersions: Boolean(record.versions && Object.keys(record.versions).length),
+  })) {
+    await migrateRecord(record).catch(() => undefined)
+    record = await db.get(STORE, id) as VaultRecord | undefined
+    if (!record || record.deletedAt) return null
   }
-  return prepared
+  const entry = record.hash ? await db.get(BLOBS, record.hash) as StickerBlobEntry | undefined : undefined
+  const blob = entry?.blob ?? record.blob
+  if (!blob) return null
+  const hash = record.hash ?? await stickerHash(blob)
+  if (!entry) {
+    await putBlobEntry({ hash, blob, mime: record.mime, size: blob.size, updatedAt: new Date().toISOString() })
+  }
+  return { hash, mime: entry?.mime ?? record.mime, size: blob.size, blob, uploaded: Boolean(entry?.uploaded) }
 }
 
-function syncEntryFor(id: string, hash: string, mime: string, size: number, updatedAt: string, custom?: StickerDef, deletedAt?: string): StickerSyncEntry {
-  const art = parseKimiaArtId(id)
-  const raminArt = parseRaminArtId(id)
-  const bothArt = parseBothArtId(id)
-  const known = STICKERS.find((sticker) => sticker.id === id)
-  return {
-    id, hash, mime, size, updatedAt,
-    ...(deletedAt ? { deletedAt } : {}),
-    ...(custom ? { custom: cleanCustomDef(custom) } : {}),
-    person: art ? 'Kimia' : raminArt ? 'Ramin' : bothArt ? 'both' : (custom?.owner ?? known?.owner ?? 'both'),
-    ...(art ? { set: art.set, style: art.style, mood: art.mood } : raminArt ? { set: raminArt.set, style: raminArt.style, mood: raminArt.mood } : bothArt ? { set: bothArt.set, style: bothArt.style, mood: bothArt.mood } : {}),
-  }
-}
-
-/** Local manifest entries + optimized blobs keyed by hash, for sync. */
-export async function localStickerSyncData(): Promise<{ entries: StickerSyncEntry[]; blobs: Map<string, Blob> }> {
-  const records = await prepareVaultForSync()
-  const entries: StickerSyncEntry[] = []
-  const blobs = new Map<string, Blob>()
-  for (const record of records) {
-    for (const version of Object.values(record.versions ?? {})) {
-      entries.push(syncEntryFor(record.id, version.hash, version.mime, version.blob.size, version.updatedAt, version.custom))
-      blobs.set(version.hash, version.blob)
-    }
-    if (record.hash) {
-      entries.push(syncEntryFor(record.id, record.hash, record.mime, record.blob.size, record.updatedAt, record.custom, record.deletedAt))
-      if (!record.deletedAt) blobs.set(record.hash, record.blob)
-    }
-  }
-  return { entries, blobs }
-}
-
-/** Store one downloaded optimized sticker. A different local version is
- * archived, never overwritten away; an imported original is kept. */
-export async function saveSyncedSticker(entry: StickerSyncEntry, blob: Blob): Promise<void> {
+export async function markStickerUploadPending(hash: string): Promise<void> {
   const db = await getDb()
-  const existing = await db.get(STORE, entry.id) as VaultRecord | undefined
-  const versions = await archiveCurrent(existing)
-  delete versions[entry.hash]
+  const entry = await db.get(BLOBS, hash) as StickerBlobEntry | undefined
+  if (!entry || entry.uploaded) return
+  await db.put(BLOBS, { ...entry, pendingUpload: true })
+}
+
+export async function markStickerUploaded(hash: string): Promise<void> {
+  const db = await getDb()
+  const entry = await db.get(BLOBS, hash) as StickerBlobEntry | undefined
+  if (!entry) return
+  await db.put(BLOBS, { ...entry, uploaded: true, pendingUpload: false })
+}
+
+export async function pendingStickerUploads(): Promise<StickerImageRef[]> {
+  const entries = await (await getDb()).getAll(BLOBS) as StickerBlobEntry[]
+  return entries
+    .filter((entry) => entry.pendingUpload && !entry.uploaded)
+    .map((entry) => ({ hash: entry.hash, mime: entry.mime, size: entry.size, blob: entry.blob, uploaded: false }))
+}
+
+/**
+ * Cache a sticker image received with a send and add it to this
+ * phone's library (unless already present or locally deleted), so it
+ * can be sent back. The image is already slimmed by the sender; the
+ * background migration re-checks it like any other record.
+ */
+export async function saveReceivedSticker(options: {
+  id: string
+  hash: string
+  mime: string
+  blob: Blob
+  custom?: StickerDef
+}): Promise<void> {
+  const db = await getDb()
+  await putBlobEntry({
+    hash: options.hash, blob: options.blob, mime: options.mime,
+    size: options.blob.size, updatedAt: new Date().toISOString(), uploaded: true,
+  })
+  const existing = await db.get(STORE, options.id) as VaultRecord | undefined
+  if (existing) return
   const record: VaultRecord = {
-    id: entry.id, blob, mime: entry.mime, hash: entry.hash,
-    updatedAt: entry.updatedAt,
-    ...(existing?.originalBlob ? { originalBlob: existing.originalBlob, originalMime: existing.originalMime } : {}),
-    ...(entry.custom ? { custom: cleanCustomDef(entry.custom) } : existing?.custom ? { custom: existing.custom } : {}),
-    ...(Object.keys(versions).length ? { versions } : {}),
+    id: options.id, hash: options.hash, mime: options.mime, size: options.blob.size,
+    updatedAt: new Date().toISOString(),
+    ...(options.custom ? { custom: cleanCustomDef(options.custom) } : {}),
   }
   await db.put(STORE, record)
 }
 
-/** Apply the merged manifest locally: hide tombstoned stickers, revive
- * ones re-imported after their tombstone, refresh custom definitions. */
-export async function applyStickerManifest(manifest: StickerSyncManifest): Promise<void> {
+/* --- One-time slimming migration of the existing vault. --- */
+
+async function migrateRecord(record: VaultRecord): Promise<boolean> {
   const db = await getDb()
-  const active = new Map(activeStickerEntries(manifest.entries).map((entry) => [entry.id, entry]))
-  const tombstones = new Map<string, string>()
-  for (const entry of manifest.entries) {
-    if (entry.deletedAt && entry.deletedAt > (tombstones.get(entry.id) ?? '')) tombstones.set(entry.id, entry.deletedAt)
+  if (record.deletedAt) {
+    const { blob: _b, originalBlob: _o, originalMime: _m, versions: _v, ...rest } = record
+    await db.put(STORE, { ...rest, slimVersion: STICKER_SLIM_VERSION })
+    return true
   }
-  const records = (await db.getAll(STORE)) as VaultRecord[]
+  const entry = record.hash ? await db.get(BLOBS, record.hash) as StickerBlobEntry | undefined : undefined
+  const source = record.originalBlob ?? record.blob ?? entry?.blob
+  if (!source) return false
+  const slim = await slimStickerImage(source)
+  const hash = await stickerHash(slim.blob)
+  await putBlobEntry({
+    hash, blob: slim.blob, mime: slim.mime, size: slim.blob.size,
+    updatedAt: new Date().toISOString(),
+    uploaded: hash === record.hash ? entry?.uploaded : undefined,
+    pendingUpload: hash === record.hash ? entry?.pendingUpload : undefined,
+  })
+  const next: VaultRecord = {
+    id: record.id, hash, mime: slim.mime, size: slim.blob.size,
+    updatedAt: record.updatedAt,
+    ...(record.custom ? { custom: record.custom } : {}),
+    slimVersion: STICKER_SLIM_VERSION,
+  }
+  await db.put(STORE, next)
+  return true
+}
+
+const yieldToUi = () => new Promise<void>((resolve) => {
+  const idle = (window as unknown as { requestIdleCallback?: (cb: () => void) => void }).requestIdleCallback
+  if (idle) idle(() => resolve())
+  else window.setTimeout(resolve, 0)
+})
+
+/**
+ * Background, idempotent, resumable: slim every legacy record and
+ * drop originals/old versions. A record that fails stays untouched
+ * and is retried on a later open, never blocking startup.
+ */
+export async function migrateVaultSlim(): Promise<{ migrated: number; failed: number }> {
+  const db = await getDb()
+  const records = await db.getAll(STORE) as VaultRecord[]
+  let migrated = 0
+  let failed = 0
   for (const record of records) {
-    const activeEntry = active.get(record.id)
-    if (activeEntry && record.hash === activeEntry.hash) {
-      const next: VaultRecord = { ...record, updatedAt: activeEntry.updatedAt }
-      delete next.deletedAt
-      if (activeEntry.custom) next.custom = cleanCustomDef(activeEntry.custom)
-      await db.put(STORE, next)
-    } else if (!activeEntry && tombstones.has(record.id) && !record.deletedAt) {
-      const deletedAt = tombstones.get(record.id)!
-      await db.put(STORE, { ...record, deletedAt, updatedAt: deletedAt })
+    const needs = stickerNeedsSlim({
+      slimVersion: record.slimVersion,
+      hasOriginal: Boolean(record.originalBlob),
+      hasVersions: Boolean(record.versions && Object.keys(record.versions).length),
+      mime: record.mime,
+      size: record.size,
+    })
+    if (!needs) continue
+    if (record.slimFailedAt && Date.now() - Date.parse(record.slimFailedAt) < 7 * 24 * 3600_000) continue
+    try {
+      if (await migrateRecord(record)) migrated++
+      else failed++
+    } catch {
+      failed++
+      const current = await db.get(STORE, record.id) as VaultRecord | undefined
+      if (current) await db.put(STORE, { ...current, slimFailedAt: new Date().toISOString() }).catch(() => undefined)
     }
+    await yieldToUi()
   }
+  return { migrated, failed }
 }
 
 type PackEntry = { id: string; file: string; owner?: string; category?: string; labelFa?: string; labelEn?: string; captionFa?: string; captionEn?: string; emoji?: string; person?: string; set?: number; mood?: string; style?: string }
@@ -306,9 +485,8 @@ export async function importStickerPack(file: File): Promise<number> {
     if (manifest.format !== PACK_FORMAT || !Array.isArray(manifest.stickers)) throw new Error('pack-bad-format')
     entries = manifest.stickers
   } else {
-    /* Legacy private packs were plain zips of named images. Their stable
-     * file names (kimia-p3-03-hello-faithful, ramin-07-hello-hearts)
-     * still identify the artwork, so import them without a manifest. */
+    /* Legacy private packs were plain zips of named images; their stable
+     * file names still identify the artwork. */
     entries = Object.keys(files)
       .filter((name) => /\.(png|jpe?g|webp|gif)$/i.test(name) && !name.startsWith('__MACOSX/'))
       .map((name) => ({ id: stickerIdFromFileName(name), file: name }))
@@ -344,25 +522,29 @@ export async function importStickerImages(files: File[], category: StickerCatego
   return count
 }
 
-/** Export the whole private vault as a pack file for backup / partner. */
+/** Export this phone's library as a pack file (backup). */
 export async function exportStickerPack(allDefs: StickerDef[]): Promise<Blob> {
-  const records = ((await (await getDb()).getAll(STORE)) as VaultRecord[]).filter((record) => !record.deletedAt)
+  const db = await getDb()
+  const records = ((await db.getAll(STORE)) as VaultRecord[]).filter((record) => !record.deletedAt)
   if (!records.length) throw new Error('vault-empty')
   const defs = new Map(allDefs.map((d) => [d.id, d]))
   const files: Record<string, Uint8Array> = {}
   const entries: PackEntry[] = []
   for (const record of records) {
-    const exportBlob = record.originalBlob ?? record.blob
-    const exportMime = record.originalMime ?? record.mime
-    const ext = exportMime === 'image/webp' ? 'webp' : exportMime === 'image/jpeg' ? 'jpg' : exportMime === 'image/gif' ? 'gif' : 'png'
+    const entry = record.hash ? await db.get(BLOBS, record.hash) as StickerBlobEntry | undefined : undefined
+    const blob = entry?.blob ?? record.blob
+    if (!blob) continue
+    const mime = entry?.mime ?? record.mime
+    const ext = mime === 'image/webp' ? 'webp' : mime === 'image/jpeg' ? 'jpg' : mime === 'image/gif' ? 'gif' : 'png'
     const path = `stickers/${record.id}.${ext}`
-    files[path] = new Uint8Array(await exportBlob.arrayBuffer())
+    files[path] = new Uint8Array(await blob.arrayBuffer())
     const def = record.custom ?? defs.get(record.id)
     const art = parseKimiaArtId(record.id)
     const raminArt = parseRaminArtId(record.id)
     const bothArt = parseBothArtId(record.id)
     entries.push({ id: record.id, file: path, owner: def?.owner ?? (art ? 'Kimia' : raminArt ? 'Ramin' : bothArt ? 'both' : undefined), category: def?.category, labelFa: def?.labelFa, labelEn: def?.labelEn, captionFa: def?.captionFa, captionEn: def?.captionEn, emoji: def?.emoji, ...(art ? { person: 'Kimia', set: art.set, mood: art.mood, style: art.style } : raminArt ? { person: 'Ramin', set: raminArt.set, mood: raminArt.mood, style: raminArt.style } : bothArt ? { person: 'both', set: bothArt.set, mood: bothArt.mood, style: bothArt.style } : {}) })
   }
+  if (!entries.length) throw new Error('vault-empty')
   files['manifest.json'] = strToU8(JSON.stringify({ format: PACK_FORMAT, version: 1, exportedAt: new Date().toISOString(), stickers: entries }, null, 2))
   const zip = zipSync(Object.fromEntries(Object.entries(files).map(([name, bytes]) => [name, [bytes, { level: name === 'manifest.json' ? 6 : 0 }]])))
   return new Blob([zip], { type: 'application/zip' })
