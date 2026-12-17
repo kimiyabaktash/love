@@ -1,4 +1,3 @@
-// Netlify serves the JS rebuild at /. Keep the legacy Vite /love/ build separate.
 import { readdirSync, appendFileSync, readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync } from 'node:fs'
 import { dirname, join, resolve, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -53,8 +52,11 @@ function addScript(file) {
 for (const [, path] of html.matchAll(/<script[^>]+src="([^"]+)"/g)) addScript(resolve(app, path.replace(/^\//,'')))
 const assets = join(root, 'public')
 copy(join(assets, 'infinite-love-exact.webp'), 'public/infinite-love-exact.webp')
-for (const name of readdirSync(join(app,'features'))) {
-  if (/^[\w-]+\.js$/.test(name)) copy(join(app,'features',name),'features/'+name)
+// Lazy tab scripts are classic scripts for compatibility with file URLs.
+for (const dir of readdirSync(join(app,'tabs'))) {
+  for (const file of readdirSync(join(app,'tabs',dir))) {
+    if (file.endsWith('.js') && !['home','sky'].includes(dir)) addScript(join(app,'tabs',dir,file))
+  }
 }
 const artwork = join(assets,'assets')
 const banners = {}

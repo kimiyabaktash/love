@@ -37,18 +37,18 @@
 - Modules: mood check-in/stickers, photo/video albums, memories/timeline, shared playlist links, dreams/goals, important dates, shared expense ledger, notifications, settings and backup.
 
 ## Engineering
-- Use strict TypeScript for the legacy app only. The rebuild uses JavaScript, HTML and CSS. Libraries are permitted when they meaningfully simplify a difficult task.
+- The TypeScript reference lives on `kimia` only. The rebuild uses JavaScript, HTML and CSS. Libraries are permitted when they meaningfully simplify a difficult task.
 - Keep UI, local storage, Google authorization, and cloud sync modules separate.
 - Validate all user input and media uploads; handle storage quota errors.
 - Use stable IDs and timestamps for every shared record.
 - Store dates in ISO 8601 and display them in the user's locale.
 - Do not put real personal data in demo fixtures.
-- Run typecheck and build for legacy changes. Apply the checks below for rebuild changes.
+- Run `npm test` and `npm run build` before publishing.
 - Document unfinished integrations honestly.
 
 ## Versioning (mandatory)
 - The application release version must always use exactly four numeric components: `MAJOR.MINOR.PATCH.BUILD` (for example, `1.0.1.0`). Never use a three-part or two-part app version.
-- For every release, update the canonical `APP_VERSION` in `src/version.ts`, `appVersion` in `package.json`, the version in `README.md`, and `VERSIONING.md` release history together.
+- For every release, update `appVersion` in `package.json`, the version in `README.md`, and `VERSIONING.md` release history together.
 - Keep `package.json`'s standard npm `version` field valid SemVer with three components (for example, `1.0.1`); npm does not accept the four-part app version there. The four-part app version is authoritative for the product.
 - Increment only the component appropriate to the change and reset all components to its right to zero. Keep all four components numeric.
 
@@ -63,7 +63,7 @@
 ### مرز مسئولیت‌ها
 
 - `index.html` و `app.js` فقط پوسته، هدر، ناوبری و چرخه عمر نما را مدیریت می‌کنند.
-- `core/routes.js` شناسه‌های ثابت و بارگذاری تنبل را نگه می‌دارد. هر نما با `mount(root, data, signal)` اجرا می‌شود. هنگام خروج، درخواست، زمان‌سنج و شنونده را با سیگنال لغو کنید.
+- `core/routes.js` شناسه‌های ثابت و بارگذاری تنبل را نگه می‌دارد. نمای هر تب در `screen.js` و منطق آن در ماژول‌های مستقل همان پوشه قرار می‌گیرد. هنگام خروج، درخواست، زمان‌سنج و شنونده را با سیگنال لغو کنید.
 - `core/data.js` نقطه تزریق و اعتبارسنجی منبع داده است. قراردادهای اختصاصی را در پوشه همان تب تعریف کنید. از ساخت یک فایل وضعیت مشترک برای کل برنامه خودداری کنید.
 - `tabs/<name>/` شامل نما، منطق مستقل، قرارداد داده و CSS محدود به همان بخش است. وارد کردن کد خصوصی تب دیگر ممنوع است. خانه خلاصه داده‌ها را از قراردادها می‌خواند.
 - `styles/` برای متغیرهای طراحی و قواعد عمومی است. هنگام نیاز `components/` برای اجزای مشترک، `utils/` برای توابع خالص و `services/` برای ذخیره محلی، اتصال، همگام‌سازی و پشتیبان ایجاد می‌شوند.

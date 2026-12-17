@@ -1,29 +1,11 @@
 {
-  "name": "us-couple-app",
+  "name": "kimia-love",
   "private": true,
-  "version": "1.0.338",
   "type": "module",
+  "version": "1.0.338",
+  "appVersion": "1.0.338.0",
   "scripts": {
-    "dev": "vite --host 0.0.0.0",
-    "build": "node scripts/make-ramin-theme.mjs && node scripts/make-shared-theme.mjs && tsc -b && vite build",
-    "preview": "vite preview --host 0.0.0.0",
-    "typecheck": "tsc -b --pretty"
-  },
-  "dependencies": {
-    "@types/three": "^0.170.0",
-    "fflate": "^0.8.3",
-    "idb": "^8.0.2",
-    "lucide-react": "^0.468.0",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "three": "^0.170.0"
-  },
-  "devDependencies": {
-    "@types/react": "^18.3.18",
-    "@types/react-dom": "^18.3.5",
-    "@vitejs/plugin-react": "^4.3.4",
-    "typescript": "~5.7.2",
-    "vite": "^6.0.7"
-  },
-  "appVersion": "1.0.338.0"
+    "test": "node --test rebuild/core/session.test.cjs rebuild/tabs/home/cards.test.mjs rebuild/tabs/home/home.test.mjs rebuild/tabs/sky/sky.test.mjs",
+    "build": "node desktop/build-offline.mjs && node desktop/build-netlify.mjs"
+  }
 }
