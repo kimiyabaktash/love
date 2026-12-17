@@ -30,10 +30,11 @@ assert.equal(sky.fmtClock(-30), '23:30')
 // Prayer times: sane ordering and ranges for both cities/methods.
 for (const [city, method] of [[isfahan, 'tehran'], [regina, 'isna']]) {
   const t = sky.prayerTimes(city, method, at)
-  for (const k of ['fajr', 'sunrise', 'dhuhr', 'sunset', 'maghrib', 'isha', 'midnight'])
+  for (const k of ['fajr', 'sunrise', 'dhuhr', 'sunset', 'maghrib', 'midnight'])
     assert.ok(Number.isFinite(t[k]) && t[k] >= 0 && t[k] < 1440, `${city.id} ${k} in range`)
   assert.ok(t.fajr < t.sunrise && t.sunrise < t.dhuhr && t.dhuhr < t.sunset, `${city.id} day order`)
-  assert.ok(t.maghrib >= t.sunset && t.isha > t.maghrib, `${city.id} evening order`)
+  assert.ok(t.maghrib >= t.sunset, `${city.id} evening order`)
+  assert.equal(t.isha, undefined, `${city.id} no isha`)
   const arc = sky.sunArc(t, sky.minutesOfDayIn(city.tz, at))
   assert.ok(arc.dayLength > 480 && arc.dayLength < 960, `${city.id} December day length sane`)
   assert.ok(arc.progress >= 0 && arc.progress <= 1)
@@ -50,6 +51,12 @@ assert.ok(Math.abs(tr2.maghrib - tr2.sunset) < 1, 'ISNA maghrib equals sunset')
 // Next prayer wraps to tomorrow and counts down correctly.
 const next = sky.nextPrayer(ti, 12 * 60 + 30)
 assert.equal(next.key, 'sunset'); assert.ok(next.inMinutes > 0 && !next.tomorrow)
+// اذان عشا removed (1.0.351.0): absent from labels, and next-prayer skips
+// from مغرب straight to نیمه‌شب شرعی.
+assert.ok(!sky.PRAYER_LABELS.some(p => p.key === 'isha' || p.fa.includes('عشا')), 'no isha label')
+const afterMaghrib = sky.nextPrayer(ti, ti.maghrib + 1)
+assert.equal(afterMaghrib.key, 'midnight', 'after maghrib comes midnight, not isha')
+for (let m = 0; m < 1440; m += 15) assert.notEqual(sky.nextPrayer(ti, m).key, 'isha')
 const late = sky.nextPrayer(ti, 23 * 60 + 59)
 assert.ok(late.tomorrow && late.inMinutes > 0, 'late night wraps to tomorrow')
 

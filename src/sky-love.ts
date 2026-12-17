@@ -140,11 +140,13 @@ export const PRAYER_METHODS: { id: PrayerMethod; fa: string; en: string }[] = [
   { id: 'karachi', fa: 'کراچی', en: 'Karachi' },
   { id: 'egypt', fa: 'مصر', en: 'Egypt' },
 ]
-const METHOD_ANGLES: Record<PrayerMethod, { fajr: number; isha: number; maghrib: number }> = {
-  tehran: { fajr: 17.7, isha: 14, maghrib: 4.5 }, jafari: { fajr: 16, isha: 14, maghrib: 4 },
-  isna: { fajr: 15, isha: 15, maghrib: 0 }, mwl: { fajr: 18, isha: 17, maghrib: 0 },
-  makkah: { fajr: 18.5, isha: -90, maghrib: 0 }, karachi: { fajr: 18, isha: 18, maghrib: 0 },
-  egypt: { fajr: 19.5, isha: 17.5, maghrib: 0 },
+// 1.0.351.0 — «اذان عشا» removed completely at Kimiya's request: not in
+// the list, never the next prayer, no reminder. Other times unchanged.
+const METHOD_ANGLES: Record<PrayerMethod, { fajr: number; maghrib: number }> = {
+  tehran: { fajr: 17.7, maghrib: 4.5 }, jafari: { fajr: 16, maghrib: 4 },
+  isna: { fajr: 15, maghrib: 0 }, mwl: { fajr: 18, maghrib: 0 },
+  makkah: { fajr: 18.5, maghrib: 0 }, karachi: { fajr: 18, maghrib: 0 },
+  egypt: { fajr: 19.5, maghrib: 0 },
 }
 const rad = (d: number) => d * Math.PI / 180
 const deg = (r: number) => r * 180 / Math.PI
@@ -163,7 +165,7 @@ function sunPosition(julian: number) {
   return { decl, eqt }
 }
 
-export type PrayerTimes = { fajr: number; sunrise: number; dhuhr: number; sunset: number; maghrib: number; isha: number; midnight: number }
+export type PrayerTimes = { fajr: number; sunrise: number; dhuhr: number; sunset: number; maghrib: number; midnight: number }
 // All values are minutes from local midnight in the city's timezone.
 export function prayerTimes(city: SkyCity, method: PrayerMethod, at = new Date()): PrayerTimes {
   const local = cityNow(city.tz, at)
@@ -182,25 +184,24 @@ export function prayerTimes(city: SkyCity, method: PrayerMethod, at = new Date()
   const sunset = noon + hourAngle(0.833)
   const fajr = noon - hourAngle(angles.fajr)
   const maghrib = angles.maghrib > 0 ? noon + hourAngle(angles.maghrib) : sunset
-  const isha = angles.isha < 0 ? maghrib + Math.abs(angles.isha) / 60 : noon + hourAngle(angles.isha)
   const midnight = (method === 'tehran' || method === 'jafari')
     ? sunset + fixHour(fajr + 24 - sunset) / 2
     : sunset + fixHour(sunrise + 24 - sunset) / 2
   const shift = tzOffsetMinutes(city.tz, at) / 60 - city.lon / 15
   const toMin = (h: number) => fixHour(h + shift) * 60
-  return { fajr: toMin(fajr), sunrise: toMin(sunrise), dhuhr: toMin(noon), sunset: toMin(sunset), maghrib: toMin(maghrib), isha: toMin(isha), midnight: toMin(midnight) }
+  return { fajr: toMin(fajr), sunrise: toMin(sunrise), dhuhr: toMin(noon), sunset: toMin(sunset), maghrib: toMin(maghrib), midnight: toMin(midnight) }
 }
 
-export type PrayerKey = 'fajr' | 'sunrise' | 'dhuhr' | 'sunset' | 'maghrib' | 'isha' | 'midnight'
+export type PrayerKey = 'fajr' | 'sunrise' | 'dhuhr' | 'sunset' | 'maghrib' | 'midnight'
 export const PRAYER_LABELS: { key: PrayerKey; fa: string; en: string }[] = [
   { key: 'fajr', fa: 'اذان صبح', en: 'Fajr' }, { key: 'sunrise', fa: 'طلوع آفتاب', en: 'Sunrise' },
   { key: 'dhuhr', fa: 'اذان ظهر', en: 'Dhuhr' }, { key: 'sunset', fa: 'غروب آفتاب', en: 'Sunset' },
-  { key: 'maghrib', fa: 'اذان مغرب', en: 'Maghrib' }, { key: 'isha', fa: 'اذان عشا', en: 'Isha' },
+  { key: 'maghrib', fa: 'اذان مغرب', en: 'Maghrib' },
   { key: 'midnight', fa: 'نیمه‌شب شرعی', en: 'Midnight' },
 ]
 // Next prayer event from a minutes-of-day "now"; wraps to tomorrow's fajr.
 export function nextPrayer(times: PrayerTimes, nowMinutes: number): { key: PrayerKey; at: number; inMinutes: number; tomorrow: boolean } {
-  const order: PrayerKey[] = ['fajr', 'sunrise', 'dhuhr', 'sunset', 'maghrib', 'isha', 'midnight']
+  const order: PrayerKey[] = ['fajr', 'sunrise', 'dhuhr', 'sunset', 'maghrib', 'midnight']
   const sorted = order.map(key => ({ key, at: times[key] })).sort((a, b) => a.at - b.at)
   for (const item of sorted) if (item.at > nowMinutes) return { ...item, inMinutes: item.at - nowMinutes, tomorrow: false }
   const first = sorted[0]

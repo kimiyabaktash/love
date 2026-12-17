@@ -1,41 +1,41 @@
 import { useState } from 'react'
-import type { BudgetEntry, BudgetKind, BudgetSetting, FhsaEntry, LocalState } from './types'
+import type { BudgetEntry, FhsaEntry, FundCategory, LocalState } from './types'
 
-// 1.0.346.0 — held proposals 17 + 18 inside «حساب مشترک ما»:
-// «بودجه‌ی زبان و مشاوره‌ی ما» (deposits, per-session cost, sessions used,
-// remaining balance) and «خانه‌ی آینده‌ی ما» (Ramin's FHSA progress).
-// Records are keyed arrays in the shared state, so the existing record
-// merge syncs them between the two phones with tombstone deletes.
-// No amounts are invented: everything starts empty until they enter it.
+// 1.0.346.0 — held proposals 17 + 18 inside «حساب مشترک ما» (two separate
+// language/counseling budget cards + «خانه‌ی آینده‌ی ما» FHSA progress).
+// 1.0.351.0 — Kimiya redesigned 17: Ramin transfers money into her account
+// and SHE manages it, spending on language, counseling or other things.
+// So it is ONE unified fund «پولی که رامین فرستاده» with a single balance,
+// category totals for language/counseling/other, and one history. Legacy
+// two-budget records are migrated in state-normalize (sessions become
+// expenses in their old category); nothing saved is lost. Records are
+// keyed arrays in the shared state, so the existing record merge syncs
+// them between the two phones. No amounts are invented.
 
 type Person = 'Kimia' | 'Ramin'
 type Currency = BudgetEntry['currency']
 const CURRENCIES: Currency[] = ['تومان', 'CAD', 'USD']
+export const FUND_CATEGORIES: FundCategory[] = ['language', 'counseling', 'other']
 
-export type BudgetSummary = {
-  deposits: number; spent: number; balance: number; sessionsUsed: number
-  sessionsLeft: number | null; otherCurrencies: { currency: Currency; balance: number }[]
+export type FundSummary = {
+  currency: Currency; received: number; spent: number; balance: number
+  byCategory: Record<FundCategory, number>
 }
-// Balance in the budget's own currency; entries in other currencies are
-// reported separately instead of being silently mixed into the total.
-export function budgetSummary(entries: BudgetEntry[] | undefined, budget: BudgetKind, setting?: BudgetSetting): BudgetSummary {
-  const currency = setting?.currency ?? 'تومان'
-  const mine = (entries ?? []).filter(e => e.budget === budget)
-  const sum = (list: BudgetEntry[]) => list.reduce((a, e) => a + e.amount, 0)
-  const deposits = sum(mine.filter(e => e.kind === 'deposit' && e.currency === currency))
-  const sessions = mine.filter(e => e.kind === 'session')
-  const spent = sum(sessions.filter(e => e.currency === currency))
-  const balance = deposits - spent
-  const cost = setting?.sessionCost ?? 0
-  const others = CURRENCIES.filter(c => c !== currency).map(c => ({
-    currency: c,
-    balance: sum(mine.filter(e => e.kind === 'deposit' && e.currency === c)) - sum(mine.filter(e => e.kind === 'session' && e.currency === c)),
-  })).filter(o => o.balance !== 0)
-  return {
-    deposits, spent, balance, sessionsUsed: sessions.length,
-    sessionsLeft: cost > 0 ? Math.max(0, Math.floor(balance / cost)) : null,
-    otherCurrencies: others,
-  }
+// One summary per currency present (mixed currencies never silently mix);
+// an empty fund still reports a zero تومان summary for the card.
+export function fundSummaries(entries: BudgetEntry[] | undefined): FundSummary[] {
+  const list = entries ?? []
+  const present = CURRENCIES.filter(c => list.some(e => e.currency === c))
+  const currencies = present.length ? present : ['تومان' as Currency]
+  return currencies.map(currency => {
+    const mine = list.filter(e => e.currency === currency)
+    const received = mine.filter(e => e.kind === 'deposit').reduce((a, e) => a + e.amount, 0)
+    const expenses = mine.filter(e => e.kind !== 'deposit')
+    const spent = expenses.reduce((a, e) => a + e.amount, 0)
+    const byCategory: Record<FundCategory, number> = { language: 0, counseling: 0, other: 0 }
+    for (const e of expenses) byCategory[e.category ?? (e.budget === 'counseling' ? 'counseling' : 'language')] += e.amount
+    return { currency, received, spent, balance: received - spent, byCategory }
+  })
 }
 
 export function fhsaSummary(entries: FhsaEntry[] | undefined, goal: number, currency: Currency) {
@@ -54,7 +54,7 @@ type Props = { data: LocalState; profile: Person; language: 'fa' | 'en'; update:
 
 const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
 
-export default function SharedBudgets({ data, profile, language, update }: Props) {
+export default function SharedBudgets({ data, language, update }: Props) {
   const fa = language === 'fa'
   const tr = (a: string, b: string) => fa ? a : b
   const num = (v: number) => v.toLocaleString(fa ? 'fa-IR' : 'en-CA')
@@ -62,62 +62,61 @@ export default function SharedBudgets({ data, profile, language, update }: Props
   const dateText = (key: string) => fa
     ? new Intl.DateTimeFormat('fa-IR-u-ca-persian', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(key + 'T12:00:00'))
     : new Intl.DateTimeFormat('en-CA', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(key + 'T12:00:00'))
+  const categoryLabel = (e: BudgetEntry) => {
+    const cat = e.category ?? (e.budget === 'counseling' ? 'counseling' : 'language')
+    if (cat === 'language') return '🗣️ ' + tr('زبان', 'Language')
+    if (cat === 'counseling') return '🕊️ ' + tr('مشاوره', 'Counseling')
+    return '🌸 ' + (e.categoryLabel || tr('چیزهای دیگه', 'Other'))
+  }
 
   const [openForm, setOpenForm] = useState<string | null>(null)
   const [amount, setAmount] = useState('')
   const [date, setDate] = useState(todayKey())
-  const [by, setBy] = useState<Person>(profile)
+  const [by, setBy] = useState<Person>('Ramin')
   const [currency, setCurrency] = useState<Currency>('تومان')
   const [note, setNote] = useState('')
+  const [category, setCategory] = useState<FundCategory>('language')
+  const [categoryLabelDraft, setCategoryLabelDraft] = useState('')
   const [editingId, setEditingId] = useState<string | null>(null)
-  const [costDraft, setCostDraft] = useState<Record<string, string>>({})
   const [goalDraft, setGoalDraft] = useState('')
   const [goalCurrency, setGoalCurrency] = useState<Currency>(data.fhsaGoal?.currency ?? 'CAD')
 
-  const settingOf = (budget: BudgetKind) => (data.budgetSettings ?? []).find(s => s.id === budget)
-  const startForm = (key: string, defaults: Partial<{ amount: string; currency: Currency; by: Person; date: string; note: string; editingId: string | null }> = {}) => {
+  const startForm = (key: string, defaults: Partial<{ amount: string; currency: Currency; by: Person; date: string; note: string; editingId: string | null; category: FundCategory; categoryLabel: string }> = {}) => {
     setOpenForm(openForm === key && !defaults.editingId ? null : key)
     setAmount(defaults.amount ?? ''); setDate(defaults.date ?? todayKey())
-    setBy(defaults.by ?? profile); setCurrency(defaults.currency ?? 'تومان')
+    setBy(defaults.by ?? 'Ramin'); setCurrency(defaults.currency ?? 'تومان')
     setNote(defaults.note ?? ''); setEditingId(defaults.editingId ?? null)
+    setCategory(defaults.category ?? 'language'); setCategoryLabelDraft(defaults.categoryLabel ?? '')
   }
-  const closeForm = () => { setOpenForm(null); setEditingId(null); setAmount(''); setNote('') }
+  const closeForm = () => { setOpenForm(null); setEditingId(null); setAmount(''); setNote(''); setCategoryLabelDraft('') }
+  const parsedAmount = () => Number(amount.replace(/[,٬\s]/g, ''))
 
-  const saveBudgetEntry = (budget: BudgetKind, kind: BudgetEntry['kind']) => {
-    const value = Number(amount.replace(/[,٬\s]/g, ''))
+  const saveFundEntry = (kind: 'deposit' | 'expense') => {
+    const value = parsedAmount()
     if (!value || value <= 0 || !date) return
     const now = new Date().toISOString()
+    const fields = {
+      kind, amount: value, currency, date, note: note.trim() || undefined, updatedAt: now,
+      by: kind === 'deposit' ? by : undefined,
+      category: kind === 'expense' ? category : undefined,
+      categoryLabel: kind === 'expense' && category === 'other' ? (categoryLabelDraft.trim() || undefined) : undefined,
+      budget: undefined,
+    }
     update(old => {
       const list = old.budgetEntries ?? []
-      if (editingId) return { ...old, budgetEntries: list.map(e => e.id === editingId ? { ...e, amount: value, currency, date, by, note: note.trim() || undefined, updatedAt: now } : e) }
-      return { ...old, budgetEntries: [{ id: crypto.randomUUID(), budget, kind, amount: value, currency, date, by, note: note.trim() || undefined, createdAt: now, updatedAt: now }, ...list] }
+      if (editingId) return { ...old, budgetEntries: list.map(e => e.id === editingId ? { ...e, ...fields } : e) }
+      return { ...old, budgetEntries: [{ id: crypto.randomUUID(), ...fields, createdAt: now }, ...list] }
     })
     closeForm()
   }
-  const deleteBudgetEntry = (entry: BudgetEntry) => {
-    if (!window.confirm(tr('این مورد از بودجه حذف شود؟', 'Delete this budget entry?'))) return
+  const deleteFundEntry = (entry: BudgetEntry) => {
+    if (!window.confirm(tr('این مورد از صندوق حذف شود؟', 'Delete this fund entry?'))) return
     update(old => ({ ...old, budgetEntries: (old.budgetEntries ?? []).filter(e => e.id !== entry.id) }))
   }
-  const saveSessionCost = (budget: BudgetKind) => {
-    const setting = settingOf(budget)
-    const value = Number((costDraft[budget] ?? '').replace(/[,٬\s]/g, ''))
-    if (Number.isNaN(value) || value < 0) return
-    const now = new Date().toISOString()
-    update(old => ({
-      ...old,
-      budgetSettings: [...(old.budgetSettings ?? []).filter(s => s.id !== budget),
-        { id: budget, sessionCost: value, currency: setting?.currency ?? 'تومان', createdAt: setting?.createdAt ?? now, updatedAt: now }],
-    }))
-    setCostDraft(d => ({ ...d, [budget]: '' }))
-  }
-  const setBudgetCurrency = (budget: BudgetKind, next: Currency) => {
-    const setting = settingOf(budget); const now = new Date().toISOString()
-    update(old => ({
-      ...old,
-      budgetSettings: [...(old.budgetSettings ?? []).filter(s => s.id !== budget),
-        { id: budget, sessionCost: setting?.sessionCost ?? 0, currency: next, createdAt: setting?.createdAt ?? now, updatedAt: now }],
-    }))
-  }
+  const editFundEntry = (e: BudgetEntry) => startForm(e.kind === 'deposit' ? 'fund-deposit' : 'fund-expense', {
+    amount: String(e.amount), currency: e.currency, by: e.by ?? 'Ramin', date: e.date, note: e.note ?? '',
+    editingId: e.id, category: e.category ?? (e.budget === 'counseling' ? 'counseling' : 'language'), categoryLabel: e.categoryLabel ?? '',
+  })
 
   const goal = data.fhsaGoal?.goal ?? 0
   const fhsaCurrency = data.fhsaGoal?.currency ?? 'CAD'
@@ -129,7 +128,7 @@ export default function SharedBudgets({ data, profile, language, update }: Props
     setGoalDraft(''); setOpenForm(null)
   }
   const saveFhsaEntry = () => {
-    const value = Number(amount.replace(/[,٬\s]/g, ''))
+    const value = parsedAmount()
     if (!value || value <= 0 || !date) return
     const now = new Date().toISOString()
     update(old => {
@@ -144,73 +143,77 @@ export default function SharedBudgets({ data, profile, language, update }: Props
     update(old => ({ ...old, fhsaEntries: (old.fhsaEntries ?? []).filter(e => e.id !== entry.id) }))
   }
 
-  const entryForm = (key: string, onSave: () => void, withBy: boolean) => openForm === key && <div className="sb-form">
+  const amountFields = <>
     <div className="sb-form-row">
       <label>{tr('مبلغ', 'Amount')}<input type="number" min="0" inputMode="decimal" value={amount} onChange={e => setAmount(e.target.value)} placeholder={tr('مبلغ واقعی', 'Actual amount')} /></label>
       <label>{tr('ارز', 'Currency')}<select value={currency} onChange={e => setCurrency(e.target.value as Currency)}>{CURRENCIES.map(c => <option key={c} value={c}>{c}</option>)}</select></label>
     </div>
-    <div className="sb-form-row">
-      <label>{tr('تاریخ', 'Date')}<input type="date" value={date} onChange={e => setDate(e.target.value)} /></label>
-      {withBy && <label>{tr('توسط', 'By')}<select value={by} onChange={e => setBy(e.target.value as Person)}><option value="Kimia">🩷 {tr('کیمیا', 'Kimia')}</option><option value="Ramin">🩵 {tr('رامین', 'Ramin')}</option></select></label>}
-    </div>
-    <label>{tr('یادداشت (اختیاری)', 'Note (optional)')}<input value={note} onChange={e => setNote(e.target.value)} maxLength={120} /></label>
-    <div className="sb-form-actions">
-      <button type="button" className="primary-button" disabled={!Number(amount.replace(/[,٬\s]/g, '')) || !date} onClick={onSave}>{editingId ? tr('ذخیره‌ی ویرایش', 'Save edit') : tr('ثبت', 'Save')}</button>
-      <button type="button" className="soft-button" onClick={closeForm}>{tr('بستن', 'Close')}</button>
-    </div>
+    <label>{tr('تاریخ', 'Date')}<input type="date" value={date} onChange={e => setDate(e.target.value)} /></label>
+  </>
+  const formActions = (onSave: () => void) => <div className="sb-form-actions">
+    <button type="button" className="primary-button" disabled={!parsedAmount() || !date} onClick={onSave}>{editingId ? tr('ذخیره‌ی ویرایش', 'Save edit') : tr('ثبت', 'Save')}</button>
+    <button type="button" className="soft-button" onClick={closeForm}>{tr('بستن', 'Close')}</button>
   </div>
 
-  const budgetCard = (budget: BudgetKind, title: string, icon: string) => {
-    const setting = settingOf(budget)
-    const cur = setting?.currency ?? 'تومان'
-    const s = budgetSummary(data.budgetEntries, budget, setting)
-    const entries = (data.budgetEntries ?? []).filter(e => e.budget === budget).slice().sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt))
-    return <article className={'sb-card sb-' + budget} key={budget}>
-      <h5>{icon} {title}</h5>
-      <div className="sb-balance"><small>{tr('مانده', 'Remaining')}</small><strong>{money(s.balance, cur)}</strong>
-        {s.sessionsLeft !== null && <span>{tr('تقریباً', 'About')} {num(s.sessionsLeft)} {tr('جلسه‌ی دیگر', 'more sessions')}</span>}
-      </div>
-      <div className="sb-stats">
-        <div><small>{tr('کل واریزی‌ها', 'Total deposits')}</small><b>{money(s.deposits, cur)}</b></div>
-        <div><small>{tr('جلسه‌های برگزارشده', 'Sessions held')}</small><b>{num(s.sessionsUsed)}</b></div>
-        <div><small>{tr('هزینه‌ی جلسه‌ها', 'Session spending')}</small><b>{money(s.spent, cur)}</b></div>
-      </div>
-      {s.otherCurrencies.map(o => <p className="sb-other" key={o.currency}>{tr('مانده با ارز دیگر', 'Balance in another currency')}: {money(o.balance, o.currency)}</p>)}
-      <div className="sb-cost-row">
-        <label>{tr('هزینه‌ی هر جلسه', 'Cost per session')}
-          <span className="sb-cost-inputs">
-            <input type="number" min="0" inputMode="decimal" value={costDraft[budget] ?? (setting?.sessionCost ? String(setting.sessionCost) : '')} onChange={e => setCostDraft(d => ({ ...d, [budget]: e.target.value }))} placeholder={tr('هنوز تنظیم نشده', 'Not set yet')} />
-            <select aria-label={tr('ارز بودجه', 'Budget currency')} value={cur} onChange={e => setBudgetCurrency(budget, e.target.value as Currency)}>{CURRENCIES.map(c => <option key={c} value={c}>{c}</option>)}</select>
-            <button type="button" className="soft-button" onClick={() => saveSessionCost(budget)}>{tr('ذخیره', 'Save')}</button>
-          </span>
-        </label>
-      </div>
+  const summaries = fundSummaries(data.budgetEntries)
+  const fundEntries = (data.budgetEntries ?? []).slice().sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt))
+  const fhsaEntries = (data.fhsaEntries ?? []).slice().sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt))
+
+  return <section className="sb-section" aria-label={tr('پولی که رامین فرستاده و خانه‌ی آینده‌ی ما', 'Money Ramin sent and our future home')}>
+    <h4>🌱 {tr('بودجه‌ی در دست کیمیا', 'Budget in Kimia’s hands')}</h4>
+    <article className="sb-card sb-fund">
+      <h5>💗 {tr('پولی که رامین فرستاده', 'Money Ramin sent')}</h5>
+      <p className="sb-home-sub">{tr('رامین به حساب کیمیا می‌فرستد و کیمیا خودش برای زبان، مشاوره یا چیزهای دیگه مدیریتش می‌کند 🩷', 'Ramin sends it to Kimia’s account and she manages it herself for language, counseling or other things 🩷')}</p>
+      {summaries.map(s => <div key={s.currency} className="sb-fund-summary">
+        <div className="sb-balance"><small>{tr('مانده', 'Remaining balance')}{summaries.length > 1 ? ' · ' + s.currency : ''}</small><strong>{money(s.balance, s.currency)}</strong></div>
+        <div className="sb-stats">
+          <div><small>{tr('کل واریزی‌های رامین', 'Total received from Ramin')}</small><b>{money(s.received, s.currency)}</b></div>
+          <div><small>{tr('کل هزینه‌ها', 'Total spent')}</small><b>{money(s.spent, s.currency)}</b></div>
+          <div><small>{tr('مانده', 'Remaining')}</small><b>{money(s.balance, s.currency)}</b></div>
+        </div>
+        <div className="sb-category-totals" aria-label={tr('هزینه‌ها به تفکیک دسته', 'Spending by category')}>
+          <span>🗣️ {tr('زبان', 'Language')}: <b>{money(s.byCategory.language, s.currency)}</b></span>
+          <span>🕊️ {tr('مشاوره', 'Counseling')}: <b>{money(s.byCategory.counseling, s.currency)}</b></span>
+          <span>🌸 {tr('چیزهای دیگه', 'Other')}: <b>{money(s.byCategory.other, s.currency)}</b></span>
+        </div>
+      </div>)}
       <div className="sb-actions">
-        <button type="button" className="primary-button" onClick={() => startForm(budget + '-deposit', { currency: cur })}>＋ {tr('ثبت واریزی', 'Add deposit')}</button>
-        <button type="button" className="soft-button" onClick={() => startForm(budget + '-session', { currency: cur, amount: setting?.sessionCost ? String(setting.sessionCost) : '' })}>✓ {tr('ثبت جلسه', 'Record session')}</button>
+        <button type="button" className="primary-button" onClick={() => startForm('fund-deposit')}>＋ {tr('ثبت واریزی رامین', 'Record Ramin’s transfer')}</button>
+        <button type="button" className="soft-button" onClick={() => startForm('fund-expense')}>− {tr('ثبت هزینه', 'Record expense')}</button>
       </div>
-      {entryForm(budget + '-deposit', () => saveBudgetEntry(budget, 'deposit'), true)}
-      {entryForm(budget + '-session', () => saveBudgetEntry(budget, 'session'), false)}
-      {entries.length === 0
-        ? <p className="sb-empty">{tr('هنوز چیزی ثبت نشده؛ اولین واریزی را همین‌جا وارد کنید 🌸', 'Nothing recorded yet; add the first deposit here 🌸')}</p>
-        : <details className="sb-history"><summary>{tr('تاریخچه‌ی واریزی‌ها و جلسه‌ها', 'Deposits & sessions history')} ({num(entries.length)})</summary>
-          <ul>{entries.map(e => <li key={e.id} className={e.kind === 'deposit' ? 'is-deposit' : 'is-session'}>
-            <span>{e.kind === 'deposit' ? '＋ ' + tr('واریزی', 'Deposit') : '✓ ' + tr('جلسه', 'Session')}{e.by ? ' · ' + (e.by === 'Kimia' ? '🩷 ' + tr('کیمیا', 'Kimia') : '🩵 ' + tr('رامین', 'Ramin')) : ''}<small>{dateText(e.date)}{e.note ? ' · ' + e.note : ''}</small></span>
-            <b>{money(e.amount, e.currency)}</b>
-            <button type="button" className="sb-mini" onClick={() => startForm(budget + '-' + e.kind, { amount: String(e.amount), currency: e.currency, by: e.by ?? profile, date: e.date, note: e.note ?? '', editingId: e.id })}>{tr('ویرایش', 'Edit')}</button>
-            <button type="button" className="sb-mini danger" onClick={() => deleteBudgetEntry(e)}>{tr('حذف', 'Delete')}</button>
+      {openForm === 'fund-deposit' && <div className="sb-form">
+        {amountFields}
+        <label>{tr('واریز توسط', 'Sent by')}<select value={by} onChange={e => setBy(e.target.value as Person)}><option value="Ramin">🩵 {tr('رامین', 'Ramin')}</option><option value="Kimia">🩷 {tr('کیمیا', 'Kimia')}</option></select></label>
+        <label>{tr('یادداشت (اختیاری)', 'Note (optional)')}<input value={note} onChange={e => setNote(e.target.value)} maxLength={120} /></label>
+        {formActions(() => saveFundEntry('deposit'))}
+      </div>}
+      {openForm === 'fund-expense' && <div className="sb-form">
+        {amountFields}
+        <label>{tr('دسته‌ی هزینه', 'Expense category')}
+          <select value={category} onChange={e => setCategory(e.target.value as FundCategory)}>
+            <option value="language">🗣️ {tr('زبان', 'Language')}</option>
+            <option value="counseling">🕊️ {tr('مشاوره', 'Counseling')}</option>
+            <option value="other">🌸 {tr('چیزهای دیگه', 'Other things')}</option>
+          </select>
+        </label>
+        {category === 'other' && <label>{tr('برای چی؟ (اختیاری)', 'For what? (optional)')}<input value={categoryLabelDraft} onChange={e => setCategoryLabelDraft(e.target.value)} maxLength={60} placeholder={tr('مثلاً کتاب، کلاس، خرید…', 'e.g. book, class, shopping…')} /></label>}
+        <label>{tr('یادداشت (اختیاری)', 'Note (optional)')}<input value={note} onChange={e => setNote(e.target.value)} maxLength={120} /></label>
+        {formActions(() => saveFundEntry('expense'))}
+      </div>}
+      {fundEntries.length === 0
+        ? <p className="sb-empty">{tr('هنوز چیزی ثبت نشده؛ اولین واریزی رامین را همین‌جا وارد کنید 🌸', 'Nothing recorded yet; add Ramin’s first transfer here 🌸')}</p>
+        : <details className="sb-history" open><summary>{tr('تاریخچه‌ی واریزی‌ها و هزینه‌ها', 'Transfers & expenses history')} ({num(fundEntries.length)})</summary>
+          <ul>{fundEntries.map(e => <li key={e.id} className={e.kind === 'deposit' ? 'is-deposit' : 'is-expense'}>
+            <span>{e.kind === 'deposit'
+              ? '＋ ' + tr('واریزی', 'Transfer') + ' · ' + (e.by === 'Kimia' ? '🩷 ' + tr('کیمیا', 'Kimia') : '🩵 ' + tr('رامین', 'Ramin'))
+              : '− ' + tr('هزینه', 'Expense') + ' · ' + categoryLabel(e)}
+              <small>{dateText(e.date)}{e.note ? ' · ' + e.note : ''}</small></span>
+            <b>{e.kind === 'deposit' ? '+' : '−'}{money(e.amount, e.currency)}</b>
+            <button type="button" className="sb-mini" onClick={() => editFundEntry(e)}>{tr('ویرایش', 'Edit')}</button>
+            <button type="button" className="sb-mini danger" onClick={() => deleteFundEntry(e)}>{tr('حذف', 'Delete')}</button>
           </li>)}</ul>
         </details>}
     </article>
-  }
-
-  const fhsaEntries = (data.fhsaEntries ?? []).slice().sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt))
-  return <section className="sb-section" aria-label={tr('بودجه‌ی زبان و مشاوره و خانه‌ی آینده‌ی ما', 'Language & counseling budget and our future home')}>
-    <h4>🌱 {tr('بودجه‌ی زبان و مشاوره‌ی ما', 'Our language & counseling budget')}</h4>
-    <div className="sb-grid">
-      {budgetCard('language', tr('بودجه‌ی زبان', 'Language budget'), '🗣️')}
-      {budgetCard('counseling', tr('بودجه‌ی مشاوره', 'Counseling budget'), '🕊️')}
-    </div>
 
     <article className="sb-card sb-home">
       <h5>🏡 {tr('خانه‌ی آینده‌ی ما', 'Our future home')}</h5>
@@ -233,7 +236,11 @@ export default function SharedBudgets({ data, profile, language, update }: Props
         <button type="button" className="primary-button" onClick={() => startForm('fhsa-entry', { currency: fhsaCurrency })}>＋ {tr('ثبت واریزی FHSA', 'Add FHSA contribution')}</button>
         <button type="button" className="soft-button" onClick={() => { setOpenForm(openForm === 'fhsa-goal' ? null : 'fhsa-goal'); setGoalDraft(goal ? String(goal) : ''); setGoalCurrency(fhsaCurrency) }}>{goal > 0 ? tr('ویرایش هدف', 'Edit goal') : tr('تنظیم هدف', 'Set goal')}</button>
       </div>
-      {entryForm('fhsa-entry', saveFhsaEntry, false)}
+      {openForm === 'fhsa-entry' && <div className="sb-form">
+        {amountFields}
+        <label>{tr('یادداشت (اختیاری)', 'Note (optional)')}<input value={note} onChange={e => setNote(e.target.value)} maxLength={120} /></label>
+        {formActions(saveFhsaEntry)}
+      </div>}
       {openForm === 'fhsa-goal' && <div className="sb-form">
         <div className="sb-form-row">
           <label>{tr('مبلغ هدف FHSA رامین', 'Ramin’s FHSA goal amount')}<input type="number" min="0" inputMode="decimal" value={goalDraft} onChange={e => setGoalDraft(e.target.value)} placeholder={tr('مبلغ واقعی هدف', 'Actual goal amount')} /></label>

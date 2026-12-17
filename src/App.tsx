@@ -533,7 +533,7 @@ export default function App() {
   useEffect(()=>{const t=setInterval(()=>setNowTick(Date.now()),60000);return ()=>clearInterval(t)},[])
   const [selectedCalendarDate, setSelectedCalendarDate] = useState(() => localDateKey(new Date()))
   const [eventTitle, setEventTitle] = useState('')
-  const [eventFormOpen, setEventFormOpen] = useState(false)
+  const [eventEditingId, setEventEditingId] = useState<string | null>(null)
   const [eventNote, setEventNote] = useState('')
   const [periodCycles, setPeriodCycles] = useState<PeriodCycle[]>(() => { try { return normalizePeriodCycles(JSON.parse(localStorage.getItem('us-private-period-cycles') || '[]')) } catch { return [] } })
   const [periodStartInput, setPeriodStartInput] = useState('')
@@ -958,13 +958,25 @@ export default function App() {
     resetMusicForm()
   }
   const deleteMusicTrack = (id: string) => { setData((current) => ({ ...current, music: (current.music ?? []).filter((track) => track.id !== id), deletedMusicIds: [...new Set([...(current.deletedMusicIds ?? []), id])] })); if (musicEditingId === id) resetMusicForm() }
+  // 1.0.351.0 — form always open (Kimiya: «بستن فرم نمیخواد»); edit loads
+  // the event prefilled and saving updates that same event in place.
+  const resetEventForm = () => { setEventTitle(''); setEventNote(''); setEventEditingId(null) }
+  const startEditCalendarEvent = (event: { id: string; title: string; note?: string; date: string; startAt?: string }) => {
+    const day = eventLocalDate(event)
+    setEventEditingId(event.id); setEventTitle(event.title); setEventNote(event.note ?? '')
+    setSelectedCalendarDate(day); setCalendarAnchor(dateFromKey(day))
+    window.requestAnimationFrame(() => document.getElementById('calendar-event-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+  }
   const addCalendarEvent = () => {
     if (!eventTitle.trim()) return
     const startAt = localDateTimeToUtc(selectedCalendarDate, '12:00')
-    setData((current) => ({ ...current, events: [...(current.events ?? []), { id: crypto.randomUUID(), title: eventTitle.trim(), note: eventNote.trim(), date: selectedCalendarDate, startAt, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, createdAt: new Date().toISOString() }] }))
-    setEventTitle('')
-    setEventNote('')
-    setEventFormOpen(false)
+    if (eventEditingId) {
+      const editingId = eventEditingId
+      setData((current) => ({ ...current, events: (current.events ?? []).map((event) => event.id === editingId ? { ...event, title: eventTitle.trim(), note: eventNote.trim(), date: selectedCalendarDate, startAt } : event) }))
+    } else {
+      setData((current) => ({ ...current, events: [...(current.events ?? []), { id: crypto.randomUUID(), title: eventTitle.trim(), note: eventNote.trim(), date: selectedCalendarDate, startAt, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, createdAt: new Date().toISOString() }] }))
+    }
+    resetEventForm()
   }
   const deleteCalendarEvent = (id: string) => setData((current) => ({ ...current, events: (current.events ?? []).filter((event) => event.id !== id), deletedEventIds: [...new Set([...(current.deletedEventIds ?? []), id])] }))
   const resetWorkForm = () => { setWorkNote(''); setWorkRepeat(false); setWorkWeekdays([]); setWorkUntil(''); setWorkEndMode('none'); setWorkEditing(null); setWorkMenuAction(null); setWorkFormOpen(false) }
@@ -1925,9 +1937,8 @@ export default function App() {
       </div>}
       {calendarTab==='events' && <div className="calendar-tab-panel" role="tabpanel">
         <SectionArt kind="special" className="section-art-special"/><div className="calendar-occasions"><b>{tr('روزهای خاص ما','Our Special Days')}</b>{selectedOccasions.length?selectedOccasions.map((occasion,index)=><span key={index}>✧ {occasion}</span>):<small>{tr('روز خاصی در فهرست داخلی برای این روز ثبت نشده.','No special day listed for this date.')}</small>}</div>
-        <button type="button" className={'event-form-open-button'+(eventFormOpen?' is-open':'')} aria-expanded={eventFormOpen} aria-controls="calendar-event-form" onClick={()=>setEventFormOpen(v=>!v)}><Plus size={17}/>{eventFormOpen?tr('بستن فرم ثبت رویداد','Close event form'):tr('ثبت رویداد تازه','Add a new event')}<span className="event-form-chevron" aria-hidden="true">▾</span></button>
-        <div className={'event-form-collapse'+(eventFormOpen?' is-open':'')} aria-hidden={!eventFormOpen}><div className="event-form-collapse-inner"><div className="calendar-event-form" id="calendar-event-form" dir={language==='fa'?'rtl':'ltr'}><h4>{tr('ثبت رویداد دونفره','Add a couple event')}</h4><DualDatePicker label={tr('تاریخ رویداد','Event date')} value={selectedCalendarDate} onChange={(iso)=>{setSelectedCalendarDate(iso);setCalendarAnchor(dateFromKey(iso))}} profile={profile} language={language} accent="calendar"/><label>{tr('عنوان رویداد','Event title')}<input value={eventTitle} onChange={event=>setEventTitle(event.target.value)} onKeyDown={event=>{if(event.key==='Enter')addCalendarEvent()}} placeholder={tr('عنوان؛ تولد، سالگرد، قرار دونفره…','Title: birthday, anniversary, date…')}/></label><label>{tr('توضیحات (اختیاری)','Note (optional)')}<textarea value={eventNote} onChange={event=>setEventNote(event.target.value)} placeholder={tr('توضیحات کوتاه (اختیاری)','Short note (optional)')}/></label><button type="button" className="primary-button event-save-button" onClick={addCalendarEvent} disabled={!eventTitle.trim()}><Plus size={16}/>{tr('ثبت رویداد','Save event')}</button><button type="button" className="event-cancel-form" onClick={()=>setEventFormOpen(false)}>{tr('بستن فرم','Close form')}</button></div></div></div>
-        <div className="calendar-events"><h4>{tr('رویدادهای این روز','Events on this day')} <span>{selectedEvents.length}</span></h4>{selectedEvents.length?selectedEvents.map(event=><article className="calendar-event" key={event.id}><span className="event-dot">♡</span><div><strong>{event.title}</strong>{event.note&&<small>{event.note}</small>}</div><button type="button" onClick={()=>{if(window.confirm(tr('این رویداد حذف شود؟','Delete this event?')))deleteCalendarEvent(event.id)}} aria-label={tr('حذف رویداد','Delete event')}><Trash2 size={16}/></button></article>):<p className="muted">{tr('برای این روز هنوز رویدادی ثبت نشده.','No events saved for this day yet.')}</p>}</div>
+        <div className="calendar-event-form" id="calendar-event-form" dir={language==='fa'?'rtl':'ltr'}><h4>{eventEditingId?tr('ویرایش رویداد','Edit event'):tr('ثبت رویداد تازه','Add a new event')}</h4><DualDatePicker label={tr('تاریخ رویداد','Event date')} value={selectedCalendarDate} onChange={(iso)=>{setSelectedCalendarDate(iso);setCalendarAnchor(dateFromKey(iso))}} profile={profile} language={language} accent="calendar"/><label>{tr('عنوان رویداد','Event title')}<input value={eventTitle} onChange={event=>setEventTitle(event.target.value)} onKeyDown={event=>{if(event.key==='Enter')addCalendarEvent()}} placeholder={tr('عنوان؛ تولد، سالگرد، قرار دونفره…','Title: birthday, anniversary, date…')}/></label><label>{tr('توضیحات (اختیاری)','Note (optional)')}<textarea value={eventNote} onChange={event=>setEventNote(event.target.value)} placeholder={tr('توضیحات کوتاه (اختیاری)','Short note (optional)')}/></label><button type="button" className="primary-button event-save-button" onClick={addCalendarEvent} disabled={!eventTitle.trim()}><Plus size={16}/>{eventEditingId?tr('ذخیره‌ی ویرایش','Save edit'):tr('ثبت رویداد','Save event')}</button>{eventEditingId&&<button type="button" className="event-cancel-form" onClick={resetEventForm}>{tr('لغو ویرایش','Cancel edit')}</button>}</div>
+        <div className="calendar-events"><h4>{tr('رویدادهای این روز','Events on this day')} <span>{selectedEvents.length}</span></h4>{selectedEvents.length?selectedEvents.map(event=><article className="calendar-event" key={event.id}><span className="event-dot">♡</span><div><strong>{event.title}</strong>{event.note&&<small>{event.note}</small>}</div><OverflowMenu id={'event-menu-'+event.id} label={tr('گزینه‌های رویداد','Event options')} wrapClassName="event-menu-wrap" buttonClassName="event-menu-button" iconSize={17}>{(close)=><button type="button" role="menuitem" onClick={()=>{close();startEditCalendarEvent(event)}}><Pencil size={14}/>{tr('ویرایش','Edit')}</button>}</OverflowMenu><button type="button" onClick={()=>{if(window.confirm(tr('این رویداد حذف شود؟','Delete this event?')))deleteCalendarEvent(event.id)}} aria-label={tr('حذف رویداد','Delete event')}><Trash2 size={16}/></button></article>):<p className="muted">{tr('برای این روز هنوز رویدادی ثبت نشده.','No events saved for this day yet.')}</p>}</div>
         <div className="calendar-all-events"><h4>{tr('همهٔ رویدادها','All events')}</h4>{(data.events??[]).length?[...(data.events??[])].sort((a,b)=>a.date.localeCompare(b.date)).map(event=><button type="button" key={event.id} onClick={()=>{const day=eventLocalDate(event);setSelectedCalendarDate(day);setCalendarAnchor(dateFromKey(day))}}><strong>{event.title}</strong><span>{calendarMode==='persian'?persianDate(dateFromKey(eventLocalDate(event)),{dateStyle:'medium'}):new Intl.DateTimeFormat(language==='fa'?'fa-IR-u-ca-gregory-nu-latn':'en-CA-u-ca-gregory',{dateStyle:'medium'}).format(dateFromKey(eventLocalDate(event)))}</span></button>):<p className="muted">{tr('رویدادی ثبت نشده است.','No events yet.')}</p>}</div>
       </div>}
       {calendarTab==='period' && <div className="calendar-tab-panel" role="tabpanel">

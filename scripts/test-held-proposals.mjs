@@ -68,20 +68,40 @@ assert.match(app, /پاک کردن انتخاب‌های امروز/)
 
 console.log('held proposals release A tests passed')
 
-// Release B (17, 18): budget + FHSA summaries and wiring.
+// Release B (17, 18) + 1.0.351.0 redesign: ONE unified fund
+// «پولی که رامین فرستاده» (single balance, category totals) + FHSA.
 const sb = await bundle('src/shared-budgets.tsx', 'shared-budgets.mjs')
 const entries = [
-  { id: '1', budget: 'language', kind: 'deposit', amount: 1000, currency: 'تومان', date: '2026-12-01', by: 'Kimia', createdAt: '' },
-  { id: '2', budget: 'language', kind: 'deposit', amount: 500, currency: 'تومان', date: '2026-12-05', by: 'Ramin', createdAt: '' },
-  { id: '3', budget: 'language', kind: 'session', amount: 300, currency: 'تومان', date: '2026-12-06', createdAt: '' },
-  { id: '4', budget: 'language', kind: 'session', amount: 300, currency: 'تومان', date: '2026-12-13', createdAt: '' },
-  { id: '5', budget: 'counseling', kind: 'deposit', amount: 200, currency: 'CAD', date: '2026-12-01', createdAt: '' },
-  { id: '6', budget: 'language', kind: 'deposit', amount: 50, currency: 'CAD', date: '2026-12-02', createdAt: '' },
+  { id: '1', kind: 'deposit', amount: 1500, currency: 'تومان', date: '2026-12-01', by: 'Ramin', createdAt: '' },
+  { id: '2', kind: 'expense', category: 'language', amount: 300, currency: 'تومان', date: '2026-12-06', createdAt: '' },
+  { id: '3', kind: 'expense', category: 'counseling', amount: 200, currency: 'تومان', date: '2026-12-07', createdAt: '' },
+  { id: '4', kind: 'expense', category: 'other', categoryLabel: 'کتاب', amount: 100, currency: 'تومان', date: '2026-12-08', createdAt: '' },
+  { id: '5', kind: 'deposit', amount: 50, currency: 'CAD', date: '2026-12-02', by: 'Ramin', createdAt: '' },
 ]
-const lang = sb.budgetSummary(entries, 'language', { id: 'language', sessionCost: 300, currency: 'تومان', createdAt: '' })
-assert.deepEqual([lang.deposits, lang.spent, lang.balance, lang.sessionsUsed, lang.sessionsLeft], [1500, 600, 900, 2, 3])
-assert.deepEqual(lang.otherCurrencies, [{ currency: 'CAD', balance: 50 }])
-assert.equal(sb.budgetSummary([], 'counseling', undefined).sessionsLeft, null)
+const funds = sb.fundSummaries(entries)
+assert.equal(funds.length, 2)
+const toman = funds.find(f => f.currency === 'تومان')
+assert.deepEqual([toman.received, toman.spent, toman.balance], [1500, 600, 900])
+assert.deepEqual(toman.byCategory, { language: 300, counseling: 200, other: 100 })
+assert.equal(funds.find(f => f.currency === 'CAD').balance, 50)
+assert.deepEqual(sb.fundSummaries([]), [{ currency: 'تومان', received: 0, spent: 0, balance: 0, byCategory: { language: 0, counseling: 0, other: 0 } }])
+// Migration: legacy two-budget records load into the unified ledger,
+// sessions become expenses in their old category, settings dropped.
+const migrated = norm.normalizeState({ moods: [], dreams: [], memories: [],
+  budgetEntries: [
+    { id: 'a', budget: 'language', kind: 'deposit', amount: 1000, currency: 'تومان', date: '2026-12-01', by: 'Ramin', createdAt: '' },
+    { id: 'b', budget: 'language', kind: 'session', amount: 300, currency: 'تومان', date: '2026-12-06', createdAt: '' },
+    { id: 'c', budget: 'counseling', kind: 'session', amount: 200, currency: 'تومان', date: '2026-12-07', createdAt: '' },
+  ],
+  budgetSettings: [{ id: 'language', sessionCost: 300, currency: 'تومان', createdAt: '' }],
+})
+assert.equal(migrated.budgetSettings, undefined)
+assert.deepEqual(migrated.budgetEntries.map(e => [e.kind, e.category ?? null]), [['deposit', null], ['expense', 'language'], ['expense', 'counseling']])
+assert.equal(sb.fundSummaries(migrated.budgetEntries)[0].balance, 500)
+const sbSource = readFileSync('src/shared-budgets.tsx', 'utf8')
+assert.match(sbSource, /پولی که رامین فرستاده/)
+assert.match(sbSource, /ثبت واریزی رامین/)
+assert.doesNotMatch(sbSource, /بودجه‌ی زبان|بودجه‌ی مشاوره|هزینه‌ی هر جلسه|ثبت جلسه/)
 const fhsa = sb.fhsaSummary([
   { id: 'a', amount: 4000, currency: 'CAD', date: '2026-12-01', createdAt: '' },
   { id: 'b', amount: 1000, currency: 'CAD', date: '2026-12-10', createdAt: '' },
@@ -90,7 +110,7 @@ const fhsa = sb.fhsaSummary([
 assert.deepEqual([fhsa.contributed, fhsa.remaining, fhsa.percent, fhsa.otherCurrencyCount], [5000, 3000, 63, 1])
 assert.equal(sb.fhsaSummary([], 0, 'CAD').percent, 0)
 const normB = norm.normalizeState({ moods: [], dreams: [], memories: [], budgetEntries: entries, fhsaEntries: [{ id: 'x', amount: -5, currency: 'EUR', date: 'junk' }], fhsaGoal: { goal: '8000', currency: 'CAD' } })
-assert.equal(normB.budgetEntries.length, 6)
+assert.equal(normB.budgetEntries.length, 5)
 assert.equal(normB.fhsaEntries.length, 0)
 assert.deepEqual(normB.fhsaGoal.goal, 8000)
 assert.match(app, /<SharedBudgets data=\{data\}/)
@@ -130,21 +150,23 @@ const navIds = [...navBlock.matchAll(/id: '(\w+)' as const/g)].map(m => m[1])
 assert.deepEqual(navIds, ['home', 'sky', 'dates', 'mood', 'shared', 'love', 'memories', 'music', 'dreams', 'fun', 'money', 'settings'])
 console.log('held proposals release C tests passed (silence section removed)')
 
-// 1.0.350.0: «ثبت رویداد تازه» drawer like «ثبت برنامه» — closed by
-// default behind its button, same fields/save, closes after save.
-assert.match(app, /const \[eventFormOpen, setEventFormOpen\] = useState\(false\)/)
-assert.match(app, /event-form-open-button/)
-assert.match(app, /aria-controls="calendar-event-form"/)
-assert.match(app, /event-form-collapse'\+\(eventFormOpen\?' is-open':''\)/)
+// 1.0.350.0/1.0.351.0: «ثبت رویداد تازه» restyled like «ثبت برنامه» but
+// always open (Kimiya: «بستن فرم نمیخواد»); edit lives in the ⋮ menu next
+// to the trash and updates the same event in place.
+assert.doesNotMatch(app, /eventFormOpen|event-form-collapse|event-form-open-button/)
+assert.match(app, /<div className="calendar-event-form" id="calendar-event-form"/)
 assert.match(app, /ثبت رویداد تازه/)
 assert.match(app, /label=\{tr\('تاریخ رویداد'/)
 assert.match(app, /عنوان رویداد/)
-assert.match(app, /const addCalendarEvent = \(\) => \{[\s\S]*?setEventFormOpen\(false\)/)
+assert.match(app, /const \[eventEditingId, setEventEditingId\] = useState<string \| null>\(null\)/)
+assert.match(app, /OverflowMenu id=\{'event-menu-'\+event\.id\}/)
+assert.match(app, /startEditCalendarEvent\(event\)/)
+assert.match(app, /events: \(current\.events \?\? \[\]\)\.map\(\(event\) => event\.id === editingId/)
+assert.match(app, /لغو ویرایش/)
 const eventCss = readFileSync('src/calendar-event-form.css', 'utf8')
-assert.match(eventCss, /event-form-collapse\{[^}]*grid-template-rows:0fr/)
-assert.match(eventCss, /event-form-collapse\.is-open\{[^}]*grid-template-rows:1fr/)
+assert.doesNotMatch(eventCss, /event-form-collapse|event-form-open-button/)
 assert.doesNotMatch(eventCss, /#F97316|#FB923C/)
-console.log('couple event drawer form tests passed')
+console.log('couple event always-open form + edit menu tests passed')
 
 // 1.0.350.0: tab tile palette fits content; all 12 distinct and no
 // adjacent pair (6-column grid, horizontal or vertical) shares a color —

@@ -1,4 +1,6 @@
-/* 1.0.346.0 — بودجه‌ی زبان و مشاوره + خانه‌ی آینده‌ی ما (FHSA رامین) */
+/* 1.0.346.0 — بودجه‌ی زبان و مشاوره + خانه‌ی آینده‌ی ما (FHSA رامین)
+   1.0.351.0 — بودجه یک صندوق یکپارچه شد: «پولی که رامین فرستاده» با
+   مانده‌ی واحد و جمع دسته‌ها؛ کارت خانه‌ی آینده سر جایش ماند. */
 .sb-section{margin:18px 0}
 .sb-section>h4{text-align:center;font-size:19px;color:#7c2d5e;margin:0 0 14px}
 .sb-grid{display:grid;grid-template-columns:1fr;gap:14px}
@@ -45,3 +47,11 @@
 .sb-home-percent{margin:9px 0 0;color:#5b3350}
 .sb-home-percent strong{font-size:24px;color:#9d174d}
 @media (prefers-reduced-motion:reduce){.sb-progress span{transition:none}}
+
+.sb-fund{background:linear-gradient(155deg,#fff1f7,#f3efff 55%,#e8f6ff)}
+.sb-fund-summary{margin-top:12px}
+.sb-fund-summary:first-of-type{margin-top:0}
+.sb-category-totals{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+.sb-category-totals span{background:rgba(255,255,255,.75);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700;color:#6d4a63}
+.sb-category-totals b{color:#9d174d}
+.sb-history li.is-expense b{color:#9d174d}
