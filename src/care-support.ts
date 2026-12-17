@@ -1,6 +1,13 @@
 export type CarePhase = 'approaching-pms' | 'pms' | 'period' | 'none'
 export type CareLog = { date: string; feelings: string[]; customFeeling?: string; energy: string; helps: string[]; customHelp?: string; wish: string; updatedAt: string }
 
+export const blankCareLog = (date = ''): CareLog => ({ date, feelings: [], customFeeling: '', energy: '', helps: [], customHelp: '', wish: '', updatedAt: '' })
+
+// A saved feelings log belongs to its own day only: a new day always
+// starts blank so yesterday's selections are never shown as today's.
+export const careLogForToday = (log: CareLog | null | undefined, today: string): CareLog =>
+  log && log.date === today ? log : blankCareLog(today)
+
 export const careLogFeelings = (log?: CareLog | null): string[] => [...(log?.feelings ?? []), ...(log?.customFeeling?.trim() ? [log.customFeeling.trim()] : [])]
 export const careLogHelps = (log?: CareLog | null): string[] => [...(log?.helps ?? []), ...(log?.customHelp?.trim() ? [log.customHelp.trim()] : [])]
 export type CareShare = {

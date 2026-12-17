@@ -1,0 +1,48 @@
+/* Period model 2 (Kimiya's choice): separate colorful cards, quick actions.
+   The phase-bar palette she already likes is preserved exactly; only the
+   light-green ovulation segment is inserted. */
+.cycle-tracker{padding-bottom:208px!important}
+.period-status-cards{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0 9px}
+.period-status-card{display:flex;align-items:center;gap:9px;min-width:0;border-radius:18px;padding:12px;border:1.5px solid #f9a8d4;background:linear-gradient(140deg,#fff,#ffe4f1);box-shadow:0 5px 16px rgba(219,39,119,.07)}
+.period-status-card.is-ovulation{border-color:#86efac;background:linear-gradient(140deg,#fff,#dcfce7)}
+.period-status-card>span{font-size:21px;flex:0 0 auto}
+.period-status-card>div{min-width:0}
+.period-status-card small,.period-status-card strong{display:block;line-height:1.75}
+.period-status-card small{color:#9d4a6d;font-size:11px;font-weight:700}
+.period-status-card.is-ovulation small{color:#15803d}
+.period-status-card strong{color:#831843;font-size:13px;overflow-wrap:anywhere}
+.period-status-card.is-ovulation strong{color:#14532d}
+.period-quick-start{width:100%;min-height:46px;justify-content:center;margin:0 0 9px!important;font-weight:800}
+.period-undo-bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;border:1.5px dashed #f472b6;border-radius:15px;background:#fff1f6;color:#9d174d;padding:9px 12px;margin:0 0 10px;font-size:12.5px;font-weight:700;line-height:1.8}
+.period-undo-bar span{flex:1;min-width:150px}
+.period-undo-bar button{flex:0 0 auto;border:0;border-radius:99px;padding:8px 15px;background:linear-gradient(135deg,#ec4899,#f472b6);color:#fff;font:inherit;font-weight:800;cursor:pointer}
+.period-phase-under-calendar{margin:10px 2px 4px}
+.period-phase-segment.ovulation{background:linear-gradient(90deg,#bbf7d0,#86efac)}
+.period-phase-legend .legend-ovulation{background:#4ade80}
+.calendar-card.calendar-palette-period .dot-ovulation{background:#22c55e!important}
+.calendar-card.calendar-palette-period .calendar-day.cycle-ovulation-day:not(.selected):not(.is-today){background:#dcfce7!important;border-color:#86efac!important}
+.calendar-card.calendar-palette-period .calendar-day.cycle-ovulation-day:not(.selected) :is(strong,span){color:#166534!important}
+.period-selected-status.is-ovulation{background:linear-gradient(120deg,rgba(255,255,255,.86),rgba(220,252,231,.8));border-color:#86efac}
+.period-gentle-message p{flex:1;min-width:170px;margin:0;line-height:1.9}
+/* No orange in the period section: pink family only. */
+.cycle-tracker .period-entry-tabs button.active{background:linear-gradient(135deg,#ec4899,#f472b6)!important}
+.cycle-tracker .care-suggestions-toggle.open{background:linear-gradient(135deg,#fce7f3,#ffe4f1)!important}
+.cycle-tracker .cycle-history-badge{background:#ffe4f1!important;color:#9d174d!important}
+/* Date fields: full-width stacked, text never squeezed into a narrow column. */
+.cycle-tracker .cycle-date-fields{display:grid!important;grid-template-columns:1fr!important;gap:10px}
+.cycle-tracker .dual-date-field{width:100%;min-width:0}
+.cycle-tracker .dual-date-trigger{width:100%;min-height:56px;box-sizing:border-box}
+.cycle-tracker .dual-date-trigger-text strong,.cycle-tracker .dual-date-trigger-text small{white-space:normal;overflow-wrap:anywhere}
+/* Settings summary wraps instead of sliding under the home heart. */
+.cycle-tracker .care-settings>summary{flex-wrap:wrap;scroll-margin-bottom:200px}
+.cycle-tracker .care-settings-count{flex:1 1 auto;min-width:0;white-space:normal;text-align:start}
+.care-clear-log{justify-content:center}
+:root[data-theme="dark"] .period-status-card{background:linear-gradient(140deg,rgba(70,32,52,.94),rgba(58,36,48,.94));border-color:#9d4a6d}
+:root[data-theme="dark"] .period-status-card.is-ovulation{background:linear-gradient(140deg,rgba(20,60,38,.94),rgba(30,50,40,.94));border-color:#22c55e}
+:root[data-theme="dark"] .period-status-card :is(small,strong){color:#fdf2f8}
+:root[data-theme="dark"] .period-status-card.is-ovulation :is(small,strong){color:#dcfce7}
+:root[data-theme="dark"] .period-undo-bar{background:rgba(70,32,52,.9);color:#fbcfe8;border-color:#db2777}
+:root[data-theme="dark"] .calendar-card.calendar-palette-period .calendar-day.cycle-ovulation-day:not(.selected):not(.is-today){background:rgba(22,101,52,.55)!important;border-color:#22c55e!important}
+:root[data-theme="dark"] .calendar-card.calendar-palette-period .calendar-day.cycle-ovulation-day:not(.selected) :is(strong,span){color:#dcfce7!important}
+:root[data-theme="dark"] .period-selected-status.is-ovulation{background:rgba(20,60,38,.6);border-color:#22c55e}
+@media(max-width:380px){.period-status-cards{grid-template-columns:1fr 1fr;gap:7px}.period-status-card{padding:10px}.period-status-card strong{font-size:12px}}

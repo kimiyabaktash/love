@@ -29,8 +29,8 @@ import { mergeStates, restoreBackup, stampChanges } from './sync-merge'
 import { cleanLyrics, editMusicTrack, musicMatchesSearch, musicSentDateKey, sortMusicBySentDate } from './music-lyrics'
 import { parseMusicLink } from './music-link'
 import { deleteWorkEvent as deleteWorkRecord, editWorkEvent as editWorkRecord, workMovedAwayOn, workOccurrence, workOccurrencesOn, type WorkEditScope } from './work-recurrence'
-import { CARE_FEELINGS, CARE_HELPS, CARE_INVITATIONS, careLogFeelings, careLogHelps, careMessage, careMessageForKimia, carePhaseLabel, type CareLog, type CarePhase } from './care-support'
-import { correctActualPeriodStart, cyclePhaseSegments, cycleStats, periodDuration, periodHistoryRows, selectedCycleMarkerPercent, toggleSuggestion, upsertPeriodCycle, type PeriodEntryError } from './period-care'
+import { blankCareLog, CARE_FEELINGS, CARE_HELPS, CARE_INVITATIONS, careLogFeelings, careLogForToday, careLogHelps, careMessage, careMessageForKimia, carePhaseLabel, type CareLog, type CarePhase } from './care-support'
+import { correctActualPeriodStart, cyclePhaseSegments, cycleStats, ovulationWindowForNextStart, ovulationWindows, periodDuration, periodHistoryRows, selectedCycleMarkerPercent, toggleSuggestion, upsertPeriodCycle, type PeriodEntryError } from './period-care'
 import { buildMoodTrend, formatMoodDate, moodLabelsOf, moodPeriodRange, MOOD_OPTIONS, normalizeMoods, normalizePeriodCycles, normalizeState as normalizeStateRaw, safeText, summarizeMoodRange } from './state-normalize'
 import { ALBUM_COVERS, ALBUM_ENDINGS, albumCoverOf, albumEndingOf, loadAlbumCover, loadAlbumEnding } from './album-covers'
 
@@ -547,8 +547,10 @@ export default function App() {
   const [editCycleEnd, setEditCycleEnd] = useState('')
   const [editCyclePmsDays, setEditCyclePmsDays] = useState('5')
   const [historyFeedback, setHistoryFeedback] = useState<{ kind: 'success' | 'error'; text: string } | null>(null)
-  const [careLogLocal, setCareLogLocal] = useState<CareLog>(() => { try { const v = JSON.parse(localStorage.getItem('us-care-log-private') || 'null'); if (v && typeof v === 'object') return { date: String(v.date||''), feelings: Array.isArray(v.feelings)?v.feelings:[], customFeeling: String(v.customFeeling||''), energy: String(v.energy||''), helps: Array.isArray(v.helps)?v.helps:[], customHelp: String(v.customHelp||''), wish: String(v.wish||''), updatedAt: String(v.updatedAt||'') } } catch {} return { date:'', feelings:[], customFeeling:'', energy:'', helps:[], customHelp:'', wish:'', updatedAt:'' } })
+  const [careLogLocal, setCareLogLocal] = useState<CareLog>(() => { try { const v = JSON.parse(localStorage.getItem('us-care-log-private') || 'null'); if (v && typeof v === 'object') return careLogForToday({ date: String(v.date||''), feelings: Array.isArray(v.feelings)?v.feelings:[], customFeeling: String(v.customFeeling||''), energy: String(v.energy||''), helps: Array.isArray(v.helps)?v.helps:[], customHelp: String(v.customHelp||''), wish: String(v.wish||''), updatedAt: String(v.updatedAt||'') }, localDateKey(new Date())) } catch {} return blankCareLog(localDateKey(new Date())) })
   const [careNotice, setCareNotice] = useState('')
+  const [showOvulation, setShowOvulation] = useState(() => { try { return localStorage.getItem('us-show-ovulation') !== '0' } catch { return true } })
+  const [periodUndo, setPeriodUndo] = useState<PeriodCycle[] | null>(null)
   const [careBannerDismissed, setCareBannerDismissed] = useState(() => localStorage.getItem('us-care-banner-dismissed') || '')
   const [musicTitle, setMusicTitle] = useState('')
   const [musicArtist, setMusicArtist] = useState('')
@@ -735,8 +737,16 @@ export default function App() {
   const selectedIsPms = displayPeriodCycles.some((cycle) => dayBetween(selectedCalendarDate, addDateDays(cycle.startDate, -cycle.pmsDays), addDateDays(cycle.startDate, -1)))
   const selectedForecastPeriod = !!forecastStart && !!forecastEnd && dayBetween(selectedCalendarDate, forecastStart, forecastEnd)
   const selectedForecastPms = !!forecastStart && !!latestCycle && dayBetween(selectedCalendarDate, addDateDays(forecastStart, -latestCycle.pmsDays), addDateDays(forecastStart, -1))
-  const selectedCyclePhase = selectedIsPeriod || selectedIsPms || selectedForecastPeriod || selectedForecastPms
-  const periodPhaseSegments = cyclePhaseSegments(periodStats, latestCycle?.pmsDays ?? 5)
+  const ovulationWindowList = ovulationWindows(displayPeriodCycles, forecastStart)
+  const nextOvulation = ovulationWindowForNextStart(forecastStart)
+  // Kimia controls her own display; Ramin only ever sees ovulation when
+  // both her cycle-status and history consents already allow it.
+  const ovulationVisible = profile === 'Kimia' ? showOvulation : !!(data.careShare?.shareCycle && data.careShare?.shareHistory)
+  const selectedIsOvulation = ovulationVisible && ovulationWindowList.some((window) => dayBetween(selectedCalendarDate, window.start, window.end))
+  const todayIsOvulation = ovulationVisible && ovulationWindowList.some((window) => dayBetween(localDateKey(new Date()), window.start, window.end))
+  const selectedCyclePhase = selectedIsPeriod || selectedIsPms || selectedForecastPeriod || selectedForecastPms || selectedIsOvulation
+  const periodPhaseSegments = cyclePhaseSegments(periodStats, latestCycle?.pmsDays ?? 5, ovulationVisible)
+  const calmSegmentDays = periodPhaseSegments.filter((segment) => segment.key === 'calm').reduce((sum, segment) => sum + segment.days, 0)
   const periodMarkerPercent = selectedCycleMarkerPercent(selectedCalendarDate, periodStats)
   const savePeriodCycle = () => {
     const result = upsertPeriodCycle(periodCycles, { id: crypto.randomUUID(), startDate: periodStartInput, endDate: periodEndInput, pmsDays: Number(pmsDaysInput) || 0, createdAt: new Date().toISOString() }, { today: localDateKey(new Date()) })
@@ -807,11 +817,29 @@ export default function App() {
     setCareNotice(careShare?.shareMood ? tr('ثبت شد و با اجازه‌ی خودت برای رامین هم نمایش داده می‌شود 💗','Saved and, with your permission, shown to Ramin 💗') : tr('فقط روی گوشی خودت ثبت شد و برای رامین نمایش داده نمی‌شود 🌸','Saved only on your phone; not shown to Ramin 🌸'))
   }
   const correctActualStart = (start: string) => {
+    // Confirm first: one accidental tap must not move the history.
+    if (!window.confirm(tr('شروع پریود در این تاریخ ثبت شود؟ اگر اشتباهی زده‌ای، «لغو» را بزن 🌸','Save the period start on this date? If this was an accidental tap, choose Cancel 🌸'))) return
+    const previousCycles = periodCycles
     const result = correctActualPeriodStart(periodCycles, start, { today: careToday, fallbackBleedDays: averageBleedLength, newId: crypto.randomUUID(), createdAt: new Date().toISOString() })
     if (!result.ok) { setPeriodEntryFeedback({ kind: 'error', text: periodErrorText(result.error) }); return }
     setPeriodCycles(result.cycles); setActualStartInput('')
+    if (result.changed) setPeriodUndo(previousCycles)
     const text = result.changed ? tr('شروع واقعی ثبت شد؛ پیش‌بینی‌ها با همین تاریخ تازه حساب می‌شوند 💗','Actual start saved; predictions now use this date 💗') : tr('همین تاریخ قبلاً به‌عنوان شروع دوره ثبت شده بود 🌸','This date was already saved as the period start 🌸')
     setPeriodEntryFeedback({ kind: 'success', text }); setCareNotice(text)
+  }
+  const undoActualStart = () => {
+    if (!periodUndo) return
+    setPeriodCycles(periodUndo); setPeriodUndo(null)
+    const text = tr('برگشت؛ تاریخچه دقیقاً مثل قبل از این ثبت شد 🌸','Undone; your history is exactly as it was before 🌸')
+    setPeriodEntryFeedback({ kind: 'success', text }); setCareNotice(text)
+  }
+  const toggleOvulationDisplay = () => setShowOvulation((current) => { const next = !current; try { localStorage.setItem('us-show-ovulation', next ? '1' : '0') } catch { /* private mode */ } return next })
+  const clearCareLog = () => {
+    const blank = blankCareLog(careToday)
+    setCareLogLocal(blank)
+    try { localStorage.setItem('us-care-log-private', JSON.stringify(blank)) } catch { /* private mode */ }
+    if (careShare?.shareMood) publishCare({ log: blank })
+    setCareNotice(tr('انتخاب‌های امروز پاک شد؛ فرم از اول خالی است 🌸','Today’s selections are cleared; the form starts blank 🌸'))
   }
   const careBannerKey = careShare?.shareCycle && careShare.phase !== 'none' ? careShare.phase + ':' + (careShare.updatedAt || '') : ''
   // Ramin: browser notification on phase change while the app/SW can run.
@@ -1813,11 +1841,24 @@ export default function App() {
           const isPms=calendarTab==='period'&&!isPeriod&&displayPeriodCycles.some((cycle)=>dayBetween(iso,addDateDays(cycle.startDate,-cycle.pmsDays),addDateDays(cycle.startDate,-1)))
           const isForecast=calendarTab==='period'&&!isPeriod&&!!forecastStart&&!!forecastEnd&&dayBetween(iso,forecastStart,forecastEnd)
           const isForecastPms=calendarTab==='period'&&!isPeriod&&!isPms&&!!forecastStart&&!!latestCycle&&dayBetween(iso,addDateDays(forecastStart,-latestCycle.pmsDays),addDateDays(forecastStart,-1))
-          const classes=['calendar-day',selected?'selected':'',isToday?'is-today':'',hasWork?'has-work':'',isPeriod||isForecast?'cycle-period-day':'',isPms||isForecastPms?'cycle-pms-day':''].filter(Boolean).join(' ')
-          return <button type="button" key={iso} className={classes} onClick={()=>setSelectedCalendarDate(iso)} aria-current={isToday?'date':undefined} aria-label={new Intl.DateTimeFormat(calendarMode==='persian'?'fa-IR-u-ca-persian':language==='fa'?'fa-IR-u-ca-gregory-nu-latn':'en-US-u-ca-gregory',{dateStyle:'full'}).format(day)}><strong>{calendarMode==='persian'?persianDate(day,{day:'numeric'}):new Intl.DateTimeFormat(language==='fa'?'fa-IR-u-ca-gregory-nu-latn':'en-US-u-ca-gregory',{day:'numeric'}).format(day)}</strong><span className="calendar-secondary-date">{calendarMode==='persian'?new Intl.DateTimeFormat('en-US-u-ca-gregory',{day:'numeric'}).format(day):persianDate(day,{day:'numeric'})}</span><span className="calendar-day-dots">{(isPeriod||isForecast)&&<i className="dot-period"/>}{(isPms||isForecastPms)&&<i className="dot-pms"/>}{hasEvents&&<i className="dot-event"/>}{hasWork&&<i className="dot-work"/>}</span></button>
+          const isOvulation=calendarTab==='period'&&ovulationVisible&&!isPeriod&&!isPms&&!isForecast&&!isForecastPms&&ovulationWindowList.some((window)=>dayBetween(iso,window.start,window.end))
+          const classes=['calendar-day',selected?'selected':'',isToday?'is-today':'',hasWork?'has-work':'',isPeriod||isForecast?'cycle-period-day':'',isPms||isForecastPms?'cycle-pms-day':'',isOvulation?'cycle-ovulation-day':''].filter(Boolean).join(' ')
+          return <button type="button" key={iso} className={classes} onClick={()=>setSelectedCalendarDate(iso)} aria-current={isToday?'date':undefined} aria-label={new Intl.DateTimeFormat(calendarMode==='persian'?'fa-IR-u-ca-persian':language==='fa'?'fa-IR-u-ca-gregory-nu-latn':'en-US-u-ca-gregory',{dateStyle:'full'}).format(day)}><strong>{calendarMode==='persian'?persianDate(day,{day:'numeric'}):new Intl.DateTimeFormat(language==='fa'?'fa-IR-u-ca-gregory-nu-latn':'en-US-u-ca-gregory',{day:'numeric'}).format(day)}</strong><span className="calendar-secondary-date">{calendarMode==='persian'?new Intl.DateTimeFormat('en-US-u-ca-gregory',{day:'numeric'}).format(day):persianDate(day,{day:'numeric'})}</span><span className="calendar-day-dots">{(isPeriod||isForecast)&&<i className="dot-period"/>}{(isPms||isForecastPms)&&<i className="dot-pms"/>}{isOvulation&&<i className="dot-ovulation"/>}{hasEvents&&<i className="dot-event"/>}{hasWork&&<i className="dot-work"/>}</span></button>
         })}
       </div>
-      <div className="calendar-legend"><span className="legend-today"><i className="dot-today"/> {tr('امروز','Today')}</span>{calendarTab==='events'?<span><i className="dot-event"/> {tr('رویداد','Event')}</span>:calendarTab==='work'?<span><i className="dot-work"/> {tr('کار/جلسه','Work')}</span>:displayPeriodCycles.length?<><span><i className="dot-period"/> {tr('پریود','Period')}</span><span><i className="dot-pms"/> PMS</span></>:null}</div>
+      <div className="calendar-legend"><span className="legend-today"><i className="dot-today"/> {tr('امروز','Today')}</span>{calendarTab==='events'?<span><i className="dot-event"/> {tr('رویداد','Event')}</span>:calendarTab==='work'?<span><i className="dot-work"/> {tr('کار/جلسه','Work')}</span>:displayPeriodCycles.length?<><span><i className="dot-period"/> {tr('پریود','Period')}</span>{ovulationVisible&&<span><i className="dot-ovulation"/> {tr('تخمک‌گذاری 💚','Ovulation 💚')}</span>}<span><i className="dot-pms"/> PMS</span></>:null}</div>
+      {calendarTab==='period' && displayPeriodCycles.length>0 && <div className="period-phase-map period-phase-under-calendar" aria-label={tr('نقشه‌ی فازهای چرخه','Cycle phase map')}>
+        <div className="period-phase-bar" dir="ltr">
+          {periodPhaseSegments.map((segment)=><span key={segment.id} className={'period-phase-segment '+segment.key} style={{width:segment.percent+'%'}}/>)}
+          {periodMarkerPercent!==null&&<i className="period-phase-marker" style={{left:periodMarkerPercent+'%'}} aria-hidden="true"/>}
+        </div>
+        <div className="period-phase-legend">
+          <span><i className="legend-period"/>{tr('پریود','Period')} · {periodNumberText(periodPhaseSegments[0].days)} {tr('روز','days')}</span>
+          {ovulationVisible&&<span><i className="legend-ovulation"/>{tr('تخمک‌گذاری 💚','Ovulation 💚')} · {tr('تخمینی','estimated')}</span>}
+          <span><i className="legend-calm"/>{tr('روزهای عادی','Calm days')} · {periodNumberText(calmSegmentDays)} {tr('روز','days')}</span>
+          <span><i className="legend-pms"/>PMS · {periodNumberText(periodPhaseSegments[periodPhaseSegments.length-1].days)} {tr('روز','days')}</span>
+        </div>
+      </div>}
       {calendarTab==='events' && <div className="calendar-tab-panel" role="tabpanel">
         <SectionArt kind="special" className="section-art-special"/><div className="calendar-occasions"><b>{tr('روزهای خاص ما','Our Special Days')}</b>{selectedOccasions.length?selectedOccasions.map((occasion,index)=><span key={index}>✧ {occasion}</span>):<small>{tr('روز خاصی در فهرست داخلی برای این روز ثبت نشده.','No special day listed for this date.')}</small>}</div>
         <div className="calendar-event-form"><h4>{tr('ثبت رویداد تازه','Add an event')}</h4><DualDatePicker label={tr('تاریخ رویداد','Event date')} value={selectedCalendarDate} onChange={(iso)=>{setSelectedCalendarDate(iso);setCalendarAnchor(dateFromKey(iso))}} profile={profile} language={language} accent="calendar"/><input value={eventTitle} onChange={event=>setEventTitle(event.target.value)} onKeyDown={event=>{if(event.key==='Enter')addCalendarEvent()}} placeholder={tr('عنوان؛ تولد، سالگرد، قرار دونفره…','Title: birthday, anniversary, date…')}/><textarea value={eventNote} onChange={event=>setEventNote(event.target.value)} placeholder={tr('توضیحات کوتاه (اختیاری)','Short note (optional)')}/><button type="button" className="primary-button" onClick={addCalendarEvent} disabled={!eventTitle.trim()}><Plus size={16}/>{tr('ثبت رویداد','Save event')}</button></div>
@@ -1829,6 +1870,12 @@ export default function App() {
         <section className="cycle-tracker" aria-label={tr('ردیاب قاعدگی و PMS','Period and PMS tracker')}>
           <div className="cycle-heading"><div><span className="cycle-icon"><HeartPulse size={20}/></span><div><h3>{tr('چرخه قاعدگی و PMS','Period & PMS tracker')}</h3><p>{isKimia?tr('فقط روی گوشی تو','Only on your phone'):tr('نمایش فقط‌خواندنی','Read-only view')}</p></div></div></div>
           
+          {isKimia&&<div className="period-status-cards">
+            <div className="period-status-card is-phase"><span aria-hidden="true">🌸</span><div><small>{tr('وضعیت امروز','Today')}</small><strong>{todayIsOvulation&&carePhaseInfo.phase==='none'?tr('بازه‌ی تخمک‌گذاری 💚','Ovulation window 💚'):carePhaseLabel(carePhaseInfo.phase, language)}{carePhaseInfo.predicted?tr(' · پیش‌بینی',' · estimated'):''}</strong></div></div>
+            <div className="period-status-card is-ovulation"><span aria-hidden="true">💚</span><div><small>{tr('تخمک‌گذاری تخمینی','Estimated ovulation')}</small><strong>{!showOvulation?tr('نمایش خاموش است','Display is off'):nextOvulation?periodDateText(nextOvulation.start)+' '+tr('تا','to')+' '+periodDateText(nextOvulation.end):tr('پس از ثبت ۲ دوره','After 2 periods')}</strong></div></div>
+          </div>}
+          {isKimia&&<button type="button" className="soft-button period-quick-start" onClick={()=>correctActualStart(careToday)}>{tr('امروز پریودم شروع شد 🌸','My period started today 🌸')}</button>}
+          {isKimia&&periodUndo&&<div className="period-undo-bar" role="status"><span>{tr('اگر اشتباهی ثبت شد، همین‌جا برگردان 🌸','If that was a mistake, undo it here 🌸')}</span><button type="button" onClick={undoActualStart}>{tr('برگرداندن ثبت','Undo')}</button></div>}
           <div className="care-card care-summary-card">
             <h4>{tr('کنارتم 💗','I’m here for you 💗')}</h4>
             {isKimia ? <>
@@ -1840,7 +1887,7 @@ export default function App() {
               </div>
             </> : <>
               {careShare?.shareCycle && careShare.phase!=='none' ? <><p><b>{carePhaseLabel(careShare.phase, language)}{careShare.predicted?tr(' (پیش‌بینی)',' (estimated)'):''}</b></p><p>{careMessage(careShare.phase, language, careDaySeed)}</p></> : <p>{tr('هنوز اجازه‌ی نمایش وضعیت داده نشده؛ یک احوال‌پرسی عاشقانه همیشه قشنگ است 💗','Cycle sharing is not enabled yet; a loving check-in is always beautiful 💗')}</p>}
-              {careShare?.shareMood && careShare.log && <div className="care-log-summary"><b>{tr('حال امروز کیمیا 🩷','Kimia today 🩷')}</b>{careLogFeelings(careShare.log).length>0&&<div>{careLogFeelings(careShare.log).join('، ')}</div>}{careShare.log.energy&&<div>{tr('انرژی: ','Energy: ')}{careShare.log.energy}</div>}{careLogHelps(careShare.log).length>0&&<div>{tr('به او انرژی می‌دهد: ','Energizes her: ')}{careLogHelps(careShare.log).join('، ')}</div>}{careShare.log.wish&&<div>{tr('دوست دارد: ','She would love: ')}{careShare.log.wish}</div>}</div>}
+              {careShare?.shareMood && careShare.log && careShare.log.date===careToday && <div className="care-log-summary"><b>{tr('حال امروز کیمیا 🩷','Kimia today 🩷')}</b>{careLogFeelings(careShare.log).length>0&&<div>{careLogFeelings(careShare.log).join('، ')}</div>}{careShare.log.energy&&<div>{tr('انرژی: ','Energy: ')}{careShare.log.energy}</div>}{careLogHelps(careShare.log).length>0&&<div>{tr('به او انرژی می‌دهد: ','Energizes her: ')}{careLogHelps(careShare.log).join('، ')}</div>}{careShare.log.wish&&<div>{tr('دوست دارد: ','She would love: ')}{careShare.log.wish}</div>}</div>}
               <details className="care-accordion"><summary><b>{tr('ایده‌های مهربانانه، اگر دلت خواست 🌷','Gentle ideas, if you would like 🌷')}</b><span className="care-accordion-chevron" aria-hidden="true">⌄</span></summary><ul className="care-invitations">{CARE_INVITATIONS.map(x=><li key={x}>{x}</li>)}</ul></details>
               <div className="care-actions"><button type="button" className="primary-button" onClick={()=>{const msg=tr('کیمیا جان، کنارتم 💗 ','Kimia, I’m here for you 💗 ')+careMessage(careShare?.shareCycle?careShare.phase:'none',language,careDaySeed);setPreparedPeriodMessage(msg);void navigator.clipboard?.writeText(msg).catch(()=>undefined)}}>{tr('کپی پیام برای کیمیا','Copy message for Kimia')}</button><button type="button" className="soft-button" onClick={()=>void enableCareNotifications()}>{tr('فعال کردن اعلان کنارتم 🔔','Enable care notifications 🔔')}</button></div>
               <div className="cycle-gentle-message ramin-support-action"><span>💗</span><button type="button" onClick={prepareSupportiveMessage}><MessageCircle size={16}/>{tr('آماده کردن پیام حمایتی برای کیمیا','Prepare a supportive message for Kimia')}</button></div>
@@ -1875,13 +1922,14 @@ export default function App() {
               <div className="care-chips">{CARE_HELPS.map(f=><button type="button" key={f} aria-pressed={careLogLocal.helps.includes(f)} className={'care-chip'+(careLogLocal.helps.includes(f)?' selected':'')} onClick={()=>setCareLogLocal(old=>({...old,helps:toggleSuggestion(old.helps,f)}))}>{f}</button>)}</div>
             </div>}
             <label>{tr('دوست داری رامین چطور کنارت باشد؟','How would you love Ramin to be there for you?')}<textarea value={careLogLocal.wish} onChange={e=>setCareLogLocal(old=>({...old,wish:e.target.value.slice(0,300)}))} placeholder={tr('مثلاً: باهام حرف بزن…','e.g. Talk with me…')}/></label>
-            <div className="care-actions care-log-actions"><button type="button" className="primary-button" onClick={saveCareLog}>{tr('ثبت حال امروز 💗','Save today’s feelings 💗')}</button><button type="button" className="soft-button" onClick={()=>{const details=[careLogFeelings(careLogLocal).length?tr('حس امروزم: ','Today I feel: ')+careLogFeelings(careLogLocal).join('، '):'',careLogLocal.energy?tr('انرژی‌ام: ','My energy: ')+careLogLocal.energy:'',careLogHelps(careLogLocal).length?tr('به من انرژی می‌دهد: ','What energizes me: ')+careLogHelps(careLogLocal).join('، '):'',careLogLocal.wish?tr('دوست دارم: ','I would love: ')+careLogLocal.wish:''].filter(Boolean).join('\n');const msg=careMessage(carePhaseInfo.phase,language,careDaySeed)+(details?'\n'+details:'');setPreparedPeriodMessage(msg);void navigator.clipboard?.writeText(msg).catch(()=>undefined)}}>{tr('کپی پیام عاشقانه','Copy loving message')}</button></div>
+            <div className="care-actions care-log-actions"><button type="button" className="soft-button care-clear-log" onClick={clearCareLog}>{tr('پاک کردن انتخاب‌های امروز','Clear today’s selections')}</button><button type="button" className="primary-button" onClick={saveCareLog}>{tr('ثبت حال امروز 💗','Save today’s feelings 💗')}</button><button type="button" className="soft-button" onClick={()=>{const details=[careLogFeelings(careLogLocal).length?tr('حس امروزم: ','Today I feel: ')+careLogFeelings(careLogLocal).join('، '):'',careLogLocal.energy?tr('انرژی‌ام: ','My energy: ')+careLogLocal.energy:'',careLogHelps(careLogLocal).length?tr('به من انرژی می‌دهد: ','What energizes me: ')+careLogHelps(careLogLocal).join('، '):'',careLogLocal.wish?tr('دوست دارم: ','I would love: ')+careLogLocal.wish:''].filter(Boolean).join('\n');const msg=careMessage(carePhaseInfo.phase,language,careDaySeed)+(details?'\n'+details:'');setPreparedPeriodMessage(msg);void navigator.clipboard?.writeText(msg).catch(()=>undefined)}}>{tr('کپی پیام عاشقانه','Copy loving message')}</button></div>
           </section>
               <details className="care-settings">
                 <summary><span className="care-settings-icon"><Settings size={18}/></span><b>{tr('تنظیمات','Settings')}</b><span className="care-settings-count">{[careShare?.shareCycle,careShare?.shareMood,careShare?.shareHistory].filter(Boolean).length.toLocaleString(language==='fa'?'fa-IR':'en-CA')} {tr('از ۳ اجازه روشن است','of 3 permissions on')}</span><span className="care-settings-chevron" aria-hidden="true">⌄</span></summary>
               <div className="care-toggles">
+                <div className="care-toggle"><div><b>{tr('نمایش تخمک‌گذاری 💚','Show ovulation 💚')}</b><small>{tr('بازه‌ی سبز روشن در نوار چرخه و تقویم؛ تخمینی و بر اساس ثبت‌های توست.','The light-green window in the cycle bar and calendar; an estimate from your records.')}</small></div><button type="button" role="switch" aria-checked={showOvulation} aria-label={tr('نمایش تخمک‌گذاری','Show ovulation')} className="care-switch" onClick={toggleOvulationDisplay}/></div>
                 <div className="care-toggle"><div><b>{tr('نمایش وضعیت چرخه به رامین','Share cycle status with Ramin')}</b><small>{tr('فقط فاز امروز؛ تاریخ‌ها روی گوشی تو می‌ماند.','Only today’s phase; dates stay on your phone.')}</small></div><button type="button" role="switch" aria-checked={!!careShare?.shareCycle} aria-label={tr('نمایش وضعیت چرخه به رامین','Share cycle status')} className="care-switch" onClick={()=>publishCare({ shareCycle: !careShare?.shareCycle, phase: carePhaseInfo.phase, predicted: carePhaseInfo.predicted })}/></div>
-                <div className="care-toggle"><div><b>{tr('نمایش حال و چیزهای انرژی‌بخش به رامین','Share feelings & energizers with Ramin')}</b><small>{tr('فقط ثبت امروز، جدا از اجازه‌ی بالا.','Only today’s log, separate from the toggle above.')}</small></div><button type="button" role="switch" aria-checked={!!careShare?.shareMood} aria-label={tr('نمایش حال به رامین','Share feelings')} className="care-switch" onClick={()=>publishCare({ shareMood: !careShare?.shareMood, log: !careShare?.shareMood && careLogLocal.updatedAt ? careLogLocal : undefined })}/></div>
+                <div className="care-toggle"><div><b>{tr('نمایش حال و چیزهای انرژی‌بخش به رامین','Share feelings & energizers with Ramin')}</b><small>{tr('فقط ثبت امروز، جدا از اجازه‌ی بالا.','Only today’s log, separate from the toggle above.')}</small></div><button type="button" role="switch" aria-checked={!!careShare?.shareMood} aria-label={tr('نمایش حال به رامین','Share feelings')} className="care-switch" onClick={()=>publishCare({ shareMood: !careShare?.shareMood, log: !careShare?.shareMood && careLogLocal.updatedAt && careLogLocal.date===careToday ? careLogLocal : undefined })}/></div>
                 <div className="care-toggle"><div><b>{tr('نمایش تاریخچه‌ی دوره‌ها به رامین','Share period history with Ramin')}</b><small>{tr('دوره‌های گذشته در تقویم رامین؛ خاموش‌کردن نسخه‌ی اشتراکی را پاک می‌کند.','Past cycles in Ramin’s calendar; turning it off removes the shared copy.')}</small></div><button type="button" role="switch" aria-checked={!!careShare?.shareHistory} aria-label={tr('نمایش تاریخچه‌ی دوره‌ها به رامین','Share period history')} className="care-switch" onClick={()=>publishCare({ shareHistory: !careShare?.shareHistory, history: !careShare?.shareHistory ? sortedPeriodCycles.map((c)=>({startDate:c.startDate,endDate:c.endDate,pmsDays:c.pmsDays})) : undefined })}/></div>
               </div>
               </details>
@@ -1909,20 +1957,9 @@ export default function App() {
           </details>
           <details className="care-accordion period-details-accordion"><summary><b>{tr('جزئیات چرخه و تاریخ انتخاب‌شده 🌷','Cycle details & selected date 🌷')}</b><span className="care-accordion-chevron" aria-hidden="true">⌄</span></summary>
             <div className="care-accordion-body period-details-body">
-              <div className={'period-selected-status '+(selectedIsPeriod||selectedForecastPeriod?'is-period':selectedIsPms||selectedForecastPms?'is-pms':'is-calm')}>
-                <span className="period-selected-icon" aria-hidden="true">{selectedIsPeriod||selectedForecastPeriod?'🌸':selectedIsPms||selectedForecastPms?'🌷':'💗'}</span>
-                <div><small>{periodDateText(selectedCalendarDate)}</small><strong>{selectedIsPeriod?tr('روزهای پریود','Period days'):selectedIsPms?tr('روزهای PMS','PMS days'):selectedForecastPeriod?tr('احتمال شروع پریود','Period may start around here'):selectedForecastPms?tr('احتمال PMS','PMS may be around here'):tr('خارج از بازه‌ی ثبت‌شده','Outside tracked dates')}</strong>{(selectedForecastPeriod||selectedForecastPms)&&<p>{tr('تخمینی و قطعی نیست.','An estimate, not a certainty.')}</p>}</div>
-              </div>
-              <div className="period-phase-map" aria-label={tr('نقشه‌ی فازهای چرخه','Cycle phase map')}>
-                <div className="period-phase-bar" dir="ltr">
-                  {periodPhaseSegments.map((segment)=><span key={segment.key} className={'period-phase-segment '+segment.key} style={{width:segment.percent+'%'}}/>)}
-                  {periodMarkerPercent!==null&&<i className="period-phase-marker" style={{left:periodMarkerPercent+'%'}} aria-hidden="true"/>}
-                </div>
-                <div className="period-phase-legend">
-                  <span><i className="legend-period"/>{tr('پریود','Period')} · {periodNumberText(periodPhaseSegments[0].days)} {tr('روز','days')}</span>
-                  <span><i className="legend-calm"/>{tr('روزهای عادی','Calm days')} · {periodNumberText(periodPhaseSegments[1].days)} {tr('روز','days')}</span>
-                  <span><i className="legend-pms"/>PMS · {periodNumberText(periodPhaseSegments[2].days)} {tr('روز','days')}</span>
-                </div>
+              <div className={'period-selected-status '+(selectedIsPeriod||selectedForecastPeriod?'is-period':selectedIsPms||selectedForecastPms?'is-pms':selectedIsOvulation?'is-ovulation':'is-calm')}>
+                <span className="period-selected-icon" aria-hidden="true">{selectedIsPeriod||selectedForecastPeriod?'🌸':selectedIsPms||selectedForecastPms?'🌷':selectedIsOvulation?'💚':'💗'}</span>
+                <div><small>{periodDateText(selectedCalendarDate)}</small><strong>{selectedIsPeriod?tr('روزهای پریود','Period days'):selectedIsPms?tr('روزهای PMS','PMS days'):selectedForecastPeriod?tr('احتمال شروع پریود','Period may start around here'):selectedForecastPms?tr('احتمال PMS','PMS may be around here'):selectedIsOvulation?tr('بازه‌ی تخمینی تخمک‌گذاری 💚','Estimated ovulation window 💚'):tr('خارج از بازه‌ی ثبت‌شده','Outside tracked dates')}</strong>{(selectedForecastPeriod||selectedForecastPms||selectedIsOvulation)&&<p>{tr('تخمینی و قطعی نیست.','An estimate, not a certainty.')}</p>}</div>
               </div>
               <div className="period-stats-grid">
                 <div><small>{tr('میانگین طول چرخه','Average cycle')}</small><strong>{averageCycleLength?periodNumberText(averageCycleLength)+' '+tr('روز','days'):tr('پس از ۲ شروع','After 2 starts')}</strong></div>
@@ -1931,7 +1968,7 @@ export default function App() {
                 <div><small>{tr('شروع احتمالی بعدی','Next likely start')}</small><strong>{periodStats.likelyStartWindow?(periodStats.likelyStartWindow.start===periodStats.likelyStartWindow.end?periodDateText(periodStats.likelyStartWindow.start):periodDateText(periodStats.likelyStartWindow.start)+' '+tr('تا','to')+' '+periodDateText(periodStats.likelyStartWindow.end)):tr('پس از ثبت ۲ دوره','After 2 periods')}</strong></div>
               </div>
               <p className="period-estimate-note">{tr('عددها تخمینی و بر اساس ثبت‌های توست 🌸','Estimates based on your records 🌸')}</p>
-              {selectedCyclePhase&&<div className="cycle-gentle-message period-gentle-message"><span>{selectedIsPeriod||selectedForecastPeriod?'🌸':'🌷'}</span><button type="button" onClick={preparePeriodMessage}><MessageCircle size={16}/>{tr('آماده کردن پیام برای رامین','Prepare a message for Ramin')}</button></div>}
+              {selectedCyclePhase&&<div className="cycle-gentle-message period-gentle-message"><span>{selectedIsPeriod||selectedForecastPeriod?'🌸':selectedIsOvulation?'💚':'🌷'}</span><p><b>{tr('کنارتم 💗','I’m here for you 💗')}</b> {tr('کیمیا این روزها بیشتر از همیشه به مهربانی تو نیاز دارد؛ به یک پیام، یک لبخند و حسِ «کنارتم».','These days Kimia needs your kindness more than ever; a message, a smile, and the feeling of “I’m here for you.”')}</p><button type="button" onClick={preparePeriodMessage}><MessageCircle size={16}/>{tr('آماده کردن پیام برای رامین','Prepare a message for Ramin')}</button></div>}
               {preparedPeriodMessage&&<div className="period-message-preview"><p>{preparedPeriodMessage}</p><button type="button" onClick={()=>void navigator.clipboard?.writeText(preparedPeriodMessage)}><Copy size={15}/>{tr('کپی پیام','Copy message')}</button></div>}
             </div>
           </details>

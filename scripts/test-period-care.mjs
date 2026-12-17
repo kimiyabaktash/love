@@ -136,9 +136,18 @@ assert.deepEqual(stats.usualCycleRange, { min: 27, max: 28 })
 assert.equal(stats.averageBleedLength, 6)
 assert.equal(stats.forecastStart, '2026-12-23')
 assert.deepEqual(stats.likelyStartWindow, { start: '2026-12-22', end: '2026-12-23' })
+// Ovulation window: estimated day is 14 days before the predicted next
+// start, shown with two days before and one day after (4 days total).
+assert.deepEqual(care.ovulationWindowForNextStart('2026-12-23'), { day: '2026-12-09', start: '2026-12-07', end: '2026-12-10' })
+assert.equal(care.ovulationWindowForNextStart(null), null)
+assert.equal(care.ovulationWindows(base, stats.forecastStart).length, 3)
 const segments = care.cyclePhaseSegments(stats, 6)
-assert.deepEqual(segments.map((segment) => segment.days), [6, 16, 6])
+assert.deepEqual(segments.map((segment) => segment.key), ['period', 'calm', 'ovulation', 'calm', 'pms'])
+assert.equal(segments.find((segment) => segment.key === 'ovulation').days, care.OVULATION_WINDOW_DAYS)
+assert.equal(segments.filter((segment) => segment.key === 'calm').reduce((sum, segment) => sum + segment.days, 0), 12)
 assert.ok(Math.abs(segments.reduce((sum, segment) => sum + segment.percent, 0) - 100) < 0.001)
+// Hiding ovulation restores the exact previous three segments.
+assert.deepEqual(care.cyclePhaseSegments(stats, 6, false).map((segment) => segment.days), [6, 16, 6])
 assert.ok(care.selectedCycleMarkerPercent('2026-11-27', stats) > 0)
 assert.equal(care.selectedCycleMarkerPercent('2026-01-01', stats), null)
 
@@ -159,3 +168,48 @@ assert.match(appSource, /renderPeriodHistory\(true\)/)
 assert.match(appSource, /careShare\?\.shareHistory&&renderPeriodHistory\(false\)/)
 
 console.log('period care tests passed')
+
+// A new day starts blank: yesterday's selections never show as today's,
+// while a same-day saved log is preserved.
+const careOut = join(outDir, 'care-support.mjs')
+execFileSync(join(process.cwd(), 'node_modules/.bin/esbuild'), [
+  'src/care-support.ts', '--bundle', '--platform=node', '--format=esm', `--outfile=${careOut}`,
+], { stdio: 'inherit' })
+const support = await import(pathToFileURL(careOut).href)
+const yesterdayLog = { date: '2026-12-16', feelings: ['درد دارم'], customFeeling: '', energy: 'معمولی', helps: ['استراحت و سکوت'], customHelp: '', wish: 'باهام حرف بزنه', updatedAt: '2026-12-16T10:00:00.000Z' }
+const freshLog = support.careLogForToday(yesterdayLog, '2026-12-17')
+assert.deepEqual(freshLog.feelings, [])
+assert.deepEqual(freshLog.helps, [])
+assert.equal(freshLog.energy, '')
+assert.equal(freshLog.wish, '')
+assert.equal(freshLog.date, '2026-12-17')
+assert.deepEqual(support.careLogForToday(yesterdayLog, '2026-12-16'), yesterdayLog)
+assert.match(appSource, /careLogForToday\(/)
+assert.match(appSource, /پاک کردن انتخاب‌های امروز/)
+assert.match(appSource, /careShare\.log\.date===careToday/)
+
+// Model 2 wiring: status cards, quick start with confirm + undo, phase bar
+// under the calendar (not in the details collapsible), ovulation toggle.
+assert.match(appSource, /period-status-cards/)
+assert.match(appSource, /period-quick-start/)
+assert.match(appSource, /window\.confirm\(tr\('شروع پریود در این تاریخ ثبت شود؟/)
+assert.match(appSource, /setPeriodUndo\(previousCycles\)/)
+assert.match(appSource, /undoActualStart/)
+assert.match(appSource, /period-phase-under-calendar/)
+assert.ok(appSource.indexOf('period-phase-under-calendar') < appSource.indexOf("calendarTab==='period' && <div"))
+assert.match(appSource, /نمایش تخمک‌گذاری 💚/)
+assert.match(appSource, /cycle-ovulation-day/)
+assert.match(appSource, /dot-ovulation/)
+// Ramin sees ovulation only under the existing separate consents.
+assert.match(appSource, /shareCycle && data\.careShare\?\.shareHistory/)
+// The gentle card carries the کنارتم text, never an empty pink card.
+assert.match(appSource, /period-gentle-message[\s\S]*کنارتم 💗/)
+const model2Css = readFileSync('src/period-model2.css', 'utf8')
+assert.match(model2Css, /period-phase-segment\.ovulation\{background:linear-gradient\(90deg,#bbf7d0,#86efac\)\}/)
+assert.match(model2Css, /period-entry-tabs button\.active\{background:linear-gradient\(135deg,#ec4899,#f472b6\)!important\}/)
+assert.match(model2Css, /cycle-date-fields\{display:grid!important;grid-template-columns:1fr!important/)
+// Existing bar palette is preserved exactly.
+assert.match(periodCss, /period-phase-segment\.period\{background:linear-gradient\(90deg,#f472b6,#ec4899\)/)
+assert.match(periodCss, /period-phase-segment\.calm\{background:linear-gradient\(90deg,#bae6fd,#a7f3d0\)\}/)
+assert.match(periodCss, /period-phase-segment\.pms\{background:linear-gradient\(90deg,#c4b5fd,#a78bfa\)/)
+console.log('period model 2 tests passed')

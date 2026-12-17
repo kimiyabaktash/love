@@ -188,16 +188,52 @@ export function periodHistoryRows(cycles: PeriodCycle[], today: string): PeriodH
 export const toggleSuggestion = (selected: string[], suggestion: string): string[] =>
   selected.includes(suggestion) ? selected.filter((item) => item !== suggestion) : [...selected, suggestion]
 
-export function cyclePhaseSegments(stats: CycleStats, pmsDays: number) {
+export type OvulationWindow = { day: string; start: string; end: string }
+
+// Estimated ovulation: about 14 days before the predicted next start.
+// The shown window is the estimated day with two days before and one day
+// after it (4 days), and is always labelled as an estimate in the UI.
+export function ovulationWindowForNextStart(nextStart: string | null | undefined): OvulationWindow | null {
+  if (!nextStart || !isDateKey(nextStart)) return null
+  const day = addPeriodDays(nextStart, -14)
+  return { day, start: addPeriodDays(day, -2), end: addPeriodDays(day, 1) }
+}
+
+export function ovulationWindows(cycles: PeriodCycle[], forecastStart: string | null): OvulationWindow[] {
+  const sorted = sortPeriodCycles(cycles)
+  const windows: OvulationWindow[] = []
+  sorted.forEach((_cycle, index) => {
+    const nextStart = sorted[index + 1]?.startDate ?? forecastStart
+    const window = ovulationWindowForNextStart(nextStart)
+    if (window) windows.push(window)
+  })
+  return windows
+}
+
+export const OVULATION_WINDOW_DAYS = 4
+
+export function cyclePhaseSegments(stats: CycleStats, pmsDays: number, showOvulation = true) {
   const total = Math.max(15, stats.averageCycleLength ?? 28)
   const period = Math.min(total - 1, Math.max(1, stats.averageBleedLength ?? 5))
   const pms = Math.min(Math.max(0, Math.round(pmsDays || 0)), Math.max(0, total - period - 1))
   const calm = Math.max(1, total - period - pms)
   const adjustedTotal = period + calm + pms
+  const segment = (id: string, key: 'period' | 'calm' | 'ovulation' | 'pms', days: number) => ({ id, key, days, percent: (days / adjustedTotal) * 100 })
+  if (!showOvulation || calm <= OVULATION_WINDOW_DAYS + 1) {
+    return [segment('period', 'period', period), segment('calm', 'calm', calm), segment('pms', 'pms', pms)]
+  }
+  // Ovulation sits inside the calm stretch at its estimated place
+  // (about 14 days before the next start), splitting calm into two parts
+  // whose days still add up to the calm total.
+  const ovulationOffset = Math.min(Math.max(total - 14 - 2, period), period + calm - OVULATION_WINDOW_DAYS)
+  const calmBefore = Math.max(0, ovulationOffset - period)
+  const calmAfter = Math.max(0, calm - OVULATION_WINDOW_DAYS - calmBefore)
   return [
-    { key: 'period' as const, days: period, percent: (period / adjustedTotal) * 100 },
-    { key: 'calm' as const, days: calm, percent: (calm / adjustedTotal) * 100 },
-    { key: 'pms' as const, days: pms, percent: (pms / adjustedTotal) * 100 },
+    segment('period', 'period', period),
+    ...(calmBefore > 0 ? [segment('calm-before', 'calm', calmBefore)] : []),
+    segment('ovulation', 'ovulation', OVULATION_WINDOW_DAYS),
+    ...(calmAfter > 0 ? [segment('calm-after', 'calm', calmAfter)] : []),
+    segment('pms', 'pms', pms),
   ]
 }
 
