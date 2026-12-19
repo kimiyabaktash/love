@@ -8,9 +8,25 @@ const screens = new Map()
 let section = 'home'
 let navigation = 0
 
+// Before the partner's intro film has been checked and played, the tabs
+// are not rendered at all: a film loading page stands in their place.
+function IntroGate(props) {
+  const {introVideo,startIntroVideo,finishIntroVideo,tr} = props
+  if(!introVideo)return Dom.element('div',{className:'intro-video-loading',role:'status','aria-label':tr('در حال آماده‌سازی فیلم','Preparing the film'),children:[
+    Dom.element('div',{className:'intro-video-spinner','aria-hidden':'true'}),
+    Dom.element('p',{children:tr('در حال آماده‌سازی فیلم…','Preparing the film…')})
+  ]})
+  return Dom.element('div',{className:'intro-video-overlay',role:'dialog','aria-modal':'true','aria-label':tr('ویدیوی ورود','Intro video'),children:[
+    Dom.element('video',{key:introVideo.id,className:'intro-video-player',src:introVideo.url,autoPlay:true,playsInline:true,controls:false,
+      ref:node=>{if(node&&node.dataset.started!=='1'){node.dataset.started='1';node.play().catch(()=>{node.muted=true;node.play().catch(()=>{})})}},
+      onPlaying:startIntroVideo,onEnded:finishIntroVideo,onError:finishIntroVideo})
+  ]})
+}
+
 function App() {
   const props = useWorkspace(section,id => { location.hash = id })
   if(props.onboardingStep)return Dom.element(window.KimiaOnboarding,props)
+  if(props.introGate)return Dom.element(IntroGate,props)
   const screen = screens.get(section)
   const children = screen && Dom.element(screen,{...props,key:props.profile+'/'+section})
   return Dom.element(Dom.group,{children:[Dom.element(Shell,{...props,children}),Dom.element(window.KimiaOnboarding,props)]})

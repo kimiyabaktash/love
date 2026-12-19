@@ -107,18 +107,19 @@ function Screen(props) {
           Dom.element("small",{children:(item.createdTime?new Date(item.createdTime).toLocaleString(language==='fa'?'fa-IR':'en-CA'):'')+(item.showAt&&Date.parse(item.showAt)>Date.now()?' · '+tr('نمایش در','Shows')+' '+new Date(item.showAt).toLocaleString(language==='fa'?'fa-IR':'en-CA'):'')})
         ]}),
         Dom.element("button",{type:"button",className:"soft-button",onClick:()=>void props.playAlbumVideo(item),children:tr('پخش','Play')})
-      ]})):Dom.element("p",{className:"muted",children:tr('هنوز فیلمی گذاشته نشده است. از تنظیمات، بخش ویدیوی ورود شریکم، فیلم بگذار.','No video yet. Set one in settings.')}),
-Dom.element("form",{className:"intro-video-form",onSubmit:async e=>{e.preventDefault();const form=e.currentTarget;const when=form.elements.when.value;const showAt=when==="scheduled"&&form.elements.showAt.value?new Date(form.elements.showAt.value).toISOString():"";if(await props.uploadIntroVideo(form.elements.video.files?.[0],{showAt,repeat:form.elements.repeat.value}))form.reset()},children:[
+      ]})):Dom.element("p",{className:"muted",children:tr('هنوز فیلمی گذاشته نشده است؛ از همین بخش برای شریکت فیلم بگذار.','No video yet; set one for your partner here.')}),
+      props.replayVideo&&Dom.element("div",{className:"intro-video-replay",children:[
+        Dom.element("video",{key:props.replayVideo.id,className:"intro-video-replay-player",src:props.replayVideo.url,autoPlay:true,playsInline:true,controls:true,preload:"metadata",
+          ref:node=>{if(node&&node.dataset.started!=='1'){node.dataset.started='1';node.play().catch(()=>{node.muted=true;node.play().catch(()=>{})})}}}),
+        Dom.element("button",{type:"button",className:"soft-button",onClick:props.finishReplayVideo,children:tr('بستن فیلم','Close film')})
+      ]}),
+Dom.element("form",{className:"intro-video-form",onSubmit:async e=>{e.preventDefault();const form=e.currentTarget;const when=form.elements.when.value;const showAt=when==="scheduled"&&form.elements.showAt.value?new Date(form.elements.showAt.value).toISOString():"";if(await props.uploadIntroVideo(form.elements.video.files?.[0],{showAt}))form.reset()},children:[
         Dom.element("label",{children:[tr('فیلم','Video'),Dom.element("input",{type:"file",name:"video",accept:"video/*",required:true})]}),
         Dom.element("label",{children:[tr('کی نمایش داده شود؟','When to show?'),Dom.element("select",{name:"when",children:[
           Dom.element("option",{value:"next",children:tr('ورود بعدی شریکم','Partner next entry')}),
           Dom.element("option",{value:"scheduled",children:tr('تاریخ و ساعت مشخص','Specific date and time')})
         ]})]}),
         Dom.element("label",{children:[tr('تاریخ و ساعت نمایش','Show date and time'),Dom.element("input",{type:"datetime-local",name:"showAt"})]}),
-        Dom.element("label",{children:[tr('چطور نمایش داده شود؟','How to show?'),Dom.element("select",{name:"repeat",children:[
-          Dom.element("option",{value:"once",children:tr('یک بار، تمام‌صفحه و بدون رد کردن','Once, fullscreen, no skip')}),
-          Dom.element("option",{value:"every",children:tr('هر ورود، تمام‌صفحه و بدون رد کردن','Every entry, fullscreen, no skip')})
-        ]})]}),
         Dom.element("button",{type:"submit",className:"primary-button",children:tr('ذخیره فیلم','Save video')})
       ]}),
             Dom.element("button",{type:"button",className:"soft-button",onClick:()=>void props.removeIntroVideo(),children:tr('لغو فیلم‌های دیده‌نشده‌ی من','Cancel my unseen videos')}),

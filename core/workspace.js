@@ -191,7 +191,7 @@ export function useWorkspace(section, setSection) {
   const [introAlbum,setIntroAlbum]=ViewState.state([])
   const [videoNotice,setVideoNotice]=ViewState.state('')
   const videoChecking=ViewState.ref(false)
-  const sessionShown=ViewState.ref(new Set())
+  const [introChecked,setIntroChecked]=ViewState.state(false)
   const seenVideoIds=()=>{
     try{const ids=JSON.parse(local.pref('intro-video-seen-ids')||'[]');if(Array.isArray(ids))return ids}catch{}
     const legacy=local.pref('intro-video-seen');return legacy?[legacy]:[]
@@ -200,14 +200,16 @@ export function useWorkspace(section, setSection) {
     if(!pair||!UsGoogle.active()||videoChecking.current)return
     videoChecking.current=true
     try{
-      setIntroAlbum(await UsIntroVideo.album(UsGoogle,pair))
       const seen=new Set(seenVideoIds())
-      const files=(await UsIntroVideo.queue(UsGoogle,pair)).filter(f=>f.appProperties?.repeat==='every'?!sessionShown.current.has(f.id):!seen.has(f.id))
+      // Every intro film plays exactly once for the partner, even ones
+      // saved with the old repeat-every-entry option.
+      const files=(await UsIntroVideo.queue(UsGoogle,pair)).filter(f=>!seen.has(f.id))
       for(const file of files){
         const found=await UsIntroVideo.fetchOne(UsGoogle,local.keys,file)
         setIntroQueue(old=>old.some(v=>v.id===found.id)?old:[...old,{id:found.id,url:URL.createObjectURL(found.blob)}])
       }
-    }catch{}finally{videoChecking.current=false}
+      setIntroAlbum(await UsIntroVideo.album(UsGoogle,pair).catch(()=>[]))
+    }catch{}finally{videoChecking.current=false;setIntroChecked(true)}
   }
   ViewState.watch(()=>{
     if(!pair||!driveSession)return
@@ -216,13 +218,20 @@ export function useWorkspace(section, setSection) {
     document.addEventListener('visibilitychange',visible)
     return ()=>document.removeEventListener('visibilitychange',visible)
   },[driveSession])
+  // Seen is recorded the moment playback starts, so closing or reloading
+  // mid-film never makes it play again on the next entry.
+  function startIntroVideo(){
+    if(!introVideo)return
+    local.setPref('intro-video-seen-ids',JSON.stringify([...new Set([...seenVideoIds(),introVideo.id])]))
+  }
   function finishIntroVideo(){
     if(!introVideo)return
-    sessionShown.current.add(introVideo.id)
-    local.setPref('intro-video-seen-ids',JSON.stringify([...new Set([...seenVideoIds(),introVideo.id])]))
     URL.revokeObjectURL(introVideo.url)
     setIntroQueue(old=>old.slice(1))
   }
+  // Until the first intro check finishes (and any due film has played),
+  // the tabs stay unloaded behind the film loading page.
+  const introGate=Boolean(pair&&driveSession&&(!introChecked||introQueue.length))
   async function playAlbumVideo(item){
     if(!UsGoogle.active()){setVideoNotice('اول با گوگل وارد شو.');return}
     try{
@@ -443,7 +452,7 @@ export function useWorkspace(section, setSection) {
     section,setSection,syncNotice,setSyncNotice,profile,language,changeLanguage,tr,data,setData,setDataRaw:setData,
     sharedTab,setSharedTab,calendarTab,setCalendarTab,loveTab,setLoveTab,moodTab,setMoodTab,
     periodCycles,setPeriodCycles,online,driveSession,googleReady,cacheStatus,lastSynced,syncing,driveStatus,driveError,
-    loginGoogle,disconnect,exitDevice,introVideo,finishIntroVideo,replayVideo,finishReplayVideo,introAlbum,playAlbumVideo,uploadIntroVideo,removeIntroVideo,videoNotice,syncWithDrive,storageError,needsSync,syncKind,autoUpload,setAutoUpload,nextUploadAt,clock,
+    loginGoogle,disconnect,exitDevice,introVideo,introGate,startIntroVideo,finishIntroVideo,replayVideo,finishReplayVideo,introAlbum,playAlbumVideo,uploadIntroVideo,removeIntroVideo,videoNotice,syncWithDrive,storageError,needsSync,syncKind,autoUpload,setAutoUpload,nextUploadAt,clock,
     showSyncLog,setShowSyncLog,syncLogs,onboardingStep,registerPair,restoreData,exportData,exportPreSync,exportHourly,
     handleVaultImport,handleVaultExport,handleVaultDelete,workDayView,setWorkDayView,openMailbox,setOpenMailbox,vaultUrls,vaultHashUrls,customStickers
   }

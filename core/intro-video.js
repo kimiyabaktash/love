@@ -10,7 +10,7 @@ window.UsIntroVideo=(()=>{
     if(!file||!String(file.type).startsWith('video/'))throw Error('یک فایل ویدیویی انتخاب کن.')
     if(file.size>60000000)throw Error('ویدیو بزرگ است؛ حداکثر ۶۰ مگابایت.')
     const sealed=await UsVault.seal(keys.shared,'intro-video',await file.arrayBuffer())
-    return api.create('video',sealed,{from:pair.self,mime:file.type,showAt:options.showAt||'',repeat:options.repeat==='every'?'every':'once'})
+    return api.create('video',sealed,{from:pair.self,mime:file.type,showAt:options.showAt||'',repeat:'once'})
   }
   async function remove(api,keys,pair){
     const sealed=await UsVault.seal(keys.shared,'intro-video',new ArrayBuffer(0))

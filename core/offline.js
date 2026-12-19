@@ -13,9 +13,25 @@ const screens = new Map()
 let section = 'home'
 let navigation = 0
 
+// Before the partner's intro film has been checked and played, the tabs
+// are not rendered at all: a film loading page stands in their place.
+function IntroGate(props) {
+  const {introVideo,startIntroVideo,finishIntroVideo,tr} = props
+  if(!introVideo)return Dom.element('div',{className:'intro-video-loading',role:'status','aria-label':tr('در حال آماده‌سازی فیلم','Preparing the film'),children:[
+    Dom.element('div',{className:'intro-video-spinner','aria-hidden':'true'}),
+    Dom.element('p',{children:tr('در حال آماده‌سازی فیلم…','Preparing the film…')})
+  ]})
+  return Dom.element('div',{className:'intro-video-overlay',role:'dialog','aria-modal':'true','aria-label':tr('ویدیوی ورود','Intro video'),children:[
+    Dom.element('video',{key:introVideo.id,className:'intro-video-player',src:introVideo.url,autoPlay:true,playsInline:true,controls:false,
+      ref:node=>{if(node&&node.dataset.started!=='1'){node.dataset.started='1';node.play().catch(()=>{node.muted=true;node.play().catch(()=>{})})}},
+      onPlaying:startIntroVideo,onEnded:finishIntroVideo,onError:finishIntroVideo})
+  ]})
+}
+
 function App() {
   const props = useWorkspace(section,id => { location.hash = id })
   if(props.onboardingStep)return Dom.element(window.KimiaOnboarding,props)
+  if(props.introGate)return Dom.element(IntroGate,props)
   const screen = screens.get(section)
   const children = screen && Dom.element(screen,{...props,key:props.profile+'/'+section})
   return Dom.element(Dom.group,{children:[Dom.element(Shell,{...props,children}),Dom.element(window.KimiaOnboarding,props)]})
@@ -282,7 +298,7 @@ function useWorkspace(section, setSection) {
   const [introAlbum,setIntroAlbum]=ViewState.state([])
   const [videoNotice,setVideoNotice]=ViewState.state('')
   const videoChecking=ViewState.ref(false)
-  const sessionShown=ViewState.ref(new Set())
+  const [introChecked,setIntroChecked]=ViewState.state(false)
   const seenVideoIds=()=>{
     try{const ids=JSON.parse(local.pref('intro-video-seen-ids')||'[]');if(Array.isArray(ids))return ids}catch{}
     const legacy=local.pref('intro-video-seen');return legacy?[legacy]:[]
@@ -291,14 +307,16 @@ function useWorkspace(section, setSection) {
     if(!pair||!UsGoogle.active()||videoChecking.current)return
     videoChecking.current=true
     try{
-      setIntroAlbum(await UsIntroVideo.album(UsGoogle,pair))
       const seen=new Set(seenVideoIds())
-      const files=(await UsIntroVideo.queue(UsGoogle,pair)).filter(f=>f.appProperties?.repeat==='every'?!sessionShown.current.has(f.id):!seen.has(f.id))
+      // Every intro film plays exactly once for the partner, even ones
+      // saved with the old repeat-every-entry option.
+      const files=(await UsIntroVideo.queue(UsGoogle,pair)).filter(f=>!seen.has(f.id))
       for(const file of files){
         const found=await UsIntroVideo.fetchOne(UsGoogle,local.keys,file)
         setIntroQueue(old=>old.some(v=>v.id===found.id)?old:[...old,{id:found.id,url:URL.createObjectURL(found.blob)}])
       }
-    }catch{}finally{videoChecking.current=false}
+      setIntroAlbum(await UsIntroVideo.album(UsGoogle,pair).catch(()=>[]))
+    }catch{}finally{videoChecking.current=false;setIntroChecked(true)}
   }
   ViewState.watch(()=>{
     if(!pair||!driveSession)return
@@ -307,13 +325,20 @@ function useWorkspace(section, setSection) {
     document.addEventListener('visibilitychange',visible)
     return ()=>document.removeEventListener('visibilitychange',visible)
   },[driveSession])
+  // Seen is recorded the moment playback starts, so closing or reloading
+  // mid-film never makes it play again on the next entry.
+  function startIntroVideo(){
+    if(!introVideo)return
+    local.setPref('intro-video-seen-ids',JSON.stringify([...new Set([...seenVideoIds(),introVideo.id])]))
+  }
   function finishIntroVideo(){
     if(!introVideo)return
-    sessionShown.current.add(introVideo.id)
-    local.setPref('intro-video-seen-ids',JSON.stringify([...new Set([...seenVideoIds(),introVideo.id])]))
     URL.revokeObjectURL(introVideo.url)
     setIntroQueue(old=>old.slice(1))
   }
+  // Until the first intro check finishes (and any due film has played),
+  // the tabs stay unloaded behind the film loading page.
+  const introGate=Boolean(pair&&driveSession&&(!introChecked||introQueue.length))
   async function playAlbumVideo(item){
     if(!UsGoogle.active()){setVideoNotice('اول با گوگل وارد شو.');return}
     try{
@@ -534,7 +559,7 @@ function useWorkspace(section, setSection) {
     section,setSection,syncNotice,setSyncNotice,profile,language,changeLanguage,tr,data,setData,setDataRaw:setData,
     sharedTab,setSharedTab,calendarTab,setCalendarTab,loveTab,setLoveTab,moodTab,setMoodTab,
     periodCycles,setPeriodCycles,online,driveSession,googleReady,cacheStatus,lastSynced,syncing,driveStatus,driveError,
-    loginGoogle,disconnect,exitDevice,introVideo,finishIntroVideo,replayVideo,finishReplayVideo,introAlbum,playAlbumVideo,uploadIntroVideo,removeIntroVideo,videoNotice,syncWithDrive,storageError,needsSync,syncKind,autoUpload,setAutoUpload,nextUploadAt,clock,
+    loginGoogle,disconnect,exitDevice,introVideo,introGate,startIntroVideo,finishIntroVideo,replayVideo,finishReplayVideo,introAlbum,playAlbumVideo,uploadIntroVideo,removeIntroVideo,videoNotice,syncWithDrive,storageError,needsSync,syncKind,autoUpload,setAutoUpload,nextUploadAt,clock,
     showSyncLog,setShowSyncLog,syncLogs,onboardingStep,registerPair,restoreData,exportData,exportPreSync,exportHourly,
     handleVaultImport,handleVaultExport,handleVaultDelete,workDayView,setWorkDayView,openMailbox,setOpenMailbox,vaultUrls,vaultHashUrls,customStickers
   }
@@ -3700,7 +3725,7 @@ function Shell({
   profile,
   tr,
   language,
-  syncKind,driveSession,nextUploadAt,clock,online,syncing,driveError,needsSync,autoUpload,syncWithDrive,loginGoogle,googleReady,introVideo,finishIntroVideo,replayVideo,finishReplayVideo,videoNotice,setShowSyncLog,showSyncLog,syncLogs,driveStatus,lastSynced,setAutoUpload,storageError,onboardingStep
+  syncKind,driveSession,nextUploadAt,clock,online,syncing,driveError,needsSync,autoUpload,syncWithDrive,loginGoogle,googleReady,videoNotice,setShowSyncLog,showSyncLog,syncLogs,driveStatus,lastSynced,setAutoUpload,storageError,onboardingStep
 }) {
   const [navOpen, setOpen] = ViewState.state(false);
   const [heartTooltip, setHeartTooltip] = ViewState.state('visible');
@@ -3917,16 +3942,7 @@ const nav = [{
           })
         })
       })]
-    }), introVideo && Dom.element('div',{className:'intro-video-overlay',role:'dialog','aria-modal':'true','aria-label':tr('ویدیوی ورود','Intro video'),children:[
-        Dom.element('video',{key:introVideo.id,className:'intro-video-player',src:introVideo.url,autoPlay:true,playsInline:true,controls:false,
-          ref:node=>{if(node&&node.dataset.started!=='1'){node.dataset.started='1';node.play().catch(()=>{node.muted=true;node.play().catch(()=>{})})}},
-          onEnded:finishIntroVideo,onError:finishIntroVideo}),
-        Dom.element('button',{type:'button',className:'intro-video-sound',onClick:()=>{const v=document.querySelector('.intro-video-player');if(v){v.muted=false;v.play().catch(()=>{})}},children:tr('صدا','Sound')})
-      ]}), replayVideo && Dom.element('div',{className:'intro-video-overlay',role:'dialog','aria-modal':'true','aria-label':tr('فیلم آلبوم','Album video'),children:[
-        Dom.element('video',{key:replayVideo.id,className:'intro-video-player',src:replayVideo.url,autoPlay:true,playsInline:true,controls:true,
-          ref:node=>{if(node&&node.dataset.started!=='1'){node.dataset.started='1';node.play().catch(()=>{node.muted=true;node.play().catch(()=>{})})}}}),
-        Dom.element('button',{type:'button',className:'intro-video-sound',onClick:finishReplayVideo,children:tr('بستن','Close')})
-      ]}), showSyncLog && Dom.element('div',{className:'profile-welcome-overlay',children:Dom.element('section',{
+    }), showSyncLog && Dom.element('div',{className:'profile-welcome-overlay',children:Dom.element('section',{
       className:'profile-welcome-modal sync-log-modal',role:'dialog','aria-modal':'true','aria-label':tr('همگام‌سازی','Sync'),
       children:[
         Dom.element('h2',{children:tr('همگام‌سازی با Google Drive','Google Drive sync')}),
