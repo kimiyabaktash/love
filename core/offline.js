@@ -116,8 +116,11 @@ function useWorkspace(section, setSection) {
   const [syncKind,setSyncKind]=ViewState.state(null)
   const [lastSynced,setLastSynced]=ViewState.state(null)
   const [needsSync,setNeedsSync]=ViewState.state(true)
-  const [autoUpload,writeAutoUpload]=ViewState.state(false)
-  function setAutoUpload(value){writeAutoUpload(Boolean(value));setNextUploadAt(value?Date.now()+420000:0)}
+  const [autoUpload,writeAutoUpload]=ViewState.state(()=>local.pref("drive-auto-upload")!==false)
+  function setAutoUpload(value){
+    local.setPref('drive-auto-upload',Boolean(value))
+    writeAutoUpload(Boolean(value))
+  }
   const [nextUploadAt,setNextUploadAt]=ViewState.state(0)
   const [clock,setClock]=ViewState.state(Date.now())
   const [showSyncLog,setShowSyncLog]=ViewState.state(false)
@@ -262,18 +265,21 @@ function useWorkspace(section, setSection) {
         return
       }
       await UsGoogle.login()
-      if(await syncWithDrive(true,'download'))await UsGoogle.remember(local)
-      else await UsGoogle.logout()
-    }catch(e){setDriveError(e.message);setDriveSession(false)}
+      await UsGoogle.remember(local)
+      setDriveSession(true)
+      setDriveStatus('نشست گوگل فعال است.')
+      await syncWithDrive(true,'download')
+    }catch(e){setDriveError(e.message);setDriveSession(UsGoogle.active())}
   }
   async function disconnect(){
-    setDriveSession(false);setAutoUpload(false)
+    setDriveSession(false)
     try{await UsGoogle.logout()}catch{setDriveError('حذف نشست ذخیره‌شده ممکن نشد. دسترسی را در حساب گوگل لغو کن.');return}
     setDriveStatus('نشست محلی گوگل بسته شد.')
   }
   async function syncWithDrive(showNotice=false,kind='download'){
     if(lock.current||!pair)return false
-    const upload=kind==='upload'&&driveSession
+    if(!UsGoogle.active()){setDriveSession(false);return false}
+    const upload=kind==='upload'
     lock.current=true;setSyncing(true);setSyncKind(upload?'upload':'download');setDriveError('')
     try{
       await local.assertCurrent()
@@ -288,7 +294,8 @@ function useWorkspace(section, setSection) {
       const known=await local.read('cloud-head')
       const remote=await UsCloud.read(UsGoogle,local.keys,pair,known)
       const baseline=await local.read('drive-baseline')
-      const snapshot=drive.validate(latest.current)
+      const editing=latest.current
+      const snapshot=drive.validate(editing)
       await local.backup(snapshot,remote.data)
       const clean=value=>drive.preserveRecords(value,drive.validate(normalizeState(value)))
       const incoming=remote.data?clean(remote.data):null
@@ -301,16 +308,21 @@ function useWorkspace(section, setSection) {
       let head=remote.head
       const dirty=!drive.equal(next,incoming)
       if(upload&&dirty)head=await UsCloud.publish(UsGoogle,local,pair,next,remote.head)
+      const checkEdits=()=>{
+        if(latest.current!==editing)throw Error('هنگام همگام‌سازی تغییر جدیدی ثبت شد. تغییرات محلی حفظ شدند.')
+      }
+      checkEdits()
       await local.save(next,{baseline:upload?next:incoming,head})
       if(!linked)await local.write('cloud-linked',true)
+      checkEdits()
       latest.current=next;update(next);setNeedsSync(!upload&&dirty)
-      setDriveSession(true);setLastSynced(new Date().toISOString());setNextUploadAt(Date.now()+420000)
+      setDriveSession(true);setLastSynced(new Date().toISOString())
       const msg=upload?'همگام‌سازی و بررسی نسخه انجام شد.':dirty?'دریافت انجام شد. برای ارسال تغییرات آپلود را بزن.':'داده‌ها به‌روز هستند.'
       setDriveStatus(msg);setSyncLogs(old=>[{ok:true,kind,at:new Date().toISOString(),message:msg},...old].slice(0,30))
       if(showNotice)setSyncNotice(msg)
       return true
     }catch(error){
-      setDriveError(error.message);setDriveStatus('همگام‌سازی متوقف شد.');setAutoUpload(false)
+      setDriveError(error.message);setDriveStatus(UsGoogle.active()?'ورود گوگل برقرار است. همگام‌سازی انجام نشد.':'همگام‌سازی متوقف شد.')
       if(!UsGoogle.active())setDriveSession(false)
       if(showNotice)setSyncNotice(error.message)
       return false
@@ -318,14 +330,43 @@ function useWorkspace(section, setSection) {
   }
   const syncRef=ViewState.ref(syncWithDrive);syncRef.current=syncWithDrive
   ViewState.watch(()=>{
-    if(!pair||!driveSession||!online)return
-    const timer=setInterval(()=>void syncRef.current(false,'download'),300000)
-    return()=>clearInterval(timer)
+    if(!pair||!online||driveSession)return
+    let cancelled=false
+    local.read('cloud-linked').then(async linked=>{
+      if(!linked||cancelled)return
+      await UsGoogle.prepare()
+      if(!cancelled)setGoogleReady(true)
+    }).catch(()=>{})
+    return ()=>{cancelled=true}
   },[driveSession,online])
   ViewState.watch(()=>{
-    if(!driveSession||!autoUpload||!online)return
-    const timer=setInterval(()=>void syncRef.current(false,'upload'),420000)
-    return()=>clearInterval(timer)
+    if(!pair||!driveSession||!online)return
+    let disposed=false
+    const resume=async()=>{
+      if(document.hidden||lock.current||!UsGoogle.active())return
+      try{
+        const linked=await local.read('cloud-linked')
+        const head=linked&&await local.read('cloud-head')
+        if(disposed||!linked||document.hidden||lock.current)return
+        await syncRef.current(false,autoUpload&&head?'upload':'download')
+      }catch(e){if(!disposed)setDriveError(e.message)}
+    }
+    void resume()
+    document.addEventListener('visibilitychange',resume)
+    const pull=setInterval(()=>void syncRef.current(false,'download'),300000)
+    let push
+    if(autoUpload){
+      setNextUploadAt(Date.now()+420000)
+      push=setInterval(()=>{
+        setNextUploadAt(Date.now()+420000)
+        void syncRef.current(false,'upload')
+      },420000)
+    }
+    return ()=>{
+      disposed=true
+      document.removeEventListener('visibilitychange',resume)
+      clearInterval(pull);clearInterval(push)
+    }
   },[driveSession,autoUpload,online])
   function download(blob,name){
     const url=URL.createObjectURL(blob),a=document.createElement('a')

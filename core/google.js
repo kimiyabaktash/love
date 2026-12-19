@@ -4,15 +4,30 @@ window.UsGoogle=(()=>{
   const root='https://www.googleapis.com/'
   let token='',expires=0,loading
   const active=()=>Boolean(token)&&Date.now()<expires
-  let storage
-  function clear(){token='';expires=0}
+  let storage,sessionId=''
+  function cookieId(){
+    try{return document.cookie.match(/(?:^|; *)us_drive_id=([a-f0-9-]{36})(?:;|$)/)?.[1]||''}
+    catch{return ''}
+  }
+  function setCookie(id){
+    try{
+      const path=new URL('.',document.baseURI).pathname
+      const age=id?Math.ceil((expires-Date.now())/1000):0
+      document.cookie='us_drive_id='+id+'; Path='+path+'; Max-Age='+age+'; Secure; SameSite=Strict'
+    }catch{} // Storage-only fallback when cookies are disabled.
+  }
+  function clear(){token='';expires=0;sessionId=''}
   async function logout(){
+    setCookie('')
     clear()
     if(storage)await storage.driveSession(null)
   }
   async function remember(local){
     storage=local
-    if(active())await local.driveSession({token,expires,client:window.US_GOOGLE_CLIENT_ID})
+    if(!active())return
+    sessionId=crypto.randomUUID()
+    await local.driveSession({token,expires,client:window.US_GOOGLE_CLIENT_ID,sessionId})
+    setCookie(sessionId)
   }
   async function restore(local){
     storage=local
@@ -21,7 +36,11 @@ window.UsGoogle=(()=>{
     if(!saved)return
     if(saved.client!==window.US_GOOGLE_CLIENT_ID||typeof saved.token!=='string'||
        !Number.isFinite(saved.expires)||saved.expires<=Date.now())return logout()
+    const id=cookieId()
+    // A stale cookie must not invalidate the authenticated device record.
     token=saved.token;expires=saved.expires
+    sessionId=saved.sessionId||''
+    if(sessionId&&id!==sessionId)setCookie(sessionId)
   }
   function prepare(){
     if(!window.US_GOOGLE_CLIENT_ID)return Promise.reject(Error('شناسه OAuth هنوز تنظیم نشده است.'))

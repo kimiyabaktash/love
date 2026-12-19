@@ -140,10 +140,23 @@ test('Drive session survives a fresh page but not logout, expiry, client change 
   const api=await reload()
   await api.login()
   await api.remember(local)
+  let cookie=''
+  ctx.document={baseURI:'https://example.org/love/',get cookie(){return cookie.split(';')[0]},set cookie(value){cookie=value}}
+  await api.remember(local)
+  assert.ok(cookie.startsWith('us_drive_id='+saved.sessionId+'; Path=/love/;'))
+  assert.ok(!cookie.includes('fixture'))
   const original=saved
+  ctx.fetch=async()=>new Response(null,{status:503})
+  await assert.rejects(api.list('pair'))
+  assert.equal(api.active(),true)
+  const validCookie=cookie
+  cookie='us_drive_id='+crypto.randomUUID()
+  assert.equal((await reload()).active(),true)
+  assert.equal(ctx.document.cookie,validCookie.split(';')[0])
   const next=await reload()
   assert.equal(next.active(),true)
   await next.logout()
+  assert.match(cookie,/Max-Age=0;/)
   assert.equal((await reload()).active(),false)
   for(const change of [{expires:Date.now()-1},{client:'another'}]){
     saved={...original,...change}
