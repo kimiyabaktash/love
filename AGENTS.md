@@ -41,8 +41,7 @@
 - Modules: mood check-in/stickers, photo/video albums, memories/timeline, shared playlist links, dreams/goals, important dates, shared expense ledger, notifications, settings and backup.
 
 ## Engineering
-- Use plain JavaScript and browser APIs for UI rendering. Do not introduce React or another UI framework.
-- The TypeScript reference lives on `kimia` only. The rebuild uses JavaScript, HTML and CSS. Libraries are permitted when they meaningfully simplify a difficult task.
+- The app code uses only HTML, CSS and plain JavaScript with browser APIs. TypeScript, JSX/TSX, React, Vue, Angular, Svelte, other UI frameworks, CSS preprocessors and transpilers are forbidden in this branch; the TypeScript reference lives on `kimia` only. Build and test tooling also stays JavaScript and must not add a new language to the app. Libraries are permitted only when they meaningfully simplify a difficult task and pass the library rules below.
 - Keep UI, local storage, Google authorization, and cloud sync modules separate.
 - Validate all user input and media uploads; handle storage quota errors.
 - Use stable IDs and timestamps for every shared record.
@@ -60,6 +59,16 @@
 ## قواعد بازسازی در شاخه no-spaghetti
 
 نسخه جدید در `tabs/` و `core/` توسعه می‌یابد. نسخه قدیمی مرجع رفتار است. به داده یا کش نسخه اصلی دست نزنید. انتشار مستقل از توسعه است.
+
+### قانون ضد اسپاگتی و زبان‌های مجاز
+
+- کد اجرایی اپ فقط با **HTML و CSS و JavaScript ساده** نوشته می‌شود. استفاده از TypeScript و JSX/TSX و React و Vue و Angular و Svelte و هر فریم‌ورک یا زبان دیگری، و نیز پیش‌پردازنده‌های CSS و ترنسپایلرها، در این شاخه ممنوع است؛ استثنا فقط با دستور صریح کیمیا.
+- کد نباید اسپاگتی شود: هر فایل یک مسئولیت روشن و هر تابع یک کار مشخص داشته باشد. فایل یا تابع غول‌پیکر تازه ساخته نشود و هنگام دست‌کاری یک فایل بزرگ، بخش مرتبط همان‌جا به ماژول جدا و کوچک منتقل شود.
+- منطق، نما، استایل، داده و همگام‌سازی با هم قاطی نشوند. CSS هر بخش محدود به همان بخش بماند؛ قانون تکراری، مرده یا override روی override ممنوع است و باید حذف یا در جای درستش ادغام شود.
+- وابستگی‌ها یک‌طرفه و روشن باشند؛ چرخه‌ی وابستگی، متغیر سراسری تازه و فایل وضعیت مشترک برای کل اپ ممنوع است.
+- تکرار کد ممنوع است؛ بخش واقعاً مشترک به `core/components/` یا `core/lib/` می‌رود، ولی انتزاع بی‌مصرف و پیچیدگی بی‌دلیل هم ساخته نمی‌شود.
+- نام‌ها روشن باشند و کد مرده، کد کامنت‌شده و وصله‌ی موقت بدون توضیح باقی نماند. هر تغییر کوچک، خوانا و قابل تست باشد.
+- پیش از هر انتشار بررسی شود که تغییر، اسپاگتی را بیشتر نکرده باشد؛ اگر کرده بود، مرتب‌سازی همان بخش در همان درخواست انجام شود و انتشار با کد درهم انجام نشود.
 
 ### انتخاب کتابخانه
 
