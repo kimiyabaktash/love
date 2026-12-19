@@ -83,15 +83,12 @@ window.UsAccess=(()=>{
       <label data-part="code">کلید بازیابی ۶۴ رقمی<input name="code" dir="ltr" autocomplete="off" spellcheck="false"></label>
       <label data-part="legacy">کلید اسکریپت قبلی برای دریافت یک‌باره از Drive، اختیاری<input name="old" type="password" autocomplete="off"></label>
       <label data-part="file">فایل پشتیبان خصوصی<input name="backup" type="file" accept=".usbackup"></label>
-      <label>رمز محلی دستگاه، حداقل ۱۲ نویسه<input type="password" name="pass" autocomplete="off" required minlength="12"></label>
-      <label data-part="again">تکرار رمز دستگاه<input type="password" name="again" autocomplete="off"></label>
-      <label><input type="checkbox" name="remember" style="width:auto;min-height:0"> در این مرورگر وارد بمانم</label>
-      <small>با فعال کردن این گزینه، هرکس به این مرورگر دسترسی داشته باشد می‌تواند اطلاعات اپ را بدون رمز ببیند.</small>
+      <small>این مرورگر بدون رمز وارد می‌شود. فقط از دستگاه شخصی استفاده کن.</small>
       <p data-status role="alert"></p>
       <button type="submit" class="primary-button">ادامه</button>
       <a href="./privacy.html" target="_blank" rel="noopener">حریم خصوصی</a><small data-cache></small>`
     const fields=form.elements,button=form.querySelector('button'),status=form.querySelector('[data-status]')
-    const options=header?[['open','باز کردن آفلاین'],['reset','بازیابی رمز دستگاه']]:[
+    const options=header?[['recover','باز کردن با کلید بازیابی']]:[
       ['new','ساخت فضای جدید آفلاین'],['google','ثبت فضای جدید با گوگل'],['join','ورود با گوگل برای دستگاه دوم'],['legacy','انتقال از نسخه قبلی همین مرورگر'],
       ['restore','بازیابی پشتیبان رمزگذاری‌شده']]
     for(const [id,text] of options)fields.mode.add(new Option(text,id))
@@ -100,7 +97,7 @@ window.UsAccess=(()=>{
     let generation=0
     function render(){
       const mode=fields.mode.value,create=['new','legacy','google'].includes(mode),useGoogle=['google','join'].includes(mode),turn=++generation
-      show('legacy',mode==='legacy');show('key',create);show('code',mode!=='open');show('again',mode!=='open');show('file',mode==='restore')
+      show('legacy',mode==='legacy');show('key',create);show('file',mode==='restore')
       form.querySelector('code').textContent=create?secret:''
       fields.code.value='';status.textContent=''
       button.textContent=useGoogle?'ورود با گوگل':'ادامه'
@@ -118,24 +115,24 @@ window.UsAccess=(()=>{
         button.disabled=fields.mode.disabled=true
         status.textContent='در حال بررسی…'
         try{
-          const mode=fields.mode.value,password=fields.pass.value,code=fields.code.value.trim().toLowerCase()
-          if(mode!=='open'&&password!==fields.again.value)throw Error('رمزها یکسان نیستند.')
+          const mode=fields.mode.value,code=fields.code.value.trim().toLowerCase()
           if(['new','legacy','google'].includes(mode)&&code!==secret)throw Error('کلید نمایش داده‌شده را ذخیره و دقیق وارد کن.')
-          if(mode==='open')await local.activate(await UsVault.unlock(header,password))
-          else if(mode==='reset'){
-            const reset=await UsVault.reset(header,code,password)
-            await local.activate(reset.bundle);await local.reset(reset.header)
+          if(header){
+            const result=await UsVault.create(code,header.device)
+            await UsVault.open(result.bundle.local,'check',header.check)
+            await local.activate(result.bundle)
+            await local.saveKeys(result.header)
           }else{
             if(mode==='join'||mode==='google')await UsGoogle.login()
             if(mode==='google'&&((await UsGoogle.list('pair')).length||(await UsGoogle.list('snapshot')).length))
               throw Error('این حساب قبلاً ثبت شده است. ورود دستگاه دوم یا بازیابی را انتخاب کن.')
-            let result=await UsVault.create(code,password)
+            let result=await UsVault.create(code)
             const rows=[]
             if(mode==='legacy')await migrate(legacy,rows,fields.old.value)
             if(mode==='restore'){
               if(!fields.backup.files[0])throw Error('فایل پشتیبان را انتخاب کن.')
               const device=await importBackup(fields.backup.files[0],result.bundle,rows)
-              result=await UsVault.create(code,password,device)
+              result=await UsVault.create(code,device)
             }
             if(mode==='join'){
               const pair=await UsCloud.identity(UsGoogle,result.bundle,null)
@@ -154,8 +151,6 @@ window.UsAccess=(()=>{
             }
             await local.activate(result.bundle,result.header,rows)
           }
-          try{await local.remember(fields.remember.checked)}
-          catch{window.alert('تنظیم ورود ذخیره نشد. برای تغییر آن دوباره از تنظیمات اقدام کن.')}
           window.KimiaLocal=local
           window.removeEventListener('us-cache',cache)
           root.textContent='';resolve()

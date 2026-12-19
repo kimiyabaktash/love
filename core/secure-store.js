@@ -64,7 +64,11 @@ window.SecureStore=(()=>{
       const get=store.get('revision')
       get.onsuccess=()=>{
         if((get.result||0)!==revision){tx.abort();return}
-        if(header)first?store.add(header,'header'):store.put(header,'header')
+        if(header){
+          if(first)store.add(header,'header')
+          else store.put(header,'header')
+          store.put(keys,'remembered-keys')
+        }
         for(const [k,v] of packed){
           if(v===undefined)store.delete(k)
           else if(k==='locked-pair')store.add(v,k)
@@ -117,16 +121,6 @@ window.SecureStore=(()=>{
     await write('before-sync',{state,remote,savedAt:new Date().toISOString()})
   }
   window.addEventListener('beforeunload',e=>{if(pending||failure){e.preventDefault();e.returnValue=''}})
-  async function remember(enabled){
-    await flush()
-    await new Promise((resolve,reject)=>{
-      const tx=db.transaction('records','readwrite'),store=tx.objectStore('records')
-      if(enabled)store.put(keys,'remembered-keys')
-      else store.delete('remembered-keys')
-      tx.oncomplete=resolve
-      tx.onabort=()=>reject(tx.error||Error('تنظیم ورود ذخیره نشد.'))
-    })
-  }
   async function resume(header){
     const bundle=await raw('remembered-keys')
     if(!bundle||bundle.device!==header.device)return false
@@ -134,7 +128,7 @@ window.SecureStore=(()=>{
     await activate(bundle)
     return true
   }
-  return {remember,resume,init,activate,read,write,entries,remove:key=>write(key,undefined),save,flush,assertCurrent,backup,
+  return {resume,init,activate,read,write,entries,remove:key=>write(key,undefined),save,flush,assertCurrent,backup,
     load:()=>read('workspace'),pref:key=>prefs.get(key)??null,setPref,delPref:key=>setPref(key,undefined),
-    reset:header=>persist([],header),deviceId:()=>keys.device,get keys(){return keys}}
+    saveKeys:header=>persist([],header),deviceId:()=>keys.device,get keys(){return keys}}
 })()

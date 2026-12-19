@@ -9,10 +9,9 @@ for(const name of ['vault','backup','drive','cloud','onboarding','google','acces
 }
 const {UsVault:v,UsCloud:cloud,KimiaBackup:backup,KimiaDrive:d}=ctx
 const pair={woman:'آوا',man:'سام',id:crypto.randomUUID(),self:'woman'}
-const password='fixture-only-long'
 const secret=v.recovery()
-const first=await v.create(secret,password)
-const second=await v.create(secret,'different-password')
+const first=await v.create(secret)
+const second=await v.create(secret)
 const makeLocal=keys=>({keys,read:async()=>undefined,assertCurrent:async()=>{}})
 const state={moods:[],letters:[{id:'a',body:'secret payload'}]}
 function fake(){
@@ -23,18 +22,20 @@ function fake(){
       const id=crypto.randomUUID();records.push({kind,body,id,appProperties});return id
     }}
 }
-test('wrong password, wrong device and tampered ciphertext fail closed',async()=>{
-  const keys=await v.unlock(first.header,password)
+test('device keys survive browser cloning and reject unrelated keys and tampering',async()=>{
+  const keys=structuredClone(first.bundle)
+  assert.equal(keys.local.extractable,false)
+  assert.deepEqual(Object.keys(first.header).sort(),['check','device'])
   const blob=await v.seal(keys.local,'workspace',new TextEncoder().encode('private'))
   assert.equal(new TextDecoder().decode(await v.open(keys.local,'workspace',blob)),'private')
-  await assert.rejects(v.unlock(first.header,'wrong-password-for-device'))
   await assert.rejects(v.open(second.bundle.local,'workspace',blob))
   await assert.rejects(v.open(keys.local,'other',blob))
   const bytes=new Uint8Array(await blob.arrayBuffer());bytes[14]^=1
   await assert.rejects(v.open(keys.local,'workspace',new Blob([bytes])))
-  const changed=await v.reset(first.header,secret,'new-password-local')
-  await v.open(changed.bundle.local,'workspace',blob)
-  await assert.rejects(v.reset(first.header,v.recovery(),password))
+  const recovered=await v.create(secret,first.header.device)
+  await v.open(recovered.bundle.local,'workspace',blob)
+  const wrong=await v.create(v.recovery(),first.header.device)
+  await assert.rejects(v.open(wrong.bundle.local,'check',first.header.check))
 })
 test('encrypted identity, two different roles, reject third device and changed name',async()=>{
   const api=fake()
@@ -77,13 +78,13 @@ test('shared media includes only sent image hashes and never local library',asyn
   await assert.rejects(cloud.pack(local,pair,{...state,periodCycles:[]},'root'))
   await assert.rejects(cloud.unpack(second.bundle,{...pair,id:'wrong'},packet))
 })
-test('independent encrypted backup survives recovery with a fresh device password',async()=>{
+test('independent encrypted backup survives recovery on another device',async()=>{
   const zip=backup.create({data:state,pair,periodCycles:[{id:'cycle'}]})
   const blob=await v.seal(first.bundle.backup,'backup',await zip.arrayBuffer())
   const restored=await ctx.UsAccess.readBackup(blob,second.bundle)
   assert.equal(restored.periodCycles[0].id,'cycle')
   assert.ok(d.equal(restored.data,state))
-  await assert.rejects(ctx.UsAccess.readBackup(blob,(await v.create(v.recovery(),password)).bundle))
+  await assert.rejects(ctx.UsAccess.readBackup(blob,(await v.create(v.recovery())).bundle))
 })
 
 test('Drive HTTP adapter requests only two scopes and commits after verified download',async()=>{
