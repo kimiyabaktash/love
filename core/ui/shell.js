@@ -70,7 +70,7 @@ export function Shell({
   profile,
   tr,
   language,
-  syncKind,driveSession,nextUploadAt,clock,online,syncing,driveError,needsSync,autoUpload,syncWithDrive,setShowSyncLog,showSyncLog,syncLogs,driveStatus,lastSynced,setAutoUpload,storageError,onboardingStep
+  syncKind,driveSession,nextUploadAt,clock,online,syncing,driveError,needsSync,autoUpload,syncWithDrive,loginGoogle,googleReady,setShowSyncLog,showSyncLog,syncLogs,driveStatus,lastSynced,setAutoUpload,storageError,onboardingStep
 }) {
   const [navOpen, setOpen] = ViewState.state(false);
   const [heartTooltip, setHeartTooltip] = ViewState.state('visible');
@@ -294,7 +294,7 @@ const nav = [{
         Dom.element('p',{children:driveStatus}),
         lastSynced&&Dom.element('p',{children:tr('آخرین همگام‌سازی موفق','Last success')+' · '+new Date(lastSynced).toLocaleString(language==='fa'?'fa-IR':'en-CA')}),
         driveError&&Dom.element('p',{className:'error-text',role:'alert',children:driveError}),
-        !driveSession&&Dom.element('button',{type:'button',className:'primary-button',onClick:()=>{setShowSyncLog(false);setSection('settings')},children:tr('رفتن به تنظیمات اتصال','Connection settings')}),
+        !driveSession&&Dom.element('button',{type:'button',className:'primary-button',disabled:syncing||!online,onClick:()=>{setShowSyncLog(false);void loginGoogle()},children:googleReady?tr('ورود با گوگل','Sign in with Google'):tr('آماده‌سازی ورود گوگل','Prepare Google sign-in')}),
         Dom.element('label',{className:'auto-upload-toggle',children:[Dom.element('input',{type:'checkbox',checked:autoUpload,disabled:!driveSession||syncing,onChange:e=>setAutoUpload(e.target.checked)}),tr('آپلود خودکار هر ۷ دقیقه','Auto upload every 7 min')]}),
         Dom.element('div',{className:'onboarding-actions',children:[
           Dom.element('button',{type:'button',className:'primary-button',disabled:syncing||!driveSession,onClick:()=>void syncWithDrive(true,'upload'),children:tr('آپلود همین الان','Upload now')}),
