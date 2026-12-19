@@ -189,7 +189,7 @@ function Screen(props) {
             placeholder: tr('نام آهنگ', 'Song title')
           })]
         }), Dom.element("label", {
-          children: [tr('هنرمند / آهنگساز', 'Artist / Composer'), Dom.element("input", {
+          children: [tr('هنرمند / آهنگساز (اختیاری)', 'Artist / Composer (optional)'), Dom.element("input", {
             value: musicArtist,
             onChange: e => setMusicArtist(e.target.value),
             placeholder: tr('نام هنرمند یا آهنگساز', 'Artist or composer')
@@ -213,7 +213,7 @@ function Screen(props) {
             }, mood))
           })]
         }), Dom.element("label", {
-          children: [tr('خاطرهٔ مشترک ما از این آهنگ', 'Our shared memory of this song'), Dom.element("textarea", {
+          children: [tr('خاطرهٔ مشترک ما از این آهنگ (اختیاری)', 'Our shared memory of this song (optional)'), Dom.element("textarea", {
             value: musicMemory,
             onChange: e => setMusicMemory(e.target.value),
             placeholder: tr('این آهنگ ما را یاد کدام لحظه می‌اندازد؟', 'Which moment does this song remind us of?')
@@ -254,10 +254,13 @@ function Screen(props) {
               children: tr('✅ این لینک مستقیم داخل اپ پخش می‌شود.', '✅ This link plays directly inside the app.')
             });
           })()]
+        }), (!musicTitle.trim() || !!musicLink.trim() && !/^https?:\/\//i.test(musicLink.trim())) && Dom.element("small", {
+          className: "music-link-kind warn",
+          children: !musicTitle.trim() ? tr('برای ذخیره فقط نام آهنگ لازم است.', 'Only the song title is needed to save.') : tr('لینک باید با https:// شروع شود؛ یا لینک را پاک کن و بدون لینک ذخیره کن.', 'The link must start with https://, or clear it and save without a link.')
         }), Dom.element("button", {
           type: "button",
           className: "primary-button",
-          disabled: !musicTitle.trim() || !musicArtist.trim() || !musicMemory.trim() || !!musicLink.trim() && !/^https?:\/\//i.test(musicLink.trim()),
+          disabled: !musicTitle.trim() || !!musicLink.trim() && !/^https?:\/\//i.test(musicLink.trim()),
           onClick: addMusicTrack,
           children: [Dom.element(Plus, {
             size: 16

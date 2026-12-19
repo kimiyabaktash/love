@@ -63,7 +63,8 @@ function useModel(props) {
     }, 60);
   };
   const addMusicTrack = () => {
-    if (!musicTitle.trim() || !musicArtist.trim() || !musicMemory.trim()) return;
+    // Only the song title is required; artist and memory are optional.
+    if (!musicTitle.trim()) return;
     const rawLink = musicLink.trim();
     let safeLink;
     if (rawLink) {
