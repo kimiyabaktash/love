@@ -185,6 +185,48 @@ export function useWorkspace(section, setSection) {
       await syncWithDrive(true,'download')
     }catch(e){setDriveError(e.message);setDriveSession(UsGoogle.active())}
   }
+  const [introVideo,setIntroVideo]=ViewState.state(null)
+  const [videoNotice,setVideoNotice]=ViewState.state('')
+  const [videoSetup,setVideoSetup]=ViewState.state(()=>Boolean(pair)&&!local.pref('intro-video-setup-done'))
+  const videoChecked=ViewState.ref(false)
+  ViewState.watch(()=>{
+    if(!pair||!driveSession||videoChecked.current)return
+    videoChecked.current=true
+    UsIntroVideo.fetchFor(UsGoogle,local.keys,pair).then(found=>{
+      if(found&&found.id!==local.pref('intro-video-seen'))
+        setIntroVideo({id:found.id,url:URL.createObjectURL(found.blob)})
+    }).catch(()=>{videoChecked.current=false})
+  },[driveSession])
+  function finishIntroVideo(){
+    if(introVideo){local.setPref('intro-video-seen',introVideo.id);URL.revokeObjectURL(introVideo.url);setIntroVideo(null)}
+  }
+  async function uploadIntroVideo(file){
+    if(!file)return false
+    if(!UsGoogle.active()){setVideoNotice('اول با گوگل وارد شو تا ویدیو برای شریکت ذخیره شود.');return false}
+    try{
+      setVideoNotice('در حال ذخیره ویدیو…')
+      await UsIntroVideo.upload(UsGoogle,local.keys,pair,file)
+      setVideoNotice('ویدیو ذخیره شد؛ شریکت با ورود بعدی‌اش آن را می‌بیند.')
+      return true
+    }catch(e){setVideoNotice(e.message);return false}
+  }
+  async function removeIntroVideo(){
+    if(!UsGoogle.active()){setVideoNotice('اول با گوگل وارد شو.');return}
+    try{await UsIntroVideo.remove(UsGoogle,local.keys,pair);setVideoNotice('ویدیوی ورود تو حذف شد.')}
+    catch(e){setVideoNotice(e.message)}
+  }
+  function dismissVideoSetup(){local.setPref('intro-video-setup-done','1');setVideoSetup(false)}
+  async function exitDevice(){
+    if(lock.current)return
+    if(!window.confirm('از این دستگاه خارج شوی؟ اطلاعات این مرورگر پاک می‌شود و صندلی نقش تو آزاد می‌شود تا دستگاه بعدی بدون جایگزینی وارد شود.'))return
+    if(!window.confirm('مطمئنی؟ اگر اطلاعات همگام‌نشده داری اول آپلود یا پشتیبان بگیر.'))return
+    try{
+      if(UsGoogle.active()&&pair)await UsCloud.releaseSeat(UsGoogle,local.keys,pair)
+      else if(pair&&!window.confirm('نشست گوگل فعال نیست؛ صندلی آزاد نمی‌شود و دستگاه بعدی باید جایگزینی کند. باز هم خارج شوی؟'))return
+      await local.wipe()
+      location.reload()
+    }catch(e){window.alert('خروج کامل نشد: '+e.message)}
+  }
   async function disconnect(){
     setDriveSession(false)
     try{await UsGoogle.logout()}catch{setDriveError('حذف نشست ذخیره‌شده ممکن نشد. دسترسی را در حساب گوگل لغو کن.');return}
@@ -369,7 +411,7 @@ export function useWorkspace(section, setSection) {
     section,setSection,syncNotice,setSyncNotice,profile,language,changeLanguage,tr,data,setData,setDataRaw:setData,
     sharedTab,setSharedTab,calendarTab,setCalendarTab,loveTab,setLoveTab,moodTab,setMoodTab,
     periodCycles,setPeriodCycles,online,driveSession,googleReady,cacheStatus,lastSynced,syncing,driveStatus,driveError,
-    loginGoogle,disconnect,syncWithDrive,storageError,needsSync,syncKind,autoUpload,setAutoUpload,nextUploadAt,clock,
+    loginGoogle,disconnect,exitDevice,introVideo,finishIntroVideo,videoSetup,uploadIntroVideo,removeIntroVideo,dismissVideoSetup,videoNotice,syncWithDrive,storageError,needsSync,syncKind,autoUpload,setAutoUpload,nextUploadAt,clock,
     showSyncLog,setShowSyncLog,syncLogs,onboardingStep,registerPair,restoreData,exportData,exportPreSync,exportHourly,
     handleVaultImport,handleVaultExport,handleVaultDelete,workDayView,setWorkDayView,openMailbox,setOpenMailbox,vaultUrls,vaultHashUrls,customStickers
   }

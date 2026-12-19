@@ -141,7 +141,16 @@ window.SecureStore=(()=>{
       tx.onabort=()=>reject(tx.error||Error('ذخیرهٔ نشست گوگل ممکن نشد.'))
     })
   }
-  return {driveSession,resume,init,activate,read,write,entries,remove:key=>write(key,undefined),save,flush,assertCurrent,backup,
+  async function wipe(){
+    await flush().catch(()=>{})
+    db?.close()
+    await new Promise((resolve,reject)=>{
+      const req=indexedDB.deleteDatabase(name)
+      req.onsuccess=resolve;req.onerror=()=>reject(req.error);req.onblocked=resolve
+    })
+    try{for(const key of Object.keys(localStorage))if(key.startsWith('us-'))localStorage.removeItem(key)}catch{}
+  }
+  return {driveSession,resume,init,activate,wipe,read,write,entries,remove:key=>write(key,undefined),save,flush,assertCurrent,backup,
     load:()=>read('workspace'),pref:key=>prefs.get(key)??null,setPref,delPref:key=>setPref(key,undefined),
     saveKeys:header=>persist([],header),deviceId:()=>keys.device,get keys(){return keys}}
 })()

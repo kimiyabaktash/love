@@ -4,10 +4,10 @@ import {readFileSync} from 'node:fs'
 import {createContext,runInContext} from 'node:vm'
 const ctx=createContext({crypto,Blob,File,TextEncoder,TextDecoder,Uint8Array,DataView,structuredClone,URL,URLSearchParams,atob,btoa,confirm:()=>true})
 ctx.window=ctx
-for(const name of ['vault','backup','drive','cloud','onboarding','google','access']){
+for(const name of ['vault','backup','drive','cloud','intro-video','onboarding','google','access']){
   runInContext(readFileSync(new URL('../'+name+'.js',import.meta.url),'utf8'),ctx)
 }
-const {UsVault:v,UsCloud:cloud,KimiaBackup:backup,KimiaDrive:d}=ctx
+const {UsVault:v,UsCloud:cloud,UsIntroVideo:intro,KimiaBackup:backup,KimiaDrive:d}=ctx
 const pair={woman:'آوا',man:'سام',id:crypto.randomUUID(),self:'woman'}
 const secret=v.recovery()
 const first=await v.create(secret)
@@ -53,6 +53,15 @@ test('encrypted identity, two different roles, reject third device and changed n
   assert.equal((await cloud.identity(api,partnerReplacement.bundle,null,false,'replace')).self,'man')
   ctx.confirm=()=>true
   assert.equal((await cloud.identity(api,replacement.bundle,null)).self,'woman')
+  await intro.upload(api,replacement.bundle,{...pair,self:'woman'},new File(['fake-video'],'a.mp4',{type:'video/mp4'}))
+  const found=await intro.fetchFor(api,partnerReplacement.bundle,{...pair,self:'man'})
+  assert.equal(await found.blob.text(),'fake-video')
+  assert.equal(await intro.fetchFor(api,replacement.bundle,{...pair,self:'woman'}),null)
+  await intro.remove(api,replacement.bundle,{...pair,self:'woman'})
+  assert.equal(await intro.fetchFor(api,partnerReplacement.bundle,{...pair,self:'man'}),null)
+  await cloud.releaseSeat(api,partnerReplacement.bundle,{...pair,self:'man'})
+  const nextPartner=await v.create(secret)
+  assert.equal((await cloud.identity(api,nextPartner.bundle,null)).self,'man')
 })
 test('two devices restore verified snapshots, stale writes and missing files fail',async()=>{
   const api=fake(),local=makeLocal(first.bundle)

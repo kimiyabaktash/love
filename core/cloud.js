@@ -91,5 +91,14 @@ window.UsCloud=(()=>{
     if(heads(await api.list('snapshot'))?.id!==id)throw Error('ثبت نسخه تأیید نشد. دوباره دریافت کن.')
     return id
   }
-  return {identity,read,publish,pack,unpack,heads}
+  async function releaseSeat(api,keys,pair){
+    const list=await api.list('pair')
+    if(list.length!==1)throw Error('ثبت زوج پیدا نشد.')
+    const source=JSON.parse(dec.decode(await UsVault.open(keys.identity,'pair',await api.download(list[0].id))))
+    const registered=window.validatePair(source)
+    const holders=await seatHolders(api,keys,registered,source)
+    if(holders[pair.self]!==keys.device)throw Error('این دستگاه صاحب این نقش نیست.')
+    await api.create('seat',await UsVault.seal(keys.identity,'seat',enc.encode('')),{role:pair.self})
+  }
+  return {identity,read,publish,pack,unpack,heads,releaseSeat}
 })()

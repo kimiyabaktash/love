@@ -133,7 +133,14 @@ function SettingsTab(props) {
         role: "status",
         children: backupNotice
       })]
-    }), Dom.element("div",{className:"drive-status-panel",children:[
+    }), Dom.element("div",{className:"backup-tools",children:[
+      Dom.element("h4",{children:tr('ویدیوی ورود شریکم','Partner intro video')}),
+      Dom.element("p",{className:"muted",children:tr('ویدیویی بگذار تا شریکت با ورود بعدی‌اش به اپ خودکار و بدون رد کردن ببیندش. ویدیو رمزگذاری‌شده در Drive ذخیره می‌شود.','Set a video your partner watches automatically, with no skip, on next entry. Stored encrypted in Drive.')}),
+      Dom.element("label",{className:"restore-file",children:[tr('گذاشتن یا عوض کردن ویدیو','Set or replace video'),
+        Dom.element("input",{type:"file",accept:"video/*",disabled:syncing,onChange:async e=>{const input=e.target;await props.uploadIntroVideo(input.files?.[0]);input.value=""}})]}),
+      Dom.element("button",{type:"button",className:"soft-button",disabled:syncing,onClick:()=>void props.removeIntroVideo(),children:tr('حذف ویدیوی ورود من','Remove my intro video')}),
+      props.videoNotice&&Dom.element("p",{className:"muted",role:"status",children:props.videoNotice})
+    ]}), Dom.element("div",{className:"drive-status-panel",children:[
       Dom.element("h3",{children:"Google Drive"}),
       Dom.element("p",{children:props.cacheStatus}),
       Dom.element("p",{role:"status",children:driveStatus}),
@@ -141,6 +148,7 @@ function SettingsTab(props) {
       !window.US_GOOGLE_CLIENT_ID&&Dom.element("p",{role:"status",children:tr('مدیر سایت هنوز شناسه گوگل را تنظیم نکرده است. ذخیره آفلاین و پشتیبان محلی فعال‌اند.','Google login is not configured yet. Offline storage and local backup are available.')}),
       !driveSession&&Dom.element("button",{type:"button",className:"primary-button",disabled:syncing||!online||!window.US_GOOGLE_CLIENT_ID,onClick:props.loginGoogle,children:props.googleReady?tr('ورود با گوگل','Sign in with Google'):tr('آماده‌سازی ورود گوگل','Prepare Google sign-in')}),
       driveSession&&Dom.element("button",{type:"button",className:"soft-button",disabled:syncing,onClick:props.disconnect,children:tr('پایان نشست گوگل','End Google session')}),
+      Dom.element("button",{type:"button",className:"soft-button",disabled:syncing,onClick:()=>void props.exitDevice(),children:tr('خروج از این دستگاه','Exit this device')}),
     ]
     }), driveError && Dom.element("p", {
       className: "error-text",
