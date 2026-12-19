@@ -3,11 +3,12 @@
    Tap heart: tiles panel expands above it; tap heart again: collapses. */
 html.theme-shared .app-shell{padding-bottom:calc(134px + env(safe-area-inset-bottom,0px))!important}
 html.theme-shared .app-shell .nav-heart-backdrop{
-  position:fixed;inset:0;z-index:4;border:0;padding:0;cursor:pointer;
+  position:fixed;inset:0;z-index:40;border:0;padding:0;cursor:pointer;
   background:rgba(74,36,86,.16);backdrop-filter:blur(2px);
   -webkit-tap-highlight-color:transparent;
 }
 html.theme-shared .app-shell .bottom-nav.bottom-nav-heartmenu{
+  z-index:41;
   display:flex!important;flex-direction:column;align-items:flex-start;direction:ltr;flex-wrap:nowrap!important;
   overflow:visible!important;max-height:none!important;
   width:min(600px,calc(100% - 12px))!important;
