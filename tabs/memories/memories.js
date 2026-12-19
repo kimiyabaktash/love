@@ -4,7 +4,7 @@ const { Plus, BookHeart, Trash2, Pencil, X, ChevronLeft, ChevronRight, ImagePlus
 const { default: OverflowMenu } = get("components/OverflowMenu")
 const { default: DualDatePicker } = get("components/DualDatePicker")
 const { ALBUM_COVERS, ALBUM_ENDINGS, albumCoverOf } = get("tabs/memories/album-covers")
-const { albumSeasonOf, ALBUM_SEASONS, toFaDigits, ALBUM_MODELS, albumNoteText } = get("app/helpers")
+const { albumSeasonOf, ALBUM_SEASONS, toFaDigits, ALBUM_MODELS, albumNoteText, Time24Select } = get("app/helpers")
 const { useModel } = get("tabs/memories/model")
 function Screen(props) {
   var _data$albumPhotoFrame, _ALBUM_SEASONS$find, _ALBUM_SEASONS$find2, _data$albums, _data$albums5;
@@ -85,6 +85,10 @@ function Screen(props) {
     albumBookTitle
   } = useModel(props);
   const [introOpen, setIntroOpen] = ViewState.state(false);
+  const [introWhen, setIntroWhen] = ViewState.state('next');
+  const [introShowDate, setIntroShowDate] = ViewState.state('');
+  const [introShowTime, setIntroShowTime] = ViewState.state('20:00');
+  const [introDateError, setIntroDateError] = ViewState.state('');
   const fmtIntroDate = value => {
     const d = new Date(value);
     if (Number.isNaN(d.getTime())) return '';
@@ -154,13 +158,15 @@ function Screen(props) {
           ref:node=>{if(node&&node.dataset.started!=='1'){node.dataset.started='1';node.muted=false;node.play().catch(()=>{})}}}),
         Dom.element("button",{type:"button",className:"soft-button",onClick:props.finishReplayVideo,children:tr('بستن فیلم','Close film')})
       ]}),
-Dom.element("form",{className:"intro-video-form",onSubmit:async e=>{e.preventDefault();const form=e.currentTarget;const when=form.elements.when.value;const showAt=when==="scheduled"&&form.elements.showAt.value?new Date(form.elements.showAt.value).toISOString():"";if(await props.uploadIntroVideo(form.elements.video.files?.[0],{showAt}))form.reset()},children:[
+Dom.element("form",{className:"intro-video-form",onSubmit:async e=>{e.preventDefault();const form=e.currentTarget;if(introWhen==="scheduled"&&!introShowDate){setIntroDateError(tr('تاریخ نمایش را انتخاب کن.','Pick the show date.'));return}setIntroDateError('');const showAt=introWhen==="scheduled"?new Date(introShowDate+"T"+(introShowTime||"20:00")).toISOString():"";if(await props.uploadIntroVideo(form.elements.video.files?.[0],{showAt})){form.reset();setIntroWhen('next');setIntroShowDate('')}},children:[
         Dom.element("label",{children:[tr('فیلم','Video'),Dom.element("input",{type:"file",name:"video",accept:"video/*",required:true})]}),
-        Dom.element("label",{children:[tr('کی نمایش داده شود؟','When to show?'),Dom.element("select",{name:"when",children:[
+        Dom.element("label",{children:[tr('کی نمایش داده شود؟','When to show?'),Dom.element("select",{name:"when",value:introWhen,onChange:e=>setIntroWhen(e.target.value),children:[
           Dom.element("option",{value:"next",children:tr('ورود بعدی شریکم','Partner next entry')}),
           Dom.element("option",{value:"scheduled",children:tr('تاریخ و ساعت مشخص','Specific date and time')})
         ]})]}),
-        Dom.element("label",{children:[tr('تاریخ و ساعت نمایش','Show date and time'),Dom.element("input",{type:"datetime-local",name:"showAt"})]}),
+        introWhen==="scheduled"&&Dom.element(DualDatePicker,{label:tr('تاریخ نمایش','Show date'),value:introShowDate,onChange:setIntroShowDate,profile:profile,language:language,accent:"pink"}),
+        introWhen==="scheduled"&&Dom.element("label",{children:[tr('ساعت نمایش','Show time'),Dom.element(Time24Select,{value:introShowTime,onChange:setIntroShowTime,language:language,label:tr('ساعت نمایش','Show time')})]}),
+        introDateError&&Dom.element("p",{className:"muted",role:"alert",children:introDateError}),
         Dom.element("button",{type:"submit",className:"primary-button",children:tr('ذخیره فیلم','Save video')})
       ]}),
             Dom.element("button",{type:"button",className:"soft-button",onClick:()=>void props.removeIntroVideo(),children:tr('لغو فیلم‌های دیده‌نشده‌ی من','Cancel my unseen videos')}),
