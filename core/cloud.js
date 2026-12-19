@@ -97,7 +97,9 @@ window.UsCloud=(()=>{
     const source=JSON.parse(dec.decode(await UsVault.open(keys.identity,'pair',await api.download(list[0].id))))
     const registered=window.validatePair(source)
     const holders=await seatHolders(api,keys,registered,source)
-    if(holders[pair.self]!==keys.device)throw Error('این دستگاه صاحب این نقش نیست.')
+    // Already released or replaced by another device: nothing to free,
+    // and exiting must not disturb the current holder's seat.
+    if(holders[pair.self]!==keys.device)return
     await api.create('seat',await UsVault.seal(keys.identity,'seat',enc.encode('')),{role:pair.self})
   }
   return {identity,read,publish,pack,unpack,heads,releaseSeat}

@@ -74,6 +74,10 @@ test('encrypted identity, two different roles, reject third device and changed n
   await cloud.releaseSeat(api,partnerReplacement.bundle,{...pair,self:'man'})
   const nextPartner=await v.create(secret)
   assert.equal((await cloud.identity(api,nextPartner.bundle,null)).self,'man')
+  // Exiting again from the old, no-longer-owner device is quiet and
+  // does not free the new holder's seat.
+  await cloud.releaseSeat(api,partnerReplacement.bundle,{...pair,self:'man'})
+  assert.equal((await cloud.identity(api,nextPartner.bundle,null)).self,'man')
 })
 test('two devices restore verified snapshots, stale writes and missing files fail',async()=>{
   const api=fake(),local=makeLocal(first.bundle)
