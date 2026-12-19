@@ -313,7 +313,7 @@ function useWorkspace(section, setSection) {
     if(!pair||!UsGoogle.active()||videoChecking.current)return
     videoChecking.current=true
     try{
-      const seen=new Set(seenVideoIds())
+      const seen=new Set([...seenVideoIds(),...await UsIntroVideo.seenIds(UsGoogle,pair).catch(()=>[])])
       // Every intro film plays exactly once for the partner, even ones
       // saved with the old repeat-every-entry option.
       const files=(await UsIntroVideo.queue(UsGoogle,pair)).filter(f=>!seen.has(f.id))
@@ -333,9 +333,12 @@ function useWorkspace(section, setSection) {
   },[driveSession])
   // Seen is recorded the moment playback starts, so closing or reloading
   // mid-film never makes it play again on the next entry.
+  const markedSeen=ViewState.ref(new Set())
   function startIntroVideo(){
-    if(!introVideo)return
+    if(!introVideo||markedSeen.current.has(introVideo.id))return
+    markedSeen.current.add(introVideo.id)
     local.setPref('intro-video-seen-ids',JSON.stringify([...new Set([...seenVideoIds(),introVideo.id])]))
+    if(UsGoogle.active())UsIntroVideo.markSeen(UsGoogle,local.keys,pair,introVideo.id).catch(()=>{})
   }
   function finishIntroVideo(){
     if(!introVideo)return
