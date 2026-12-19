@@ -1,5 +1,7 @@
 # ما دو نفر
 
+**سایت زنده:** https://kimiyabaktash.github.io/love/
+
 برای اجرا [index.html](index.html) را باز کنید یا در ویندوز روی Run-Kimia.bat دوبار کلیک کنید.
 
 | کار | مسیر |

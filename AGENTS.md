@@ -53,6 +53,7 @@
 ## Versioning (mandatory)
 - The application release version must always use exactly four numeric components: `MAJOR.MINOR.PATCH.BUILD` (for example, `1.0.1.0`). Never use a three-part or two-part app version.
 - For every release, update `appVersion` in `package.json`, the version in `README.md`, and `docs/VERSIONING.md` release history together.
+- لینک سایت زنده (https://kimiyabaktash.github.io/love/) همیشه همان اول `README.md`، زیر عنوان، بماند و حذف یا جابه‌جا نشود.
 - Keep `package.json`'s standard npm `version` field valid SemVer with three components (for example, `1.0.1`); npm does not accept the four-part app version there. The four-part app version is authoritative for the product.
 - Increment only the component appropriate to the change and reset all components to its right to zero. Keep all four components numeric.
 
