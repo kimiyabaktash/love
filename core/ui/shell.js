@@ -70,7 +70,7 @@ export function Shell({
   profile,
   tr,
   language,
-  syncKind,driveSession,nextUploadAt,clock,online,syncing,driveError,needsSync,autoUpload,syncWithDrive,loginGoogle,googleReady,introVideo,finishIntroVideo,replayVideo,finishReplayVideo,videoSetup,uploadIntroVideo,dismissVideoSetup,videoNotice,setShowSyncLog,showSyncLog,syncLogs,driveStatus,lastSynced,setAutoUpload,storageError,onboardingStep
+  syncKind,driveSession,nextUploadAt,clock,online,syncing,driveError,needsSync,autoUpload,syncWithDrive,loginGoogle,googleReady,introVideo,finishIntroVideo,replayVideo,finishReplayVideo,videoNotice,setShowSyncLog,showSyncLog,syncLogs,driveStatus,lastSynced,setAutoUpload,storageError,onboardingStep
 }) {
   const [navOpen, setOpen] = ViewState.state(false);
   const [heartTooltip, setHeartTooltip] = ViewState.state('visible');
@@ -296,17 +296,7 @@ const nav = [{
         Dom.element('video',{key:replayVideo.id,className:'intro-video-player',src:replayVideo.url,autoPlay:true,playsInline:true,controls:true,
           ref:node=>{if(node&&node.dataset.started!=='1'){node.dataset.started='1';node.play().catch(()=>{node.muted=true;node.play().catch(()=>{})})}}}),
         Dom.element('button',{type:'button',className:'intro-video-sound',onClick:finishReplayVideo,children:tr('بستن','Close')})
-      ]}), videoSetup && !introVideo && Dom.element('div',{className:'profile-welcome-overlay',children:Dom.element('section',{
-      className:'profile-welcome-modal',role:'dialog','aria-modal':'true','aria-label':tr('ویدیوی ورود شریکم','Partner intro video'),
-      children:[
-        Dom.element('h2',{children:tr('ویدیوی ورود شریکم','Partner intro video')}),
-        Dom.element('p',{children:tr('یک ویدیو بگذار تا شریکت وقتی وارد اپ شد خودکار ببیندش. هر وقت خواستی از تنظیمات عوضش کن.','Set a video your partner sees automatically on entry. Change it anytime in settings.')}),
-        videoNotice&&Dom.element('p',{role:'status',children:videoNotice}),
-        Dom.element('label',{className:'restore-file',children:[tr('انتخاب ویدیو','Choose video'),
-          Dom.element('input',{type:'file',accept:'video/*',onChange:async e=>{const input=e.target;if(await uploadIntroVideo(input.files?.[0]))dismissVideoSetup();input.value=''}})]}),
-        Dom.element('button',{type:'button',className:'soft-button',onClick:dismissVideoSetup,children:tr('بعداً از تنظیمات','Later in settings')})
-      ]
-    })}), showSyncLog && Dom.element('div',{className:'profile-welcome-overlay',children:Dom.element('section',{
+      ]}), showSyncLog && Dom.element('div',{className:'profile-welcome-overlay',children:Dom.element('section',{
       className:'profile-welcome-modal sync-log-modal',role:'dialog','aria-modal':'true','aria-label':tr('همگام‌سازی','Sync'),
       children:[
         Dom.element('h2',{children:tr('همگام‌سازی با Google Drive','Google Drive sync')}),

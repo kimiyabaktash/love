@@ -1,4 +1,4 @@
-const version="6c45c8a66d5dddfb7298"
+const version="ed639cb6cf76c0137f5a"
 const base=self.registration.scope
 self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()))
 self.addEventListener('message',event=>{

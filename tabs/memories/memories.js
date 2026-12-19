@@ -104,10 +104,24 @@ function Screen(props) {
       (props.introAlbum||[]).length?(props.introAlbum||[]).map(item=>Dom.element("div",{className:"entry",key:item.id,children:[
         Dom.element("div",{children:[
           Dom.element("strong",{children:(item.from==='woman'?(globalThis.Couple?.woman||tr('زن','Woman')):(globalThis.Couple?.man||tr('مرد','Man')))+' '+tr('برای','for')+' '+(item.from==='woman'?(globalThis.Couple?.man||tr('مرد','Man')):(globalThis.Couple?.woman||tr('زن','Woman')))}),
-          Dom.element("small",{children:item.createdTime?new Date(item.createdTime).toLocaleString(language==='fa'?'fa-IR':'en-CA'):''})
+          Dom.element("small",{children:(item.createdTime?new Date(item.createdTime).toLocaleString(language==='fa'?'fa-IR':'en-CA'):'')+(item.showAt&&Date.parse(item.showAt)>Date.now()?' · '+tr('نمایش در','Shows')+' '+new Date(item.showAt).toLocaleString(language==='fa'?'fa-IR':'en-CA'):'')})
         ]}),
         Dom.element("button",{type:"button",className:"soft-button",onClick:()=>void props.playAlbumVideo(item),children:tr('پخش','Play')})
       ]})):Dom.element("p",{className:"muted",children:tr('هنوز فیلمی گذاشته نشده است. از تنظیمات، بخش ویدیوی ورود شریکم، فیلم بگذار.','No video yet. Set one in settings.')}),
+Dom.element("form",{className:"intro-video-form",onSubmit:async e=>{e.preventDefault();const form=e.currentTarget;const when=form.elements.when.value;const showAt=when==="scheduled"&&form.elements.showAt.value?new Date(form.elements.showAt.value).toISOString():"";if(await props.uploadIntroVideo(form.elements.video.files?.[0],{showAt,repeat:form.elements.repeat.value}))form.reset()},children:[
+        Dom.element("label",{children:[tr('فیلم','Video'),Dom.element("input",{type:"file",name:"video",accept:"video/*",required:true})]}),
+        Dom.element("label",{children:[tr('کی نمایش داده شود؟','When to show?'),Dom.element("select",{name:"when",children:[
+          Dom.element("option",{value:"next",children:tr('ورود بعدی شریکم','Partner next entry')}),
+          Dom.element("option",{value:"scheduled",children:tr('تاریخ و ساعت مشخص','Specific date and time')})
+        ]})]}),
+        Dom.element("label",{children:[tr('تاریخ و ساعت نمایش','Show date and time'),Dom.element("input",{type:"datetime-local",name:"showAt"})]}),
+        Dom.element("label",{children:[tr('چطور نمایش داده شود؟','How to show?'),Dom.element("select",{name:"repeat",children:[
+          Dom.element("option",{value:"once",children:tr('یک بار، تمام‌صفحه و بدون رد کردن','Once, fullscreen, no skip')}),
+          Dom.element("option",{value:"every",children:tr('هر ورود، تمام‌صفحه و بدون رد کردن','Every entry, fullscreen, no skip')})
+        ]})]}),
+        Dom.element("button",{type:"submit",className:"primary-button",children:tr('ذخیره فیلم','Save video')})
+      ]}),
+            Dom.element("button",{type:"button",className:"soft-button",onClick:()=>void props.removeIntroVideo(),children:tr('لغو فیلم‌های دیده‌نشده‌ی من','Cancel my unseen videos')}),
       props.videoNotice&&Dom.element("p",{className:"muted",role:"status",children:props.videoNotice})
     ]}), Dom.element("div", {
       className: "album-search",

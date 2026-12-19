@@ -272,8 +272,8 @@ function useWorkspace(section, setSection) {
   const [replayVideo,setReplayVideo]=ViewState.state(null)
   const [introAlbum,setIntroAlbum]=ViewState.state([])
   const [videoNotice,setVideoNotice]=ViewState.state('')
-  const [videoSetup,setVideoSetup]=ViewState.state(()=>Boolean(pair)&&!local.pref('intro-video-setup-done'))
   const videoChecking=ViewState.ref(false)
+  const sessionShown=ViewState.ref(new Set())
   const seenVideoIds=()=>{
     try{const ids=JSON.parse(local.pref('intro-video-seen-ids')||'[]');if(Array.isArray(ids))return ids}catch{}
     const legacy=local.pref('intro-video-seen');return legacy?[legacy]:[]
@@ -282,9 +282,9 @@ function useWorkspace(section, setSection) {
     if(!pair||!UsGoogle.active()||videoChecking.current)return
     videoChecking.current=true
     try{
-      setIntroAlbum(await UsIntroVideo.album(UsGoogle))
+      setIntroAlbum(await UsIntroVideo.album(UsGoogle,pair))
       const seen=new Set(seenVideoIds())
-      const files=(await UsIntroVideo.queue(UsGoogle,pair)).filter(f=>!seen.has(f.id))
+      const files=(await UsIntroVideo.queue(UsGoogle,pair)).filter(f=>f.appProperties?.repeat==='every'?!sessionShown.current.has(f.id):!seen.has(f.id))
       for(const file of files){
         const found=await UsIntroVideo.fetchOne(UsGoogle,local.keys,file)
         setIntroQueue(old=>old.some(v=>v.id===found.id)?old:[...old,{id:found.id,url:URL.createObjectURL(found.blob)}])
@@ -300,6 +300,7 @@ function useWorkspace(section, setSection) {
   },[driveSession])
   function finishIntroVideo(){
     if(!introVideo)return
+    sessionShown.current.add(introVideo.id)
     local.setPref('intro-video-seen-ids',JSON.stringify([...new Set([...seenVideoIds(),introVideo.id])]))
     URL.revokeObjectURL(introVideo.url)
     setIntroQueue(old=>old.slice(1))
@@ -314,13 +315,13 @@ function useWorkspace(section, setSection) {
   function finishReplayVideo(){
     if(replayVideo){URL.revokeObjectURL(replayVideo.url);setReplayVideo(null)}
   }
-  async function uploadIntroVideo(file){
+  async function uploadIntroVideo(file,options={}){
     if(!file)return false
     if(!UsGoogle.active()){setVideoNotice('اول با گوگل وارد شو تا ویدیو برای شریکت ذخیره شود.');return false}
     try{
       setVideoNotice('در حال ذخیره ویدیو…')
-      await UsIntroVideo.upload(UsGoogle,local.keys,pair,file)
-      setVideoNotice('ویدیو در آلبوم ذخیره شد؛ شریکت با ورودش آن را می‌بیند.');checkIntroVideos()
+      await UsIntroVideo.upload(UsGoogle,local.keys,pair,file,options)
+      setVideoNotice(options.showAt?'فیلم زمان‌بندی شد؛ تا وقتش نرسد طرف مقابل آن را نمی‌بیند.':'فیلم در آلبوم ذخیره شد؛ شریکت با ورودش آن را می‌بیند.');checkIntroVideos()
       return true
     }catch(e){setVideoNotice(e.message);return false}
   }
@@ -329,7 +330,6 @@ function useWorkspace(section, setSection) {
     try{await UsIntroVideo.remove(UsGoogle,local.keys,pair);setVideoNotice('ویدیوهای دیده‌نشده‌ی تو لغو شدند؛ نسخه‌ی آلبوم می‌ماند.')}
     catch(e){setVideoNotice(e.message)}
   }
-  function dismissVideoSetup(){local.setPref('intro-video-setup-done','1');setVideoSetup(false)}
   async function exitDevice(){
     if(lock.current)return
     if(!window.confirm('از این دستگاه خارج شوی؟ اطلاعات این مرورگر پاک می‌شود و صندلی نقش تو آزاد می‌شود تا دستگاه بعدی بدون جایگزینی وارد شود.'))return
@@ -525,7 +525,7 @@ function useWorkspace(section, setSection) {
     section,setSection,syncNotice,setSyncNotice,profile,language,changeLanguage,tr,data,setData,setDataRaw:setData,
     sharedTab,setSharedTab,calendarTab,setCalendarTab,loveTab,setLoveTab,moodTab,setMoodTab,
     periodCycles,setPeriodCycles,online,driveSession,googleReady,cacheStatus,lastSynced,syncing,driveStatus,driveError,
-    loginGoogle,disconnect,exitDevice,introVideo,finishIntroVideo,replayVideo,finishReplayVideo,introAlbum,playAlbumVideo,videoSetup,uploadIntroVideo,removeIntroVideo,dismissVideoSetup,videoNotice,syncWithDrive,storageError,needsSync,syncKind,autoUpload,setAutoUpload,nextUploadAt,clock,
+    loginGoogle,disconnect,exitDevice,introVideo,finishIntroVideo,replayVideo,finishReplayVideo,introAlbum,playAlbumVideo,uploadIntroVideo,removeIntroVideo,videoNotice,syncWithDrive,storageError,needsSync,syncKind,autoUpload,setAutoUpload,nextUploadAt,clock,
     showSyncLog,setShowSyncLog,syncLogs,onboardingStep,registerPair,restoreData,exportData,exportPreSync,exportHourly,
     handleVaultImport,handleVaultExport,handleVaultDelete,workDayView,setWorkDayView,openMailbox,setOpenMailbox,vaultUrls,vaultHashUrls,customStickers
   }
@@ -3691,7 +3691,7 @@ function Shell({
   profile,
   tr,
   language,
-  syncKind,driveSession,nextUploadAt,clock,online,syncing,driveError,needsSync,autoUpload,syncWithDrive,loginGoogle,googleReady,introVideo,finishIntroVideo,replayVideo,finishReplayVideo,videoSetup,uploadIntroVideo,dismissVideoSetup,videoNotice,setShowSyncLog,showSyncLog,syncLogs,driveStatus,lastSynced,setAutoUpload,storageError,onboardingStep
+  syncKind,driveSession,nextUploadAt,clock,online,syncing,driveError,needsSync,autoUpload,syncWithDrive,loginGoogle,googleReady,introVideo,finishIntroVideo,replayVideo,finishReplayVideo,videoNotice,setShowSyncLog,showSyncLog,syncLogs,driveStatus,lastSynced,setAutoUpload,storageError,onboardingStep
 }) {
   const [navOpen, setOpen] = ViewState.state(false);
   const [heartTooltip, setHeartTooltip] = ViewState.state('visible');
@@ -3917,17 +3917,7 @@ const nav = [{
         Dom.element('video',{key:replayVideo.id,className:'intro-video-player',src:replayVideo.url,autoPlay:true,playsInline:true,controls:true,
           ref:node=>{if(node&&node.dataset.started!=='1'){node.dataset.started='1';node.play().catch(()=>{node.muted=true;node.play().catch(()=>{})})}}}),
         Dom.element('button',{type:'button',className:'intro-video-sound',onClick:finishReplayVideo,children:tr('بستن','Close')})
-      ]}), videoSetup && !introVideo && Dom.element('div',{className:'profile-welcome-overlay',children:Dom.element('section',{
-      className:'profile-welcome-modal',role:'dialog','aria-modal':'true','aria-label':tr('ویدیوی ورود شریکم','Partner intro video'),
-      children:[
-        Dom.element('h2',{children:tr('ویدیوی ورود شریکم','Partner intro video')}),
-        Dom.element('p',{children:tr('یک ویدیو بگذار تا شریکت وقتی وارد اپ شد خودکار ببیندش. هر وقت خواستی از تنظیمات عوضش کن.','Set a video your partner sees automatically on entry. Change it anytime in settings.')}),
-        videoNotice&&Dom.element('p',{role:'status',children:videoNotice}),
-        Dom.element('label',{className:'restore-file',children:[tr('انتخاب ویدیو','Choose video'),
-          Dom.element('input',{type:'file',accept:'video/*',onChange:async e=>{const input=e.target;if(await uploadIntroVideo(input.files?.[0]))dismissVideoSetup();input.value=''}})]}),
-        Dom.element('button',{type:'button',className:'soft-button',onClick:dismissVideoSetup,children:tr('بعداً از تنظیمات','Later in settings')})
-      ]
-    })}), showSyncLog && Dom.element('div',{className:'profile-welcome-overlay',children:Dom.element('section',{
+      ]}), showSyncLog && Dom.element('div',{className:'profile-welcome-overlay',children:Dom.element('section',{
       className:'profile-welcome-modal sync-log-modal',role:'dialog','aria-modal':'true','aria-label':tr('همگام‌سازی','Sync'),
       children:[
         Dom.element('h2',{children:tr('همگام‌سازی با Google Drive','Google Drive sync')}),
