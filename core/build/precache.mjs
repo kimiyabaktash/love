@@ -18,7 +18,7 @@ function generate(base,dirs){
   for(const path of files)hash.update(path).update(readFileSync(join(base,path)))
   const source=readFileSync(join(root,'core/build/worker.txt'),'utf8')
   hash.update(source)
-  writeFileSync(join(base,'sw.js'),'const version="'+hash.digest('hex').slice(0,20)+'"\nconst assets='+JSON.stringify(files,null,1)+'\n'+source)
+  writeFileSync(join(base,'sw.js'),'const version="'+hash.digest('hex').slice(0,20)+'"\n'+source)
 }
 generate(root,['core','tabs'])
 const dist=join(root,'dist-netlify')
