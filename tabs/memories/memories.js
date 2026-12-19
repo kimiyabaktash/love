@@ -110,7 +110,7 @@ function Screen(props) {
       ]})):Dom.element("p",{className:"muted",children:tr('هنوز فیلمی گذاشته نشده است؛ از همین بخش برای شریکت فیلم بگذار.','No video yet; set one for your partner here.')}),
       props.replayVideo&&Dom.element("div",{className:"intro-video-replay",children:[
         Dom.element("video",{key:props.replayVideo.id,className:"intro-video-replay-player",src:props.replayVideo.url,autoPlay:true,playsInline:true,controls:true,preload:"metadata",
-          ref:node=>{if(node&&node.dataset.started!=='1'){node.dataset.started='1';node.play().catch(()=>{node.muted=true;node.play().catch(()=>{})})}}}),
+          ref:node=>{if(node&&node.dataset.started!=='1'){node.dataset.started='1';node.muted=false;node.play().catch(()=>{})}}}),
         Dom.element("button",{type:"button",className:"soft-button",onClick:props.finishReplayVideo,children:tr('بستن فیلم','Close film')})
       ]}),
 Dom.element("form",{className:"intro-video-form",onSubmit:async e=>{e.preventDefault();const form=e.currentTarget;const when=form.elements.when.value;const showAt=when==="scheduled"&&form.elements.showAt.value?new Date(form.elements.showAt.value).toISOString():"";if(await props.uploadIntroVideo(form.elements.video.files?.[0],{showAt}))form.reset()},children:[

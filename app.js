@@ -12,14 +12,20 @@ let navigation = 0
 // are not rendered at all: a film loading page stands in their place.
 function IntroGate(props) {
   const {introVideo,startIntroVideo,finishIntroVideo,tr} = props
+  const [needsTap,setNeedsTap] = ViewState.state(false)
   if(!introVideo)return Dom.element('div',{className:'intro-video-loading',role:'status','aria-label':tr('در حال آماده‌سازی فیلم','Preparing the film'),children:[
     Dom.element('div',{className:'intro-video-spinner','aria-hidden':'true'}),
     Dom.element('p',{children:tr('در حال آماده‌سازی فیلم…','Preparing the film…')})
   ]})
   return Dom.element('div',{className:'intro-video-overlay',role:'dialog','aria-modal':'true','aria-label':tr('ویدیوی ورود','Intro video'),children:[
     Dom.element('video',{key:introVideo.id,className:'intro-video-player',src:introVideo.url,autoPlay:true,playsInline:true,controls:false,
-      ref:node=>{if(node&&node.dataset.started!=='1'){node.dataset.started='1';node.play().catch(()=>{node.muted=true;node.play().catch(()=>{})})}},
-      onPlaying:startIntroVideo,onEnded:finishIntroVideo,onError:finishIntroVideo})
+      // Never fall back to muted playback: browsers only allow sound after
+      // a tap, so a blocked autoplay waits for one tap instead.
+      ref:node=>{if(node&&node.dataset.started!=='1'){node.dataset.started='1';node.muted=false;node.play().catch(()=>setNeedsTap(true))}},
+      onPlaying:startIntroVideo,onEnded:finishIntroVideo,onError:finishIntroVideo}),
+    needsTap&&Dom.element('button',{type:'button',className:'intro-video-start',
+      onClick:()=>{const v=document.querySelector('.intro-video-player');if(v){v.muted=false;v.play().then(()=>setNeedsTap(false)).catch(()=>{})}},
+      children:tr('پخش فیلم','Play the film')})
   ]})
 }
 
