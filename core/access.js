@@ -136,7 +136,7 @@ window.UsAccess=(()=>{
               result=await UsVault.create(code,device)
             }
             if(mode==='join'){
-              const pair=await UsCloud.identity(UsGoogle,result.bundle,null)
+              const pair=await UsCloud.identity(UsGoogle,result.bundle,null,false,true)
               if(!pair)throw Error('دستگاه اول باید ابتدا اطلاعات را به Drive بفرستد.')
               const packet=await UsCloud.read(UsGoogle,result.bundle,pair)
               rows.push(['locked-pair',pair],['cloud-linked',true])

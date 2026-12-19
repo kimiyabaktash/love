@@ -8,7 +8,16 @@ window.UsCloud=(()=>{
     if(files.length&&tips.length!==1)throw Error('نسخه‌های هم‌زمان در Drive وجود دارند. هر دو نسخه حفظ شد. قبل از ادامه پشتیبان بگیر.')
     return tips[0]
   }
-  async function identity(api,keys,pair,allowCreate=false){
+  async function seatHolders(api,keys,registered,source){
+    const holders={[registered.self]:source.first}
+    const seats=(await api.list('seat')).slice().sort((a,b)=>String(a.createdTime||'').localeCompare(String(b.createdTime||'')))
+    for(const seat of seats){
+      const seatRole=['woman','man'].includes(seat.appProperties?.role)?seat.appProperties.role:role(registered.self)
+      holders[seatRole]=dec.decode(await UsVault.open(keys.identity,'seat',await api.download(seat.id)))
+    }
+    return holders
+  }
+  async function identity(api,keys,pair,allowCreate=false,allowReclaim=false){
     const list=await api.list('pair')
     if(list.length>1)throw Error('چند ثبت هم‌زمان پیدا شد. عملیات متوقف شد.')
     if(!list.length){
@@ -20,20 +29,31 @@ window.UsCloud=(()=>{
     }
     const source=JSON.parse(dec.decode(await UsVault.open(keys.identity,'pair',await api.download(list[0].id))))
     const registered=window.validatePair(source)
-    const first=keys.device===source.first
-    const result={...registered,self:first?registered.self:role(registered.self)}
-    if(pair&&!KimiaDrive.equal(pair,result))throw Error('حساب یا نقش دستگاه با ثبت قبلی یکسان نیست.')
-    if(!first){
-      const seats=await api.list('seat')
-      if(!seats.length){
-        if(!window.confirm('ثبت این دستگاه برای '+result[result.self]+'؟'))throw Error('اتصال لغو شد.')
-        await api.create('seat',await UsVault.seal(keys.identity,'seat',enc.encode(keys.device)))
-        return identity(api,keys,result)
-      }
-      if(seats.length!==1||dec.decode(await UsVault.open(keys.identity,'seat',await api.download(seats[0].id)))!==keys.device)
-        throw Error('ظرفیت دو دستگاه پر است. برای بازیابی از فایل پشتیبان استفاده کن.')
+    const holders=await seatHolders(api,keys,registered,source)
+    const mine=['woman','man'].find(seatRole=>holders[seatRole]===keys.device)
+    if(mine){
+      const result={...registered,self:mine}
+      if(pair&&!KimiaDrive.equal(pair,result))throw Error('حساب یا نقش دستگاه با ثبت قبلی یکسان نیست.')
+      return result
     }
-    return result
+    if(pair)throw Error('این دستگاه دیگر صاحب این نقش نیست. برای جایگزینی، از ورود دستگاه دوم با کلید بازیابی استفاده کن.')
+    const claim=async seatRole=>{
+      await api.create('seat',await UsVault.seal(keys.identity,'seat',enc.encode(keys.device)),{role:seatRole})
+      return identity(api,keys,null)
+    }
+    const partner=role(registered.self)
+    if(!holders[partner]){
+      if(window.confirm('ثبت این دستگاه برای '+registered[partner]+'؟'))return claim(partner)
+      if(!allowReclaim)throw Error('اتصال لغو شد.')
+    }
+    if(allowReclaim){
+      for(const seatRole of [registered.self,partner]){
+        if(window.confirm('این دستگاه جایگزین دستگاه '+registered[seatRole]+' شود؟ دستگاه قبلی دیگر همگام نمی‌شود.'))
+          return claim(seatRole)
+      }
+      throw Error('اتصال لغو شد.')
+    }
+    throw Error('ظرفیت دو دستگاه پر است. برای جایگزینی دستگاه، با کلید بازیابی وارد شو و تأیید کن.')
   }
   async function pack(local,pair,data,parent){
     KimiaDrive.validate(data)

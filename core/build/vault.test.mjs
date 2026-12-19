@@ -44,6 +44,15 @@ test('encrypted identity, two different roles, reject third device and changed n
   await assert.rejects(cloud.identity(api,{...second.bundle,device:'third'},null))
   await assert.rejects(cloud.identity(api,first.bundle,{...pair,man:'X'}))
   assert.equal(api.records.length,2)
+  const replacement=await v.create(secret)
+  assert.equal((await cloud.identity(api,replacement.bundle,null,false,true)).self,'woman')
+  await assert.rejects(cloud.identity(api,first.bundle,pair))
+  const answers=[false,true]
+  ctx.confirm=()=>answers.shift()
+  const partnerReplacement=await v.create(secret)
+  assert.equal((await cloud.identity(api,partnerReplacement.bundle,null,false,true)).self,'man')
+  ctx.confirm=()=>true
+  assert.equal((await cloud.identity(api,replacement.bundle,null)).self,'woman')
 })
 test('two devices restore verified snapshots, stale writes and missing files fail',async()=>{
   const api=fake(),local=makeLocal(first.bundle)
