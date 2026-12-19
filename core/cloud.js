@@ -17,7 +17,7 @@ window.UsCloud=(()=>{
     }
     return holders
   }
-  async function identity(api,keys,pair,allowCreate=false,allowReclaim=false){
+  async function identity(api,keys,pair,allowCreate=false,entryMode='join'){
     const list=await api.list('pair')
     if(list.length>1)throw Error('چند ثبت هم‌زمان پیدا شد. عملیات متوقف شد.')
     if(!list.length){
@@ -36,24 +36,25 @@ window.UsCloud=(()=>{
       if(pair&&!KimiaDrive.equal(pair,result))throw Error('حساب یا نقش دستگاه با ثبت قبلی یکسان نیست.')
       return result
     }
-    if(pair)throw Error('این دستگاه دیگر صاحب این نقش نیست. برای جایگزینی، از ورود دستگاه دوم با کلید بازیابی استفاده کن.')
+    if(pair)throw Error('این دستگاه دیگر صاحب این نقش نیست. برای جایگزینی، هنگام ورود گزینه جایگزینی دستگاه قبلی را انتخاب کن.')
     const claim=async seatRole=>{
       await api.create('seat',await UsVault.seal(keys.identity,'seat',enc.encode(keys.device)),{role:seatRole})
       return identity(api,keys,null)
     }
     const partner=role(registered.self)
-    if(!holders[partner]){
-      if(window.confirm('ثبت این دستگاه برای '+registered[partner]+'؟'))return claim(partner)
-      if(!allowReclaim)throw Error('اتصال لغو شد.')
-    }
-    if(allowReclaim){
-      for(const seatRole of [registered.self,partner]){
+    if(entryMode==='replace'){
+      const occupied=[registered.self,partner].filter(seatRole=>holders[seatRole])
+      for(const seatRole of occupied){
         if(window.confirm('این دستگاه جایگزین دستگاه '+registered[seatRole]+' شود؟ دستگاه قبلی دیگر همگام نمی‌شود.'))
           return claim(seatRole)
       }
       throw Error('اتصال لغو شد.')
     }
-    throw Error('ظرفیت دو دستگاه پر است. برای جایگزینی دستگاه، با کلید بازیابی وارد شو و تأیید کن.')
+    if(!holders[partner]){
+      if(window.confirm('ثبت این دستگاه برای '+registered[partner]+'؟'))return claim(partner)
+      throw Error('اتصال لغو شد.')
+    }
+    throw Error('ظرفیت دو دستگاه پر است. برای جایگزینی دستگاه، هنگام ورود گزینه جایگزینی دستگاه قبلی را انتخاب کن.')
   }
   async function pack(local,pair,data,parent){
     KimiaDrive.validate(data)

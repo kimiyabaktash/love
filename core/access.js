@@ -82,6 +82,7 @@ window.UsAccess=(()=>{
       <div data-part="key"><p>کلید بازیابی را جدا از گوشی و Drive نگه دار و فقط با شریکت در میان بگذار. بدون آن بازیابی روی دستگاه جدید ممکن نیست.</p>
       <code dir="ltr"></code></div>
       <label data-part="code">کلید بازیابی ۶۴ رقمی<input name="code" dir="ltr" autocomplete="off" spellcheck="false"></label>
+      <p data-part="replace">با همان حساب گوگل و کلید بازیابی وارد شو؛ بعد تأیید می‌کنی جای دستگاه کدام‌تان می‌نشینی. دستگاه قبلی دیگر همگام نمی‌شود.</p>
       <label data-part="legacy">کلید اسکریپت قبلی برای دریافت یک‌باره از Drive، اختیاری<input name="old" type="password" autocomplete="off"></label>
       <label data-part="file">فایل پشتیبان خصوصی<input name="backup" type="file" accept=".usbackup"></label>
       <small>این مرورگر بدون رمز وارد می‌شود. فقط از دستگاه شخصی استفاده کن.</small>
@@ -90,15 +91,15 @@ window.UsAccess=(()=>{
       <a href="./privacy.html" target="_blank" rel="noopener">حریم خصوصی</a><small data-cache></small>`
     const fields=form.elements,button=form.querySelector('button'),status=form.querySelector('[data-status]')
     const options=header?[['recover','باز کردن با کلید بازیابی']]:[
-      ['new','ساخت فضای جدید آفلاین'],['google','ثبت فضای جدید با گوگل'],['join','ورود با گوگل برای دستگاه دوم'],['legacy','انتقال از نسخه قبلی همین مرورگر'],
+      ['new','ساخت فضای جدید آفلاین'],['google','ثبت فضای جدید با گوگل'],['join','ورود با گوگل برای دستگاه دوم'],['replace','جایگزینی دستگاه قبلی با کلید بازیابی'],['legacy','انتقال از نسخه قبلی همین مرورگر'],
       ['restore','بازیابی پشتیبان رمزگذاری‌شده']]
     for(const [id,text] of options)fields.mode.add(new Option(text,id))
     const secret=header?'':UsVault.recovery()
     const show=(key,visible)=>form.querySelector('[data-part="'+key+'"]').hidden=!visible
     let generation=0
     function render(){
-      const mode=fields.mode.value,create=['new','legacy','google'].includes(mode),useGoogle=['google','join'].includes(mode),turn=++generation
-      show('legacy',mode==='legacy');show('key',create);show('file',mode==='restore')
+      const mode=fields.mode.value,create=['new','legacy','google'].includes(mode),useGoogle=['google','join','replace'].includes(mode),turn=++generation
+      show('legacy',mode==='legacy');show('replace',mode==='replace');show('key',create);show('file',mode==='restore')
       form.querySelector('code').textContent=create?secret:''
       fields.code.value='';status.textContent=''
       button.textContent=useGoogle?'ورود با گوگل':'ادامه'
@@ -124,7 +125,7 @@ window.UsAccess=(()=>{
             await local.activate(result.bundle)
             await local.saveKeys(result.header)
           }else{
-            if(mode==='join'||mode==='google')await UsGoogle.login()
+            if(['join','replace','google'].includes(mode))await UsGoogle.login()
             if(mode==='google'&&((await UsGoogle.list('pair')).length||(await UsGoogle.list('snapshot')).length))
               throw Error('این حساب قبلاً ثبت شده است. ورود دستگاه دوم یا بازیابی را انتخاب کن.')
             let result=await UsVault.create(code)
@@ -135,8 +136,8 @@ window.UsAccess=(()=>{
               const device=await importBackup(fields.backup.files[0],result.bundle,rows)
               result=await UsVault.create(code,device)
             }
-            if(mode==='join'){
-              const pair=await UsCloud.identity(UsGoogle,result.bundle,null,false,true)
+            if(mode==='join'||mode==='replace'){
+              const pair=await UsCloud.identity(UsGoogle,result.bundle,null,false,mode)
               if(!pair)throw Error('دستگاه اول باید ابتدا اطلاعات را به Drive بفرستد.')
               const packet=await UsCloud.read(UsGoogle,result.bundle,pair)
               rows.push(['locked-pair',pair],['cloud-linked',true])

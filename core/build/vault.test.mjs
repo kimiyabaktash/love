@@ -45,12 +45,12 @@ test('encrypted identity, two different roles, reject third device and changed n
   await assert.rejects(cloud.identity(api,first.bundle,{...pair,man:'X'}))
   assert.equal(api.records.length,2)
   const replacement=await v.create(secret)
-  assert.equal((await cloud.identity(api,replacement.bundle,null,false,true)).self,'woman')
+  assert.equal((await cloud.identity(api,replacement.bundle,null,false,'replace')).self,'woman')
   await assert.rejects(cloud.identity(api,first.bundle,pair))
   const answers=[false,true]
   ctx.confirm=()=>answers.shift()
   const partnerReplacement=await v.create(secret)
-  assert.equal((await cloud.identity(api,partnerReplacement.bundle,null,false,true)).self,'man')
+  assert.equal((await cloud.identity(api,partnerReplacement.bundle,null,false,'replace')).self,'man')
   ctx.confirm=()=>true
   assert.equal((await cloud.identity(api,replacement.bundle,null)).self,'woman')
 })
