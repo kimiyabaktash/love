@@ -3850,7 +3850,7 @@ const nav = [{
         Dom.element('ul',{className:'sync-log-list',children:syncLogs.map(log=>Dom.element('li',{className:log.ok?'ok':'fail',children:log.message},log.at))}),
         Dom.element('button',{type:'button',className:'soft-button',onClick:()=>setShowSyncLog(false),children:tr('بستن','Close')})
       ]
-    })}), syncing&&!onboardingStep&&Dom.element('div',{className:'profile-welcome-overlay',children:Dom.element('section',{className:'profile-welcome-modal',role:'dialog','aria-modal':'true',children:[Dom.element(SyncArrowsIcon,{busy:true}),Dom.element('p',{children:tr('در حال همگام‌سازی…','Syncing…')})]})})]
+    })})]
   });
 }
 
