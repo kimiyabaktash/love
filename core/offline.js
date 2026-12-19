@@ -135,11 +135,7 @@ function useWorkspace(section, setSection) {
     }
     const draft=registration.current
     if(!draft||nonce!==draft.nonce||draft.self!==self||!drive.equal(names,draft.names))throw Error('اطلاعات تأیید نشد.')
-    if(action==='pairVerify'&&draft.step===1){
-      draft.nonce=crypto.randomUUID();draft.step=2
-      return draft.nonce
-    }
-    if(action!=='pairCommit'||draft.step!==2||!confirmed)throw Error('تأیید نهایی لازم است.')
+    if(action!=='pairCommit'||draft.step!==1||!confirmed)throw Error('تأیید نهایی لازم است.')
     lock.current=true;setSyncing(true)
     try{
       const identity=window.validatePair({...names,self,id:crypto.randomUUID()})

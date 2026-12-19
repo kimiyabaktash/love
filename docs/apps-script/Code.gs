@@ -29,7 +29,7 @@ function doPost(e) {
       const props = PropertiesService.getScriptProperties()
       const stored = JSON.parse(props.getProperty('lockedPairV1') || 'null')
       const pair = stored && devicePair(stored,req.deviceId)
-      if (['pairStart','pairVerify','pairCommit'].includes(req.action)) return registerPair(req,props,pair)
+      if (['pairStart','pairCommit'].includes(req.action)) return registerPair(req,props,pair)
       if (req.action !== 'pull' && (!pair || pair.id !== req.pairId || req.profile !== (pair.self==='woman'?'Kimia':'Ramin'))) return reply({ok:false,error:'pair_required'})
       const file = latestFile()
       const rev = props.getProperty('dataRev') || '0'
@@ -235,13 +235,7 @@ function registerPair(req, props, pair) {
   }
   if (!pending || pending.role !== req.self || pending.expires <= now || pending.nonce !== req.nonce ||
       JSON.stringify(names) !== JSON.stringify(pending.names)) return reply({ok:false,error:'pair_retry'})
-  if (req.action === 'pairVerify' && pending.stage === 1) {
-    pending.stage = 2
-    pending.nonce = Utilities.getUuid()
-    props.setProperty(key, JSON.stringify(pending))
-    return reply({ok:true,nonce:pending.nonce})
-  }
-  if (req.action !== 'pairCommit' || pending.stage !== 2 || req.confirmed !== true)
+  if (req.action !== 'pairCommit' || pending.stage !== 1 || req.confirmed !== true)
     return reply({ok:false,error:'pair_retry'})
   const identity = {id:Utilities.getUuid(),woman:names.woman,man:names.man,first:req.deviceId,role:req.self}
   props.setProperty('lockedPairV1', JSON.stringify(identity))

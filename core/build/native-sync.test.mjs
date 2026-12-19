@@ -143,7 +143,7 @@ function pairServer(){
  })
  return (deviceId,action,fields={})=>handler({postData:{contents:JSON.stringify({deviceId,key:config.key,action,...fields})}})
 }
-test('registration requires both fixed slots, repeated names and final consent',()=>{
+test('registration requires both fixed slots and final consent in two steps',()=>{
  const call=pairServer(),names={woman:'آوا',man:'سام'},fields={self:'man',names}
  assert.equal(call('one','pull').identity,null)
  for(const invalid of [{woman:'الف'}, {...names,man:' '},{...names,man:'<b>'},{...names,third:'a'}])
@@ -152,22 +152,18 @@ test('registration requires both fixed slots, repeated names and final consent',
  const start=call('one','pairStart',fields)
  assert.ok(start.nonce)
  const draft={...fields,nonce:start.nonce}
- assert.equal(call('one','pairCommit',{...draft,confirmed:true}).ok,false)
- assert.equal(call('one','pairVerify',{...draft,names:{...names,man:'تغییر'}}).ok,false)
- assert.equal(call('one','pairVerify',{...draft,self:'woman'}).ok,false)
- const verified=call('one','pairVerify',draft)
- const final={...fields,nonce:verified.nonce}
- assert.equal(call('one','pairCommit',final).ok,false)
- assert.equal(call('one','pairCommit',{...final,confirmed:true}).identity.self,'man')
- assert.equal(call('one','pairCommit',{...final,confirmed:true}).error,'pair_locked')
+ assert.equal(call('one','pairCommit',draft).ok,false)
+ assert.equal(call('one','pairCommit',{...draft,names:{...names,man:'تغییر'},confirmed:true}).ok,false)
+ assert.equal(call('one','pairCommit',{...draft,self:'woman',confirmed:true}).ok,false)
+ assert.equal(call('one','pairCommit',{...draft,confirmed:true}).identity.self,'man')
+ assert.equal(call('one','pairCommit',{...draft,confirmed:true}).error,'pair_locked')
 })
 test('two devices race to register, second gets opposite role and cannot replace identity',()=>{
  const call=pairServer()
  function prepare(id,woman){
   const fields={self:'woman',names:{woman,man:'سام'}}
   const first=call(id,'pairStart',fields)
-  const second=call(id,'pairVerify',{...fields,nonce:first.nonce})
-  return {...fields,nonce:second.nonce,confirmed:true}
+  return {...fields,nonce:first.nonce,confirmed:true}
  }
  const one=prepare('one','آوا'),two=prepare('two','مینا')
  const pair=call('one','pairCommit',one).identity
