@@ -117,7 +117,24 @@ window.SecureStore=(()=>{
     await write('before-sync',{state,remote,savedAt:new Date().toISOString()})
   }
   window.addEventListener('beforeunload',e=>{if(pending||failure){e.preventDefault();e.returnValue=''}})
-  return {init,activate,read,write,entries,remove:key=>write(key,undefined),save,flush,assertCurrent,backup,
+  async function remember(enabled){
+    await flush()
+    await new Promise((resolve,reject)=>{
+      const tx=db.transaction('records','readwrite'),store=tx.objectStore('records')
+      if(enabled)store.put(keys,'remembered-keys')
+      else store.delete('remembered-keys')
+      tx.oncomplete=resolve
+      tx.onabort=()=>reject(tx.error||Error('تنظیم ورود ذخیره نشد.'))
+    })
+  }
+  async function resume(header){
+    const bundle=await raw('remembered-keys')
+    if(!bundle||bundle.device!==header.device)return false
+    try{await vault.open(bundle.local,'check',header.check)}catch{return false}
+    await activate(bundle)
+    return true
+  }
+  return {remember,resume,init,activate,read,write,entries,remove:key=>write(key,undefined),save,flush,assertCurrent,backup,
     load:()=>read('workspace'),pref:key=>prefs.get(key)??null,setPref,delPref:key=>setPref(key,undefined),
     reset:header=>persist([],header),deviceId:()=>keys.device,get keys(){return keys}}
 })()

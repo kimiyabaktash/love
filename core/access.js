@@ -63,6 +63,11 @@ window.UsAccess=(()=>{
   async function enter(){
     const local=window.SecureStore,legacy=window.KimiaLocal
     const header=await local.init()
+    if(header&&await local.resume(header)){
+      window.KimiaLocal=local
+      KimiaBoot.ready()
+      return
+    }
     const root=document.getElementById('root')
     const form=document.createElement('form')
     form.className='profile-welcome-modal us-gate'
@@ -80,6 +85,8 @@ window.UsAccess=(()=>{
       <label data-part="file">فایل پشتیبان خصوصی<input name="backup" type="file" accept=".usbackup"></label>
       <label>رمز محلی دستگاه، حداقل ۱۲ نویسه<input type="password" name="pass" autocomplete="off" required minlength="12"></label>
       <label data-part="again">تکرار رمز دستگاه<input type="password" name="again" autocomplete="off"></label>
+      <label><input type="checkbox" name="remember" style="width:auto;min-height:0"> در این مرورگر وارد بمانم</label>
+      <small>با فعال کردن این گزینه، هرکس به این مرورگر دسترسی داشته باشد می‌تواند اطلاعات اپ را بدون رمز ببیند.</small>
       <p data-status role="alert"></p>
       <button type="submit" class="primary-button">ادامه</button>
       <a href="./privacy.html" target="_blank" rel="noopener">حریم خصوصی</a><small data-cache></small>`
@@ -147,6 +154,8 @@ window.UsAccess=(()=>{
             }
             await local.activate(result.bundle,result.header,rows)
           }
+          try{await local.remember(fields.remember.checked)}
+          catch{window.alert('تنظیم ورود ذخیره نشد. برای تغییر آن دوباره از تنظیمات اقدام کن.')}
           window.KimiaLocal=local
           window.removeEventListener('us-cache',cache)
           root.textContent='';resolve()

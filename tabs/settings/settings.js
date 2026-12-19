@@ -141,7 +141,7 @@ function SettingsTab(props) {
       !window.US_GOOGLE_CLIENT_ID&&Dom.element("p",{role:"status",children:tr('مدیر سایت هنوز شناسه گوگل را تنظیم نکرده است. ذخیره آفلاین و پشتیبان محلی فعال‌اند.','Google login is not configured yet. Offline storage and local backup are available.')}),
       !driveSession&&Dom.element("button",{type:"button",className:"primary-button",disabled:syncing||!online||!window.US_GOOGLE_CLIENT_ID,onClick:props.loginGoogle,children:props.googleReady?tr('ورود با گوگل','Sign in with Google'):tr('آماده‌سازی ورود گوگل','Prepare Google sign-in')}),
       driveSession&&Dom.element("button",{type:"button",className:"soft-button",disabled:syncing,onClick:props.disconnect,children:tr('پایان نشست گوگل','End Google session')}),
-      Dom.element("button",{type:"button",className:"soft-button",disabled:syncing,onClick:async()=>{try{await window.KimiaLocal.flush();location.reload()}catch(e){setBackupNotice(e.message)}},children:tr('قفل اپ','Lock app')})
+      Dom.element("button",{type:"button",className:"soft-button",disabled:syncing,onClick:async()=>{try{await window.KimiaLocal.remember(false);location.reload()}catch(e){setBackupNotice(e.message)}},children:tr('قفل اپ','Lock app')})
     ]
     }), driveError && Dom.element("p", {
       className: "error-text",
