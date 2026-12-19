@@ -16,11 +16,24 @@ window.UsIntroVideo=(()=>{
     const sealed=await UsVault.seal(keys.shared,'intro-video',new ArrayBuffer(0))
     return api.create('video',sealed,{from:pair.self,removed:'1'})
   }
-  async function fetchFor(api,keys,pair){
-    const file=await latest(api,partner(pair.self))
-    if(!file||file.appProperties?.removed==='1')return null
-    const plain=await UsVault.open(keys.shared,'intro-video',await api.download(file.id))
-    return {id:file.id,blob:new Blob([plain],{type:file.appProperties?.mime||'video/mp4'})}
+  async function queue(api,pair){
+    const files=(await api.list('video')).filter(f=>f.appProperties?.from===partner(pair.self))
+      .sort((a,b)=>String(a.createdTime||'').localeCompare(String(b.createdTime||'')))
+    const lastRemoved=files.map(f=>f.appProperties?.removed==='1').lastIndexOf(true)
+    return files.slice(lastRemoved+1)
   }
-  return {upload,remove,fetchFor,latest}
+  async function album(api){
+    return (await api.list('video')).filter(f=>f.appProperties?.removed!=='1')
+      .sort((a,b)=>String(b.createdTime||'').localeCompare(String(a.createdTime||'')))
+      .map(f=>({id:f.id,from:f.appProperties?.from,createdTime:f.createdTime,mime:f.appProperties?.mime}))
+  }
+  async function fetchOne(api,keys,file){
+    const plain=await UsVault.open(keys.shared,'intro-video',await api.download(file.id))
+    return {id:file.id,blob:new Blob([plain],{type:file.appProperties?.mime||file.mime||'video/mp4'})}
+  }
+  async function fetchFor(api,keys,pair){
+    const files=await queue(api,pair)
+    return files.length?fetchOne(api,keys,files[files.length-1]):null
+  }
+  return {upload,remove,fetchFor,fetchOne,queue,album,latest}
 })()

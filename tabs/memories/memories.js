@@ -98,7 +98,18 @@ function Screen(props) {
         role: "img",
         "aria-label": albumView === 'food' ? tr('سفره‌ی ایرانی دونفره کنار حوض و ارسی', 'Persian table for two by the pool and stained-glass arch') : tr('حیاط ایرانی فصل خاطره‌ها', 'Seasonal Persian courtyard of memories')
       })]
-    }), Dom.element("div", {
+    }), Dom.element("div",{className:"intro-video-album",children:[
+      Dom.element("h4",{children:tr('فیلم‌های ورود ما','Our intro videos')}),
+      Dom.element("p",{className:"muted",children:tr('هر فیلمی که برای هم می‌گذارید اینجا با تاریخ می‌ماند و هر وقت خواستید دوباره می‌بینیدش.','Every intro video you set for each other stays here with its date.')}),
+      (props.introAlbum||[]).length?(props.introAlbum||[]).map(item=>Dom.element("div",{className:"entry",key:item.id,children:[
+        Dom.element("div",{children:[
+          Dom.element("strong",{children:(item.from==='woman'?(globalThis.Couple?.woman||tr('زن','Woman')):(globalThis.Couple?.man||tr('مرد','Man')))+' '+tr('برای','for')+' '+(item.from==='woman'?(globalThis.Couple?.man||tr('مرد','Man')):(globalThis.Couple?.woman||tr('زن','Woman')))}),
+          Dom.element("small",{children:item.createdTime?new Date(item.createdTime).toLocaleString(language==='fa'?'fa-IR':'en-CA'):''})
+        ]}),
+        Dom.element("button",{type:"button",className:"soft-button",onClick:()=>void props.playAlbumVideo(item),children:tr('پخش','Play')})
+      ]})):Dom.element("p",{className:"muted",children:tr('هنوز فیلمی گذاشته نشده است. از تنظیمات، بخش ویدیوی ورود شریکم، فیلم بگذار.','No video yet. Set one in settings.')}),
+      props.videoNotice&&Dom.element("p",{className:"muted",role:"status",children:props.videoNotice})
+    ]}), Dom.element("div", {
       className: "album-search",
       children: [Dom.element("span", {
         "aria-hidden": "true",

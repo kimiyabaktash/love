@@ -185,20 +185,52 @@ export function useWorkspace(section, setSection) {
       await syncWithDrive(true,'download')
     }catch(e){setDriveError(e.message);setDriveSession(UsGoogle.active())}
   }
-  const [introVideo,setIntroVideo]=ViewState.state(null)
+  const [introQueue,setIntroQueue]=ViewState.state([])
+  const introVideo=introQueue[0]||null
+  const [replayVideo,setReplayVideo]=ViewState.state(null)
+  const [introAlbum,setIntroAlbum]=ViewState.state([])
   const [videoNotice,setVideoNotice]=ViewState.state('')
   const [videoSetup,setVideoSetup]=ViewState.state(()=>Boolean(pair)&&!local.pref('intro-video-setup-done'))
-  const videoChecked=ViewState.ref(false)
+  const videoChecking=ViewState.ref(false)
+  const seenVideoIds=()=>{
+    try{const ids=JSON.parse(local.pref('intro-video-seen-ids')||'[]');if(Array.isArray(ids))return ids}catch{}
+    const legacy=local.pref('intro-video-seen');return legacy?[legacy]:[]
+  }
+  async function checkIntroVideos(){
+    if(!pair||!UsGoogle.active()||videoChecking.current)return
+    videoChecking.current=true
+    try{
+      setIntroAlbum(await UsIntroVideo.album(UsGoogle))
+      const seen=new Set(seenVideoIds())
+      const files=(await UsIntroVideo.queue(UsGoogle,pair)).filter(f=>!seen.has(f.id))
+      for(const file of files){
+        const found=await UsIntroVideo.fetchOne(UsGoogle,local.keys,file)
+        setIntroQueue(old=>old.some(v=>v.id===found.id)?old:[...old,{id:found.id,url:URL.createObjectURL(found.blob)}])
+      }
+    }catch{}finally{videoChecking.current=false}
+  }
   ViewState.watch(()=>{
-    if(!pair||!driveSession||videoChecked.current)return
-    videoChecked.current=true
-    UsIntroVideo.fetchFor(UsGoogle,local.keys,pair).then(found=>{
-      if(found&&found.id!==local.pref('intro-video-seen'))
-        setIntroVideo({id:found.id,url:URL.createObjectURL(found.blob)})
-    }).catch(()=>{videoChecked.current=false})
+    if(!pair||!driveSession)return
+    checkIntroVideos()
+    const visible=()=>{if(!document.hidden)checkIntroVideos()}
+    document.addEventListener('visibilitychange',visible)
+    return ()=>document.removeEventListener('visibilitychange',visible)
   },[driveSession])
   function finishIntroVideo(){
-    if(introVideo){local.setPref('intro-video-seen',introVideo.id);URL.revokeObjectURL(introVideo.url);setIntroVideo(null)}
+    if(!introVideo)return
+    local.setPref('intro-video-seen-ids',JSON.stringify([...new Set([...seenVideoIds(),introVideo.id])]))
+    URL.revokeObjectURL(introVideo.url)
+    setIntroQueue(old=>old.slice(1))
+  }
+  async function playAlbumVideo(item){
+    if(!UsGoogle.active()){setVideoNotice('اول با گوگل وارد شو.');return}
+    try{
+      const found=await UsIntroVideo.fetchOne(UsGoogle,local.keys,item)
+      setReplayVideo({id:found.id,url:URL.createObjectURL(found.blob)})
+    }catch(e){setVideoNotice(e.message)}
+  }
+  function finishReplayVideo(){
+    if(replayVideo){URL.revokeObjectURL(replayVideo.url);setReplayVideo(null)}
   }
   async function uploadIntroVideo(file){
     if(!file)return false
@@ -206,13 +238,13 @@ export function useWorkspace(section, setSection) {
     try{
       setVideoNotice('در حال ذخیره ویدیو…')
       await UsIntroVideo.upload(UsGoogle,local.keys,pair,file)
-      setVideoNotice('ویدیو ذخیره شد؛ شریکت با ورود بعدی‌اش آن را می‌بیند.')
+      setVideoNotice('ویدیو در آلبوم ذخیره شد؛ شریکت با ورودش آن را می‌بیند.');checkIntroVideos()
       return true
     }catch(e){setVideoNotice(e.message);return false}
   }
   async function removeIntroVideo(){
     if(!UsGoogle.active()){setVideoNotice('اول با گوگل وارد شو.');return}
-    try{await UsIntroVideo.remove(UsGoogle,local.keys,pair);setVideoNotice('ویدیوی ورود تو حذف شد.')}
+    try{await UsIntroVideo.remove(UsGoogle,local.keys,pair);setVideoNotice('ویدیوهای دیده‌نشده‌ی تو لغو شدند؛ نسخه‌ی آلبوم می‌ماند.')}
     catch(e){setVideoNotice(e.message)}
   }
   function dismissVideoSetup(){local.setPref('intro-video-setup-done','1');setVideoSetup(false)}
@@ -411,7 +443,7 @@ export function useWorkspace(section, setSection) {
     section,setSection,syncNotice,setSyncNotice,profile,language,changeLanguage,tr,data,setData,setDataRaw:setData,
     sharedTab,setSharedTab,calendarTab,setCalendarTab,loveTab,setLoveTab,moodTab,setMoodTab,
     periodCycles,setPeriodCycles,online,driveSession,googleReady,cacheStatus,lastSynced,syncing,driveStatus,driveError,
-    loginGoogle,disconnect,exitDevice,introVideo,finishIntroVideo,videoSetup,uploadIntroVideo,removeIntroVideo,dismissVideoSetup,videoNotice,syncWithDrive,storageError,needsSync,syncKind,autoUpload,setAutoUpload,nextUploadAt,clock,
+    loginGoogle,disconnect,exitDevice,introVideo,finishIntroVideo,replayVideo,finishReplayVideo,introAlbum,playAlbumVideo,videoSetup,uploadIntroVideo,removeIntroVideo,dismissVideoSetup,videoNotice,syncWithDrive,storageError,needsSync,syncKind,autoUpload,setAutoUpload,nextUploadAt,clock,
     showSyncLog,setShowSyncLog,syncLogs,onboardingStep,registerPair,restoreData,exportData,exportPreSync,exportHourly,
     handleVaultImport,handleVaultExport,handleVaultDelete,workDayView,setWorkDayView,openMailbox,setOpenMailbox,vaultUrls,vaultHashUrls,customStickers
   }

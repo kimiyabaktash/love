@@ -135,10 +135,10 @@ function SettingsTab(props) {
       })]
     }), Dom.element("div",{className:"backup-tools",children:[
       Dom.element("h4",{children:tr('ویدیوی ورود شریکم','Partner intro video')}),
-      Dom.element("p",{className:"muted",children:tr('ویدیویی بگذار تا شریکت با ورود بعدی‌اش به اپ خودکار و بدون رد کردن ببیندش. ویدیو رمزگذاری‌شده در Drive ذخیره می‌شود.','Set a video your partner watches automatically, with no skip, on next entry. Stored encrypted in Drive.')}),
-      Dom.element("label",{className:"restore-file",children:[tr('گذاشتن یا عوض کردن ویدیو','Set or replace video'),
+      Dom.element("p",{className:"muted",children:tr('هر فیلمی بگذاری قبل از نمایش تب‌ها برای شریکت خودکار و بدون رد کردن پخش می‌شود و با تاریخ در آلبوم فیلم‌های ورود ما می‌ماند؛ فیلم تازه‌ی تولد یا سال دیگر هم به همان آلبوم اضافه می‌شود.','Set a video your partner watches automatically, with no skip, on next entry. Stored encrypted in Drive.')}),
+      Dom.element("label",{className:"restore-file",children:[tr('گذاشتن فیلم تازه','Set or replace video'),
         Dom.element("input",{type:"file",accept:"video/*",disabled:syncing,onChange:async e=>{const input=e.target;await props.uploadIntroVideo(input.files?.[0]);input.value=""}})]}),
-      Dom.element("button",{type:"button",className:"soft-button",disabled:syncing,onClick:()=>void props.removeIntroVideo(),children:tr('حذف ویدیوی ورود من','Remove my intro video')}),
+      Dom.element("button",{type:"button",className:"soft-button",disabled:syncing,onClick:()=>void props.removeIntroVideo(),children:tr('لغو فیلم‌های دیده‌نشده‌ی من','Remove my intro video')}),
       props.videoNotice&&Dom.element("p",{className:"muted",role:"status",children:props.videoNotice})
     ]}), Dom.element("div",{className:"drive-status-panel",children:[
       Dom.element("h3",{children:"Google Drive"}),

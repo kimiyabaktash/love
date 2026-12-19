@@ -70,7 +70,7 @@ export function Shell({
   profile,
   tr,
   language,
-  syncKind,driveSession,nextUploadAt,clock,online,syncing,driveError,needsSync,autoUpload,syncWithDrive,loginGoogle,googleReady,introVideo,finishIntroVideo,videoSetup,uploadIntroVideo,dismissVideoSetup,videoNotice,setShowSyncLog,showSyncLog,syncLogs,driveStatus,lastSynced,setAutoUpload,storageError,onboardingStep
+  syncKind,driveSession,nextUploadAt,clock,online,syncing,driveError,needsSync,autoUpload,syncWithDrive,loginGoogle,googleReady,introVideo,finishIntroVideo,replayVideo,finishReplayVideo,videoSetup,uploadIntroVideo,dismissVideoSetup,videoNotice,setShowSyncLog,showSyncLog,syncLogs,driveStatus,lastSynced,setAutoUpload,storageError,onboardingStep
 }) {
   const [navOpen, setOpen] = ViewState.state(false);
   const [heartTooltip, setHeartTooltip] = ViewState.state('visible');
@@ -288,10 +288,14 @@ const nav = [{
         })
       })]
     }), introVideo && Dom.element('div',{className:'intro-video-overlay',role:'dialog','aria-modal':'true','aria-label':tr('ویدیوی ورود','Intro video'),children:[
-        Dom.element('video',{className:'intro-video-player',src:introVideo.url,autoPlay:true,playsInline:true,controls:false,
+        Dom.element('video',{key:introVideo.id,className:'intro-video-player',src:introVideo.url,autoPlay:true,playsInline:true,controls:false,
           ref:node=>{if(node&&node.dataset.started!=='1'){node.dataset.started='1';node.play().catch(()=>{node.muted=true;node.play().catch(()=>{})})}},
           onEnded:finishIntroVideo,onError:finishIntroVideo}),
         Dom.element('button',{type:'button',className:'intro-video-sound',onClick:()=>{const v=document.querySelector('.intro-video-player');if(v){v.muted=false;v.play().catch(()=>{})}},children:tr('صدا','Sound')})
+      ]}), replayVideo && Dom.element('div',{className:'intro-video-overlay',role:'dialog','aria-modal':'true','aria-label':tr('فیلم آلبوم','Album video'),children:[
+        Dom.element('video',{key:replayVideo.id,className:'intro-video-player',src:replayVideo.url,autoPlay:true,playsInline:true,controls:true,
+          ref:node=>{if(node&&node.dataset.started!=='1'){node.dataset.started='1';node.play().catch(()=>{node.muted=true;node.play().catch(()=>{})})}}}),
+        Dom.element('button',{type:'button',className:'intro-video-sound',onClick:finishReplayVideo,children:tr('بستن','Close')})
       ]}), videoSetup && !introVideo && Dom.element('div',{className:'profile-welcome-overlay',children:Dom.element('section',{
       className:'profile-welcome-modal',role:'dialog','aria-modal':'true','aria-label':tr('ویدیوی ورود شریکم','Partner intro video'),
       children:[
