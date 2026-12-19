@@ -1581,3 +1581,5 @@ html:not(.profile-ramin) .calendar-tabs-top button[aria-selected="true"] svg{
 .intro-video-album{margin:14px 0;padding:14px;border:1px solid #f0e2ef;border-radius:16px;background:#fff8fc}.intro-video-album h4{margin:0 0 6px}
 
 .intro-video-form{display:grid;gap:10px;margin:12px 0}.intro-video-form label{display:grid;gap:5px;font-size:12px}.intro-video-form select,.intro-video-form input{width:100%}
+
+.intro-video-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 2px;padding:13px 18px;border:0;border-radius:999px;background:linear-gradient(90deg,#ff8fbf,#c084fc);color:#fff;font:inherit;font-weight:800;cursor:pointer;box-shadow:0 6px 16px #e58bbd55}.intro-video-toggle small{font-weight:700;opacity:.92}.intro-video-toggle.open{border-radius:22px 22px 8px 8px}
