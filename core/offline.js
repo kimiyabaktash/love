@@ -341,6 +341,8 @@ function useWorkspace(section, setSection) {
     if(!introVideo)return
     URL.revokeObjectURL(introVideo.url)
     setIntroQueue(old=>old.slice(1))
+    // After the film, the app opens on its main page.
+    if(introQueue.length<=1)setSection('home')
   }
   // Until the first intro check finishes (and any due film has played),
   // the tabs stay unloaded behind the film loading page.
