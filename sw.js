@@ -1,4 +1,4 @@
-const version="f15b7f651e085c6ba3e1"
+const version="63ed28b99ce5d83855ac"
 const assets=[
  "app.js",
  "core/access.js",
@@ -307,7 +307,11 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
   for(let i=0;i<paths.length;i+=8){
     await cache.addAll(paths.slice(i,i+8).map(url=>new Request(url,{cache:'reload'})))
   }
+  await self.skipWaiting()
 })()))
+self.addEventListener('message',event=>{
+  if(event.data==='us-skip-waiting')self.skipWaiting()
+})
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
   for(const name of await caches.keys())if(name.startsWith(prefix)&&name!==current)await caches.delete(name)
   await self.clients.claim()
