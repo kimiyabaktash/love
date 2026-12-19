@@ -1,10 +1,28 @@
-// Browser-only GIS token flow. Tokens live only in this closure.
+// Browser-only GIS token flow. Only the encrypted device store persists the short-lived grant.
 window.UsGoogle=(()=>{
   const scopes=['drive.file','drive.appdata'].map(x=>'https://www.googleapis.com/auth/'+x)
   const root='https://www.googleapis.com/'
   let token='',expires=0,loading
   const active=()=>Boolean(token)&&Date.now()<expires
-  function logout(){token='';expires=0}
+  let storage
+  function clear(){token='';expires=0}
+  async function logout(){
+    clear()
+    if(storage)await storage.driveSession(null)
+  }
+  async function remember(local){
+    storage=local
+    if(active())await local.driveSession({token,expires,client:window.US_GOOGLE_CLIENT_ID})
+  }
+  async function restore(local){
+    storage=local
+    if(active())return
+    const saved=await local.driveSession()
+    if(!saved)return
+    if(saved.client!==window.US_GOOGLE_CLIENT_ID||typeof saved.token!=='string'||
+       !Number.isFinite(saved.expires)||saved.expires<=Date.now())return logout()
+    token=saved.token;expires=saved.expires
+  }
   function prepare(){
     if(!window.US_GOOGLE_CLIENT_ID)return Promise.reject(Error('شناسه OAuth هنوز تنظیم نشده است.'))
     if(loading)return loading
@@ -19,13 +37,13 @@ window.UsGoogle=(()=>{
   }
   function login(){
     return new Promise((resolve,reject)=>{
-      logout()
+      clear()
       const fail=()=>reject(Error('ورود لغو شد یا دسترسی به Drive تأیید نشد.'))
       const client=google.accounts.oauth2.initTokenClient({
         client_id:window.US_GOOGLE_CLIENT_ID,scope:scopes.join(' '),include_granted_scopes:false,
         error_callback:fail,callback:response=>{
           if(!response.access_token||!google.accounts.oauth2.hasGrantedAllScopes(response,...scopes))return fail()
-          token=response.access_token;expires=Date.now()+Number(response.expires_in)*1000-30000
+          token=response.access_token;expires=Date.now()+Number(response.expires_in)*1000
           resolve()
         }
       })
@@ -40,7 +58,7 @@ window.UsGoogle=(()=>{
     try{
       const res=await fetch(url,{...options,signal:ctrl.signal,credentials:'omit',cache:'no-store',
         headers:{...options.headers,Authorization:'Bearer '+token}})
-      if(res.status===401)logout()
+      if(res.status===401)await logout()
       if(!res.ok)throw Error('درخواست Drive انجام نشد ('+res.status+'). نسخه محلی را حفظ کن.')
       return res
     }finally{clearTimeout(timer)}
@@ -91,5 +109,5 @@ window.UsGoogle=(()=>{
     }
     return file.id
   }
-  return {prepare,login,active,logout,list,create,download}
+  return {remember,restore,prepare,login,active,logout,list,create,download}
 })()

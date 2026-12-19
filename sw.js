@@ -1,4 +1,4 @@
-const version="eb62ff60d85d456aa5bd"
+const version="ed8c9aa81d5da776f73f"
 const assets=[
  "app.js",
  "core/access.js",

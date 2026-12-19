@@ -28,7 +28,7 @@ export function useWorkspace(section, setSection) {
   const [driveSession,setDriveSession]=ViewState.state(()=>UsGoogle.active())
   const [googleReady,setGoogleReady]=ViewState.state(false)
   const [cacheStatus,setCacheStatus]=ViewState.state(()=>window.usCacheStatus||'')
-  const [driveStatus,setDriveStatus]=ViewState.state('هنوز متصل نشده است.')
+  const [driveStatus,setDriveStatus]=ViewState.state(()=>UsGoogle.active()?'نشست گوگل فعال است.':'هنوز متصل نشده است.')
   const [driveError,setDriveError]=ViewState.state('')
   const [syncing,setSyncing]=ViewState.state(false)
   const [syncKind,setSyncKind]=ViewState.state(null)
@@ -88,9 +88,15 @@ export function useWorkspace(section, setSection) {
     const updateOnline=()=>setOnline(navigator.onLine)
     window.addEventListener('online',updateOnline)
     window.addEventListener('offline',updateOnline)
-    const timer=setInterval(()=>setClock(Date.now()),10000)
+    const timer=setInterval(()=>{
+      setClock(Date.now())
+      if(driveSession&&!UsGoogle.active()){
+        setDriveSession(false)
+        setDriveStatus('مجوز گوگل پایان یافت. برای همگام‌سازی دوباره وارد شو.')
+      }
+    },10000)
     return()=>{window.removeEventListener('online',updateOnline);window.removeEventListener('offline',updateOnline);clearInterval(timer)}
-  },[])
+  },[driveSession])
   const [syncNotice,setSyncNotice] = ViewState.state('')
   ViewState.watch(()=>{
     if (!syncNotice) return
@@ -174,11 +180,13 @@ export function useWorkspace(section, setSection) {
         return
       }
       await UsGoogle.login()
-      await syncWithDrive(true,'download')
+      if(await syncWithDrive(true,'download'))await UsGoogle.remember(local)
+      else await UsGoogle.logout()
     }catch(e){setDriveError(e.message);setDriveSession(false)}
   }
-  function disconnect(){
-    UsGoogle.logout();setDriveSession(false);setAutoUpload(false)
+  async function disconnect(){
+    setDriveSession(false);setAutoUpload(false)
+    try{await UsGoogle.logout()}catch{setDriveError('حذف نشست ذخیره‌شده ممکن نشد. دسترسی را در حساب گوگل لغو کن.');return}
     setDriveStatus('نشست محلی گوگل بسته شد.')
   }
   async function syncWithDrive(showNotice=false,kind='download'){

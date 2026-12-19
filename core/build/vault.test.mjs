@@ -121,3 +121,37 @@ test('Drive HTTP adapter requests only two scopes and commits after verified dow
   await assert.rejects(api.list('pair'))
   assert.equal(api.active(),false)
 })
+
+test('Drive session survives a fresh page but not logout, expiry, client change or 401',async()=>{
+  Object.assign(ctx,{AbortController,setTimeout,clearTimeout,US_GOOGLE_CLIENT_ID:'fixture.apps.googleusercontent.com',
+    google:{accounts:{oauth2:{hasGrantedAllScopes:()=>true,initTokenClient:options=>({
+      requestAccessToken:()=>options.callback({access_token:'fixture',expires_in:3600})
+    })}}}})
+  let saved
+  const local={async driveSession(value){
+    if(value===undefined)return structuredClone(saved)
+    saved=structuredClone(value)
+  }}
+  const reload=async()=>{
+    runInContext(readFileSync(new URL('../google.js',import.meta.url),'utf8'),ctx)
+    await ctx.UsGoogle.restore(local)
+    return ctx.UsGoogle
+  }
+  const api=await reload()
+  await api.login()
+  await api.remember(local)
+  const original=saved
+  const next=await reload()
+  assert.equal(next.active(),true)
+  await next.logout()
+  assert.equal((await reload()).active(),false)
+  for(const change of [{expires:Date.now()-1},{client:'another'}]){
+    saved={...original,...change}
+    assert.equal((await reload()).active(),false)
+    assert.equal(saved,null)
+  }
+  saved=original
+  ctx.fetch=async()=>new Response(null,{status:401})
+  await assert.rejects((await reload()).list('pair'))
+  assert.equal((await reload()).active(),false)
+})

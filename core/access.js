@@ -65,6 +65,7 @@ window.UsAccess=(()=>{
     const header=await local.init()
     if(header&&await local.resume(header)){
       window.KimiaLocal=local
+      await UsGoogle.restore(local).catch(()=>window.alert('بازیابی نشست گوگل ممکن نشد. از تنظیمات دوباره وصل شو.'))
       KimiaBoot.ready()
       return
     }
@@ -152,6 +153,7 @@ window.UsAccess=(()=>{
             await local.activate(result.bundle,result.header,rows)
           }
           window.KimiaLocal=local
+          if(UsGoogle.active())await UsGoogle.remember(local).catch(()=>window.alert('ورود گوگل فقط تا بسته شدن این صفحه معتبر است.'))
           window.removeEventListener('us-cache',cache)
           root.textContent='';resolve()
         }catch(e){UsGoogle.logout();status.textContent=e.message;button.disabled=fields.mode.disabled=false}

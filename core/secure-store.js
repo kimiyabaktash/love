@@ -128,7 +128,20 @@ window.SecureStore=(()=>{
     await activate(bundle)
     return true
   }
-  return {resume,init,activate,read,write,entries,remove:key=>write(key,undefined),save,flush,assertCurrent,backup,
+  // Session changes must not invalidate the shared workspace revision.
+  async function driveSession(value){
+    const id='private:google-session'
+    if(value===undefined)return read(id)
+    const encrypted=value===null?null:await pack(id,value)
+    await new Promise((resolve,reject)=>{
+      const tx=db.transaction('records','readwrite'),store=tx.objectStore('records')
+      if(encrypted)store.put(encrypted,id)
+      else store.delete(id)
+      tx.oncomplete=resolve
+      tx.onabort=()=>reject(tx.error||Error('ذخیرهٔ نشست گوگل ممکن نشد.'))
+    })
+  }
+  return {driveSession,resume,init,activate,read,write,entries,remove:key=>write(key,undefined),save,flush,assertCurrent,backup,
     load:()=>read('workspace'),pref:key=>prefs.get(key)??null,setPref,delPref:key=>setPref(key,undefined),
     saveKeys:header=>persist([],header),deviceId:()=>keys.device,get keys(){return keys}}
 })()
