@@ -1,8 +1,9 @@
 // Partner intro video: encrypted in Drive, latest record per sender wins.
 window.UsIntroVideo=(()=>{
   const partner=self=>self==='woman'?'man':'woman'
+  const deletedIds=files=>new Set(files.filter(f=>f.appProperties?.deleted).map(f=>f.appProperties.deleted))
   async function latest(api,from){
-    const files=(await api.list('video')).filter(f=>f.appProperties?.from===from&&!f.appProperties?.seen)
+    const files=(await api.list('video')).filter(f=>f.appProperties?.from===from&&!f.appProperties?.seen&&!f.appProperties?.deleted)
       .sort((a,b)=>String(a.createdTime||'').localeCompare(String(b.createdTime||'')))
     return files[files.length-1]||null
   }
@@ -17,13 +18,15 @@ window.UsIntroVideo=(()=>{
     return api.create('video',sealed,{from:pair.self,removed:'1'})
   }
   async function queue(api,pair){
-    const files=(await api.list('video')).filter(f=>f.appProperties?.from===partner(pair.self)&&!f.appProperties?.seen)
+    const all=await api.list('video'),gone=deletedIds(all)
+    const files=all.filter(f=>f.appProperties?.from===partner(pair.self)&&!f.appProperties?.seen&&!f.appProperties?.deleted&&!gone.has(f.id))
       .sort((a,b)=>String(a.createdTime||'').localeCompare(String(b.createdTime||'')))
     const lastRemoved=files.map(f=>f.appProperties?.removed==='1').lastIndexOf(true)
     return files.slice(lastRemoved+1).filter(f=>!f.appProperties?.showAt||Date.parse(f.appProperties.showAt)<=Date.now())
   }
   async function album(api,pair){
-    return (await api.list('video')).filter(f=>f.appProperties?.removed!=='1'&&!f.appProperties?.seen&&
+    const all=await api.list('video'),gone=deletedIds(all)
+    return all.filter(f=>f.appProperties?.removed!=='1'&&!f.appProperties?.seen&&!f.appProperties?.deleted&&!gone.has(f.id)&&
       (f.appProperties?.from===pair.self||!f.appProperties?.showAt||Date.parse(f.appProperties.showAt)<=Date.now()))
       .sort((a,b)=>String(b.createdTime||'').localeCompare(String(a.createdTime||'')))
       .map(f=>({id:f.id,from:f.appProperties?.from,createdTime:f.createdTime,mime:f.appProperties?.mime,showAt:f.appProperties?.showAt||'',repeat:f.appProperties?.repeat||'once'}))
@@ -39,6 +42,12 @@ window.UsIntroVideo=(()=>{
       .filter(f=>f.appProperties?.from===pair.self&&f.appProperties?.seen)
       .map(f=>f.appProperties.seen))
   }
+  // Deleting a film writes a tombstone in Drive: it leaves both albums and
+  // never plays at entry again.
+  async function removeOne(api,keys,pair,filmId){
+    const sealed=await UsVault.seal(keys.shared,'intro-video',new ArrayBuffer(0))
+    return api.create('video',sealed,{from:pair.self,deleted:filmId})
+  }
   async function fetchOne(api,keys,file){
     const plain=await UsVault.open(keys.shared,'intro-video',await api.download(file.id))
     return {id:file.id,blob:new Blob([plain],{type:file.appProperties?.mime||file.mime||'video/mp4'})}
@@ -47,5 +56,5 @@ window.UsIntroVideo=(()=>{
     const files=await queue(api,pair)
     return files.length?fetchOne(api,keys,files[files.length-1]):null
   }
-  return {upload,remove,fetchFor,fetchOne,queue,album,latest,markSeen,seenIds}
+  return {upload,remove,removeOne,fetchFor,fetchOne,queue,album,latest,markSeen,seenIds}
 })()

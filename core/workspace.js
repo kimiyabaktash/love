@@ -257,6 +257,15 @@ export function useWorkspace(section, setSection) {
       return true
     }catch(e){setVideoNotice(e.message);return false}
   }
+  async function deleteAlbumVideo(item){
+    if(!UsGoogle.active()){setVideoNotice('اول با گوگل وارد شو.');return}
+    try{
+      await UsIntroVideo.removeOne(UsGoogle,local.keys,pair,item.id)
+      if(replayVideo?.id===item.id)finishReplayVideo()
+      setIntroAlbum(old=>old.filter(v=>v.id!==item.id))
+      setVideoNotice('فیلم حذف شد.')
+    }catch(e){setVideoNotice(e.message)}
+  }
   async function removeIntroVideo(){
     if(!UsGoogle.active()){setVideoNotice('اول با گوگل وارد شو.');return}
     try{await UsIntroVideo.remove(UsGoogle,local.keys,pair);setVideoNotice('ویدیوهای دیده‌نشده‌ی تو لغو شدند؛ نسخه‌ی آلبوم می‌ماند.')}
@@ -457,7 +466,7 @@ export function useWorkspace(section, setSection) {
     section,setSection,syncNotice,setSyncNotice,profile,language,changeLanguage,tr,data,setData,setDataRaw:setData,
     sharedTab,setSharedTab,calendarTab,setCalendarTab,loveTab,setLoveTab,moodTab,setMoodTab,
     periodCycles,setPeriodCycles,online,driveSession,googleReady,cacheStatus,lastSynced,syncing,driveStatus,driveError,
-    loginGoogle,disconnect,exitDevice,introVideo,introGate,startIntroVideo,finishIntroVideo,replayVideo,finishReplayVideo,introAlbum,playAlbumVideo,uploadIntroVideo,removeIntroVideo,videoNotice,syncWithDrive,storageError,needsSync,syncKind,autoUpload,setAutoUpload,nextUploadAt,clock,
+    loginGoogle,disconnect,exitDevice,introVideo,introGate,startIntroVideo,finishIntroVideo,replayVideo,finishReplayVideo,introAlbum,playAlbumVideo,uploadIntroVideo,removeIntroVideo,deleteAlbumVideo,videoNotice,syncWithDrive,storageError,needsSync,syncKind,autoUpload,setAutoUpload,nextUploadAt,clock,
     showSyncLog,setShowSyncLog,syncLogs,onboardingStep,registerPair,restoreData,exportData,exportPreSync,exportHourly,
     handleVaultImport,handleVaultExport,handleVaultDelete,workDayView,setWorkDayView,openMailbox,setOpenMailbox,vaultUrls,vaultHashUrls,customStickers
   }

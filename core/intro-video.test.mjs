@@ -6,7 +6,7 @@ import {runInNewContext} from 'node:vm'
 const source = readFileSync(new URL('./intro-video.js', import.meta.url), 'utf8')
 const window = {}
 runInNewContext(source, {window, UsVault: {seal: async () => 'sealed', open: async () => new ArrayBuffer(0)}, Blob})
-const {upload, queue, album, markSeen, seenIds} = window.UsIntroVideo
+const {upload, queue, album, markSeen, seenIds, removeOne} = window.UsIntroVideo
 
 test('an intro film is always saved as play-once, never every entry', async () => {
   let saved
@@ -41,4 +41,18 @@ test('seen is recorded in Drive so the film plays exactly once, even on a new de
   // The seen record itself is neither queued as a film nor shown in the album.
   assert.deepEqual((await queue(api, {self: 'woman'})).map(f => f.id), [])
   assert.deepEqual((await album(api, {self: 'man'})).map(f => f.id), ['film1'])
+})
+
+test('deleting a film removes it from the album and the entry queue', async () => {
+  const records = [
+    {id: 'film1', createdTime: '2026-01-01', appProperties: {from: 'woman'}},
+    {id: 'film2', createdTime: '2026-01-02', appProperties: {from: 'woman'}},
+  ]
+  const api = {
+    list: async () => records,
+    create: async (kind, sealed, props) => { records.push({id: 'del1', createdTime: '2026-01-03', appProperties: props}); return 'del1' },
+  }
+  await removeOne(api, {shared: {}}, {self: 'man'}, 'film1')
+  assert.deepEqual((await album(api, {self: 'man'})).map(f => f.id), ['film2'])
+  assert.deepEqual((await queue(api, {self: 'man'})).map(f => f.id), ['film2'])
 })

@@ -151,7 +151,8 @@ function Screen(props) {
           Dom.element("strong",{children:(item.from==='woman'?(globalThis.Couple?.woman||tr('زن','Woman')):(globalThis.Couple?.man||tr('مرد','Man')))+' '+tr('برای','for')+' '+(item.from==='woman'?(globalThis.Couple?.man||tr('مرد','Man')):(globalThis.Couple?.woman||tr('زن','Woman')))}),
           Dom.element("small",{children:(item.createdTime?fmtIntroDate(item.createdTime):'')+(item.showAt&&Date.parse(item.showAt)>Date.now()?' · '+tr('نمایش در','Shows')+' '+fmtIntroDate(item.showAt):'')})
         ]}),
-        Dom.element("button",{type:"button",className:"soft-button",onClick:()=>void props.playAlbumVideo(item),children:tr('پخش','Play')})
+        Dom.element("button",{type:"button",className:"soft-button",onClick:()=>void props.playAlbumVideo(item),children:tr('پخش','Play')}),
+        Dom.element(OverflowMenu,{id:'intro-video-'+item.id,label:tr('گزینه‌های این فیلم','Options for this video'),children:close=>Dom.element("button",{type:"button",role:"menuitem",className:"danger",onClick:()=>{close();if(window.confirm(tr('این فیلم برای هر دوی شما حذف شود؟','Delete this video for both of you?')))void props.deleteAlbumVideo(item)},children:[Dom.element(Trash2,{size:15}),tr('حذف فیلم','Delete video')]})})
       ]})):Dom.element("p",{className:"muted",children:tr('هنوز فیلمی گذاشته نشده است؛ از همین بخش برای شریکت فیلم بگذار.','No video yet; set one for your partner here.')}),
       props.replayVideo&&Dom.element("div",{className:"intro-video-replay",children:[
         Dom.element("video",{key:props.replayVideo.id,className:"intro-video-replay-player",src:props.replayVideo.url,autoPlay:true,playsInline:true,controls:true,preload:"metadata",
