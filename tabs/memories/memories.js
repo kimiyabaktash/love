@@ -156,7 +156,7 @@ function Screen(props) {
       ]})):Dom.element("p",{className:"muted",children:tr('هنوز فیلمی گذاشته نشده است؛ از همین بخش برای شریکت فیلم بگذار.','No video yet; set one for your partner here.')}),
       props.replayVideo&&Dom.element("div",{className:"intro-video-replay",children:[
         Dom.element("video",{key:props.replayVideo.id,className:"intro-video-replay-player",src:props.replayVideo.url,autoPlay:true,playsInline:true,controls:true,preload:"metadata",
-          ref:node=>{if(node&&node.dataset.started!=='1'){node.dataset.started='1';node.muted=false;node.play().catch(()=>{})}}}),
+          ref:node=>{if(node&&node.dataset.started!=='1'){node.dataset.started='1';node.muted=false;node.scrollIntoView({behavior:'smooth',block:'center'});node.play().catch(()=>{})}}}),
         Dom.element("button",{type:"button",className:"soft-button",onClick:props.finishReplayVideo,children:tr('بستن فیلم','Close film')})
       ]}),
 Dom.element("form",{className:"intro-video-form",onSubmit:async e=>{e.preventDefault();const form=e.currentTarget;if(introWhen==="scheduled"&&!introShowDate){setIntroDateError(tr('تاریخ نمایش را انتخاب کن.','Pick the show date.'));return}setIntroDateError('');const showAt=introWhen==="scheduled"?new Date(introShowDate+"T"+(introShowTime||"20:00")).toISOString():"";if(await props.uploadIntroVideo(form.elements.video.files?.[0],{showAt})){form.reset();setIntroWhen('next');setIntroShowDate('')}},children:[

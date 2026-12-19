@@ -240,9 +240,12 @@ export function useWorkspace(section, setSection) {
   async function playAlbumVideo(item){
     if(!UsGoogle.active()){setVideoNotice('اول با گوگل وارد شو.');return}
     try{
+      // The whole film downloads first; say so, or the tap looks broken.
+      setVideoNotice('در حال آماده‌سازی فیلم… چند لحظه صبر کن.')
       const found=await UsIntroVideo.fetchOne(UsGoogle,local.keys,item)
       setReplayVideo({id:found.id,url:URL.createObjectURL(found.blob)})
-    }catch(e){setVideoNotice(e.message)}
+      setVideoNotice('')
+    }catch(e){setVideoNotice('پخش فیلم نشد: '+e.message)}
   }
   function finishReplayVideo(){
     if(replayVideo){URL.revokeObjectURL(replayVideo.url);setReplayVideo(null)}
