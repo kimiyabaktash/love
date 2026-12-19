@@ -25,6 +25,8 @@ window.KimiaBoot=(()=>{
   late=setTimeout(()=>fail('باز شدن اپ طول کشید. دوباره تلاش کنید؛ اطلاعات پاک نمی‌شود.'),90000)
   window.addEventListener('error',event=>{
     if(shown)return
+    // Tab chunks/styles retry themselves; only a final failure surfaces.
+    if(event.target?.dataset?.retryable)return
     if(event.target?.tagName==='SCRIPT'||event.target?.tagName==='LINK'||event.error)fail()
   },true)
   window.addEventListener('unhandledrejection',()=>{if(!shown)fail()})

@@ -81,13 +81,23 @@ window.Kimia = (() => {
     "tabs/home/home.js"
   ]
 }
+  // A slow or flaky connection must not kill the whole app because one tab
+  // chunk failed once: retry the same file with backoff before giving up.
   function script(name) {
     if (!pending.has(name)) pending.set(name,new Promise((resolve,reject)=>{
-      const el = document.createElement('script')
-      el.src = './'+name
-      el.onload = resolve
-      el.onerror = () => { pending.delete(name); reject(Error(name)) }
-      document.head.append(el)
+      const attempt = tries => {
+        const el = document.createElement('script')
+        el.dataset.retryable = '1'
+        el.src = './'+name+(tries ? '?retry='+tries : '')
+        el.onload = resolve
+        el.onerror = () => {
+          el.remove()
+          if (tries >= 5) { pending.delete(name); reject(Error(name)) }
+          else setTimeout(() => attempt(tries+1), 500*2**tries)
+        }
+        document.head.append(el)
+      }
+      attempt(0)
     }))
     return pending.get(name)
   }
