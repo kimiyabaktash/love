@@ -87,9 +87,13 @@ html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-jo
 /* sticker grid */
 html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-selected-chips{justify-content:center;margin:0 0 12px}
 html:root:root body .app-shell.app-shell section.mood-train.mood-train .care-selected-chip{background:linear-gradient(120deg,#FCE7F3,#FBCFE8)!important;border:1.5px solid #F472B6!important;color:#831843!important;min-height:44px}
-html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-sticker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:9px}
-html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-sticker-grid button{display:grid;justify-items:center;gap:5px;min-height:78px;padding:10px 6px;border-radius:18px;background:var(--chip-tint,#FFF9FC)!important;border:1.5px solid var(--chip-border,#F3D9E8)!important;color:#4A2054!important;font:inherit;cursor:pointer}
-html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-sticker-grid button small{color:#6B3A5E!important;font-size:12.5px;line-height:1.7}
+/* 1.1.0.48: feeling tile = sticker on top, full label under it inside the
+   card. Overrides the old fixed 78px emoji-tile height from
+   relationship-mood.css, which clipped the label at the card edge. */
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-sticker-grid{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(min-width:700px){html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-sticker-grid{grid-template-columns:repeat(6,1fr)}}
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-sticker-grid button{display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start!important;gap:4px;width:100%!important;flex:none!important;height:auto!important;min-height:122px!important;padding:9px 5px 10px!important;border-radius:18px;background:var(--chip-tint,#FFF9FC)!important;border:1.5px solid var(--chip-border,#F3D9E8)!important;color:#4A2054!important;font:inherit;cursor:pointer}
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-sticker-grid button small{display:block;width:100%;text-align:center;color:#6B3A5E!important;font-size:11.5px;line-height:1.65;overflow-wrap:break-word}
 html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-sticker-grid button.selected{background:var(--chip-fill,linear-gradient(140deg,#DB2777,#BE185D))!important;border-color:transparent!important;color:#FFFFFF!important;box-shadow:0 10px 22px var(--chip-glow,rgba(219,39,119,.42))}
 html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-sticker-grid button.selected small{color:#FFFFFF!important}
 html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-sticker-grid .mood-sticker{font-size:27px;line-height:1.2}

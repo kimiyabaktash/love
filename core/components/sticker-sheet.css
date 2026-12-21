@@ -1,7 +1,7 @@
 /* 1.1.0.46 shared sticker sheets: one cell cropped by CSS background.
    Cell aspect matches the 3×6 sheets (252×224). No tab colors here. */
 .sticker-sheet-cell{display:inline-block;flex:none;aspect-ratio:9/8;background-color:#fff;background-repeat:no-repeat;border-radius:14px;vertical-align:middle}
-.sticker-sheet-cell.is-mood-tile{width:min(84px,100%)}
+.sticker-sheet-cell.is-mood-tile{width:min(64px,100%)}
 .sticker-sheet-cell.is-mood-chip{width:30px;border-radius:9px}
 .sticker-sheet-cell.is-mood-ticket{width:58px}
 .sticker-sheet-cell.is-mood-home{width:52px}
