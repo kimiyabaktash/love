@@ -53,7 +53,6 @@ window.Kimia = (() => {
   "loveCards": [
     "core/components/lantern-assets.js",
     "core/components/LanternCard.js",
-    "tabs/loveCards/sticker-album.js",
     "tabs/loveCards/model.js",
     "tabs/loveCards/loveCards.js"
   ],

@@ -102,3 +102,4 @@ html.theme-shared .app-shell .love-lantern-empty{margin:0;text-align:center;colo
 html[data-theme="dark"] .app-shell .love-create-panel{background:rgba(255,255,255,.06);border-color:rgba(249,168,212,.35)}
 html[data-theme="dark"] .app-shell .love-lantern-list-title{color:#FCE7F3}
 html[data-theme="dark"] .app-shell .love-lantern-empty{color:#E9C6DA;background:rgba(255,255,255,.05)}
+html.theme-shared .app-shell .love-create-top{margin-top:14px}

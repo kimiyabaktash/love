@@ -89,3 +89,19 @@ html.theme-shared .app-shell .sheet-settings-row{display:flex;align-items:center
 html.theme-shared .app-shell .sheet-settings-row-ramin{border-color:#7DD3FC}
 html[data-theme="dark"] .app-shell .sheet-settings-row{background:rgba(255,255,255,.06);border-color:rgba(249,168,212,.35)}
 html[data-theme="dark"] .app-shell .sheet-settings-row-ramin{border-color:rgba(56,189,248,.5)}
+
+/* 1.1.0.57 — adding sets sits behind one compact button in Settings,
+   closed by default; the open form is tight, not stretched. Sets no
+   longer appear in Love Gifts at all. */
+html body .app-shell .sticker-settings{display:grid;gap:12px}
+html body .app-shell .sheet-add-toggle{
+  font:inherit;font-size:14px;font-weight:900;line-height:1.7;min-height:48px;
+  padding:10px 16px;border:0;border-radius:18px;cursor:pointer;color:#fff;
+  background:linear-gradient(120deg,#F472B6,#DB2777);box-shadow:0 8px 18px rgba(219,39,119,.24)}
+html body .app-shell .sheet-add-panel{display:grid;gap:10px;padding:12px;border-radius:18px;
+  background:linear-gradient(140deg,#FFF7FB,#F5F0FF 55%,#EFF9FF);border:1.5px solid rgba(219,39,119,.3)}
+html body .app-shell .sheet-add-choose{min-height:44px;padding:8px 14px;font-size:13.5px}
+html body .app-shell .sheet-add-panel .sheet-pending{padding:0;border:0;background:none}
+html body .app-shell .sheet-add-panel .sheet-pending-row{gap:8px}
+html body .app-shell .sheet-add-panel .sticker-sheet-cell.is-mood-ticket{width:56px}
+html[data-theme="dark"] body .app-shell .sheet-add-panel{background:linear-gradient(140deg,#4A1735,#33224D 55%,#123A52)}

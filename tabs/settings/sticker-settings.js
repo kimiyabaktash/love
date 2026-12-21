@@ -9,6 +9,13 @@ Kimia.define("tabs/settings/sticker-settings", (exports, get, session) => {
 // numbers are per owner («ست ۱ کیمیا…» / «ست ۱ رامین…»).
 // 1.1.0.56 — the set list here is two separate sections too
 // («ست‌های کیمیا» / «ست‌های رامین»), never one mixed list.
+// 1.1.0.57 — Kimiya: «بخش ستهای استیکرها که اضافه میکنیم داخل یک
+// دکمه بره شلوغ و کشیده نباشه» + «توی بخش هدیه ها لازم نیست باشه»:
+// sets live only here in Settings, adding sits behind one compact
+// «افزودن ست استیکر» button, closed by default, and edit/delete
+// moved here into each set's ⋮ menu.
+const { Trash2, Pencil } = get("icons")
+const { default: OverflowMenu } = get("components/OverflowMenu")
 const { default: StickerSheetCell } = get("components/StickerSheetCell")
 const { default: SheetMetaForm } = get("components/SheetMetaForm")
 const { defaultSheetMeta, sheetsByCreation, groupSheetsByOwner, sheetDisplayName } = get("lib/sticker-sheets")
@@ -45,6 +52,8 @@ function StickerSettings({ data, setData, profile, tr, language }) {
   const [pending, setPending] = ViewState.state([]);
   const [busy, setBusy] = ViewState.state(false);
   const [notice, setNotice] = ViewState.state('');
+  const [addOpen, setAddOpen] = ViewState.state(false);
+  const [editing, setEditing] = ViewState.state(null);
 
   const nameOf = owner => owner === 'Kimia'
     ? (globalThis.Couple?.woman ?? tr('کیمیا', 'Kimia'))
@@ -81,8 +90,25 @@ function StickerSettings({ data, setData, profile, tr, language }) {
       updatedAt: now
     }));
     setData(old => ({ ...old, stickerSheets: [...(old.stickerSheets || []), ...records] }));
-    setPending([]);
-    setNotice(tr('ست‌ها در آلبوم مشترک ذخیره شدند؛ برای رسیدن به گوشی همدلت همگام‌سازی کن.', 'Sets saved in the shared album; sync to reach your partner’s phone.'));
+    setPending([]); setAddOpen(false);
+    setNotice(tr('ست‌ها ذخیره شدند؛ برای رسیدن به گوشی همدلت همگام‌سازی کن.', 'Sets saved; sync to reach your partner’s phone.'));
+  };
+  const closeAdd = () => { setPending([]); setAddOpen(false); };
+  const displayName = sheet => sheetDisplayName(sheets, sheet, nameOf(sheet.owner), language);
+  const saveEdit = () => {
+    if (!editing) return;
+    setData(old => ({
+      ...old,
+      stickerSheets: (old.stickerSheets || []).map(sheet => sheet.id === editing.id
+        ? { ...sheet, owner: editing.owner, kind: editing.kind, name: editing.name.trim() || sheet.name, updatedAt: new Date().toISOString() }
+        : sheet)
+    }));
+    setEditing(null);
+  };
+  const deleteSheet = sheet => {
+    if (!window.confirm(tr('«' + displayName(sheet) + '» از ست‌های هر دو نفر حذف شود؟', 'Delete “' + displayName(sheet) + '” from both partners’ sets?'))) return;
+    setData(old => ({ ...old, stickerSheets: (old.stickerSheets || []).filter(item => item.id !== sheet.id) }));
+    if (editing && editing.id === sheet.id) setEditing(null);
   };
 
   return Dom.element("div", {
@@ -92,41 +118,53 @@ function StickerSettings({ data, setData, profile, tr, language }) {
         className: "sticker-album-head",
         children: [
           Dom.element("strong", { children: tr('استیکرها', 'Stickers') }),
-          Dom.element("span", { children: tr('افزودن ست استیکر فقط اینجاست؛ ست‌ها در آلبوم مشترک هدیه‌های عاشقانه برای هر دو نفر دیده می‌شوند و شماره‌ی ست‌های هر نفر جداست.', 'Adding sticker sets lives only here; sets show for both of you in the shared Love Gifts album, numbered separately per person.') })
+          Dom.element("span", { children: tr('ست‌های استیکر فقط اینجایند؛ ست‌های هر نفر در بخش خودش با شماره جداگانه است و هر دو نفر از همه ست‌ها استفاده می‌کنید.', 'Sticker sets live only here; each person’s sets sit in their own section with their own numbers, and you both use every set.') })
         ]
       }),
-      Dom.element("label", {
-        className: "sheet-add-button" + (busy ? " is-busy" : ""),
-        children: [
-          busy ? tr('در حال آماده‌سازی…', 'Preparing…') : tr('افزودن ست استیکر', 'Add sticker set'),
-          Dom.element("input", {
-            type: "file", accept: "image/*", multiple: true, disabled: busy,
-            onChange: e => { void chooseFiles(e.target.files); e.currentTarget.value = ''; }
-          })
-        ]
+      Dom.element("button", {
+        type: "button",
+        className: "sheet-add-toggle" + (addOpen ? " is-open" : ""),
+        "aria-expanded": addOpen,
+        onClick: () => addOpen ? closeAdd() : setAddOpen(true),
+        children: addOpen ? tr('بستن افزودن ست استیکر', 'Close adding a sticker set') : tr('افزودن ست استیکر', 'Add sticker set')
       }),
-      pending.length > 0 && Dom.element("div", {
-        className: "sheet-pending",
+      addOpen && Dom.element("div", {
+        className: "sheet-add-panel",
         children: [
-          Dom.element("p", {
-            className: "sheet-pending-hint",
-            children: tr('برای هر شیت فقط صاحب، نوع و نام لباس را نگاه کن؛ بعد «ذخیره همه» را بزن.', 'Just check owner, kind and outfit name per sheet, then tap “Save all”.')
-          }),
-          ...pending.map(item => Dom.element("div", {
-            className: "sheet-pending-row",
+          Dom.element("label", {
+            className: "sheet-add-button sheet-add-choose" + (busy ? " is-busy" : ""),
             children: [
-              Dom.element(StickerSheetCell, { sheet: item, cell: 0, className: "is-mood-ticket" }),
-              Dom.element(SheetMetaForm, {
-                item, tr, nameOf,
-                patch: patch => patchPending(item.key, patch)
+              busy ? tr('در حال آماده‌سازی…', 'Preparing…') : tr('انتخاب شیت‌ها', 'Choose sheets'),
+              Dom.element("input", {
+                type: "file", accept: "image/*", multiple: true, disabled: busy,
+                onChange: e => { void chooseFiles(e.target.files); e.currentTarget.value = ''; }
               })
             ]
-          }, item.key)),
-          Dom.element("div", {
-            className: "sheet-form-actions",
+          }),
+          pending.length > 0 && Dom.element("div", {
+            className: "sheet-pending",
             children: [
-              Dom.element("button", { type: "button", className: "sheet-save sheet-save-all", onClick: saveAll, children: tr('ذخیره همه', 'Save all') }),
-              Dom.element("button", { type: "button", className: "sheet-cancel", onClick: () => setPending([]), children: tr('لغو', 'Cancel') })
+              Dom.element("p", {
+                className: "sheet-pending-hint",
+                children: tr('برای هر شیت فقط صاحب، نوع و نام لباس را نگاه کن؛ بعد «ذخیره همه» را بزن.', 'Just check owner, kind and outfit name per sheet, then tap “Save all”.')
+              }),
+              ...pending.map(item => Dom.element("div", {
+                className: "sheet-pending-row",
+                children: [
+                  Dom.element(StickerSheetCell, { sheet: item, cell: 0, className: "is-mood-ticket" }),
+                  Dom.element(SheetMetaForm, {
+                    item, tr, nameOf,
+                    patch: patch => patchPending(item.key, patch)
+                  })
+                ]
+              }, item.key)),
+              Dom.element("div", {
+                className: "sheet-form-actions",
+                children: [
+                  Dom.element("button", { type: "button", className: "sheet-save sheet-save-all", onClick: saveAll, children: tr('ذخیره همه', 'Save all') }),
+                  Dom.element("button", { type: "button", className: "sheet-cancel", onClick: closeAdd, children: tr('لغو', 'Cancel') })
+                ]
+              })
             ]
           })
         ]
@@ -152,9 +190,46 @@ function StickerSettings({ data, setData, profile, tr, language }) {
                     Dom.element("strong", { children: sheetDisplayName(sheets, sheet, nameOf(owner), language) }),
                     Dom.element("small", { children: kindLabel(sheet.kind) + ' · ' + tr('۱۸ استیکر', '18 stickers') })
                   ]
+                }),
+                Dom.element(OverflowMenu, {
+                  id: 'sheet-' + sheet.id,
+                  label: tr('گزینه‌های ', 'Options for ') + displayName(sheet),
+                  wrapClassName: "sheet-card-menu-wrap",
+                  buttonClassName: "sheet-card-menu-button",
+                  iconSize: 17,
+                  children: close => Dom.element(Dom.group, {
+                    children: [
+                      Dom.element("button", {
+                        type: "button", role: "menuitem",
+                        onClick: () => { close(); setEditing({ id: sheet.id, owner: sheet.owner, kind: sheet.kind, name: sheet.name }); },
+                        children: [Dom.element(Pencil, { size: 15 }), tr('ویرایش', 'Edit')]
+                      }),
+                      Dom.element("button", {
+                        type: "button", role: "menuitem", className: "danger",
+                        onClick: () => { close(); deleteSheet(sheet); },
+                        children: [Dom.element(Trash2, { size: 15 }), tr('حذف', 'Delete')]
+                      })
+                    ]
+                  })
                 })
               ]
-            }, sheet.id))
+            }, sheet.id)),
+            ...own.filter(sheet => editing && editing.id === sheet.id).map(sheet => Dom.element("div", {
+              className: "sheet-edit-panel",
+              children: [
+                Dom.element(SheetMetaForm, {
+                  item: editing, tr, nameOf,
+                  patch: patch => setEditing(old => ({ ...old, ...patch }))
+                }),
+                Dom.element("div", {
+                  className: "sheet-form-actions",
+                  children: [
+                    Dom.element("button", { type: "button", className: "sheet-save", onClick: saveEdit, children: tr('ذخیره', 'Save') }),
+                    Dom.element("button", { type: "button", className: "sheet-cancel", onClick: () => setEditing(null), children: tr('لغو', 'Cancel') })
+                  ]
+                })
+              ]
+            }, 'edit-' + sheet.id))
           ]
         }, owner))
     ]

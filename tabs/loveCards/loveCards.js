@@ -6,10 +6,17 @@ Kimia.define("tabs/loveCards/screen", (exports, get, session) => {
 // optional hidden surprise, optional date/gift — and the card arrives
 // sealed on the partner's home as the watercolor lantern. The shared
 // sticker album subtab stays as it was.
+// 1.1.0.57 — Kimiya: «توی بخش هدیه ها لازم نیست باشه»: the sticker
+// sets section left Love Gifts entirely; sets live only in Settings
+// (separate Kimia/Ramin sections, add behind one compact button).
+// Choosing a sticker inside the love-card form stays, grouped too.
+// Kimiya then asked «به جای استیکرها در هدیه های عاشقانه ساختن هدیه
+// تازه بیاد»: the «ساختن هدیه تازه» button now sits at the top of
+// the tab where the «استیکرها» subtab was — one place only, the old
+// inner create toggle is gone; «فانوس‌های ما» stays separate below.
 const { Trash2, Pencil } = get("icons")
 const { default: OverflowMenu } = get("components/OverflowMenu")
 const { default: SectionArt } = get("components/SectionArt")
-const { default: StickerAlbum } = get("tabs/loveCards/sticker-album")
 const { default: StickerSheetCell } = get("components/StickerSheetCell")
 const { default: LanternCard } = get("components/LanternCard")
 const { SHEET_CELLS, groupSheetsByOwner, sheetDisplayName } = get("lib/sticker-sheets")
@@ -168,15 +175,6 @@ function Screen(props) {
         className: "love-create-section",
         "aria-label": tr('ساختن هدیه تازه', 'Create a new gift'),
         children: [
-          Dom.element("button", {
-            type: "button",
-            className: "love-create-toggle" + (createOpen ? " is-open" : ""),
-            "aria-expanded": createOpen,
-            onClick: () => setCreateOpen(v => !v),
-            children: createOpen
-              ? tr('بستن فرم ساخت هدیه', 'Close the gift form')
-              : tr('ساختن هدیه تازه', 'Create a new gift')
-          }),
           createOpen && Dom.element("div", {
             className: "love-create-panel",
             children: [
@@ -319,10 +317,6 @@ function Screen(props) {
     ]
   });
 
-  const subtabs = [
-    { id: 'cards', label: tr('کارت عشق ما', 'Our love card') },
-    { id: 'vault', label: tr('استیکرها', 'Stickers') }
-  ];
   return Dom.element("section", {
     className: "love-sticker-studio love-cards-studio",
     id: "love-sticker-studio",
@@ -333,19 +327,16 @@ function Screen(props) {
         children: Dom.element("h4", { children: tr('هدیه‌های عاشقانه', 'Love Gifts') })
       }),
       Dom.element(SectionArt, { kind: "gifts" }),
-      Dom.element("div", {
-        className: "love-subtabs love-subtabs-two", role: "tablist",
-        "aria-label": tr('بخش‌های کارت‌های عشق', 'Love card sections'),
-        children: subtabs.map(tab => Dom.element("button", {
-          type: "button", role: "tab", "aria-selected": loveTab === tab.id,
-          className: 'love-subtab' + ((loveTab === tab.id || (tab.id === 'cards' && loveTab !== 'vault')) ? ' active' : ''),
-          onClick: () => setLoveTab(tab.id),
-          children: tab.label
-        }, tab.id))
+      Dom.element("button", {
+        type: "button",
+        className: "love-create-toggle love-create-top" + (createOpen ? " is-open" : ""),
+        "aria-expanded": createOpen,
+        onClick: () => setCreateOpen(v => !v),
+        children: createOpen
+          ? tr('بستن فرم ساخت هدیه', 'Close the gift form')
+          : tr('ساختن هدیه تازه', 'Create a new gift')
       }),
-      loveTab === 'vault'
-        ? Dom.element(StickerAlbum, { data, setData, profile, tr, language, setSection, setSyncNotice })
-        : cardsPanel
+      cardsPanel
     ]
   });
 }

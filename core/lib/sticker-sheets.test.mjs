@@ -111,11 +111,7 @@ test('adding stickers lives only in settings, album shows and chooses', () => {
   assert.ok(settings.includes('sheetDisplayName'), 'settings lists per-owner numbers')
   const screen = read('tabs/settings/settings.js')
   assert.ok(screen.includes('sticker-settings'), 'settings screen includes the sticker section')
-  const album = read('tabs/loveCards/sticker-album.js')
-  assert.ok(!album.includes('افزودن ست استیکر'), 'no add button in the album')
-  assert.ok(!album.includes('chooseFiles'), 'no add flow in the album')
-  assert.ok(album.includes('sheetDisplayName'), 'album shows per-owner numbers')
-  assert.ok(album.includes('OverflowMenu'), 'edit/delete stay in the ⋮ menu')
+  assert.ok(settings.includes('OverflowMenu'), 'edit/delete stay in the ⋮ menu in Settings')
   const mood = read('tabs/mood/mood.js')
   assert.ok(mood.includes('sheetDisplayName'), 'mood outfit chips show per-owner numbers')
   const love = read('tabs/loveCards/loveCards.js')
@@ -141,7 +137,6 @@ test('sets group into two separate owner sections, empty side included', () => {
 
 test('album, love-card choice and settings render separate owner sections', () => {
   for (const [file, label] of [
-    ['tabs/loveCards/sticker-album.js', 'album'],
     ['tabs/loveCards/loveCards.js', 'love-card set choice'],
     ['tabs/settings/sticker-settings.js', 'settings']
   ]) {
@@ -156,4 +151,27 @@ test('album, love-card choice and settings render separate owner sections', () =
   const moodModel = read('tabs/mood/model.js')
   assert.ok(moodModel.includes('moodSheetsOf(data.stickerSheets, profile)'),
     'feelings station outfit chips stay own sets only')
+})
+
+// 1.1.0.57 — Kimiya: adding sets behind one compact button in
+// Settings, and no sticker-sets section in Love Gifts at all.
+test('sets live only in settings behind one closed-by-default add button', () => {
+  const settings = read('tabs/settings/sticker-settings.js')
+  assert.ok(settings.includes('useState') || settings.includes('ViewState.state(false)'),
+    'add form starts closed')
+  assert.ok(settings.includes('sheet-add-toggle'), 'one compact add button')
+  assert.ok(settings.includes('افزودن ست استیکر'), 'the button is the add entry')
+  assert.ok(settings.includes('addOpen &&'), 'form only renders when opened')
+  assert.ok(settings.includes('setAddOpen(false)'), 'save/cancel/toggle close the form')
+  assert.ok(settings.includes('ذخیره همه'), 'same save-all flow inside')
+  const love = read('tabs/loveCards/loveCards.js')
+  assert.ok(!love.includes('StickerAlbum'), 'no sticker album in Love Gifts')
+  assert.ok(!love.includes('vault'), 'no stickers subtab in Love Gifts')
+  assert.ok(love.includes('groupSheetsByOwner(cardSheets)'),
+    'love-card sticker choice stays, grouped by owner')
+  assert.equal((love.match(/love-create-toggle/g) || []).length, 1,
+    'create-gift button in one place only, where the stickers subtab was')
+  assert.ok(love.includes('love-create-top'), 'create-gift button sits at the top of Love Gifts')
+  const runtime = read('core/runtime.js')
+  assert.ok(!runtime.includes('sticker-album.js'), 'album module no longer loaded')
 })
