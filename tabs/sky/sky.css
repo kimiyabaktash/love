@@ -8,9 +8,9 @@ html body .app-shell .sky-head h3{margin:0;font-size:24px;font-weight:900;color:
 html body .app-shell .sky-head p{margin:4px 0 0;color:#6d4a63;line-height:2;font-size:13.5px}
 html body .app-shell .sky-cities{display:grid;grid-template-columns:1fr;gap:14px}
 @media(min-width:640px){html body .app-shell .sky-cities{grid-template-columns:1fr 1fr}}
-html body .app-shell .sky-city{border-radius:24px;padding:16px 14px;box-sizing:border-box;min-width:0;box-shadow:0 10px 26px rgba(157,23,77,.12);border:1.5px solid rgba(255,255,255,.9)}
-html body .app-shell .sky-city.is-kimia{background:linear-gradient(150deg,#ffc2dd 0%,#ff9ec7 48%,#ffd9a8 100%)}
-html body .app-shell .sky-city.is-ramin{background:linear-gradient(150deg,#a8ddff 0%,#7ec8ff 48%,#c4b5fd 100%)}
+html body .app-shell .sky-city{border-radius:24px;padding:16px 14px;box-sizing:border-box;min-width:0;box-shadow:0 10px 26px rgba(157,23,77,.12);border:1px solid rgba(255,255,255,.8)}
+html body .app-shell .sky-city.is-kimia{background:linear-gradient(150deg,#ffe4f1 0%,#ffd6e7 45%,#ffe9d6 100%)}
+html body .app-shell .sky-city.is-ramin{background:linear-gradient(150deg,#dff3ff 0%,#c7e9ff 45%,#e6e2ff 100%)}
 html body .app-shell .sky-city.is-night{filter:saturate(.92) brightness(.97)}
 html body .app-shell .sky-city header{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:900;font-size:17px;color:#5b2340}
 html body .app-shell .sky-city.is-ramin header{color:#0c4a6e}
@@ -41,7 +41,7 @@ html body .app-shell .sky-prayer li.is-next{background:linear-gradient(120deg,#f
 html body .app-shell .sky-prayer-next{text-align:center;font-weight:900;color:#9d174d;margin:10px 0 6px;line-height:2}
 html body .app-shell .sky-method{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:800;color:#6d4a63}
 html body .app-shell .sky-method select{font:inherit;font-size:12.5px;border-radius:12px;border:1px solid rgba(216,169,78,.6);background:#fff;padding:6px 8px;max-width:62%}
-html body .app-shell .sky-search,html body .app-shell .sky-map-card,html body .app-shell .sky-compass-card,html body .app-shell .sky-call-card,html body .app-shell .sky-meeting-card,html body .app-shell .sky-prefs-card{border-radius:24px;padding:16px 14px;box-sizing:border-box;box-shadow:0 10px 26px rgba(90,50,120,.10);border:1.5px solid rgba(255,255,255,.9)}
+html body .app-shell .sky-search,html body .app-shell .sky-map-card,html body .app-shell .sky-compass-card,html body .app-shell .sky-call-card,html body .app-shell .sky-meeting-card,html body .app-shell .sky-prefs-card{border-radius:24px;padding:16px 14px;box-sizing:border-box;box-shadow:0 10px 26px rgba(90,50,120,.10);border:1px solid rgba(255,255,255,.8)}
 html body .app-shell .sky-search{background:linear-gradient(140deg,#fff1f7,#eef6ff)}
 html body .app-shell .sky-map-card{background:linear-gradient(140deg,#e0f2fe,#fce7f3)}
 html body .app-shell .sky-compass-card{background:linear-gradient(140deg,#fce7f3,#e0e7ff);text-align:center}
@@ -81,7 +81,7 @@ html body .app-shell .sky-prefs-card label{display:flex;align-items:center;gap:8
 html body .app-shell .sky-prefs-card input[type="checkbox"]{width:20px;height:20px;accent-color:#db2777}
 
 /* Home card replacing the old dual-clock row */
-html body .app-shell .sky-home-card{display:flex;flex-direction:column;gap:8px;width:100%;box-sizing:border-box;margin:2px 0 12px;padding:12px 12px 10px;border-radius:22px;border:1px solid rgba(216,169,78,.55);background:linear-gradient(125deg,#ffb3d4 0%,#d8b4fe 48%,#93d8ff 100%);box-shadow:0 10px 24px rgba(157,23,77,.14);font:inherit;text-align:center;cursor:pointer}
+html body .app-shell .sky-home-card{display:flex;flex-direction:column;gap:8px;width:100%;box-sizing:border-box;margin:2px 0 12px;padding:12px 12px 10px;border-radius:22px;border:1px solid rgba(216,169,78,.55);background:linear-gradient(125deg,#ffe4f1 0%,#f3e8ff 48%,#d9f1ff 100%);box-shadow:0 10px 24px rgba(157,23,77,.14);font:inherit;text-align:center;cursor:pointer}
 html body .app-shell .sky-home-title{font-weight:900;font-size:16px;color:#9d174d;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
 html body .app-shell .sky-home-title small{font-size:11px;font-weight:900;color:#7c4a12;background:rgba(255,247,232,.95);border:1px solid #f0c48a;border-radius:999px;padding:2px 10px}
 html body .app-shell .sky-home-cities{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -265,7 +265,7 @@ html body .app-shell .sky-moon-cities,html body .app-shell .sky-season-cities{di
 html body .app-shell .sky-moon-city{display:flex;flex-direction:column;gap:4px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);border-radius:16px;padding:12px;font-weight:700;line-height:1.9}
 html body .app-shell .sky-sun-title{text-align:center;margin:8px 0 2px}
 html body .app-shell .sky-seasons-card{background:linear-gradient(140deg,#fff7ed,#fce7f3 55%,#e0f2fe)}
-html body .app-shell .sky-season-city{display:flex;flex-direction:column;gap:4px;border-radius:16px;padding:12px;font-weight:700;line-height:1.9;color:#5b2340;border:1.5px solid rgba(255,255,255,.9)}
+html body .app-shell .sky-season-city{display:flex;flex-direction:column;gap:4px;border-radius:16px;padding:12px;font-weight:700;line-height:1.9;color:#5b2340;border:1px solid rgba(255,255,255,.8)}
 html body .app-shell .sky-season-spring{background:linear-gradient(140deg,#fce7f3,#bbf7d0)}
 html body .app-shell .sky-season-summer{background:linear-gradient(140deg,#fef9c3,#bae6fd)}
 html body .app-shell .sky-season-autumn{background:linear-gradient(140deg,#ffedd5,#fbcfe8)}

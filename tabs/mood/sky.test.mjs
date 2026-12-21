@@ -239,7 +239,7 @@ function winner(node, ancestors, props) {
 }
 test('mood train wins the CSS cascade with light cards and dark text', () => {
   for (const theme of ['theme-shared', 'theme-ramin']) {
-    const html = el('html', [theme], { 'data-section-theme': 'us' })
+    const html = el('html', [theme], { 'data-section-theme': 'mood' })
     const shell = el('div', ['app-shell'])
     const section = el('section', ['content-card', 'mood-dashboard', 'mood-unified', 'mood-train'])
     const anc = [html, el('body'), shell]
@@ -303,14 +303,31 @@ test('mood train wins the CSS cascade with light cards and dark text', () => {
       ['history menu button bg', el('button', ['mood-history-menu-button', 'train-history-menu-button']), [...inTrain, el('article', ['train-history-mini']), el('div', ['train-history-record']), el('div', ['train-history-record-head'])], ['background', 'background-color'], /#FFFFFF/i],
       ['week summary score bg', el('div', ['train-week-summary-score']), [...inTrain, el('section', ['train-card', 'train-week-summary'])], ['background', 'background-color'], /#FFF7E0/i],
       ['week summary sentence', el('p', ['train-week-summary-sentence']), [...inTrain, el('section', ['train-card', 'train-week-summary'])], ['color'], /#6B3A5E/i],
-      // Other sections keep light watercolor pastel (white middle) as before 1.1.0.39; only mood tab changed colour (Kimiya, 2026-12-21).
-      ['generic card bg', el('section', ['content-card']), anc, ['background', 'background-color'], /var\(--section-soft\) 0%,#FFFFFF 54%,var\(--section-soft-2\)/],
-      ['dreams entry bg', el('div', ['dream-entry']), [...anc, el('section', ['content-card', 'dreams-redesign']), el('div', ['dream-group'])], ['background', 'background-color'], /var\(--section-soft\) 0%,#FFFFFF 54%,var\(--section-soft-2\)/],
-      ['generic card heading', el('h3'), [...anc, el('section', ['content-card'])], ['color'], /--section-accent/]
+      // 1.1.0.42 (Kimiya): every tab except حال دل ما back to 1.1.0.29
+      // colours — plain near-white cards, no vivid section gradient.
+      ['generic card bg', el('section', ['content-card']), anc, ['background', 'background-color'], /rgba\(255,255,255,\.94\)|#fff/i],
+      ['dreams entry bg', el('div', ['dream-entry']), [...anc, el('section', ['content-card', 'dreams-redesign']), el('div', ['dream-group'])], ['background', 'background-color'], /rgba\(255,255,255,\.94\)|#fff|#F3F9FE/i],
+      ['generic card heading', el('h3'), [...anc, el('section', ['content-card'])], ['color'], /--text-main|#[0-9a-f]{3,6}/i]
     ]
     for (const [name, node, ancestors, props, want] of cases) {
       const w = winner(node, ancestors, props)
       assert.ok(w && want.test(w.value), `${theme} ${name}: winner ${w?.file} ${w?.sel} = ${w?.value}`)
     }
   }
+})
+
+test('non-mood section colours are the 1.1.0.29 values, mood keeps current', () => {
+  const vars = [
+    ['us', '--section-soft', /#FCE7F3/i], ['us', '--section-soft-2', /#E0F2FE/i],
+    ['dreams', '--section-soft', /#F5F0FF/i], ['dreams', '--section-soft-2', /#FFF0F7/i], // dreams.css own vars, unchanged since 29
+    ['calendar', '--section-soft', /#F4EEFF/i], ['letters', '--section-soft', /#FFF5F8/i],
+    ['album', '--section-soft', /#FFF0EC/i], ['finance', '--section-soft', /#E9FBF5/i],
+    ['mood', '--section-soft', /#FBD3E8/i], ['mood', '--section-soft-2', /#CFE9FD/i]
+  ]
+  for (const [theme, prop, want] of vars) {
+    const w = winner(el('html', ['theme-shared'], { 'data-section-theme': theme }), [], [prop])
+    assert.ok(w && want.test(w.value), `${theme} ${prop}: ${w?.file} ${w?.sel} = ${w?.value}`)
+  }
+  const sky = winner(el('div', ['sky-city', 'is-kimia']), [el('html', ['theme-shared']), el('body'), el('div', ['app-shell'])], ['background', 'background-color'])
+  assert.match(sky.value, /#ffe4f1/i, `sky kimia city back to 29: ${sky.file} ${sky.value}`)
 })

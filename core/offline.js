@@ -589,7 +589,7 @@ function useWorkspace(section, setSection) {
     html.dir = language === 'fa' ? 'rtl' : 'ltr'
     html.dataset.sectionTheme = ({
       dates:calendarTab === 'events' ? 'calendar' : calendarTab,
-      dreams:'dreams', memories:'album', fun:'questions', love:'letters', music:'music',
+      mood:'mood', dreams:'dreams', memories:'album', fun:'questions', love:'letters', music:'music',
       money:'finance', shared:['shopping','home'].includes(sharedTab) ? 'finance' : sharedTab === 'trips' ? 'travel' : sharedTab === 'media' ? 'music' : openMailbox === 'future' ? 'time-capsule' : 'letters'
     })[section] || 'us'
   },[section,calendarTab,sharedTab,openMailbox,language])
