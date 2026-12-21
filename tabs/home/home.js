@@ -184,7 +184,7 @@ function Screen(props) {
             children: [
               Dom.element("div", { className: "home-mood-heart-head", children: [
                 Dom.element("span", { className: "home-mood-heart-icon", "aria-hidden": "true", children: owner === 'Kimia' ? "💗" : "💙" }),
-                Dom.element("strong", { children: nameOf(owner) + (owner === profile ? " · " + tr('من', 'me') : "") })
+                Dom.element("strong", { children: nameOf(owner) })
               ] }),
               card.isToday ? Dom.element(Dom.group, { children: [
                 stickerCells.length ? Dom.element("p", { className: "home-mood-stickers", "aria-hidden": "true", children: stickerCells.map(cell => Dom.element(StickerSheetCell, { sheet: moodSheet, cell, className: "is-mood-home" }, cell)) })

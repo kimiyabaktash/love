@@ -215,7 +215,7 @@ function Screen(props) {
           className: "train-ticket-head",
           children: [
             Dom.element("span", { className: "train-avatar", "aria-hidden": "true", children: "♥" }),
-            Dom.element("strong", { children: nameOf(owner) + (owner === profile ? " · " + tr('من', 'me') : "") }),
+            Dom.element("strong", { children: nameOf(owner) }),
             Dom.element("span", { className: "train-ticket-stamp", children: card.isToday
               ? tr('آخرین حس', 'Latest') + (timeLabelOf(card.today) ? ' · ' + timeLabelOf(card.today) : '') + (card.summary.count > 1 ? ' · ' + card.summary.count + tr(' ثبت امروز', ' check-ins today') : '')
               : tr('در انتظار', 'Waiting') })
@@ -719,7 +719,7 @@ function Screen(props) {
           className: "train-history-mini-head",
           children: [
             Dom.element("span", { className: "train-history-heart", "aria-hidden": "true", children: "♥" }),
-            Dom.element("strong", { children: nameOf(owner) + (owner === profile ? " · " + tr('من', 'me') : "") })
+            Dom.element("strong", { children: nameOf(owner) })
           ]
         }),
         ...records.map(historyRecord)
@@ -728,7 +728,7 @@ function Screen(props) {
         className: "train-history-mini-head train-history-empty-row",
         children: [
           Dom.element("span", { className: "train-history-heart", "aria-hidden": "true", children: "♥" }),
-          Dom.element("strong", { children: nameOf(owner) + (owner === profile ? " · " + tr('من', 'me') : "") }),
+          Dom.element("strong", { children: nameOf(owner) }),
           Dom.element("span", { className: "train-history-none", children: tr('این روز ثبت نکرده 🌸', 'No check-in this day 🌸') })
         ]
       })]
