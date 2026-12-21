@@ -106,12 +106,19 @@ const sheetNumber = (sheets, sheet) => {
   const at = own.findIndex(item => item.id === sheet.id);
   return at < 0 ? own.length + 1 : at + 1;
 };
+// 1.1.0.58 — Kimiya: «فقط شماره بزنه اینا چیه نوشته». A set's
+// display label is only its number («ست ۱», «ست ۲»…): no owner
+// name (the «ست‌های کیمیا» / «ست‌های رامین» section header already
+// says whose it is), no generic auto name («ست تازه ۵») and no
+// outfit name. Numbering stays per owner; the stored name and its
+// ⋮ edit are untouched — this is display only, everywhere the
+// label appears (Settings rows, love-card set chips, mood outfit
+// chips).
 const sheetDisplayName = (sheets, sheet, ownerName, language) => {
   const number = sheetNumber(sheets, sheet);
-  const label = language === 'fa'
-    ? 'ست ' + number.toLocaleString('fa-IR') + ' ' + ownerName
-    : ownerName + ' set ' + number;
-  return sheet && sheet.name ? label + ' · ' + sheet.name : label;
+  return language === 'fa'
+    ? 'ست ' + number.toLocaleString('fa-IR')
+    : 'Set ' + number;
 };
 
 // Smart defaults for the one-page add flow: the uploader's own sets,

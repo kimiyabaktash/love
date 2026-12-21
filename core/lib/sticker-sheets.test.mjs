@@ -97,10 +97,10 @@ test('set numbers are per owner, by creation order, renumber after delete', () =
   assert.equal(sheets.sheetNumber(all, all[3]), 3)
   assert.equal(sheets.sheetNumber(all, all[1]), 1, 'Ramin numbering starts at 1')
   assert.equal(sheets.sheetNumber(all, all[4]), 2)
-  assert.equal(sheets.sheetDisplayName(all, all[0], 'کیمیا', 'fa'), 'ست ۲ کیمیا · کلاه صورتی')
-  assert.equal(sheets.sheetDisplayName(all, all[1], 'رامین', 'fa'), 'ست ۱ رامین · کت سبز')
+  assert.equal(sheets.sheetDisplayName(all, all[0], 'کیمیا', 'fa'), 'ست ۲', 'label is only the number')
+  assert.equal(sheets.sheetDisplayName(all, all[1], 'رامین', 'fa'), 'ست ۱', 'no owner or outfit name in the label')
   const afterDelete = all.filter(item => item.id !== 'k1')
-  assert.equal(sheets.sheetDisplayName(afterDelete, afterDelete[0], 'کیمیا', 'fa'), 'ست ۱ کیمیا · کلاه صورتی')
+  assert.equal(sheets.sheetDisplayName(afterDelete, afterDelete[0], 'کیمیا', 'fa'), 'ست ۱')
   assert.equal(afterDelete[0].id, 'k2', 'stored id never changes')
 })
 
@@ -174,4 +174,32 @@ test('sets live only in settings behind one closed-by-default add button', () =>
   assert.ok(love.includes('love-create-top'), 'create-gift button sits at the top of Love Gifts')
   const runtime = read('core/runtime.js')
   assert.ok(!runtime.includes('sticker-album.js'), 'album module no longer loaded')
+})
+
+// 1.1.0.58 — Kimiya: «ستهای کیمیا و رامین منظورم بود جمع بشه» +
+// «فقط شماره بزنه اینا چیه نوشته» + tidy, categorised Settings.
+test('set label is only its number, owner sections collapse, settings categorised', () => {
+  const generic = [
+    sheet('k1', 'Kimia', 'mood', 'ست تازه ۱', '2026-12-22T00:00:00Z'),
+    sheet('k2', 'Kimia', 'mood', 'کلاه صورتی', '2026-12-22T01:00:00Z'),
+    sheet('r1', 'Ramin', 'mood', 'ست تازه ۳', '2026-12-22T02:00:00Z')
+  ]
+  assert.equal(sheets.sheetDisplayName(generic, generic[0], 'کیمیا', 'fa'), 'ست ۱')
+  assert.equal(sheets.sheetDisplayName(generic, generic[1], 'کیمیا', 'fa'), 'ست ۲',
+    'outfit name not in the label either')
+  assert.equal(sheets.sheetDisplayName(generic, generic[2], 'رامین', 'fa'), 'ست ۱')
+  assert.equal(generic[1].name, 'کلاه صورتی', 'stored name untouched')
+  const settings = read('tabs/settings/sticker-settings.js')
+  assert.ok(settings.includes('sheet-group-toggle'), 'each owner section is its own button')
+  assert.ok(settings.includes('ViewState.state({})'), 'owner sections closed by default')
+  assert.ok(settings.includes('groupOpen ? own : []'), 'rows only render when that section is open')
+  assert.ok(settings.includes('ست'), 'toggle shows the set count')
+  const screen = read('tabs/settings/settings.js')
+  for (const title of ['پروفایل و زبان', 'استیکرها', 'ظاهر و اعلان‌ها',
+    'همگام‌سازی و حساب', 'پشتیبان‌گیری و بازیابی', 'به‌روزرسانی اپ'])
+    assert.ok(screen.includes(title), 'settings category: ' + title)
+  assert.ok(screen.includes('SettingsGroup'), 'categories are collapsible cards')
+  for (const kept of ['changeLanguage', 'loginGoogle', 'exitDevice',
+    'exportData', 'restoreData', 'syncWithDrive', 'setAutoUpload'])
+    assert.ok(screen.includes(kept), 'control kept: ' + kept)
 })

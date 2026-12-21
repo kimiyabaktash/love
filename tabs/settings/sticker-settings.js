@@ -14,6 +14,10 @@ Kimia.define("tabs/settings/sticker-settings", (exports, get, session) => {
 // sets live only here in Settings, adding sits behind one compact
 // «افزودن ست استیکر» button, closed by default, and edit/delete
 // moved here into each set's ⋮ menu.
+// 1.1.0.58 — Kimiya clarified «جمع بشه» meant the «ست‌های کیمیا» /
+// «ست‌های رامین» sections themselves: each sits behind its own
+// compact button («ست‌های کیمیا • ۵ ست»), closed by default, and
+// only that person's sets open on tap. Rows are tighter too.
 const { Trash2, Pencil } = get("icons")
 const { default: OverflowMenu } = get("components/OverflowMenu")
 const { default: StickerSheetCell } = get("components/StickerSheetCell")
@@ -53,6 +57,7 @@ function StickerSettings({ data, setData, profile, tr, language }) {
   const [busy, setBusy] = ViewState.state(false);
   const [notice, setNotice] = ViewState.state('');
   const [addOpen, setAddOpen] = ViewState.state(false);
+  const [openGroups, setOpenGroups] = ViewState.state({});
   const [editing, setEditing] = ViewState.state(null);
 
   const nameOf = owner => owner === 'Kimia'
@@ -106,7 +111,7 @@ function StickerSettings({ data, setData, profile, tr, language }) {
     setEditing(null);
   };
   const deleteSheet = sheet => {
-    if (!window.confirm(tr('«' + displayName(sheet) + '» از ست‌های هر دو نفر حذف شود؟', 'Delete “' + displayName(sheet) + '” from both partners’ sets?'))) return;
+    if (!window.confirm(tr('«' + displayName(sheet) + '» از ست‌های ' + nameOf(sheet.owner) + ' برای هر دو نفر حذف شود؟', 'Delete “' + displayName(sheet) + '” from ' + nameOf(sheet.owner) + '’s sets for both partners?'))) return;
     setData(old => ({ ...old, stickerSheets: (old.stickerSheets || []).filter(item => item.id !== sheet.id) }));
     if (editing && editing.id === sheet.id) setEditing(null);
   };
@@ -117,8 +122,7 @@ function StickerSettings({ data, setData, profile, tr, language }) {
       Dom.element("div", {
         className: "sticker-album-head",
         children: [
-          Dom.element("strong", { children: tr('استیکرها', 'Stickers') }),
-          Dom.element("span", { children: tr('ست‌های استیکر فقط اینجایند؛ ست‌های هر نفر در بخش خودش با شماره جداگانه است و هر دو نفر از همه ست‌ها استفاده می‌کنید.', 'Sticker sets live only here; each person’s sets sit in their own section with their own numbers, and you both use every set.') })
+          Dom.element("span", { children: tr('ست‌ها فقط اینجایند و هر دو از همه استفاده می‌کنید.', 'Sets live only here, and you both use every set.') })
         ]
       }),
       Dom.element("button", {
@@ -170,17 +174,28 @@ function StickerSettings({ data, setData, profile, tr, language }) {
         ]
       }),
       notice && Dom.element("p", { className: "sheet-notice", role: "status", children: notice }),
-      ...groupSheetsByOwner(sheetsByCreation(sheets)).map(({ owner, sheets: own }) =>
-        Dom.element("section", {
-          className: "sheet-group sheet-group-" + owner.toLowerCase(),
+      ...groupSheetsByOwner(sheetsByCreation(sheets)).map(({ owner, sheets: own }) => {
+        const groupOpen = Boolean(openGroups[owner]);
+        const count = language === 'fa' ? own.length.toLocaleString('fa-IR') : String(own.length);
+        return Dom.element("section", {
+          className: "sheet-group sheet-group-" + owner.toLowerCase() + (groupOpen ? " is-open" : ""),
           "aria-label": tr('ست‌های ', 'Sets of ') + nameOf(owner),
           children: [
-            Dom.element("h5", { children: tr('ست‌های ', 'Sets of ') + nameOf(owner) }),
-            ...(own.length ? [] : [Dom.element("p", {
+            Dom.element("button", {
+              type: "button",
+              className: "sheet-group-toggle",
+              "aria-expanded": groupOpen,
+              onClick: () => setOpenGroups(old => ({ ...old, [owner]: !old[owner] })),
+              children: [
+                Dom.element("span", { children: tr('ست‌های ', 'Sets of ') + nameOf(owner) + ' • ' + count + tr(' ست', own.length === 1 ? ' set' : ' sets') }),
+                Dom.element("span", { className: "sheet-group-chevron", "aria-hidden": "true", children: groupOpen ? '▾' : '▸' })
+              ]
+            }),
+            ...(groupOpen && !own.length ? [Dom.element("p", {
               className: "sheet-empty sheet-group-empty",
               children: tr('هنوز ستی برای ' + nameOf(owner) + ' نیست؛ با «افزودن ست استیکر» همین‌جا شیتش را بگذارید تا ایستگاه حس با چهره خودش شود.', 'No sets for ' + nameOf(owner) + ' yet; add their sheet right here so the feelings station wears their own face.')
-            })]),
-            ...own.map(sheet => Dom.element("div", {
+            })] : []),
+            ...(groupOpen ? own : []).map(sheet => Dom.element("div", {
               className: "sheet-settings-row sheet-settings-row-" + owner.toLowerCase(),
               children: [
                 Dom.element(StickerSheetCell, { sheet, cell: 0, className: "is-mood-ticket" }),
@@ -214,7 +229,7 @@ function StickerSettings({ data, setData, profile, tr, language }) {
                 })
               ]
             }, sheet.id)),
-            ...own.filter(sheet => editing && editing.id === sheet.id).map(sheet => Dom.element("div", {
+            ...(groupOpen ? own : []).filter(sheet => editing && editing.id === sheet.id).map(sheet => Dom.element("div", {
               className: "sheet-edit-panel",
               children: [
                 Dom.element(SheetMetaForm, {
@@ -231,7 +246,8 @@ function StickerSettings({ data, setData, profile, tr, language }) {
               ]
             }, 'edit-' + sheet.id))
           ]
-        }, owner))
+        }, owner);
+      })
     ]
   });
 }
