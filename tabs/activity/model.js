@@ -69,7 +69,11 @@ function useModel(props) {
         recordId: item.id,
         section: 'love',
         kind: item.gift ? 'gift' : 'sticker',
-        title: (item.stickerDef?.emoji || '💗') + ' ' + item.caption,
+        // 1.1.0.51: a sealed lantern card must not leak its sentence
+        // in the activity feed before the recipient opens it.
+        title: item.lantern && item.hidden && !item.seenAt && item.author !== profile
+          ? '🏮 ' + tr('فانوس دلتنگی پنهان', 'A hidden longing lantern')
+          : (item.stickerDef?.emoji || '💗') + ' ' + item.caption,
         author: item.author,
         createdAt: item.createdAt,
         destination: tr('هدیه‌های عاشقانه', 'Love gifts'),

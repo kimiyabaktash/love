@@ -60,7 +60,7 @@ html:root:root body .app-shell.app-shell.home-view .home-activity-card{
 
 /* 1.1.0.45 — Kimia: home scroll was slow. Below-fold home cards skip
    rendering until they near the viewport; look and colors unchanged. */
-html body .app-shell.home-view :is(.home-mood-card,.home-sticker-card,.home-activity-card,.home-album-preview){
+html body .app-shell.home-view :is(.home-mood-card,.home-lantern-card,.home-activity-card,.home-album-preview){
   content-visibility:auto;
   contain-intrinsic-size:auto 340px;
 }

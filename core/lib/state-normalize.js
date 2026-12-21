@@ -396,6 +396,13 @@ function normalizeState(value, fallbackWheel = []) {
     // 1.1.0.46 card sent from a shared sticker sheet: set + cell.
     sheetId: safeText(x.sheetId) || undefined,
     cell: Number.isInteger(x.cell) && x.cell >= 0 && x.cell < 18 ? x.cell : undefined,
+    // 1.1.0.51 «فانوس دلتنگی»: new cards arrive sealed on the
+    // recipient's home; opening stamps seenAt/seenBy and syncs back.
+    // Legacy cards have no lantern flag and stay visible as before.
+    lantern: safeBool(x.lantern) || undefined,
+    hidden: safeBool(x.hidden) || undefined,
+    seenAt: safeInstant(x.seenAt) || undefined,
+    seenBy: x.seenBy === 'Kimia' || x.seenBy === 'Ramin' ? x.seenBy : undefined,
     stickerDef: isRec(x.stickerDef) && safeText(x.stickerDef.id) ? {
       id: safeText(x.stickerDef.id),
       owner: x.stickerDef.owner === 'Kimia' || x.stickerDef.owner === 'Ramin' || x.stickerDef.owner === 'both' ? x.stickerDef.owner : 'both',

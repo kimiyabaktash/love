@@ -1,11 +1,14 @@
 Kimia.define("tabs/loveCards/model", (exports, get, session) => {
 "use strict";
 
-// 1.1.0.46 — love cards after the old sticker library was removed
-// (Kimiya): the card picker feeds only from the shared sticker album,
-// and the surprise card keeps its own gift options (same ids as
-// before, so saved edits/deletes in giftOptions still apply). Old
-// sent cards keep rendering with a heart fallback in the views.
+// 1.1.0.51 — «کارت عشق ما + فانوس دلتنگی» (Kimiya): cards and the old
+// surprise card are one flow. Pick a sticker from the shared album,
+// write a sentence, optionally hide it as a surprise and/or attach a
+// date/gift from the same gift options as before (same ids, so saved
+// edits/deletes in giftOptions still apply). The card arrives sealed
+// on the partner's home as the watercolor lantern; opening it stamps
+// seenAt and syncs back so the sender's lantern lights up.
+const { markCardSeen } = get("lib/love-cards")
 const GIFT_DEFAULTS = [
   { id: "both-coffee", emoji: "🍵💗", labelFa: "چای دونفره از راه دور", labelEn: "Tea together from afar", captionFa: "هرکدوم چای‌مون رو بریزیم و با تماس تصویری چای دونفره بخوریم؟ 🍵💗", captionEn: "Shall we each pour a tea and drink it together on a video call? 🍵💗" },
   { id: "both-dinner", emoji: "🍕", labelFa: "شام دونفره با تماس تصویری", labelEn: "Dinner together on video call", captionFa: "هرکدام غذای خودش را آماده کند و با تماس تصویری، سر یک سفره‌ی مجازی شام بخوریم 🍕💗", captionEn: "Each of us prepares our own food and we eat dinner together on a video call 🍕💗" },
@@ -31,8 +34,8 @@ function useModel(props) {
   const [pickedSheetId, setPickedSheetId] = ViewState.state(null);
   const [pickedCell, setPickedCell] = ViewState.state(null);
   const [stickerCaption, setStickerCaption] = ViewState.state('');
-  const [giftStickerId, setGiftStickerId] = ViewState.state('both-video-date');
-  const [giftRevealed, setGiftRevealed] = ViewState.state(false);
+  const [giftStickerId, setGiftStickerId] = ViewState.state(null);
+  const [hiddenSurprise, setHiddenSurprise] = ViewState.state(false);
   const [giftEditMode, setGiftEditMode] = ViewState.state(false);
   const [giftForm, setGiftForm] = ViewState.state(null);
 
@@ -96,48 +99,54 @@ function useModel(props) {
       const record = { ...(existing || { id }), hidden: true, createdAt: (existing && existing.createdAt) || new Date().toISOString() };
       return { ...old, giftOptions: [...list.filter(o => o.id !== id), record] };
     });
-    if (giftStickerId === id) {
-      const next = giftOptionsList.find(o => o.id !== id);
-      if (next) setGiftStickerId(next.id);
-    }
+    if (giftStickerId === id) setGiftStickerId(null);
   };
   const restoreGiftDefaults = () => {
     setData(old => ({ ...old, giftOptions: (old.giftOptions || []).filter(o => o.custom) }));
   };
 
-  const sendSheetCard = () => {
-    if (!pickedSheet || pickedCell === null || !stickerCaption.trim()) return;
+  const giftChoice = giftOptionsList.find(o => o.id === giftStickerId) || null;
+  const canSend = !!pickedSheet && pickedCell !== null &&
+    (!!stickerCaption.trim() || !!giftChoice);
+  const sendCard = () => {
+    if (!canSend) return;
     const send = {
       id: crypto.randomUUID(),
       stickerId: 'sheet:' + pickedSheet.id + ':' + pickedCell,
-      caption: stickerCaption.trim(), author: profile, gift: false,
+      caption: stickerCaption.trim(), author: profile,
+      gift: !!giftChoice,
       owner: pickedSheet.owner, sheetId: pickedSheet.id, cell: pickedCell,
+      lantern: true, hidden: hiddenSurprise || undefined,
+      stickerDef: giftChoice ? {
+        id: giftChoice.id, owner: 'both', category: 'date', emoji: giftChoice.emoji,
+        labelFa: giftChoice.labelFa, labelEn: giftChoice.labelEn,
+        captionFa: giftChoice.captionFa, captionEn: giftChoice.captionEn
+      } : undefined,
       createdAt: new Date().toISOString()
     };
     setData(old => ({ ...old, stickerSends: [send, ...(old.stickerSends || [])] }));
-    setPickedCell(null); setStickerCaption('');
-    setSyncNotice(tr('کارت ثبت شد؛ برای ارسال به گوشی دیگر همگام‌سازی کن.', 'Card saved; sync to send it to the other phone.'));
+    setPickedCell(null); setStickerCaption(''); setGiftStickerId(null); setHiddenSurprise(false);
+    setSyncNotice(tr('فانوس دلتنگی ثبت شد؛ برای رسیدن به گوشی ' + (profile === 'Kimia' ? 'رامین' : 'کیمیا') + ' همگام‌سازی کن 🏮', 'Lantern card saved; sync to deliver it 🏮'));
     setSection('home');
   };
-  const sendGift = gift => {
-    const send = {
-      id: crypto.randomUUID(), stickerId: gift.id,
-      caption: language === 'fa' ? gift.captionFa : gift.captionEn,
-      author: profile, gift: true,
-      stickerDef: { id: gift.id, owner: 'both', category: 'date', emoji: gift.emoji, labelFa: gift.labelFa, labelEn: gift.labelEn, captionFa: gift.captionFa, captionEn: gift.captionEn },
-      createdAt: new Date().toISOString()
-    };
-    setData(old => ({ ...old, stickerSends: [send, ...(old.stickerSends || [])] }));
-    setSyncNotice(tr('کارت ثبت شد؛ برای ارسال به گوشی دیگر همگام‌سازی کن.', 'Card saved; sync to send it to the other phone.'));
+  const openCard = id => {
+    setData(old => {
+      const next = markCardSeen(old.stickerSends || [], id, profile, new Date().toISOString());
+      return next === (old.stickerSends || []) ? old : { ...old, stickerSends: next };
+    });
+  };
+  const deleteCard = id => {
+    setData(old => ({ ...old, stickerSends: (old.stickerSends || []).filter(item => item.id !== id) }));
   };
 
   return {
     language, tr, loveTab, setLoveTab, data, setData, profile, setSection, setSyncNotice,
     cardSheets, pickedSheet, setPickedSheetId, pickedCell, setPickedCell,
-    stickerCaption, setStickerCaption, sendSheetCard,
-    giftStickerId, setGiftStickerId, giftRevealed, setGiftRevealed,
+    stickerCaption, setStickerCaption, canSend, sendCard, openCard, deleteCard,
+    giftStickerId, setGiftStickerId, giftChoice,
+    hiddenSurprise, setHiddenSurprise,
     giftEditMode, setGiftEditMode, giftForm, setGiftForm,
-    giftOptionsList, saveGiftOption, deleteGiftOption, restoreGiftDefaults, sendGift
+    giftOptionsList, saveGiftOption, deleteGiftOption, restoreGiftDefaults
   };
 }
 

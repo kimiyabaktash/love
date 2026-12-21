@@ -51,6 +51,8 @@ window.Kimia = (() => {
     "tabs/fun/fun.js"
   ],
   "loveCards": [
+    "core/components/lantern-assets.js",
+    "core/components/LanternCard.js",
     "tabs/loveCards/sticker-album.js",
     "tabs/loveCards/model.js",
     "tabs/loveCards/loveCards.js"
@@ -77,6 +79,8 @@ window.Kimia = (() => {
     "tabs/settings/settings.js"
   ],
   "home": [
+    "core/components/lantern-assets.js",
+    "core/components/LanternCard.js",
     "tabs/home/model.js",
     "tabs/home/home.js"
   ]

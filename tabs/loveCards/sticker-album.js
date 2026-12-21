@@ -104,11 +104,12 @@ function StickerAlbum({ data, setData, profile, tr, setSection, setSyncNotice })
       stickerId: 'sheet:' + sheet.id + ':' + picked.cell,
       caption: caption.trim(), author: profile, gift: false,
       owner: sheet.owner, sheetId: sheet.id, cell: picked.cell,
+      lantern: true,
       createdAt: new Date().toISOString()
     };
     setData(old => ({ ...old, stickerSends: [send, ...(old.stickerSends || [])] }));
     setPicked(null); setCaption('');
-    setSyncNotice(tr('کارت ثبت شد؛ برای ارسال به گوشی دیگر همگام‌سازی کن.', 'Card saved; sync to send it to the other phone.'));
+    setSyncNotice(tr('فانوس دلتنگی ثبت شد؛ برای رسیدن به گوشی طرف مقابل همگام‌سازی کن 🏮', 'Lantern card saved; sync to deliver it 🏮'));
     setSection('home');
   };
 

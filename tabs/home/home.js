@@ -3,6 +3,8 @@ Kimia.define("tabs/home/screen", (exports, get, session) => {
 const { HAFEZ_FALS } = get("poems")
 const { HAFEZ_ORNAMENTS } = get("ornaments")
 const { default: StickerSheetCell } = get("components/StickerSheetCell")
+const { default: LanternCard } = get("components/LanternCard")
+const { unreadIncoming, latestOutgoing, latestIncoming, markCardSeen } = get("lib/love-cards")
 const { pickMoodSheet } = get("lib/sticker-sheets")
 const { Heart, Images, Check, BookHeart, ChevronLeft, Bell } = get("icons")
 const { default: SectionArt } = get("components/SectionArt")
@@ -24,7 +26,6 @@ function Screen(props) {
     setData,
     section,
     setSection,
-    setLoveTab,
     unreadActivityCount,
     openActivity,
     setCalendarTab,
@@ -220,77 +221,41 @@ function Screen(props) {
           })
         ];
       })()
-    }), Dom.element("section", {
-      className: "home-sticker-card",
-      "aria-label": tr('استیکر عاشقانه‌ی ما', 'Our love stickers'),
-      children: [Dom.element("div", {
-        className: "home-sticker-heading",
-        children: [Dom.element("span", {
-          "aria-hidden": "true",
-          children: "\uD83D\uDC97"
-        }), Dom.element("div", {
-          children: [Dom.element("h3", {
-            children: tr('استیکر عاشقانه‌ی ما', 'Our love stickers')
-          }), Dom.element("p", {
-            children: tr(("آخرین استیکر "+(globalThis.Couple?.woman??'زن')+" و "+(globalThis.Couple?.man??'مرد')+"، کنار هم"), ((globalThis.Couple?.woman??'Woman')+"’s and "+(globalThis.Couple?.man??'Man')+"’s latest stickers, side by side"))
-          })]
-        })]
-      }), Dom.element("div", {
-        className: "home-sticker-duo",
-        children: ['Kimia', 'Ramin'].map(author => {
-          var _data$stickerSends, _st$emoji;
-          const send = [...((_data$stickerSends = data.stickerSends) !== null && _data$stickerSends !== void 0 ? _data$stickerSends : [])].filter(item => item.author === author).sort((a, b) => {
-            var _b$createdAt, _a$createdAt;
-            return String((_b$createdAt = b.createdAt) !== null && _b$createdAt !== void 0 ? _b$createdAt : '').localeCompare(String((_a$createdAt = a.createdAt) !== null && _a$createdAt !== void 0 ? _a$createdAt : ''));
-          })[0];
-          const isKimia = author === 'Kimia';
-          if (!send) return Dom.element("div", {
-            className: 'home-sticker-person home-sticker-empty-person ' + (isKimia ? 'author-kimia' : 'author-ramin'),
-            children: [Dom.element("span", {
-              "aria-hidden": "true",
-              children: isKimia ? '🩷' : '🩵'
-            }), Dom.element("p", {
-              children: isKimia ? tr(((globalThis.Couple?.woman??'زن')+" هنوز استیکری نفرستاده؛ اولین استیکر صورتی‌ات رو با جمله‌ی خودت بفرست 🌸"), ((globalThis.Couple?.woman??'Woman')+" has not sent a sticker yet; send your first pink sticker with your own words 🌸")) : tr(((globalThis.Couple?.man??'مرد')+" هنوز استیکری نفرستاده؛ اولین استیکر آبی‌ات رو با جمله‌ی خودت بفرست 🩵"), ((globalThis.Couple?.man??'Man')+" has not sent a sticker yet; send your first blue sticker with your own words 🩵"))
-            }), Dom.element("small", {
-              className: "home-sticker-meta",
-              children: Dom.element("b", {
-                className: isKimia ? 'home-sticker-who-kimia' : 'home-sticker-who-ramin',
-                children: isKimia ? tr((globalThis.Couple?.woman??'زن'), (globalThis.Couple?.woman??'Woman')) : tr((globalThis.Couple?.man??'مرد'), (globalThis.Couple?.man??'Man'))
-              })
-            })]
-          }, author);
-          const sendSheet = (data.stickerSheets || []).find(sheet => sheet.id === send.sheetId);
-          return Dom.element("figure", {
-            className: 'home-sticker-person home-sticker-figure author-' + (isKimia ? 'kimia' : 'ramin'),
-            children: [sendSheet && Number.isInteger(send.cell) ? Dom.element(StickerSheetCell, {
-              sheet: sendSheet, cell: send.cell, className: "is-card",
-              label: tr('استیکر عاشقانه', 'Love sticker')
-            }) : Dom.element("span", {
-              className: "home-sticker-emoji",
-              "aria-hidden": "true",
-              children: send.stickerDef?.emoji || '💗'
-            }), Dom.element("figcaption", {
-              className: "home-sticker-caption",
-              children: send.caption
-            }), Dom.element("small", {
-              className: "home-sticker-meta",
-              children: [Dom.element("b", {
-                className: isKimia ? 'home-sticker-who-kimia' : 'home-sticker-who-ramin',
-                children: isKimia ? tr((globalThis.Couple?.woman??'زن'), (globalThis.Couple?.woman??'Woman')) : tr((globalThis.Couple?.man??'مرد'), (globalThis.Couple?.man??'Man'))
-              }), " \xB7 ", relativeActivityTime(send.createdAt, language)]
-            })]
-          }, author);
-        })
-      }), Dom.element("button", {
-        type: "button",
-        className: "home-sticker-send",
-        onClick: () => {
-          setLoveTab('cards');
-          setSection('love');
-        },
-        children: tr('💗 فرستادن استیکر تازه', '💗 Send a new sticker')
-      })]
-    }), Dom.element("section", {
+    }), (() => {
+      // 1.1.0.51 — «فانوس دلتنگی» on home: an unread card from the
+      // partner arrives as the sealed watercolor lantern (tap opens
+      // it and stamps seenAt, which syncs back); the sender sees
+      // their latest lantern waiting, then lit once it was opened.
+      const sends = data.stickerSends || [];
+      const unread = unreadIncoming(sends, profile);
+      const incoming = unread[0] || latestIncoming(sends, profile);
+      const outgoing = latestOutgoing(sends, profile);
+      const showIncoming = !!incoming && (!incoming.seenAt);
+      const showOutgoing = !!outgoing && outgoing.id !== (incoming && incoming.id);
+      if (!showIncoming && !showOutgoing) return null;
+      const nameOf = owner => owner === 'Kimia' ? (globalThis.Couple?.woman ?? tr('زن', 'Woman')) : (globalThis.Couple?.man ?? tr('مرد', 'Man'));
+      const sheetOf = send => (data.stickerSheets || []).find(sheet => sheet.id === send.sheetId);
+      const openCard = id => setData(old => {
+        const next = markCardSeen(old.stickerSends || [], id, profile, new Date().toISOString());
+        return next === (old.stickerSends || []) ? old : { ...old, stickerSends: next };
+      });
+      return Dom.element("section", {
+        className: "home-lantern-card",
+        "aria-label": tr('فانوس دلتنگی', 'Longing lantern'),
+        children: [
+          showIncoming && Dom.element(LanternCard, {
+            card: incoming, sheet: sheetOf(incoming), profile, tr, language, nameOf, onOpen: openCard
+          }),
+          showIncoming && unread.length > 1 && Dom.element("p", {
+            className: "home-lantern-more",
+            children: tr('و ' + (unread.length - 1) + ' فانوس دیگر هم منتظر بازشدن است 🏮', 'And ' + (unread.length - 1) + ' more lanterns waiting 🏮')
+          }),
+          showOutgoing && Dom.element(LanternCard, {
+            card: outgoing, sheet: sheetOf(outgoing), profile, tr, language, nameOf, compact: true
+          })
+        ]
+      });
+    })(), Dom.element("section", {
       className: "home-activity-card",
       "aria-label": tr('تازه‌های ما', 'Our latest'),
       children: [Dom.element("div", {
