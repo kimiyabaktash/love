@@ -1,16 +1,38 @@
-/* 1.1.0.32 — «آسمان حال ما»: dark navy sky hero, sky form panel, week
-   constellation and nightly question. Scoped to section.mood-sky and
-   loaded after mood-unified.css so it wins inside this section only. */
-html body .app-shell section.mood-sky{
-  background:linear-gradient(180deg,#191736 0%,#2B2560 46%,#45307A 78%,#5B3A86 100%)!important;
-  border:1px solid #4A3F8F!important;color:#F5F0FF;border-radius:26px;padding:16px 14px 20px;
-  box-shadow:0 18px 44px rgba(24,18,66,.42)}
-html body .app-shell section.mood-sky :is(h3,h4,b,strong){color:#FFF3FA}
-html body .app-shell section.mood-sky .muted{color:#CFC6EE!important}
-/* hero */
-html body .app-shell section.mood-sky .sky-hero{position:relative;text-align:center;padding:8px 4px 16px;overflow:hidden;border-radius:22px;
+/* 1.1.0.32/33 — «آسمان حال ما»: dark navy sky hero, sky form panel, week
+   constellation and nightly question. Every selector carries the strong
+   prefix html:root:root body .app-shell.app-shell section.mood-sky.mood-sky
+   (specificity 0,6,3 before descendants) plus !important on background/
+   color: legacy theme-shared/theme-ramin flatten .content-card to white
+   (0,3,1) and headings/inputs to dark-on-white, which rendered the sky
+   white on Kimiya's phone in 1.1.0.32. Do not weaken the prefix. */
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky{
   background:
-   radial-gradient(2px 2px at 12% 18%,#fff 60%,transparent 62%),
+   radial-gradient(ellipse 70% 34% at 88% 0%,rgba(255,79,163,.5),transparent 70%),
+   radial-gradient(ellipse 70% 34% at 8% 6%,rgba(56,189,248,.48),transparent 70%),
+   radial-gradient(ellipse 90% 40% at 50% 108%,rgba(168,85,247,.55),transparent 72%),
+   linear-gradient(180deg,#150F3D 0%,#2A1B69 38%,#4C1D95 68%,#7C2D7E 100%)!important;
+  border:1.5px solid #8B5CF6!important;color:#F5F0FF!important;border-radius:26px;padding:16px 14px 20px;
+  box-shadow:0 20px 50px rgba(76,29,149,.55),inset 0 5px 0 rgba(255,143,190,.75)}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky :is(h3,h4,b,strong){color:#FFF3FA!important}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .muted{color:#CFC6EE!important}
+/* hero */
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-hero{position:relative;text-align:center;padding:8px 4px 16px;overflow:hidden;border-radius:22px;
+  background:
+   radial-gradient(ellipse 65% 30% at 82% 4%,rgba(255,79,163,.55),transparent 70%),
+   radial-gradient(ellipse 65% 30% at 14% 10%,rgba(45,212,191,.4),transparent 70%),
+   radial-gradient(ellipse 80% 26% at 50% 30%,rgba(139,92,246,.5),transparent 72%),
+   radial-gradient(2.4px 2.4px at 12% 18%,#fff 60%,transparent 62%),
+   radial-gradient(2px 2px at 22% 38%,#FFE9F5 60%,transparent 62%),
+   radial-gradient(1.8px 1.8px at 38% 14%,#fff 60%,transparent 62%),
+   radial-gradient(2.2px 2.2px at 58% 34%,#FFF3C9 60%,transparent 62%),
+   radial-gradient(1.8px 1.8px at 74% 22%,#DCEBFF 60%,transparent 62%),
+   radial-gradient(2px 2px at 88% 58%,#fff 60%,transparent 62%),
+   radial-gradient(1.7px 1.7px at 18% 66%,#DCEBFF 60%,transparent 62%),
+   radial-gradient(2.1px 2.1px at 42% 52%,#FFE9F5 60%,transparent 62%),
+   radial-gradient(1.7px 1.7px at 64% 62%,#fff 60%,transparent 62%),
+   radial-gradient(2px 2px at 96% 24%,#FFF3C9 60%,transparent 62%),
+   radial-gradient(1.6px 1.6px at 4% 82%,#fff 60%,transparent 62%),
+   radial-gradient(1.9px 1.9px at 78% 84%,#FFE9F5 60%,transparent 62%),
    radial-gradient(1.6px 1.6px at 84% 12%,#FFE9F5 60%,transparent 62%),
    radial-gradient(2px 2px at 68% 30%,#DCEBFF 60%,transparent 62%),
    radial-gradient(1.5px 1.5px at 30% 8%,#fff 60%,transparent 62%),
@@ -18,133 +40,151 @@ html body .app-shell section.mood-sky .sky-hero{position:relative;text-align:cen
    radial-gradient(1.5px 1.5px at 93% 42%,#fff 60%,transparent 62%),
    radial-gradient(1.6px 1.6px at 6% 48%,#FFE9F5 60%,transparent 62%),
    radial-gradient(2px 2px at 56% 6%,#fff 60%,transparent 62%),
-   linear-gradient(180deg,rgba(255,255,255,.05),transparent 55%)}
-html body .app-shell section.mood-sky .sky-title{margin:6px 0 2px;font-size:24px;color:#FFD9EA}
-html body .app-shell section.mood-sky .sky-moon{width:74px;height:74px;margin:14px auto 4px;border-radius:50%;
-  box-shadow:inset -22px 8px 0 0 #FFEFC4,0 0 34px rgba(255,231,170,.45);transform:rotate(-18deg)}
-html body .app-shell section.mood-sky .sky-moon-care{width:96px;height:96px;
-  box-shadow:inset -29px 10px 0 0 #FFE9B8,0 0 54px rgba(255,214,150,.75)}
-html body .app-shell section.mood-sky .sky-meteor-streak{position:absolute;top:96px;inset-inline-end:16%;color:#FF9EC7;font-size:26px;
+   linear-gradient(180deg,rgba(255,255,255,.05),transparent 55%)!important}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-title{margin:6px 0 2px;font-size:26px;color:#FFD9EA!important;text-shadow:0 0 22px rgba(255,79,163,.85),0 2px 0 rgba(76,29,149,.6)}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-moon{width:90px;height:90px;margin:14px auto 4px;border-radius:50%;
+  box-shadow:inset -27px 10px 0 0 #FFE9A8,0 0 52px rgba(255,214,120,.85),0 0 110px rgba(255,170,90,.45);transform:rotate(-18deg)}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-moon-care{width:114px;height:114px;
+  box-shadow:inset -34px 12px 0 0 #FFE39A,0 0 72px rgba(255,200,110,.95),0 0 140px rgba(255,150,90,.55)}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-meteor-streak{position:absolute;top:96px;inset-inline-end:16%;color:#FF9EC7!important;font-size:26px;
   text-shadow:0 0 18px currentColor}
-html body .app-shell section.mood-sky .sky-meteor-streak::before{content:"";position:absolute;bottom:70%;inset-inline-start:70%;width:92px;height:3px;border-radius:99px;
-  background:linear-gradient(90deg,transparent,#FFC4DE);transform:rotate(-38deg);transform-origin:0 50%}
-html body .app-shell section.mood-sky .sky-stars{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start;margin-top:10px}
-html body .app-shell section.mood-sky .sky-link{position:absolute;top:44px;left:31%;right:31%;height:2px;border-radius:99px;
-  background:linear-gradient(90deg,rgba(255,158,199,.15),rgba(255,255,255,.85),rgba(126,200,255,.15));box-shadow:0 0 12px rgba(255,255,255,.55)}
-html body .app-shell section.mood-sky .sky-star{display:grid;justify-items:center;gap:4px;padding:8px 4px}
-html body .app-shell section.mood-sky .sky-heart-star{line-height:1.05}
-html body .app-shell section.mood-sky .sky-star-kimia .sky-heart-star{color:#FF8FBE}
-html body .app-shell section.mood-sky .sky-star-ramin .sky-heart-star{color:#7EC8FF}
-html body .app-shell section.mood-sky .sky-star.is-dim .sky-heart-star{opacity:.45}
-html body .app-shell section.mood-sky .sky-star strong{font-size:17px}
-html body .app-shell section.mood-sky .sky-star-kimia strong{color:#FFC4DE}
-html body .app-shell section.mood-sky .sky-star-ramin strong{color:#BDE3FF}
-html body .app-shell section.mood-sky .sky-star small{color:#D9D2F5;font-size:12.5px;line-height:1.9;max-width:240px}
-html body .app-shell section.mood-sky .sky-star-note{color:#EFE9FF}
-html body .app-shell section.mood-sky .sky-sentence{margin:14px auto 4px;font-size:18px;font-weight:900;color:#FFF7FB;line-height:1.9}
-html body .app-shell section.mood-sky .sky-care-strip{margin:12px auto 2px;max-width:560px;padding:11px 15px;border-radius:16px;
-  background:rgba(255,190,220,.14);border:1px solid rgba(255,170,205,.55);color:#FFE3F0;line-height:1.95;font-size:14px}
-html body .app-shell section.mood-sky .sky-care-meteor{margin:10px 0 0;color:#FFD9EA;font-weight:800;line-height:1.9}
-html body .app-shell section.mood-sky .sky-need-line{margin:10px auto 0;max-width:560px;color:#FFE9B8;line-height:1.95;font-size:14.5px}
-html body .app-shell section.mood-sky .sky-need-line b{color:#FFF3C9}
-html body .app-shell section.mood-sky .sky-need-done{color:#FFE9B8;font-weight:900}
-html body .app-shell section.mood-sky .sky-need-done-button{margin-inline-start:10px;min-height:44px;padding:8px 16px;border-radius:99px;
-  border:1.5px solid rgba(255,217,138,.8);background:rgba(255,217,138,.16);color:#FFE9B8;font:inherit;font-weight:900;cursor:pointer}
-html body .app-shell section.mood-sky .sky-meteor-received{margin:12px auto 0;max-width:560px;padding:9px 14px;border-radius:14px;
-  background:rgba(126,200,255,.14);border:1px solid rgba(126,200,255,.5);color:#DCEBFF;line-height:1.9;font-size:13.5px}
-html body .app-shell section.mood-sky .sky-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
-html body .app-shell section.mood-sky .sky-primary-button{min-height:48px;padding:12px 26px;border:0;border-radius:99px;cursor:pointer;
-  background:linear-gradient(120deg,#F472B6,#DB2777);color:#fff;font:inherit;font-weight:900;font-size:16px;
-  box-shadow:0 8px 22px rgba(219,39,119,.45)}
-html body .app-shell section.mood-sky .sky-ghost-button{min-height:48px;padding:12px 22px;border-radius:99px;cursor:pointer;
-  background:rgba(90,80,170,.35);border:1.5px solid rgba(170,160,235,.75);color:#EDE9FF;font:inherit;font-weight:900;font-size:15px}
-html body .app-shell section.mood-sky .sky-meteor-notice{margin:12px 0 0;color:#FFD9EA;font-weight:800;line-height:1.9}
-html body .app-shell section.mood-sky :is(.sky-primary-button,.sky-ghost-button,.sky-need-done-button):focus-visible{outline:3px solid #FFE9B8;outline-offset:2px}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-meteor-streak::before{content:"";position:absolute;bottom:70%;inset-inline-start:70%;width:92px;height:3px;border-radius:99px;
+  background:linear-gradient(90deg,transparent,#FFC4DE)!important;transform:rotate(-38deg);transform-origin:0 50%}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-stars{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start;margin-top:10px}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-link{position:absolute;top:44px;left:31%;right:31%;height:2px;border-radius:99px;
+  background:linear-gradient(90deg,rgba(255,158,199,.15),rgba(255,255,255,.85),rgba(126,200,255,.15))!important;box-shadow:0 0 12px rgba(255,255,255,.55)}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-star{display:grid;justify-items:center;gap:4px;padding:8px 4px}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-heart-star{line-height:1.05}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-star-kimia .sky-heart-star{color:#FF5FA8!important;text-shadow:0 0 18px rgba(255,79,163,.95),0 0 46px rgba(255,79,163,.65)}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-star-ramin .sky-heart-star{color:#38BDF8!important;text-shadow:0 0 18px rgba(56,189,248,.95),0 0 46px rgba(56,189,248,.65)}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-star.is-dim .sky-heart-star{opacity:.45}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-star strong{font-size:17px}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-star-kimia strong{color:#FFC4DE!important}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-star-ramin strong{color:#BDE3FF!important}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-star small{color:#D9D2F5!important;font-size:12.5px;line-height:1.9;max-width:240px}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-star-note{color:#EFE9FF!important}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-sentence{margin:14px auto 4px;font-size:19px;font-weight:900;color:#FFF7FB!important;line-height:1.9;text-shadow:0 0 18px rgba(255,143,190,.8)}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-care-strip{margin:12px auto 2px;max-width:560px;padding:11px 15px;border-radius:16px;
+  background:linear-gradient(120deg,rgba(255,79,163,.42),rgba(168,85,247,.38) 55%,rgba(56,189,248,.34))!important;border:1.5px solid rgba(255,158,199,.85);color:#FFF0F7!important;box-shadow:0 8px 26px rgba(219,39,119,.35);line-height:1.95;font-size:14px}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-care-meteor{margin:10px 0 0;color:#FFD9EA!important;font-weight:800;line-height:1.9}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-need-line{margin:10px auto 0;max-width:560px;color:#FFE9B8!important;line-height:1.95;font-size:14.5px}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-need-line b{color:#FFF3C9!important}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-need-done{color:#FFE9B8!important;font-weight:900}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-need-done-button{margin-inline-start:10px;min-height:44px;padding:8px 16px;border-radius:99px;
+  border:1.5px solid rgba(255,217,138,.8);background:rgba(255,217,138,.16)!important;color:#FFE9B8!important;font:inherit;font-weight:900;cursor:pointer}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-meteor-received{margin:12px auto 0;max-width:560px;padding:9px 14px;border-radius:14px;
+  background:linear-gradient(120deg,rgba(56,189,248,.4),rgba(139,92,246,.36))!important;border:1.5px solid rgba(126,200,255,.85);color:#EFF8FF!important;box-shadow:0 8px 24px rgba(2,132,199,.35);line-height:1.9;font-size:13.5px}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-primary-button{min-height:48px;padding:12px 26px;border:0;border-radius:99px;cursor:pointer;
+  background:linear-gradient(120deg,#FF4FA3,#DB2777 55%,#9333EA)!important;color:#fff!important;font:inherit;font-weight:900;font-size:16px;
+  box-shadow:0 10px 28px rgba(219,39,119,.6),inset 0 1px 0 rgba(255,255,255,.45)}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-ghost-button{min-height:48px;padding:12px 22px;border-radius:99px;cursor:pointer;
+  background:linear-gradient(120deg,#0284C7,#6D28D9)!important;border:1.5px solid rgba(165,220,255,.9);color:#FFFFFF!important;box-shadow:0 10px 26px rgba(56,132,246,.45);font:inherit;font-weight:900;font-size:15px}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-meteor-notice{margin:12px 0 0;color:#FFD9EA!important;font-weight:800;line-height:1.9}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky :is(.sky-primary-button,.sky-ghost-button,.sky-need-done-button):focus-visible{outline:3px solid #FFE9B8;outline-offset:2px}
 /* support messages inside the sky */
-html body .app-shell section.mood-sky .support-messages-card{background:linear-gradient(150deg,rgba(255,190,220,.18),rgba(126,200,255,.14));border-color:rgba(255,170,205,.55);color:#FFE9F4}
-html body .app-shell section.mood-sky .support-messages-card h4{color:#FFD9EA}
-html body .app-shell section.mood-sky .support-presets button{background:rgba(255,255,255,.12);border-color:rgba(255,190,220,.6);color:#FFE9F4;min-height:44px}
-html body .app-shell section.mood-sky .support-write input{background:rgba(255,255,255,.1);border-color:rgba(255,190,220,.55);color:#FFF7FB;min-height:44px}
-html body .app-shell section.mood-sky .support-write input::placeholder{color:#CFC6EE}
-html body .app-shell section.mood-sky .support-message-list li{border-top-color:rgba(255,190,220,.3)}
-html body .app-shell section.mood-sky .support-message-list small{color:#D9C6E8}
-html body .app-shell section.mood-sky .support-menu-button{width:44px;height:44px;background:rgba(255,255,255,.12);border-color:rgba(255,190,220,.55);color:#FFC4DE}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .support-messages-card{background:linear-gradient(150deg,rgba(255,79,163,.4),rgba(168,85,247,.34) 55%,rgba(56,189,248,.36))!important;border:1.5px solid rgba(255,158,199,.85);color:#FFF0F7!important;box-shadow:0 10px 28px rgba(219,39,119,.32)}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .support-messages-card h4{color:#FFD9EA!important}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .support-presets button{background:linear-gradient(120deg,rgba(255,143,190,.5),rgba(139,92,246,.45))!important;border:1.5px solid rgba(255,190,220,.9);color:#FFFFFF!important;font-weight:800;min-height:44px}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .support-write input{background:rgba(21,15,61,.55)!important;border-color:rgba(255,190,220,.55)!important;color:#FFF7FB!important;min-height:44px}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .support-write input::placeholder{color:#CFC6EE!important}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .support-message-list li{border-top-color:rgba(255,190,220,.3)}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .support-message-list small{color:#D9C6E8!important}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .support-menu-button{width:44px;height:44px;background:rgba(255,255,255,.12)!important;border-color:rgba(255,190,220,.55)!important;color:#FFC4DE!important}
 /* form as sky panel */
-html body .app-shell section.mood-sky .mood-unified-form{background:linear-gradient(170deg,rgba(255,255,255,.09),rgba(255,255,255,.04))!important;
-  border:1px solid rgba(170,160,235,.45)!important;color:#F5F0FF;box-shadow:none}
-html body .app-shell section.mood-sky .mood-unified-form h4{color:#FFD9EA;font-size:20px}
-html body .app-shell section.mood-sky .mood-unified-form>b{color:#EDE9FF}
-html body .app-shell section.mood-sky .mood-sticker-open{background:rgba(255,255,255,.08);border-color:rgba(255,158,199,.75);color:#FFE9F4;min-height:52px}
-html body .app-shell section.mood-sky .mood-form-ramin .mood-sticker-open{border-color:rgba(126,200,255,.75);color:#DCEBFF}
-html body .app-shell section.mood-sky .mood-sticker-panel{background:rgba(20,16,52,.45);border-color:rgba(170,160,235,.4)}
-html body .app-shell section.mood-sky .mood-multi-hint{color:#D9D2F5}
-html body .app-shell section.mood-sky .mood-emoji-picker button{background:rgba(255,255,255,.08)!important;border:1.5px solid rgba(170,160,235,.35)!important;color:#EDE9FF!important;min-height:64px}
-html body .app-shell section.mood-sky .mood-emoji-picker button small{color:#D9D2F5}
-html body .app-shell section.mood-sky .mood-emoji-picker button.selected{border-color:#FF8FBE!important;background:rgba(255,143,190,.2)!important;
-  box-shadow:0 0 18px rgba(255,143,190,.45)!important;color:#FFF7FB!important}
-html body .app-shell section.mood-sky .mood-form-ramin .mood-emoji-picker button.selected{border-color:#7EC8FF!important;background:rgba(126,200,255,.2)!important;
-  box-shadow:0 0 18px rgba(126,200,255,.45)!important}
-html body .app-shell section.mood-sky .care-selected-chip{background:rgba(255,143,190,.22);border:1px solid rgba(255,170,205,.6);color:#FFE9F4;min-height:44px}
-html body .app-shell section.mood-sky .mood-energy-step{background:rgba(255,255,255,.06);border-color:rgba(170,160,235,.4);color:#CFC6EE;min-height:64px;align-content:center}
-html body .app-shell section.mood-sky .mood-energy-heart{color:#8E86C4;line-height:1}
-html body .app-shell section.mood-sky .mood-energy-step.filled .mood-energy-heart{color:#FFD98A;text-shadow:0 0 14px rgba(255,217,138,.9)}
-html body .app-shell section.mood-sky .mood-energy-step.selected{border-color:#FFD98A;box-shadow:0 0 0 3px rgba(255,217,138,.25),0 0 20px rgba(255,217,138,.35);color:#FFF3C9}
-html body .app-shell section.mood-sky .care-chip{background:rgba(255,255,255,.08);border-color:rgba(170,160,235,.5);color:#EDE9FF;min-height:44px}
-html body .app-shell section.mood-sky .care-chip.selected{background:linear-gradient(120deg,#F472B6,#DB2777);border-color:transparent;color:#fff;
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .mood-unified-form{background:linear-gradient(165deg,rgba(255,79,163,.3) 0%,rgba(109,40,217,.34) 52%,rgba(2,132,199,.32) 100%)!important;
+  border:1.5px solid rgba(196,141,255,.8)!important;box-shadow:inset 0 4px 0 rgba(255,143,190,.8),0 14px 34px rgba(76,29,149,.4)!important;color:#F5F0FF!important}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .mood-unified-form h4{color:#FFD9EA!important;font-size:20px}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .mood-unified-form>b{color:#EDE9FF!important}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .mood-sticker-open{background:rgba(255,255,255,.08)!important;border-color:rgba(255,158,199,.75)!important;color:#FFE9F4!important;min-height:52px}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .mood-form-ramin .mood-sticker-open{border-color:rgba(126,200,255,.75)!important;color:#DCEBFF!important}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .mood-sticker-panel{background:linear-gradient(160deg,rgba(76,29,149,.55),rgba(21,15,61,.6))!important;border:1.5px solid rgba(196,141,255,.65)}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .mood-multi-hint{color:#D9D2F5!important}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .mood-emoji-picker button{background:linear-gradient(150deg,rgba(157,23,77,.72),rgba(76,29,149,.78) 55%,rgba(7,89,133,.72))!important;border:1.5px solid rgba(196,141,255,.6)!important;color:#EDE9FF!important;min-height:64px}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .mood-emoji-picker button small{color:#FFFFFF!important}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .mood-emoji-picker button.selected{border-color:#FF8FBE!important;background:linear-gradient(140deg,#FF4FA3,#DB2777 60%,#9333EA)!important;
+  box-shadow:0 0 24px rgba(255,79,163,.8)!important;color:#FFF7FB!important}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .mood-form-ramin .mood-emoji-picker button.selected{border-color:#7EC8FF!important;background:linear-gradient(140deg,#38BDF8,#0284C7 60%,#6D28D9)!important;
+  box-shadow:0 0 24px rgba(56,189,248,.8)!important}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .care-selected-chip{background:rgba(255,143,190,.22)!important;border:1px solid rgba(255,170,205,.6);color:#FFE9F4!important;min-height:44px}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .mood-energy-step{background:linear-gradient(160deg,rgba(255,217,138,.22),rgba(139,92,246,.3))!important;border:1.5px solid rgba(255,217,138,.55);color:#EDE9FF!important;min-height:64px;align-content:center}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .mood-energy-heart{color:#8E86C4!important;line-height:1}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .mood-energy-step.filled .mood-energy-heart{color:#FFD98A!important;text-shadow:0 0 14px rgba(255,217,138,.9)}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .mood-energy-step.selected{border-color:#FFD98A!important;background:linear-gradient(160deg,rgba(255,190,60,.55),rgba(219,39,119,.4))!important;box-shadow:0 0 0 3px rgba(255,217,138,.4),0 0 30px rgba(255,190,60,.75);color:#FFF8E1!important}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .care-chip{background:linear-gradient(130deg,rgba(255,143,190,.34),rgba(139,92,246,.34) 55%,rgba(56,189,248,.3))!important;border:1.5px solid rgba(196,141,255,.7);color:#FFFFFF!important;font-weight:800;min-height:44px}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .care-chip.selected{background:linear-gradient(120deg,#F472B6,#DB2777)!important;border-color:transparent!important;color:#fff!important;
   box-shadow:0 0 16px rgba(244,114,182,.5)}
-html body .app-shell section.mood-sky .mood-form-ramin .care-chip.selected{background:linear-gradient(120deg,#38BDF8,#0284C7);box-shadow:0 0 16px rgba(56,189,248,.5)}
-html body .app-shell section.mood-sky .mood-unified-form :is(input[type="text"],textarea){background:rgba(255,255,255,.09)!important;
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .mood-form-ramin .care-chip.selected{background:linear-gradient(120deg,#38BDF8,#0284C7)!important;box-shadow:0 0 16px rgba(56,189,248,.5)}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .mood-unified-form :is(input[type="text"],textarea){background:rgba(21,15,61,.55)!important;
   border:1.5px solid rgba(170,160,235,.5)!important;color:#FFF7FB!important}
-html body .app-shell section.mood-sky .mood-unified-form :is(input,textarea)::placeholder{color:#B9B0DE}
-html body .app-shell section.mood-sky .mood-note-label{color:#D9D2F5}
-html body .app-shell section.mood-sky .soft-button{background:rgba(255,255,255,.1);border:1px solid rgba(170,160,235,.55);color:#EDE9FF;min-height:44px}
-html body .app-shell section.mood-sky .mood-saved-feedback{color:#FFD9EA}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .mood-unified-form :is(input,textarea)::placeholder{color:#B9B0DE!important}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .mood-note-label{color:#D9D2F5!important}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .soft-button{background:rgba(255,255,255,.1)!important;border:1px solid rgba(170,160,235,.55);color:#EDE9FF!important;min-height:44px}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .mood-saved-feedback{color:#FFD9EA!important}
 /* constellation + nightly question panels */
-html body .app-shell section.mood-sky .sky-panel{margin:14px 0;padding:16px 14px;border-radius:22px;text-align:center;
-  background:linear-gradient(170deg,rgba(255,255,255,.09),rgba(255,255,255,.04));border:1px solid rgba(170,160,235,.45)}
-html body .app-shell section.mood-sky .sky-panel h4{margin:0 0 10px;font-size:18px;color:#FFD9EA}
-html body .app-shell section.mood-sky .sky-constellation-svg{width:100%;max-width:430px;height:auto}
-html body .app-shell section.mood-sky .sky-constellation-line{fill:none;stroke:rgba(255,255,255,.65);stroke-width:2;stroke-linejoin:round}
-html body .app-shell section.mood-sky .sky-constellation-star.is-kimia{fill:#FF8FBE;filter:drop-shadow(0 0 7px rgba(255,143,190,.9))}
-html body .app-shell section.mood-sky .sky-constellation-star.is-ramin{fill:#7EC8FF;filter:drop-shadow(0 0 7px rgba(126,200,255,.9))}
-html body .app-shell section.mood-sky .sky-constellation-star.is-best{fill:#FFD98A;filter:drop-shadow(0 0 12px rgba(255,217,138,1))}
-html body .app-shell section.mood-sky .sky-constellation-star.is-empty{fill:#6E639F;opacity:.55}
-html body .app-shell section.mood-sky .sky-constellation-days{display:grid;grid-template-columns:repeat(7,1fr);max-width:430px;margin:2px auto 0;color:#CFC6EE;font-size:12px}
-html body .app-shell section.mood-sky .sky-constellation-days .is-best{color:#FFD98A;font-weight:900}
-html body .app-shell section.mood-sky .sky-best-day{margin:12px 0 0;color:#FFE9B8;font-weight:900}
-html body .app-shell section.mood-sky .sky-empty{color:#CFC6EE;line-height:1.95;margin:8px 0 0}
-html body .app-shell section.mood-sky .sky-night-question-text{font-size:18px;font-weight:900;color:#FFF7FB;line-height:1.9;margin:4px 0 12px}
-html body .app-shell section.mood-sky .sky-night-answer-label{display:grid;gap:7px;text-align:start;color:#D9D2F5;font-size:13px;max-width:520px;margin:0 auto}
-html body .app-shell section.mood-sky .sky-night-answer-label textarea{width:100%;box-sizing:border-box;border-radius:14px;padding:11px 13px;font:inherit;
-  background:rgba(255,255,255,.09);border:1.5px solid rgba(170,160,235,.5);color:#FFF7FB}
-html body .app-shell section.mood-sky .sky-night-answer-label textarea::placeholder{color:#B9B0DE}
-html body .app-shell section.mood-sky .sky-night-save{margin-top:12px}
-html body .app-shell section.mood-sky .sky-night-save:disabled{opacity:.45;box-shadow:none}
-html body .app-shell section.mood-sky .sky-night-answers{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;text-align:start}
-html body .app-shell section.mood-sky .sky-night-answer{padding:12px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(170,160,235,.4)}
-html body .app-shell section.mood-sky .sky-night-answer.is-kimia{border-color:rgba(255,158,199,.65)}
-html body .app-shell section.mood-sky .sky-night-answer.is-ramin{border-color:rgba(126,200,255,.65)}
-html body .app-shell section.mood-sky .sky-night-answer p{margin:6px 0 0;line-height:1.95;color:#F5F0FF;overflow-wrap:anywhere}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-panel{margin:14px 0;padding:16px 14px;border-radius:22px;text-align:center;
+  background:linear-gradient(165deg,rgba(56,189,248,.3) 0%,rgba(109,40,217,.36) 52%,rgba(255,79,163,.3) 100%)!important;border:1.5px solid rgba(165,180,255,.8);box-shadow:inset 0 4px 0 rgba(126,200,255,.8),0 14px 34px rgba(37,32,110,.45)}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-panel h4{margin:0 0 10px;font-size:18px;color:#FFD9EA!important}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-constellation-svg{width:100%;max-width:430px;height:auto}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-constellation-line{fill:none;stroke:rgba(255,217,234,.95);stroke-width:2.6;filter:drop-shadow(0 0 6px rgba(255,143,190,.9));stroke-linejoin:round}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-constellation-star.is-kimia{fill:#FF8FBE;filter:drop-shadow(0 0 7px rgba(255,143,190,.9))}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-constellation-star.is-ramin{fill:#7EC8FF;filter:drop-shadow(0 0 7px rgba(126,200,255,.9))}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-constellation-star.is-best{fill:#FFD98A;filter:drop-shadow(0 0 12px rgba(255,217,138,1))}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-constellation-star.is-empty{fill:#6E639F;opacity:.55}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-constellation-days{display:grid;grid-template-columns:repeat(7,1fr);max-width:430px;margin:2px auto 0;color:#CFC6EE!important;font-size:12px}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-constellation-days .is-best{color:#FFD98A!important;font-weight:900}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-best-day{margin:12px 0 0;color:#FFE9B8!important;font-weight:900}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-empty{color:#CFC6EE!important;line-height:1.95;margin:8px 0 0}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-night-question-text{font-size:18px;font-weight:900;color:#FFF7FB!important;line-height:1.9;margin:4px 0 12px}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-night-answer-label{display:grid;gap:7px;text-align:start;color:#D9D2F5!important;font-size:13px;max-width:520px;margin:0 auto}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-night-answer-label textarea{width:100%;box-sizing:border-box;border-radius:14px;padding:11px 13px;font:inherit;
+  background:rgba(21,15,61,.55)!important;border:1.5px solid rgba(170,160,235,.5);color:#FFF7FB!important}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-night-answer-label textarea::placeholder{color:#B9B0DE!important}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-night-save{margin-top:12px}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-night-save:disabled{opacity:.45;box-shadow:none}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-night-answers{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;text-align:start}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-night-answer{padding:12px;border-radius:16px;background:linear-gradient(155deg,rgba(139,92,246,.4),rgba(56,189,248,.28))!important;border:1.5px solid rgba(196,141,255,.7)}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-night-answer.is-kimia{background:linear-gradient(155deg,rgba(255,79,163,.48),rgba(147,51,234,.36))!important;border-color:rgba(255,158,199,.9)!important}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-night-answer.is-ramin{background:linear-gradient(155deg,rgba(56,189,248,.48),rgba(109,40,217,.36))!important;border-color:rgba(126,200,255,.9)!important}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-night-answer p{margin:6px 0 0;line-height:1.95;color:#F5F0FF!important;overflow-wrap:anywhere}
 /* history + trend stay readable on the sky */
-html body .app-shell section.mood-sky .mood-history-details{background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.04));border-color:rgba(170,160,235,.45)}
-html body .app-shell section.mood-sky .mood-history-details>summary{color:#FFD9EA;min-height:44px}
-html body .app-shell section.mood-sky .mood-history h4{color:#FFD9EA}
-html body .app-shell section.mood-sky .mood-history-row{border-bottom-color:rgba(170,160,235,.3)}
-html body .app-shell section.mood-sky .mood-history-row b{color:#F5F0FF}
-html body .app-shell section.mood-sky .mood-history-row.kimia b{color:#FFC4DE}
-html body .app-shell section.mood-sky .mood-history-row.ramin b{color:#BDE3FF}
-html body .app-shell section.mood-sky .mood-history-row small{color:#CFC6EE}
-html body .app-shell section.mood-sky .mood-history-toggle{color:#FFD9EA;min-height:44px}
-html body .app-shell section.mood-sky .relationship-card{background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.05))!important;border-color:rgba(170,160,235,.45)!important}
-html body .app-shell section.mood-sky .relationship-heading h3{color:#FFD9EA}
-html body .app-shell section.mood-sky .relationship-heading p{color:#CFC6EE}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .mood-history-details{background:linear-gradient(160deg,rgba(255,79,163,.28),rgba(109,40,217,.32) 55%,rgba(56,189,248,.28))!important;border:1.5px solid rgba(196,141,255,.75)}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .mood-history-details>summary{color:#FFD9EA!important;min-height:44px}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .mood-history h4{color:#FFD9EA!important}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .mood-history-row{border-bottom-color:rgba(170,160,235,.3)}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .mood-history-row b{color:#F5F0FF!important}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .mood-history-row.kimia b{color:#FFC4DE!important}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .mood-history-row.ramin b{color:#BDE3FF!important}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .mood-history-row small{color:#CFC6EE!important}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .mood-history-toggle{color:#FFD9EA!important;min-height:44px}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .relationship-card{background:linear-gradient(160deg,rgba(255,143,190,.34),rgba(139,92,246,.32) 55%,rgba(56,189,248,.3))!important;border:1.5px solid rgba(196,141,255,.75)!important}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .relationship-heading h3{color:#FFD9EA!important}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .relationship-heading p{color:#CFC6EE!important}
+
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky :is(h3,h4,b,strong,small,p,span,label,summary,button,input,textarea){-webkit-text-fill-color:currentColor!important}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .mood-emoji-picker button.selected small{color:#FFFFFF!important}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .relationship-period-top{color:#FFE3F0!important}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .relationship-period-top>span{color:#FFC4DE!important}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .relationship-period-top small{color:#E4DCF7!important}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .relationship-joint-score{background:linear-gradient(120deg,rgba(255,79,163,.55),rgba(168,85,247,.5) 52%,rgba(56,189,248,.5))!important;color:#FFFFFF!important}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .relationship-joint-score :is(strong,span,small){color:#FFFFFF!important}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .relationship-person-summary.kimia{background:linear-gradient(145deg,rgba(255,79,163,.42),rgba(147,51,234,.34))!important;border:1.5px solid rgba(255,158,199,.85)!important}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .relationship-person-summary.ramin{background:linear-gradient(145deg,rgba(56,189,248,.42),rgba(109,40,217,.34))!important;border:1.5px solid rgba(126,200,255,.85)!important}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .relationship-person-summary .relationship-person-name :is(b,strong){color:#FFFFFF!important}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky :is(.relationship-person-meta,.relationship-trend){color:#E4DCF7!important}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .relationship-trend-panel{background:linear-gradient(160deg,rgba(76,29,149,.6),rgba(21,15,61,.65) 55%,rgba(7,89,133,.55))!important}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky :is(.relationship-trend-title,.relationship-trend-title b){color:#FFD9EA!important}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky :is(.relationship-trend-title small,.mood-trend-legend,.mood-trend-legend small,.mood-trend-axis,.mood-trend-empty){color:#D9D2F5!important}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .relationship-data-note{background:linear-gradient(120deg,rgba(255,170,60,.45),rgba(255,79,163,.4))!important;border:1.5px solid rgba(255,200,130,.85)!important;color:#FFF6E8!important}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .relationship-range button{background:rgba(21,15,61,.55)!important;color:#EDE9FF!important}
+html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .relationship-range button.active{background:linear-gradient(120deg,#FF4FA3,#9333EA 55%,#0284C7)!important;color:#FFFFFF!important}
 @media(max-width:560px){
-  html body .app-shell section.mood-sky{padding:12px 9px 16px}
-  html body .app-shell section.mood-sky .sky-night-answers{grid-template-columns:1fr}
-  html body .app-shell section.mood-sky .sky-actions>*{flex:1 1 140px}
+  html:root:root body .app-shell.app-shell section.mood-sky.mood-sky{padding:12px 9px 16px}
+  html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-night-answers{grid-template-columns:1fr}
+  html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-actions>*{flex:1 1 140px}
 }
 @media(prefers-reduced-motion:no-preference){
-  html body .app-shell section.mood-sky .sky-heart-star{animation:sky-twinkle 3.2s ease-in-out infinite}
-  html body .app-shell section.mood-sky .sky-star-ramin .sky-heart-star{animation-delay:1.6s}
-  @keyframes sky-twinkle{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+  html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-heart-star{animation:sky-twinkle 3.2s ease-in-out infinite}
+  html:root:root body .app-shell.app-shell section.mood-sky.mood-sky .sky-star-ramin .sky-heart-star{animation-delay:1.6s}
+  @keyframes sky-twinkle{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.1);filter:brightness(1.35)}}
 }

@@ -22,44 +22,48 @@
   --gradient-questions:linear-gradient(120deg,#A855F7 0%,#9333EA 55%,#DB2777 100%);
   --section-gradient:var(--gradient-us);
   --section-accent:#A855F7;
-  --section-soft:#FFF0F8;
-  --section-soft-2:#F4EEFF;
-  --section-border:rgba(168,85,247,.22);
+  --section-soft:#FBD3E8;
+  --section-soft-2:#CFE9FD;
+  --section-border:rgba(168,85,247,.45);
   /* Foreground for text sitting on --section-gradient. Light warm gradients
      (work/games/occasions) override this with dark plum: white on their
      yellow/orange stops is only ~1.3-2.3:1, dark plum is 4.8:1 or better. */
   --section-on-gradient:#FFFFFF;
 }
-:root[data-section-theme="us"]{--section-gradient:var(--gradient-us);--section-accent:#A855F7;--section-soft:#FFF0F8;--section-soft-2:#F0EEFF;--section-border:rgba(168,85,247,.22)}
-:root[data-section-theme="calendar"]{--section-gradient:var(--gradient-calendar);--section-accent:#7C3AED;--section-soft:#F4EEFF;--section-soft-2:#FFF0F8;--section-border:rgba(124,58,237,.22)}
-:root[data-section-theme="period"]{--section-gradient:var(--gradient-period);--section-accent:#E91E8C;--section-soft:#FFF0F4;--section-soft-2:#FFE7EE;--section-border:rgba(233,30,140,.22)}
-:root[data-section-theme="work"]{--section-gradient:var(--gradient-work);--section-accent:#C2410C;--section-soft:#FFF4E5;--section-soft-2:#FFEDD5;--section-border:rgba(234,88,12,.28);--section-on-gradient:#2B1230}
-:root[data-section-theme="album"]{--section-gradient:var(--gradient-album);--section-accent:#E65B69;--section-soft:#FFF0EC;--section-soft-2:#FFF1F7;--section-border:rgba(236,72,153,.22)}
-:root[data-section-theme="letters"]{--section-gradient:var(--gradient-letters);--section-accent:#E91E8C;--section-soft:#FFF0F5;--section-soft-2:#F6ECFF;--section-border:rgba(233,30,140,.22)}
-:root[data-section-theme="dreams"]{--section-gradient:var(--gradient-dreams);--section-accent:#6D45C7;--section-soft:#F0EFFF;--section-soft-2:#F8ECFF;--section-border:rgba(109,69,199,.22)}
-:root[data-section-theme="finance"]{--section-gradient:var(--gradient-finance);--section-accent:#0F9F88;--section-soft:#E9FBF5;--section-soft-2:#E9FAFC;--section-border:rgba(20,184,166,.24)}
-:root[data-section-theme="music"]{--section-gradient:var(--gradient-music);--section-accent:#0D9488;--section-soft:#E9FAF8;--section-soft-2:#ECF7FF;--section-border:rgba(20,184,166,.23)}
-:root[data-section-theme="games"]{--section-gradient:var(--gradient-games);--section-accent:#C2410C;--section-soft:#FFF7D6;--section-soft-2:#FFF0E8;--section-border:rgba(249,115,22,.30);--section-on-gradient:#2B1230}
-:root[data-section-theme="travel"]{--section-gradient:var(--gradient-travel);--section-accent:#0284C7;--section-soft:#EAF8FF;--section-soft-2:#E9FBF4;--section-border:rgba(2,132,199,.23)}
-:root[data-section-theme="occasions"]{--section-gradient:var(--gradient-occasions);--section-accent:#B45309;--section-soft:#FFF6E6;--section-soft-2:#FFF0F5;--section-border:rgba(251,146,60,.32);--section-on-gradient:#2B1230}
-:root[data-section-theme="time-capsule"]{--section-gradient:var(--gradient-time-capsule);--section-accent:#9333EA;--section-soft:#F9EDFF;--section-soft-2:#ECF7FF;--section-border:rgba(147,51,234,.23)}
-:root[data-section-theme="conflict"]{--section-gradient:var(--gradient-conflict);--section-accent:#0F766E;--section-soft:#ECFBF6;--section-soft-2:#EAF8FF;--section-border:rgba(45,212,191,.30);--section-on-gradient:#134E4A}
-:root[data-section-theme="questions"]{--section-gradient:var(--gradient-questions);--section-accent:#9333EA;--section-soft:#F5EEFF;--section-soft-2:#FFF0F8;--section-border:rgba(147,51,234,.23)}
+:root[data-section-theme="us"]{--section-gradient:var(--gradient-us);--section-accent:#A855F7;--section-soft:#FBD3E8;--section-soft-2:#CFE9FD;--section-border:rgba(168,85,247,.45)}
+:root[data-section-theme="calendar"]{--section-gradient:var(--gradient-calendar);--section-accent:#7C3AED;--section-soft:#E3D7FF;--section-soft-2:#FBD3E8;--section-border:rgba(124,58,237,.45)}
+:root[data-section-theme="period"]{--section-gradient:var(--gradient-period);--section-accent:#E91E8C;--section-soft:#FFD3DE;--section-soft-2:#FFC2D4;--section-border:rgba(233,30,140,.45)}
+:root[data-section-theme="work"]{--section-gradient:var(--gradient-work);--section-accent:#C2410C;--section-soft:#FFE3C2;--section-soft-2:#FFD9B0;--section-border:rgba(234,88,12,.45);--section-on-gradient:#2B1230}
+:root[data-section-theme="album"]{--section-gradient:var(--gradient-album);--section-accent:#E65B69;--section-soft:#FFDCCF;--section-soft-2:#FBD3E8;--section-border:rgba(236,72,153,.45)}
+:root[data-section-theme="letters"]{--section-gradient:var(--gradient-letters);--section-accent:#E91E8C;--section-soft:#FFD3E2;--section-soft-2:#E7D9FF;--section-border:rgba(233,30,140,.45)}
+:root[data-section-theme="dreams"]{--section-gradient:var(--gradient-dreams);--section-accent:#6D45C7;--section-soft:#DCD6FF;--section-soft-2:#F3D9FF;--section-border:rgba(109,69,199,.45)}
+:root[data-section-theme="finance"]{--section-gradient:var(--gradient-finance);--section-accent:#0F9F88;--section-soft:#C9F2DF;--section-soft-2:#C9F0F5;--section-border:rgba(20,184,166,.45)}
+:root[data-section-theme="music"]{--section-gradient:var(--gradient-music);--section-accent:#0D9488;--section-soft:#C9F2E8;--section-soft-2:#D3E9FF;--section-border:rgba(20,184,166,.45)}
+:root[data-section-theme="games"]{--section-gradient:var(--gradient-games);--section-accent:#C2410C;--section-soft:#FFF0B3;--section-soft-2:#FFE0C2;--section-border:rgba(249,115,22,.5);--section-on-gradient:#2B1230}
+:root[data-section-theme="travel"]{--section-gradient:var(--gradient-travel);--section-accent:#0284C7;--section-soft:#CFEFFF;--section-soft-2:#C9F2DF;--section-border:rgba(2,132,199,.45)}
+:root[data-section-theme="occasions"]{--section-gradient:var(--gradient-occasions);--section-accent:#B45309;--section-soft:#FFE9B8;--section-soft-2:#FFD3E2;--section-border:rgba(251,146,60,.52);--section-on-gradient:#2B1230}
+:root[data-section-theme="time-capsule"]{--section-gradient:var(--gradient-time-capsule);--section-accent:#9333EA;--section-soft:#F0D9FF;--section-soft-2:#CFEFFF;--section-border:rgba(147,51,234,.45)}
+:root[data-section-theme="conflict"]{--section-gradient:var(--gradient-conflict);--section-accent:#0F766E;--section-soft:#D2F7E3;--section-soft-2:#D3EFFF;--section-border:rgba(45,212,191,.30);--section-on-gradient:#134E4A}
+:root[data-section-theme="questions"]{--section-gradient:var(--gradient-questions);--section-accent:#9333EA;--section-soft:#E7D9FF;--section-soft-2:#FFD3E2;--section-border:rgba(147,51,234,.45)}
 
 html,body{color:var(--text-main)!important}
-body,.app-shell{background:radial-gradient(ellipse at 0% 0%,color-mix(in srgb,var(--section-soft) 92%,white),transparent 34rem),radial-gradient(ellipse at 100% 15%,color-mix(in srgb,var(--section-soft-2) 90%,white),transparent 32rem),var(--bg-app,#FFFCFE)!important;color:var(--text-main)!important}
+body,.app-shell{background:radial-gradient(ellipse at 0% 0%,var(--section-soft),transparent 34rem),radial-gradient(ellipse at 100% 15%,var(--section-soft-2),transparent 32rem),var(--bg-app,#FFFCFE)!important;color:var(--text-main)!important}
 .app-shell :is(h1,h2,h3,h4,h5,h6,strong,b,label,.section-heading .eyebrow,.section-heading h2,.card-title,.setting-row strong){color:var(--text-main)!important}
+html body .app-shell.app-shell .content-card:not(.mood-sky) :is(h3,h4){color:color-mix(in srgb,var(--section-accent) 68%,#2B1230)!important}
 .app-shell :is(p,small,.muted,.today,.empty-state,.entry small,.letter-author-note){color:#624B66!important}
-.app-shell :is(.feature-card,.content-card,.letter-card,.memory-album-card,.dream-entry,.entry,.account-expense-card,.calendar-panel,.calendar-card,.theme-settings-panel,.shared-panel,.music-form,.memory-form,.fun-panel,.letters-panel,.dispute-section,.couples-quiz,.wheel-section){background:rgba(255,255,255,.94)!important;border:1px solid var(--section-border)!important;color:var(--text-main)!important;box-shadow:0 8px 24px color-mix(in srgb,var(--section-accent) 8%,transparent)!important}
+/* 1.1.0.33 vivid sections: legacy theme-shared/theme-ramin flattened every
+   card to pure white with higher specificity; this rule outranks them and
+   gives each section its saturated pastel gradient + colored top strip. */
+html body .app-shell.app-shell :is(.feature-card,.content-card:not(.mood-sky):not(.dreams-redesign),.letter-card,.memory-album-card,.dream-entry,.entry,.account-expense-card,.calendar-panel,.calendar-card,.theme-settings-panel,.shared-panel,.music-form,.memory-form,.fun-panel,.letters-panel,.dispute-section,.couples-quiz,.wheel-section){background:linear-gradient(155deg,var(--section-soft) 0%,#FFFFFF 54%,var(--section-soft-2) 100%)!important;border:1.5px solid color-mix(in srgb,var(--section-accent) 42%,white)!important;color:var(--text-main)!important;box-shadow:inset 0 5px 0 color-mix(in srgb,var(--section-accent) 62%,white),0 12px 30px color-mix(in srgb,var(--section-accent) 22%,transparent)!important}
 .app-shell :is(.section-heading .eyebrow,.brand strong span,.text-button,.big-number,.drive-status-title,.calendar-month-nav strong,.calendar-selected-date>strong){color:var(--section-accent)!important}
-.app-shell :is(.icon-bubble,.icon-bubble.blue,.icon-bubble.lilac,.music-icon){background:linear-gradient(135deg,var(--section-soft),var(--section-soft-2))!important;color:var(--section-accent)!important;border:1px solid var(--section-border)!important}
+html body .app-shell.app-shell :is(.icon-bubble,.icon-bubble.blue,.icon-bubble.lilac,.music-icon){background:var(--section-gradient)!important;color:var(--section-on-gradient)!important;border:1px solid color-mix(in srgb,var(--section-accent) 55%,white)!important;box-shadow:0 6px 16px color-mix(in srgb,var(--section-accent) 30%,transparent)!important}
 .app-shell :is(.primary-button,.letter-compose>.primary-button,.letter-compose-sheet .primary-button){background:var(--section-gradient)!important;color:var(--section-on-gradient)!important;border-color:transparent!important;box-shadow:0 6px 16px color-mix(in srgb,var(--section-accent) 20%,transparent)!important}
 .app-shell :is(.soft-button,.text-button){transition:background-color .18s ease,transform .18s ease,box-shadow .18s ease}
-.app-shell .soft-button{background:var(--section-soft)!important;color:var(--section-accent)!important;border:1px solid var(--section-border)!important}
+html body .app-shell.app-shell .soft-button{background:linear-gradient(135deg,var(--section-soft),var(--section-soft-2))!important;color:color-mix(in srgb,var(--section-accent) 72%,#2B1230)!important;border:1.5px solid color-mix(in srgb,var(--section-accent) 45%,white)!important;font-weight:800!important}
 .app-shell :is(.primary-button,.soft-button,.nav-item,.letters-tabs button,.letters-author-tabs button,.fun-main-tabs button,.taste-tabs button,.theme-preset){transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
 .app-shell :is(.primary-button,.soft-button):active{transform:translateY(1px)}
 .app-shell :is(.primary-button,.soft-button):focus-visible{outline:3px solid color-mix(in srgb,var(--section-accent) 35%,transparent);outline-offset:2px}
-.app-shell .nav-item.active{background:linear-gradient(135deg,var(--section-soft),var(--section-soft-2))!important;color:var(--section-accent)!important;border:1px solid var(--section-border)!important}
+html body .app-shell.app-shell .nav-item.active{background:linear-gradient(135deg,var(--section-soft),var(--section-soft-2))!important;color:color-mix(in srgb,var(--section-accent) 72%,#2B1230)!important;border:1.5px solid color-mix(in srgb,var(--section-accent) 48%,white)!important}
 .app-shell :is(.letters-tabs button.active,.letters-author-tabs button.active,.fun-main-tabs button.active,.taste-tabs button.active,.theme-preset.active){background:var(--section-gradient)!important;color:var(--section-on-gradient)!important;border-color:transparent!important;box-shadow:0 5px 15px color-mix(in srgb,var(--section-accent) 20%,transparent)!important}
 .app-shell :is(input:not([type=checkbox]):not([type=color]),textarea,select){border-color:var(--section-border)!important;color:var(--text-main)!important;background:#fff!important}
 .app-shell :is(input,textarea,select):focus{border-color:var(--section-accent)!important;outline-color:var(--section-accent)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--section-accent) 13%,transparent)!important}
@@ -86,7 +90,7 @@ body,.app-shell{background:radial-gradient(ellipse at 0% 0%,color-mix(in srgb,va
 @media(prefers-reduced-motion:reduce){.app-shell *{transition-duration:.01ms!important;animation-duration:.01ms!important}}
 :root[data-theme="dark"]{--text-main:#F3EAF5}
 :root[data-theme="dark"] body,:root[data-theme="dark"] .app-shell{background:#17111F!important;color:#F3EAF5!important}
-:root[data-theme="dark"] .app-shell :is(.feature-card,.content-card,.letter-card,.memory-album-card,.dream-entry,.entry,.account-expense-card,.calendar-panel,.calendar-card,.theme-settings-panel,.shared-panel,.music-form,.memory-form,.fun-panel,.letters-panel,.dispute-section,.couples-quiz,.wheel-section){background:#21182B!important;color:#F3EAF5!important;border-color:#51405C!important}
+:root[data-theme="dark"] body .app-shell.app-shell :is(.feature-card,.content-card:not(.mood-sky):not(.dreams-redesign),.letter-card,.memory-album-card,.dream-entry,.entry,.account-expense-card,.calendar-panel,.calendar-card,.theme-settings-panel,.shared-panel,.music-form,.memory-form,.fun-panel,.letters-panel,.dispute-section,.couples-quiz,.wheel-section){background:linear-gradient(155deg,color-mix(in srgb,var(--section-accent) 34%,#21182B) 0%,#21182B 54%,color-mix(in srgb,var(--section-accent) 22%,#1E2A44) 100%)!important;color:#F3EAF5!important;border-color:color-mix(in srgb,var(--section-accent) 55%,#51405C)!important}
 :root[data-theme="dark"] .app-shell :is(h1,h2,h3,h4,h5,h6,strong,b,label,p,small,.muted){color:#F3EAF5!important}
 
 /* Keep section-specific stationery, capsule and occasion surfaces on their own palette. */
@@ -111,7 +115,7 @@ body,.app-shell{background:radial-gradient(ellipse at 0% 0%,color-mix(in srgb,va
   --gradient-us:linear-gradient(110deg,#EC4899 0%,#8B5CF6 52%,#0284C7 100%);
   --gradient-us-soft:linear-gradient(125deg,#FCE7F3 0%,#F1E8FF 52%,#E0F2FE 100%);
 }
-:root[data-section-theme="us"]{--section-gradient:var(--gradient-us);--section-accent:#8B5CF6;--section-soft:#FCE7F3;--section-soft-2:#E0F2FE;--section-border:rgba(139,92,246,.24)}
+:root[data-section-theme="us"]{--section-gradient:var(--gradient-us);--section-accent:#8B5CF6;--section-soft:#FBD3E8;--section-soft-2:#CFE9FD;--section-border:rgba(139,92,246,.45)}
 .app-shell.home-view{background:radial-gradient(ellipse at 0% 0%,#FFF0F7 0%,transparent 36rem),radial-gradient(ellipse at 100% 12%,#E8F5FF 0%,transparent 34rem),linear-gradient(135deg,#FFFBFE,#F8F5FF 52%,#F3FAFF)!important}
 .app-shell.home-view .home-fortune-card{background:var(--gradient-us)!important}
 .app-shell.home-view :is(.home-activity-card,.home-relationship-summary,.home-album-preview,.home-love-sticker-studio){background:var(--gradient-us-soft)!important;border:1px solid rgba(139,92,246,.22)!important;box-shadow:0 10px 28px rgba(139,92,246,.09)!important}
