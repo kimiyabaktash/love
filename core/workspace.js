@@ -91,7 +91,9 @@ export function useWorkspace(section, setSection) {
     // the app); only fall back to the sign-in button when silent renewal
     // is not possible.
     const check=()=>{
-      setClock(Date.now())
+      // The clock only feeds the auto-upload countdown; ticking it
+      // unconditionally re-rendered the whole app every 10 seconds.
+      if(autoUpload&&driveSession&&!document.hidden)setClock(Date.now())
       if(driveSession&&navigator.onLine&&!document.hidden)void UsGoogle.renew().then(ok=>{
         if(ok)setDriveSession(true)
         else if(!UsGoogle.active()){
@@ -103,7 +105,7 @@ export function useWorkspace(section, setSection) {
     const timer=setInterval(check,10000)
     document.addEventListener('visibilitychange',check)
     return()=>{window.removeEventListener('online',updateOnline);window.removeEventListener('offline',updateOnline);document.removeEventListener('visibilitychange',check);clearInterval(timer)}
-  },[driveSession])
+  },[driveSession,autoUpload])
   const [syncNotice,setSyncNotice] = ViewState.state('')
   ViewState.watch(()=>{
     if (!syncNotice) return
@@ -197,10 +199,21 @@ export function useWorkspace(section, setSection) {
   const [introAlbum,setIntroAlbum]=ViewState.state([])
   const [videoNotice,setVideoNotice]=ViewState.state('')
   const videoChecking=ViewState.ref(false)
-  const [introChecked,setIntroChecked]=ViewState.state(false)
   const seenVideoIds=()=>{
     try{const ids=JSON.parse(local.pref('intro-video-seen-ids')||'[]');if(Array.isArray(ids))return ids}catch{}
     const legacy=local.pref('intro-video-seen');return legacy?[legacy]:[]
+  }
+  // Ids of due, unseen films confirmed on an earlier check. Remembering
+  // them lets the loading page appear at once on the next entry, while
+  // an entry with nothing registered never shows it at all.
+  const pendingVideoIds=()=>{
+    try{const ids=JSON.parse(local.pref('intro-video-pending-ids')||'[]');if(Array.isArray(ids))return ids}catch{}
+    return []
+  }
+  const [introPending,setIntroPending]=ViewState.state(()=>pendingVideoIds())
+  const rememberPending=ids=>{
+    setIntroPending(ids)
+    local.setPref('intro-video-pending-ids',JSON.stringify(ids))
   }
   async function checkIntroVideos(){
     if(!pair||!UsGoogle.active()||videoChecking.current)return
@@ -209,13 +222,20 @@ export function useWorkspace(section, setSection) {
       const seen=new Set([...seenVideoIds(),...await UsIntroVideo.seenIds(UsGoogle,pair).catch(()=>[])])
       // Every intro film plays exactly once for the partner, even ones
       // saved with the old repeat-every-entry option.
-      const files=(await UsIntroVideo.queue(UsGoogle,pair)).filter(f=>!seen.has(f.id))
+      const files=UsIntroVideo.dueUnseen(await UsIntroVideo.queue(UsGoogle,pair),seen)
+      // Only now, with a due film confirmed, may the loading page gate
+      // the tabs while it downloads; no film means no loading page.
+      rememberPending(files.map(f=>f.id))
       for(const file of files){
         const found=await UsIntroVideo.fetchOne(UsGoogle,local.keys,file)
         setIntroQueue(old=>old.some(v=>v.id===found.id)?old:[...old,{id:found.id,url:URL.createObjectURL(found.blob)}])
       }
       setIntroAlbum(await UsIntroVideo.album(UsGoogle,pair).catch(()=>[]))
-    }catch{}finally{videoChecking.current=false;setIntroChecked(true)}
+    }catch{
+      // A failed check/download must not trap the user behind the film
+      // loading page; the next entry or visibility return retries.
+      if(!introQueue.length)rememberPending([])
+    }finally{videoChecking.current=false}
   }
   ViewState.watch(()=>{
     if(!pair||!driveSession)return
@@ -236,13 +256,15 @@ export function useWorkspace(section, setSection) {
   function finishIntroVideo(){
     if(!introVideo)return
     URL.revokeObjectURL(introVideo.url)
+    rememberPending(pendingVideoIds().filter(id=>id!==introVideo.id))
     setIntroQueue(old=>old.slice(1))
     // After the film, the app opens on its main page.
     if(introQueue.length<=1)setSection('home')
   }
-  // Until the first intro check finishes (and any due film has played),
-  // the tabs stay unloaded behind the film loading page.
-  const introGate=Boolean(pair&&driveSession&&(!introChecked||introQueue.length))
+  // The film loading page stands in for the tabs only while a due,
+  // unseen film is known to exist or is waiting to play. With no film
+  // registered the tabs load immediately and no loading page flashes.
+  const introGate=UsIntroVideo.gateOpen({pair,driveSession,pendingIds:introPending,seenIds:seenVideoIds(),queueLength:introQueue.length})
   async function playAlbumVideo(item){
     if(!UsGoogle.active()){setVideoNotice('اول با گوگل وارد شو.');return}
     try{
@@ -270,6 +292,7 @@ export function useWorkspace(section, setSection) {
     if(!UsGoogle.active()){setVideoNotice('اول با گوگل وارد شو.');return}
     try{
       await UsIntroVideo.removeOne(UsGoogle,local.keys,pair,item.id)
+      rememberPending(pendingVideoIds().filter(id=>id!==item.id))
       if(replayVideo?.id===item.id)finishReplayVideo()
       setIntroAlbum(old=>old.filter(v=>v.id!==item.id))
       setVideoNotice('فیلم حذف شد.')

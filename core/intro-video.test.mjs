@@ -6,7 +6,7 @@ import {runInNewContext} from 'node:vm'
 const source = readFileSync(new URL('./intro-video.js', import.meta.url), 'utf8')
 const window = {}
 runInNewContext(source, {window, UsVault: {seal: async () => 'sealed', open: async () => new ArrayBuffer(0)}, Blob})
-const {upload, queue, album, markSeen, seenIds, removeOne} = window.UsIntroVideo
+const {upload, queue, album, markSeen, seenIds, removeOne, dueUnseen, gateOpen} = window.UsIntroVideo
 
 test('an intro film is always saved as play-once, never every entry', async () => {
   let saved
@@ -55,4 +55,27 @@ test('deleting a film removes it from the album and the entry queue', async () =
   await removeOne(api, {shared: {}}, {self: 'man'}, 'film1')
   assert.deepEqual((await album(api, {self: 'man'})).map(f => f.id), ['film2'])
   assert.deepEqual((await queue(api, {self: 'man'})).map(f => f.id), ['film2'])
+})
+
+test('film loading gate opens only for a due unseen film', async () => {
+  const pair = {self: 'man'}
+  const base = {pair, driveSession: true, pendingIds: [], seenIds: [], queueLength: 0}
+  // No film registered: checking alone never gates the tabs.
+  assert.equal(gateOpen(base), false)
+  // Film registered but not due yet: queue hides it, so nothing pending.
+  const future = [{id: 'f1', createdTime: '2026-01-01', appProperties: {from: 'woman', showAt: '2999-01-01T00:00:00Z'}}]
+  const notDue = dueUnseen(await queue({list: async () => future}, pair), new Set())
+  assert.deepEqual(notDue, [])
+  assert.equal(gateOpen({...base, pendingIds: notDue.map(f => f.id)}), false)
+  // Film due but already seen: no gate.
+  const due = [{id: 'f2', createdTime: '2026-01-01', appProperties: {from: 'woman'}}]
+  assert.deepEqual(dueUnseen(await queue({list: async () => due}, pair), new Set(['f2'])), [])
+  assert.equal(gateOpen({...base, pendingIds: ['f2'], seenIds: ['f2']}), false)
+  // Film due and unseen: gate while it downloads and while it waits.
+  const unseen = dueUnseen(await queue({list: async () => due}, pair), new Set())
+  assert.deepEqual(unseen.map(f => f.id), ['f2'])
+  assert.equal(gateOpen({...base, pendingIds: unseen.map(f => f.id)}), true)
+  assert.equal(gateOpen({...base, queueLength: 1}), true)
+  // Without a Drive session the gate never traps the user.
+  assert.equal(gateOpen({...base, driveSession: false, pendingIds: ['f2']}), false)
 })

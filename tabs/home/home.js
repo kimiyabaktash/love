@@ -47,25 +47,29 @@ function Screen(props) {
         src: HAFEZ_ORNAMENTS.topStart,
         alt: "",
         "aria-hidden": "true",
-        draggable: false
+        draggable: false,
+        decoding: "async"
       }), Dom.element("img", {
         className: "hafez-ornament hafez-ornament-top-end",
         src: HAFEZ_ORNAMENTS.topEnd,
         alt: "",
         "aria-hidden": "true",
-        draggable: false
+        draggable: false,
+        decoding: "async"
       }), Dom.element("img", {
         className: "hafez-ornament hafez-ornament-bottom-start",
         src: HAFEZ_ORNAMENTS.bottomStart,
         alt: "",
         "aria-hidden": "true",
-        draggable: false
+        draggable: false,
+        decoding: "async"
       }), Dom.element("img", {
         className: "hafez-ornament hafez-ornament-bottom-end",
         src: HAFEZ_ORNAMENTS.bottomEnd,
         alt: "",
         "aria-hidden": "true",
-        draggable: false
+        draggable: false,
+        decoding: "async"
       }), Dom.element(Heart, {
         className: "home-fortune-watermark",
         size: 64,
@@ -240,7 +244,9 @@ function Screen(props) {
             children: [artUrl ? Dom.element("img", {
               className: "home-sticker-img",
               src: artUrl,
-              alt: st ? language === 'fa' ? st.labelFa : st.labelEn : tr('استیکر عاشقانه', 'Love sticker')
+              alt: st ? language === 'fa' ? st.labelFa : st.labelEn : tr('استیکر عاشقانه', 'Love sticker'),
+              loading: "lazy",
+              decoding: "async"
             }) : Dom.element("span", {
               className: "home-sticker-emoji",
               "aria-hidden": "true",
@@ -365,7 +371,9 @@ function Screen(props) {
           className: 'letters-polaroid polaroid-tone-' + index % 4,
           children: [Dom.element("img", {
             src: memory.photos[0],
-            alt: memory.title
+            alt: memory.title,
+            loading: "lazy",
+            decoding: "async"
           }), Dom.element("span", {
             children: memory.title
           })]

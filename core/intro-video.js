@@ -56,5 +56,15 @@ window.UsIntroVideo=(()=>{
     const files=await queue(api,pair)
     return files.length?fetchOne(api,keys,files[files.length-1]):null
   }
-  return {upload,remove,removeOne,fetchFor,fetchOne,queue,album,latest,markSeen,seenIds}
+  // Due films the partner has not seen yet; queue() already hides films
+  // whose showAt is still in the future.
+  const dueUnseen=(files,seen)=>files.filter(f=>!seen.has(f.id))
+  // The film loading page may stand in for the tabs only once a due,
+  // unseen film is actually known to exist for this partner (confirmed
+  // by the Drive list, or remembered locally from an earlier check) or
+  // is already downloaded and waiting to play. Checking alone, with no
+  // film registered, never gates the app.
+  const gateOpen=({pair,driveSession,pendingIds,seenIds:seen,queueLength})=>
+    Boolean(pair&&driveSession&&(queueLength>0||pendingIds.some(id=>!seen.includes(id))))
+  return {upload,remove,removeOne,fetchFor,fetchOne,queue,album,latest,markSeen,seenIds,dueUnseen,gateOpen}
 })()

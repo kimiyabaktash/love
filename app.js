@@ -8,8 +8,9 @@ const screens = new Map()
 let section = 'home'
 let navigation = 0
 
-// Before the partner's intro film has been checked and played, the tabs
-// are not rendered at all: a film loading page stands in their place.
+// Only while a due, unseen intro film is known to exist (or is playing)
+// do the tabs stay unrendered behind the film loading page; with no film
+// registered the app opens directly, with no film loading flash.
 function IntroGate(props) {
   const {introVideo,startIntroVideo,finishIntroVideo,tr} = props
   const [needsTap,setNeedsTap] = ViewState.state(false)

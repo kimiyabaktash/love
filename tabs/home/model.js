@@ -74,11 +74,8 @@ function useModel(props) {
     return (_ref = st ? stickerArtUrlFor(st, send.author) : undefined) !== null && _ref !== void 0 ? _ref : vaultUrls[send.stickerId];
   };
   const { workDayView, setWorkDayView } = props;
-  const [clock, setClock] = ViewState.state(Date.now());
-  ViewState.watch(() => {
-    const timer = window.setInterval(() => setClock(Date.now()), 1000);
-    return () => window.clearInterval(timer);
-  }, []);
+  // No per-second clock here: it was unused, yet re-rendered the whole
+  // home screen every second and made scrolling jank.
   const nav = [{
     id: 'home',
     label: tr('خانه‌ی عشق', 'Love Home'),
