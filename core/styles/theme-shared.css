@@ -1440,9 +1440,6 @@ html.theme-shared .home-person-line>span:not([class*=kimia]):not([class*=kimia] 
 html.theme-shared .home-person-line>small:not([class*=kimia]):not([class*=kimia] *) {
     color: #95899d
 }
-html.theme-shared .home-mood-empty:not([class*=kimia]):not([class*=kimia] *) {
-    color: #a095a8 !important
-}
 html.theme-shared .home-memory-card:not([class*=kimia]):not([class*=kimia] *) {
     border: 1px solid #eee8f2;
     background: linear-gradient(145deg,#fff 0%,#fbf7fe 100%)
@@ -2267,36 +2264,6 @@ html.theme-shared .mood-history-compact:not([class*=kimia]):not([class*=kimia] *
 html.theme-shared .mood-history-toggle:not([class*=kimia]):not([class*=kimia] *) {
     border: 1px solid #e7e0ec;
     color: #755888
-}
-html.theme-shared .home-relationship-summary:not([class*=kimia]):not([class*=kimia] *) {
-    border: 1px solid rgba(159,131,187,.22);
-    background: linear-gradient(125deg,rgba(255,255,255,.96),rgba(249,245,253,.94));
-    box-shadow: 0 8px 24px rgba(91,67,115,.07)
-}
-html.theme-shared .home-relationship-icon:not([class*=kimia]):not([class*=kimia] *) {
-    background: linear-gradient(135deg,#eddbf4,#ece0f8);
-    color: #80449a
-}
-html.theme-shared .home-relationship-top h3:not([class*=kimia]):not([class*=kimia] *) {
-    color: #4a3a5a
-}
-html.theme-shared .home-relationship-top p:not([class*=kimia]):not([class*=kimia] *) {
-    color: #776b82
-}
-html.theme-shared .home-relationship-score:not([class*=kimia]):not([class*=kimia] *) {
-    color: #7f559b
-}
-html.theme-shared .home-relationship-person:not([class*=kimia]):not([class*=kimia] *) {
-    border: 1px solid #efe8f3
-}
-html.theme-shared .home-relationship-person span:not([class*=kimia]):not([class*=kimia] *) {
-    color: #4b3f53
-}
-html.theme-shared .home-relationship-person small:not([class*=kimia]):not([class*=kimia] *) {
-    color: #8c8392
-}
-html.theme-shared .home-relationship-link:not([class*=kimia]):not([class*=kimia] *) {
-    background: linear-gradient(100deg,#9370b5,#b075ca)
 }
 html.theme-shared .home-activity-mark-all:not([class*=kimia]):not([class*=kimia] *) {
     color: #865da1

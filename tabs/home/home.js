@@ -3,11 +3,13 @@ Kimia.define("tabs/home/screen", (exports, get, session) => {
 const { HAFEZ_FALS } = get("poems")
 const { HAFEZ_ORNAMENTS } = get("ornaments")
 const { cardBackground } = get("tabs/loveCards/love-cards")
-const { Heart, Images, Check, HeartPulse, BookHeart, ChevronLeft, Bell } = get("icons")
+const { Heart, Images, Check, BookHeart, ChevronLeft, Bell } = get("icons")
 const { default: SectionArt } = get("components/SectionArt")
 const { SkyHomeCard } = get("sky")
 const { default: DailyTasksCard } = get("tabs/calendar/daily-tasks")
-const { buildMoodTrend, moodLabelsOf, moodPeriodRange, MOOD_OPTIONS, summarizeMoodRange } = get("lib/state-normalize")
+const { MOOD_OPTIONS, localDateKey } = get("lib/state-normalize")
+const { homeMoodCards } = get("tabs/home/home-mood")
+const { sharedSkySentence } = get("tabs/mood/sky-model")
 const { relativeActivityTime, toFaDigits } = get("app/helpers")
 const { useModel } = get("tabs/home/model")
 function Screen(props) {
@@ -142,6 +144,53 @@ function Screen(props) {
     }), Dom.element(SkyHomeCard, {
       language: language,
       onOpen: () => setSection('sky')
+    }), Dom.element("section", {
+      className: "home-mood-card",
+      "aria-label": tr('حال دل ما', 'Our Hearts Today'),
+      children: (() => {
+        // 1.1.0.37 — Kimiya models 1+2: watercolor banner + shared
+        // sentence + two hearts side by side (pink Kimiya, blue Ramin).
+        let privateLog = null;
+        try { privateLog = JSON.parse(session.getItem('us-care-log-private') || 'null'); } catch {}
+        const cards = homeMoodCards({ records: moodRecords, profile, careShare: data.careShare, privateLog, todayKey: localDateKey(new Date()) });
+        const sentence = sharedSkySentence(cards.Kimia.isToday ? cards.Kimia.labels : [], cards.Ramin.isToday ? cards.Ramin.labels : []);
+        const nameOf = owner => owner === 'Kimia' ? (globalThis.Couple?.woman ?? tr('زن', 'Woman')) : (globalThis.Couple?.man ?? tr('مرد', 'Man'));
+        const labelText = label => language === 'fa' ? label : (MOOD_OPTIONS.find(m => m.label === label) || {}).en || label;
+        const heartCard = owner => {
+          const card = cards[owner];
+          const emojis = card.labels.map(label => (MOOD_OPTIONS.find(m => m.label === label) || {}).emoji || '').filter(Boolean).join(' ');
+          return Dom.element("article", {
+            className: "home-mood-heart home-mood-heart-" + owner.toLowerCase() + (card.isToday ? "" : " is-waiting"),
+            children: [
+              Dom.element("div", { className: "home-mood-heart-head", children: [
+                Dom.element("span", { className: "home-mood-heart-icon", "aria-hidden": "true", children: owner === 'Kimia' ? "💗" : "💙" }),
+                Dom.element("strong", { children: nameOf(owner) + (owner === profile ? " · " + tr('من', 'me') : "") })
+              ] }),
+              card.isToday ? Dom.element(Dom.group, { children: [
+                emojis && Dom.element("p", { className: "home-mood-stickers", "aria-hidden": "true", children: emojis }),
+                Dom.element("p", { className: "home-mood-feelings", children: card.feelings.length ? card.feelings.map(labelText).join('، ') : tr('حال امروز ثبت شده', 'Checked in today') }),
+                Dom.element("p", { className: "home-mood-energy", "aria-label": tr('انرژی ', 'Energy ') + card.energyLevel + tr(' از ۵', ' of 5'), children: [1, 2, 3, 4, 5].map(i => Dom.element("span", { className: "home-mood-energy-heart" + (card.energyLevel >= i ? " is-lit" : ""), "aria-hidden": "true", children: "♥" }, i)) }),
+                card.needs.length > 0 && Dom.element("p", { className: "home-mood-need", children: [Dom.element("span", { "aria-hidden": "true", children: "✦ " }), tr('امروز لازم دارد: ', 'Needs today: '), Dom.element("b", { children: card.needs.join('، ') })] })
+              ] }) : Dom.element("p", { className: "home-mood-empty", children: tr('هنوز ثبت نکرده؛ منتظر همدلت هستیم ✨', 'Not saved yet; waiting for your other heart ✨') })
+            ]
+          }, owner);
+        };
+        return [
+          Dom.element(SectionArt, { kind: "mood", className: "home-mood-banner" }),
+          Dom.element("h3", { className: "home-mood-title", children: tr('حال دل ما', 'Our Hearts Today') }),
+          Dom.element("p", { className: "home-mood-sentence", children: "«" + (language === 'fa' ? sentence.fa : sentence.en) + "»" }),
+          Dom.element("div", { className: "home-mood-hearts", children: [heartCard('Kimia'), heartCard('Ramin')] }),
+          Dom.element("button", {
+            type: "button",
+            className: "home-mood-open",
+            onClick: () => {
+              session.setItem('jump', JSON.stringify({ kind: 'mood-checkin' }));
+              setSection('mood');
+            },
+            children: tr('ثبت حال امروز 💗', 'Save today’s mood 💗')
+          })
+        ];
+      })()
     }), Dom.element("section", {
       className: "home-sticker-card",
       "aria-label": tr('استیکر عاشقانه‌ی ما', 'Our love stickers'),
@@ -289,118 +338,6 @@ function Screen(props) {
           size: 15
         })]
       })]
-    }), Dom.element("section", {
-      className: "home-relationship-summary home-mood-compact",
-      "aria-label": tr('حال دل ما', 'Our Hearts'),
-      role: "button",
-      tabIndex: 0,
-      onClick: () => setSection('mood'),
-      onKeyDown: e => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          setSection('mood');
-        }
-      },
-      children: (() => {
-        const latest = owner => moodRecords.filter(m => m.owner === owner).sort((a, b) => {
-          var _b$createdAt2, _a$createdAt2;
-          return String((_b$createdAt2 = b.createdAt) !== null && _b$createdAt2 !== void 0 ? _b$createdAt2 : '').localeCompare(String((_a$createdAt2 = a.createdAt) !== null && _a$createdAt2 !== void 0 ? _a$createdAt2 : ''));
-        })[0];
-        const people = ['Kimia', 'Ramin'].map(owner => ({
-          owner,
-          record: latest(owner)
-        }));
-        const todayPeople = summarizeMoodRange(moodRecords, moodPeriodRange('day'));
-        const todayScore = todayPeople.every(person => person.score !== null) ? Math.round(todayPeople.reduce((sum, person) => {
-          var _person$score;
-          return sum + ((_person$score = person.score) !== null && _person$score !== void 0 ? _person$score : 0);
-        }, 0) / 2) : null;
-        const week = buildMoodTrend(moodRecords, 'week');
-        const wavePath = key => {
-          const pts = week.map((point, i) => point[key] === null ? null : [week.length === 1 ? 50 : i * (100 / (week.length - 1)), 28 - point[key] * 0.24]).filter(Boolean);
-          return pts.map((pt, i) => (i === 0 ? 'M' : 'L') + pt[0].toFixed(1) + ' ' + pt[1].toFixed(1)).join(' ');
-        };
-        const feelingChips = record => record ? moodLabelsOf(record).map(label => {
-          var _option$emoji, _option$en;
-          const option = MOOD_OPTIONS.find(item => item.label === label);
-          return Dom.element("span", {
-            className: "home-mood-feeling",
-            children: [Dom.element("span", {
-              "aria-hidden": "true",
-              children: (_option$emoji = option === null || option === void 0 ? void 0 : option.emoji) !== null && _option$emoji !== void 0 ? _option$emoji : '💗'
-            }), language === 'fa' ? label : (_option$en = option === null || option === void 0 ? void 0 : option.en) !== null && _option$en !== void 0 ? _option$en : label]
-          }, label);
-        }) : Dom.element("span", {
-          className: "home-mood-feeling home-mood-empty",
-          children: tr('هنوز ثبت نشده', 'Not shared yet')
-        });
-        return Dom.element(Dom.group, {
-          children: [Dom.element("div", {
-            className: "home-mood-compact-top",
-            children: [Dom.element("span", {
-              className: "home-relationship-icon",
-              children: Dom.element(HeartPulse, {
-                size: 18
-              })
-            }), Dom.element("h3", {
-              children: tr('حال دل ما', 'Our Hearts')
-            }), Dom.element("strong", {
-              className: "home-mood-today-score",
-              children: [todayScore === null ? '—' : language === 'fa' ? toFaDigits(todayScore) : todayScore, Dom.element("small", {
-                children: tr('امتیاز مشترک امروز', 'Shared score today')
-              })]
-            })]
-          }), Dom.element("div", {
-            className: "home-mood-compact-people",
-            children: people.map(({
-              owner,
-              record
-            }) => Dom.element("div", {
-              className: 'home-mood-compact-person ' + (owner === 'Kimia' ? 'kimia' : 'ramin'),
-              children: [Dom.element("b", {
-                children: owner === 'Kimia' ? '🩷 ' + tr((globalThis.Couple?.woman??'زن'), (globalThis.Couple?.woman??'Woman')) : '🩵 ' + tr((globalThis.Couple?.man??'مرد'), (globalThis.Couple?.man??'Man'))
-              }), Dom.element("div", {
-                className: "home-mood-feelings",
-                children: feelingChips(record)
-              }), Dom.element("small", {
-                children: record ? relativeActivityTime(record.createdAt, language) : tr('در انتظار ثبت', 'Waiting for check-in')
-              })]
-            }, owner))
-          }), Dom.element("div", {
-            className: "home-mood-week-wave",
-            "aria-label": tr('موج حال این هفته', 'This week’s mood wave'),
-            children: [Dom.element("svg", {
-              viewBox: "0 0 100 32",
-              preserveAspectRatio: "none",
-              "aria-hidden": "true",
-              children: [Dom.element("path", {
-                className: "home-mood-wave-kimia",
-                d: wavePath('kimia')
-              }), Dom.element("path", {
-                className: "home-mood-wave-ramin",
-                d: wavePath('ramin')
-              })]
-            }), Dom.element("span", {
-              children: tr('موج این هفته', 'This week')
-            })]
-          }), Dom.element("button", {
-            type: "button",
-            className: "home-mood-checkin",
-            onClick: e => {
-              e.stopPropagation();
-              setSection('mood');
-              window.setTimeout(() => {
-                var _document$getElementB;
-                return (_document$getElementB = document.getElementById('care-log-home')) === null || _document$getElementB === void 0 ? void 0 : _document$getElementB.scrollIntoView({
-                  behavior: 'smooth',
-                  block: 'start'
-                });
-              }, 80);
-            },
-            children: tr('حالم رو ثبت کنم', 'Check in my mood')
-          })]
-        });
-      })()
     }), Dom.element("section", {
       className: "home-album-preview letters-shared-album",
       "aria-label": tr('پیش‌نمایش آلبوم لحظه‌های ما', 'Shared album preview'),

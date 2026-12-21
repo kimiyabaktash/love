@@ -54,7 +54,15 @@ html body .app-shell.app-shell .content-card:not(.mood-train) :is(h3,h4){color:c
 /* 1.1.0.33 vivid sections: legacy theme-shared/theme-ramin flattened every
    card to pure white with higher specificity; this rule outranks them and
    gives each section its saturated pastel gradient + colored top strip. */
-html body .app-shell.app-shell :is(.feature-card,.content-card:not(.mood-train):not(.dreams-redesign),.letter-card,.memory-album-card,.dream-entry,.entry,.account-expense-card,.calendar-panel,.calendar-card,.theme-settings-panel,.shared-panel,.music-form,.memory-form,.fun-panel,.letters-panel,.dispute-section,.couples-quiz,.wheel-section){background:linear-gradient(155deg,var(--section-soft) 0%,#FFFFFF 54%,var(--section-soft-2) 100%)!important;border:1.5px solid color-mix(in srgb,var(--section-accent) 42%,white)!important;color:var(--text-main)!important;box-shadow:inset 0 5px 0 color-mix(in srgb,var(--section-accent) 62%,white),0 12px 30px color-mix(in srgb,var(--section-accent) 22%,transparent)!important}
+html body .app-shell.app-shell :is(.feature-card,.content-card:not(.mood-train):not(.dreams-redesign),.letter-card,.memory-album-card,.dream-entry,.entry,.account-expense-card,.calendar-panel,.calendar-card,.theme-settings-panel,.shared-panel,.music-form,.memory-form,.fun-panel,.letters-panel,.dispute-section,.couples-quiz,.wheel-section){background:linear-gradient(155deg,var(--section-soft) 0%,var(--section-soft-2) 100%)!important;border:1.5px solid color-mix(in srgb,var(--section-accent) 42%,white)!important;color:var(--text-main)!important;box-shadow:inset 0 5px 0 color-mix(in srgb,var(--section-accent) 62%,white),0 12px 30px color-mix(in srgb,var(--section-accent) 22%,transparent)!important}
+/* Inner list/card surfaces use the same existing section palette (no new
+   hues): previously they stayed white/pale while only outer cards were
+   vivid, so sections looked washed out (Kimiya, 2026-12-21). */
+html[class] body .app-shell.app-shell.app-shell.app-shell :is(.dream-entry,.dream-group,.letter-row-button,.media-card,.work-event-item,.calendar-day,.album2-compact-row,.album-cover-entry,.ready-card-row,.profile-settings-row,.setting-row,.home-activity-item,.trip-task-row,.fal-history-item,.shared-list>article,.wheel-items-list>div,.sb-card,.account-source-chip,.account-transfer-chip){background:linear-gradient(135deg,var(--section-soft) 0%,var(--section-soft-2) 100%)!important;border:1.5px solid color-mix(in srgb,var(--section-accent) 45%,white)!important;color:var(--text-main)!important}
+html[class] body .app-shell.app-shell.app-shell.app-shell :is(.dream-completed,.is-done,.shared-entry.is-done,.trip-task-row.is-done){background:linear-gradient(135deg,var(--section-soft-2) 0%,var(--section-soft) 100%)!important;border-color:var(--section-accent)!important}
+html[class] body .app-shell.app-shell.app-shell.app-shell .calendar-day.selected{background:var(--section-gradient)!important;border-color:transparent!important}
+html[class] body .app-shell.app-shell.app-shell.app-shell :is(.dream-entry,.letter-row-button,.media-card,.work-event-item,.album2-compact-row,.ready-card-row,.trip-task-row,.fal-history-item,.shared-list>article,.wheel-items-list>div) .overflow-menu-button{background:var(--section-soft)!important;border:1px solid color-mix(in srgb,var(--section-accent) 45%,white)!important;color:color-mix(in srgb,var(--section-accent) 72%,#2B1230)!important}
+html[class]:root[data-theme="dark"] body .app-shell.app-shell.app-shell.app-shell :is(.dream-entry,.dream-group,.letter-row-button,.media-card,.work-event-item,.calendar-day,.album2-compact-row,.album-cover-entry,.ready-card-row,.profile-settings-row,.setting-row,.home-activity-item,.trip-task-row,.fal-history-item,.shared-list>article,.wheel-items-list>div,.sb-card,.account-source-chip,.account-transfer-chip){background:linear-gradient(135deg,color-mix(in srgb,var(--section-accent) 34%,#21182B),color-mix(in srgb,var(--section-accent) 22%,#1E2A44))!important;color:#F3EAF5!important}
 .app-shell :is(.section-heading .eyebrow,.brand strong span,.text-button,.big-number,.drive-status-title,.calendar-month-nav strong,.calendar-selected-date>strong){color:var(--section-accent)!important}
 html body .app-shell.app-shell :is(.icon-bubble,.icon-bubble.blue,.icon-bubble.lilac,.music-icon){background:var(--section-gradient)!important;color:var(--section-on-gradient)!important;border:1px solid color-mix(in srgb,var(--section-accent) 55%,white)!important;box-shadow:0 6px 16px color-mix(in srgb,var(--section-accent) 30%,transparent)!important}
 .app-shell :is(.primary-button,.letter-compose>.primary-button,.letter-compose-sheet .primary-button){background:var(--section-gradient)!important;color:var(--section-on-gradient)!important;border-color:transparent!important;box-shadow:0 6px 16px color-mix(in srgb,var(--section-accent) 20%,transparent)!important}
@@ -118,15 +126,11 @@ html body .app-shell.app-shell .nav-item.active{background:linear-gradient(135de
 :root[data-section-theme="us"]{--section-gradient:var(--gradient-us);--section-accent:#8B5CF6;--section-soft:#FBD3E8;--section-soft-2:#CFE9FD;--section-border:rgba(139,92,246,.45)}
 .app-shell.home-view{background:radial-gradient(ellipse at 0% 0%,#FFF0F7 0%,transparent 36rem),radial-gradient(ellipse at 100% 12%,#E8F5FF 0%,transparent 34rem),linear-gradient(135deg,#FFFBFE,#F8F5FF 52%,#F3FAFF)!important}
 .app-shell.home-view .home-fortune-card{background:var(--gradient-us)!important}
-.app-shell.home-view :is(.home-activity-card,.home-relationship-summary,.home-album-preview,.home-love-sticker-studio){background:var(--gradient-us-soft)!important;border:1px solid rgba(139,92,246,.22)!important;box-shadow:0 10px 28px rgba(139,92,246,.09)!important}
+.app-shell.home-view :is(.home-activity-card,.home-album-preview,.home-love-sticker-studio){background:var(--gradient-us-soft)!important;border:1px solid rgba(139,92,246,.22)!important;box-shadow:0 10px 28px rgba(139,92,246,.09)!important}
 .app-shell.home-view .bottom-nav{border-color:rgba(139,92,246,.2)!important}
 .app-shell.home-view .nav-item.active{background:var(--gradient-us-soft)!important;color:#6D28D9!important;border:1px solid rgba(139,92,246,.25)!important}
 .app-shell.home-view .home-activity-item .home-activity-kind{border-color:rgba(139,92,246,.24)!important}
 .app-shell.home-view .home-activity-item:has(.home-activity-copy small:first-letter){border-color:rgba(139,92,246,.18)!important}
-.app-shell.home-view .home-relationship-person.kimia{background:linear-gradient(135deg,#FCE7F3,#FBCFE8)!important;border-color:#F9A8D4!important;color:#9D174D!important}
-.app-shell.home-view .home-relationship-person.ramin{background:linear-gradient(135deg,#E0F2FE,#BAE6FD)!important;border-color:#7DD3FC!important;color:#075985!important}
-.app-shell.home-view .home-relationship-person.kimia :is(b,span,small){color:#9D174D!important}
-.app-shell.home-view .home-relationship-person.ramin :is(b,span,small){color:#075985!important}
 .app-shell.home-view .home-activity-item{border-color:rgba(139,92,246,.18)!important}
 .app-shell.home-view .home-activity-item.is-unread{border-inline-start-color:#8B5CF6!important}
 .app-shell.home-view .home-activity-item.is-read{opacity:.78}
@@ -165,12 +169,6 @@ html.theme-shared .app-shell.home-view .home-fortune-card:not([class*=kimia]){
   background:linear-gradient(110deg,#EC4899 0%,#8B5CF6 52%,#0284C7 100%)!important;
   box-shadow:0 12px 30px rgba(139,92,246,.18),inset 0 1px 0 rgba(255,255,255,.22)!important;
 }
-html.theme-ramin .app-shell.home-view .home-relationship-link,
-html.theme-kimia .app-shell.home-view .home-relationship-link,
-html.theme-shared .app-shell.home-view .home-relationship-link{
-  background:linear-gradient(110deg,#EC4899 0%,#8B5CF6 52%,#0284C7 100%)!important;
-  color:#fff!important;border:0!important;box-shadow:0 7px 18px rgba(139,92,246,.2)!important;
-}
 html.theme-ramin .app-shell.home-view .nav-item.active,
 html.theme-kimia .app-shell.home-view .nav-item.active,
 html.theme-shared .app-shell.home-view .nav-item.active{
@@ -186,9 +184,3 @@ html.theme-shared .app-shell.home-view .home-activity-item.author-kimia{border-i
 html.theme-ramin .app-shell.home-view .home-activity-item.author-ramin,
 html.theme-kimia .app-shell.home-view .home-activity-item.author-ramin,
 html.theme-shared .app-shell.home-view .home-activity-item.author-ramin{border-inline-start:3px solid #0284C7!important}
-html.theme-ramin .app-shell.home-view .home-relationship-person.kimia,
-html.theme-kimia .app-shell.home-view .home-relationship-person.kimia,
-html.theme-shared .app-shell.home-view .home-relationship-person.kimia{background:linear-gradient(135deg,#FCE7F3,#FBCFE8)!important;border-color:#F9A8D4!important;color:#9D174D!important}
-html.theme-ramin .app-shell.home-view .home-relationship-person.ramin,
-html.theme-kimia .app-shell.home-view .home-relationship-person.ramin,
-html.theme-shared .app-shell.home-view .home-relationship-person.ramin{background:linear-gradient(135deg,#E0F2FE,#BAE6FD)!important;border-color:#7DD3FC!important;color:#075985!important}

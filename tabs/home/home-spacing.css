@@ -12,7 +12,7 @@ html body .app-shell.home-view .home-page-heading .today{
   margin-top:3px!important}
 html body .app-shell.home-view .home-dual-clock{
   margin:0 0 12px!important}
-html body .app-shell.home-view :is(.home-activity-card,.home-relationship-summary){
+html body .app-shell.home-view :is(.home-activity-card){
   margin-top:0!important;margin-bottom:14px!important}
 html body .app-shell.home-view .home-album-preview{
   margin-top:0!important;margin-bottom:14px!important}
@@ -31,7 +31,7 @@ html:root:root body .app-shell.app-shell.home-view .home-page-heading .today{
   margin-top:2px!important}
 html:root:root body .app-shell.app-shell.home-view .home-dual-clock{
   margin:0 0 10px!important}
-html:root:root body .app-shell.app-shell.home-view :is(.home-activity-card,.home-relationship-summary,.home-album-preview){
+html:root:root body .app-shell.app-shell.home-view :is(.home-activity-card,.home-album-preview){
   margin-top:0!important;margin-bottom:12px!important}
 
 /* 1.0.271.0 — Kimia: «الان زیادی چسبیده شد». Balanced gap: fal card to
@@ -46,7 +46,7 @@ html:root:root body .app-shell.app-shell.home-view .home-page-heading .today{
   margin-top:3px!important}
 html:root:root body .app-shell.app-shell.home-view .home-dual-clock{
   margin:0 0 12px!important}
-html:root:root body .app-shell.app-shell.home-view :is(.home-activity-card,.home-relationship-summary,.home-album-preview){
+html:root:root body .app-shell.app-shell.home-view :is(.home-activity-card,.home-album-preview){
   margin-bottom:14px!important}
 
 /* 1.0.273.0 — Kimia: «فعالیتهای اخیر و ساعت هم در بخش خانه یکم با هم

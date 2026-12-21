@@ -25,7 +25,7 @@ html.theme-shared .app-shell .bottom-nav .nav-item.active,
 html.theme-shared .app-shell .bottom-nav .nav-item.active svg{color:var(--section-accent)!important;opacity:1!important}
 html.theme-shared .app-shell :is(.soft-button,.text-button,.icon-delete,.dream-icon-action,.home-activity-actions button) svg{color:currentColor!important;opacity:1!important}
 html.theme-shared .app-shell .icon-delete{color:#B4233A!important}
-html.theme-shared .app-shell :is(.icon-bubble,.music-icon,.cycle-icon,.home-relationship-icon) svg{color:var(--section-accent)!important;opacity:1!important}
+html.theme-shared .app-shell :is(.icon-bubble,.music-icon,.cycle-icon) svg{color:var(--section-accent)!important;opacity:1!important}
 html.theme-shared .app-shell :is(.empty-state,.home-activity-empty,.music-empty,.letter-empty) svg{color:var(--section-accent)!important;opacity:1!important}
 /* Coloured/dark surfaces keep light icons. */
 html.theme-shared .app-shell :is(.primary-button,.postcard-status) svg{color:currentColor!important;opacity:1!important}

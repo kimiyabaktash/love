@@ -6,9 +6,10 @@ import { runInNewContext } from 'node:vm'
 const read = path => readFileSync(new URL('../../' + path, import.meta.url), 'utf8')
 const modules = { poems: { HAFEZ_FALS: [] } }
 const Kimia = { define(key, init) { init(modules[key] = {}, id => modules[id]) } }
-for (const file of ['core/lib/presence', 'core/lib/sync-merge', 'tabs/calendar/care-support', 'tabs/mood/mood-unified', 'tabs/mood/mood-options', 'tabs/mood/sky-model', 'tabs/home/fal-records', 'tabs/memories/album-covers', 'core/lib/state-normalize'])
+for (const file of ['core/lib/presence', 'core/lib/sync-merge', 'tabs/calendar/care-support', 'tabs/mood/mood-unified', 'tabs/mood/mood-options', 'tabs/mood/sky-model', 'tabs/home/fal-records', 'tabs/memories/album-covers', 'core/lib/state-normalize', 'tabs/home/home-mood'])
   runInNewContext(read(file + '.js'), { Kimia, URL, crypto })
-const { sharedSkySentence, weekConstellation } = modules['tabs/mood/sky-model']
+const { sharedSkySentence, weekConstellation, groupMoodHistory } = modules['tabs/mood/sky-model']
+const { homeMoodCards } = modules['tabs/home/home-mood']
 const { normalizeState, moodRecordScore } = modules['lib/state-normalize']
 const { mergeStates } = modules['lib/sync-merge']
 const { normalizeMoodOptions, addMoodOption, renameMoodOption, deleteMoodOption, syncOptionSelection } = modules['tabs/mood/mood-options']
@@ -24,6 +25,31 @@ test('shared train sentence follows both partners feelings', () => {
   assert.equal(sharedSkySentence(['خوبم'], []).key, 'waiting')
   assert.equal(sharedSkySentence([], []).key, 'empty')
   assert.ok(sharedSkySentence(['ذوق دارم'], ['ذوق دارم']).en.length > 0)
+})
+
+test('home mood card: both saved, one saved, none, and shareMood privacy', () => {
+  const todayKey = '2026-12-21'
+  const at = hour => new Date(2026, 11, 21, hour).toISOString()
+  const kimia = { owner: 'Kimia', labels: ['دلتنگِ آغوشتم'], energyLevel: 4, needs: ['بغلم کن از دور'], createdAt: at(10) }
+  const ramin = { owner: 'Ramin', labels: ['خوبم'], energyLevel: 3, needs: ['باهام حرف بزن'], createdAt: at(11) }
+  const both = homeMoodCards({ records: [kimia, ramin], profile: 'Kimia', careShare: { shareMood: true }, privateLog: null, todayKey })
+  assert.equal(both.Kimia.isToday, true); assert.equal(both.Kimia.energyLevel, 4)
+  assert.deepEqual([...both.Kimia.needs], ['بغلم کن از دور']); assert.equal(both.Ramin.isToday, true)
+  const one = homeMoodCards({ records: [ramin], profile: 'Kimia', careShare: null, privateLog: null, todayKey })
+  assert.equal(one.Kimia.isToday, false); assert.equal(one.Ramin.isToday, true)
+  const none = homeMoodCards({ records: [], profile: 'Ramin', careShare: null, privateLog: null, todayKey })
+  assert.equal(none.Kimia.isToday, false); assert.equal(none.Ramin.isToday, false)
+  // Privacy: shareMood off -> Ramin sees Kimiya's feeling label only; her
+  // energy/needs stay in the unpublished care log and never reach home.
+  const privateRecord = { owner: 'Kimia', labels: ['دلتنگِ آغوشتم'], createdAt: at(10) }
+  const log = { date: todayKey, feelings: [], energy: 'خوب', helps: [], needs: ['بغلم کن از دور'], wish: '' }
+  const raminView = homeMoodCards({ records: [privateRecord], profile: 'Ramin', careShare: { shareMood: false, log }, privateLog: null, todayKey })
+  assert.equal(raminView.Kimia.isToday, true)
+  assert.equal(raminView.Kimia.energyLevel, 0); assert.deepEqual([...raminView.Kimia.needs], [])
+  const sharedView = homeMoodCards({ records: [privateRecord], profile: 'Ramin', careShare: { shareMood: true, log }, privateLog: null, todayKey })
+  assert.equal(sharedView.Kimia.energyLevel, 4); assert.deepEqual([...sharedView.Kimia.needs], ['بغلم کن از دور'])
+  const ownView = homeMoodCards({ records: [privateRecord], profile: 'Kimia', careShare: { shareMood: false }, privateLog: log, todayKey })
+  assert.equal(ownView.Kimia.energyLevel, 4); assert.deepEqual([...ownView.Kimia.needs], ['بغلم کن از دور'])
 })
 
 test('week constellation picks the best day and survives empty data', () => {
@@ -45,6 +71,26 @@ test('week constellation picks the best day and survives empty data', () => {
   const empty = weekConstellation([], '2026-12-21', moodRecordScore)
   assert.equal(empty.hasData, false)
   assert.equal(empty.bestDate, null)
+})
+
+test('mood history groups by day, newest first, both partners kept', () => {
+  const at = (day, hour = 12) => new Date(2026, 11, day, hour).toISOString()
+  const days = groupMoodHistory([
+    { id: 'a', owner: 'Kimia', createdAt: at(19), updatedAt: at(19, 13) },
+    { id: 'b', owner: 'Ramin', createdAt: at(21) },
+    { id: 'c', owner: 'Kimia', createdAt: at(21, 9), updatedAt: at(21, 10) },
+    { id: 'd', owner: 'Kimia', createdAt: at(21, 18), updatedAt: at(21, 19) },
+    { id: 'e', owner: 'Ramin', createdAt: at(20) },
+    { id: 'bad', owner: 'Kimia', createdAt: 'not-a-date' },
+    { id: 'other', owner: 'Someone', createdAt: at(21) }
+  ])
+  assert.equal(JSON.stringify(days.map(d => d.date)), JSON.stringify(['2026-12-21', '2026-12-20', '2026-12-19']))
+  assert.equal(JSON.stringify(days[0].Kimia.map(r => r.id)), JSON.stringify(['d', 'c']))
+  assert.equal(JSON.stringify(days[0].Ramin.map(r => r.id)), JSON.stringify(['b']))
+  assert.equal(days[1].Kimia.length, 0)
+  assert.equal(days[2].Ramin.length, 0)
+  assert.equal(groupMoodHistory([]).length, 0)
+  assert.equal(groupMoodHistory(undefined).length, 0)
 })
 
 test('mood collections normalize safely (night answers kept harmless)', () => {
@@ -245,8 +291,29 @@ test('mood train wins the CSS cascade with light cards and dark text', () => {
       ['summary ticket bg', el('div', ['train-summary-ticket']), [...inTrain, journey, stationBody], ['background', 'background-color'], /#FFF7E0/i],
       ['night card bg', el('section', ['train-night-card']), inTrain, ['background', 'background-color'], /#241A52/i],
       ['history card bg', el('section', ['train-card', 'train-history']), inTrain, ['background', 'background-color'], /#FFFFFF/i],
-      ['history row small', el('small'), [...inTrain, el('section', ['train-card']), el('div', ['mood-history-row', 'train-history-row', 'kimia']), el('div')], ['color'], /#7A5570/i],
-      ['generic card bg', el('section', ['content-card']), anc, ['background', 'background-color'], /var\(--section-soft\)/],
+      ['history day head', el('h5', ['train-history-day-head']), [...inTrain, el('section', ['train-card', 'train-history']), el('section', ['train-history-day'])], ['color'], /#8F1457/i],
+      ['history mini kimia bg', el('article', ['train-history-mini', 'train-history-mini-kimia']), [...inTrain, el('section', ['train-history']), el('div', ['train-history-pair'])], ['background', 'background-color'], /#FFF5F9/i],
+      ['history mini ramin bg', el('article', ['train-history-mini', 'train-history-mini-ramin']), [...inTrain, el('section', ['train-history']), el('div', ['train-history-pair'])], ['background', 'background-color'], /#F2FAFF/i],
+      ['history feelings', el('p', ['train-history-feelings']), [...inTrain, el('article', ['train-history-mini']), el('div', ['train-history-record'])], ['color'], /#4A2054/i],
+      ['history need bg', el('p', ['train-history-need']), [...inTrain, el('article', ['train-history-mini']), el('div', ['train-history-record'])], ['background', 'background-color'], /#FFF7E0/i],
+      ['history note', el('p', ['train-history-note']), [...inTrain, el('article', ['train-history-mini']), el('div', ['train-history-record'])], ['color'], /#6B3A5E/i],
+      ['history none', el('p', ['train-history-none']), [...inTrain, el('article', ['train-history-mini', 'is-empty'])], ['color'], /#7A5570/i],
+      ['history menu button bg', el('button', ['mood-history-menu-button', 'train-history-menu-button']), [...inTrain, el('article', ['train-history-mini']), el('div', ['train-history-record']), el('div', ['train-history-record-head'])], ['background', 'background-color'], /#FFFFFF/i],
+      ['week summary score bg', el('div', ['train-week-summary-score']), [...inTrain, el('section', ['train-card', 'train-week-summary'])], ['background', 'background-color'], /#FFF7E0/i],
+      ['week summary sentence', el('p', ['train-week-summary-sentence']), [...inTrain, el('section', ['train-card', 'train-week-summary'])], ['color'], /#6B3A5E/i],
+      ['generic card bg', el('section', ['content-card']), anc, ['background', 'background-color'], /var\(--section-soft\) 0%,var\(--section-soft-2\)/],
+      ['dreams entry bg', el('div', ['dream-entry']), [...anc, el('section', ['content-card', 'dreams-redesign']), el('div', ['dream-group'])], ['background', 'background-color'], /var\(--section-soft\) 0%,var\(--section-soft-2\)/],
+      ['letters row bg', el('button', ['letter-row-button']), [...anc, el('section', ['content-card'])], ['background', 'background-color'], /var\(--section-soft\)/],
+      ['music card bg', el('article', ['media-card']), [...anc, el('section', ['content-card'])], ['background', 'background-color'], /var\(--section-soft\)/],
+      ['work event bg', el('div', ['work-event-item']), [...anc, el('section', ['content-card'])], ['background', 'background-color'], /var\(--section-soft\)/],
+      ['calendar day bg', el('button', ['calendar-day']), [...anc, el('section', ['content-card'])], ['background', 'background-color'], /var\(--section-soft\)/],
+      ['calendar selected bg', el('button', ['calendar-day', 'selected']), [...anc, el('section', ['content-card'])], ['background', 'background-color'], /var\(--section-gradient\)/],
+      ['memories row bg', el('div', ['album2-compact-row']), [...anc, el('section', ['content-card'])], ['background', 'background-color'], /var\(--section-soft\)/],
+      ['wheel item bg', el('div'), [...anc, el('section', ['content-card']), el('div', ['wheel-items-list'])], ['background', 'background-color'], /var\(--section-soft\)/],
+      ['ready card bg', el('div', ['ready-card-row']), [...anc, el('section', ['content-card'])], ['background', 'background-color'], /var\(--section-soft\)/],
+      ['settings row bg', el('div', ['profile-settings-row']), [...anc, el('section', ['content-card'])], ['background', 'background-color'], /var\(--section-soft\)/],
+      ['money card bg', el('section', ['sb-card']), anc, ['background', 'background-color'], /var\(--section-soft\)/],
+      ['inner menu button bg', el('button', ['overflow-menu-button']), [...anc, el('section', ['content-card']), el('div', ['dream-entry'])], ['background', 'background-color'], /var\(--section-soft\)/],
       ['generic card heading', el('h3'), [...anc, el('section', ['content-card'])], ['color'], /--section-accent/]
     ]
     for (const [name, node, ancestors, props, want] of cases) {

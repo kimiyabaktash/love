@@ -33,7 +33,7 @@ html:root:root:root[data-theme="dark"] body .app-shell.app-shell.app-shell :is(
   .content-card,.feature-card,.settings-card,.theme-settings-panel,.language-settings-row,
   .mood-dashboard,.mood-tab-panel,.personal-mood,.mood-history,.mood-history-compact,
   .memory-library,.album2-card,.album2-more,.album2-create,.memory-form,.memory-album-card,
-  .home-activity-card,.activity-page,.home-relationship-summary,.home-album-preview,
+  .home-activity-card,.activity-page,.home-album-preview,
   .home-person-mood,.home-personal-note,.care-card,.care-settings,.cycle-tracker,
   .cycle-status-card,.cycle-history,.cycle-stats,.calendar-card,.calendar-panel,
   .calendar-tab-panel,.calendar-holidays,.calendar-occasions,.letters-panel,.letter-compose,
@@ -53,7 +53,7 @@ html:root:root:root[data-theme="dark"] body .app-shell.app-shell.app-shell :is(
   .calendar-event,.account-expense-card,.shared-entry,.trip-task-row,.trip-account-row,
   .profile-settings-row,.setting-row,.backup-tools,.drive-status-panel,.oauth-field,
   .work-city-panel,.work-repeat-box,.cycle-history-rows>*,.quiz-pack,.care-toggle,
-  .home-relationship-person,.relationship-trend-panel,.dispute-editors>*,.letter-locked-note,
+  .relationship-trend-panel,.dispute-editors>*,.letter-locked-note,
   .letter-voice-note,.home-activity-empty,.album2-empty,.care-log-summary,.cycle-entry-form,
   .cycle-date-fields,.cycle-import-preview,.mood-saved-feedback
 ){

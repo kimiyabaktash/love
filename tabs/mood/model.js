@@ -36,7 +36,6 @@ function useModel(props) {
   const [moodTab, setMoodTab] = ViewState.state('checkin'); // Kimiya: ثبت حال opens first
   const [station, setStation] = ViewState.state(0);
   const [moodSavedNotice, setMoodSavedNotice] = ViewState.state('');
-  const [relationshipView, setRelationshipView] = ViewState.state('day');
   const [selectedMoodIds, setSelectedMoodIds] = ViewState.state([]);
   const [showAllMoodHistory, setShowAllMoodHistory] = ViewState.state(false);
   const [careLogLocal, setCareLogLocal] = ViewState.state(() => {
@@ -552,8 +551,6 @@ function useModel(props) {
     station,
     setStation,
     moodSavedNotice,
-    relationshipView,
-    setRelationshipView,
     selectedMoodIds,
     setSelectedMoodIds,
     showAllMoodHistory,

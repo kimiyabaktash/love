@@ -148,31 +148,3 @@ html body .app-shell section.mood-dashboard .mood-current .mood-sticker-current{
 html body .app-shell section.mood-dashboard .mood-history-row .mood-sticker-history{width:auto!important;min-width:34px!important;max-width:96px!important;overflow:visible!important;white-space:nowrap!important}
 :root[data-theme="dark"] body .app-shell section.mood-dashboard .mood-multi-hint{color:#F3C9D8!important}
 :root[data-theme="dark"] body .app-shell section.mood-dashboard .mood-multi-hint b{color:#F9A8D4!important}
-
-/* Compact home mood card: latest feelings, today's shared score, week wave. */
-html body .app-shell.home-view .home-mood-compact{cursor:pointer!important;padding:14px!important}
-html body .app-shell.home-view .home-mood-compact-top{display:flex!important;align-items:center!important;gap:9px!important}
-html body .app-shell.home-view .home-mood-compact-top h3{margin:0!important;font-size:17px!important;flex:1!important}
-html body .app-shell.home-view .home-mood-today-score{display:flex!important;flex-direction:column!important;align-items:center!important;font-size:22px!important;line-height:1.1!important;color:#9D174D!important}
-html body .app-shell.home-view .home-mood-today-score small{font-size:10px!important;font-weight:700!important;color:#7A4A5E!important;white-space:nowrap!important}
-html body .app-shell.home-view .home-mood-compact-people{display:grid!important;grid-template-columns:1fr 1fr!important;gap:9px!important;margin-top:11px!important}
-html body .app-shell.home-view .home-mood-compact-person{border-radius:16px!important;padding:10px!important;min-width:0!important}
-html body .app-shell.home-view .home-mood-compact-person.kimia{background:linear-gradient(145deg,rgba(255,214,232,.95),rgba(255,240,246,.95))!important;border:1px solid rgba(236,72,153,.28)!important}
-html body .app-shell.home-view .home-mood-compact-person.ramin{background:linear-gradient(145deg,rgba(186,230,253,.95),rgba(240,249,255,.95))!important;border:1px solid rgba(56,189,248,.35)!important}
-html body .app-shell.home-view .home-mood-compact-person>b{display:block!important;font-size:13px!important;margin-bottom:7px!important}
-html body .app-shell.home-view .home-mood-compact-person.kimia>b{color:#BE185D!important}
-html body .app-shell.home-view .home-mood-compact-person.ramin>b{color:#0369A1!important}
-html body .app-shell.home-view .home-mood-feelings{display:flex!important;flex-wrap:wrap!important;gap:5px!important}
-html body .app-shell.home-view .home-mood-feeling{display:inline-flex!important;align-items:center!important;gap:4px!important;background:rgba(255,255,255,.78)!important;border-radius:999px!important;padding:3px 8px!important;font-size:11px!important;line-height:1.7!important;color:#4A2535!important;max-width:100%!important}
-html body .app-shell.home-view .home-mood-compact-person>small{display:block!important;margin-top:7px!important;font-size:10.5px!important;color:#7A4A5E!important}
-html body .app-shell.home-view .home-mood-week-wave{display:flex!important;align-items:center!important;gap:9px!important;margin-top:11px!important}
-html body .app-shell.home-view .home-mood-week-wave svg{flex:1!important;height:32px!important;min-width:0!important}
-html body .app-shell.home-view .home-mood-week-wave path{fill:none!important;stroke-width:2.4!important;stroke-linecap:round!important;stroke-linejoin:round!important;vector-effect:non-scaling-stroke!important}
-html body .app-shell.home-view .home-mood-wave-kimia{stroke:#EC4899!important}
-html body .app-shell.home-view .home-mood-wave-ramin{stroke:#38BDF8!important}
-html body .app-shell.home-view .home-mood-week-wave>span{font-size:10.5px!important;font-weight:700!important;color:#7A4A5E!important;white-space:nowrap!important}
-html body .app-shell.home-view .home-mood-checkin{display:block!important;width:100%!important;margin-top:11px!important;border:0!important;border-radius:999px!important;padding:10px 14px!important;background:linear-gradient(90deg,#F9A8D4,#7DD3FC)!important;color:#4A1030!important;font:inherit!important;font-size:13.5px!important;font-weight:800!important;cursor:pointer!important}
-:root[data-theme="dark"] body .app-shell.home-view .home-mood-today-score{color:#F9A8D4!important}
-:root[data-theme="dark"] body .app-shell.home-view .home-mood-today-score small,
-:root[data-theme="dark"] body .app-shell.home-view .home-mood-week-wave>span,
-:root[data-theme="dark"] body .app-shell.home-view .home-mood-compact-person>small{color:#F3C9D8!important}

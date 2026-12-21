@@ -8,9 +8,9 @@
 :root[data-section-theme="dreams"]{
   --section-gradient:linear-gradient(120deg,#DDD6FE 0%,#FBCFE8 45%,#BAE6FD 80%,#FED7AA 100%);
   --section-on-gradient:#2B1230;
-  --section-accent:#7C4DBE;
-  --section-soft:#F5F0FF;--section-soft-2:#FFF0F7;
-  --section-border:rgba(160,120,210,.32);
+  --section-accent:#6D45C7;
+  --section-soft:#DCD6FF;--section-soft-2:#F3D9FF;
+  --section-border:rgba(109,69,199,.45);
 }
 html.theme-shared .app-shell .dreams-redesign{
   background:linear-gradient(140deg,#F5F0FF 0%,#FCE7F3 42%,#E0F2FE 78%,#FFF7E8 100%)!important;

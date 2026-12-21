@@ -1447,9 +1447,6 @@ html.theme-ramin .home-person-line>span:not([class*=kimia]):not([class*=kimia] *
 html.theme-ramin .home-person-line>small:not([class*=kimia]):not([class*=kimia] *) {
     color: #8698a0
 }
-html.theme-ramin .home-mood-empty:not([class*=kimia]):not([class*=kimia] *) {
-    color: #92a3ab !important
-}
 html.theme-ramin .home-memory-card:not([class*=kimia]):not([class*=kimia] *) {
     border: 1px solid #e7f0f3;
     background: linear-gradient(145deg,#fff 0%,#f6fbff 100%)
@@ -2278,36 +2275,6 @@ html.theme-ramin .mood-history-compact:not([class*=kimia]):not([class*=kimia] *)
 html.theme-ramin .mood-history-toggle:not([class*=kimia]):not([class*=kimia] *) {
     border: 1px solid #dfeaed;
     color: #527e8e
-}
-html.theme-ramin .home-relationship-summary:not([class*=kimia]):not([class*=kimia] *) {
-    border: 1px solid rgba(123,170,195,.22);
-    background: linear-gradient(125deg,rgba(255,255,255,.96),rgba(243,251,255,.94));
-    box-shadow: 0 8px 24px rgba(61,101,121,.07)
-}
-html.theme-ramin .home-relationship-icon:not([class*=kimia]):not([class*=kimia] *) {
-    background: linear-gradient(135deg,#d7f8f6,#dceffc);
-    color: #38a6a4
-}
-html.theme-ramin .home-relationship-top h3:not([class*=kimia]):not([class*=kimia] *) {
-    color: #35515f
-}
-html.theme-ramin .home-relationship-top p:not([class*=kimia]):not([class*=kimia] *) {
-    color: #687b85
-}
-html.theme-ramin .home-relationship-score:not([class*=kimia]):not([class*=kimia] *) {
-    color: #4b89a5
-}
-html.theme-ramin .home-relationship-person:not([class*=kimia]):not([class*=kimia] *) {
-    border: 1px solid #e7f0f4
-}
-html.theme-ramin .home-relationship-person span:not([class*=kimia]):not([class*=kimia] *) {
-    color: #3c4d56
-}
-html.theme-ramin .home-relationship-person small:not([class*=kimia]):not([class*=kimia] *) {
-    color: #818e94
-}
-html.theme-ramin .home-relationship-link:not([class*=kimia]):not([class*=kimia] *) {
-    background: linear-gradient(100deg,#669fbf,#69d6cf)
 }
 html.theme-ramin .home-activity-mark-all:not([class*=kimia]):not([class*=kimia] *) {
     color: #5491aa

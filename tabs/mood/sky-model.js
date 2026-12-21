@@ -69,5 +69,28 @@ const weekConstellation = (records, todayKey, scoreOf) => {
   return { days, bestDate: best ? best.date : null, hasData: !!best };
 };
 
-Object.assign(exports, { sharedSkySentence, weekConstellation })
+// 1.1.0.39 — history grouped by local day, newest day first, each
+// partner's records newest first (usually one per day; legacy days may
+// hold several and all stay reachable for ⋮ delete / bulk select).
+const groupMoodHistory = records => {
+  const byDay = new Map();
+  for (const record of records || []) {
+    if (!record || (record.owner !== 'Kimia' && record.owner !== 'Ramin')) continue;
+    const at = new Date(record.createdAt);
+    if (!Number.isFinite(at.getTime())) continue;
+    const date = dateKeyOf(at);
+    if (!byDay.has(date)) byDay.set(date, { date, Kimia: [], Ramin: [] });
+    byDay.get(date)[record.owner].push(record);
+  }
+  const stamp = r => String(r.updatedAt || r.createdAt);
+  return [...byDay.values()]
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .map(day => ({
+      date: day.date,
+      Kimia: day.Kimia.sort((a, b) => stamp(b).localeCompare(stamp(a))),
+      Ramin: day.Ramin.sort((a, b) => stamp(b).localeCompare(stamp(a)))
+    }));
+};
+
+Object.assign(exports, { sharedSkySentence, weekConstellation, groupMoodHistory })
 })

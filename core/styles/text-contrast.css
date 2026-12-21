@@ -55,7 +55,7 @@ html.theme-shared .app-shell :is(.nav-item:not(.active),.letters-tabs button:not
 html.theme-shared .app-shell .nav-item.active{color:var(--section-accent)!important}
 html.theme-shared .app-shell.home-view .nav-item.active{color:#6D28D9!important}
 html.theme-shared .app-shell :is(.album-tab span,.quiz-options button>span,.calendar-events h4 span,.work-events-list h4 span,.dream-group h4 span,.cycle-history h4 span,.home-activity-count,.home-dream-count strong,.quiz-score-grid strong,.relationship-heading,.setting-row strong,.theme-preset b,.theme-custom-colors code,.profile-indicator){color:var(--ink)!important}
-html.theme-shared .app-shell :is(.home-dream-count span,.quiz-score-grid span,.quiz-play-top,.quiz-turn-label,.quiz-results,.quiz-empty,.quiz-empty span,.music-empty,.music-empty span,.music-privacy,.player-time,.music-track-top>span,.music-track-bottom time,.home-activity-empty,.home-mood-empty,.memory-no-photo,.photo-picker,.cycle-soft-label,.cycle-status-card span,.cycle-legend,.cycle-privacy-note,.cycle-prediction-note,.calendar-holidays span,.calendar-all-events>button span,.work-event-item .work-event-zone,.letter-author-note,.letters-album-empty,.letter-audio-teaser,.envelope-preview,.letter-sheet-heading,.letter-sheet-signoff,.letter-envelope-footer,.shared-entry.is-done b){color:var(--ink-muted)!important;opacity:1!important}
+html.theme-shared .app-shell :is(.home-dream-count span,.quiz-score-grid span,.quiz-play-top,.quiz-turn-label,.quiz-results,.quiz-empty,.quiz-empty span,.music-empty,.music-empty span,.music-privacy,.player-time,.music-track-top>span,.music-track-bottom time,.home-activity-empty,.memory-no-photo,.photo-picker,.cycle-soft-label,.cycle-status-card span,.cycle-legend,.cycle-privacy-note,.cycle-prediction-note,.calendar-holidays span,.calendar-all-events>button span,.work-event-item .work-event-zone,.letter-author-note,.letters-album-empty,.letter-audio-teaser,.envelope-preview,.letter-sheet-heading,.letter-sheet-signoff,.letter-envelope-footer,.shared-entry.is-done b){color:var(--ink-muted)!important;opacity:1!important}
 html.theme-shared .app-shell :is(.home-memory-link,.account-back-link,.music-track-bottom a,.home-personal-toggle,.home-personal-toggle-inline,.quiz-custom-toggle .soft-button,.period-message-box>.soft-button,.theme-mode-toggle,.theme-reset-button,.theme-control-label){color:var(--ink-2)!important}
 
 /* Delete / danger / status text. */
@@ -121,7 +121,6 @@ html.theme-shared .app-shell :is(.welcome-card,.letters-hero,.fun-hero,.quiz-her
 html.theme-shared .app-shell :is(.welcome-card,.letters-hero,.fun-hero,.quiz-hero,.memory-library-heading,.dreams-redesign,.calendar-head,.letters-reference-heading,.shared-section-hero,.account-hero,.music-hero,.home-fortune-card) :is(h1,h2,h3,h4,p,span,small,strong,b,div,.eyebrow,svg,em){color:var(--section-on-gradient)!important;opacity:1!important}
 html.theme-shared .app-shell.home-view .home-fortune-card{background:var(--gradient-us)!important;color:#fff!important}
 html.theme-shared .app-shell.home-view .home-fortune-card :is(h1,h2,h3,h4,p,span,small,strong,div){color:#fff!important;opacity:1!important}
-html.theme-shared .app-shell.home-view .home-relationship-link{background:var(--gradient-us)!important;color:#fff!important}
 html.theme-shared .app-shell :is(.home-fortune-save,.home-poem-save,.home-poem-refresh){background:rgba(43,18,48,.30)!important;color:#fff!important;border:1px solid rgba(255,255,255,.55)!important;opacity:1!important}
 html.theme-shared .app-shell .brand-mark{background:var(--gradient-us)!important;color:#fff!important}
 html.theme-shared .app-shell :is(.envelope-wax-seal,.postcard-seal){color:#fff!important;text-shadow:0 1px 3px rgba(43,18,48,.55)!important}
@@ -149,7 +148,8 @@ html.theme-shared .app-shell .memory-lightbox .lightbox-caption :is(span,time){c
 html.theme-shared .app-shell .photo-count{background:rgba(30,20,40,.82)!important;color:#fff!important}
 html.theme-shared .app-shell .letter-viewer button{color:#fff!important}
 
-html.theme-shared .app-shell :is(.primary-button,.soft-button,.text-button,.nav-item,.letters-tabs button,.letters-author-tabs button,.fun-main-tabs button,.taste-tabs button,.mood-main-tabs button,.theme-preset,.wheel-category-tabs button,.relationship-range button,.envelope-open-hint,.letter-compose-launch,.postcard-status,.home-relationship-link) :is(span,small,strong,b,svg){color:inherit!important;-webkit-text-fill-color:currentColor!important;opacity:1!important}
+
+html.theme-shared .app-shell :is(.primary-button,.soft-button,.text-button,.nav-item,.letters-tabs button,.letters-author-tabs button,.fun-main-tabs button,.taste-tabs button,.mood-main-tabs button,.theme-preset,.wheel-category-tabs button,.relationship-range button,.envelope-open-hint,.letter-compose-launch,.postcard-status) :is(span,small,strong,b,svg){color:inherit!important;-webkit-text-fill-color:currentColor!important;opacity:1!important}
 
 /* Disabled: still readable, never faded into the background. */
 html.theme-shared .app-shell :is(button,input,textarea,select):disabled{opacity:1!important;color:#5F536B!important;-webkit-text-fill-color:#5F536B!important;background:#EFE9F1!important}
