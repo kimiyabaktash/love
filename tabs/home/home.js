@@ -78,7 +78,7 @@ function Screen(props) {
         className: "home-fortune-topline",
         children: [Dom.element("div", {
           className: "home-fortune-heading",
-          children: tr('فال امروز ما', 'Our daily fortune')
+          children: tr('فال حافظ امروز ما', 'Our Hafez fal today')
         }), Dom.element("div", {
           className: "home-fortune-signature",
           children: [Dom.element("span", {
@@ -121,11 +121,11 @@ function Screen(props) {
           children: falTodayRecord ? Dom.element(Dom.group, {
             children: [Dom.element(Check, {
               size: 15
-            }), tr('در فال امروز ما ثبت شد', 'Recorded in Our Daily Fal')]
+            }), tr('در فال حافظ امروز ما ثبت شد', 'Recorded in Our Hafez fal today')]
           }) : Dom.element(Dom.group, {
             children: [Dom.element(BookHeart, {
               size: 15
-            }), tr('ثبت در فال امروز ما', 'Record in Our Daily Fal')]
+            }), tr('ثبت در فال حافظ امروز ما', 'Record in Our Hafez fal today')]
           })
         })
       })]

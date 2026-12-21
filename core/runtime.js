@@ -39,6 +39,7 @@ window.Kimia = (() => {
     "tabs/letters/envelope-models.js",
     "tabs/letters/letter-sheet-ornaments.js",
     "tabs/letters/letters-filter.js",
+    "tabs/letters/mailbox-assets.js",
     "tabs/letters/model.js",
     "tabs/letters/letters.js",
     "tabs/letters/paper0.js",

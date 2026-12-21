@@ -2,6 +2,7 @@ Kimia.define("tabs/letters/screen", (exports, get, session) => {
 "use strict";
 const { ENVELOPE_EVERYDAY, ENVELOPE_FUTURE, ENVELOPE_KIMIA, ENVELOPE_RAMIN } = get("tabs/letters/envelope-assets")
 const { letterMailboxOf } = get("tabs/letters/letters-filter")
+const { MAILBOX_KIMIA, MAILBOX_RAMIN, MAILBOX_FUTURE, MAILBOX_LONGING, HAFEZIEH } = get("tabs/letters/mailbox-assets")
 const { ENVELOPE_MODELS, envelopeModelById } = get("tabs/letters/envelope-models")
 const { LETTER_ROSE_TL } = get("tabs/letters/letter-sheet-ornaments")
 const { HAFEZ_FALS } = get("poems")
@@ -729,24 +730,28 @@ function Screen(props) {
         "aria-label": tr('صندوق‌های نامه', 'Letter mailboxes'),
         children: [{
           id: 'kimia',
+          art: MAILBOX_KIMIA,
           label: tr(("صندوق "+(globalThis.Couple?.woman??'زن')), ((globalThis.Couple?.woman??'Woman')+"’s mailbox")),
           count: letterMailboxCounts.kimia,
           unit: tr('نامه', 'letters'),
           badge: 0
         }, {
           id: 'ramin',
+          art: MAILBOX_RAMIN,
           label: tr(("صندوق "+(globalThis.Couple?.man??'مرد')), ((globalThis.Couple?.man??'Man')+"’s mailbox")),
           count: letterMailboxCounts.ramin,
           unit: tr('نامه', 'letters'),
           badge: 0
         }, {
           id: 'future',
+          art: MAILBOX_FUTURE,
           label: tr('صندوق آینده', 'Future mailbox'),
           count: letterMailboxCounts.future,
           unit: tr('نامه', 'letters'),
           badge: 0
         }, {
           id: 'longing',
+          art: MAILBOX_LONGING,
           label: tr('صندوق دلتنگی', 'Longing mailbox'),
           count: letterMailboxCounts.longing,
           unit: tr('پاکت', 'envelopes'),
@@ -763,47 +768,25 @@ function Screen(props) {
             className: "mailbox-badge",
             "aria-label": tr('پاکت مهرشده برای تو', 'Sealed envelope for you'),
             children: ["\u2B50 ", language === 'fa' ? toFaDigits(box.badge) : box.badge]
-          }), Dom.element("svg", {
-            className: "mailbox-visual",
-            viewBox: "0 0 64 64",
+          }), Dom.element("img", {
+            className: "mailbox-art",
+            src: box.art,
+            alt: "",
             "aria-hidden": "true",
-            focusable: "false",
-            fill: "none",
-            stroke: "currentColor",
-            strokeWidth: "3",
-            strokeLinecap: "round",
-            strokeLinejoin: "round",
-            children: [Dom.element("path", {
-              d: "M16 50V31a16 13 0 0 1 32 0v19z",
-              fill: "#fff"
-            }), Dom.element("path", {
-              d: "M16 35h32"
-            }), Dom.element("rect", {
-              x: "25",
-              y: "40",
-              width: "14",
-              height: "4",
-              rx: "2",
-              fill: "currentColor",
-              stroke: "none"
-            }), Dom.element("path", {
-              d: "M48 27V12"
-            }), Dom.element("path", {
-              d: "M48 12h10l-3 4 3 4H48z",
-              fill: "currentColor"
-            }), Dom.element("path", {
-              d: "M32 50v8"
-            }), Dom.element("path", {
-              d: "M32 30c-2.2-2.4-5-3.6-5-6 0-1.7 1.3-2.8 2.8-2.8 1 0 1.8.6 2.2 1.4.4-.8 1.2-1.4 2.2-1.4 1.5 0 2.8 1.1 2.8 2.8 0 2.4-2.8 3.6-5 6z",
-              fill: "currentColor",
-              stroke: "none"
-            })]
-          }), Dom.element("strong", {
-            className: "mailbox-name",
-            children: box.label
+            width: 320,
+            height: 320,
+            loading: "lazy",
+            decoding: "async",
+            draggable: false
           }), Dom.element("span", {
-            className: "mailbox-count",
-            children: [language === 'fa' ? toFaDigits(box.count) : box.count, " ", box.unit]
+            className: "mailbox-text",
+            children: [Dom.element("strong", {
+              className: "mailbox-name",
+              children: box.label
+            }), Dom.element("span", {
+              className: "mailbox-count",
+              children: [language === 'fa' ? toFaDigits(box.count) : box.count, " ", box.unit]
+            })]
           })]
         }, box.id))
       }), Dom.element("button", {
@@ -828,11 +811,23 @@ function Screen(props) {
         "aria-expanded": falOpen,
         "aria-controls": "fal-today-panel",
         onClick: () => setFalOpen(open => !open),
-        children: [Dom.element("span", {
+        children: [Dom.element("img", {
+          className: "fal-launch-art",
+          src: HAFEZIEH,
+          alt: "",
           "aria-hidden": "true",
-          children: "\uD83C\uDF19"
+          width: 720,
+          height: 273,
+          loading: "lazy",
+          decoding: "async",
+          draggable: false
         }), Dom.element("span", {
-          children: tr('فال امروز ما', 'Our daily fal')
+          className: "fal-launch-text",
+          children: [Dom.element("strong", {
+            children: tr('فال حافظ امروز ما', 'Our Hafez fal today')
+          }), Dom.element("small", {
+            children: tr('شعر امروز از دیوان حافظ', 'Today’s poem from the Divan of Hafez')
+          })]
         }), Dom.element(ChevronDown, {
           size: 19,
           className: "fal-launch-chevron",
@@ -841,11 +836,11 @@ function Screen(props) {
       }), falOpen && Dom.element("section", {
         id: "fal-today-panel",
         className: "fal-today-card",
-        "aria-label": tr('فال امروز ما', 'Our daily fal'),
+        "aria-label": tr('فال حافظ امروز ما', 'Our Hafez fal today'),
         children: [Dom.element("div", {
           className: "fal-today-head",
           children: [Dom.element("h4", {
-            children: ["\uD83C\uDF19 ", tr('فال امروز ما', 'Our daily fal')]
+            children: tr('فال حافظ امروز ما', 'Our Hafez fal today')
           }), Dom.element("small", {
             children: [jalaliDateLabel(falTodayKey), " \xB7 ", dateLabel(falTodayKey, language)]
           })]

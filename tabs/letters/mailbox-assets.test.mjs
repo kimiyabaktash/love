@@ -1,0 +1,45 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+
+// 1.1.0.47 — compact watercolor mailbox buttons + «فال حافظ امروز ما»
+// (Hafezieh strip). Artwork ships as WebP data URIs in a module that
+// loads only with the letters tab chunk.
+const root = new URL('../../', import.meta.url)
+const read = path => readFileSync(new URL(path, root), 'utf8')
+
+test('mailbox artwork module exports five small WebP data URIs', () => {
+  const source = read('tabs/letters/mailbox-assets.js')
+  const names = ['MAILBOX_KIMIA', 'MAILBOX_RAMIN', 'MAILBOX_FUTURE', 'MAILBOX_LONGING', 'HAFEZIEH']
+  let total = 0
+  for (const name of names) {
+    const match = source.match(new RegExp(`exports\\.${name} = 'data:image/webp;base64,([A-Za-z0-9+/=]+)'`))
+    assert.ok(match, name + ' is a WebP data URI')
+    const bytes = Buffer.from(match[1], 'base64')
+    assert.equal(bytes.subarray(0, 4).toString(), 'RIFF', name + ' decodes to WebP')
+    total += bytes.length
+  }
+  assert.ok(total < 300_000, 'artwork stays under 300 KB, got ' + total)
+})
+
+test('mailbox artwork loads only with the letters chunk', () => {
+  const runtime = read('core/runtime.js')
+  const lettersChunk = runtime.match(/"letters": \[([\s\S]*?)\]/)[1]
+  assert.ok(lettersChunk.includes('"tabs/letters/mailbox-assets.js"'))
+  assert.equal(runtime.split('mailbox-assets.js').length - 1, 1)
+})
+
+test('fal is named «فال حافظ امروز ما» in letters and home, old name gone', () => {
+  for (const path of ['tabs/letters/letters.js', 'tabs/home/home.js']) {
+    const source = read(path)
+    assert.ok(source.includes('فال حافظ امروز ما'), path + ' uses the new fal name')
+    assert.ok(source.includes('Our Hafez fal today'), path + ' uses the new English name')
+    assert.ok(!source.includes('فال امروز ما'), path + ' has no old fal name')
+    assert.ok(!source.includes('Our daily fal') && !source.includes('Our daily fortune'),
+      path + ' has no old English fal name')
+  }
+  const letters = read('tabs/letters/letters.js')
+  assert.ok(letters.includes('شعر امروز از دیوان حافظ'), 'fal subtitle names the Divan')
+  assert.ok(letters.includes('className: "mailbox-art"'), 'mailbox buttons show the watercolor art')
+  assert.ok(letters.includes('className: "fal-launch-art"'), 'fal button shows the Hafezieh art')
+})
