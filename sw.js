@@ -1,4 +1,4 @@
-const version="72b618946d0387b8e999"
+const version="bae147aa1bb591bf46e6"
 const base=self.registration.scope
 // Versioned runtime cache: `version` is a content hash of every app file,
 // generated into sw.js at build time. Any file change means a new service

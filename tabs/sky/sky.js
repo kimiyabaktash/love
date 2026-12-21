@@ -121,7 +121,7 @@ export function SkyHomeCard({
     type: "button",
     className: "sky-home-card",
     onClick: onOpen,
-    "aria-label": fa ? 'آسمان عشق؛ ساعت و هوای هر دو نفر' : 'Sky of Love; time and weather for both',
+    "aria-label": fa ? 'آسمان عشق؛ آب و هوای هر دو نفر' : 'Sky of Love; weather for both',
     children: [Dom.element("span", {
       className: "sky-home-title",
       children: [Dom.element("span", {
@@ -336,7 +336,7 @@ export function SkyLove({
       className: "sky-tabs",
       role: "tablist",
       "aria-label": tr('بخش‌های آسمان عشق', 'Sky of Love sections'),
-      children: [['clock', '🕐', tr('ساعت ما', 'Our clock')], ['weather', '☀️', tr('ساعت و هوا', 'Time & weather')], ['prayer', '🕌', tr('اوقات شرعی', 'Prayer times')], ['map', '🧭', tr('نقشه و قطب‌نما', 'Map & compass')], ['sun', '🌅', tr('طلوع و غروب ما', 'Our sunrise & sunset')], ['seasons', '🍂', tr('فصل‌های ما', 'Our seasons')]].map(([id, icon, label]) => Dom.element("button", {
+      children: [['clock', '🕐', tr('ساعت ما', 'Our clock')], ['weather', '☀️', tr('آب و هوا', 'Weather')], ['prayer', '🕌', tr('اوقات شرعی', 'Prayer times')], ['map', '🧭', tr('نقشه و قطب‌نما', 'Map & compass')], ['sun', '🌅', tr('طلوع و غروب ما', 'Our sunrise & sunset')], ['seasons', '🍂', tr('فصل‌های ما', 'Our seasons')]].map(([id, icon, label]) => Dom.element("button", {
         type: "button",
         role: "tab",
         "aria-selected": skyTab === id,

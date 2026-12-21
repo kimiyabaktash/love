@@ -395,7 +395,7 @@ html:root:root body .app-shell .sky-home-card .sky-home-city[class*="sky-art-"]>
 html:root:root body .app-shell .sky-home-card .sky-home-city.is-ramin[class*="sky-art-"]>small:last-child{color:var(--sky-ink-ramin)!important;-webkit-text-fill-color:var(--sky-ink-ramin)!important}
 html:root:root body .app-shell .sky-home-card .sky-home-city:is(.sky-art-clear-day,.sky-art-cloudy-day,.sky-art-rain-day,.sky-art-snow-day,.sky-art-fog,.sky-art-dawn,.sky-art-dusk)>:is(small:first-child,b){text-shadow:0 1px 0 rgba(255,255,255,.95),0 0 7px rgba(255,255,255,.95),0 2px 12px rgba(255,255,255,.8)}
 html:root:root body .app-shell .sky-home-card .sky-home-city:is(.sky-art-clear-night,.sky-art-cloudy-night,.sky-art-rain-night,.sky-art-snow-night,.sky-art-storm)>:is(small:first-child,b){text-shadow:0 1px 3px rgba(5,10,30,.85),0 0 10px rgba(5,10,30,.65)}
-/* Full city cards in «ساعت و هوا» and «طلوع و غروب ما». */
+/* Full city cards in «آب و هوا» and «طلوع و غروب ما». */
 html:root:root body .app-shell .sky-city[class*="sky-art-"] :is(header,header span,.sky-sun-title,h4){color:var(--sky-ink)!important;-webkit-text-fill-color:var(--sky-ink)!important;opacity:1!important}
 html:root:root body .app-shell .sky-city.is-ramin[class*="sky-art-"] :is(header,header span,.sky-sun-title,h4){color:var(--sky-ink-ramin)!important;-webkit-text-fill-color:var(--sky-ink-ramin)!important}
 html:root:root body .app-shell .sky-city:is(.sky-art-clear-day,.sky-art-cloudy-day,.sky-art-rain-day,.sky-art-snow-day,.sky-art-fog,.sky-art-dawn,.sky-art-dusk) :is(header,.sky-sun-title){text-shadow:0 1px 0 rgba(255,255,255,.95),0 0 8px rgba(255,255,255,.95),0 2px 14px rgba(255,255,255,.8)}
