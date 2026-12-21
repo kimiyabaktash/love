@@ -27,7 +27,8 @@ function Screen(props) {
     setSelectedMoodIds, showAllMoodHistory, setShowAllMoodHistory,
     historySelectMode, setHistorySelectMode,
     careNotice, isKimia, carePhaseInfo, careShare, careDaySeed,
-    todayMoodOf, moodCardData, saveUnifiedMood, clearUnifiedMood,
+    todayMoodOf, todayEntriesOf, daySummary, editingMoodId, startNewMoodCheckin, startEditMood,
+    moodCardData, saveUnifiedMood, clearUnifiedMood,
     renderSupportMessages, careToday, partner,
     receivedMeteors, sendMeteor, meteorNotice, markNeedDone,
     deleteMood, deleteSelectedMoods, deleteOwnMoodHistory,
@@ -40,8 +41,17 @@ function Screen(props) {
   const partnerName = nameOf(partner);
   const labelText = label => language === 'fa' ? label : (MOOD_OPTIONS.find(m => m.label === label) || {}).en || label;
   const cards = { Kimia: moodCardData('Kimia'), Ramin: moodCardData('Ramin') };
-  const todayLabels = owner => cards[owner].isToday ? cards[owner].labels : [];
-  const sentence = sharedSkySentence(todayLabels('Kimia'), todayLabels('Ramin'));
+  // 1.1.0.49: the shared sentence follows the day's dominant feelings
+  // across every check-in, not only the latest one.
+  const dominantOf = owner => cards[owner].isToday ? cards[owner].summary.dominantLabels : [];
+  const sentence = sharedSkySentence(dominantOf('Kimia'), dominantOf('Ramin'));
+  const summary = daySummary();
+  const timeLabelOf = record => {
+    const at = new Date(record && record.createdAt);
+    return Number.isFinite(at.getTime())
+      ? new Intl.DateTimeFormat(language === 'fa' ? 'fa-IR' : 'en-CA', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(at)
+      : '';
+  };
   const carePhase = isKimia ? carePhaseInfo.phase : (careShare && careShare.shareCycle ? careShare.phase : 'none');
   const careActive = carePhase === 'pms' || carePhase === 'period';
   const scrollToId = id => {
@@ -206,7 +216,9 @@ function Screen(props) {
           children: [
             Dom.element("span", { className: "train-avatar", "aria-hidden": "true", children: "♥" }),
             Dom.element("strong", { children: nameOf(owner) + (owner === profile ? " · " + tr('من', 'me') : "") }),
-            Dom.element("span", { className: "train-ticket-stamp", children: card.isToday ? tr('بلیت امروز', 'Today’s ticket') : tr('در انتظار', 'Waiting') })
+            Dom.element("span", { className: "train-ticket-stamp", children: card.isToday
+              ? tr('آخرین حس', 'Latest') + (timeLabelOf(card.today) ? ' · ' + timeLabelOf(card.today) : '') + (card.summary.count > 1 ? ' · ' + card.summary.count + tr(' ثبت امروز', ' check-ins today') : '')
+              : tr('در انتظار', 'Waiting') })
           ]
         }),
         card.isToday ? Dom.element(Dom.group, {
@@ -234,6 +246,41 @@ function Screen(props) {
                   children: tr('انجام شد ✓', 'Mark done ✓')
                 })
               ]
+            }),
+            card.entries.length > 1 && Dom.element("div", {
+              className: "train-ticket-earlier",
+              children: [
+                Dom.element("p", { className: "train-ticket-earlier-head", children: tr('حس‌های قبلی امروز', 'Earlier today') }),
+                ...[...card.entries].slice(0, -1).reverse().map(entry => Dom.element("div", {
+                  className: "train-ticket-entry",
+                  children: [
+                    Dom.element("small", { className: "train-ticket-entry-time", children: timeLabelOf(entry) }),
+                    Dom.element("span", { className: "train-ticket-entry-feelings", children: moodLabelsOf(entry).map(labelText).join('، ') }),
+                    entry.energyLevel ? Dom.element("small", { className: "train-ticket-entry-energy", children: tr('انرژی ', 'Energy ') + energyLabelOfLevel(entry.energyLevel, language) }) : null,
+                    Dom.element(OverflowMenu, {
+                      id: 'today-mood-' + entry.id,
+                      label: tr('گزینه‌های این ثبت حال', 'Options for this mood entry'),
+                      wrapClassName: "mood-history-menu-wrap train-history-menu-wrap",
+                      buttonClassName: "mood-history-menu-button train-history-menu-button",
+                      iconSize: 15,
+                      children: close => Dom.element(Dom.group, {
+                        children: [
+                          owner === profile && Dom.element("button", {
+                            type: "button", role: "menuitem",
+                            onClick: () => { close(); startEditMood(entry); },
+                            children: [Dom.element(Pencil, { size: 15 }), tr('ویرایش این ثبت', 'Edit this entry')]
+                          }),
+                          Dom.element("button", {
+                            type: "button", role: "menuitem", className: "danger",
+                            onClick: () => { close(); deleteMood(entry.id); },
+                            children: [Dom.element(Trash2, { size: 15 }), tr('حذف این ثبت', 'Delete this entry')]
+                          })
+                        ]
+                      })
+                    })
+                  ]
+                }, entry.id))
+              ]
             })
           ]
         }) : Dom.element("p", {
@@ -252,6 +299,15 @@ function Screen(props) {
     children: [
       Dom.element("p", { className: "train-sentence", role: "status", children: language === 'fa' ? sentence.fa : sentence.en }),
       Dom.element("div", { className: "train-tickets", children: [ticketOf('Kimia'), ticketOf('Ramin')] }),
+      summary.count > 0 && Dom.element("p", {
+        className: "train-day-summary", role: "status",
+        children: [
+          tr('حال رابطه ما امروز: ', 'Our hearts today: '),
+          summary.dominantLabels.length ? tr('حس غالب ', 'mostly ') + summary.dominantLabels.map(labelText).join(' و ') : '',
+          summary.avgEnergy ? ' · ' + tr('میانگین انرژی ', 'average energy ') + energyLabelOfLevel(Math.round(summary.avgEnergy), language) : '',
+          summary.needs.length ? ' · ' + tr('نیازها: ', 'needs: ') + summary.needs.join('، ') : ''
+        ].filter(Boolean).join('')
+      }),
       isKimia && carePhaseInfo.phase !== 'none' && Dom.element("p", {
         className: "train-care-strip", role: "status",
         children: ["💗 ", careMessageForKimia(carePhaseInfo.phase, language, careDaySeed)]
@@ -273,8 +329,8 @@ function Screen(props) {
         children: [
           Dom.element("button", {
             type: "button", className: "train-primary-button",
-            onClick: () => setMoodTab('checkin'),
-            children: todayMoodOf(profile) ? tr('ویرایش حال امروز من', 'Edit my mood today') : tr('ثبت حال من', 'Save my mood')
+            onClick: startNewMoodCheckin,
+            children: todayEntriesOf(profile).length ? tr('حسم عوض شد، دوباره ثبت می‌کنم 💗', 'My mood changed, check in again 💗') : tr('ثبت حال من', 'Save my mood')
           }),
           Dom.element("button", {
             type: "button", className: "train-ghost-button", onClick: sendMeteor,
@@ -486,7 +542,7 @@ function Screen(props) {
         children: [
           Dom.element("button", {
             type: "button", className: "train-ghost-button", onClick: clearUnifiedMood,
-            children: tr('پاک کردن انتخاب‌های امروز', 'Clear today’s selections')
+            children: tr('پاک کردن انتخاب‌های فرم', 'Clear form selections')
           })
         ]
       })
@@ -544,7 +600,7 @@ function Screen(props) {
             type: "button",
             className: 'train-primary-button mood-today-cta mood-cta-' + profile.toLowerCase(),
             disabled: !canSave, onClick: saveUnifiedMood,
-            children: [Dom.element(Plus, { size: 16 }), tr('ثبت حال من 💗', 'Save my mood 💗')]
+            children: [Dom.element(Plus, { size: 16 }), editingMoodId ? tr('ذخیره ویرایش 💗', 'Save edit 💗') : todayEntriesOf(profile).length ? tr('ثبت حال تازه 💗', 'Save new check-in 💗') : tr('ثبت حال من 💗', 'Save my mood 💗')]
           })
         ]
       }),
@@ -566,7 +622,7 @@ function Screen(props) {
     return date;
   };
   const timeOf = record => {
-    const at = new Date(record.updatedAt || record.createdAt);
+    const at = new Date(record.createdAt);
     return Number.isFinite(at.getTime())
       ? new Intl.DateTimeFormat(language === 'fa' ? 'fa-IR' : 'en-CA', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(at)
       : '';
@@ -610,10 +666,19 @@ function Screen(props) {
               wrapClassName: "mood-history-menu-wrap train-history-menu-wrap",
               buttonClassName: "mood-history-menu-button train-history-menu-button",
               iconSize: 16,
-              children: close => Dom.element("button", {
-                type: "button", role: "menuitem", className: "danger",
-                onClick: () => { close(); deleteMood(m.id); },
-                children: [Dom.element(Trash2, { size: 15 }), tr('حذف از تاریخچه مشترک', 'Delete from shared history')]
+              children: close => Dom.element(Dom.group, {
+                children: [
+                  m.owner === profile && Dom.element("button", {
+                    type: "button", role: "menuitem",
+                    onClick: () => { close(); startEditMood(m); },
+                    children: [Dom.element(Pencil, { size: 15 }), tr('ویرایش این ثبت', 'Edit this entry')]
+                  }),
+                  Dom.element("button", {
+                    type: "button", role: "menuitem", className: "danger",
+                    onClick: () => { close(); deleteMood(m.id); },
+                    children: [Dom.element(Trash2, { size: 15 }), tr('حذف از تاریخچه مشترک', 'Delete from shared history')]
+                  })
+                ]
               })
             })
           ]

@@ -37,23 +37,28 @@ const shiftKey = (key, days) => {
 // best day (highest value, latest on a tie) is gold, other days take the
 // colour of the partner who shone brighter that day.
 const weekConstellation = (records, todayKey, scoreOf) => {
-  const latest = new Map();
+  // 1.1.0.49: several check-ins a day all count; a day's value averages
+  // every entry of that day per partner, not only the latest one.
+  const byDayOwner = new Map();
   for (const record of records || []) {
     const at = new Date(record.createdAt);
     if (!Number.isFinite(at.getTime())) continue;
     const key = record.owner + ':' + dateKeyOf(at);
-    const prev = latest.get(key);
-    if (!prev || String(prev.createdAt) < String(record.createdAt)) latest.set(key, record);
+    if (!byDayOwner.has(key)) byDayOwner.set(key, []);
+    byDayOwner.get(key).push(record);
   }
   const days = [];
   for (let i = 6; i >= 0; i--) {
     const date = shiftKey(todayKey, -i);
     const per = {};
     for (const owner of ['Kimia', 'Ramin']) {
-      const record = latest.get(owner + ':' + date);
-      if (!record) continue;
-      const energy = record.energyLevel >= 1 && record.energyLevel <= 5 ? record.energyLevel : 3;
-      per[owner] = energy + (typeof scoreOf === 'function' ? scoreOf(record) : 3);
+      const entries = byDayOwner.get(owner + ':' + date);
+      if (!entries || !entries.length) continue;
+      const values = entries.map(record => {
+        const energy = record.energyLevel >= 1 && record.energyLevel <= 5 ? record.energyLevel : 3;
+        return energy + (typeof scoreOf === 'function' ? scoreOf(record) : 3);
+      });
+      per[owner] = values.reduce((sum, v) => sum + v, 0) / values.length;
     }
     const values = Object.values(per);
     days.push({
@@ -67,6 +72,58 @@ const weekConstellation = (records, todayKey, scoreOf) => {
   for (const day of days) if (day.value !== null && (!best || day.value >= best.value)) best = day;
   for (const day of days) day.best = !!best && day.date === best.date;
   return { days, bestDate: best ? best.date : null, hasData: !!best };
+};
+
+// 1.1.0.49 — one day may hold several check-ins per partner (Kimiya:
+// «حسم عوض شد، دوباره ثبت می‌کنم»). Pure summary of a day's entries:
+// latest entry, dominant feelings (most frequent; ties go to the most
+// recent), average energy and the union of needs. Records are read as
+// visible to the viewer, so Kimiya's private energy/needs only enter
+// when the caller merged them under her shareMood consent.
+const stampOf = r => String(r.createdAt || '');
+const dominantLabelsOf = entries => {
+  const stats = new Map();
+  for (const entry of entries || []) {
+    for (const label of entry.labels || []) {
+      const prev = stats.get(label) || { label, count: 0, last: '' };
+      prev.count += 1;
+      if (stampOf(entry) > prev.last) prev.last = stampOf(entry);
+      stats.set(label, prev);
+    }
+  }
+  return [...stats.values()]
+    .sort((a, b) => b.count - a.count || b.last.localeCompare(a.last))
+    .slice(0, 2)
+    .map(item => item.label);
+};
+const summarizeEntries = entries => {
+  const list = [...(entries || [])].sort((a, b) => stampOf(a).localeCompare(stampOf(b)));
+  const energies = list.map(r => r.energyLevel).filter(n => n >= 1 && n <= 5);
+  const needs = [];
+  for (const entry of [...list].reverse()) {
+    for (const need of [...(entry.needs || []), entry.wish].filter(Boolean)) {
+      if (!needs.includes(need)) needs.push(need);
+    }
+  }
+  return {
+    entries: list,
+    count: list.length,
+    latest: list[list.length - 1] || null,
+    dominantLabels: dominantLabelsOf(list),
+    avgEnergy: energies.length ? Math.round((energies.reduce((a, b) => a + b, 0) / energies.length) * 10) / 10 : 0,
+    needs
+  };
+};
+const summarizeMoodDay = (records, todayKey) => {
+  const of = owner => summarizeEntries((records || []).filter(r => {
+    if (!r || r.owner !== owner) return false;
+    const at = new Date(r.createdAt);
+    return Number.isFinite(at.getTime()) && dateKeyOf(at) === todayKey;
+  }));
+  const Kimia = of('Kimia');
+  const Ramin = of('Ramin');
+  const both = summarizeEntries([...Kimia.entries, ...Ramin.entries]);
+  return { Kimia, Ramin, dominantLabels: both.dominantLabels, avgEnergy: both.avgEnergy, needs: both.needs, count: both.count };
 };
 
 // 1.1.0.39 — history grouped by local day, newest day first, each
@@ -92,5 +149,5 @@ const groupMoodHistory = records => {
     }));
 };
 
-Object.assign(exports, { sharedSkySentence, weekConstellation, groupMoodHistory })
+Object.assign(exports, { sharedSkySentence, weekConstellation, groupMoodHistory, dominantLabelsOf, summarizeEntries, summarizeMoodDay })
 })

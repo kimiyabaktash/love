@@ -9,6 +9,7 @@ const { energyLabelOfLevel, hasUnifiedFields, mergeUnifiedFields, unifiedFieldsF
 const { normalizeMoodOptions, addMoodOption, renameMoodOption, deleteMoodOption, syncOptionSelection, cleanOptionText } = get("tabs/mood/mood-options")
 const { dayBetween, localDateKey, addDateDays, dayNumber } = get("app/helpers")
 const { moodSheetsOf, pickMoodSheet } = get("lib/sticker-sheets")
+const { summarizeMoodDay, summarizeEntries } = get("tabs/mood/sky-model")
 function useModel(props) {
   var _data$careShare, _periodStats$latest;
   const {
@@ -54,6 +55,7 @@ function useModel(props) {
   const [moodTab, setMoodTab] = ViewState.state('checkin'); // Kimiya: ثبت حال opens first
   const [station, setStation] = ViewState.state(0);
   const [moodSavedNotice, setMoodSavedNotice] = ViewState.state('');
+  const [editingMoodId, setEditingMoodId] = ViewState.state(null);
   const [selectedMoodIds, setSelectedMoodIds] = ViewState.state([]);
   const [showAllMoodHistory, setShowAllMoodHistory] = ViewState.state(false);
   const [historySelectMode, setHistorySelectMode] = ViewState.state(false);
@@ -69,6 +71,7 @@ function useModel(props) {
         customHelp: String(v.customHelp || ''),
         wish: String(v.wish || ''),
         needs: Array.isArray(v.needs) ? v.needs : [],
+        entries: Array.isArray(v.entries) ? v.entries : [],
         updatedAt: String(v.updatedAt || '')
       }, localDateKey(new Date()));
     } catch {}
@@ -163,8 +166,14 @@ function useModel(props) {
     day: '',
     key: ''
   });
-  const latestMoodOf = owner => moodRecords.filter(m => m.owner === owner).slice().sort((a, b) => String(b.updatedAt || b.createdAt).localeCompare(String(a.updatedAt || a.createdAt)))[0];
-  const todayMoodOf = owner => moodRecords.filter(m => m.owner === owner && localDateKey(new Date(m.createdAt)) === careToday).slice().sort((a, b) => String(b.updatedAt || b.createdAt).localeCompare(String(a.updatedAt || a.createdAt)))[0];
+  const stampAsc = (a, b) => String(a.createdAt).localeCompare(String(b.createdAt)) || String(a.updatedAt || '').localeCompare(String(b.updatedAt || ''));
+  const latestMoodOf = owner => moodRecords.filter(m => m.owner === owner).slice().sort(stampAsc).at(-1);
+  // 1.1.0.49: several check-ins a day; each keeps its own time and a
+  // new one never replaces the earlier ones.
+  const todayEntriesOf = owner => moodRecords
+    .filter(m => m.owner === owner && localDateKey(new Date(m.createdAt)) === careToday)
+    .slice().sort(stampAsc);
+  const todayMoodOf = owner => todayEntriesOf(owner).at(-1);
   const legacyCareFields = owner => {
     if (owner !== 'Kimia') return {
       needs: [],
@@ -185,8 +194,30 @@ function useModel(props) {
       wish: ''
     };
   };
+  // Kimiya's private per-entry energy/needs merge back by entry id only
+  // where her shareMood consent (or her own phone) allows seeing them.
+  const visibleEntriesOf = owner => {
+    const entries = todayEntriesOf(owner);
+    if (owner !== 'Kimia') return entries;
+    const log = isKimia ? careLogLocal : (careShare && careShare.shareMood ? careShare.log : null);
+    const privates = new Map((log && log.date === careToday && Array.isArray(log.entries) ? log.entries : []).map(e => [e.id, e]));
+    return entries.map(entry => {
+      const priv = privates.get(entry.id);
+      if (!priv) return entry;
+      const fields = unifiedFieldsFromCareLog(priv);
+      return {
+        ...entry,
+        energyLevel: entry.energyLevel || fields.energyLevel,
+        needs: entry.needs && entry.needs.length ? entry.needs : fields.needs,
+        helps: entry.helps && entry.helps.length ? entry.helps : fields.helps,
+        wish: entry.wish || fields.wish
+      };
+    });
+  };
   const moodCardData = owner => {
-    const today = todayMoodOf(owner);
+    const entries = visibleEntriesOf(owner);
+    const summary = summarizeEntries(entries.map(e => ({ ...e, labels: moodLabelsOf(e) })));
+    const today = summary.latest;
     const record = today !== null && today !== void 0 ? today : latestMoodOf(owner);
     const legacy = legacyCareFields(owner);
     const fields = mergeUnifiedFields(today ? unifiedFieldsFromRecord(today) : {
@@ -200,6 +231,8 @@ function useModel(props) {
     return {
       record,
       today,
+      entries,
+      summary,
       labels,
       fields: {
         ...fields,
@@ -208,39 +241,67 @@ function useModel(props) {
       isToday: !!today || hasUnifiedFields(legacy)
     };
   };
-  ViewState.watch(() => {
-    const ref = moodFormRef.current;
-    if (ref.profile !== profile || ref.day !== careToday) {
-      ref.profile = profile;
-      ref.day = careToday;
-      ref.key = '';
-      setMoodFormDirty(false);
-      setStation(0);
-      setMoodSavedNotice('');
-    }
-    const today = todayMoodOf(profile);
-    const key = profile + ':' + careToday + ':' + ((today === null || today === void 0 ? void 0 : today.id) || '') + ':' + ((today === null || today === void 0 ? void 0 : today.updatedAt) || (today === null || today === void 0 ? void 0 : today.createdAt) || '') + ':' + (isKimia ? careLogLocal.updatedAt : '');
-    if (ref.key === key || moodFormDirty) return;
-    ref.key = key;
-    const fields = mergeUnifiedFields(unifiedFieldsFromRecord(today), legacyCareFields(profile));
-    const recordLabels = today ? moodLabelsOf(today) : [];
+  const daySummary = () => summarizeMoodDay(
+    [...visibleEntriesOf('Kimia'), ...visibleEntriesOf('Ramin')].map(e => ({ ...e, labels: moodLabelsOf(e) })),
+    careToday
+  );
+  const fillFormFrom = record => {
+    const visible = record && record.owner === 'Kimia' ? visibleEntriesOf('Kimia').find(e => e.id === record.id) || record : record;
+    const fields = mergeUnifiedFields(unifiedFieldsFromRecord(visible), record ? { needs: [], helps: [], careFeelings: [], wish: '' } : legacyCareFields(profile));
+    const recordLabels = record ? moodLabelsOf(record) : [];
     const stickerLabels = recordLabels.filter(label => MOOD_OPTIONS.some(option => option.label === label));
     const textLabels = recordLabels.filter(label => !MOOD_OPTIONS.some(option => option.label === label) && label !== 'ثبت حال' && label !== 'ثبت حال امروز');
-    setMoodLabels(old => ({
-      ...old,
-      [profile]: stickerLabels
-    }));
-    setMoodNotes(old => ({
-      ...old,
-      [profile]: (today === null || today === void 0 ? void 0 : today.note) || ''
-    }));
+    setMoodLabels(old => ({ ...old, [profile]: stickerLabels }));
+    setMoodNotes(old => ({ ...old, [profile]: (record && record.note) || '' }));
     setMoodEnergy(fields.energyLevel || 0);
     setMoodNeeds(fields.needs);
     setMoodHelps(fields.helps);
     setMoodWish(fields.wish);
     setMoodCareFeelings([...new Set([...fields.careFeelings, ...textLabels])].filter(f => !stickerLabels.includes(f)));
+  };
+  const blankForm = () => {
+    setMoodLabels(old => ({ ...old, [profile]: [] }));
+    setMoodNotes(old => ({ ...old, [profile]: '' }));
+    setMoodEnergy(0);
+    setMoodNeeds([]);
+    setMoodHelps([]);
+    setMoodWish('');
+    setMoodCareFeelings([]);
+  };
+  // 1.1.0.49: the check-in form starts blank for a fresh entry (several
+  // a day); editing one entry from its ⋮ menu loads exactly that entry.
+  ViewState.watch(() => {
+    const ref = moodFormRef.current;
+    if (ref.profile === profile && ref.day === careToday) return;
+    ref.profile = profile;
+    ref.day = careToday;
+    ref.key = '';
+    setEditingMoodId(null);
+    blankForm();
+    setMoodFormDirty(false);
+    setStation(0);
+    setMoodSavedNotice('');
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [profile, careToday, moodRecords, careLogLocal, careShare === null || careShare === void 0 ? void 0 : careShare.shareMood, moodFormDirty]);
+  }, [profile, careToday]);
+  const startNewMoodCheckin = () => {
+    setEditingMoodId(null);
+    blankForm();
+    setMoodFormDirty(false);
+    setStation(0);
+    setMoodSavedNotice('');
+    setCareNotice('');
+    setMoodTab('checkin');
+  };
+  const startEditMood = record => {
+    if (!record || record.owner !== profile) return;
+    setEditingMoodId(record.id);
+    fillFormFrom(record);
+    setMoodFormDirty(true);
+    setStation(0);
+    setMoodSavedNotice('');
+    setCareNotice('');
+    setMoodTab('checkin');
+  };
   const saveUnifiedMood = () => {
     const owner = profile;
     const labels = moodLabels[owner] || [];
@@ -273,7 +334,7 @@ function useModel(props) {
       careFeelings: undefined,
       wish: undefined
     };
-    const existing = data.moods.filter(m => m.owner === owner && localDateKey(new Date(m.createdAt)) === careToday).slice().sort((a, b) => String(b.updatedAt || b.createdAt).localeCompare(String(a.updatedAt || a.createdAt)))[0];
+    const existing = editingMoodId ? data.moods.find(m => m.id === editingMoodId && m.owner === owner) : null;
     // A changed need is a new need: yesterday's «انجام شد» must not carry.
     const needChanged = !!existing && (JSON.stringify([...(existing.needs || [])].sort()) !== JSON.stringify([...fields.needs].sort()) || (existing.wish || '') !== fields.wish);
     const entry = {
@@ -300,6 +361,36 @@ function useModel(props) {
       moods: existing ? current.moods.map(m => m.id === existing.id ? entry : m) : [entry, ...current.moods]
     }));
     if (isKimia) {
+      const privateEntry = {
+        id: entry.id,
+        feelings: fields.careFeelings,
+        customFeeling: '',
+        energy: energyLabelOfLevel(fields.energyLevel),
+        helps: fields.helps,
+        customHelp: '',
+        wish: fields.wish,
+        needs: fields.needs,
+        updatedAt: now
+      };
+      let keptEntries = (careLogLocal.date === careToday && Array.isArray(careLogLocal.entries) ? careLogLocal.entries : [])
+        .filter(e => e.id !== entry.id);
+      // Migration: a pre-1.1.0.49 private log held one day's fields with
+      // no per-entry list; attach them to that day's existing entry so
+      // the first new check-in never drops them.
+      if (!keptEntries.length && careLogLocal.date === careToday && careLogLocal.updatedAt) {
+        const prior = todayEntriesOf(owner).filter(e => e.id !== entry.id).at(-1);
+        if (prior) keptEntries = [{
+          id: prior.id,
+          feelings: careLogLocal.feelings || [],
+          customFeeling: careLogLocal.customFeeling || '',
+          energy: careLogLocal.energy || '',
+          helps: careLogLocal.helps || [],
+          customHelp: careLogLocal.customHelp || '',
+          wish: careLogLocal.wish || '',
+          needs: careLogLocal.needs || [],
+          updatedAt: careLogLocal.updatedAt
+        }];
+      }
       const log = {
         date: careToday,
         feelings: fields.careFeelings,
@@ -309,6 +400,7 @@ function useModel(props) {
         customHelp: '',
         wish: fields.wish,
         needs: fields.needs,
+        entries: [...keptEntries, privateEntry],
         updatedAt: now
       };
       setCareLogLocal(log);
@@ -319,7 +411,8 @@ function useModel(props) {
         log
       });
     }
-    moodFormRef.current.key = '';
+    setEditingMoodId(null);
+    blankForm();
     setMoodFormDirty(false);
     setStation(0);
     setMoodTab('today');
@@ -328,35 +421,13 @@ function useModel(props) {
     setCareNotice(isKimia && !(careShare !== null && careShare !== void 0 && careShare.shareMood) ? tr(("حال امروزت ثبت شد 💗 انرژی و نیاز امروزت فقط روی گوشی خودت می‌ماند و برای "+(globalThis.Couple?.man??'مرد')+" نمایش داده نمی‌شود 🌸"), ("Saved 💗 Your energy and needs stay only on your phone and are not shown to "+(globalThis.Couple?.man??'Man')+" 🌸")) : tr('حال امروزت ثبت شد و برای ' + (owner === 'Kimia' ? (globalThis.Couple?.man??'مرد') : (globalThis.Couple?.woman??'زن')) + ' هم دیده می‌شود 💗', 'Saved and visible to ' + (owner === 'Kimia' ? 'Ramin' : 'Kimia') + ' too 💗'));
   };
   const clearUnifiedMood = () => {
-    setMoodLabels(old => ({
-      ...old,
-      [profile]: []
-    }));
-    setMoodNotes(old => ({
-      ...old,
-      [profile]: ''
-    }));
-    setMoodEnergy(0);
-    setMoodNeeds([]);
-    setMoodHelps([]);
-    setMoodWish('');
-    setMoodCareFeelings([]);
+    // Clears only the form selections; saved entries of the day stay.
+    setEditingMoodId(null);
+    blankForm();
     setStation(0);
     setMoodSavedNotice('');
-    // Dirty until the next save/day/profile so hydration does not refill
-    // the just-cleared form from today's saved record.
     setMoodFormDirty(true);
-    if (isKimia) {
-      const blank = blankCareLog(careToday);
-      setCareLogLocal(blank);
-      try {
-        session.setItem('us-care-log-private', JSON.stringify(blank));
-      } catch {/* private mode */}
-      if (careShare !== null && careShare !== void 0 && careShare.shareMood) publishCare({
-        log: blank
-      });
-    }
-    setCareNotice(tr('انتخاب‌های امروز پاک شد؛ فرم از اول خالی است 🌸', 'Today’s selections are cleared; the form starts blank 🌸'));
+    setCareNotice(tr('انتخاب‌های فرم پاک شد؛ ثبت‌های امروز سر جایشان‌اند 🌸', 'Form selections cleared; today’s saved entries stay 🌸'));
   };
   // ---- editable chip options (needs + helps, own lists only) ----
   const moodOptions = normalizeMoodOptions(data.moodOptions)[profile];
@@ -524,6 +595,12 @@ function useModel(props) {
       ...current,
       moods: current.moods.filter(item => item.id !== id)
     }));
+    if (isKimia && target.owner === 'Kimia' && Array.isArray(careLogLocal.entries)) {
+      const log = { ...careLogLocal, entries: careLogLocal.entries.filter(e => e.id !== id), updatedAt: new Date().toISOString() };
+      setCareLogLocal(log);
+      try { session.setItem('us-care-log-private', JSON.stringify(log)); } catch {/* private mode */}
+      if (careShare && careShare.shareMood) publishCare({ log });
+    }
     setSelectedMoodIds(current => current.filter(item => item !== id));
   };
   const deleteSelectedMoods = () => {
@@ -587,6 +664,11 @@ function useModel(props) {
     careShare,
     careDaySeed,
     todayMoodOf,
+    todayEntriesOf,
+    daySummary,
+    editingMoodId,
+    startNewMoodCheckin,
+    startEditMood,
     moodCardData,
     saveUnifiedMood,
     clearUnifiedMood,

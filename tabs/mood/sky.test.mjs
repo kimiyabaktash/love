@@ -8,9 +8,9 @@ const modules = { poems: { HAFEZ_FALS: [] } }
 const Kimia = { define(key, init) { init(modules[key] = {}, id => modules[id]) } }
 for (const file of ['core/lib/presence', 'core/lib/sync-merge', 'tabs/calendar/care-support', 'tabs/mood/mood-unified', 'tabs/mood/mood-options', 'tabs/mood/sky-model', 'tabs/home/fal-records', 'tabs/memories/album-covers', 'core/lib/sticker-sheets', 'core/lib/state-normalize', 'tabs/home/home-mood'])
   runInNewContext(read(file + '.js'), { Kimia, URL, crypto })
-const { sharedSkySentence, weekConstellation, groupMoodHistory } = modules['tabs/mood/sky-model']
+const { sharedSkySentence, weekConstellation, groupMoodHistory, summarizeMoodDay } = modules['tabs/mood/sky-model']
 const { homeMoodCards } = modules['tabs/home/home-mood']
-const { normalizeState, moodRecordScore } = modules['lib/state-normalize']
+const { normalizeState, moodRecordScore, summarizeMoodRange } = modules['lib/state-normalize']
 const { mergeStates } = modules['lib/sync-merge']
 const { normalizeMoodOptions, addMoodOption, renameMoodOption, deleteMoodOption, syncOptionSelection } = modules['tabs/mood/mood-options']
 
@@ -330,4 +330,48 @@ test('non-mood section colours are the 1.1.0.29 values, mood keeps current', () 
   }
   const sky = winner(el('div', ['sky-city', 'is-kimia']), [el('html', ['theme-shared']), el('body'), el('div', ['app-shell'])], ['background', 'background-color'])
   assert.match(sky.value, /#ffe4f1/i, `sky kimia city back to 29: ${sky.file} ${sky.value}`)
+})
+
+test('several check-ins a day: dominant feelings, average energy, needs union', () => {
+  const at = hour => new Date(2026, 11, 21, hour).toISOString()
+  const records = [
+    { id: 'k1', owner: 'Kimia', labels: ['دلم گرفته'], energyLevel: 2, needs: ['فضای آروم'], createdAt: at(9) },
+    { id: 'k2', owner: 'Kimia', labels: ['خوبم'], energyLevel: 4, needs: ['باهام حرف بزن'], createdAt: at(13) },
+    { id: 'k3', owner: 'Kimia', labels: ['خوبم', 'ذوق دارم'], energyLevel: 5, needs: ['باهام حرف بزن'], wish: 'یک پیام عاشقانه بفرست', createdAt: at(18) },
+    { id: 'r1', owner: 'Ramin', labels: ['دلتنگِ آغوشتم'], energyLevel: 3, needs: ['بغلم کن از دور'], createdAt: at(10) },
+    { id: 'old', owner: 'Kimia', labels: ['عصبانی‌ام'], energyLevel: 1, createdAt: new Date(2026, 11, 20, 9).toISOString() }
+  ]
+  const day = summarizeMoodDay(records, '2026-12-21')
+  assert.equal(day.Kimia.count, 3)
+  assert.equal(day.Kimia.latest.id, 'k3')
+  assert.equal(JSON.stringify(day.Kimia.dominantLabels), JSON.stringify(['خوبم', 'ذوق دارم']))
+  assert.equal(day.Kimia.avgEnergy, 3.7)
+  assert.equal(JSON.stringify(day.Kimia.needs), JSON.stringify(['باهام حرف بزن', 'یک پیام عاشقانه بفرست', 'فضای آروم']))
+  assert.equal(day.count, 4)
+  assert.equal(day.avgEnergy, 3.5)
+  assert.ok(day.dominantLabels.includes('خوبم'))
+  // home shows the latest entry, counts the day, keeps privacy
+  const cards = homeMoodCards({ records, profile: 'Kimia', careShare: { shareMood: true }, privateLog: null, todayKey: '2026-12-21' })
+  assert.equal(cards.Kimia.count, 3)
+  assert.equal(JSON.stringify(cards.Kimia.labels), JSON.stringify(['خوبم', 'ذوق دارم']))
+  assert.equal(cards.Kimia.avgEnergy, 3.7)
+  assert.equal(cards.Ramin.count, 1)
+})
+
+test('old one-entry-per-day data migrates untouched; week averages every entry', () => {
+  const state = normalizeState({
+    moods: [{ id: 'legacy', owner: 'Kimia', labels: ['خوبم'], energyLevel: 4, needs: ['فضای آروم'], createdAt: '2026-12-21T08:00:00.000Z', updatedAt: '2026-12-21T09:00:00.000Z' }]
+  })
+  assert.equal(state.moods.length, 1)
+  assert.equal(state.moods[0].id, 'legacy')
+  assert.equal(state.moods[0].energyLevel, 4)
+  const range = { start: new Date(2026, 11, 21), end: new Date(2026, 11, 22) }
+  const at = hour => new Date(2026, 11, 21, hour).toISOString()
+  const [kimia] = summarizeMoodRange([
+    { id: 'a', owner: 'Kimia', labels: ['دلم پر از عشق توئه'], createdAt: at(9) },
+    { id: 'b', owner: 'Kimia', labels: ['عصبانی‌ام'], createdAt: at(18) }
+  ], range)
+  assert.equal(kimia.days, 1)
+  // scores 5 and 1 average to 3 -> (3-1)*25 = 50, not latest-only 0
+  assert.equal(kimia.score, 50)
 })

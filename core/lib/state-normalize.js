@@ -843,21 +843,24 @@ const buildMoodTrend = (value, view) => {
   return points.slice(first, last + 1);
 };
 const summarizeMoodRange = (value, range) => {
+  // 1.1.0.49: every check-in of a day counts; a day scores the average
+  // of its entries, then days average together.
   const list = normalizeMoods(value);
-  const latestByDay = new Map();
+  const byDay = new Map();
   for (const item of list) {
     const instant = new Date(item.createdAt);
     if (!Number.isFinite(instant.getTime()) || instant < range.start || instant >= range.end) continue;
     const key = item.owner + ':' + localDateKey(instant);
-    const prev = latestByDay.get(key);
-    if (!prev || prev.createdAt < item.createdAt) latestByDay.set(key, item);
+    if (!byDay.has(key)) byDay.set(key, []);
+    byDay.get(key).push(item);
   }
   return ['Kimia', 'Ramin'].map(owner => {
-    const entries = [...latestByDay.values()].filter(item => item.owner === owner);
-    const average = entries.length ? entries.reduce((sum, item) => sum + moodRecordScore(item), 0) / entries.length : null;
+    const days = [...byDay.entries()].filter(([key]) => key.startsWith(owner + ':')).map(([, entries]) => entries);
+    const dayScores = days.map(entries => entries.reduce((sum, item) => sum + moodRecordScore(item), 0) / entries.length);
+    const average = dayScores.length ? dayScores.reduce((sum, v) => sum + v, 0) / dayScores.length : null;
     return {
       owner,
-      days: entries.length,
+      days: days.length,
       score: average === null ? null : Math.round((average - 1) * 25)
     };
   });
