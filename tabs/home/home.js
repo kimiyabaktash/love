@@ -195,7 +195,10 @@ function Screen(props) {
                 stickerCells.length ? Dom.element("p", { className: "home-mood-stickers", "aria-hidden": "true", children: stickerCells.map(cell => Dom.element(StickerSheetCell, { sheet: moodSheet, cell, className: "is-mood-home" }, cell)) })
                   : emojis && Dom.element("p", { className: "home-mood-stickers", "aria-hidden": "true", children: emojis }),
                 Dom.element("p", { className: "home-mood-feelings", children: card.feelings.length ? card.feelings.map(labelText).join('، ') : tr('حال امروز ثبت شده', 'Checked in today') }),
-                card.count > 0 && Dom.element("p", { className: "home-mood-meta", children: tr('آخرین حس', 'Latest') + (timeLabelOf(card.latestAt) ? ' · ' + timeLabelOf(card.latestAt) : '') + (card.count > 1 ? ' · ' + card.count + tr(' ثبت امروز', ' check-ins today') : '') }),
+                card.count > 0 && Dom.element("p", { className: "home-mood-meta", children: [
+                  Dom.element("span", { className: "home-mood-meta-line", children: tr('آخرین حس', 'Latest') + (timeLabelOf(card.latestAt) ? ' ' + timeLabelOf(card.latestAt) : '') }),
+                  card.count > 1 && Dom.element("span", { className: "home-mood-meta-line", children: (language === 'fa' ? card.count.toLocaleString('fa-IR') : card.count) + tr(' ثبت امروز', ' check-ins today') })
+                ] }),
                 Dom.element("p", { className: "home-mood-energy", "aria-label": tr('انرژی ', 'Energy ') + card.energyLevel + tr(' از ۵', ' of 5'), children: [1, 2, 3, 4, 5].map(i => Dom.element("span", { className: "home-mood-energy-heart" + (card.energyLevel >= i ? " is-lit" : ""), "aria-hidden": "true", children: "♥" }, i)) }),
                 card.needs.length > 0 && Dom.element("p", { className: "home-mood-need", children: [Dom.element("span", { "aria-hidden": "true", children: "✦ " }), tr('امروز لازم دارد: ', 'Needs today: '), Dom.element("b", { children: card.needs.join('، ') })] })
               ] }) : Dom.element("p", { className: "home-mood-empty", children: tr('هنوز ثبت نکرده؛ منتظر همدلت هستیم ✨', 'Not saved yet; waiting for your other heart ✨') })
@@ -278,7 +281,8 @@ function Screen(props) {
       };
       const lantern = Dom.element(LanternCard, {
         card, sheet: sheetOf(card), profile, tr, language, nameOf,
-        onOpen: unreadIncomingCard ? openCard : undefined, compact: true
+        onOpen: unreadIncomingCard ? openCard : undefined, compact: true,
+        meta: nameOf(card.author) + ' · ' + relativeActivityTime(card.createdAt, language)
       });
       return Dom.element("section", {
         className: "home-lantern-card",
@@ -293,10 +297,6 @@ function Screen(props) {
               onClick: goToGifts,
               children: lantern
             }),
-          Dom.element("p", {
-            className: "home-lantern-meta",
-            children: [nameOf(card.author), " · ", relativeActivityTime(card.createdAt, language)]
-          }),
           justOpened && Dom.element("div", {
             className: "home-lantern-actions",
             children: [

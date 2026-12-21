@@ -171,3 +171,7 @@ html body .app-shell.home-view .home-mood-card .home-mood-open:focus-visible{out
 html body .app-shell.home-view .home-mood-card .home-mood-summary{margin:6px 0 0!important;text-align:center!important;color:#7A5570!important;font-size:13px!important;font-weight:700!important;line-height:1.9!important;overflow-wrap:anywhere!important}
 html body .app-shell.home-view .home-mood-card .home-mood-meta{margin:4px 0 0!important;color:#9D5A7A!important;font-size:12.5px!important;font-weight:800!important;line-height:1.8!important}
 html body .app-shell.home-view .home-mood-card .home-mood-stickers{font-size:84px!important;line-height:1.15!important}
+
+/* 1.1.0.60 — latest-feeling time and today's count on two tidy
+   lines inside each heart card; «امروز» no longer wraps alone. */
+html body .app-shell.home-view .home-mood-card .home-mood-meta-line{display:block!important;white-space:nowrap!important}

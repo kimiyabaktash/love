@@ -5,11 +5,15 @@ Kimia.define("components/LanternCard", (exports, get, session) => {
 // arrives sealed under the moon lantern; tapping opens it (sticker,
 // sentence, surprise/date) and the sender's lantern lights up.
 // Shared by home and the love-cards tab so both show the same states.
+// 1.1.0.60 — sender + date/time render INSIDE the card frame (meta
+// prop) in every state; on home it used to sit as a sibling under
+// the card with a negative margin and fell outside the frame
+// between cards (Kimiya's screenshot).
 const { LANTERN_CLOSED, LANTERN_LIT } = get("components/lantern-assets")
 const { default: StickerSheetCell } = get("components/StickerSheetCell")
 const { isCardSealed, isCardSeen, giftOptionText, cleanCardCaption } = get("lib/love-cards")
 
-function LanternCard({ card, sheet, profile, tr, language, nameOf, onOpen, compact = false }) {
+function LanternCard({ card, sheet, profile, tr, language, nameOf, onOpen, compact = false, meta = '' }) {
   if (!card) return null;
   const mine = card.author === profile;
   const sealed = isCardSealed(card, profile);
@@ -69,7 +73,8 @@ function LanternCard({ card, sheet, profile, tr, language, nameOf, onOpen, compa
         hint && Dom.element("small", { children: hint })
       ]
     }),
-    content
+    content,
+    meta && Dom.element("p", { className: "lantern-card-meta", children: meta })
   ];
   const className = "lantern-card" + (compact ? " is-compact" : "") +
     (seen ? " is-lit" : " is-sealed") + (mine ? " is-mine" : " is-theirs");

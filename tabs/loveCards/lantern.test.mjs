@@ -175,3 +175,17 @@ test('two subtabs like the calendar, cards default, create form apart, one home 
   assert.equal(cards.homeLanternCard(list, 'Kimia', null).id, 'seen-in', 'latest card shows even when seen')
   assert.equal(cards.homeLanternCard([], 'Kimia', null), null)
 })
+
+// 1.1.0.60 — Kimiya: «متن و تاریخ و ساعت رو درست کن از کادر خارج شده».
+test('sender and date render inside the lantern frame, mood meta wraps tidily', () => {
+  const card = read('core/components/LanternCard.js')
+  assert.ok(card.includes('lantern-card-meta'), 'meta element inside LanternCard body')
+  assert.ok(card.includes('meta &&'), 'meta renders in sealed, opened and lit states')
+  const home = read('tabs/home/home.js')
+  assert.ok(home.includes('meta: nameOf(card.author)'), 'home passes sender + time into the card')
+  assert.ok(!home.includes('home-lantern-meta'), 'no meta sibling outside the frame')
+  const homeCss = read('tabs/home/home-sticker.css')
+  assert.ok(!homeCss.includes('margin:-'), 'no negative margins pulling text out of the frame')
+  assert.ok(home.includes('home-mood-meta-line'), 'latest time and count on tidy lines')
+  assert.ok(home.includes("card.count.toLocaleString('fa-IR')"), 'count in Persian digits')
+})
