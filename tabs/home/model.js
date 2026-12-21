@@ -2,10 +2,6 @@ Kimia.define("tabs/home/model", (exports, get, session) => {
 "use strict";
 const { dailyHafezIndex, tehranDateKey } = get("poems")
 const { dedupeFalRecords, makeFalRecord } = get("tabs/home/fal-records")
-const { STICKERS, stickerById } = get("tabs/loveCards/sticker-manifest")
-const { availableKimiaArtSets, availableRaminArtSets, isPrivateStickerArtId, normalizeKimiaArtPreference, normalizeRaminArtPreference, resolveStickerCardArtId } = get("tabs/loveCards/sticker-card-art")
-const { READY_CARDS, customCardDef } = get("tabs/loveCards/love-cards")
-const { applyStickerText } = get("tabs/loveCards/sticker-text")
 const { Home, Smile, Images, Music2, Sparkles, CalendarDays, Wallet, Settings, BookHeart, Gift, Dices, SunMoon } = get("icons")
 const { normalizeMoods } = get("lib/state-normalize")
 function useModel(props) {
@@ -31,48 +27,6 @@ function useModel(props) {
     // Daily poem is derived only from the Tehran calendar date, never device-local storage.
     setQuoteIndex(dailyHafezIndex(new Date()));
   }, []);
-  const { vaultUrls, setVaultUrls } = props;
-  const [kimiaArtPreference, setKimiaArtPreference] = ViewState.state(() => {
-    try {
-      return normalizeKimiaArtPreference(JSON.parse(session.getItem('us-kimia-sticker-art-preference') || 'null'));
-    } catch {
-      return normalizeKimiaArtPreference(null);
-    }
-  });
-  const [raminArtPreference, setRaminArtPreference] = ViewState.state(() => {
-    try {
-      return normalizeRaminArtPreference(JSON.parse(session.getItem('us-ramin-sticker-art-preference') || 'null'));
-    } catch {
-      return normalizeRaminArtPreference(null);
-    }
-  });
-  const { vaultHashUrls, setVaultHashUrls } = props;
-  const { customStickers, setCustomStickers } = props;
-  const allStickers = ViewState.memo(() => {
-    var _data$customLoveCards;
-    return [...READY_CARDS, ...((_data$customLoveCards = data.customLoveCards) !== null && _data$customLoveCards !== void 0 ? _data$customLoveCards : []).map(customCardDef), ...STICKERS, ...customStickers.filter(c => !STICKERS.some(st => st.id === c.id) && !isPrivateStickerArtId(c.id))].map(st => applyStickerText(st, data.stickerTexts));
-  }, [customStickers, data.stickerTexts, data.customLoveCards]);
-  const stickerDef = id => {
-    var _allStickers$find;
-    const found = (_allStickers$find = allStickers.find(st => st.id === id)) !== null && _allStickers$find !== void 0 ? _allStickers$find : stickerById(id);
-    return found ? applyStickerText(found, data.stickerTexts) : undefined;
-  };
-  const kimiaArtSets = ViewState.memo(() => availableKimiaArtSets(Object.keys(vaultUrls)), [vaultUrls]);
-  const activeKimiaArtPreference = ViewState.memo(() => normalizeKimiaArtPreference(kimiaArtPreference, kimiaArtSets), [kimiaArtPreference, kimiaArtSets]);
-  const raminArtSets = ViewState.memo(() => availableRaminArtSets(Object.keys(vaultUrls)), [vaultUrls]);
-  const activeRaminArtPreference = ViewState.memo(() => normalizeRaminArtPreference(raminArtPreference, raminArtSets), [raminArtPreference, raminArtSets]);
-  const stickerArtIdFor = (st, sender = profile) => resolveStickerCardArtId(st, sender, Object.keys(vaultUrls), activeKimiaArtPreference, activeRaminArtPreference);
-  const stickerArtUrlFor = (st, sender = profile) => {
-    const artId = stickerArtIdFor(st, sender);
-    return artId ? vaultUrls[artId] : undefined;
-  };
-  const sendArtUrl = send => {
-    var _ref;
-    if (send.imageHash && vaultHashUrls[send.imageHash]) return vaultHashUrls[send.imageHash];
-    if (send.artId && vaultUrls[send.artId]) return vaultUrls[send.artId];
-    const st = stickerDef(send.stickerId);
-    return (_ref = st ? stickerArtUrlFor(st, send.author) : undefined) !== null && _ref !== void 0 ? _ref : vaultUrls[send.stickerId];
-  };
   const { workDayView, setWorkDayView } = props;
   // No per-second clock here: it was unused, yet re-rendered the whole
   // home screen every second and made scrolling jank.
@@ -158,8 +112,6 @@ function useModel(props) {
     isUnreadActivity,
     moodRecords,
     quoteIndex,
-    stickerDef,
-    sendArtUrl,
     setWorkDayView,
     nav,
     recentActivities,

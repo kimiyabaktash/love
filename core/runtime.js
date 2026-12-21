@@ -50,8 +50,7 @@ window.Kimia = (() => {
     "tabs/fun/fun.js"
   ],
   "loveCards": [
-    "tabs/loveCards/sticker-photo.js",
-    "tabs/loveCards/sticker-vault.js",
+    "tabs/loveCards/sticker-album.js",
     "tabs/loveCards/model.js",
     "tabs/loveCards/loveCards.js"
   ],

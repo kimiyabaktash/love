@@ -117,51 +117,6 @@ export function useWorkspace(section, setSection) {
   const [loveTab,setLoveTab] = ViewState.state('cards')
   const [workDayView,setWorkDayView] = ViewState.state('programs')
   const [openMailbox,setOpenMailbox] = ViewState.state(null)
-  const [vaultUrls,setVaultUrls] = ViewState.state({})
-  const [vaultHashUrls,setVaultHashUrls] = ViewState.state({})
-  const [customStickers,setCustomStickers] = ViewState.state([])
-  const vault=()=>Kimia.get('tabs/loveCards/sticker-vault')
-  function registerImage(item,includeLibrary=true){
-    const url=URL.createObjectURL(item.blob)
-    setVaultHashUrls(old=>old[item.hash]?(URL.revokeObjectURL(url),old):{...old,[item.hash]:url})
-    if(includeLibrary&&item.id){
-      const libraryUrl=URL.createObjectURL(item.blob)
-      setVaultUrls(old=>{if(old[item.id])URL.revokeObjectURL(old[item.id]);return {...old,[item.id]:libraryUrl}})
-      if(item.custom||item.id.startsWith('custom-'))setCustomStickers(old=>[...old.filter(x=>x.id!==item.id),
-        {id:item.id,owner:item.owner||profile,category:'romantic',emoji:'💗',labelFa:'تصویر من',labelEn:'My image',captionFa:'',captionEn:'',...item.custom}])
-    }
-  }
-  ViewState.watch(()=>{
-    let alive=true
-    void Promise.all([local.entries('sticker:id:'),local.entries('sticker:hash:')]).then(([library,hashes])=>{if(alive){for(const [,item] of library)registerImage(item);for(const [,item] of hashes)registerImage(item,false)}}).catch(()=>setStorageError('خواندن کتابخانه محلی استیکر ناموفق بود.'))
-    return()=>{alive=false}
-  },[])
-  async function handleVaultImport(files,kind){
-    if(lock.current)return
-    try{
-      const input=Array.from(files||[])
-      const items=kind==='pack'?(input[0]?await window.KimiaBackup.readStickers(input[0]):[]):input.map(blob=>({blob}))
-      let count=0
-      for(const entry of items){const item=await vault().prepareSticker(entry.blob,profile,entry);if(item){registerImage(item);count++}}
-      if(count)setSyncNotice(count+' تصویر در کتابخانه این دستگاه ذخیره شد.')
-    }catch{setSyncNotice('ورود تصاویر یا پک کامل نشد؛ موارد ذخیره‌شده باقی می‌مانند.')}
-  }
-  async function handleVaultDelete(id){
-    if(lock.current||!window.confirm('تصویر از کتابخانه این دستگاه حذف شود؟'))return
-    try{
-      await vault().forgetSticker(id)
-      setVaultUrls(old=>{const next={...old};if(next[id])URL.revokeObjectURL(next[id]);delete next[id];return next})
-      setCustomStickers(old=>old.filter(s=>s.id!==id))
-    }catch{setSyncNotice('حذف تصویر ناموفق بود.')}
-  }
-  async function handleVaultExport(){
-    try{
-      const items=await local.entries('sticker:id:')
-      const blob=await window.KimiaBackup.exportStickers(items.map(([,item])=>item))
-      download(blob,'private-stickers.zip')
-      setSyncNotice('فایل ZIP خصوصی استیکرها ساخته شد.')
-    }catch{setSyncNotice('ساخت فایل پشتیبان استیکر ناموفق بود.')}
-  }
   const [moodTab,setMoodTab] = ViewState.state('mine')
   const [periodCycles,writePeriodCycles] = ViewState.state(()=>{
     try{const value=JSON.parse(local.pref('private-period-cycles')||'[]');return Array.isArray(value)?value:[]}catch{return []}
@@ -346,7 +301,6 @@ export function useWorkspace(section, setSection) {
       if(!incoming&&!known&&upload&&!window.confirm('اولین نسخه رمزگذاری‌شده در این حساب ذخیره شود؟'))throw Error('ارسال لغو شد.')
       for(const image of remote.images){
         if(!await local.read('sticker:hash:'+image.hash))await local.write('sticker:hash:'+image.hash,image)
-        registerImage(image,false)
       }
       let head=remote.head
       const dirty=!drive.equal(next,incoming)
@@ -426,7 +380,7 @@ export function useWorkspace(section, setSection) {
   }
   async function exportData(){
     const data=latest.current
-    const privateStickers=await window.KimiaBackup.collectImages(local,data,vault().stickerHash)
+    const privateStickers=await window.KimiaBackup.collectImages(local,data,UsVault.digest)
     const careLog=local.pref('session:us-care-log-private')
     await exportEncrypted({format:'us-private-v2',device:local.deviceId(),pair,data,periodCycles,privateStickers,careLog,
       head:await local.read('cloud-head'),baseline:await local.read('drive-baseline')},'us-private')
@@ -465,7 +419,7 @@ export function useWorkspace(section, setSection) {
     lock.current=true;setSyncing(true)
     try{
       await local.backup(latest.current,incoming)
-      const images=parsed.images&&file.name.endsWith(".us")?parsed.images:await window.KimiaBackup.unpackImages(parsed.privateStickers,incoming,vault().stickerHash)
+      const images=parsed.images&&file.name.endsWith(".us")?parsed.images:await window.KimiaBackup.unpackImages(parsed.privateStickers,incoming,UsVault.digest)
       const next=drive.validate(normalizeState(restoreBackup(latest.current,incoming)))
       drive.preserveRecords(latest.current,next)
       drive.preserveRecords(incoming,next)
@@ -481,7 +435,6 @@ export function useWorkspace(section, setSection) {
       const recovery={data:latest.current,periodCycles,careLog:oldCare}
       await local.save(next,{images,recovery})
       latest.current=next;update(next);setNeedsSync(true)
-      for(const item of images)registerImage(item,Boolean(item.id))
       const have=new Set(periodCycles.map(x=>x.id))
       const restored=[...periodCycles,...cycles.filter(x=>!have.has(x.id))]
       if(restored.length>periodCycles.length){
@@ -509,7 +462,7 @@ export function useWorkspace(section, setSection) {
     periodCycles,setPeriodCycles,online,driveSession,googleReady,cacheStatus,lastSynced,syncing,driveStatus,driveError,
     loginGoogle,disconnect,exitDevice,introVideo,introGate,startIntroVideo,finishIntroVideo,replayVideo,finishReplayVideo,introAlbum,playAlbumVideo,uploadIntroVideo,removeIntroVideo,deleteAlbumVideo,videoNotice,syncWithDrive,storageError,needsSync,syncKind,autoUpload,setAutoUpload,nextUploadAt,clock,
     showSyncLog,setShowSyncLog,syncLogs,onboardingStep,registerPair,restoreData,exportData,exportPreSync,exportHourly,
-    handleVaultImport,handleVaultExport,handleVaultDelete,workDayView,setWorkDayView,openMailbox,setOpenMailbox,vaultUrls,vaultHashUrls,customStickers
+    workDayView,setWorkDayView,openMailbox,setOpenMailbox
   }
   const activity = Kimia.get('tabs/activity/model').useModel(props)
   const mood = Kimia.get('lib/state-normalize')

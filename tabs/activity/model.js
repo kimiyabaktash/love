@@ -3,7 +3,6 @@ Kimia.define("tabs/activity/model", (exports, get, session) => {
 
 exports.useModel = useModel;
 var _helpers = get("app/helpers");
-var _stickerManifest = get("tabs/loveCards/sticker-manifest");
 function useModel(props) {
   const {
     setSection,
@@ -65,13 +64,12 @@ function useModel(props) {
       unlockDate: item.unlockDate,
       unlockAt: item.unlockAt
     })), ...((_data$stickerSends = data.stickerSends) !== null && _data$stickerSends !== void 0 ? _data$stickerSends : []).map(item => {
-      var _stickerById$emoji, _stickerById;
       return {
         id: 'sticker:' + item.id,
         recordId: item.id,
         section: 'love',
         kind: item.gift ? 'gift' : 'sticker',
-        title: ((_stickerById$emoji = (_stickerById = _stickerManifest.stickerById(item.stickerId)) === null || _stickerById === void 0 ? void 0 : _stickerById.emoji) !== null && _stickerById$emoji !== void 0 ? _stickerById$emoji : '💗') + ' ' + item.caption,
+        title: (item.stickerDef?.emoji || '💗') + ' ' + item.caption,
         author: item.author,
         createdAt: item.createdAt,
         destination: tr('هدیه‌های عاشقانه', 'Love gifts'),

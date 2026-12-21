@@ -2,7 +2,8 @@ Kimia.define("tabs/home/screen", (exports, get, session) => {
 "use strict";
 const { HAFEZ_FALS } = get("poems")
 const { HAFEZ_ORNAMENTS } = get("ornaments")
-const { cardBackground } = get("tabs/loveCards/love-cards")
+const { default: StickerSheetCell } = get("components/StickerSheetCell")
+const { pickMoodSheet } = get("lib/sticker-sheets")
 const { Heart, Images, Check, BookHeart, ChevronLeft, Bell } = get("icons")
 const { default: SectionArt } = get("components/SectionArt")
 const { SkyHomeCard } = get("sky")
@@ -29,8 +30,6 @@ function Screen(props) {
     isUnreadActivity,
     moodRecords,
     quoteIndex,
-    stickerDef,
-    sendArtUrl,
     setWorkDayView,
     nav,
     recentActivities,
@@ -162,7 +161,9 @@ function Screen(props) {
         const labelText = label => language === 'fa' ? label : (MOOD_OPTIONS.find(m => m.label === label) || {}).en || label;
         const heartCard = owner => {
           const card = cards[owner];
+          const moodSheet = pickMoodSheet(data.stickerSheets, data.moodStickerChoices, owner);
           const emojis = card.labels.map(label => (MOOD_OPTIONS.find(m => m.label === label) || {}).emoji || '').filter(Boolean).join(' ');
+          const stickerCells = moodSheet ? card.labels.map(label => MOOD_OPTIONS.findIndex(m => m.label === label)).filter(i => i >= 0) : [];
           return Dom.element("article", {
             className: "home-mood-heart home-mood-heart-" + owner.toLowerCase() + (card.isToday ? "" : " is-waiting"),
             children: [
@@ -171,7 +172,8 @@ function Screen(props) {
                 Dom.element("strong", { children: nameOf(owner) + (owner === profile ? " · " + tr('من', 'me') : "") })
               ] }),
               card.isToday ? Dom.element(Dom.group, { children: [
-                emojis && Dom.element("p", { className: "home-mood-stickers", "aria-hidden": "true", children: emojis }),
+                stickerCells.length ? Dom.element("p", { className: "home-mood-stickers", "aria-hidden": "true", children: stickerCells.map(cell => Dom.element(StickerSheetCell, { sheet: moodSheet, cell, className: "is-mood-home" }, cell)) })
+                  : emojis && Dom.element("p", { className: "home-mood-stickers", "aria-hidden": "true", children: emojis }),
                 Dom.element("p", { className: "home-mood-feelings", children: card.feelings.length ? card.feelings.map(labelText).join('، ') : tr('حال امروز ثبت شده', 'Checked in today') }),
                 Dom.element("p", { className: "home-mood-energy", "aria-label": tr('انرژی ', 'Energy ') + card.energyLevel + tr(' از ۵', ' of 5'), children: [1, 2, 3, 4, 5].map(i => Dom.element("span", { className: "home-mood-energy-heart" + (card.energyLevel >= i ? " is-lit" : ""), "aria-hidden": "true", children: "♥" }, i)) }),
                 card.needs.length > 0 && Dom.element("p", { className: "home-mood-need", children: [Dom.element("span", { "aria-hidden": "true", children: "✦ " }), tr('امروز لازم دارد: ', 'Needs today: '), Dom.element("b", { children: card.needs.join('، ') })] })
@@ -234,29 +236,19 @@ function Screen(props) {
               })
             })]
           }, author);
-          const st = stickerDef(send.stickerId);
-          const artUrl = sendArtUrl(send);
+          const sendSheet = (data.stickerSheets || []).find(sheet => sheet.id === send.sheetId);
           return Dom.element("figure", {
             className: 'home-sticker-person home-sticker-figure author-' + (isKimia ? 'kimia' : 'ramin'),
-            style: send.background ? {
-              background: cardBackground(send.background).css
-            } : undefined,
-            children: [artUrl ? Dom.element("img", {
-              className: "home-sticker-img",
-              src: artUrl,
-              alt: st ? language === 'fa' ? st.labelFa : st.labelEn : tr('استیکر عاشقانه', 'Love sticker'),
-              loading: "lazy",
-              decoding: "async"
+            children: [sendSheet && Number.isInteger(send.cell) ? Dom.element(StickerSheetCell, {
+              sheet: sendSheet, cell: send.cell, className: "is-card",
+              label: tr('استیکر عاشقانه', 'Love sticker')
             }) : Dom.element("span", {
               className: "home-sticker-emoji",
               "aria-hidden": "true",
-              children: (_st$emoji = st === null || st === void 0 ? void 0 : st.emoji) !== null && _st$emoji !== void 0 ? _st$emoji : '💗'
+              children: send.stickerDef?.emoji || '💗'
             }), Dom.element("figcaption", {
               className: "home-sticker-caption",
               children: send.caption
-            }), !artUrl && Dom.element("small", {
-              className: "home-sticker-missing",
-              children: send.imageHash ? tr('در حال رسیدن عکس استیکر…', 'The sticker photo is on its way…') : tr('عکس این استیکر روی این گوشی نیست.', 'This sticker’s photo is not on this phone.')
             }), Dom.element("small", {
               className: "home-sticker-meta",
               children: [Dom.element("b", {

@@ -5,6 +5,7 @@ const { migrateFalLetters } = get("tabs/home/fal-records")
 const { energyLabelOfLevel, energyLevelOfLabel } = get("tabs/mood/mood-unified")
 const { DEFAULT_CARE_IDEAS } = get("tabs/calendar/care-support")
 const { normalizeMoodOptions } = get("tabs/mood/mood-options")
+const { normalizeStickerSheets, normalizeMoodStickerChoices } = get("lib/sticker-sheets")
 
 // Legacy / synced / restored records can contain almost any shape (numbers as
 // strings, null entries, objects where text belongs, epoch numbers instead of
@@ -392,6 +393,9 @@ function normalizeState(value, fallbackWheel = []) {
     imageHash: /^[a-f0-9]{64}$/.test(safeText(x.imageHash)) ? safeText(x.imageHash) : undefined,
     imageMime: /^image\/[a-z0-9.+-]+$/.test(safeText(x.imageMime)) ? safeText(x.imageMime) : undefined,
     imageSize: safeNumber(x.imageSize) > 0 ? Math.round(safeNumber(x.imageSize)) : undefined,
+    // 1.1.0.46 card sent from a shared sticker sheet: set + cell.
+    sheetId: safeText(x.sheetId) || undefined,
+    cell: Number.isInteger(x.cell) && x.cell >= 0 && x.cell < 18 ? x.cell : undefined,
     stickerDef: isRec(x.stickerDef) && safeText(x.stickerDef.id) ? {
       id: safeText(x.stickerDef.id),
       owner: x.stickerDef.owner === 'Kimia' || x.stickerDef.owner === 'Ramin' || x.stickerDef.owner === 'both' ? x.stickerDef.owner : 'both',
@@ -702,6 +706,9 @@ function normalizeState(value, fallbackWheel = []) {
     }
     out.quizResponses = quiz;
   } else delete out.quizResponses;
+  // 1.1.0.46 shared sticker album + each partner's mood outfit choice.
+  out.stickerSheets = normalizeStickerSheets(raw.stickerSheets);
+  out.moodStickerChoices = normalizeMoodStickerChoices(raw.moodStickerChoices);
   out.syncMeta = normalizeSyncMeta(raw.syncMeta);
   out.lastSyncedAt = safeInstant(raw.lastSyncedAt) || undefined;
   return out;

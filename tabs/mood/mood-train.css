@@ -230,3 +230,13 @@ html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-we
 html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-week-summary-person.is-kimia{background:#FCE7F3!important;border:1.5px solid #F9A8D4!important;color:#9D174D!important}
 html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-week-summary-person.is-ramin{background:#E0F2FE!important;border:1.5px solid #7DD3FC!important;color:#075985!important}
 html:root:root body .app-shell.app-shell section.mood-train.mood-train :is(.train-history-menu-button,.train-history-select input):focus-visible{outline:3px solid #F59E0B;outline-offset:2px}
+
+/* 1.1.0.46 outfit chips in the feelings station (existing palette) */
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-outfit-chips{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 2px}
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-outfit-chip{font:inherit;font-size:12.5px;font-weight:900;line-height:1.6;min-height:40px;padding:7px 14px;border-radius:999px;cursor:pointer;color:#7F1D4D;background:rgba(255,255,255,.9);border:1.5px solid #F3B8D4}
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-outfit-chip.is-active{color:#fff;border-color:transparent;background:linear-gradient(120deg,#F472B6,#DB2777)}
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .mood-form-ramin .train-outfit-chip{color:#075985;border-color:#7DD3FC}
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .mood-form-ramin .train-outfit-chip.is-active{color:#fff;background:linear-gradient(120deg,#38BDF8,#0284C7)}
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-outfit-hint{margin:8px 0 2px;font-size:12.5px;font-weight:800;line-height:1.9;color:#7F1D4D}
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-outfit-go{font:inherit;font-size:12.5px;font-weight:900;min-height:40px;padding:7px 14px;border-radius:999px;cursor:pointer;color:#fff;border:0;background:linear-gradient(120deg,#F472B6,#DB2777)}
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-ticket-stickers{display:flex;flex-wrap:wrap;gap:6px;letter-spacing:0}

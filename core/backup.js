@@ -94,30 +94,6 @@ window.KimiaBackup=(()=>{
       return 'data:'+mime+';base64,'+binary64(data)
     })
   }
-  async function exportStickers(items){
-    const files=new Map(),stickers=[]
-    for(const item of items){
-      if(!item?.id||!item.blob)continue
-      const name='stickers/'+item.id+'.'+extension(item.mime)
-      if(!safeName(name)||files.has(name))throw Error('شناسه تصویر نامعتبر')
-      files.set(name,new Uint8Array(await item.blob.arrayBuffer()))
-      stickers.push({id:item.id,file:name,owner:item.owner,category:item.category,labelFa:item.labelFa,labelEn:item.labelEn,captionFa:item.captionFa,captionEn:item.captionEn,emoji:item.emoji})
-    }
-    files.set('manifest.json',enc.encode(JSON.stringify({format:'infinite-love-private-stickers',version:1,stickers})))
-    return zip(files)
-  }
-  async function readStickers(file){
-    if(file.size>40*1024*1024)throw Error('پک بیش از حد بزرگ است.')
-    const files=await unzip(file),manifest=files.has('manifest.json')?JSON.parse(dec.decode(files.get('manifest.json'))):null
-    if(manifest&&(manifest.format!=='infinite-love-private-stickers'||!Array.isArray(manifest.stickers)))throw Error('ساختار پک نامعتبر است.')
-    const entries=manifest?manifest.stickers:[...files.keys()].filter(x=>/\.(png|jpe?g|gif|webp)$/i.test(x)&&!x.startsWith('__MACOSX/')).map(file=>({file}))
-    if(!entries.length||entries.length>500)throw Error('تعداد تصاویر پک نامعتبر است.')
-    return entries.map(item=>{
-      const data=files.get(item.file),mime=MIME[item.file?.split('.').pop()?.toLowerCase()]
-      if(!data||!mime||!mime.startsWith('image/')||data.length>8*1024*1024||item.id!==undefined&&(!/^[A-Za-z0-9_-]{1,150}$/.test(item.id)))throw Error('تصویر پک نامعتبر است.')
-      return {...item,blob:new File([data],item.file.split('/').pop(),{type:mime})}
-    })
-  }
   async function collectImages(local,state,hashBlob){
     const library=await local.entries('sticker:id:')
     const hashes=new Set(library.map(([,item])=>item.hash))
@@ -153,5 +129,5 @@ window.KimiaBackup=(()=>{
     }
     return result
   }
-  return {collectImages,unpackImages,zip,unzip,create,read,exportStickers,readStickers}
+  return {collectImages,unpackImages,zip,unzip,create,read}
 })()

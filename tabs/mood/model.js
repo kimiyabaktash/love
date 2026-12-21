@@ -8,6 +8,7 @@ const { formatMoodDate, moodLabelsOf, MOOD_OPTIONS, normalizeMoods } = get("lib/
 const { energyLabelOfLevel, hasUnifiedFields, mergeUnifiedFields, unifiedFieldsFromCareLog, unifiedFieldsFromRecord } = get("tabs/mood/mood-unified")
 const { normalizeMoodOptions, addMoodOption, renameMoodOption, deleteMoodOption, syncOptionSelection, cleanOptionText } = get("tabs/mood/mood-options")
 const { dayBetween, localDateKey, addDateDays, dayNumber } = get("app/helpers")
+const { moodSheetsOf, pickMoodSheet } = get("lib/sticker-sheets")
 function useModel(props) {
   var _data$careShare, _periodStats$latest;
   const {
@@ -16,9 +17,26 @@ function useModel(props) {
     periodCycles,
     data,
     language,
-    setData
+    setData,
+    setSection,
+    setLoveTab
   } = props;
   const moodRecords = ViewState.memo(() => normalizeMoods(data.moods), [data.moods]);
+  // 1.1.0.46 mood stickers: each partner's chosen outfit from the
+  // shared album; the choice is a shared record so both phones show
+  // the same set. No set yet -> views keep the emoji.
+  const sheetOf = owner => pickMoodSheet(data.stickerSheets, data.moodStickerChoices, owner);
+  const ownMoodSheets = moodSheetsOf(data.stickerSheets, profile);
+  const chooseMoodSheet = sheetId => {
+    const now = new Date().toISOString();
+    setData(old => ({
+      ...old,
+      moodStickerChoices: [
+        ...(old.moodStickerChoices || []).filter(c => c.id !== profile),
+        { id: profile, sheetId, createdAt: now, updatedAt: now }
+      ]
+    }));
+  };
   const [moodLabels, setMoodLabels] = ViewState.state({
     Kimia: [],
     Ramin: []
@@ -531,6 +549,11 @@ function useModel(props) {
     tr,
     profile,
     language,
+    sheetOf,
+    ownMoodSheets,
+    chooseMoodSheet,
+    setSection,
+    setLoveTab,
     moodRecords,
     moodLabels,
     setMoodLabels,

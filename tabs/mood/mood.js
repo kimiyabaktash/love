@@ -9,6 +9,7 @@ const { sharedSkySentence, weekConstellation, groupMoodHistory } = get("tabs/moo
 const { ENERGY_LEVELS, NEED_OPTIONS, energyLabelOfLevel, unifiedFieldsFromRecord } = get("tabs/mood/mood-unified")
 const { useModel } = get("tabs/mood/model")
 const { default: SectionArt } = get("components/SectionArt")
+const { default: StickerSheetCell } = get("components/StickerSheetCell")
 
 // 1.1.0.34/35 — light dawn section with the watercolor mood header
 // (Kimiya: no train/city header), calendar-style subtabs
@@ -17,7 +18,7 @@ const { default: SectionArt } = get("components/SectionArt")
 // save semantics live unchanged in tabs/mood/model.js.
 function Screen(props) {
   const {
-    tr, profile, language, moodRecords, moodLabels, setMoodLabels,
+    tr, profile, language, sheetOf, ownMoodSheets, chooseMoodSheet, setSection, setLoveTab, moodRecords, moodLabels, setMoodLabels,
     moodNotes, setMoodNotes, moodEnergy, setMoodEnergy, moodNeeds,
     setMoodNeeds, moodHelps, setMoodHelps, moodWish, setMoodWish,
     moodCareFeelings, setMoodCareFeelings, setMoodFormDirty,
@@ -193,6 +194,8 @@ function Screen(props) {
     const card = cards[owner];
     const feelings = card.labels.length ? card.labels.map(labelText).join('، ') : card.fields.careFeelings.join('، ');
     const emojis = card.labels.map(label => (MOOD_OPTIONS.find(m => m.label === label) || {}).emoji || '💗').join(' ');
+    const ticketSheet = sheetOf(owner);
+    const ticketCells = ticketSheet ? card.labels.map(label => MOOD_OPTIONS.findIndex(m => m.label === label)).filter(i => i >= 0) : [];
     const needs = [...card.fields.needs, card.fields.wish].filter(Boolean);
     const done = !!(card.today && card.today.needDoneAt);
     return Dom.element("article", {
@@ -208,7 +211,8 @@ function Screen(props) {
         }),
         card.isToday ? Dom.element(Dom.group, {
           children: [
-            emojis && Dom.element("p", { className: "train-ticket-stickers", "aria-hidden": "true", children: emojis }),
+            ticketCells.length ? Dom.element("p", { className: "train-ticket-stickers", "aria-hidden": "true", children: ticketCells.map(cell => Dom.element(StickerSheetCell, { sheet: ticketSheet, cell, className: "is-mood-ticket" }, cell)) })
+              : emojis && Dom.element("p", { className: "train-ticket-stickers", "aria-hidden": "true", children: emojis }),
             Dom.element("p", { className: "train-ticket-feelings", children: feelings || tr('حال امروز ثبت شده', 'Checked in today') }),
             card.fields.energyLevel ? Dom.element("p", {
               className: "train-ticket-energy",
@@ -307,6 +311,26 @@ function Screen(props) {
     children: [
       Dom.element("b", { className: "train-question", children: tr('الان چه حسی داری؟', 'How do you feel right now?') }),
       Dom.element("p", { className: "train-hint", children: tr('یک یا چند حس را با هم انتخاب کن؛ با زدن دوباره حذف می‌شود.', 'Choose one or more feelings together; tap again to remove.') }),
+      ownMoodSheets.length ? Dom.element("div", {
+        className: "train-outfit-chips", role: "group",
+        "aria-label": tr('لباس استیکرهای من', 'My sticker outfit'),
+        children: ownMoodSheets.map(sheet => Dom.element("button", {
+          type: "button", "aria-pressed": sheetOf(profile) && sheetOf(profile).id === sheet.id,
+          className: "train-outfit-chip" + (sheetOf(profile) && sheetOf(profile).id === sheet.id ? " is-active" : ""),
+          onClick: () => chooseMoodSheet(sheet.id),
+          children: sheet.name
+        }, sheet.id))
+      }) : Dom.element("p", {
+        className: "train-outfit-hint",
+        children: [
+          tr('ست حس‌هات رو در آلبوم استیکر بزار تا حس‌ها با چهره خودت بشن 🌸 ', 'Add your feelings set in the sticker album so feelings wear your own face 🌸 '),
+          Dom.element("button", {
+            type: "button", className: "train-outfit-go",
+            onClick: () => { setLoveTab('vault'); setSection('love'); },
+            children: tr('آلبوم استیکرها', 'Sticker album')
+          })
+        ]
+      }),
       (selectedLabels.length > 0 || moodCareFeelings.length > 0) && Dom.element("div", {
         className: "care-selected-chips mood-selected-chips train-selected-chips",
         "aria-label": tr('حس‌های انتخاب‌شده', 'Selected feelings'),
@@ -317,7 +341,9 @@ function Screen(props) {
               type: "button", className: "care-selected-chip",
               "aria-label": tr('حذف ', 'Remove ') + label,
               onClick: () => { setMoodFormDirty(true); setMoodLabels(old => ({ ...old, [profile]: (old[profile] || []).filter(item => item !== label) })); },
-              children: [(option || {}).emoji, " ", labelText(label), Dom.element(X, { size: 13 })]
+              children: [sheetOf(profile) && MOOD_OPTIONS.findIndex(m => m.label === label) >= 0
+                ? Dom.element(StickerSheetCell, { sheet: sheetOf(profile), cell: MOOD_OPTIONS.findIndex(m => m.label === label), className: "is-mood-chip" })
+                : (option || {}).emoji, " ", labelText(label), Dom.element(X, { size: 13 })]
             }, label);
           }),
           ...moodCareFeelings.map(f => Dom.element("button", {
@@ -340,7 +366,9 @@ function Screen(props) {
             },
             title: language === 'fa' ? m.label : m.en,
             children: [
-              Dom.element("span", { className: "mood-sticker", children: m.emoji }),
+              sheetOf(profile)
+                ? Dom.element(StickerSheetCell, { sheet: sheetOf(profile), cell: moodIndex, className: "is-mood-tile" })
+                : Dom.element("span", { className: "mood-sticker", children: m.emoji }),
               Dom.element("small", { children: language === 'fa' ? m.label : m.en }),
               selected && Dom.element("span", { className: "mood-selected-check", "aria-hidden": "true", children: "✓" })
             ]
@@ -553,6 +581,7 @@ function Screen(props) {
     const feelingChips = [
       ...moodLabelsOf(m).map(label => ({
         icon: (MOOD_OPTIONS.find(o => o.label === label) || {}).emoji || '💗',
+        cell: MOOD_OPTIONS.findIndex(o => o.label === label),
         text: labelText(label)
       })),
       ...fields.careFeelings.filter(f => !moodLabelsOf(m).includes(f)).map(f => ({ icon: '🌸', text: f }))
@@ -594,7 +623,9 @@ function Screen(props) {
           children: feelingChips.map((chip, i) => Dom.element("span", {
             className: "train-history-feeling-chip",
             children: [
-              Dom.element("span", { className: "train-history-feeling-icon", "aria-hidden": "true", children: chip.icon }),
+              sheetOf(m.owner) && chip.cell >= 0
+                ? Dom.element(StickerSheetCell, { sheet: sheetOf(m.owner), cell: chip.cell, className: "is-mood-chip" })
+                : Dom.element("span", { className: "train-history-feeling-icon", "aria-hidden": "true", children: chip.icon }),
               Dom.element("span", { children: chip.text })
             ]
           }, i))

@@ -1,0 +1,71 @@
+/* 1.1.0.46 shared sticker album. Pink = Kimia, sky blue = Ramin,
+   matching the existing love-cards palette; no tab colors change. */
+html body .app-shell .sticker-album{display:grid;gap:12px}
+html body .app-shell .sticker-album-head{display:grid;gap:2px;color:#571233}
+html body .app-shell .sticker-album-head strong{font-size:15px;line-height:1.8}
+html body .app-shell .sticker-album-head span{font-size:12.5px;font-weight:700;line-height:1.9;color:#8A4A6B}
+html body .app-shell .sheet-add-button{
+  display:grid;place-items:center;min-height:52px;padding:10px 16px;border-radius:18px;cursor:pointer;
+  font-size:14px;font-weight:900;line-height:1.7;color:#fff;text-align:center;
+  background:linear-gradient(120deg,#F472B6,#DB2777);box-shadow:0 8px 18px rgba(219,39,119,.24)}
+html body .app-shell .sheet-add-button input{display:none}
+html body .app-shell .sheet-add-button.is-busy{opacity:.6;pointer-events:none}
+html body .app-shell .sheet-pending{display:grid;gap:10px;padding:12px;border-radius:18px;
+  background:linear-gradient(140deg,#FFF7FB,#F5F0FF 55%,#EFF9FF);border:1.5px solid rgba(219,39,119,.3)}
+html body .app-shell .sheet-pending-hint{margin:0;font-size:12.5px;font-weight:800;line-height:1.9;color:#7F1D4D}
+html body .app-shell .sheet-pending-row{display:flex;gap:10px;align-items:flex-start}
+html body .app-shell .sheet-meta-form{display:grid;gap:7px;flex:1;min-width:0}
+html body .app-shell .sheet-choice-row{display:flex;gap:7px;flex-wrap:wrap}
+html body .app-shell .sheet-choice{
+  font:inherit;font-size:12.5px;font-weight:900;line-height:1.6;min-height:40px;padding:7px 14px;
+  border-radius:999px;cursor:pointer;color:#7F1D4D;background:rgba(255,255,255,.92);border:1.5px solid #F3B8D4}
+html body .app-shell .sheet-choice.is-active{color:#fff;border-color:transparent;background:linear-gradient(120deg,#F472B6,#DB2777)}
+html body .app-shell .sheet-meta-form input{
+  font:inherit;font-size:14px;line-height:1.8;color:#3B1230;width:100%;box-sizing:border-box;
+  padding:9px 12px;border-radius:14px;background:rgba(255,255,255,.94);border:1.5px solid #F3B8D4}
+html body .app-shell .sheet-form-actions{display:flex;gap:8px;flex-wrap:wrap}
+html body .app-shell .sheet-save,.sheet-cancel{
+  font:inherit;font-size:13px;font-weight:900;line-height:1.6;min-height:44px;padding:9px 18px;
+  border-radius:999px;cursor:pointer}
+html body .app-shell .sheet-save{color:#fff;border:0;background:linear-gradient(120deg,#F472B6,#DB2777)}
+html body .app-shell .sheet-save:disabled{opacity:.45;cursor:not-allowed}
+html body .app-shell .sheet-cancel{color:#7F1D4D;background:rgba(255,255,255,.9);border:1.5px solid #F3B8D4}
+html body .app-shell .sheet-save-all{flex:1}
+html body .app-shell .sheet-notice{margin:0;font-size:12.5px;font-weight:800;line-height:1.9;color:#9D174D}
+html body .app-shell .sheet-empty{margin:0;padding:14px;border-radius:18px;text-align:center;
+  font-size:13px;font-weight:700;line-height:2;color:#8A4A6B;
+  background:linear-gradient(140deg,#FFF7FB,#EFF9FF);border:1.5px dashed rgba(219,39,119,.35)}
+html body .app-shell .sheet-group{display:grid;gap:9px}
+html body .app-shell .sheet-group h5{margin:2px 0 0;font-size:13.5px;line-height:1.8;color:#9D174D}
+html body .app-shell .sheet-group-ramin h5{color:#0369A1}
+html body .app-shell .sheet-card{border-radius:18px;padding:10px;
+  background:linear-gradient(140deg,#FFF7FB,#FFF0F7);border:1.5px solid #F3B8D4}
+html body .app-shell .sheet-card-ramin{background:linear-gradient(140deg,#F7FCFF,#EFF9FF);border-color:#7DD3FC}
+html body .app-shell .sheet-card-head{display:flex;align-items:center;gap:6px}
+html body .app-shell .sheet-card-main{
+  font:inherit;flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-align:start;
+  background:none;border:0;cursor:pointer;padding:2px;color:#571233}
+html body .app-shell .sheet-card-ramin .sheet-card-main{color:#0C3A54}
+html body .app-shell .sheet-card-title{display:grid;flex:1;min-width:0}
+html body .app-shell .sheet-card-title strong{font-size:14px;line-height:1.7;overflow-wrap:anywhere}
+html body .app-shell .sheet-card-title small{font-size:11.5px;font-weight:700;line-height:1.7;opacity:.75}
+html body .app-shell .sheet-card-chevron{font-size:15px;opacity:.7}
+html body .app-shell .sheet-edit-panel{display:grid;gap:9px;margin-top:10px}
+html body .app-shell .sheet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+html body .app-shell .sheet-grid-cell{
+  font:inherit;padding:0;border:2px solid transparent;border-radius:16px;cursor:pointer;background:#fff;line-height:0}
+html body .app-shell .sheet-grid-cell.is-picked{border-color:#DB2777;box-shadow:0 6px 14px rgba(219,39,119,.25)}
+html body .app-shell .sheet-card-ramin .sheet-grid-cell.is-picked{border-color:#0284C7;box-shadow:0 6px 14px rgba(2,132,199,.25)}
+html body .app-shell .sheet-send-row{display:flex;gap:8px;align-items:center;margin-top:10px}
+html body .app-shell .sheet-send-row input{
+  font:inherit;font-size:13.5px;line-height:1.8;color:#3B1230;flex:1;min-width:0;box-sizing:border-box;
+  padding:9px 12px;border-radius:14px;background:rgba(255,255,255,.94);border:1.5px solid #F3B8D4}
+html[data-theme="dark"] body .app-shell .sticker-album-head{color:#FCE7F3}
+html[data-theme="dark"] body .app-shell .sticker-album-head span{color:#F9A8D4}
+html[data-theme="dark"] body .app-shell .sheet-pending{background:linear-gradient(140deg,#4A1735,#33224D 55%,#123A52)}
+html[data-theme="dark"] body .app-shell .sheet-pending-hint{color:#FCE7F3}
+html[data-theme="dark"] body .app-shell .sheet-card{background:linear-gradient(140deg,#4A1735,#5B1F42);border-color:rgba(244,114,182,.45)}
+html[data-theme="dark"] body .app-shell .sheet-card-ramin{background:linear-gradient(140deg,#123A52,#0C3A54);border-color:rgba(56,189,248,.5)}
+html[data-theme="dark"] body .app-shell .sheet-card-main{color:#FCE7F3}
+html[data-theme="dark"] body .app-shell .sheet-card-ramin .sheet-card-main{color:#E0F2FE}
+html[data-theme="dark"] body .app-shell .sheet-empty{background:linear-gradient(140deg,#4A1735,#123A52);color:#FCE7F3}

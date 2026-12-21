@@ -6,7 +6,7 @@ import { runInNewContext } from 'node:vm'
 const read = path => readFileSync(new URL('../../' + path, import.meta.url), 'utf8')
 const modules = { poems: { HAFEZ_FALS: [] } }
 const Kimia = { define(key, init) { init(modules[key] = {}, id => modules[id]) } }
-for (const file of ['core/lib/presence', 'core/lib/sync-merge', 'tabs/calendar/care-support', 'tabs/mood/mood-unified', 'tabs/mood/mood-options', 'tabs/mood/sky-model', 'tabs/home/fal-records', 'tabs/memories/album-covers', 'core/lib/state-normalize', 'tabs/home/home-mood'])
+for (const file of ['core/lib/presence', 'core/lib/sync-merge', 'tabs/calendar/care-support', 'tabs/mood/mood-unified', 'tabs/mood/mood-options', 'tabs/mood/sky-model', 'tabs/home/fal-records', 'tabs/memories/album-covers', 'core/lib/sticker-sheets', 'core/lib/state-normalize', 'tabs/home/home-mood'])
   runInNewContext(read(file + '.js'), { Kimia, URL, crypto })
 const { sharedSkySentence, weekConstellation, groupMoodHistory } = modules['tabs/mood/sky-model']
 const { homeMoodCards } = modules['tabs/home/home-mood']

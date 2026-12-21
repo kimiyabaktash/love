@@ -1,0 +1,93 @@
+Kimia.define("lib/sticker-sheets", (exports, get, session) => {
+"use strict";
+
+// 1.1.0.46 — shared sticker album (Kimiya: like the memories album, no
+// private vault, no pack import per phone). One sheet image (3 columns ×
+// 6 rows = 18 stickers) is stored once in the shared couple state, the
+// same way memory photos are (data URL in the encrypted synced state);
+// every sticker is just a CSS crop of its cell. Pure helpers only.
+
+const SHEET_COLS = 3;
+const SHEET_ROWS = 6;
+const SHEET_CELLS = SHEET_COLS * SHEET_ROWS;
+const isRec = v => !!v && typeof v === 'object' && !Array.isArray(v);
+const text = (v, max) => typeof v === 'string' ? v.slice(0, max) : '';
+const instant = v => {
+  const d = new Date(v);
+  return typeof v === 'string' && Number.isFinite(d.getTime()) ? d.toISOString() : '';
+};
+// Only inline images the backup/sync layer already understands; anything
+// else (remote URLs, scripts) is dropped so a record can never point the
+// couple's album at an outside file.
+const sheetImage = v => typeof v === 'string' && /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(v) && v.length <= 2400000 ? v : '';
+
+const normalizeStickerSheet = (x, i) => {
+  if (!isRec(x)) return null;
+  const image = sheetImage(x.image);
+  if (!image) return null;
+  return {
+    id: text(x.id, 120) || 'recovered-sheet-' + i,
+    owner: x.owner === 'Ramin' ? 'Ramin' : 'Kimia',
+    kind: x.kind === 'romantic' ? 'romantic' : 'mood',
+    name: text(x.name, 60).trim() || 'ست استیکر',
+    image,
+    createdAt: instant(x.createdAt),
+    updatedAt: instant(x.updatedAt) || undefined
+  };
+};
+const normalizeStickerSheets = value => {
+  const seen = new Set();
+  return (Array.isArray(value) ? value : [])
+    .map(normalizeStickerSheet)
+    .filter(sheet => sheet && !seen.has(sheet.id) && seen.add(sheet.id));
+};
+
+// Each partner's chosen mood outfit, one record per person so the
+// generic record merge keeps both choices.
+const normalizeMoodStickerChoices = value => (Array.isArray(value) ? value : [])
+  .filter(isRec)
+  .filter(x => x.id === 'Kimia' || x.id === 'Ramin')
+  .map(x => ({
+    id: x.id,
+    sheetId: text(x.sheetId, 120) || undefined,
+    createdAt: instant(x.createdAt),
+    updatedAt: instant(x.updatedAt) || undefined
+  }));
+
+const moodSheetsOf = (sheets, owner) => (sheets || []).filter(s => s.owner === owner && s.kind === 'mood');
+// The chosen outfit when it still exists, otherwise the first mood set
+// the partner added; null means "no set yet" and callers keep the emoji.
+const pickMoodSheet = (sheets, choices, owner) => {
+  const own = moodSheetsOf(sheets, owner);
+  if (!own.length) return null;
+  const chosenId = (choices || []).find(c => c.id === owner)?.sheetId;
+  return own.find(s => s.id === chosenId) || own[0];
+};
+
+// Sheet cells are left-to-right, row by row, in exactly the app's
+// 18-feeling order (MOOD_OPTIONS), so feeling i is cell i.
+const cellOfFeeling = index => Number.isInteger(index) && index >= 0 && index < SHEET_CELLS ? index : -1;
+const cellPosition = cell => {
+  const safe = Math.min(SHEET_CELLS - 1, Math.max(0, Math.round(Number(cell) || 0)));
+  const col = safe % SHEET_COLS, row = Math.floor(safe / SHEET_COLS);
+  return {
+    col, row,
+    backgroundSize: (SHEET_COLS * 100) + '% ' + (SHEET_ROWS * 100) + '%',
+    backgroundPosition: (col / (SHEET_COLS - 1) * 100) + '% ' + (row / (SHEET_ROWS - 1) * 100) + '%'
+  };
+};
+
+// Smart defaults for the one-page add flow: the uploader's own sets,
+// mood kind, and a ready name, so most sheets need only a glance.
+const defaultSheetMeta = (index, profile, existingCount = 0) => ({
+  owner: profile === 'Ramin' ? 'Ramin' : 'Kimia',
+  kind: 'mood',
+  name: 'ست تازه ' + (existingCount + index + 1).toLocaleString('fa-IR')
+});
+
+Object.assign(exports, {
+  SHEET_COLS, SHEET_ROWS, SHEET_CELLS,
+  normalizeStickerSheets, normalizeMoodStickerChoices,
+  moodSheetsOf, pickMoodSheet, cellOfFeeling, cellPosition, defaultSheetMeta
+})
+})

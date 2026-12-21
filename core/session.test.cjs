@@ -22,7 +22,7 @@ test('preview records flow between feature actions and the activity feed', async
   context.Kimia.define('poems',out=>Object.assign(out,poems))
   context.navigator={onLine:false}
   const props = {
-    setSyncNotice(){},vaultUrls:{},vaultHashUrls:{},customStickers:[],workDayView:'programs',profile:'Kimia', language:'fa', tr:fa=>fa, periodCycles:[],
+    setSyncNotice(){},workDayView:'programs',profile:'Kimia', language:'fa', tr:fa=>fa, periodCycles:[],
     data:context.Kimia.get('app/helpers').initial, driveKey:'', driveUrl:'',
     calendarTab:'events', moodTab:'mine', loveTab:'cards', sharedTab:'letters',
     setData:write=>{props.data=write(props.data)}, setSection:id=>{props.section=id}
@@ -44,7 +44,8 @@ test('preview records flow between feature actions and the activity feed', async
   m=open('fun');m().setQuizCustomText('رنگ؟');m().setQuizCustomOptions(['گل','آبی','سبز','زرد']);m().saveQuizQuestion();assert.equal(props.data.quizCustomQuestions.length,1)
   m=open('letters');const cost={title:'هزینه',amount:9,currency:'CAD',sourceType:'shopping',sourceId:'s'}
   m().transferExpense(cost);m().transferExpense(cost);assert.equal(props.data.accountExpenses.length,1)
-  m=open('loveCards');const st=m().allStickers[0];await m().sendSticker(st.id,'سلام');assert.equal(props.data.stickerSends[0].caption,'سلام')
+  props.data={...props.data,stickerSheets:[{id:'sheet1',owner:'Kimia',kind:'romantic',name:'صورتی',image:'data:image/jpeg;base64,aGk=',createdAt:new Date().toISOString()}]}
+  m=open('loveCards');const cards=m();cards.setPickedCell(0);cards.setStickerCaption('سلام');m().sendSheetCard();assert.equal(props.data.stickerSends[0].caption,'سلام');assert.equal(props.data.stickerSends[0].sheetId,'sheet1')
   m=open('activity');assert(m().allActivities.length>=4)
 })
 
@@ -78,13 +79,13 @@ test('view state retains values and releases subscriptions on change and disposa
   assert.deepEqual(events,['start 0','refresh','stop 0','start 1','stop 1'])
 })
 
-test('mailboxes, tasks, balances and sticker photos keep independent records',async()=>{
+test('mailboxes, tasks and balances keep independent records',async()=>{
   const ctx=vm.createContext({})
   ctx.window=ctx
   const run=file=>vm.runInContext(readFileSync(join(__dirname,'..',file+'.js'),'utf8'),ctx)
   for(const path of ['core/runtime','core/components/icons','core/lib/overflow-menu-position',
     'core/components/OverflowMenu','tabs/calendar/daily-tasks','tabs/letters/letters-filter',
-    'tabs/money/shared-budgets','tabs/loveCards/sticker-photo','core/lib/presence']) run(path)
+    'tabs/money/shared-budgets','core/lib/presence']) run(path)
   const {get}=ctx.Kimia
   const {tasksForDate}=get('tabs/calendar/daily-tasks')
   const tasks=[{id:1,date:'2026-12-16',done:false},{id:2,date:'2026-12-16',done:true}]
@@ -96,11 +97,6 @@ test('mailboxes, tasks, balances and sticker photos keep independent records',as
   const entries=[{kind:'deposit',amount:120,currency:'CAD'},{kind:'expense',amount:20,currency:'CAD'},
     {kind:'saving',amount:10,currency:'CAD'},{kind:'deposit',amount:40,currency:'USD'}]
   assert.equal(fundSummaries(entries).find(f=>f.currency==='CAD').balance,90)
-  const {missingStickerImageHashes}=get('tabs/loveCards/sticker-photo')
-  const hash='a'.repeat(64)
-  const sends=[{imageHash:hash},{imageHash:hash},{imageHash:'invalid'}]
-  assert.deepEqual(Array.from(missingStickerImageHashes(sends,new Set())),[hash])
-  assert.equal(missingStickerImageHashes(sends,new Set([hash])).length,0)
   const {mergePresence}=get('lib/presence')
   assert.equal(mergePresence({Kimia:'2026-12-15'},{Kimia:'2026-12-17'}).Kimia,'2026-12-17')
 })
