@@ -6,9 +6,10 @@ import { runInNewContext } from 'node:vm'
 const read = path => readFileSync(new URL('../../' + path, import.meta.url), 'utf8')
 const modules = { poems: { HAFEZ_FALS: [] } }
 const Kimia = { define(key, init) { init(modules[key] = {}, id => modules[id]) } }
-for (const file of ['core/lib/presence', 'core/lib/sync-merge', 'tabs/calendar/care-support', 'tabs/mood/mood-unified', 'tabs/mood/mood-options', 'tabs/mood/sky-model', 'tabs/home/fal-records', 'tabs/memories/album-covers', 'core/lib/state-normalize'])
+for (const file of ['core/lib/presence', 'core/lib/sync-merge', 'tabs/calendar/care-support', 'tabs/mood/mood-unified', 'tabs/mood/mood-options', 'tabs/mood/sky-model', 'tabs/home/fal-records', 'tabs/memories/album-covers', 'core/lib/state-normalize', 'tabs/home/home-mood'])
   runInNewContext(read(file + '.js'), { Kimia, URL, crypto })
 const { sharedSkySentence, weekConstellation } = modules['tabs/mood/sky-model']
+const { homeMoodCards } = modules['tabs/home/home-mood']
 const { normalizeState, moodRecordScore } = modules['lib/state-normalize']
 const { mergeStates } = modules['lib/sync-merge']
 const { normalizeMoodOptions, addMoodOption, renameMoodOption, deleteMoodOption, syncOptionSelection } = modules['tabs/mood/mood-options']
@@ -24,6 +25,31 @@ test('shared train sentence follows both partners feelings', () => {
   assert.equal(sharedSkySentence(['خوبم'], []).key, 'waiting')
   assert.equal(sharedSkySentence([], []).key, 'empty')
   assert.ok(sharedSkySentence(['ذوق دارم'], ['ذوق دارم']).en.length > 0)
+})
+
+test('home mood card: both saved, one saved, none, and shareMood privacy', () => {
+  const todayKey = '2026-12-21'
+  const at = hour => new Date(2026, 11, 21, hour).toISOString()
+  const kimia = { owner: 'Kimia', labels: ['دلتنگِ آغوشتم'], energyLevel: 4, needs: ['بغلم کن از دور'], createdAt: at(10) }
+  const ramin = { owner: 'Ramin', labels: ['خوبم'], energyLevel: 3, needs: ['باهام حرف بزن'], createdAt: at(11) }
+  const both = homeMoodCards({ records: [kimia, ramin], profile: 'Kimia', careShare: { shareMood: true }, privateLog: null, todayKey })
+  assert.equal(both.Kimia.isToday, true); assert.equal(both.Kimia.energyLevel, 4)
+  assert.deepEqual([...both.Kimia.needs], ['بغلم کن از دور']); assert.equal(both.Ramin.isToday, true)
+  const one = homeMoodCards({ records: [ramin], profile: 'Kimia', careShare: null, privateLog: null, todayKey })
+  assert.equal(one.Kimia.isToday, false); assert.equal(one.Ramin.isToday, true)
+  const none = homeMoodCards({ records: [], profile: 'Ramin', careShare: null, privateLog: null, todayKey })
+  assert.equal(none.Kimia.isToday, false); assert.equal(none.Ramin.isToday, false)
+  // Privacy: shareMood off -> Ramin sees Kimiya's feeling label only; her
+  // energy/needs stay in the unpublished care log and never reach home.
+  const privateRecord = { owner: 'Kimia', labels: ['دلتنگِ آغوشتم'], createdAt: at(10) }
+  const log = { date: todayKey, feelings: [], energy: 'خوب', helps: [], needs: ['بغلم کن از دور'], wish: '' }
+  const raminView = homeMoodCards({ records: [privateRecord], profile: 'Ramin', careShare: { shareMood: false, log }, privateLog: null, todayKey })
+  assert.equal(raminView.Kimia.isToday, true)
+  assert.equal(raminView.Kimia.energyLevel, 0); assert.deepEqual([...raminView.Kimia.needs], [])
+  const sharedView = homeMoodCards({ records: [privateRecord], profile: 'Ramin', careShare: { shareMood: true, log }, privateLog: null, todayKey })
+  assert.equal(sharedView.Kimia.energyLevel, 4); assert.deepEqual([...sharedView.Kimia.needs], ['بغلم کن از دور'])
+  const ownView = homeMoodCards({ records: [privateRecord], profile: 'Kimia', careShare: { shareMood: false }, privateLog: log, todayKey })
+  assert.equal(ownView.Kimia.energyLevel, 4); assert.deepEqual([...ownView.Kimia.needs], ['بغلم کن از دور'])
 })
 
 test('week constellation picks the best day and survives empty data', () => {
