@@ -9,8 +9,10 @@ Kimia.define("tabs/loveCards/model", (exports, get, session) => {
 // on the partner's home as the watercolor lantern; opening it stamps
 // seenAt and syncs back so the sender's lantern lights up.
 // 1.1.0.54 — gift options have no emoji icons and romantic texts
-// (lib/love-cards); creating a gift sits behind its own closed-by-
-// default button, separate from the «فانوس‌های ما» list.
+// (lib/love-cards).
+// 1.1.0.59 — two subtabs like the calendar: «کارت عشق ما» (cards,
+// default) and «ساختن هدیه تازه» (create form only); sending a
+// gift returns to the cards subtab so the new card is seen there.
 const { markCardSeen, GIFT_DEFAULTS, giftOptionText, stripGiftIcons } = get("lib/love-cards")
 
 function useModel(props) {
@@ -23,7 +25,6 @@ function useModel(props) {
   const [hiddenSurprise, setHiddenSurprise] = ViewState.state(false);
   const [giftEditMode, setGiftEditMode] = ViewState.state(false);
   const [giftForm, setGiftForm] = ViewState.state(null);
-  const [createOpen, setCreateOpen] = ViewState.state(false);
 
   // Romantic sets first (they are made for cards), then feeling sets.
   const cardSheets = [...sheets].sort((a, b) =>
@@ -106,9 +107,9 @@ function useModel(props) {
       createdAt: new Date().toISOString()
     };
     setData(old => ({ ...old, stickerSends: [send, ...(old.stickerSends || [])] }));
-    setPickedCell(null); setStickerCaption(''); setGiftStickerId(null); setHiddenSurprise(false); setCreateOpen(false);
+    setPickedCell(null); setStickerCaption(''); setGiftStickerId(null); setHiddenSurprise(false);
     setSyncNotice(tr('فانوس دلتنگی ثبت شد؛ برای رسیدن به گوشی ' + (profile === 'Kimia' ? 'رامین' : 'کیمیا') + ' همگام‌سازی کن', 'Lantern card saved; sync to deliver it'));
-    setSection('home');
+    setLoveTab('cards');
   };
   const openCard = id => {
     setData(old => {
@@ -127,8 +128,7 @@ function useModel(props) {
     giftStickerId, setGiftStickerId, giftChoice,
     hiddenSurprise, setHiddenSurprise,
     giftEditMode, setGiftEditMode, giftForm, setGiftForm,
-    giftOptionsList, saveGiftOption, deleteGiftOption, restoreGiftDefaults,
-    createOpen, setCreateOpen
+    giftOptionsList, saveGiftOption, deleteGiftOption, restoreGiftDefaults
   };
 }
 

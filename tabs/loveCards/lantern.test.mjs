@@ -146,16 +146,23 @@ test('old saved gift cards show romantic text without heart/camera icons', () =>
   assert.equal(cards.giftOptionText({ id: 'custom', labelFa: 'هدیه من 🎁', captionFa: 'متن خودم 💗' }, 'fa').caption, 'متن خودم')
 })
 
-test('creation behind its own closed button, lantern list separate, one home card', () => {
+test('two subtabs like the calendar, cards default, create form apart, one home card', () => {
   const screen = read('tabs/loveCards/loveCards.js')
   assert.ok(screen.includes('ساختن هدیه تازه'))
+  assert.ok(screen.includes('کارت عشق ما'))
   assert.ok(screen.includes('فانوس‌های ما'))
-  assert.ok(screen.includes('love-create-toggle'))
+  assert.ok(screen.includes('love-subtabs'), 'side-by-side subtab bar')
+  assert.ok(screen.includes("setLoveTab('cards')"), 'cards subtab')
+  assert.ok(screen.includes("setLoveTab('create')"), 'create subtab where stickers sat')
+  assert.ok(screen.includes("loveTab === 'create' ? 'create' : 'cards'"),
+    'cards is the default subtab')
+  assert.ok(!screen.includes('love-create-toggle'), 'no create button in two places')
+  assert.ok(!screen.includes('بستن فرم ساخت هدیه'), 'no close-form button; subtabs switch')
   assert.ok(screen.includes('love-lantern-list-section'))
   assert.ok(!screen.includes('st.emoji'), 'gift chips show no emoji')
   const model = read('tabs/loveCards/model.js')
-  assert.ok(model.includes('useState.state(false)') || model.includes('ViewState.state(false)'))
-  assert.ok(model.includes('createOpen'))
+  assert.ok(!model.includes('createOpen'), 'form lives in its subtab, not behind a toggle')
+  assert.ok(model.includes("setLoveTab('cards')"), 'sending returns to the cards subtab')
   const home = read('tabs/home/home.js')
   assert.ok(home.includes('homeLanternCard'), 'home picks a single lantern')
   assert.ok(home.includes('home-lantern-empty-card'), 'gentle empty home card')

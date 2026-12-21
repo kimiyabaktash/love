@@ -14,6 +14,13 @@ Kimia.define("tabs/loveCards/screen", (exports, get, session) => {
 // تازه بیاد»: the «ساختن هدیه تازه» button now sits at the top of
 // the tab where the «استیکرها» subtab was — one place only, the old
 // inner create toggle is gone; «فانوس‌های ما» stays separate below.
+// 1.1.0.59 — Kimiya: «تب هدیه مثل این بخش باشه ساخت هدیه بره جای
+// استیکر و هدیه و کارتها توی همین بخش بمونه مثل تقویم». Love Gifts
+// now has two side-by-side subtabs like the calendar: «کارت عشق ما»
+// (the lanterns/cards list, default) and «ساختن هدیه تازه» exactly
+// where the old «استیکرها» subtab sat, holding only the create
+// form. No stickers subtab, no create button in two places, and
+// sending a gift returns to the cards subtab.
 const { Trash2, Pencil } = get("icons")
 const { default: OverflowMenu } = get("components/OverflowMenu")
 const { default: SectionArt } = get("components/SectionArt")
@@ -32,8 +39,7 @@ function Screen(props) {
     giftStickerId, setGiftStickerId,
     hiddenSurprise, setHiddenSurprise,
     giftEditMode, setGiftEditMode, giftForm, setGiftForm,
-    giftOptionsList, saveGiftOption, deleteGiftOption, restoreGiftDefaults,
-    createOpen, setCreateOpen
+    giftOptionsList, saveGiftOption, deleteGiftOption, restoreGiftDefaults
   } = useModel(props);
   const nameOf = owner => owner === 'Kimia'
     ? (globalThis.Couple?.woman ?? tr('کیمیا', 'Kimia'))
@@ -164,18 +170,15 @@ function Screen(props) {
     ]
   });
 
-  // 1.1.0.54 — creating a gift and the lanterns themselves are two
-  // separate sections (Kimiya: «خیلی بهم ریخته اس»): the form sits
-  // behind its own «ساختن هدیه تازه» button, closed by default, and
-  // «فانوس‌های ما» below shows only the cards.
-  const cardsPanel = Dom.element("div", {
+  const activeTab = loveTab === 'create' ? 'create' : 'cards';
+  const createPanel = Dom.element("div", {
     className: "love-cards-panel",
     children: [
       Dom.element("section", {
         className: "love-create-section",
         "aria-label": tr('ساختن هدیه تازه', 'Create a new gift'),
         children: [
-          createOpen && Dom.element("div", {
+          Dom.element("div", {
             className: "love-create-panel",
             children: [
       Dom.element(Dom.group, {
@@ -268,7 +271,13 @@ function Screen(props) {
             ]
           })
         ]
-      }),
+      })
+    ]
+  });
+
+  const lanternPanel = Dom.element("div", {
+    className: "love-cards-panel",
+    children: [
       Dom.element("section", {
         className: "love-lantern-list-section",
         "aria-label": tr('فانوس‌های ما', 'Our lanterns'),
@@ -310,7 +319,7 @@ function Screen(props) {
       })
             : Dom.element("p", {
               className: "love-lantern-empty",
-              children: tr('هنوز فانوسی میان ما روشن نشده؛ اولین هدیه را با دکمه‌ی بالا بساز تا دل همدلت روشن شود.', 'No lantern has lit between you yet; create the first gift with the button above.')
+              children: tr('هنوز فانوسی میان ما روشن نشده؛ اولین هدیه را در زیرتب «ساختن هدیه تازه» بساز تا دل همدلت روشن شود.', 'No lantern has lit between you yet; create the first gift in the Create a new gift subtab.')
             })
         ]
       })
@@ -327,16 +336,28 @@ function Screen(props) {
         children: Dom.element("h4", { children: tr('هدیه‌های عاشقانه', 'Love Gifts') })
       }),
       Dom.element(SectionArt, { kind: "gifts" }),
-      Dom.element("button", {
-        type: "button",
-        className: "love-create-toggle love-create-top" + (createOpen ? " is-open" : ""),
-        "aria-expanded": createOpen,
-        onClick: () => setCreateOpen(v => !v),
-        children: createOpen
-          ? tr('بستن فرم ساخت هدیه', 'Close the gift form')
-          : tr('ساختن هدیه تازه', 'Create a new gift')
+      Dom.element("div", {
+        className: "love-subtabs",
+        role: "tablist",
+        "aria-label": tr('انتخاب بخش هدیه‌ها', 'Choose a gifts section'),
+        children: [
+          Dom.element("button", {
+            type: "button", role: "tab",
+            "aria-selected": activeTab === 'cards',
+            className: activeTab === 'cards' ? 'active' : '',
+            onClick: () => setLoveTab('cards'),
+            children: tr('کارت عشق ما', 'Our love card')
+          }),
+          Dom.element("button", {
+            type: "button", role: "tab",
+            "aria-selected": activeTab === 'create',
+            className: activeTab === 'create' ? 'active' : '',
+            onClick: () => setLoveTab('create'),
+            children: tr('ساختن هدیه تازه', 'Create a new gift')
+          })
+        ]
       }),
-      cardsPanel
+      activeTab === 'create' ? createPanel : lanternPanel
     ]
   });
 }

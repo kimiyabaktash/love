@@ -169,9 +169,9 @@ test('sets live only in settings behind one closed-by-default add button', () =>
   assert.ok(!love.includes('vault'), 'no stickers subtab in Love Gifts')
   assert.ok(love.includes('groupSheetsByOwner(cardSheets)'),
     'love-card sticker choice stays, grouped by owner')
-  assert.equal((love.match(/love-create-toggle/g) || []).length, 1,
-    'create-gift button in one place only, where the stickers subtab was')
-  assert.ok(love.includes('love-create-top'), 'create-gift button sits at the top of Love Gifts')
+  assert.ok(!love.includes('love-create-toggle'),
+    'no create-gift toggle button; creation is its own subtab (1.1.0.59)')
+  assert.ok(love.includes('love-subtabs'), 'two subtabs at the top of Love Gifts')
   const runtime = read('core/runtime.js')
   assert.ok(!runtime.includes('sticker-album.js'), 'album module no longer loaded')
 })
