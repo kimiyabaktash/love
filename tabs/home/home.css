@@ -140,3 +140,12 @@ html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-save:act
   html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-save{transition:none!important}
   html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-save:active{transform:none}
 }
+
+/* 1.1.0.34 — home entry to «قطار دلتنگی ما» (form lives in mood tab) */
+.home-train-card{margin:14px 0;padding:16px;border-radius:24px;background:radial-gradient(ellipse 70% 60% at 90% 0%,rgba(255,158,199,.5),transparent 70%),linear-gradient(140deg,#FFE3D3,#FFD9E8 55%,#D6EBFF);border:1.5px solid #F5B8D4;color:#4A2054;box-shadow:0 14px 32px rgba(190,90,150,.25)}
+.home-train-head{display:flex;align-items:center;gap:12px}
+.home-train-icon{display:grid;place-items:center;width:52px;height:52px;flex:none;border-radius:50%;background:#fff;font-size:27px;box-shadow:0 8px 20px rgba(219,39,119,.25)}
+.home-train-head h3{margin:0;font-size:19px;color:#8F1457}
+.home-train-head p{margin:4px 0 0;color:#6B3A5E;line-height:1.9;font-size:14px}
+.home-train-open{margin-top:13px;width:100%;min-height:52px;border:0;border-radius:99px;background:linear-gradient(120deg,#F472B6,#DB2777);color:#fff;font:inherit;font-weight:900;font-size:16px;cursor:pointer;box-shadow:0 10px 24px rgba(219,39,119,.42)}
+.home-train-open:focus-visible{outline:3px solid #F59E0B;outline-offset:2px}

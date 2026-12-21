@@ -26,14 +26,14 @@ function useModel(props) {
     Kimia: '',
     Ramin: ''
   });
-  const [stickerPanelOpen, setStickerPanelOpen] = ViewState.state(true);
   const [moodEnergy, setMoodEnergy] = ViewState.state(0);
   const [moodNeeds, setMoodNeeds] = ViewState.state([]);
   const [moodHelps, setMoodHelps] = ViewState.state([]);
   const [moodWish, setMoodWish] = ViewState.state('');
   const [moodCareFeelings, setMoodCareFeelings] = ViewState.state([]);
   const [moodFormDirty, setMoodFormDirty] = ViewState.state(false);
-  const [moodHistoryOpen, setMoodHistoryOpen] = ViewState.state(false);
+  const [moodTab, setMoodTab] = ViewState.state(() => { try { return JSON.parse(session.getItem('jump') || '{}').kind === 'mood-checkin' ? 'checkin' : 'today'; } catch { return 'today'; } });
+  const [station, setStation] = ViewState.state(0);
   const [moodSavedNotice, setMoodSavedNotice] = ViewState.state('');
   const [relationshipView, setRelationshipView] = ViewState.state('day');
   const [selectedMoodIds, setSelectedMoodIds] = ViewState.state([]);
@@ -59,8 +59,6 @@ function useModel(props) {
   const [careNotice, setCareNotice] = ViewState.state('');
   const [supportDraft, setSupportDraft] = ViewState.state('');
   const [meteorNotice, setMeteorNotice] = ViewState.state('');
-  const [nightDraft, setNightDraft] = ViewState.state('');
-  const [nightNotice, setNightNotice] = ViewState.state('');
   const [supportNotice, setSupportNotice] = ViewState.state('');
   const sortedPeriodCycles = [...periodCycles].sort((a, b) => {
     var _a$startDate, _b$startDate;
@@ -193,7 +191,7 @@ function useModel(props) {
       ref.day = careToday;
       ref.key = '';
       setMoodFormDirty(false);
-      setStickerPanelOpen(true);
+      setStation(0);
       setMoodSavedNotice('');
     }
     const today = todayMoodOf(profile);
@@ -299,7 +297,8 @@ function useModel(props) {
     }
     moodFormRef.current.key = '';
     setMoodFormDirty(false);
-    setStickerPanelOpen(false);
+    setStation(0);
+    setMoodTab('today');
     setSelectedMoodIds([]);
     setMoodSavedNotice(owner);
     setCareNotice(isKimia && !(careShare !== null && careShare !== void 0 && careShare.shareMood) ? tr(("حال امروزت ثبت شد 💗 انرژی و نیاز امروزت فقط روی گوشی خودت می‌ماند و برای "+(globalThis.Couple?.man??'مرد')+" نمایش داده نمی‌شود 🌸"), ("Saved 💗 Your energy and needs stay only on your phone and are not shown to "+(globalThis.Couple?.man??'Man')+" 🌸")) : tr('حال امروزت ثبت شد و برای ' + (owner === 'Kimia' ? (globalThis.Couple?.man??'مرد') : (globalThis.Couple?.woman??'زن')) + ' هم دیده می‌شود 💗', 'Saved and visible to ' + (owner === 'Kimia' ? 'Ramin' : 'Kimia') + ' too 💗'));
@@ -318,7 +317,7 @@ function useModel(props) {
     setMoodHelps([]);
     setMoodWish('');
     setMoodCareFeelings([]);
-    setStickerPanelOpen(true);
+    setStation(0);
     setMoodSavedNotice('');
     // Dirty until the next save/day/profile so hydration does not refill
     // the just-cleared form from today's saved record.
@@ -441,14 +440,14 @@ function useModel(props) {
       })]
     });
   };
-  // ---- 1.1.0.32 «آسمان حال ما» actions ----
+  // ---- شهاب قلبی و تیک انجام نیاز ----
   const partner = profile === 'Kimia' ? 'Ramin' : 'Kimia';
   const moodMeteors = Array.isArray(data.moodMeteors) ? data.moodMeteors : [];
   const receivedMeteors = moodMeteors.filter(m => m.to === profile).slice().sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
   const sendMeteor = () => {
     const meteor = { id: crypto.randomUUID(), from: profile, to: partner, createdAt: new Date().toISOString() };
     setData(old => ({ ...old, moodMeteors: [meteor, ...(Array.isArray(old.moodMeteors) ? old.moodMeteors : [])].slice(0, 20) }));
-    setMeteorNotice(tr('شهاب قلبی‌ات به آسمان ' + (partner === 'Kimia' ? (globalThis.Couple?.woman??'زن') : (globalThis.Couple?.man??'مرد')) + ' فرستاده شد 💗', 'Your heart meteor is on its way 💗'));
+    setMeteorNotice(tr('شهاب قلبی‌ات برای ' + (partner === 'Kimia' ? (globalThis.Couple?.woman??'زن') : (globalThis.Couple?.man??'مرد')) + ' فرستاده شد 💗', 'Your heart meteor is on its way 💗'));
   };
   // Only the partner can mark today's need done; the owner sees the state.
   const markNeedDone = recordId => {
@@ -456,28 +455,6 @@ function useModel(props) {
     if (!target || target.owner === profile || target.needDoneAt) return;
     const now = new Date().toISOString();
     setData(current => ({ ...current, moods: current.moods.map(m => m.id === recordId ? { ...m, needDoneAt: now, needDoneBy: profile } : m) }));
-  };
-  const moodNightAnswers = Array.isArray(data.moodNightAnswers) ? data.moodNightAnswers : [];
-  const nightAnswerOf = owner => moodNightAnswers.find(a => a.date === careToday && a.owner === owner);
-  const nightDraftRef = ViewState.ref({ key: '' });
-  ViewState.watch(() => {
-    const key = profile + ':' + careToday;
-    if (nightDraftRef.current.key === key) return;
-    nightDraftRef.current.key = key;
-    setNightDraft((nightAnswerOf(profile) || {}).text || '');
-    setNightNotice('');
-  }, [profile, careToday]);
-  const saveNightAnswer = () => {
-    const text = nightDraft.trim().slice(0, 500);
-    if (!text) return;
-    const now = new Date().toISOString();
-    const existing = nightAnswerOf(profile);
-    const answer = existing ? { ...existing, text, updatedAt: now } : { id: crypto.randomUUID(), date: careToday, owner: profile, text, createdAt: now, updatedAt: now };
-    setData(old => {
-      const list = Array.isArray(old.moodNightAnswers) ? old.moodNightAnswers : [];
-      return { ...old, moodNightAnswers: existing ? list.map(a => a.id === existing.id ? answer : a) : [answer, ...list] };
-    });
-    setNightNotice(tr('پاسخت زیر آسمان امشب ثبت شد ✨', 'Your answer is saved under tonight’s sky ✨'));
   };
   const deleteMood = id => {
     const target = data.moods.find(item => item.id === id);
@@ -518,8 +495,6 @@ function useModel(props) {
     setMoodLabels,
     moodNotes,
     setMoodNotes,
-    stickerPanelOpen,
-    setStickerPanelOpen,
     moodEnergy,
     setMoodEnergy,
     moodNeeds,
@@ -531,8 +506,10 @@ function useModel(props) {
     moodCareFeelings,
     setMoodCareFeelings,
     setMoodFormDirty,
-    moodHistoryOpen,
-    setMoodHistoryOpen,
+    moodTab,
+    setMoodTab,
+    station,
+    setStation,
     moodSavedNotice,
     relationshipView,
     setRelationshipView,
@@ -557,11 +534,6 @@ function useModel(props) {
     sendMeteor,
     meteorNotice,
     markNeedDone,
-    nightAnswerOf,
-    nightDraft,
-    setNightDraft,
-    saveNightAnswer,
-    nightNotice,
     deleteMood,
     deleteSelectedMoods,
     deleteOwnMoodHistory

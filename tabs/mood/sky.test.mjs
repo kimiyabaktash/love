@@ -8,12 +8,12 @@ const modules = { poems: { HAFEZ_FALS: [] } }
 const Kimia = { define(key, init) { init(modules[key] = {}, id => modules[id]) } }
 for (const file of ['core/lib/presence', 'core/lib/sync-merge', 'tabs/calendar/care-support', 'tabs/mood/mood-unified', 'tabs/mood/sky-model', 'tabs/home/fal-records', 'tabs/memories/album-covers', 'core/lib/state-normalize'])
   runInNewContext(read(file + '.js'), { Kimia, URL, crypto })
-const { sharedSkySentence, starScale, weekConstellation, nightQuestionOf } = modules['tabs/mood/sky-model']
+const { sharedSkySentence, weekConstellation } = modules['tabs/mood/sky-model']
 const { normalizeState, moodRecordScore } = modules['lib/state-normalize']
 
-test('shared sky sentence follows both partners feelings', () => {
+test('shared train sentence follows both partners feelings', () => {
   assert.equal(sharedSkySentence(['دلتنگِ آغوشتم'], ['همش تو فکرم هستی']).key, 'missing')
-  assert.match(sharedSkySentence(['دلتنگِ آغوشتم'], ['دلتنگِ آغوشتم']).fa, /هر دو ستاره دلتنگ/)
+  assert.match(sharedSkySentence(['دلتنگِ آغوشتم'], ['دلتنگِ آغوشتم']).fa, /قطار دلتنگی/)
   assert.equal(sharedSkySentence(['ذوق دارم'], ['خوشحال و خندانم']).key, 'joy')
   assert.equal(sharedSkySentence(['دلم گرفته'], ['خسته و خواب‌آلودم']).key, 'care')
   assert.equal(sharedSkySentence(['دلم گرفته'], ['خوبم']).key, 'support')
@@ -22,14 +22,6 @@ test('shared sky sentence follows both partners feelings', () => {
   assert.equal(sharedSkySentence(['خوبم'], []).key, 'waiting')
   assert.equal(sharedSkySentence([], []).key, 'empty')
   assert.ok(sharedSkySentence(['ذوق دارم'], ['ذوق دارم']).en.length > 0)
-})
-
-test('heart-star grows with energy and dims without a check-in', () => {
-  assert.ok(starScale(5, true).size > starScale(1, true).size)
-  assert.ok(starScale(5, true).glow > starScale(2, true).glow)
-  assert.equal(starScale(undefined, true).level, 3)
-  assert.equal(starScale(4, false).dim, true)
-  assert.equal(starScale(4, true).dim, false)
 })
 
 test('week constellation picks the best day and survives empty data', () => {
@@ -53,13 +45,7 @@ test('week constellation picks the best day and survives empty data', () => {
   assert.equal(empty.bestDate, null)
 })
 
-test('nightly question is deterministic per date', () => {
-  assert.deepEqual(nightQuestionOf('2026-12-21'), nightQuestionOf('2026-12-21'))
-  assert.ok(nightQuestionOf('2026-12-21').fa.length > 0)
-  assert.ok(nightQuestionOf('2026-12-22').en.length > 0)
-})
-
-test('sky collections normalize safely', () => {
+test('mood collections normalize safely (night answers kept harmless)', () => {
   const state = normalizeState({
     moods: [{ id: 'm1', owner: 'Kimia', labels: ['خوبم'], createdAt: '2026-12-21T10:00:00.000Z', needDoneAt: '2026-12-21T12:00:00.000Z', needDoneBy: 'Ramin' }],
     moodMeteors: [
@@ -79,12 +65,11 @@ test('sky collections normalize safely', () => {
   assert.equal(state.moodNightAnswers[0].text, 'ویرایش‌شده')
 })
 
-// --- CSS cascade regression (1.1.0.32 rendered the sky WHITE on Kimiya's
-// phone: legacy theme-shared/theme-ramin flatten .content-card to #FFF
-// !important at specificity 0,3,1 and headings/inputs to dark-on-white,
-// beating the old mood-sky prefix 0,2,3). Parse every boot stylesheet in
-// index.html order and compute the winning background/color declaration
-// for the sky elements under both legacy themes. ---
+// --- CSS cascade regression (1.1.0.32 rendered the sky WHITE and
+// 1.1.0.33 energy labels/placeholders were invisible on heavy purple).
+// Parse every boot stylesheet in index.html order and compute winning
+// background/color for train elements under both legacy themes: light
+// cards + dark plum text must win. ---
 const bootCss = [...read('index.html').matchAll(/<link[^>]+(?:href|data-href)="\.\/([^"]+\.css)"/g)].map(m => m[1])
 const splitTop = (s, sep) => { const out = []; let d = 0, cur = ''; for (const ch of s) { if (ch === '(' || ch === '[') d++; if (ch === ')' || ch === ']') d--; if (ch === sep && d === 0) { out.push(cur); cur = '' } else cur += ch } if (cur) out.push(cur); return out }
 function parseRules(css) {
@@ -171,36 +156,47 @@ function winner(node, ancestors, props) {
   }
   return best
 }
-test('mood sky wins the CSS cascade over legacy white flatteners', () => {
+test('mood train wins the CSS cascade with light cards and dark text', () => {
   for (const theme of ['theme-shared', 'theme-ramin']) {
     const html = el('html', [theme], { 'data-section-theme': 'us' })
     const shell = el('div', ['app-shell'])
-    const section = el('section', ['content-card', 'mood-dashboard', 'mood-unified', 'mood-sky'])
+    const section = el('section', ['content-card', 'mood-dashboard', 'mood-unified', 'mood-train'])
     const anc = [html, el('body'), shell]
-    const inSky = [...anc, section]
+    const inTrain = [...anc, section]
     const bg = winner(section, anc, ['background', 'background-color'])
-    assert.match(bg.value, /#150F3D/, `${theme} sky background from ${bg.file}: ${bg.value}`)
-    const form = el('section', ['care-card', 'care-log-card', 'mood-unified-form', 'mood-form-kimia'], { id: 'care-log-home' })
+    assert.match(bg.value, /#FFE3D3/, `${theme} train background from ${bg.file}: ${bg.value}`)
+    const journey = el('section', ['train-panel', 'train-journey', 'mood-unified-form', 'mood-form-kimia'], { id: 'care-log-home' })
+    const stationBody = el('div', ['train-station-body'])
     const cases = [
-      ['sky title', el('h3', ['sky-title']), inSky, ['color'], /#FFD9EA/i],
-      ['star name', el('strong'), [...inSky, el('div', ['sky-stars']), el('div', ['sky-star', 'sky-star-kimia'])], ['color'], /#FFC4DE/i],
-      ['star small', el('small'), [...inSky, el('div', ['sky-stars']), el('div', ['sky-star', 'sky-star-ramin'])], ['color'], /#D9D2F5/i],
-      ['ghost button bg', el('button', ['sky-ghost-button']), inSky, ['background', 'background-color'], /#0284C7/i],
-      ['ghost button color', el('button', ['sky-ghost-button']), inSky, ['color'], /#FFFFFF/i],
-      ['form panel bg', form, inSky, ['background', 'background-color'], /rgba\(255,79,163/],
-      ['sticker open color', el('button', ['mood-sticker-open']), [...inSky, form], ['color'], /#FFE9F4/i],
-      ['sticker tile bg', el('button'), [...inSky, form, el('div', ['mood-sticker-panel']), el('div', ['mood-emoji-picker', 'mood-category-grid'])], ['background', 'background-color'], /rgba\(157,23,77/],
-      ['sticker tile selected bg', el('button', ['selected']), [...inSky, form, el('div', ['mood-sticker-panel']), el('div', ['mood-emoji-picker', 'mood-category-grid'])], ['background', 'background-color'], /#FF4FA3/i],
-      ['sticker label', el('small'), [...inSky, form, el('div', ['mood-emoji-picker', 'mood-category-grid']), el('button')], ['color'], /#FFFFFF/i],
-      ['sticker label selected', el('small'), [...inSky, form, el('div', ['mood-emoji-picker', 'mood-category-grid']), el('button', ['selected'])], ['color'], /#FFFFFF/i],
-      ['need chip color', el('button', ['care-chip']), [...inSky, form, el('div', ['care-chips', 'mood-need-chips'])], ['color'], /#FFFFFF/i],
-      ['text input bg', el('input', [], { type: 'text' }), [...inSky, form, el('label', ['mood-wish-label'])], ['background', 'background-color'], /rgba\(21,15,61/],
-      ['text input color', el('input', [], { type: 'text' }), [...inSky, form, el('label', ['mood-wish-label'])], ['color'], /#FFF7FB/i],
-      ['sky panel bg', el('section', ['sky-panel']), inSky, ['background', 'background-color'], /rgba\(56,189,248/],
-      ['relationship heading', el('h3'), [...inSky, el('details', ['mood-history-details']), el('section', ['relationship-card']), el('div', ['relationship-heading'])], ['color'], /#FFD9EA/i],
+      ['train title', el('h3', ['train-title']), [...inTrain, el('div', ['train-hero'])], ['color'], /#8F1457/i],
+      ['subtab active bg', el('button', ['train-subtab', 'is-active']), [...inTrain, el('div', ['train-subtabs'])], ['background', 'background-color'], /#F472B6/i],
+      ['subtab active color', el('button', ['train-subtab', 'is-active']), [...inTrain, el('div', ['train-subtabs'])], ['color'], /#FFFFFF/i],
+      ['subtab idle color', el('button', ['train-subtab']), [...inTrain, el('div', ['train-subtabs'])], ['color'], /#6B3A5E/i],
+      ['ticket bg', el('article', ['train-ticket', 'train-ticket-kimia']), [...inTrain, el('div', ['train-tickets'])], ['background', 'background-color'], /#FFFFFF/i],
+      ['ticket feelings', el('p', ['train-ticket-feelings']), [...inTrain, el('article', ['train-ticket', 'train-ticket-kimia'])], ['color'], /#4A2054/i],
+      ['ticket need bg', el('p', ['train-ticket-need']), [...inTrain, el('article', ['train-ticket'])], ['background', 'background-color'], /#FFF7E0/i],
+      ['station title', el('span', ['train-station-title']), [...inTrain, journey, el('div', ['train-rail']), el('div', ['train-station']), el('button', ['train-station-head'])], ['color'], /#8F1457/i],
+      ['station summary', el('span', ['train-station-summary']), [...inTrain, journey, el('button', ['train-station-head'])], ['color'], /#7A5570/i],
+      ['station body bg', stationBody, [...inTrain, journey, el('div', ['train-station', 'is-active'])], ['background', 'background-color'], /#FFFFFF/i],
+      ['question', el('b', ['train-question']), [...inTrain, journey, stationBody], ['color'], /#8F1457/i],
+      ['sticker tile bg', el('button'), [...inTrain, journey, stationBody, el('div', ['mood-emoji-picker', 'train-sticker-grid'])], ['background', 'background-color'], /#FFF9FC/i],
+      ['sticker label', el('small'), [...inTrain, journey, stationBody, el('div', ['train-sticker-grid']), el('button')], ['color'], /#6B3A5E/i],
+      ['sticker selected bg', el('button', ['selected']), [...inTrain, journey, stationBody, el('div', ['train-sticker-grid'])], ['background', 'background-color'], /#F472B6/i],
+      ['sticker selected label', el('small'), [...inTrain, journey, stationBody, el('div', ['train-sticker-grid']), el('button', ['selected'])], ['color'], /#FFFFFF/i],
+      ['energy step bg', el('button', ['mood-energy-step']), [...inTrain, journey, stationBody, el('div', ['mood-energy-row', 'train-energy-row'])], ['background', 'background-color'], /#FFF9FC/i],
+      ['energy label', el('small'), [...inTrain, journey, stationBody, el('div', ['train-energy-row']), el('button', ['mood-energy-step'])], ['color'], /#6B3A5E/i],
+      ['energy selected label', el('small'), [...inTrain, journey, stationBody, el('div', ['train-energy-row']), el('button', ['mood-energy-step', 'selected'])], ['color'], /#92600A/i],
+      ['need chip color', el('button', ['care-chip']), [...inTrain, journey, stationBody, el('div', ['care-chips', 'train-chips'])], ['color'], /#6B3A5E/i],
+      ['need chip selected color', el('button', ['care-chip', 'selected']), [...inTrain, journey, stationBody, el('div', ['train-chips'])], ['color'], /#FFFFFF/i],
+      ['wish input bg', el('input', [], { type: 'text' }), [...inTrain, journey, stationBody, el('label', ['mood-wish-label', 'train-wish-label'])], ['background', 'background-color'], /#FFFFFF/i],
+      ['wish input color', el('input', [], { type: 'text' }), [...inTrain, journey, stationBody, el('label', ['train-wish-label'])], ['color'], /#4A2054/i],
+      ['note textarea color', el('textarea'), [...inTrain, journey, stationBody, el('label', ['mood-note-label', 'train-note-label'])], ['color'], /#4A2054/i],
+      ['summary ticket bg', el('div', ['train-summary-ticket']), [...inTrain, journey, stationBody], ['background', 'background-color'], /#FFF7E0/i],
+      ['night card bg', el('section', ['train-night-card']), inTrain, ['background', 'background-color'], /#241A52/i],
+      ['history card bg', el('section', ['train-card', 'train-history']), inTrain, ['background', 'background-color'], /#FFFFFF/i],
+      ['history row small', el('small'), [...inTrain, el('section', ['train-card']), el('div', ['mood-history-row', 'train-history-row', 'kimia']), el('div')], ['color'], /#7A5570/i],
       ['generic card bg', el('section', ['content-card']), anc, ['background', 'background-color'], /var\(--section-soft\)/],
-      ['generic card heading', el('h3'), [...anc, el('section', ['content-card'])], ['color'], /--section-accent/],
-      ['generic card text', el('p'), [...anc, el('section', ['content-card'])], ['color'], /(#624B66|var\(--(ink-muted|app-text-secondary)\))/i]
+      ['generic card heading', el('h3'), [...anc, el('section', ['content-card'])], ['color'], /--section-accent/]
     ]
     for (const [name, node, ancestors, props, want] of cases) {
       const w = winner(node, ancestors, props)

@@ -143,6 +143,43 @@ function Screen(props) {
       language: language,
       onOpen: () => setSection('sky')
     }), Dom.element("section", {
+      className: "home-train-card",
+      "aria-label": tr('قطار دلتنگی ما', 'Our Longing Train'),
+      children: [
+        Dom.element("div", {
+          className: "home-train-head",
+          children: [
+            Dom.element("span", { className: "home-train-icon", "aria-hidden": "true", children: "🚂" }),
+            Dom.element("div", {
+              children: [
+                Dom.element("h3", { children: tr('قطار دلتنگی ما', 'Our Longing Train') }),
+                Dom.element("p", {
+                  children: (() => {
+                    const todayKey = new Date().toDateString();
+                    const mine = moodRecords.some(m => m.owner === profile && new Date(m.createdAt).toDateString() === todayKey);
+                    const theirs = moodRecords.some(m => m.owner !== profile && new Date(m.createdAt).toDateString() === todayKey);
+                    return mine && theirs
+                      ? tr('امروز هر دو نفر سوار قطار شده‌اید 💗', 'Both of you are on board today 💗')
+                      : mine
+                        ? tr('بلیت امروزت گرفته شده؛ منتظر همسفرت هستیم ✨', 'Your ticket is taken; waiting for your travel companion ✨')
+                        : tr('چهار ایستگاه تا مقصد آغوش؛ حال امروزت را ثبت کن', 'Four stations to the hug destination; save today’s mood');
+                  })()
+                })
+              ]
+            })
+          ]
+        }),
+        Dom.element("button", {
+          type: "button",
+          className: "home-train-open",
+          onClick: () => {
+            session.setItem('jump', JSON.stringify({ kind: 'mood-checkin' }));
+            setSection('mood');
+          },
+          children: tr('سوار قطار شو 🚂', 'Board the train 🚂')
+        })
+      ]
+    }), Dom.element("section", {
       className: "home-sticker-card",
       "aria-label": tr('استیکر عاشقانه‌ی ما', 'Our love stickers'),
       children: [Dom.element("div", {

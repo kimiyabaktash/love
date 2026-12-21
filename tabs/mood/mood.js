@@ -5,73 +5,35 @@ const { default: OverflowMenu } = get("components/OverflowMenu")
 const { CARE_HELPS, careMessageForKimia } = get("tabs/calendar/care-support")
 const { toggleSuggestion } = get("tabs/calendar/period-care")
 const { formatMoodDate, moodLabelsOf, moodPeriodRange, moodRecordScore, MOOD_OPTIONS, summarizeMoodRange } = get("lib/state-normalize")
-const { sharedSkySentence, starScale, weekConstellation, nightQuestionOf } = get("tabs/mood/sky-model")
+const { sharedSkySentence, weekConstellation } = get("tabs/mood/sky-model")
 const { ENERGY_LEVELS, NEED_OPTIONS, energyLabelOfLevel, unifiedFieldsFromRecord } = get("tabs/mood/mood-unified")
 const { moodDisplayLabel, MoodTrendChart } = get("app/helpers")
 const { useModel } = get("tabs/mood/model")
+
+// 1.1.0.34 — «قطار دلتنگی ما» (Kimiya's choice): light dawn section,
+// calendar-style subtabs (حال امروز | ثبت حال | هفته ما), no dropdown
+// menus, no nightly question. Check-in is a 4-station train journey;
+// save semantics live unchanged in tabs/mood/model.js.
 function Screen(props) {
   const {
-    tr,
-    profile,
-    language,
-    moodRecords,
-    moodLabels,
-    setMoodLabels,
-    moodNotes,
-    setMoodNotes,
-    stickerPanelOpen,
-    setStickerPanelOpen,
-    moodEnergy,
-    setMoodEnergy,
-    moodNeeds,
-    setMoodNeeds,
-    moodHelps,
-    setMoodHelps,
-    moodWish,
-    setMoodWish,
-    moodCareFeelings,
-    setMoodCareFeelings,
-    setMoodFormDirty,
-    moodHistoryOpen,
-    setMoodHistoryOpen,
-    moodSavedNotice,
-    relationshipView,
-    setRelationshipView,
-    selectedMoodIds,
-    setSelectedMoodIds,
-    showAllMoodHistory,
-    setShowAllMoodHistory,
-    careNotice,
-    isKimia,
-    carePhaseInfo,
-    careShare,
-    careDaySeed,
-    todayMoodOf,
-    moodCardData,
-    saveUnifiedMood,
-    clearUnifiedMood,
-    copyLovingMoodMessage,
-    renderSupportMessages,
-    careToday,
-    partner,
-    receivedMeteors,
-    sendMeteor,
-    meteorNotice,
-    markNeedDone,
-    nightAnswerOf,
-    nightDraft,
-    setNightDraft,
-    saveNightAnswer,
-    nightNotice,
-    deleteMood,
-    deleteSelectedMoods,
-    deleteOwnMoodHistory
+    tr, profile, language, moodRecords, moodLabels, setMoodLabels,
+    moodNotes, setMoodNotes, moodEnergy, setMoodEnergy, moodNeeds,
+    setMoodNeeds, moodHelps, setMoodHelps, moodWish, setMoodWish,
+    moodCareFeelings, setMoodCareFeelings, setMoodFormDirty,
+    moodTab, setMoodTab, station, setStation, moodSavedNotice,
+    relationshipView, setRelationshipView, selectedMoodIds,
+    setSelectedMoodIds, showAllMoodHistory, setShowAllMoodHistory,
+    careNotice, isKimia, carePhaseInfo, careShare, careDaySeed,
+    todayMoodOf, moodCardData, saveUnifiedMood, clearUnifiedMood,
+    copyLovingMoodMessage, renderSupportMessages, careToday, partner,
+    receivedMeteors, sendMeteor, meteorNotice, markNeedDone,
+    deleteMood, deleteSelectedMoods, deleteOwnMoodHistory
   } = useModel(props);
-  // ---- 1.1.0.32 «آسمان حال ما» hero ----
   const nameOf = owner => owner === 'Kimia' ? (globalThis.Couple?.woman ?? tr('زن', 'Woman')) : (globalThis.Couple?.man ?? tr('مرد', 'Man'));
+  const partnerName = nameOf(partner);
   const labelText = label => language === 'fa' ? label : (MOOD_OPTIONS.find(m => m.label === label) || {}).en || label;
-  const skyCards = { Kimia: moodCardData('Kimia'), Ramin: moodCardData('Ramin') };
-  const todayLabels = owner => skyCards[owner].isToday ? skyCards[owner].labels : [];
+  const cards = { Kimia: moodCardData('Kimia'), Ramin: moodCardData('Ramin') };
+  const todayLabels = owner => cards[owner].isToday ? cards[owner].labels : [];
   const sentence = sharedSkySentence(todayLabels('Kimia'), todayLabels('Ramin'));
   const carePhase = isKimia ? carePhaseInfo.phase : (careShare && careShare.shareCycle ? careShare.phase : 'none');
   const careActive = carePhase === 'pms' || carePhase === 'period';
@@ -79,709 +41,596 @@ function Screen(props) {
     const el = document.getElementById(id);
     if (el) el.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   };
-  const needLine = owner => {
-    const card = skyCards[owner];
-    const needs = [...card.fields.needs, card.fields.wish].filter(Boolean);
-    if (!card.isToday || !needs.length) return null;
-    const done = !!(card.today && card.today.needDoneAt);
-    return Dom.element("p", {
-      className: "sky-need-line" + (done ? " is-done" : ""),
-      children: [
-        Dom.element("span", { "aria-hidden": "true", children: done ? "⭐ " : "✦ " }),
-        owner === profile ? tr('نیاز امروز تو: ', 'Your need today: ') : tr('نیاز امروز ', 'Today ') + nameOf(owner) + tr(': ', ' needs: '),
-        Dom.element("b", { children: needs.join('، ') }),
-        done && Dom.element("span", { className: "sky-need-done", children: " · " + tr('انجام شد ✓', 'Done ✓') }),
-        !done && owner !== profile && card.today && Dom.element("button", {
-          type: "button",
-          className: "sky-need-done-button",
-          onClick: () => markNeedDone(card.today.id),
-          children: tr('انجام شد ✓', 'Mark done ✓')
-        })
-      ]
-    }, 'need-' + owner);
-  };
-  const starOf = owner => {
-    const card = skyCards[owner];
-    const scale = starScale(card.fields.energyLevel, card.isToday);
+  const energyHearts = level => Dom.element("span", {
+    className: "train-energy-hearts",
+    "aria-hidden": "true",
+    children: [1, 2, 3, 4, 5].map(i => Dom.element("span", {
+      className: "train-energy-heart" + (level >= i ? " is-lit" : ""),
+      children: "♥"
+    }, i))
+  });
+
+  // ---- حال امروز: two tickets ----
+  const ticketOf = owner => {
+    const card = cards[owner];
     const feelings = card.labels.length ? card.labels.map(labelText).join('، ') : card.fields.careFeelings.join('، ');
+    const emojis = card.labels.map(label => (MOOD_OPTIONS.find(m => m.label === label) || {}).emoji || '💗').join(' ');
+    const needs = [...card.fields.needs, card.fields.wish].filter(Boolean);
+    const done = !!(card.today && card.today.needDoneAt);
     return Dom.element("article", {
-      className: "sky-star sky-star-" + owner.toLowerCase() + (scale.dim ? " is-dim" : "") + (owner === profile ? " is-mine" : ""),
+      className: "train-ticket train-ticket-" + owner.toLowerCase() + (card.isToday ? "" : " is-waiting"),
       children: [
-        Dom.element("span", {
-          className: "sky-heart-star",
-          "aria-hidden": "true",
-          style: { fontSize: scale.size + "px", textShadow: "0 0 " + scale.glow + "px currentColor, 0 0 " + (scale.glow * 2) + "px currentColor" },
-          children: "♥"
+        Dom.element("div", {
+          className: "train-ticket-head",
+          children: [
+            Dom.element("span", { className: "train-avatar", "aria-hidden": "true", children: "♥" }),
+            Dom.element("strong", { children: nameOf(owner) + (owner === profile ? " · " + tr('من', 'me') : "") }),
+            Dom.element("span", { className: "train-ticket-stamp", children: card.isToday ? tr('بلیت امروز', 'Today’s ticket') : tr('در انتظار', 'Waiting') })
+          ]
         }),
-        Dom.element("strong", { children: nameOf(owner) + (owner === profile ? " · " + tr('من', 'me') : "") }),
-        Dom.element("small", {
-          children: card.isToday
-            ? [feelings || tr('حال امروز ثبت شده', 'Checked in today'), card.fields.energyLevel ? " · " + tr('انرژی ', 'energy ') + energyLabelOfLevel(card.fields.energyLevel, language) : ""].join("")
-            : card.record ? tr('آخرین حال: ', 'Latest: ') + (feelings || "—") + " · " + formatMoodDate(card.record.updatedAt || card.record.createdAt, language)
-            : tr('هنوز ستاره‌اش روشن نشده', 'Their star is not lit yet')
-        }),
-        card.isToday && card.record && card.record.note && Dom.element("small", { className: "sky-star-note", children: card.record.note }),
-        card.isToday && card.fields.helps.length > 0 && Dom.element("small", { children: tr('انرژی می‌گیرد از: ', 'Energized by: ') + card.fields.helps.join('، ') })
+        card.isToday ? Dom.element(Dom.group, {
+          children: [
+            emojis && Dom.element("p", { className: "train-ticket-stickers", "aria-hidden": "true", children: emojis }),
+            Dom.element("p", { className: "train-ticket-feelings", children: feelings || tr('حال امروز ثبت شده', 'Checked in today') }),
+            card.fields.energyLevel ? Dom.element("p", {
+              className: "train-ticket-energy",
+              children: [energyHearts(card.fields.energyLevel), Dom.element("span", { children: tr('انرژی ', 'Energy ') + energyLabelOfLevel(card.fields.energyLevel, language) })]
+            }) : null,
+            card.record && card.record.note && Dom.element("p", { className: "train-ticket-note", children: card.record.note }),
+            card.fields.helps.length > 0 && Dom.element("p", { className: "train-ticket-helps", children: tr('انرژی می‌گیرد از: ', 'Energized by: ') + card.fields.helps.join('، ') }),
+            needs.length > 0 && Dom.element("p", {
+              className: "train-ticket-need" + (done ? " is-done" : ""),
+              children: [
+                Dom.element("span", { "aria-hidden": "true", children: done ? "⭐ " : "✦ " }),
+                owner === profile ? tr('نیاز امروز تو: ', 'Your need today: ') : tr('نیاز امروز ', 'Today ') + nameOf(owner) + tr(': ', ' needs: '),
+                Dom.element("b", { children: needs.join('، ') }),
+                done && Dom.element("span", { className: "train-need-done", children: " · " + tr('انجام شد ✓', 'Done ✓') }),
+                !done && owner !== profile && card.today && Dom.element("button", {
+                  type: "button",
+                  className: "train-need-done-button",
+                  onClick: () => markNeedDone(card.today.id),
+                  children: tr('انجام شد ✓', 'Mark done ✓')
+                })
+              ]
+            })
+          ]
+        }) : Dom.element("p", {
+          className: "train-ticket-empty",
+          children: card.record
+            ? tr('امروز هنوز سوار نشده؛ آخرین حال: ', 'Not on board yet today; latest: ') + (feelings || "—") + " · " + formatMoodDate(card.record.updatedAt || card.record.createdAt, language)
+            : tr('هنوز سوار قطار نشده؛ منتظر اولین بلیتش هستیم 🚂', 'Not on the train yet; waiting for their first ticket 🚂')
+        })
       ]
     }, owner);
   };
-  const constellation = weekConstellation(moodRecords, careToday, moodRecordScore);
-  const weekdayOf = dateKey => new Intl.DateTimeFormat(language === 'fa' ? 'fa-IR' : 'en-CA', { weekday: 'long' }).format(new Date(dateKey + 'T12:00:00'));
-  const nightQuestion = nightQuestionOf(careToday);
-  const ownNightAnswer = nightAnswerOf(profile);
-  const partnerNightAnswer = nightAnswerOf(partner);
-  return Dom.element("section", {
-    className: "content-card mood-dashboard mood-unified mood-sky",
-    children: [Dom.element("div", {
-      className: "sky-hero" + (careActive ? " sky-hero-care" : ""),
-      children: [
-        Dom.element("h3", { className: "sky-title", children: tr('آسمان حال ما', 'The Sky of Our Hearts') }),
-        Dom.element("div", { className: "sky-moon" + (careActive ? " sky-moon-care" : ""), "aria-hidden": "true" }),
-        careActive && !isKimia && Dom.element("span", { className: "sky-meteor-streak", "aria-hidden": "true", children: "♥" }),
-        Dom.element("div", {
-          className: "sky-stars",
-          children: [
-            starOf('Kimia'),
-            skyCards.Kimia.isToday && skyCards.Ramin.isToday && Dom.element("span", { className: "sky-link", "aria-hidden": "true" }),
-            starOf('Ramin')
-          ]
-        }),
-        Dom.element("p", { className: "sky-sentence", role: "status", children: language === 'fa' ? sentence.fa : sentence.en }),
-        isKimia && carePhaseInfo.phase !== 'none' && Dom.element("p", {
-          className: "sky-care-strip",
-          role: "status",
-          children: ["💗 ", careMessageForKimia(carePhaseInfo.phase, language, careDaySeed)]
-        }),
-        !isKimia && carePhase !== 'none' && Dom.element("p", {
-          className: "sky-care-strip",
-          role: "status",
-          children: ["💗 ", tr((nameOf('Kimia') + " این روزها بیشتر از همیشه به مهربانی تو نیاز دارد؛ به یک پیام، یک لبخند و حسِ «کنارتم»."), ("These days " + nameOf('Kimia') + " needs your kindness more than ever; a message, a smile, and the feeling of “I’m here for you.”"))]
-        }),
-        careActive && !isKimia && Dom.element("p", {
-          className: "sky-care-meteor",
-          children: tr('ستاره ' + nameOf('Kimia') + ' امشب کم‌نور است؛ با یک شهاب قلبی روشنش کن ✨', nameOf('Kimia') + '’s star is dim tonight; light it up with a heart meteor ✨')
-        }),
-        needLine('Kimia'),
-        needLine('Ramin'),
-        receivedMeteors.length > 0 && Dom.element("p", {
-          className: "sky-meteor-received",
-          role: "status",
-          children: "☄️ " + tr(nameOf(partner) + ' برایت شهاب قلبی فرستاد', nameOf(partner) + ' sent you a heart meteor') + " · " + formatMoodDate(receivedMeteors[0].createdAt, language)
-        }),
-        Dom.element("div", {
-          className: "sky-actions",
-          children: [
-            Dom.element("button", {
-              type: "button",
-              className: "sky-primary-button",
-              onClick: () => scrollToId('care-log-home'),
-              children: tr('ثبت حال من', 'Save my mood')
-            }),
-            Dom.element("button", {
-              type: "button",
-              className: "sky-ghost-button",
-              onClick: sendMeteor,
-              children: tr('شهاب قلبی بفرست', 'Send a heart meteor')
-            }),
-            careActive && !isKimia && carePhase === 'pms' && Dom.element("button", {
-              type: "button",
-              className: "sky-ghost-button",
-              onClick: () => scrollToId('mood-support-messages'),
-              children: tr('برای ' + nameOf('Kimia') + ' بنویسم', 'Write to ' + nameOf('Kimia'))
-            })
-          ]
-        }),
-        meteorNotice && Dom.element("p", { className: "sky-meteor-notice", role: "status", children: meteorNotice })
-      ]
-    }), renderSupportMessages(), Dom.element("section", {
-      id: "care-log-home",
-      className: 'care-card care-log-card mood-unified-form mood-form-' + profile.toLowerCase(),
-      "aria-label": tr('ثبت حال امروز', 'Save today’s feelings'),
-      children: [Dom.element("h4", {
-        children: tr('ستاره حالت را انتخاب کن ✨', 'Choose your star tonight ✨')
-      }), Dom.element("b", {
-        children: tr('الان چه حسی داری؟', 'How do you feel right now?')
-      }), Dom.element("button", {
-        type: "button",
-        className: "mood-sticker-open",
-        "aria-expanded": stickerPanelOpen,
-        "aria-controls": "mood-sticker-panel",
-        onClick: () => setStickerPanelOpen(open => !open),
-        children: [Dom.element("span", {
-          className: "mood-sticker-open-icons",
-          "aria-hidden": "true",
-          children: (moodLabels[profile] || []).length ? (moodLabels[profile] || []).map(label => {
-            var _MOOD_OPTIONS$find2;
-            return ((_MOOD_OPTIONS$find2 = MOOD_OPTIONS.find(m => m.label === label)) === null || _MOOD_OPTIONS$find2 === void 0 ? void 0 : _MOOD_OPTIONS$find2.emoji) || '💗';
-          }).join(' ') : '😊 😍 🥺'
-        }), Dom.element("span", {
-          children: [tr('انتخاب حس با استیکر', 'Choose feelings with stickers'), (moodLabels[profile] || []).length > 0 && Dom.element("small", {
-            children: [" \xB7 ", (moodLabels[profile] || []).length, " ", tr('حس انتخاب شده', 'selected')]
-          })]
-        }), Dom.element("span", {
-          "aria-hidden": "true",
-          children: stickerPanelOpen ? '⌃' : '⌄'
-        })]
-      }), (moodLabels[profile] || []).length > 0 && Dom.element("div", {
-        className: "care-selected-chips mood-selected-chips",
+
+  const todayPanel = Dom.element("div", {
+    className: "train-panel",
+    role: "tabpanel",
+    children: [
+      Dom.element("p", { className: "train-sentence", role: "status", children: language === 'fa' ? sentence.fa : sentence.en }),
+      Dom.element("div", { className: "train-tickets", children: [ticketOf('Kimia'), ticketOf('Ramin')] }),
+      isKimia && carePhaseInfo.phase !== 'none' && Dom.element("p", {
+        className: "train-care-strip", role: "status",
+        children: ["💗 ", careMessageForKimia(carePhaseInfo.phase, language, careDaySeed)]
+      }),
+      !isKimia && carePhase !== 'none' && Dom.element("p", {
+        className: "train-care-strip", role: "status",
+        children: ["💗 ", tr(nameOf('Kimia') + " این روزها بیشتر از همیشه به مهربانی تو نیاز دارد؛ به یک پیام، یک لبخند و حسِ «کنارتم».", "These days " + nameOf('Kimia') + " needs your kindness more than ever; a message, a smile, and the feeling of “I’m here for you.”")]
+      }),
+      careActive && !isKimia && Dom.element("p", {
+        className: "train-care-meteor",
+        children: tr('دل ' + nameOf('Kimia') + ' این روزها حساس‌تر است؛ با یک شهاب قلبی روشنش کن ✨', nameOf('Kimia') + '’s heart is more tender these days; light it up with a heart meteor ✨')
+      }),
+      receivedMeteors.length > 0 && Dom.element("p", {
+        className: "train-meteor-received", role: "status",
+        children: "☄️ " + tr(partnerName + ' برایت شهاب قلبی فرستاد', partnerName + ' sent you a heart meteor') + " · " + formatMoodDate(receivedMeteors[0].createdAt, language)
+      }),
+      Dom.element("div", {
+        className: "train-actions",
+        children: [
+          Dom.element("button", {
+            type: "button", className: "train-primary-button",
+            onClick: () => setMoodTab('checkin'),
+            children: todayMoodOf(profile) ? tr('ویرایش حال امروز من', 'Edit my mood today') : tr('ثبت حال من', 'Save my mood')
+          }),
+          Dom.element("button", {
+            type: "button", className: "train-ghost-button", onClick: sendMeteor,
+            children: tr('شهاب قلبی بفرست', 'Send a heart meteor')
+          }),
+          careActive && !isKimia && carePhase === 'pms' && Dom.element("button", {
+            type: "button", className: "train-ghost-button",
+            onClick: () => scrollToId('mood-support-messages'),
+            children: tr('برای ' + nameOf('Kimia') + ' بنویسم', 'Write to ' + nameOf('Kimia'))
+          })
+        ]
+      }),
+      meteorNotice && Dom.element("p", { className: "train-notice", role: "status", children: meteorNotice }),
+      moodSavedNotice === profile && Dom.element("p", {
+        className: "train-notice", role: "status",
+        children: tr('حال امروزت ثبت شد و بلیتش در قطار دل ما نشست 🚂💗', 'Your mood is saved and your ticket is on our train 🚂💗')
+      }),
+      renderSupportMessages()
+    ]
+  });
+
+  // ---- ثبت حال: 4 stations ----
+  const selectedLabels = moodLabels[profile] || [];
+  const summaryOf = index => {
+    if (index === 0) return [...selectedLabels.map(labelText), ...moodCareFeelings].join('، ');
+    if (index === 1) return moodEnergy ? tr('انرژی ', 'Energy ') + energyLabelOfLevel(moodEnergy, language) : '';
+    if (index === 2) return [...moodNeeds, moodWish.trim(), ...moodHelps].filter(Boolean).join('، ');
+    return (moodNotes[profile] || '').trim();
+  };
+  const stationDone = index => !!summaryOf(index);
+  const canSave = selectedLabels.length > 0 || !!moodEnergy || moodNeeds.length > 0 || moodHelps.length > 0 || moodCareFeelings.length > 0 || !!moodWish.trim();
+
+  const feelingsStation = Dom.element(Dom.group, {
+    children: [
+      Dom.element("b", { className: "train-question", children: tr('الان چه حسی داری؟', 'How do you feel right now?') }),
+      Dom.element("p", { className: "train-hint", children: tr('یک یا چند حس را با هم انتخاب کن؛ با زدن دوباره حذف می‌شود.', 'Choose one or more feelings together; tap again to remove.') }),
+      (selectedLabels.length > 0 || moodCareFeelings.length > 0) && Dom.element("div", {
+        className: "care-selected-chips mood-selected-chips train-selected-chips",
         "aria-label": tr('حس‌های انتخاب‌شده', 'Selected feelings'),
-        children: (moodLabels[profile] || []).map(label => {
-          var _option$en;
-          const option = MOOD_OPTIONS.find(m => m.label === label);
+        children: [
+          ...selectedLabels.map(label => {
+            const option = MOOD_OPTIONS.find(m => m.label === label);
+            return Dom.element("button", {
+              type: "button", className: "care-selected-chip",
+              "aria-label": tr('حذف ', 'Remove ') + label,
+              onClick: () => { setMoodFormDirty(true); setMoodLabels(old => ({ ...old, [profile]: (old[profile] || []).filter(item => item !== label) })); },
+              children: [(option || {}).emoji, " ", labelText(label), Dom.element(X, { size: 13 })]
+            }, label);
+          }),
+          ...moodCareFeelings.map(f => Dom.element("button", {
+            type: "button", className: "care-selected-chip mood-legacy-chip",
+            "aria-label": tr('حذف ', 'Remove ') + f,
+            onClick: () => { setMoodFormDirty(true); setMoodCareFeelings(old => old.filter(item => item !== f)); },
+            children: [f, Dom.element(X, { size: 13 })]
+          }, f))
+        ]
+      }),
+      Dom.element("div", {
+        className: "mood-emoji-picker mood-category-grid train-sticker-grid",
+        children: MOOD_OPTIONS.map(m => {
+          const selected = selectedLabels.includes(m.label);
           return Dom.element("button", {
-            type: "button",
-            className: "care-selected-chip",
-            "aria-label": tr('حذف ', 'Remove ') + label,
+            type: "button", className: selected ? 'selected' : '', "aria-pressed": selected,
             onClick: () => {
               setMoodFormDirty(true);
-              setMoodLabels(old => ({
-                ...old,
-                [profile]: (old[profile] || []).filter(item => item !== label)
-              }));
+              setMoodLabels(old => ({ ...old, [profile]: selected ? (old[profile] || []).filter(label => label !== m.label) : [...(old[profile] || []), m.label] }));
             },
-            children: [option === null || option === void 0 ? void 0 : option.emoji, " ", language === 'fa' ? label : (_option$en = option === null || option === void 0 ? void 0 : option.en) !== null && _option$en !== void 0 ? _option$en : label, Dom.element(X, {
-              size: 13
-            })]
-          }, label);
+            title: language === 'fa' ? m.label : m.en,
+            children: [
+              Dom.element("span", { className: "mood-sticker", children: m.emoji }),
+              Dom.element("small", { children: language === 'fa' ? m.label : m.en }),
+              selected && Dom.element("span", { className: "mood-selected-check", "aria-hidden": "true", children: "✓" })
+            ]
+          }, m.label);
         })
-      }), moodCareFeelings.length > 0 && Dom.element("div", {
-        className: "care-selected-chips mood-selected-chips",
-        "aria-label": tr('حس‌های متنی قبلی', 'Earlier written feelings'),
-        children: moodCareFeelings.map(f => Dom.element("button", {
-          type: "button",
-          className: "care-selected-chip mood-legacy-chip",
-          "aria-label": tr('حذف ', 'Remove ') + f,
-          onClick: () => {
-            setMoodFormDirty(true);
-            setMoodCareFeelings(old => old.filter(item => item !== f));
-          },
-          children: [f, Dom.element(X, {
-            size: 13
-          })]
-        }, f))
-      }), stickerPanelOpen && Dom.element("div", {
-        className: "mood-sticker-panel",
-        id: "mood-sticker-panel",
-        children: [Dom.element("p", {
-          className: "mood-multi-hint",
-          children: [tr('یک یا چند حس را با هم انتخاب کن؛ با زدن دوباره حذف می‌شود.', 'Choose one or more feelings together; tap again to remove.'), " ", (moodLabels[profile] || []).length > 0 && Dom.element("b", {
-            children: [(moodLabels[profile] || []).length, " ", tr('حس انتخاب شده', 'selected')]
-          })]
-        }), Dom.element("div", {
-          className: "mood-emoji-picker mood-category-grid",
-          children: MOOD_OPTIONS.map(m => {
-            const selected = (moodLabels[profile] || []).includes(m.label);
-            return Dom.element("button", {
-              type: "button",
-              className: selected ? 'selected' : '',
-              "aria-pressed": selected,
-              onClick: () => {
-                setMoodFormDirty(true);
-                setMoodLabels(old => ({
-                  ...old,
-                  [profile]: selected ? (old[profile] || []).filter(label => label !== m.label) : [...(old[profile] || []), m.label]
-                }));
-              },
-              title: language === 'fa' ? m.label : m.en,
-              children: [Dom.element("span", {
-                className: "mood-sticker",
-                children: m.emoji
-              }), Dom.element("small", {
-                children: language === 'fa' ? m.label : m.en
-              }), selected && Dom.element("span", {
-                className: "mood-selected-check",
-                "aria-hidden": "true",
-                children: "\u2713"
-              })]
-            }, m.label);
-          })
-        }), Dom.element("button", {
-          type: "button",
-          className: "soft-button mood-sticker-done",
-          onClick: () => setStickerPanelOpen(false),
-          children: tr('تمام شد، برگرد به فرم ✓', 'Done, back to the form ✓')
-        })]
-      }), Dom.element("b", {
-        children: tr('انرژی‌ات ستاره‌ات را چقدر روشن کند؟', 'How brightly should your energy light your star?')
-      }), Dom.element("div", {
-        className: "mood-energy-row",
-        role: "radiogroup",
+      })
+    ]
+  });
+
+  const energyStation = Dom.element(Dom.group, {
+    children: [
+      Dom.element("b", { className: "train-question", children: tr('انرژی امروزت چقدر است؟', 'How is your energy today?') }),
+      Dom.element("p", { className: "train-hint", children: tr('قلب‌های طلایی انرژی تو را نشان می‌دهند؛ با زدن دوباره پاک می‌شود.', 'The gold hearts show your energy; tap again to clear.') }),
+      Dom.element("div", {
+        className: "mood-energy-row train-energy-row", role: "radiogroup",
         "aria-label": tr('انرژی امروز', 'Today’s energy'),
         children: ENERGY_LEVELS.map(item => Dom.element("button", {
-          type: "button",
-          role: "radio",
-          "aria-checked": moodEnergy === item.level,
+          type: "button", role: "radio", "aria-checked": moodEnergy === item.level,
           className: 'mood-energy-step' + (moodEnergy >= item.level && moodEnergy > 0 ? ' filled' : '') + (moodEnergy === item.level ? ' selected' : ''),
-          onClick: () => {
-            setMoodFormDirty(true);
-            setMoodEnergy(moodEnergy === item.level ? 0 : item.level);
-          },
-          children: [Dom.element("span", {
-            className: "mood-energy-heart",
-            "aria-hidden": "true",
-            style: { fontSize: (15 + item.level * 5) + "px" },
-            children: "♥"
-          }), Dom.element("small", {
-            children: language === 'fa' ? item.fa : item.en
-          })]
+          onClick: () => { setMoodFormDirty(true); setMoodEnergy(moodEnergy === item.level ? 0 : item.level); },
+          children: [
+            Dom.element("span", { className: "mood-energy-heart", "aria-hidden": "true", style: { fontSize: (17 + item.level * 5) + "px" }, children: "♥" }),
+            Dom.element("small", { children: language === 'fa' ? item.fa : item.en })
+          ]
         }, item.level))
-      }), Dom.element("b", {
-        children: [tr('امشب از ', 'Tonight, what do you need from '), profile === 'Kimia' ? tr((globalThis.Couple?.man??'مرد'), (globalThis.Couple?.man??'Man')) : tr((globalThis.Couple?.woman??'زن'), (globalThis.Couple?.woman??'Woman')), tr(' چی لازم داری؟', '?')]
-      }), Dom.element("div", {
-        className: "care-chips mood-need-chips",
-        children: NEED_OPTIONS.map(option => {
-          const value = option.fa;
-          return Dom.element("button", {
-            type: "button",
-            "aria-pressed": moodNeeds.includes(value),
-            className: 'care-chip' + (moodNeeds.includes(value) ? ' selected' : ''),
-            onClick: () => {
-              setMoodFormDirty(true);
-              setMoodNeeds(old => toggleSuggestion(old, value));
-            },
-            children: language === 'fa' ? option.fa : option.en
-          }, value);
-        })
-      }), Dom.element("label", {
-        className: "mood-wish-label",
+      })
+    ]
+  });
+
+  const needStation = Dom.element(Dom.group, {
+    children: [
+      Dom.element("b", { className: "train-question", children: tr('امشب از ' + partnerName + ' چی لازم داری؟', 'Tonight, what do you need from ' + partnerName + '?') }),
+      Dom.element("div", {
+        className: "care-chips mood-need-chips train-chips",
+        children: NEED_OPTIONS.map(option => Dom.element("button", {
+          type: "button", "aria-pressed": moodNeeds.includes(option.fa),
+          className: 'care-chip' + (moodNeeds.includes(option.fa) ? ' selected' : ''),
+          onClick: () => { setMoodFormDirty(true); setMoodNeeds(old => toggleSuggestion(old, option.fa)); },
+          children: language === 'fa' ? option.fa : option.en
+        }, option.fa))
+      }),
+      Dom.element("label", {
+        className: "mood-wish-label train-wish-label",
         children: Dom.element("input", {
-          type: "text",
-          "aria-label": tr('نیاز امروز به زبان خودت', 'Today’s need in your own words'),
-          value: moodWish,
-          maxLength: 300,
-          onChange: e => {
-            setMoodFormDirty(true);
-            setMoodWish(e.target.value.slice(0, 300));
-          },
+          type: "text", "aria-label": tr('نیاز امروز به زبان خودت', 'Today’s need in your own words'),
+          value: moodWish, maxLength: 300,
+          onChange: e => { setMoodFormDirty(true); setMoodWish(e.target.value.slice(0, 300)); },
           placeholder: tr('یا به زبان خودت بنویس… (اختیاری)', 'Or write it your way… (optional)')
         })
-      }), Dom.element("b", {
-        children: tr('چه چیزی به تو انرژی می‌دهد؟', 'What energizes you?')
-      }), Dom.element("div", {
-        className: "care-chips mood-help-chips",
+      }),
+      Dom.element("b", { className: "train-question train-question-sub", children: tr('چه چیزی به تو انرژی می‌دهد؟', 'What energizes you?') }),
+      Dom.element("div", {
+        className: "care-chips mood-help-chips train-chips",
         children: [...new Set([...CARE_HELPS, ...moodHelps])].map(f => Dom.element("button", {
-          type: "button",
-          "aria-pressed": moodHelps.includes(f),
+          type: "button", "aria-pressed": moodHelps.includes(f),
           className: 'care-chip' + (moodHelps.includes(f) ? ' selected' : ''),
-          onClick: () => {
-            setMoodFormDirty(true);
-            setMoodHelps(old => toggleSuggestion(old, f));
-          },
+          onClick: () => { setMoodFormDirty(true); setMoodHelps(old => toggleSuggestion(old, f)); },
           children: f
         }, f))
-      }), Dom.element("label", {
-        className: "mood-note-label",
-        children: [tr('یادداشت کوتاه', 'Short note'), Dom.element("textarea", {
-          value: moodNotes[profile] || '',
-          maxLength: 300,
-          onChange: e => {
-            setMoodFormDirty(true);
-            setMoodNotes(old => ({
-              ...old,
-              [profile]: e.target.value.slice(0, 300)
-            }));
-          },
-          placeholder: tr('امروز چه خبر است؟', 'How are you feeling today?')
-        })]
-      }), Dom.element("div", {
-        className: "care-actions care-log-actions mood-unified-actions",
-        children: [Dom.element("button", {
-          type: "button",
-          className: "soft-button care-clear-log",
-          onClick: clearUnifiedMood,
-          children: tr('پاک کردن انتخاب‌های امروز', 'Clear today’s selections')
-        }), Dom.element("button", {
-          type: "button",
-          className: 'primary-button mood-today-cta mood-cta-' + profile.toLowerCase(),
-          disabled: !(moodLabels[profile] || []).length && !moodEnergy && !moodNeeds.length && !moodHelps.length && !moodCareFeelings.length && !moodWish.trim(),
-          onClick: saveUnifiedMood,
-          children: [Dom.element(Plus, {
-            size: 16
-          }), tr('ثبت حال من 💗', 'Save my mood 💗')]
-        })]
-      }), moodSavedNotice === profile && Dom.element("p", {
-        className: "mood-saved-feedback",
-        role: "status",
-        children: tr('حال شما ثبت شد و ستاره‌ات در آسمان بالای همین بخش می‌درخشد ✨', 'Your mood is saved and your star shines in the sky above ✨')
-      }), careNotice && Dom.element("p", {
-        className: "mood-saved-feedback",
-        role: "status",
-        children: careNotice
-      }), (moodSavedNotice === profile || !!todayMoodOf(profile)) && Dom.element("div", {
-        className: "care-actions mood-copy-row",
-        children: Dom.element("button", {
-          type: "button",
-          className: "soft-button",
-          onClick: copyLovingMoodMessage,
-          children: tr('کپی پیام عاشقانه 💌', 'Copy loving message 💌')
+      })
+    ]
+  });
+
+  const arrivalStation = Dom.element(Dom.group, {
+    children: [
+      Dom.element("b", { className: "train-question", children: tr('به مقصد آغوش رسیدیم 💗', 'We have arrived at the hug station 💗') }),
+      Dom.element("div", {
+        className: "train-summary-ticket",
+        children: [
+          Dom.element("p", { children: [Dom.element("b", { children: tr('حس امروز: ', 'Feelings: ') }), summaryOf(0) || tr('هنوز انتخاب نشده', 'Not chosen yet')] }),
+          Dom.element("p", { children: [Dom.element("b", { children: tr('انرژی: ', 'Energy: ') }), moodEnergy ? energyLabelOfLevel(moodEnergy, language) : tr('هنوز انتخاب نشده', 'Not chosen yet')] }),
+          Dom.element("p", { children: [Dom.element("b", { children: tr('نیاز امروز: ', 'Need today: ') }), [...moodNeeds, moodWish.trim()].filter(Boolean).join('، ') || tr('هنوز انتخاب نشده', 'Not chosen yet')] }),
+          moodHelps.length > 0 && Dom.element("p", { children: [Dom.element("b", { children: tr('انرژی می‌گیرم از: ', 'Energized by: ') }), moodHelps.join('، ')] })
+        ]
+      }),
+      Dom.element("label", {
+        className: "mood-note-label train-note-label",
+        children: [
+          tr('یادداشت کوتاه (اختیاری)', 'Short note (optional)'),
+          Dom.element("textarea", {
+            value: moodNotes[profile] || '', maxLength: 300,
+            onChange: e => { setMoodFormDirty(true); setMoodNotes(old => ({ ...old, [profile]: e.target.value.slice(0, 300) })); },
+            placeholder: tr('امروز چه خبر است؟', 'How are you feeling today?')
+          })
+        ]
+      }),
+      Dom.element("div", {
+        className: "train-actions",
+        children: [
+          Dom.element("button", {
+            type: "button", className: "train-ghost-button", onClick: clearUnifiedMood,
+            children: tr('پاک کردن انتخاب‌های امروز', 'Clear today’s selections')
+          }),
+          (moodSavedNotice === profile || !!todayMoodOf(profile)) && Dom.element("button", {
+            type: "button", className: "train-ghost-button", onClick: copyLovingMoodMessage,
+            children: tr('کپی پیام عاشقانه 💌', 'Copy loving message 💌')
+          })
+        ]
+      })
+    ]
+  });
+
+  const stations = [
+    { title: tr('ایستگاه حس', 'Feelings station'), body: feelingsStation },
+    { title: tr('ایستگاه انرژی', 'Energy station'), body: energyStation },
+    { title: tr('ایستگاه نیاز', 'Need station'), body: needStation },
+    { title: tr('مقصد آغوش', 'Hug destination'), body: arrivalStation }
+  ];
+  const checkinPanel = Dom.element("section", {
+    id: "care-log-home",
+    className: 'train-panel train-journey mood-unified-form mood-form-' + profile.toLowerCase(),
+    role: "tabpanel",
+    "aria-label": tr('ثبت حال امروز', 'Save today’s feelings'),
+    children: [
+      Dom.element("div", {
+        className: "train-rail",
+        children: stations.map((item, index) => {
+          const active = station === index;
+          const done = stationDone(index) || index < station;
+          return Dom.element("div", {
+            className: "train-station" + (active ? " is-active" : "") + (done && !active ? " is-done" : ""),
+            children: [
+              Dom.element("button", {
+                type: "button", className: "train-station-head",
+                "aria-expanded": active,
+                onClick: () => setStation(index),
+                children: [
+                  Dom.element("span", { className: "train-station-dot", "aria-hidden": "true", children: done && !active ? "✓" : "♥" }),
+                  Dom.element("span", { className: "train-station-title", children: item.title }),
+                  !active && summaryOf(index) && Dom.element("span", { className: "train-station-summary", children: summaryOf(index) })
+                ]
+              }),
+              active && Dom.element("div", { className: "train-station-body", children: item.body })
+            ]
+          }, index);
         })
-      })]
-    }),
-    Dom.element("section", {
-      className: "sky-panel sky-constellation",
-      "aria-label": tr('صورت فلکی هفته ما', 'Our week constellation'),
-      children: [
-        Dom.element("h4", { children: tr('صورت فلکی هفته ما', 'Our week constellation') }),
-        constellation.hasData ? Dom.element(Dom.group, {
-          children: [
-            Dom.element("svg", {
-              className: "sky-constellation-svg",
-              viewBox: "0 0 320 118",
-              role: "img",
-              "aria-label": tr('ستاره‌های قلبی هفت روز گذشته', 'Heart-stars of the last seven days'),
-              children: (() => {
-                const values = constellation.days.filter(day => day.value !== null).map(day => day.value);
-                const min = Math.min(...values), max = Math.max(...values);
-                const pointOf = (day, i) => ({ x: 24 + i * 45, y: day.value === null ? 88 : 88 - (max === min ? 30 : ((day.value - min) / (max - min)) * 58) });
-                const points = constellation.days.map(pointOf);
-                const line = constellation.days.map((day, i) => day.value === null ? null : points[i].x + "," + points[i].y).filter(Boolean).join(" ");
-                return [
-                  line && Dom.element("polyline", { points: line, className: "sky-constellation-line" }),
-                  ...constellation.days.map((day, i) => Dom.element("path", {
-                    className: "sky-constellation-star " + (day.value === null ? "is-empty" : day.best ? "is-best" : "is-" + day.owner.toLowerCase()),
-                    transform: "translate(" + points[i].x + " " + points[i].y + ") scale(" + (day.best ? 1.15 : 0.85) + ") translate(-12 -12)",
-                    d: "M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
-                  }, day.date))
-                ];
-              })()
-            }),
-            Dom.element("div", {
-              className: "sky-constellation-days",
-              children: constellation.days.map(day => Dom.element("span", {
-                className: day.best ? "is-best" : "",
-                children: new Intl.DateTimeFormat(language === 'fa' ? 'fa-IR' : 'en-CA', { weekday: 'short' }).format(new Date(day.date + 'T12:00:00'))
-              }, day.date))
-            }),
-            Dom.element("p", {
-              className: "sky-best-day",
-              children: "⭐ " + tr('بهترین روز هفته: ', 'Best day of the week: ') + weekdayOf(constellation.bestDate)
-            })
-          ]
-        }) : Dom.element("p", {
-          className: "sky-empty",
-          children: tr('هنوز ستاره‌ای در صورت فلکی این هفته نیست؛ با ثبت حال، اولین ستاره روشن می‌شود ✨', 'No stars in this week’s constellation yet; your first check-in lights one ✨')
-        })
-      ]
-    }), Dom.element("section", {
-      className: "sky-panel sky-night-question",
-      "aria-label": tr('پرسش امشب ما', 'Our question tonight'),
-      children: [
-        Dom.element("h4", { children: tr('پرسش امشب ما', 'Our question tonight') }),
-        Dom.element("p", { className: "sky-night-question-text", children: language === 'fa' ? nightQuestion.fa : nightQuestion.en }),
-        Dom.element("label", {
-          className: "sky-night-answer-label",
-          children: [
-            tr('پاسخ تو', 'Your answer'),
-            Dom.element("textarea", {
-              value: nightDraft,
-              maxLength: 500,
-              rows: 2,
-              "aria-label": tr('پاسخ تو به پرسش امشب', 'Your answer to tonight’s question'),
-              placeholder: tr('زیر آسمان امشب برایش بنویس…', 'Write it under tonight’s sky…'),
-              onChange: e => setNightDraft(e.target.value.slice(0, 500))
-            })
-          ]
-        }),
-        Dom.element("button", {
-          type: "button",
-          className: "sky-primary-button sky-night-save",
-          disabled: !nightDraft.trim(),
-          onClick: saveNightAnswer,
-          children: ownNightAnswer ? tr('ویرایش پاسخ من', 'Update my answer') : tr('ثبت پاسخ من', 'Save my answer')
-        }),
-        nightNotice && Dom.element("p", { className: "sky-meteor-notice", role: "status", children: nightNotice }),
-        ownNightAnswer ? Dom.element("div", {
-          className: "sky-night-answers",
-          children: [
-            Dom.element("article", {
-              className: "sky-night-answer is-" + profile.toLowerCase(),
-              children: [Dom.element("b", { children: nameOf(profile) }), Dom.element("p", { children: ownNightAnswer.text })]
-            }),
-            partnerNightAnswer ? Dom.element("article", {
-              className: "sky-night-answer is-" + partner.toLowerCase(),
-              children: [Dom.element("b", { children: nameOf(partner) }), Dom.element("p", { children: partnerNightAnswer.text })]
-            }) : Dom.element("p", {
-              className: "sky-empty",
-              children: tr('پاسخ ' + nameOf(partner) + ' هنوز نرسیده؛ وقتی جواب بدهد کنار پاسخ تو دیده می‌شود ✨', nameOf(partner) + ' has not answered yet; their answer will appear beside yours ✨')
-            })
-          ]
-        }) : Dom.element("p", {
-          className: "sky-empty",
-          children: tr('پاسخ ' + nameOf(partner) + ' بعد از ثبت پاسخ تو دیده می‌شود ✨', nameOf(partner) + '’s answer appears after you save yours ✨')
-        })
-      ]
-    }),
-    Dom.element("details", {
-      className: "mood-history-details",
-      open: moodHistoryOpen,
-      onToggle: e => setMoodHistoryOpen(e.currentTarget.open),
-      children: [Dom.element("summary", {
-        children: [Dom.element("b", {
-          children: tr('حال‌های قبلی ما', 'Our earlier moods')
-        }), Dom.element("span", {
-          children: [moodRecords.length, " ", tr('ثبت', 'entries')]
-        }), Dom.element("span", {
-          "aria-hidden": "true",
-          children: "\u2304"
-        })]
-      }), Dom.element("div", {
-        className: "mood-history mood-history-compact mood-unified-history",
-        children: [Dom.element("div", {
-          className: "mood-history-toolbar",
-          children: [Dom.element("div", {
-            children: [Dom.element("h4", {
-              children: tr('تاریخچه حال ما', 'Our mood history')
-            }), Dom.element("small", {
-              children: tr('ثبت‌های هر دو نفر، تازه‌ترین اول', 'Both partners’ check-ins, newest first')
-            })]
-          }), Dom.element("div", {
-            className: "mood-history-actions",
-            children: Dom.element(OverflowMenu, {
-              id: "mood-history-menu",
-              label: tr('گزینه‌های تاریخچه حال', 'Mood history options'),
-              wrapClassName: "mood-history-menu-wrap",
-              buttonClassName: "mood-history-menu-button",
-              iconSize: 17,
-              children: close => Dom.element(Dom.group, {
-                children: [Dom.element("button", {
-                  type: "button",
-                  role: "menuitem",
-                  className: "danger",
+      }),
+      Dom.element("div", {
+        className: "train-journey-nav",
+        children: [
+          station > 0 && Dom.element("button", {
+            type: "button", className: "train-ghost-button",
+            onClick: () => setStation(station - 1),
+            children: tr('ایستگاه قبلی', 'Previous station')
+          }),
+          station < 3 ? Dom.element("button", {
+            type: "button", className: "train-primary-button",
+            onClick: () => setStation(station + 1),
+            children: tr('حرکت به ایستگاه بعدی 🚂', 'Next station 🚂')
+          }) : Dom.element("button", {
+            type: "button",
+            className: 'train-primary-button mood-today-cta mood-cta-' + profile.toLowerCase(),
+            disabled: !canSave, onClick: saveUnifiedMood,
+            children: [Dom.element(Plus, { size: 16 }), tr('ثبت حال من 💗', 'Save my mood 💗')]
+          })
+        ]
+      }),
+      careNotice && Dom.element("p", { className: "train-notice", role: "status", children: careNotice })
+    ]
+  });
+
+  // ---- هفته ما: constellation + history + trend, no dropdowns ----
+  const constellation = weekConstellation(moodRecords, careToday, moodRecordScore);
+  const weekdayOf = dateKey => new Intl.DateTimeFormat(language === 'fa' ? 'fa-IR' : 'en-CA', { weekday: 'long' }).format(new Date(dateKey + 'T12:00:00'));
+  const sortedRecords = moodRecords.slice().sort((a, b) => String(b.updatedAt || b.createdAt).localeCompare(String(a.updatedAt || a.createdAt)));
+  const historyPanel = Dom.element("section", {
+    className: "train-card train-history",
+    "aria-label": tr('حال‌های قبلی ما', 'Our earlier moods'),
+    children: [
+      Dom.element("div", {
+        className: "train-card-head",
+        children: [
+          Dom.element("div", {
+            children: [
+              Dom.element("h4", { children: tr('حال‌های قبلی ما', 'Our earlier moods') }),
+              Dom.element("small", { children: moodRecords.length + " " + tr('ثبت؛ تازه‌ترین اول', 'entries; newest first') })
+            ]
+          }),
+          Dom.element(OverflowMenu, {
+            id: "mood-history-menu",
+            label: tr('گزینه‌های تاریخچه حال', 'Mood history options'),
+            wrapClassName: "mood-history-menu-wrap",
+            buttonClassName: "mood-history-menu-button",
+            iconSize: 17,
+            children: close => Dom.element(Dom.group, {
+              children: [
+                Dom.element("button", {
+                  type: "button", role: "menuitem", className: "danger",
                   disabled: !selectedMoodIds.some(id => moodRecords.some(m => m.id === id && m.owner === profile)),
-                  onClick: () => {
-                    close();
-                    deleteSelectedMoods();
-                  },
-                  children: [Dom.element(Trash2, {
-                    size: 15
-                  }), tr('حذف انتخاب‌شده‌ها', 'Delete selected'), " (", selectedMoodIds.filter(id => moodRecords.some(m => m.id === id && m.owner === profile)).length, ")"]
-                }), Dom.element("button", {
-                  type: "button",
-                  role: "menuitem",
-                  className: "danger",
+                  onClick: () => { close(); deleteSelectedMoods(); },
+                  children: [Dom.element(Trash2, { size: 15 }), tr('حذف انتخاب‌شده‌ها', 'Delete selected'), " (", selectedMoodIds.filter(id => moodRecords.some(m => m.id === id && m.owner === profile)).length, ")"]
+                }),
+                Dom.element("button", {
+                  type: "button", role: "menuitem", className: "danger",
                   disabled: !moodRecords.some(m => m.owner === profile),
-                  onClick: () => {
-                    close();
-                    deleteOwnMoodHistory();
-                  },
-                  children: [Dom.element(Trash2, {
-                    size: 15
-                  }), tr('حذف همه‌ی من', 'Delete all mine')]
-                })]
-              })
-            })
-          })]
-        }), moodRecords.length === 0 ? Dom.element("p", {
-          className: "muted",
-          children: tr('هنوز حالی ثبت نشده است.', 'No mood entries yet.')
-        }) : Dom.element(Dom.group, {
-          children: [moodRecords.slice().sort((a, b) => String(b.updatedAt || b.createdAt).localeCompare(String(a.updatedAt || a.createdAt))).slice(0, showAllMoodHistory ? moodRecords.length : 6).map(m => {
-            const fields = unifiedFieldsFromRecord(m);
-            return Dom.element("div", {
-              id: 'activity-mood-' + m.id,
-              className: 'mood-history-row ' + (m.owner === 'Kimia' ? 'kimia' : 'ramin'),
-              children: [m.owner === profile ? Dom.element("input", {
-                className: "mood-history-select",
-                type: "checkbox",
-                "aria-label": tr('انتخاب برای حذف', 'Select for deletion'),
-                checked: selectedMoodIds.includes(m.id),
-                onChange: e => setSelectedMoodIds(current => e.target.checked ? [...current, m.id] : current.filter(id => id !== m.id))
-              }) : Dom.element("span", {
-                className: "mood-history-spacer"
-              }), Dom.element("span", {
-                className: "mood-sticker mood-sticker-history",
-                children: m.emoji
-              }), Dom.element("div", {
-                children: [Dom.element("b", {
-                  children: [m.owner === 'Kimia' ? tr((globalThis.Couple?.woman??'زن'), (globalThis.Couple?.woman??'Woman')) : tr((globalThis.Couple?.man??'مرد'), (globalThis.Couple?.man??'Man')), " \xB7 ", moodDisplayLabel(m, language)]
-                }), fields.careFeelings.filter(f => !moodLabelsOf(m).includes(f)).length > 0 && Dom.element("small", {
-                  children: fields.careFeelings.filter(f => !moodLabelsOf(m).includes(f)).join('، ')
-                }), Dom.element("small", {
-                  children: [[m.note || '—', fields.energyLevel ? tr('انرژی: ', 'Energy: ') + energyLabelOfLevel(fields.energyLevel, language) : '', fields.needs.length || fields.wish ? tr('لازم داشت: ', 'Needed: ') + [...fields.needs, fields.wish].filter(Boolean).join('، ') : '', fields.helps.length ? tr('انرژی گرفت از: ', 'Energized by: ') + fields.helps.join('، ') : ''].filter(Boolean).join(' · '), " \xB7 ", formatMoodDate(m.updatedAt || m.createdAt, language)]
-                })]
-              }), Dom.element(OverflowMenu, {
-                id: 'mood-' + m.id,
-                label: tr('گزینه‌های این ثبت حال', 'Options for this mood entry'),
-                wrapClassName: "mood-history-menu-wrap",
-                buttonClassName: "mood-history-menu-button",
-                iconSize: 16,
-                children: close => Dom.element("button", {
-                  type: "button",
-                  role: "menuitem",
-                  className: "danger",
-                  onClick: () => {
-                    close();
-                    deleteMood(m.id);
-                  },
-                  children: [Dom.element(Trash2, {
-                    size: 15
-                  }), tr('حذف از تاریخچه مشترک', 'Delete from shared history')]
+                  onClick: () => { close(); deleteOwnMoodHistory(); },
+                  children: [Dom.element(Trash2, { size: 15 }), tr('حذف همه‌ی من', 'Delete all mine')]
                 })
-              })]
-            }, m.id);
-          }), moodRecords.length > 6 && Dom.element("button", {
-            type: "button",
-            className: "mood-history-toggle",
-            onClick: () => setShowAllMoodHistory(v => !v),
-            children: [showAllMoodHistory ? tr('نمایش کمتر', 'Show less') : tr('مشاهده همه', 'View all'), " ", Dom.element("span", {
-              children: showAllMoodHistory ? '⌃' : '⌄'
-            })]
-          })]
-        })]
-      })]
-    }), Dom.element("details", {
-      className: "mood-history-details mood-relationship-details",
-      children: [Dom.element("summary", {
-        children: [Dom.element("b", {
-          children: tr('روند حال رابطه ما', 'Our relationship trend')
-        }), Dom.element("span", {
-          "aria-hidden": "true",
-          children: "\u2304"
-        })]
-      }), Dom.element("section", {
-        className: "relationship-card relationship-engine",
-        children: [Dom.element("div", {
+              ]
+            })
+          })
+        ]
+      }),
+      moodRecords.length === 0
+        ? Dom.element("p", { className: "train-empty", children: tr('هنوز حالی ثبت نشده است؛ اولین بلیت قطار را از «ثبت حال» بگیر 🚂', 'No mood entries yet; take the first train ticket in “Save mood” 🚂') })
+        : Dom.element(Dom.group, {
+          children: [
+            ...sortedRecords.slice(0, showAllMoodHistory ? sortedRecords.length : 6).map(m => {
+              const fields = unifiedFieldsFromRecord(m);
+              return Dom.element("div", {
+                id: 'activity-mood-' + m.id,
+                className: 'mood-history-row train-history-row ' + (m.owner === 'Kimia' ? 'kimia' : 'ramin'),
+                children: [
+                  m.owner === profile ? Dom.element("input", {
+                    className: "mood-history-select", type: "checkbox",
+                    "aria-label": tr('انتخاب برای حذف', 'Select for deletion'),
+                    checked: selectedMoodIds.includes(m.id),
+                    onChange: e => setSelectedMoodIds(current => e.target.checked ? [...current, m.id] : current.filter(id => id !== m.id))
+                  }) : Dom.element("span", { className: "mood-history-spacer" }),
+                  Dom.element("span", { className: "mood-sticker mood-sticker-history", children: m.emoji }),
+                  Dom.element("div", {
+                    children: [
+                      Dom.element("b", { children: [nameOf(m.owner), " · ", moodDisplayLabel(m, language)] }),
+                      fields.careFeelings.filter(f => !moodLabelsOf(m).includes(f)).length > 0 && Dom.element("small", { children: fields.careFeelings.filter(f => !moodLabelsOf(m).includes(f)).join('، ') }),
+                      Dom.element("small", {
+                        children: [[m.note || '—', fields.energyLevel ? tr('انرژی: ', 'Energy: ') + energyLabelOfLevel(fields.energyLevel, language) : '', fields.needs.length || fields.wish ? tr('لازم داشت: ', 'Needed: ') + [...fields.needs, fields.wish].filter(Boolean).join('، ') : '', fields.helps.length ? tr('انرژی گرفت از: ', 'Energized by: ') + fields.helps.join('، ') : ''].filter(Boolean).join(' · '), " · ", formatMoodDate(m.updatedAt || m.createdAt, language)]
+                      })
+                    ]
+                  }),
+                  Dom.element(OverflowMenu, {
+                    id: 'mood-' + m.id,
+                    label: tr('گزینه‌های این ثبت حال', 'Options for this mood entry'),
+                    wrapClassName: "mood-history-menu-wrap",
+                    buttonClassName: "mood-history-menu-button",
+                    iconSize: 16,
+                    children: close => Dom.element("button", {
+                      type: "button", role: "menuitem", className: "danger",
+                      onClick: () => { close(); deleteMood(m.id); },
+                      children: [Dom.element(Trash2, { size: 15 }), tr('حذف از تاریخچه مشترک', 'Delete from shared history')]
+                    })
+                  })
+                ]
+              }, m.id);
+            }),
+            moodRecords.length > 6 && Dom.element("button", {
+              type: "button", className: "train-ghost-button train-history-toggle",
+              onClick: () => setShowAllMoodHistory(v => !v),
+              children: showAllMoodHistory ? tr('نمایش کمتر', 'Show less') : tr('مشاهده همه حال‌ها', 'View all moods')
+            })
+          ]
+        })
+    ]
+  });
+
+  const trendPanel = (() => {
+    const range = moodPeriodRange(relationshipView);
+    const prior = moodPeriodRange(relationshipView, -1);
+    const current = summarizeMoodRange(moodRecords, range);
+    const previous = summarizeMoodRange(moodRecords, prior);
+    const people = current.map((p, i) => ({ ...p, delta: p.score === null || previous[i].score === null ? null : p.score - previous[i].score }));
+    const both = people.every(p => p.score !== null);
+    const joint = both ? Math.round(people.reduce((sum, p) => sum + (p.score ?? 0), 0) / 2) : null;
+    const word = score => score === null ? tr('بدون داده', 'No data') : score >= 80 ? tr('بسیار خوب', 'Very good') : score >= 60 ? tr('خوب', 'Good') : score >= 40 ? tr('متوسط', 'Mixed') : score >= 20 ? tr('نیازمند مراقبت', 'Needs care') : tr('دوره دشوار', 'Difficult');
+    const trend = delta => delta === null ? tr('داده کافی برای مقایسه نیست', 'Not enough data to compare') : delta > 5 ? tr('رو به بهتر شدن', 'Improving') : delta < -5 ? tr('کمی دشوارتر از قبل', 'More difficult than before') : tr('تقریباً ثابت', 'Mostly steady');
+    return Dom.element("section", {
+      className: "train-card relationship-card relationship-engine",
+      "aria-label": tr('روند حال رابطه ما', 'Our relationship trend'),
+      children: [
+        Dom.element("div", {
           className: "relationship-heading",
-          children: [Dom.element("div", {
-            children: [Dom.element("h3", {
-              children: tr('حال رابطه ما', 'Our relationship mood')
-            }), Dom.element("p", {
-              children: tr('از روند حال هر دوی شما؛ بدون ثبت دستی و جداگانه', 'Based on both of your mood check-ins')
-            })]
-          }), Dom.element(Heart, {
-            size: 23
-          })]
-        }), Dom.element("div", {
-          className: "relationship-range relationship-period-tabs",
-          role: "tablist",
+          children: [
+            Dom.element("div", {
+              children: [
+                Dom.element("h3", { children: tr('حال رابطه ما', 'Our relationship mood') }),
+                Dom.element("p", { children: tr('از روند حال هر دوی شما؛ بدون ثبت دستی و جداگانه', 'Based on both of your mood check-ins') })
+              ]
+            }),
+            Dom.element(Heart, { size: 23 })
+          ]
+        }),
+        Dom.element("div", {
+          className: "relationship-range relationship-period-tabs", role: "tablist",
           "aria-label": tr('بازه محاسبه', 'Calculation period'),
-          children: [{
-            id: 'day',
-            fa: 'روزانه',
-            en: 'Day'
-          }, {
-            id: 'week',
-            fa: 'هفتگی',
-            en: 'Week'
-          }, {
-            id: 'month',
-            fa: 'ماهانه',
-            en: 'Month'
-          }, {
-            id: 'year',
-            fa: 'سالانه',
-            en: 'Year'
-          }].map(item => Dom.element("button", {
-            type: "button",
-            role: "tab",
-            "aria-selected": relationshipView === item.id,
+          children: [
+            { id: 'day', fa: 'روزانه', en: 'Day' }, { id: 'week', fa: 'هفتگی', en: 'Week' },
+            { id: 'month', fa: 'ماهانه', en: 'Month' }, { id: 'year', fa: 'سالانه', en: 'Year' }
+          ].map(item => Dom.element("button", {
+            type: "button", role: "tab", "aria-selected": relationshipView === item.id,
             className: relationshipView === item.id ? 'active' : '',
             onClick: () => setRelationshipView(item.id),
             children: tr(item.fa, item.en)
           }, item.id))
-        }), (() => {
-          const range = moodPeriodRange(relationshipView);
-          const prior = moodPeriodRange(relationshipView, -1);
-          const current = summarizeMoodRange(moodRecords, range);
-          const previous = summarizeMoodRange(moodRecords, prior);
-          const labels = {
-            day: tr('امروز', 'Today'),
-            week: tr('این هفته', 'This week'),
-            month: tr('این ماه', 'This month'),
-            year: tr('امسال', 'This year')
-          };
-          const people = current.map((p, i) => ({
-            ...p,
-            delta: p.score === null || previous[i].score === null ? null : p.score - previous[i].score
-          }));
-          const both = people.every(p => p.score !== null);
-          const joint = both ? Math.round(people.reduce((sum, p) => {
-            var _p$score;
-            return sum + ((_p$score = p.score) !== null && _p$score !== void 0 ? _p$score : 0);
-          }, 0) / 2) : null;
-          const word = score => score === null ? tr('بدون داده', 'No data') : score >= 80 ? tr('بسیار خوب', 'Very good') : score >= 60 ? tr('خوب', 'Good') : score >= 40 ? tr('متوسط', 'Mixed') : score >= 20 ? tr('نیازمند مراقبت', 'Needs care') : tr('دوره دشوار', 'Difficult');
-          const trend = delta => delta === null ? tr('داده کافی برای مقایسه نیست', 'Not enough data to compare') : delta > 5 ? tr('رو به بهتر شدن', 'Improving') : delta < -5 ? tr('کمی دشوارتر از قبل', 'More difficult than before') : tr('تقریباً ثابت', 'Mostly steady');
-          return Dom.element("div", {
-            className: "relationship-period-summary",
-            children: [Dom.element("div", {
-              className: "relationship-period-top",
-              children: [Dom.element("span", {
-                children: labels[relationshipView]
-              }), Dom.element("small", {
-                children: tr('امتیاز مشترک میانگین حال هر دوی شماست و امتیاز هر ثبت میانگین حس‌های انتخاب‌شده‌ی همان ثبت است؛ در هر روز فقط آخرین ثبت هر نفر حساب می‌شود و روزهای بدون ثبت صفر نمی‌شوند. دلتنگِ آغوشتم حس عاشقانه است و امتیاز را پایین نمی‌کشد.', 'The shared score averages both of you and each check-in averages its selected feelings; only each person’s latest check-in per day counts and unrecorded days are not zero. Missing a hug is a loving feeling and does not pull the score down.')
-              })]
-            }), Dom.element("div", {
-              className: "relationship-joint-score",
-              children: joint === null ? Dom.element(Dom.group, {
-                children: [Dom.element("strong", {
-                  children: "\u2014"
-                }), Dom.element("span", {
-                  children: tr('امتیاز مشترک هنوز قابل محاسبه نیست', 'A shared score is not available yet')
-                })]
-              }) : Dom.element(Dom.group, {
-                children: [Dom.element("strong", {
-                  children: [joint, Dom.element("small", {
-                    children: "/\u06F1\u06F0\u06F0"
-                  })]
-                }), Dom.element("span", {
-                  children: [tr('امتیاز مشترک', 'Shared score'), " \xB7 ", word(joint)]
-                })]
-              })
-            }), Dom.element("div", {
-              className: "relationship-person-summaries",
-              children: people.map(p => {
-                var _p$score2;
-                return Dom.element("article", {
-                  className: 'relationship-person-summary ' + (p.owner === 'Kimia' ? 'kimia' : 'ramin'),
-                  children: [Dom.element("div", {
-                    className: "relationship-person-name",
-                    children: [Dom.element("b", {
-                      children: p.owner === 'Kimia' ? ("💗 "+(globalThis.Couple?.woman??'زن')) : ("💙 "+(globalThis.Couple?.man??'مرد'))
-                    }), Dom.element("strong", {
-                      children: p.score === null ? '—' : p.score + '/100'
-                    })]
-                  }), Dom.element("div", {
-                    className: "relationship-score-track",
-                    children: Dom.element("i", {
-                      style: {
-                        width: ((_p$score2 = p.score) !== null && _p$score2 !== void 0 ? _p$score2 : 0) + '%'
-                      }
-                    })
-                  }), Dom.element("div", {
-                    className: "relationship-person-meta",
-                    children: [Dom.element("span", {
-                      children: word(p.score)
-                    }), Dom.element("span", {
-                      children: [p.days, " ", tr('روز دارای ثبت', 'days checked in')]
-                    })]
-                  }), Dom.element("small", {
-                    className: "relationship-trend",
-                    children: [trend(p.delta), p.delta === null ? '' : ' · ' + (p.delta > 0 ? '+' : '') + p.delta]
-                  })]
-                }, p.owner);
-              })
-            }), Dom.element("div", {
-              className: "relationship-trend-panel",
-              children: [Dom.element("div", {
-                className: "relationship-trend-title",
-                children: [Dom.element("b", {
-                  children: tr('روند تغییرات حال', 'Mood trend')
-                }), Dom.element("small", {
-                  children: relationshipView === 'day' ? tr('در طول امروز', 'Across today') : relationshipView === 'week' ? tr('روزهای هفته', 'Days of the week') : relationshipView === 'month' ? tr('روزهای ماه', 'Days of the month') : tr('ماه‌های سال', 'Months of the year')
-                })]
-              }), Dom.element(MoodTrendChart, {
-                records: moodRecords,
-                view: relationshipView,
-                language: language
-              })]
-            }), !both && Dom.element("p", {
-              className: "relationship-data-note",
-              children: people.every(p => p.score === null) ? tr('در این بازه هنوز هیچ ثبت حالی وجود ندارد؛ با ثبت حال توسط هر دو نفر، امتیاز مشترک نمایش داده می‌شود.', 'There are no check-ins in this period. A shared score appears once both partners have checked in.') : tr('اطلاعات این بازه کامل نیست؛ امتیاز مشترک تا زمان ثبت حال هر دو نفر نمایش داده نمی‌شود.', 'This period has incomplete data. The shared score stays hidden until both partners have checked in.')
-            })]
-          });
-        })()]
-      })]
-    })]
+        }),
+        Dom.element("div", {
+          className: "relationship-joint-score",
+          children: joint === null
+            ? [Dom.element("strong", { children: "—" }), Dom.element("span", { children: tr('امتیاز مشترک هنوز قابل محاسبه نیست', 'A shared score is not available yet') })]
+            : [Dom.element("strong", { children: [joint, Dom.element("small", { children: "/۱۰۰" })] }), Dom.element("span", { children: [tr('امتیاز مشترک', 'Shared score'), " · ", word(joint)] })]
+        }),
+        Dom.element("div", {
+          className: "relationship-person-summaries",
+          children: people.map(p => Dom.element("article", {
+            className: 'relationship-person-summary ' + (p.owner === 'Kimia' ? 'kimia' : 'ramin'),
+            children: [
+              Dom.element("div", {
+                className: "relationship-person-name",
+                children: [
+                  Dom.element("b", { children: (p.owner === 'Kimia' ? "💗 " : "💙 ") + nameOf(p.owner) }),
+                  Dom.element("strong", { children: p.score === null ? '—' : p.score + '/100' })
+                ]
+              }),
+              Dom.element("div", { className: "relationship-score-track", children: Dom.element("i", { style: { width: (p.score ?? 0) + '%' } }) }),
+              Dom.element("div", {
+                className: "relationship-person-meta",
+                children: [Dom.element("span", { children: word(p.score) }), Dom.element("span", { children: [p.days, " ", tr('روز دارای ثبت', 'days checked in')] })]
+              }),
+              Dom.element("small", { className: "relationship-trend", children: [trend(p.delta), p.delta === null ? '' : ' · ' + (p.delta > 0 ? '+' : '') + p.delta] })
+            ]
+          }, p.owner))
+        }),
+        Dom.element("div", {
+          className: "relationship-trend-panel",
+          children: [
+            Dom.element("div", {
+              className: "relationship-trend-title",
+              children: [
+                Dom.element("b", { children: tr('روند تغییرات حال', 'Mood trend') }),
+                Dom.element("small", { children: relationshipView === 'day' ? tr('در طول امروز', 'Across today') : relationshipView === 'week' ? tr('روزهای هفته', 'Days of the week') : relationshipView === 'month' ? tr('روزهای ماه', 'Days of the month') : tr('ماه‌های سال', 'Months of the year') })
+              ]
+            }),
+            Dom.element(MoodTrendChart, { records: moodRecords, view: relationshipView, language })
+          ]
+        }),
+        !both && Dom.element("p", {
+          className: "relationship-data-note",
+          children: people.every(p => p.score === null)
+            ? tr('در این بازه هنوز هیچ ثبت حالی وجود ندارد؛ با ثبت حال توسط هر دو نفر، امتیاز مشترک نمایش داده می‌شود.', 'There are no check-ins in this period. A shared score appears once both partners have checked in.')
+            : tr('اطلاعات این بازه کامل نیست؛ امتیاز مشترک تا زمان ثبت حال هر دو نفر نمایش داده نمی‌شود.', 'This period has incomplete data. The shared score stays hidden until both partners have checked in.')
+        })
+      ]
+    });
+  })();
+
+  const weekPanel = Dom.element("div", {
+    className: "train-panel", role: "tabpanel",
+    children: [
+      Dom.element("section", {
+        className: "train-night-card",
+        "aria-label": tr('صورت فلکی هفته ما', 'Our week constellation'),
+        children: [
+          Dom.element("h4", { children: tr('صورت فلکی هفته ما', 'Our week constellation') }),
+          constellation.hasData ? Dom.element(Dom.group, {
+            children: [
+              Dom.element("svg", {
+                className: "train-constellation-svg", viewBox: "0 0 320 118", role: "img",
+                "aria-label": tr('ستاره‌های قلبی هفت روز گذشته', 'Heart-stars of the last seven days'),
+                children: (() => {
+                  const values = constellation.days.filter(day => day.value !== null).map(day => day.value);
+                  const min = Math.min(...values), max = Math.max(...values);
+                  const pointOf = (day, i) => ({ x: 24 + i * 45, y: day.value === null ? 88 : 88 - (max === min ? 30 : ((day.value - min) / (max - min)) * 58) });
+                  const points = constellation.days.map(pointOf);
+                  const line = constellation.days.map((day, i) => day.value === null ? null : points[i].x + "," + points[i].y).filter(Boolean).join(" ");
+                  return [
+                    line && Dom.element("polyline", { points: line, className: "train-constellation-line" }),
+                    ...constellation.days.map((day, i) => Dom.element("path", {
+                      className: "train-constellation-star " + (day.value === null ? "is-empty" : day.best ? "is-best" : "is-" + day.owner.toLowerCase()),
+                      transform: "translate(" + points[i].x + " " + points[i].y + ") scale(" + (day.best ? 1.15 : 0.85) + ") translate(-12 -12)",
+                      d: "M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
+                    }, day.date))
+                  ];
+                })()
+              }),
+              Dom.element("div", {
+                className: "train-constellation-days",
+                children: constellation.days.map(day => Dom.element("span", {
+                  className: day.best ? "is-best" : "",
+                  children: new Intl.DateTimeFormat(language === 'fa' ? 'fa-IR' : 'en-CA', { weekday: 'short' }).format(new Date(day.date + 'T12:00:00'))
+                }, day.date))
+              }),
+              Dom.element("p", { className: "train-best-day", children: "⭐ " + tr('بهترین روز هفته: ', 'Best day of the week: ') + weekdayOf(constellation.bestDate) })
+            ]
+          }) : Dom.element("p", {
+            className: "train-night-empty",
+            children: tr('هنوز ستاره‌ای در صورت فلکی این هفته نیست؛ با ثبت حال، اولین ستاره روشن می‌شود ✨', 'No stars in this week’s constellation yet; your first check-in lights one ✨')
+          })
+        ]
+      }),
+      historyPanel,
+      trendPanel
+    ]
+  });
+
+  const subtabs = [
+    { id: 'today', fa: 'حال امروز', en: 'Today' },
+    { id: 'checkin', fa: 'ثبت حال', en: 'Save mood' },
+    { id: 'week', fa: 'هفته ما', en: 'Our week' }
+  ];
+  return Dom.element("section", {
+    className: "content-card mood-dashboard mood-unified mood-train",
+    children: [
+      Dom.element("div", {
+        className: "train-hero",
+        children: [
+          Dom.element("div", { className: "train-sun", "aria-hidden": "true" }),
+          Dom.element("h3", { className: "train-title", children: tr('قطار دلتنگی ما', 'Our Longing Train') }),
+          Dom.element("p", {
+            className: "train-route",
+            children: [
+              Dom.element("span", { className: "train-route-city is-kimia", children: tr('اصفهان', 'Isfahan') }),
+              Dom.element("span", { className: "train-route-line", "aria-hidden": "true", children: "♥ 🚂 ♥" }),
+              Dom.element("span", { className: "train-route-city is-ramin", children: tr('رجاینا', 'Regina') })
+            ]
+          }),
+          Dom.element("p", { className: "train-subtitle", children: tr('چهار ایستگاه تا مقصد آغوش؛ حس، انرژی، نیاز و یادداشت', 'Four stations to the hug destination: feelings, energy, need and a note') })
+        ]
+      }),
+      Dom.element("div", {
+        className: "train-subtabs", role: "tablist",
+        "aria-label": tr('بخش‌های حال دل ما', 'Mood sections'),
+        children: subtabs.map(item => Dom.element("button", {
+          type: "button", role: "tab", "aria-selected": moodTab === item.id,
+          className: "train-subtab" + (moodTab === item.id ? " is-active" : ""),
+          onClick: () => setMoodTab(item.id),
+          children: tr(item.fa, item.en)
+        }, item.id))
+      }),
+      moodTab === 'checkin' ? checkinPanel : moodTab === 'week' ? weekPanel : todayPanel
+    ]
   });
 }
 
