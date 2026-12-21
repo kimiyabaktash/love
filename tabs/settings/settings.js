@@ -6,6 +6,7 @@ var icons = get("icons");
 var _SectionArt = get("components/SectionArt");
 var _ThemeSettings = get("components/ThemeSettings");
 var _model = get("tabs/settings/model");
+var _StickerSettings = get("tabs/settings/sticker-settings");
 var _helpers = get("app/helpers");
 function SettingsTab(props) {
   const {
@@ -80,6 +81,12 @@ function SettingsTab(props) {
         children: tr('دیدن تازه‌های ما', 'View our latest')
       })]
     }), Dom.element(_ThemeSettings.default, {
+      language: language
+    }), Dom.element(_StickerSettings.default, {
+      data: data,
+      setData: setDataRaw,
+      profile: profile,
+      tr: tr,
       language: language
     }), Dom.element("div", {
       className: "profile-settings-row",

@@ -12,7 +12,7 @@ const { default: SectionArt } = get("components/SectionArt")
 const { default: StickerAlbum } = get("tabs/loveCards/sticker-album")
 const { default: StickerSheetCell } = get("components/StickerSheetCell")
 const { default: LanternCard } = get("components/LanternCard")
-const { SHEET_CELLS } = get("lib/sticker-sheets")
+const { SHEET_CELLS, sheetDisplayName } = get("lib/sticker-sheets")
 const { sortCards } = get("lib/love-cards")
 const { relativeActivityTime } = get("app/helpers")
 const { useModel } = get("tabs/loveCards/model")
@@ -184,11 +184,11 @@ function Screen(props) {
         ? Dom.element("div", {
           className: "sheet-empty",
           children: [
-            Dom.element("p", { children: tr('هنوز ستی در آلبوم مشترک نیست؛ اول شیت‌هایتان را بگذارید تا از میانشان کارت بفرستید', 'No sets in the shared album yet; add your sheets first, then send cards from them') }),
+            Dom.element("p", { children: tr('هنوز ستی در آلبوم مشترک نیست؛ در تنظیمات، بخش «استیکرها»، شیت‌هایتان را بگذارید تا از میانشان کارت بفرستید', 'No sets in the shared album yet; add your sheets in Settings, under Stickers, then send cards from them') }),
             Dom.element("button", {
               type: "button", className: "sheet-save",
-              onClick: () => setLoveTab('vault'),
-              children: tr('رفتن به آلبوم استیکرها', 'Go to the sticker album')
+              onClick: () => setSection('settings'),
+              children: tr('رفتن به تنظیمات', 'Go to Settings')
             })
           ]
         })
@@ -201,7 +201,7 @@ function Screen(props) {
                 type: "button", "aria-pressed": pickedSheet && pickedSheet.id === sheet.id,
                 className: "sheet-choice" + (pickedSheet && pickedSheet.id === sheet.id ? " is-active" : ""),
                 onClick: () => { setPickedSheetId(sheet.id); setPickedCell(null); },
-                children: sheet.name
+                children: sheetDisplayName(data.stickerSheets, sheet, nameOf(sheet.owner), language)
               }, sheet.id))
             }),
             pickedSheet && Dom.element("div", {
@@ -210,7 +210,7 @@ function Screen(props) {
                 type: "button",
                 className: "sheet-grid-cell" + (pickedCell === cell ? " is-picked" : ""),
                 "aria-pressed": pickedCell === cell,
-                "aria-label": pickedSheet.name + ' · ' + tr('استیکر ', 'Sticker ') + (cell + 1),
+                "aria-label": sheetDisplayName(data.stickerSheets, pickedSheet, nameOf(pickedSheet.owner), language) + ' · ' + tr('استیکر ', 'Sticker ') + (cell + 1),
                 onClick: () => setPickedCell(cell),
                 children: Dom.element(StickerSheetCell, { sheet: pickedSheet, cell, className: "is-album" })
               }, cell))
@@ -334,7 +334,7 @@ function Screen(props) {
         }, tab.id))
       }),
       loveTab === 'vault'
-        ? Dom.element(StickerAlbum, { data, setData, profile, tr, setSection, setSyncNotice })
+        ? Dom.element(StickerAlbum, { data, setData, profile, tr, language, setSection, setSyncNotice })
         : cardsPanel
     ]
   });

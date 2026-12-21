@@ -1,0 +1,166 @@
+Kimia.define("tabs/settings/sticker-settings", (exports, get, session) => {
+"use strict";
+
+// 1.1.0.55 — adding stickers lives only in Settings (Kimiya:
+// «افزودن استیکر بره توی بخش تنظیمات»). The same one-page flow as
+// before: choose sheets together, three ready choices per sheet
+// (owner / kind / outfit name, prefilled), then «ذخیره همه». The
+// shared album in Love Gifts only shows/chooses sets now. Set
+// numbers are per owner («ست ۱ کیمیا…» / «ست ۱ رامین…»).
+const { default: StickerSheetCell } = get("components/StickerSheetCell")
+const { default: SheetMetaForm } = get("components/SheetMetaForm")
+const { defaultSheetMeta, ownSheetsInOrder, sheetDisplayName } = get("lib/sticker-sheets")
+
+// Same compression pattern as memory photos, sized for a 3×6 sheet.
+async function compressSheet(file) {
+  if (!file.type.startsWith('image/')) throw new Error('فقط فایل تصویری انتخاب کن.');
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, 1080 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  const context = canvas.getContext('2d');
+  if (!context) { bitmap.close(); throw new Error('تبدیل تصویر در این مرورگر ممکن نشد.'); }
+  context.fillStyle = '#fff';
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  const toBlob = q => new Promise((resolve, reject) =>
+    canvas.toBlob(v => v ? resolve(v) : reject(new Error('تبدیل تصویر ناموفق بود.')), 'image/jpeg', q));
+  let blob = await toBlob(0.8);
+  if (blob.size > 420 * 1024) blob = await toBlob(0.62);
+  if (blob.size > 900 * 1024) throw new Error('حجم شیت پس از فشرده‌سازی هنوز زیاد است؛ عکس کوچک‌تری انتخاب کن.');
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error('خواندن تصویر ناموفق بود.'));
+    reader.readAsDataURL(blob);
+  });
+}
+
+function StickerSettings({ data, setData, profile, tr, language }) {
+  const sheets = data.stickerSheets || [];
+  const [pending, setPending] = ViewState.state([]);
+  const [busy, setBusy] = ViewState.state(false);
+  const [notice, setNotice] = ViewState.state('');
+
+  const nameOf = owner => owner === 'Kimia'
+    ? (globalThis.Couple?.woman ?? tr('کیمیا', 'Kimia'))
+    : (globalThis.Couple?.man ?? tr('رامین', 'Ramin'));
+  const kindLabel = kind => kind === 'romantic' ? tr('عاشقانه', 'Romantic') : tr('حس‌ها', 'Feelings');
+
+  const chooseFiles = async files => {
+    const chosen = Array.from(files || []).slice(0, 12);
+    if (!chosen.length) return;
+    setBusy(true); setNotice('');
+    try {
+      const images = [];
+      for (const file of chosen) images.push(await compressSheet(file));
+      const ownCount = sheets.filter(sheet => sheet.owner === profile).length;
+      setPending(images.map((image, i) => ({
+        key: crypto.randomUUID(), image, ...defaultSheetMeta(i, profile, ownCount)
+      })));
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : tr('خواندن شیت‌ها انجام نشد.', 'Could not read the sheets.'));
+    } finally { setBusy(false); }
+  };
+  const patchPending = (key, patch) =>
+    setPending(old => old.map(item => item.key === key ? { ...item, ...patch } : item));
+  const saveAll = () => {
+    if (!pending.length) return;
+    const now = new Date().toISOString();
+    const records = pending.map((item, i) => ({
+      id: crypto.randomUUID(), owner: item.owner, kind: item.kind,
+      name: item.name.trim() || tr('ست استیکر', 'Sticker set'),
+      image: item.image,
+      // Keep batch order inside one save so per-owner numbering
+      // follows the order the sheets were chosen in.
+      createdAt: new Date(Date.parse(now) + i).toISOString(),
+      updatedAt: now
+    }));
+    setData(old => ({ ...old, stickerSheets: [...(old.stickerSheets || []), ...records] }));
+    setPending([]);
+    setNotice(tr('ست‌ها در آلبوم مشترک ذخیره شدند؛ برای رسیدن به گوشی همدلت همگام‌سازی کن.', 'Sets saved in the shared album; sync to reach your partner’s phone.'));
+  };
+
+  return Dom.element("div", {
+    className: "sticker-settings",
+    children: [
+      Dom.element("div", {
+        className: "sticker-album-head",
+        children: [
+          Dom.element("strong", { children: tr('استیکرها', 'Stickers') }),
+          Dom.element("span", { children: tr('افزودن ست استیکر فقط اینجاست؛ ست‌ها در آلبوم مشترک هدیه‌های عاشقانه برای هر دو نفر دیده می‌شوند و شماره‌ی ست‌های هر نفر جداست.', 'Adding sticker sets lives only here; sets show for both of you in the shared Love Gifts album, numbered separately per person.') })
+        ]
+      }),
+      Dom.element("label", {
+        className: "sheet-add-button" + (busy ? " is-busy" : ""),
+        children: [
+          busy ? tr('در حال آماده‌سازی…', 'Preparing…') : tr('افزودن ست استیکر', 'Add sticker set'),
+          Dom.element("input", {
+            type: "file", accept: "image/*", multiple: true, disabled: busy,
+            onChange: e => { void chooseFiles(e.target.files); e.currentTarget.value = ''; }
+          })
+        ]
+      }),
+      pending.length > 0 && Dom.element("div", {
+        className: "sheet-pending",
+        children: [
+          Dom.element("p", {
+            className: "sheet-pending-hint",
+            children: tr('برای هر شیت فقط صاحب، نوع و نام لباس را نگاه کن؛ بعد «ذخیره همه» را بزن.', 'Just check owner, kind and outfit name per sheet, then tap “Save all”.')
+          }),
+          ...pending.map(item => Dom.element("div", {
+            className: "sheet-pending-row",
+            children: [
+              Dom.element(StickerSheetCell, { sheet: item, cell: 0, className: "is-mood-ticket" }),
+              Dom.element(SheetMetaForm, {
+                item, tr, nameOf,
+                patch: patch => patchPending(item.key, patch)
+              })
+            ]
+          }, item.key)),
+          Dom.element("div", {
+            className: "sheet-form-actions",
+            children: [
+              Dom.element("button", { type: "button", className: "sheet-save sheet-save-all", onClick: saveAll, children: tr('ذخیره همه', 'Save all') }),
+              Dom.element("button", { type: "button", className: "sheet-cancel", onClick: () => setPending([]), children: tr('لغو', 'Cancel') })
+            ]
+          })
+        ]
+      }),
+      notice && Dom.element("p", { className: "sheet-notice", role: "status", children: notice }),
+      sheets.length === 0 && pending.length === 0 && Dom.element("p", {
+        className: "sheet-empty",
+        children: tr('هنوز ستی نیست؛ با «افزودن ست استیکر» شیت‌هایتان را بگذارید تا ایستگاه حس با چهره خودتان شود.', 'No sets yet; add your sheets so the feelings station wears your own faces.')
+      }),
+      ...['Kimia', 'Ramin'].map(owner => {
+        const own = ownSheetsInOrder(sheets, owner);
+        if (!own.length) return null;
+        return Dom.element("section", {
+          className: "sheet-group sheet-group-" + owner.toLowerCase(),
+          "aria-label": tr('ست‌های ', 'Sets of ') + nameOf(owner),
+          children: [
+            Dom.element("h5", { children: tr('ست‌های ', 'Sets of ') + nameOf(owner) }),
+            ...own.map(sheet => Dom.element("div", {
+              className: "sheet-settings-row",
+              children: [
+                Dom.element(StickerSheetCell, { sheet, cell: 0, className: "is-mood-ticket" }),
+                Dom.element("span", {
+                  className: "sheet-card-title",
+                  children: [
+                    Dom.element("strong", { children: sheetDisplayName(sheets, sheet, nameOf(owner), language) }),
+                    Dom.element("small", { children: kindLabel(sheet.kind) + ' · ' + tr('۱۸ استیکر', '18 stickers') })
+                  ]
+                })
+              ]
+            }, sheet.id))
+          ]
+        }, owner);
+      })
+    ]
+  });
+}
+
+Object.assign(exports, { default: StickerSettings })
+})

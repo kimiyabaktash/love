@@ -628,6 +628,7 @@ function useModel(props) {
     language,
     sheetOf,
     ownMoodSheets,
+    stickerSheets: data.stickerSheets || [],
     chooseMoodSheet,
     setSection,
     setLoveTab,

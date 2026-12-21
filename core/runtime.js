@@ -76,6 +76,7 @@ window.Kimia = (() => {
   ],
   "settings": [
     "tabs/settings/model.js",
+    "tabs/settings/sticker-settings.js",
     "tabs/settings/settings.js"
   ],
   "home": [

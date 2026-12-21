@@ -69,3 +69,8 @@ html[data-theme="dark"] body .app-shell .sheet-card-ramin{background:linear-grad
 html[data-theme="dark"] body .app-shell .sheet-card-main{color:#FCE7F3}
 html[data-theme="dark"] body .app-shell .sheet-card-ramin .sheet-card-main{color:#E0F2FE}
 html[data-theme="dark"] body .app-shell .sheet-empty{background:linear-gradient(140deg,#4A1735,#123A52);color:#FCE7F3}
+
+/* 1.1.0.55 — sticker sets listed in Settings with per-owner numbers. */
+html.theme-shared .app-shell .sticker-settings{margin:18px 0}
+html.theme-shared .app-shell .sheet-settings-row{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.7);border:1.5px solid #F3B8D4;border-radius:18px;padding:10px 14px;margin:0 0 10px}
+html[data-theme="dark"] .app-shell .sheet-settings-row{background:rgba(255,255,255,.06);border-color:rgba(249,168,212,.35)}

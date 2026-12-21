@@ -10,6 +10,7 @@ const { ENERGY_LEVELS, NEED_OPTIONS, energyLabelOfLevel, unifiedFieldsFromRecord
 const { useModel } = get("tabs/mood/model")
 const { default: SectionArt } = get("components/SectionArt")
 const { default: StickerSheetCell } = get("components/StickerSheetCell")
+const { sheetDisplayName } = get("lib/sticker-sheets")
 
 // 1.1.0.34/35 — light dawn section with the watercolor mood header
 // (Kimiya: no train/city header), calendar-style subtabs
@@ -18,7 +19,7 @@ const { default: StickerSheetCell } = get("components/StickerSheetCell")
 // save semantics live unchanged in tabs/mood/model.js.
 function Screen(props) {
   const {
-    tr, profile, language, sheetOf, ownMoodSheets, chooseMoodSheet, setSection, setLoveTab, moodRecords, moodLabels, setMoodLabels,
+    tr, profile, language, sheetOf, ownMoodSheets, stickerSheets, chooseMoodSheet, setSection, setLoveTab, moodRecords, moodLabels, setMoodLabels,
     moodNotes, setMoodNotes, moodEnergy, setMoodEnergy, moodNeeds,
     setMoodNeeds, moodHelps, setMoodHelps, moodWish, setMoodWish,
     moodCareFeelings, setMoodCareFeelings, setMoodFormDirty,
@@ -374,16 +375,16 @@ function Screen(props) {
           type: "button", "aria-pressed": sheetOf(profile) && sheetOf(profile).id === sheet.id,
           className: "train-outfit-chip" + (sheetOf(profile) && sheetOf(profile).id === sheet.id ? " is-active" : ""),
           onClick: () => chooseMoodSheet(sheet.id),
-          children: sheet.name
+          children: sheetDisplayName(stickerSheets, sheet, profile === 'Kimia' ? (globalThis.Couple?.woman ?? tr('کیمیا', 'Kimia')) : (globalThis.Couple?.man ?? tr('رامین', 'Ramin')), language)
         }, sheet.id))
       }) : Dom.element("p", {
         className: "train-outfit-hint",
         children: [
-          tr('ست حس‌هات رو در آلبوم استیکر بزار تا حس‌ها با چهره خودت بشن 🌸 ', 'Add your feelings set in the sticker album so feelings wear your own face 🌸 '),
+          tr('ست حس‌هات رو در تنظیمات، بخش «استیکرها»، بزار تا حس‌ها با چهره خودت بشن ', 'Add your feelings set in Settings, under Stickers, so feelings wear your own face '),
           Dom.element("button", {
             type: "button", className: "train-outfit-go",
-            onClick: () => { setLoveTab('vault'); setSection('love'); },
-            children: tr('آلبوم استیکرها', 'Sticker album')
+            onClick: () => setSection('settings'),
+            children: tr('تنظیمات', 'Settings')
           })
         ]
       }),

@@ -77,17 +77,45 @@ const cellPosition = cell => {
   };
 };
 
+// 1.1.0.55 — set numbering is per owner (Kimiya): Kimiya's sets are
+// «ست ۱ کیمیا، ست ۲ کیمیا…» and Ramin's start again from ۱. The
+// number is display-only, derived from each owner's creation order,
+// so deleting a set renumbers the rest and stored ids never change.
+const sheetsByCreation = sheets => (sheets || [])
+  .map((sheet, index) => ({ sheet, index }))
+  .sort((a, b) =>
+    String(a.sheet.createdAt || '').localeCompare(String(b.sheet.createdAt || '')) ||
+    a.index - b.index)
+  .map(entry => entry.sheet);
+const ownSheetsInOrder = (sheets, owner) =>
+  sheetsByCreation(sheets).filter(sheet => sheet.owner === owner);
+const sheetNumber = (sheets, sheet) => {
+  if (!sheet) return 0;
+  const own = ownSheetsInOrder(sheets, sheet.owner);
+  const at = own.findIndex(item => item.id === sheet.id);
+  return at < 0 ? own.length + 1 : at + 1;
+};
+const sheetDisplayName = (sheets, sheet, ownerName, language) => {
+  const number = sheetNumber(sheets, sheet);
+  const label = language === 'fa'
+    ? 'ست ' + number.toLocaleString('fa-IR') + ' ' + ownerName
+    : ownerName + ' set ' + number;
+  return sheet && sheet.name ? label + ' · ' + sheet.name : label;
+};
+
 // Smart defaults for the one-page add flow: the uploader's own sets,
-// mood kind, and a ready name, so most sheets need only a glance.
-const defaultSheetMeta = (index, profile, existingCount = 0) => ({
+// mood kind, and a ready name counted within that owner's sets, so
+// most sheets need only a glance.
+const defaultSheetMeta = (index, profile, ownerExistingCount = 0) => ({
   owner: profile === 'Ramin' ? 'Ramin' : 'Kimia',
   kind: 'mood',
-  name: 'ست تازه ' + (existingCount + index + 1).toLocaleString('fa-IR')
+  name: 'لباس تازه ' + (ownerExistingCount + index + 1).toLocaleString('fa-IR')
 });
 
 Object.assign(exports, {
   SHEET_COLS, SHEET_ROWS, SHEET_CELLS,
   normalizeStickerSheets, normalizeMoodStickerChoices,
-  moodSheetsOf, pickMoodSheet, cellOfFeeling, cellPosition, defaultSheetMeta
+  moodSheetsOf, pickMoodSheet, cellOfFeeling, cellPosition, defaultSheetMeta,
+  sheetsByCreation, ownSheetsInOrder, sheetNumber, sheetDisplayName
 })
 })

@@ -82,3 +82,42 @@ test('add-flow defaults are ready without typing', () => {
   const third = sheets.defaultSheetMeta(2, 'Ramin', 4)
   assert.equal(third.owner, 'Ramin'); assert.notEqual(third.name, first.name)
 })
+
+// 1.1.0.55 — adding stickers only in Settings; per-owner numbering.
+test('set numbers are per owner, by creation order, renumber after delete', () => {
+  const all = [
+    sheet('k2', 'Kimia', 'mood', 'کلاه صورتی', '2026-12-22T02:00:00Z'),
+    sheet('r1', 'Ramin', 'mood', 'کت سبز', '2026-12-22T01:00:00Z'),
+    sheet('k1', 'Kimia', 'mood', 'کلاه قرمز', '2026-12-22T00:00:00Z'),
+    sheet('k3', 'Kimia', 'romantic', 'قرمز', '2026-12-22T03:00:00Z'),
+    sheet('r2', 'Ramin', 'romantic', 'آبی', '2026-12-22T04:00:00Z')
+  ]
+  assert.equal(sheets.sheetNumber(all, all[2]), 1)
+  assert.equal(sheets.sheetNumber(all, all[0]), 2)
+  assert.equal(sheets.sheetNumber(all, all[3]), 3)
+  assert.equal(sheets.sheetNumber(all, all[1]), 1, 'Ramin numbering starts at 1')
+  assert.equal(sheets.sheetNumber(all, all[4]), 2)
+  assert.equal(sheets.sheetDisplayName(all, all[0], 'کیمیا', 'fa'), 'ست ۲ کیمیا · کلاه صورتی')
+  assert.equal(sheets.sheetDisplayName(all, all[1], 'رامین', 'fa'), 'ست ۱ رامین · کت سبز')
+  const afterDelete = all.filter(item => item.id !== 'k1')
+  assert.equal(sheets.sheetDisplayName(afterDelete, afterDelete[0], 'کیمیا', 'fa'), 'ست ۱ کیمیا · کلاه صورتی')
+  assert.equal(afterDelete[0].id, 'k2', 'stored id never changes')
+})
+
+test('adding stickers lives only in settings, album shows and chooses', () => {
+  const settings = read('tabs/settings/sticker-settings.js')
+  assert.ok(settings.includes('افزودن ست استیکر'))
+  assert.ok(settings.includes('ذخیره همه'))
+  assert.ok(settings.includes('sheetDisplayName'), 'settings lists per-owner numbers')
+  const screen = read('tabs/settings/settings.js')
+  assert.ok(screen.includes('sticker-settings'), 'settings screen includes the sticker section')
+  const album = read('tabs/loveCards/sticker-album.js')
+  assert.ok(!album.includes('افزودن ست استیکر'), 'no add button in the album')
+  assert.ok(!album.includes('chooseFiles'), 'no add flow in the album')
+  assert.ok(album.includes('sheetDisplayName'), 'album shows per-owner numbers')
+  assert.ok(album.includes('OverflowMenu'), 'edit/delete stay in the ⋮ menu')
+  const mood = read('tabs/mood/mood.js')
+  assert.ok(mood.includes('sheetDisplayName'), 'mood outfit chips show per-owner numbers')
+  const love = read('tabs/loveCards/loveCards.js')
+  assert.ok(love.includes('sheetDisplayName'), 'love-card set choice shows per-owner numbers')
+})
