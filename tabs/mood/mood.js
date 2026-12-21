@@ -7,7 +7,6 @@ const { toggleSuggestion } = get("tabs/calendar/period-care")
 const { formatMoodDate, moodLabelsOf, moodPeriodRange, moodRecordScore, MOOD_OPTIONS, summarizeMoodRange } = get("lib/state-normalize")
 const { sharedSkySentence, weekConstellation, groupMoodHistory } = get("tabs/mood/sky-model")
 const { ENERGY_LEVELS, NEED_OPTIONS, energyLabelOfLevel, unifiedFieldsFromRecord } = get("tabs/mood/mood-unified")
-const { moodDisplayLabel } = get("app/helpers")
 const { useModel } = get("tabs/mood/model")
 const { default: SectionArt } = get("components/SectionArt")
 
@@ -25,6 +24,7 @@ function Screen(props) {
     moodTab, setMoodTab, station, setStation, moodSavedNotice,
     selectedMoodIds,
     setSelectedMoodIds, showAllMoodHistory, setShowAllMoodHistory,
+    historySelectMode, setHistorySelectMode,
     careNotice, isKimia, carePhaseInfo, careShare, careDaySeed,
     todayMoodOf, moodCardData, saveUnifiedMood, clearUnifiedMood,
     renderSupportMessages, careToday, partner,
@@ -547,7 +547,16 @@ function Screen(props) {
   // stored (Kimiya's energy/needs are absent without shareMood).
   const historyRecord = m => {
     const fields = unifiedFieldsFromRecord(m);
-    const feelings = [moodDisplayLabel(m, language), ...fields.careFeelings.filter(f => !moodLabelsOf(m).includes(f))].filter(Boolean).join('، ');
+    // 1.1.0.41 (Kimiya screenshot): partner cards stack full-width;
+    // each feeling is one inline chip (sticker + label together) so
+    // nothing wraps phrase-by-phrase in a narrow column.
+    const feelingChips = [
+      ...moodLabelsOf(m).map(label => ({
+        icon: (MOOD_OPTIONS.find(o => o.label === label) || {}).emoji || '💗',
+        text: labelText(label)
+      })),
+      ...fields.careFeelings.filter(f => !moodLabelsOf(m).includes(f)).map(f => ({ icon: '🌸', text: f }))
+    ].filter(chip => chip.text);
     const needs = [...fields.needs, fields.wish].filter(Boolean);
     return Dom.element("div", {
       id: 'activity-mood-' + m.id,
@@ -556,18 +565,15 @@ function Screen(props) {
         Dom.element("div", {
           className: "train-history-record-head",
           children: [
-            Dom.element("span", { className: "train-history-sticker", "aria-hidden": "true", children: m.emoji || '💗' }),
-            m.owner === profile && Dom.element("label", {
+            timeOf(m) && Dom.element("small", { className: "train-history-time", children: timeOf(m) }),
+            historySelectMode && m.owner === profile && Dom.element("label", {
               className: "train-history-select",
-              children: [
-                Dom.element("input", {
-                  type: "checkbox",
-                  "aria-label": tr('انتخاب برای حذف', 'Select for deletion'),
-                  checked: selectedMoodIds.includes(m.id),
-                  onChange: e => setSelectedMoodIds(current => e.target.checked ? [...current, m.id] : current.filter(id => id !== m.id))
-                }),
-                Dom.element("span", { children: tr('انتخاب', 'Select') })
-              ]
+              children: Dom.element("input", {
+                type: "checkbox",
+                "aria-label": tr('انتخاب برای حذف', 'Select for deletion'),
+                checked: selectedMoodIds.includes(m.id),
+                onChange: e => setSelectedMoodIds(current => e.target.checked ? [...current, m.id] : current.filter(id => id !== m.id))
+              })
             }),
             Dom.element(OverflowMenu, {
               id: 'mood-' + m.id,
@@ -583,7 +589,16 @@ function Screen(props) {
             })
           ]
         }),
-        feelings && Dom.element("p", { className: "train-history-feelings", children: feelings }),
+        feelingChips.length > 0 && Dom.element("div", {
+          className: "train-history-feelings",
+          children: feelingChips.map((chip, i) => Dom.element("span", {
+            className: "train-history-feeling-chip",
+            children: [
+              Dom.element("span", { className: "train-history-feeling-icon", "aria-hidden": "true", children: chip.icon }),
+              Dom.element("span", { children: chip.text })
+            ]
+          }, i))
+        }),
         fields.energyLevel ? Dom.element("p", {
           className: "train-history-energy",
           children: [energyHearts(fields.energyLevel), Dom.element("span", { children: energyLabelOfLevel(fields.energyLevel, language) })]
@@ -596,25 +611,31 @@ function Screen(props) {
           className: "train-history-helps",
           children: tr('انرژی گرفت از: ', 'Energized by: ') + fields.helps.join('، ')
         }),
-        m.note && Dom.element("p", { className: "train-history-note", children: m.note }),
-        timeOf(m) && Dom.element("small", { className: "train-history-time", children: timeOf(m) })
+        m.note && Dom.element("p", { className: "train-history-note", children: m.note })
       ]
     }, m.id);
   };
   const historyMini = (owner, records) => Dom.element("article", {
     className: "train-history-mini train-history-mini-" + owner.toLowerCase() + (records.length ? "" : " is-empty"),
-    children: [
-      Dom.element("div", {
-        className: "train-history-mini-head",
+    children: records.length
+      ? [
+        Dom.element("div", {
+          className: "train-history-mini-head",
+          children: [
+            Dom.element("span", { className: "train-history-heart", "aria-hidden": "true", children: "♥" }),
+            Dom.element("strong", { children: nameOf(owner) + (owner === profile ? " · " + tr('من', 'me') : "") })
+          ]
+        }),
+        ...records.map(historyRecord)
+      ]
+      : [Dom.element("div", {
+        className: "train-history-mini-head train-history-empty-row",
         children: [
           Dom.element("span", { className: "train-history-heart", "aria-hidden": "true", children: "♥" }),
-          Dom.element("strong", { children: nameOf(owner) + (owner === profile ? " · " + tr('من', 'me') : "") })
+          Dom.element("strong", { children: nameOf(owner) + (owner === profile ? " · " + tr('من', 'me') : "") }),
+          Dom.element("span", { className: "train-history-none", children: tr('این روز ثبت نکرده 🌸', 'No check-in this day 🌸') })
         ]
-      }),
-      records.length
-        ? Dom.element(Dom.group, { children: records.map(historyRecord) })
-        : Dom.element("p", { className: "train-history-none", children: tr('این روز ثبت نکرده 🌸', 'No check-in this day 🌸') })
-    ]
+      })]
   }, owner);
   const visibleDays = showAllMoodHistory ? historyDays : historyDays.slice(0, 7);
   const historyPanel = Dom.element("section", {
@@ -639,9 +660,14 @@ function Screen(props) {
             children: close => Dom.element(Dom.group, {
               children: [
                 Dom.element("button", {
+                  type: "button", role: "menuitem",
+                  onClick: () => { close(); if (historySelectMode) setSelectedMoodIds([]); setHistorySelectMode(v => !v); },
+                  children: historySelectMode ? tr('پایان انتخاب', 'Done selecting') : tr('انتخاب برای حذف', 'Select for deletion')
+                }),
+                Dom.element("button", {
                   type: "button", role: "menuitem", className: "danger",
                   disabled: !selectedMoodIds.some(id => moodRecords.some(m => m.id === id && m.owner === profile)),
-                  onClick: () => { close(); deleteSelectedMoods(); },
+                  onClick: () => { close(); deleteSelectedMoods(); setHistorySelectMode(false); },
                   children: [Dom.element(Trash2, { size: 15 }), tr('حذف انتخاب‌شده‌ها', 'Delete selected'), " (", selectedMoodIds.filter(id => moodRecords.some(m => m.id === id && m.owner === profile)).length, ")"]
                 }),
                 Dom.element("button", {
@@ -654,6 +680,10 @@ function Screen(props) {
             })
           })
         ]
+      }),
+      historySelectMode && Dom.element("p", {
+        className: "train-history-select-hint", role: "status",
+        children: tr('ثبت‌های خودت را برای حذف انتخاب کن، بعد از سه‌نقطه بالا «حذف انتخاب‌شده‌ها» را بزن.', 'Select your own entries, then use “Delete selected” in the menu above.')
       }),
       historyDays.length === 0
         ? Dom.element("p", { className: "train-empty", children: tr('هنوز حالی ثبت نشده است؛ اولین حال را از «ثبت حال» ثبت کن 💗', 'No mood entries yet; save the first one in “Save mood” 💗') })

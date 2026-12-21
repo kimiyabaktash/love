@@ -38,6 +38,7 @@ function useModel(props) {
   const [moodSavedNotice, setMoodSavedNotice] = ViewState.state('');
   const [selectedMoodIds, setSelectedMoodIds] = ViewState.state([]);
   const [showAllMoodHistory, setShowAllMoodHistory] = ViewState.state(false);
+  const [historySelectMode, setHistorySelectMode] = ViewState.state(false);
   const [careLogLocal, setCareLogLocal] = ViewState.state(() => {
     try {
       const v = JSON.parse(session.getItem('us-care-log-private') || 'null');
@@ -555,6 +556,8 @@ function useModel(props) {
     setSelectedMoodIds,
     showAllMoodHistory,
     setShowAllMoodHistory,
+    historySelectMode,
+    setHistorySelectMode,
     careNotice,
     isKimia,
     carePhaseInfo,
