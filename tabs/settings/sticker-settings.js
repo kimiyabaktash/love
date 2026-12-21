@@ -7,9 +7,11 @@ Kimia.define("tabs/settings/sticker-settings", (exports, get, session) => {
 // (owner / kind / outfit name, prefilled), then «ذخیره همه». The
 // shared album in Love Gifts only shows/chooses sets now. Set
 // numbers are per owner («ست ۱ کیمیا…» / «ست ۱ رامین…»).
+// 1.1.0.56 — the set list here is two separate sections too
+// («ست‌های کیمیا» / «ست‌های رامین»), never one mixed list.
 const { default: StickerSheetCell } = get("components/StickerSheetCell")
 const { default: SheetMetaForm } = get("components/SheetMetaForm")
-const { defaultSheetMeta, ownSheetsInOrder, sheetDisplayName } = get("lib/sticker-sheets")
+const { defaultSheetMeta, sheetsByCreation, groupSheetsByOwner, sheetDisplayName } = get("lib/sticker-sheets")
 
 // Same compression pattern as memory photos, sized for a 3×6 sheet.
 async function compressSheet(file) {
@@ -130,20 +132,18 @@ function StickerSettings({ data, setData, profile, tr, language }) {
         ]
       }),
       notice && Dom.element("p", { className: "sheet-notice", role: "status", children: notice }),
-      sheets.length === 0 && pending.length === 0 && Dom.element("p", {
-        className: "sheet-empty",
-        children: tr('هنوز ستی نیست؛ با «افزودن ست استیکر» شیت‌هایتان را بگذارید تا ایستگاه حس با چهره خودتان شود.', 'No sets yet; add your sheets so the feelings station wears your own faces.')
-      }),
-      ...['Kimia', 'Ramin'].map(owner => {
-        const own = ownSheetsInOrder(sheets, owner);
-        if (!own.length) return null;
-        return Dom.element("section", {
+      ...groupSheetsByOwner(sheetsByCreation(sheets)).map(({ owner, sheets: own }) =>
+        Dom.element("section", {
           className: "sheet-group sheet-group-" + owner.toLowerCase(),
           "aria-label": tr('ست‌های ', 'Sets of ') + nameOf(owner),
           children: [
             Dom.element("h5", { children: tr('ست‌های ', 'Sets of ') + nameOf(owner) }),
+            ...(own.length ? [] : [Dom.element("p", {
+              className: "sheet-empty sheet-group-empty",
+              children: tr('هنوز ستی برای ' + nameOf(owner) + ' نیست؛ با «افزودن ست استیکر» همین‌جا شیتش را بگذارید تا ایستگاه حس با چهره خودش شود.', 'No sets for ' + nameOf(owner) + ' yet; add their sheet right here so the feelings station wears their own face.')
+            })]),
             ...own.map(sheet => Dom.element("div", {
-              className: "sheet-settings-row",
+              className: "sheet-settings-row sheet-settings-row-" + owner.toLowerCase(),
               children: [
                 Dom.element(StickerSheetCell, { sheet, cell: 0, className: "is-mood-ticket" }),
                 Dom.element("span", {
@@ -156,8 +156,7 @@ function StickerSettings({ data, setData, profile, tr, language }) {
               ]
             }, sheet.id))
           ]
-        }, owner);
-      })
+        }, owner))
     ]
   });
 }

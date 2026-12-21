@@ -121,3 +121,39 @@ test('adding stickers lives only in settings, album shows and chooses', () => {
   const love = read('tabs/loveCards/loveCards.js')
   assert.ok(love.includes('sheetDisplayName'), 'love-card set choice shows per-owner numbers')
 })
+
+// 1.1.0.56 — Kimiya: «ست استیکرهای رامین از ست استیکرهای من جدا باشه».
+test('sets group into two separate owner sections, empty side included', () => {
+  const all = [
+    sheet('r1', 'Ramin', 'mood', 'کت سبز', '2026-12-22T01:00:00Z'),
+    sheet('k1', 'Kimia', 'mood', 'کلاه قرمز', '2026-12-22T00:00:00Z'),
+    sheet('k2', 'Kimia', 'romantic', 'صورتی', '2026-12-22T02:00:00Z')
+  ]
+  const groups = sheets.groupSheetsByOwner(all)
+  assert.equal(groups.map(g => g.owner).join(','), 'Kimia,Ramin')
+  assert.equal(groups[0].sheets.map(s => s.id).join(','), 'k1,k2', 'only Kimiya sets in her section')
+  assert.equal(groups[1].sheets.map(s => s.id).join(','), 'r1', 'only Ramin sets in his section')
+  const oneSide = sheets.groupSheetsByOwner([all[0]])
+  assert.equal(oneSide[0].sheets.length, 0, 'empty Kimiya section still returned for its empty state')
+  assert.equal(sheets.groupSheetsByOwner([]).map(g => g.sheets.length).join(','), '0,0')
+  assert.equal(sheets.groupSheetsByOwner(undefined).map(g => g.owner).join(','), 'Kimia,Ramin')
+})
+
+test('album, love-card choice and settings render separate owner sections', () => {
+  for (const [file, label] of [
+    ['tabs/loveCards/sticker-album.js', 'album'],
+    ['tabs/loveCards/loveCards.js', 'love-card set choice'],
+    ['tabs/settings/sticker-settings.js', 'settings']
+  ]) {
+    const src = read(file)
+    assert.ok(src.includes('groupSheetsByOwner'), label + ' groups sets by owner')
+    assert.ok(src.includes('sheet-group-'), label + ' has per-owner section styling')
+    assert.ok(src.includes('ست‌های '), label + ' titles each section by owner')
+    assert.ok(src.includes('sheet-group-empty'), label + ' has a per-owner empty state')
+  }
+  const love = read('tabs/loveCards/loveCards.js')
+  assert.ok(!love.includes('children: cardSheets.map'), 'no mixed chip list in love-card choice')
+  const moodModel = read('tabs/mood/model.js')
+  assert.ok(moodModel.includes('moodSheetsOf(data.stickerSheets, profile)'),
+    'feelings station outfit chips stay own sets only')
+})

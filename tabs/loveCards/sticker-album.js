@@ -6,11 +6,14 @@ Kimia.define("tabs/loveCards/sticker-album", (exports, get, session) => {
 // 1.1.0.55 — adding sets moved to Settings only (Kimiya); this album
 // shows/chooses sets, edit/delete stay in ⋮, and set numbers are per
 // owner («ست ۱ کیمیا…» / «ست ۱ رامین…»).
+// 1.1.0.56 — Kimiya's sets and Ramin's sets are two separate, clear
+// sections («ست‌های کیمیا» pink / «ست‌های رامین» blue), never one
+// mixed list; both partners still see and use both sections.
 const { Trash2, Pencil } = get("icons")
 const { default: OverflowMenu } = get("components/OverflowMenu")
 const { default: StickerSheetCell } = get("components/StickerSheetCell")
 const { default: SheetMetaForm } = get("components/SheetMetaForm")
-const { SHEET_CELLS, ownSheetsInOrder, sheetDisplayName } = get("lib/sticker-sheets")
+const { SHEET_CELLS, sheetsByCreation, groupSheetsByOwner, sheetDisplayName } = get("lib/sticker-sheets")
 
 function StickerAlbum({ data, setData, profile, tr, language, setSection, setSyncNotice }) {
   const sheets = data.stickerSheets || [];
@@ -161,29 +164,27 @@ function StickerAlbum({ data, setData, profile, tr, language, setSection, setSyn
           Dom.element("span", { children: tr('هر دو نفر همه ست‌ها را می‌بینید، مثل آلبوم خاطرات. افزودن ست تازه در تنظیمات است.', 'You both see every set, like the memories album. Adding a new set lives in Settings.') })
         ]
       }),
-      sheets.length === 0 && Dom.element("div", {
-        className: "sheet-empty",
-        children: [
-          Dom.element("p", { children: tr('هنوز ستی نیست؛ در تنظیمات، بخش «استیکرها»، شیت‌هایتان را بگذارید تا ایستگاه حس با چهره خودتان شود.', 'No sets yet; add your sheets in Settings, under Stickers, so the feelings station wears your own faces.') }),
-          Dom.element("button", {
-            type: "button", className: "sheet-save",
-            onClick: () => setSection('settings'),
-            children: tr('رفتن به تنظیمات', 'Go to Settings')
-          })
-        ]
-      }),
-      ...['Kimia', 'Ramin'].map(owner => {
-        const own = ownSheetsInOrder(sheets, owner);
-        if (!own.length) return null;
-        return Dom.element("section", {
+      ...groupSheetsByOwner(sheetsByCreation(sheets)).map(({ owner, sheets: own }) =>
+        Dom.element("section", {
           className: "sheet-group sheet-group-" + owner.toLowerCase(),
           "aria-label": tr('ست‌های ', 'Sets of ') + nameOf(owner),
           children: [
             Dom.element("h5", { children: tr('ست‌های ', 'Sets of ') + nameOf(owner) }),
-            ...own.map(sheetCard)
+            ...(own.length
+              ? own.map(sheetCard)
+              : [Dom.element("div", {
+                className: "sheet-empty sheet-group-empty",
+                children: [
+                  Dom.element("p", { children: tr('هنوز ستی برای ' + nameOf(owner) + ' نیست؛ افزودن ست در تنظیمات، بخش «استیکرها» است.', 'No sets for ' + nameOf(owner) + ' yet; adding sets lives in Settings, under Stickers.') }),
+                  Dom.element("button", {
+                    type: "button", className: "sheet-save",
+                    onClick: () => setSection('settings'),
+                    children: tr('رفتن به تنظیمات', 'Go to Settings')
+                  })
+                ]
+              })])
           ]
-        }, owner);
-      })
+        }, owner))
     ]
   });
 }

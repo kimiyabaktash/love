@@ -35,9 +35,18 @@ html body .app-shell .sheet-notice{margin:0;font-size:12.5px;font-weight:800;lin
 html body .app-shell .sheet-empty{margin:0;padding:14px;border-radius:18px;text-align:center;
   font-size:13px;font-weight:700;line-height:2;color:#8A4A6B;
   background:linear-gradient(140deg,#FFF7FB,#EFF9FF);border:1.5px dashed rgba(219,39,119,.35)}
-html body .app-shell .sheet-group{display:grid;gap:9px}
-html body .app-shell .sheet-group h5{margin:2px 0 0;font-size:13.5px;line-height:1.8;color:#9D174D}
+/* 1.1.0.56 — Kimiya's sets and Ramin's sets are two separate panels:
+   pink for Kimia, sky blue for Ramin, never one mixed list. */
+html body .app-shell .sheet-group{display:grid;gap:9px;padding:12px;border-radius:20px;
+  background:linear-gradient(140deg,#FFF7FB,#FFF0F7);border:1.5px solid #F3B8D4}
+html body .app-shell .sheet-group-ramin{background:linear-gradient(140deg,#F7FCFF,#EFF9FF);border-color:#7DD3FC}
+html body .app-shell .sheet-group h5{margin:0;font-size:14px;font-weight:900;line-height:1.8;color:#9D174D}
 html body .app-shell .sheet-group-ramin h5{color:#0369A1}
+html body .app-shell .sheet-group-empty{display:grid;gap:8px;justify-items:center}
+html body .app-shell .sheet-group-empty p{margin:0}
+html body .app-shell .sheet-group-ramin .sheet-empty{border-color:rgba(2,132,199,.35);color:#075985}
+html body .app-shell .sheet-choice-ramin{color:#075985;border-color:#7DD3FC}
+html body .app-shell .sheet-choice-ramin.is-active{color:#fff;background:linear-gradient(120deg,#38BDF8,#0284C7)}
 html body .app-shell .sheet-card{border-radius:18px;padding:10px;
   background:linear-gradient(140deg,#FFF7FB,#FFF0F7);border:1.5px solid #F3B8D4}
 html body .app-shell .sheet-card-ramin{background:linear-gradient(140deg,#F7FCFF,#EFF9FF);border-color:#7DD3FC}
@@ -69,8 +78,14 @@ html[data-theme="dark"] body .app-shell .sheet-card-ramin{background:linear-grad
 html[data-theme="dark"] body .app-shell .sheet-card-main{color:#FCE7F3}
 html[data-theme="dark"] body .app-shell .sheet-card-ramin .sheet-card-main{color:#E0F2FE}
 html[data-theme="dark"] body .app-shell .sheet-empty{background:linear-gradient(140deg,#4A1735,#123A52);color:#FCE7F3}
+html[data-theme="dark"] body .app-shell .sheet-group{background:linear-gradient(140deg,#3D1229,#4A1735);border-color:rgba(244,114,182,.45)}
+html[data-theme="dark"] body .app-shell .sheet-group-ramin{background:linear-gradient(140deg,#0B2E45,#123A52);border-color:rgba(56,189,248,.5)}
+html[data-theme="dark"] body .app-shell .sheet-group h5{color:#F9A8D4}
+html[data-theme="dark"] body .app-shell .sheet-group-ramin h5{color:#7DD3FC}
 
 /* 1.1.0.55 — sticker sets listed in Settings with per-owner numbers. */
 html.theme-shared .app-shell .sticker-settings{margin:18px 0}
-html.theme-shared .app-shell .sheet-settings-row{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.7);border:1.5px solid #F3B8D4;border-radius:18px;padding:10px 14px;margin:0 0 10px}
+html.theme-shared .app-shell .sheet-settings-row{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.7);border:1.5px solid #F3B8D4;border-radius:18px;padding:10px 14px}
+html.theme-shared .app-shell .sheet-settings-row-ramin{border-color:#7DD3FC}
 html[data-theme="dark"] .app-shell .sheet-settings-row{background:rgba(255,255,255,.06);border-color:rgba(249,168,212,.35)}
+html[data-theme="dark"] .app-shell .sheet-settings-row-ramin{border-color:rgba(56,189,248,.5)}

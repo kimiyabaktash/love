@@ -89,6 +89,17 @@ const sheetsByCreation = sheets => (sheets || [])
   .map(entry => entry.sheet);
 const ownSheetsInOrder = (sheets, owner) =>
   sheetsByCreation(sheets).filter(sheet => sheet.owner === owner);
+// 1.1.0.56 — Kimiya: «ست استیکرهای رامین از ست استیکرهای من جدا
+// باشه». Sets are always shown in two separate owner sections
+// («ست‌های کیمیا» / «ست‌های رامین»), never one mixed list. Both
+// groups are always returned (empty included) so each section can
+// show its own gentle empty state; the album stays shared — both
+// partners see and can use both sections. Input order is kept
+// inside each group, so callers choose their own ordering first.
+const groupSheetsByOwner = sheets => ['Kimia', 'Ramin'].map(owner => ({
+  owner,
+  sheets: (sheets || []).filter(sheet => sheet.owner === owner)
+}));
 const sheetNumber = (sheets, sheet) => {
   if (!sheet) return 0;
   const own = ownSheetsInOrder(sheets, sheet.owner);
@@ -116,6 +127,6 @@ Object.assign(exports, {
   SHEET_COLS, SHEET_ROWS, SHEET_CELLS,
   normalizeStickerSheets, normalizeMoodStickerChoices,
   moodSheetsOf, pickMoodSheet, cellOfFeeling, cellPosition, defaultSheetMeta,
-  sheetsByCreation, ownSheetsInOrder, sheetNumber, sheetDisplayName
+  sheetsByCreation, ownSheetsInOrder, groupSheetsByOwner, sheetNumber, sheetDisplayName
 })
 })

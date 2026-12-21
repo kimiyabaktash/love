@@ -12,7 +12,7 @@ const { default: SectionArt } = get("components/SectionArt")
 const { default: StickerAlbum } = get("tabs/loveCards/sticker-album")
 const { default: StickerSheetCell } = get("components/StickerSheetCell")
 const { default: LanternCard } = get("components/LanternCard")
-const { SHEET_CELLS, sheetDisplayName } = get("lib/sticker-sheets")
+const { SHEET_CELLS, groupSheetsByOwner, sheetDisplayName } = get("lib/sticker-sheets")
 const { sortCards } = get("lib/love-cards")
 const { relativeActivityTime } = get("app/helpers")
 const { useModel } = get("tabs/loveCards/model")
@@ -180,30 +180,40 @@ function Screen(props) {
           createOpen && Dom.element("div", {
             className: "love-create-panel",
             children: [
-      cardSheets.length === 0
-        ? Dom.element("div", {
-          className: "sheet-empty",
+      Dom.element(Dom.group, {
           children: [
-            Dom.element("p", { children: tr('هنوز ستی در آلبوم مشترک نیست؛ در تنظیمات، بخش «استیکرها»، شیت‌هایتان را بگذارید تا از میانشان کارت بفرستید', 'No sets in the shared album yet; add your sheets in Settings, under Stickers, then send cards from them') }),
-            Dom.element("button", {
-              type: "button", className: "sheet-save",
-              onClick: () => setSection('settings'),
-              children: tr('رفتن به تنظیمات', 'Go to Settings')
-            })
-          ]
-        })
-        : Dom.element(Dom.group, {
-          children: [
-            Dom.element("div", {
-              className: "sheet-choice-row love-card-set-chips", role: "group",
-              "aria-label": tr('انتخاب ست استیکر', 'Choose a sticker set'),
-              children: cardSheets.map(sheet => Dom.element("button", {
-                type: "button", "aria-pressed": pickedSheet && pickedSheet.id === sheet.id,
-                className: "sheet-choice" + (pickedSheet && pickedSheet.id === sheet.id ? " is-active" : ""),
-                onClick: () => { setPickedSheetId(sheet.id); setPickedCell(null); },
-                children: sheetDisplayName(data.stickerSheets, sheet, nameOf(sheet.owner), language)
-              }, sheet.id))
-            }),
+            // 1.1.0.56 — set choice is two separate sections too:
+            // «ست‌های کیمیا» and «ست‌های رامین», never mixed chips.
+            ...groupSheetsByOwner(cardSheets).map(({ owner, sheets: own }) =>
+              Dom.element("section", {
+                className: "sheet-group sheet-group-" + owner.toLowerCase() + " love-card-set-group",
+                "aria-label": tr('ست‌های ', 'Sets of ') + nameOf(owner),
+                children: [
+                  Dom.element("h5", { children: tr('ست‌های ', 'Sets of ') + nameOf(owner) }),
+                  own.length
+                    ? Dom.element("div", {
+                      className: "sheet-choice-row love-card-set-chips", role: "group",
+                      "aria-label": tr('انتخاب ست استیکر ', 'Choose a sticker set of ') + nameOf(owner),
+                      children: own.map(sheet => Dom.element("button", {
+                        type: "button", "aria-pressed": pickedSheet && pickedSheet.id === sheet.id,
+                        className: "sheet-choice sheet-choice-" + owner.toLowerCase() + (pickedSheet && pickedSheet.id === sheet.id ? " is-active" : ""),
+                        onClick: () => { setPickedSheetId(sheet.id); setPickedCell(null); },
+                        children: sheetDisplayName(data.stickerSheets, sheet, nameOf(sheet.owner), language)
+                      }, sheet.id))
+                    })
+                    : Dom.element("div", {
+                      className: "sheet-empty sheet-group-empty",
+                      children: [
+                        Dom.element("p", { children: tr('هنوز ستی برای ' + nameOf(owner) + ' نیست؛ افزودن ست در تنظیمات، بخش «استیکرها» است.', 'No sets for ' + nameOf(owner) + ' yet; adding sets lives in Settings, under Stickers.') }),
+                        Dom.element("button", {
+                          type: "button", className: "sheet-save",
+                          onClick: () => setSection('settings'),
+                          children: tr('رفتن به تنظیمات', 'Go to Settings')
+                        })
+                      ]
+                    })
+                ]
+              }, owner)),
             pickedSheet && Dom.element("div", {
               className: "sheet-grid love-card-grid",
               children: Array.from({ length: SHEET_CELLS }, (_, cell) => Dom.element("button", {
