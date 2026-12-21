@@ -17,7 +17,7 @@ if(typeof document!=='undefined'&&location.protocol!=='file:'){
           reg.waiting.postMessage('us-skip-waiting')
         }
         else if(reg.installing)status('در حال دریافت نسخه جدید…')
-        else if(reg.active)status('اپ همیشه آخرین نسخه را از سرور می‌گیرد و کش نسخه‌ای ندارد.')
+        else if(reg.active)status('اپ از کش نسخه‌ای فوری باز می‌شود؛ نسخه جدید خودکار بررسی و فعال می‌شود.')
         else status('بررسی نسخه جدید انجام نشد. با اینترنت دوباره باز کن.')
       }
       const track=worker=>worker?.addEventListener('statechange',check)

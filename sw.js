@@ -1,16 +1,25 @@
-const version="8a69ea3bc9bed8e785c1"
+const version="07ace0003cff72e2ad3b"
 const base=self.registration.scope
+// Versioned runtime cache: `version` is a content hash of every app file,
+// generated into sw.js at build time. Any file change means a new service
+// worker and a new cache name, and activation deletes the old cache, so the
+// app opens instantly from cache yet can never stay stuck on an old version:
+// install.js checks for a new worker on every open/return/online and reloads
+// once when it takes over. Files are cached as they are first fetched (no
+// bulk precache download), and only same-origin GETs are cached; Google and
+// Drive traffic never passes through here.
+const cacheName='us-'+(typeof version!=='undefined'?version:'dev')
 self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()))
 self.addEventListener('message',event=>{
   if(event.data==='us-skip-waiting')self.skipWaiting()
 })
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
-  for(const name of await caches.keys())await caches.delete(name)
+  for(const name of await caches.keys())if(name!==cacheName)await caches.delete(name)
   await self.clients.claim()
 })()))
-// No version cache by design, so every open comes from the network; a single
-// dropped request on a flaky connection must not block the app. Retry with
-// backoff, and if the page itself still cannot load, keep retrying on its own.
+// A single dropped request on a flaky connection must not block the app:
+// retry network misses with backoff, and if the page itself still cannot
+// load and nothing is cached yet, keep retrying on its own.
 async function fetchWithRetry(request){
   const attempts=request.mode==='navigate'?6:4
   for(let tries=0;;tries++){
@@ -23,9 +32,20 @@ async function fetchWithRetry(request){
     await new Promise(resolve=>setTimeout(resolve,500*2**tries))
   }
 }
+async function cacheFirst(request){
+  const cache=await caches.open(cacheName)
+  const key=new URL(request.url)
+  key.search='';key.hash=''
+  const hit=await cache.match(key.href)
+  if(hit)return hit
+  const response=await fetchWithRetry(request)
+  if(response.status===200)await cache.put(key.href,response.clone()).catch(()=>{})
+  return response
+}
 self.addEventListener('fetch',event=>{
   if(event.request.method!=='GET'||!event.request.url.startsWith(base))return
-  event.respondWith(fetchWithRetry(event.request).catch(()=>{
+  if(event.request.headers?.get('range'))return
+  event.respondWith(cacheFirst(event.request).catch(()=>{
     if(event.request.mode==='navigate')
       return new Response('<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><title>عشق بی‌نهایت</title><p>اتصال اینترنت ضعیف است؛ اپ خودش دوباره تلاش می‌کند…</p><script>setTimeout(()=>location.reload(),3000)</script>',{status:503,headers:{'Content-Type':'text/html; charset=utf-8'}})
     return Response.error()

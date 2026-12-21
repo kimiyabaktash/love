@@ -5,14 +5,26 @@ import {runInNewContext} from 'node:vm'
 
 const source = readFileSync(new URL('./worker.txt', import.meta.url), 'utf8')
 
-function loadWorker(fetchImpl) {
+function loadWorker(fetchImpl, stores = new Map()) {
   const handlers = {}
   const self = {
     registration: {scope: 'https://example.test/love/'},
     addEventListener: (name, fn) => { handlers[name] = fn },
     skipWaiting() {}, clients: {claim() {}},
   }
-  runInNewContext(source, {self, fetch: fetchImpl, Response, caches: {keys: async () => [], delete: async () => {}},
+  const caches = {
+    keys: async () => [...stores.keys()],
+    delete: async name => stores.delete(name),
+    open: async name => {
+      if (!stores.has(name)) stores.set(name, new Map())
+      const store = stores.get(name)
+      return {
+        match: async key => store.get(key)?.clone(),
+        put: async (key, response) => { store.set(key, response) },
+      }
+    },
+  }
+  runInNewContext(source, {self, fetch: fetchImpl, Response, URL, caches, version: 'testhash',
     setTimeout: fn => setTimeout(fn, 0)})
   return handlers
 }
@@ -43,4 +55,36 @@ test('when the page still cannot load, the fallback page retries by itself', asy
   const response = await result
   assert.equal(response.status, 503)
   assert.match(await response.text(), /location\.reload/)
+})
+
+test('versioned cache serves repeat opens without network and drops old caches', async () => {
+  let calls = 0
+  const stores = new Map([['us-oldhash', new Map()], ['other', new Map()]])
+  const handlers = loadWorker(async () => { calls++; return new Response('asset', {status: 200}) }, stores)
+  const get = async () => {
+    let result
+    handlers.fetch({request: request('navigate'), respondWith: p => { result = p }})
+    return result
+  }
+  assert.equal(await (await get()).text(), 'asset')
+  assert.equal(await (await get()).text(), 'asset')
+  assert.equal(calls, 1) // second open came from cache, no network
+  let activated
+  handlers.activate({waitUntil: p => { activated = p }})
+  await activated
+  assert.deepEqual([...stores.keys()], ['us-testhash']) // old version caches gone
+})
+
+test('cached page opens offline instead of the retry page', async () => {
+  const stores = new Map()
+  const online = loadWorker(async () => new Response('app', {status: 200}), stores)
+  let first
+  online.fetch({request: request('navigate'), respondWith: p => { first = p }})
+  await first
+  const offline = loadWorker(async () => { throw Error('network down') }, stores)
+  let result
+  offline.fetch({request: request('navigate'), respondWith: p => { result = p }})
+  const response = await result
+  assert.equal(response.status, 200)
+  assert.equal(await response.text(), 'app')
 })
