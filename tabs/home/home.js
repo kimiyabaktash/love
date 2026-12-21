@@ -7,9 +7,7 @@ const { Heart, Images, Check, HeartPulse, BookHeart, ChevronLeft, Bell } = get("
 const { default: SectionArt } = get("components/SectionArt")
 const { SkyHomeCard } = get("sky")
 const { default: DailyTasksCard } = get("tabs/calendar/daily-tasks")
-const { buildMoodTrend, moodLabelsOf, moodPeriodRange, MOOD_OPTIONS, summarizeMoodRange, localDateKey } = get("lib/state-normalize")
-const { homeMoodCards } = get("tabs/home/home-mood")
-const { sharedSkySentence } = get("tabs/mood/sky-model")
+const { buildMoodTrend, moodLabelsOf, moodPeriodRange, MOOD_OPTIONS, summarizeMoodRange } = get("lib/state-normalize")
 const { relativeActivityTime, toFaDigits } = get("app/helpers")
 const { useModel } = get("tabs/home/model")
 function Screen(props) {
@@ -144,53 +142,6 @@ function Screen(props) {
     }), Dom.element(SkyHomeCard, {
       language: language,
       onOpen: () => setSection('sky')
-    }), Dom.element("section", {
-      className: "home-mood-card",
-      "aria-label": tr('حال دل ما', 'Our Hearts Today'),
-      children: (() => {
-        // 1.1.0.37 — Kimiya models 1+2: watercolor banner + shared
-        // sentence + two hearts side by side (pink Kimiya, blue Ramin).
-        let privateLog = null;
-        try { privateLog = JSON.parse(session.getItem('us-care-log-private') || 'null'); } catch {}
-        const cards = homeMoodCards({ records: moodRecords, profile, careShare: data.careShare, privateLog, todayKey: localDateKey(new Date()) });
-        const sentence = sharedSkySentence(cards.Kimia.isToday ? cards.Kimia.labels : [], cards.Ramin.isToday ? cards.Ramin.labels : []);
-        const nameOf = owner => owner === 'Kimia' ? (globalThis.Couple?.woman ?? tr('زن', 'Woman')) : (globalThis.Couple?.man ?? tr('مرد', 'Man'));
-        const labelText = label => language === 'fa' ? label : (MOOD_OPTIONS.find(m => m.label === label) || {}).en || label;
-        const heartCard = owner => {
-          const card = cards[owner];
-          const emojis = card.labels.map(label => (MOOD_OPTIONS.find(m => m.label === label) || {}).emoji || '').filter(Boolean).join(' ');
-          return Dom.element("article", {
-            className: "home-mood-heart home-mood-heart-" + owner.toLowerCase() + (card.isToday ? "" : " is-waiting"),
-            children: [
-              Dom.element("div", { className: "home-mood-heart-head", children: [
-                Dom.element("span", { className: "home-mood-heart-icon", "aria-hidden": "true", children: owner === 'Kimia' ? "💗" : "💙" }),
-                Dom.element("strong", { children: nameOf(owner) + (owner === profile ? " · " + tr('من', 'me') : "") })
-              ] }),
-              card.isToday ? Dom.element(Dom.group, { children: [
-                emojis && Dom.element("p", { className: "home-mood-stickers", "aria-hidden": "true", children: emojis }),
-                Dom.element("p", { className: "home-mood-feelings", children: card.feelings.length ? card.feelings.map(labelText).join('، ') : tr('حال امروز ثبت شده', 'Checked in today') }),
-                Dom.element("p", { className: "home-mood-energy", "aria-label": tr('انرژی ', 'Energy ') + card.energyLevel + tr(' از ۵', ' of 5'), children: [1, 2, 3, 4, 5].map(i => Dom.element("span", { className: "home-mood-energy-heart" + (card.energyLevel >= i ? " is-lit" : ""), "aria-hidden": "true", children: "♥" }, i)) }),
-                card.needs.length > 0 && Dom.element("p", { className: "home-mood-need", children: [Dom.element("span", { "aria-hidden": "true", children: "✦ " }), tr('امروز لازم دارد: ', 'Needs today: '), Dom.element("b", { children: card.needs.join('، ') })] })
-              ] }) : Dom.element("p", { className: "home-mood-empty", children: tr('هنوز ثبت نکرده؛ منتظر همدلت هستیم ✨', 'Not saved yet; waiting for your other heart ✨') })
-            ]
-          }, owner);
-        };
-        return [
-          Dom.element(SectionArt, { kind: "mood", className: "home-mood-banner" }),
-          Dom.element("h3", { className: "home-mood-title", children: tr('حال دل ما', 'Our Hearts Today') }),
-          Dom.element("p", { className: "home-mood-sentence", children: "«" + (language === 'fa' ? sentence.fa : sentence.en) + "»" }),
-          Dom.element("div", { className: "home-mood-hearts", children: [heartCard('Kimia'), heartCard('Ramin')] }),
-          Dom.element("button", {
-            type: "button",
-            className: "home-mood-open",
-            onClick: () => {
-              session.setItem('jump', JSON.stringify({ kind: 'mood-checkin' }));
-              setSection('mood');
-            },
-            children: tr('ثبت حال امروز 💗', 'Save today’s mood 💗')
-          })
-        ];
-      })()
     }), Dom.element("section", {
       className: "home-sticker-card",
       "aria-label": tr('استیکر عاشقانه‌ی ما', 'Our love stickers'),

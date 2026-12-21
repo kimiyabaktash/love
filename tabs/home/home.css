@@ -140,29 +140,3 @@ html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-save:act
   html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-save{transition:none!important}
   html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-save:active{transform:none}
 }
-
-/* 1.1.0.37 — home «حال دل ما» card, Kimiya models 1+2: watercolor
-   banner, shared sentence, pink/blue hearts side by side. Strong
-   selectors + !important so legacy theme flatteners cannot wash it out. */
-html body .app-shell.home-view .home-mood-card{margin:14px 0!important;padding:14px!important;border-radius:24px!important;background:linear-gradient(150deg,#FFF0F5,#FFE3EF 45%,#E3F0FF)!important;border:1.5px solid #F5B8D4!important;color:#4A2054!important;box-shadow:0 14px 32px rgba(190,90,150,.25)!important;box-sizing:border-box!important}
-html body .app-shell.home-view .home-mood-card .home-mood-banner{border-radius:18px!important;overflow:hidden!important;box-shadow:0 8px 22px rgba(160,80,140,.28)!important}
-html body .app-shell.home-view .home-mood-card .home-mood-title{margin:12px 0 0!important;font-size:20px!important;font-weight:900!important;color:#8F1457!important;text-align:center!important}
-html body .app-shell.home-view .home-mood-card .home-mood-sentence{margin:6px 0 0!important;text-align:center!important;color:#6B3A5E!important;font-size:15px!important;line-height:1.9!important}
-html body .app-shell.home-view .home-mood-card .home-mood-hearts{display:flex!important;gap:10px!important;margin-top:12px!important}
-html body .app-shell.home-view .home-mood-card .home-mood-heart{flex:1 1 0!important;min-width:0!important;background:#fff!important;border-radius:18px!important;padding:12px 10px!important;text-align:center!important;box-sizing:border-box!important}
-html body .app-shell.home-view .home-mood-card .home-mood-heart-kimia{border:2px solid #FFB3D1!important;background:linear-gradient(165deg,#FFF7FA,#FFE9F2)!important}
-html body .app-shell.home-view .home-mood-card .home-mood-heart-ramin{border:2px solid #A8D4FF!important;background:linear-gradient(165deg,#F7FBFF,#E7F2FF)!important}
-html body .app-shell.home-view .home-mood-card .home-mood-heart-head{display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;color:#4A2054!important;font-size:16px!important}
-html body .app-shell.home-view .home-mood-card .home-mood-heart-icon{font-size:22px!important;line-height:1!important}
-html body .app-shell.home-view .home-mood-card .home-mood-stickers{margin:8px 0 0!important;font-size:22px!important;line-height:1.4!important}
-html body .app-shell.home-view .home-mood-card .home-mood-feelings{margin:6px 0 0!important;color:#4A2054!important;font-weight:700!important;line-height:1.9!important;overflow-wrap:anywhere!important}
-html body .app-shell.home-view .home-mood-card .home-mood-energy{margin:6px 0 0!important;font-size:19px!important;line-height:1.3!important;letter-spacing:2px!important}
-html body .app-shell.home-view .home-mood-card .home-mood-energy-heart{color:#E3D5DE!important}
-html body .app-shell.home-view .home-mood-card .home-mood-energy-heart.is-lit{color:#D97706!important;text-shadow:0 0 8px rgba(245,158,11,.55)!important}
-html body .app-shell.home-view .home-mood-card .home-mood-need{margin:8px 0 0!important;color:#6B3A5E!important;font-size:13.5px!important;line-height:1.9!important;overflow-wrap:anywhere!important}
-html body .app-shell.home-view .home-mood-card .home-mood-need b{color:#8F1457!important}
-html body .app-shell.home-view .home-mood-card .home-mood-heart-ramin .home-mood-need b{color:#14508F!important}
-html body .app-shell.home-view .home-mood-card .home-mood-empty{margin:10px 0 2px!important;color:#7A5570!important;line-height:1.9!important}
-html body .app-shell.home-view .home-mood-card .home-mood-open{margin-top:13px!important;width:100%!important;min-height:52px!important;border:0!important;border-radius:99px!important;background:linear-gradient(120deg,#F472B6,#DB2777 55%,#3B82F6)!important;color:#fff!important;font:inherit!important;font-weight:900!important;font-size:16px!important;cursor:pointer!important;box-shadow:0 10px 24px rgba(190,60,140,.42)!important}
-html body .app-shell.home-view .home-mood-card .home-mood-open:focus-visible{outline:3px solid #F59E0B!important;outline-offset:2px!important}
-@media (prefers-reduced-motion:reduce){html body .app-shell.home-view .home-mood-card .home-mood-open{transition:none!important}}
