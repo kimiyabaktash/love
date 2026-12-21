@@ -1,16 +1,5 @@
-/* 1.0.356.0 — unified «حال دل ما» (model 1): two equal top cards, one
-   form, sticker grid behind a button. Imported last. */
-html body .app-shell section.mood-unified .mood-care-line{margin:10px 0 2px;padding:10px 14px;border-radius:16px;background:linear-gradient(120deg,#FDF2F8,#EFF6FF);border:1px solid #F3D9E8;color:#6D28D9;text-align:center;line-height:1.9;font-size:13.5px}
-html body .app-shell section.mood-unified .mood-top-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
-html body .app-shell section.mood-unified .mood-top-card{margin:0;padding:14px 12px;border-radius:20px;text-align:center}
-html body .app-shell section.mood-unified .mood-top-card.kimia{background:linear-gradient(160deg,#FFF5F8,#FCE7F3)!important;border:1.5px solid #F9A8D4!important}
-html body .app-shell section.mood-unified .mood-top-card.ramin{background:linear-gradient(160deg,#F0F9FF,#E0F2FE)!important;border:1.5px solid #7DD3FC!important}
-html body .app-shell section.mood-unified .mood-top-card .personal-mood-head{justify-content:center;flex-wrap:wrap;gap:4px 8px;text-align:center}
-html body .app-shell section.mood-unified .mood-top-card .mood-current{flex-direction:column;align-items:center;text-align:center;gap:6px}
-html body .app-shell section.mood-unified .mood-top-meta{display:grid;gap:5px;margin-top:10px;font-size:12.5px;line-height:1.8;color:#5B435F}
-html body .app-shell section.mood-unified .mood-top-meta b{color:#831843}
-html body .app-shell section.mood-unified .mood-top-card.ramin .mood-top-meta b{color:#075985}
-html body .app-shell section.mood-unified .mood-top-empty{line-height:1.9}
+/* 1.0.356.0 — unified «حال دل ما» form; sky hero styles live in
+   mood-sky.css (1.1.0.32), loaded after this file. */
 html body .app-shell section.mood-unified .mood-unified-form{text-align:center}
 html body .app-shell section.mood-unified .mood-unified-form>b{display:block;margin:16px 0 8px;color:#9D174D}
 html body .app-shell section.mood-unified .mood-form-ramin>b{color:#0369A1}
@@ -38,13 +27,6 @@ html body .app-shell section.mood-unified .mood-history-details{margin:12px 0;bo
 html body .app-shell section.mood-unified .mood-history-details>summary{display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;padding:11px 4px;color:#831843;list-style:none}
 html body .app-shell section.mood-unified .mood-history-details>summary::-webkit-details-marker{display:none}
 html body .app-shell section.mood-unified .mood-unified-history{margin-top:4px}
-@media(max-width:560px){html body .app-shell section.mood-unified .mood-top-cards{grid-template-columns:1fr 1fr;gap:8px}html body .app-shell section.mood-unified .mood-top-card{padding:12px 8px}html body .app-shell section.mood-unified .mood-top-meta{font-size:12px}}
-:root[data-theme="dark"] body .app-shell section.mood-unified .mood-care-line{background:linear-gradient(120deg,#3B2136,#1E3448);border-color:#5B4266;color:#F5D0FE}
-:root[data-theme="dark"] body .app-shell section.mood-unified .mood-top-card.kimia{background:linear-gradient(160deg,#3B2136,#46243C)!important;border-color:#9D4E79!important}
-:root[data-theme="dark"] body .app-shell section.mood-unified .mood-top-card.ramin{background:linear-gradient(160deg,#1E3448,#1C3A55)!important;border-color:#3E6E96!important}
-:root[data-theme="dark"] body .app-shell section.mood-unified .mood-top-meta{color:#EDE3F2}
-:root[data-theme="dark"] body .app-shell section.mood-unified .mood-top-meta b{color:#FBCFE8}
-:root[data-theme="dark"] body .app-shell section.mood-unified .mood-top-card.ramin .mood-top-meta b{color:#BAE6FD}
 :root[data-theme="dark"] body .app-shell section.mood-unified .mood-history-details{background:linear-gradient(150deg,#3B2136,#2E2745 55%,#1E3448);border-color:#5B4266}
 :root[data-theme="dark"] body .app-shell section.mood-unified .mood-history-details>summary{color:#FCE7F3}
 

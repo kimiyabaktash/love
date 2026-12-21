@@ -206,7 +206,10 @@ const normalizeMoods = value => records(value).map((x, i) => {
     needs: textArray(x.needs).length ? textArray(x.needs) : undefined,
     helps: textArray(x.helps).length ? textArray(x.helps) : undefined,
     careFeelings: textArray(x.careFeelings).length ? textArray(x.careFeelings) : undefined,
-    wish: safeText(x.wish) || undefined
+    wish: safeText(x.wish) || undefined,
+    // 1.1.0.32 «آسمان حال ما»: partner marked today's need as done.
+    needDoneAt: safeInstant(x.needDoneAt) || undefined,
+    needDoneBy: x.needDoneBy === 'Kimia' || x.needDoneBy === 'Ramin' ? x.needDoneBy : undefined
   };
 });
 const normalizePeriodCycles = value => records(value).map((x, i) => ({
@@ -648,6 +651,31 @@ function normalizeState(value, fallbackWheel = []) {
     text: safeText(x.text).slice(0, 300),
     author: 'Ramin'
   })).filter(x => x.text);
+  // 1.1.0.32 «آسمان حال ما»: heart-meteor reactions between partners,
+  // newest first, capped so the shared state stays small.
+  out.moodMeteors = records(raw.moodMeteors).map((x, i) => ({
+    ...base(x, i),
+    from: x.from === 'Ramin' ? 'Ramin' : 'Kimia',
+    to: x.to === 'Ramin' ? 'Ramin' : 'Kimia'
+  })).filter(x => x.from !== x.to && x.createdAt)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 20);
+  // 1.1.0.32 nightly couple question: one answer per partner per day,
+  // latest edit wins on duplicates.
+  const nightByKey = new Map();
+  for (const [i, x] of records(raw.moodNightAnswers).entries()) {
+    const answer = {
+      ...base(x, i),
+      date: safeDateKey(x.date),
+      owner: x.owner === 'Ramin' ? 'Ramin' : 'Kimia',
+      text: safeText(x.text).slice(0, 500),
+      updatedAt: safeInstant(x.updatedAt) || safeInstant(x.createdAt) || undefined
+    };
+    if (!answer.date || !answer.text) continue;
+    const key = answer.date + ':' + answer.owner;
+    const prev = nightByKey.get(key);
+    if (!prev || String(prev.updatedAt || '') <= String(answer.updatedAt || '')) nightByKey.set(key, answer);
+  }
+  out.moodNightAnswers = [...nightByKey.values()].sort((a, b) => b.date.localeCompare(a.date));
   out.mealTimeSettings = records(raw.mealTimeSettings).filter(x => x.id === 'Kimia' || x.id === 'Ramin').map(x => ({
     ...x,
     breakfast: safeTime(x.breakfast, '08:30'),
