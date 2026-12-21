@@ -6,3 +6,11 @@ html body .app-shell .home-lantern-more{margin:-4px 0 12px;text-align:center;fon
 html[data-theme="dark"] body .app-shell .home-lantern-more{color:#C4B5FD}
 html body .app-shell .home-lantern-close{display:block;margin:-4px auto 12px;padding:8px 18px;border:1.5px solid #F3D9E8;border-radius:999px;background:#FFF9FC;color:#9D2C6B;font:inherit;font-size:13px;font-weight:800;cursor:pointer;min-height:44px}
 html[data-theme="dark"] body .app-shell .home-lantern-close{background:#2A2138;border-color:#4A3A5E;color:#F9A8D4}
+/* 1.1.0.54 — single home lantern card: latest gift, tap to gifts. */
+html body .app-shell .home-lantern-open{display:block;width:100%;padding:0;border:0;background:none;font:inherit;cursor:pointer;text-align:inherit}
+html body .app-shell .home-lantern-open .lantern-card{margin-bottom:0}
+html body .app-shell .home-lantern-empty-card{cursor:pointer}
+html body .app-shell .home-lantern-meta{margin:-6px 0 12px;text-align:center;font-size:12.5px;font-weight:800;color:#7C6A8A}
+html body .app-shell .home-lantern-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:-4px 0 12px}
+html body .app-shell .home-lantern-actions .home-lantern-close{margin:0}
+html[data-theme="dark"] body .app-shell .home-lantern-meta{color:#D8C7E8}

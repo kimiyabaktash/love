@@ -7,7 +7,7 @@ Kimia.define("components/LanternCard", (exports, get, session) => {
 // Shared by home and the love-cards tab so both show the same states.
 const { LANTERN_CLOSED, LANTERN_LIT } = get("components/lantern-assets")
 const { default: StickerSheetCell } = get("components/StickerSheetCell")
-const { isCardSealed, isCardSeen } = get("lib/love-cards")
+const { isCardSealed, isCardSeen, giftOptionText, cleanCardCaption } = get("lib/love-cards")
 
 function LanternCard({ card, sheet, profile, tr, language, nameOf, onOpen, compact = false }) {
   if (!card) return null;
@@ -17,8 +17,10 @@ function LanternCard({ card, sheet, profile, tr, language, nameOf, onOpen, compa
   const senderName = nameOf(card.author);
   const recipientName = nameOf(card.author === 'Kimia' ? 'Ramin' : 'Kimia');
   const gift = card.gift && card.stickerDef ? card.stickerDef : null;
-  const giftLabel = gift ? (language === 'fa' ? gift.labelFa : gift.labelEn) : '';
-  const giftCaption = gift ? (language === 'fa' ? gift.captionFa : gift.captionEn) : '';
+  // 1.1.0.54: no gift emoji icons; old ready-made texts show in
+  // their new romantic wording, free text stays as written.
+  const giftText = gift ? giftOptionText(gift, language) : { label: '', caption: '' };
+  const caption = cleanCardCaption(card, language);
 
   const title = mine
     ? seen
@@ -36,15 +38,14 @@ function LanternCard({ card, sheet, profile, tr, language, nameOf, onOpen, compa
     children: [
       sheet && Number.isInteger(card.cell)
         ? Dom.element(StickerSheetCell, { sheet, cell: card.cell, className: "is-card", label: tr('استیکر کارت عشق', 'Love card sticker') })
-        : Dom.element("span", { className: "lantern-card-emoji", "aria-hidden": "true", children: gift?.emoji || card.stickerDef?.emoji || '💗' }),
-      card.caption && Dom.element("p", { className: "lantern-card-caption", children: card.caption }),
-      gift && Dom.element("p", {
+        : null,
+      caption && Dom.element("p", { className: "lantern-card-caption", children: caption }),
+      gift && (giftText.label || giftText.caption) && Dom.element("p", {
         className: "lantern-card-gift",
         children: [
-          Dom.element("span", { "aria-hidden": "true", children: (gift.emoji || '🎁') + ' ' }),
-          Dom.element("b", { children: giftLabel }),
-          giftCaption && giftCaption !== card.caption
-            ? Dom.element("span", { children: ' — ' + giftCaption })
+          giftText.label && Dom.element("b", { children: giftText.label }),
+          giftText.caption && giftText.caption !== caption
+            ? Dom.element("span", { children: (giftText.label ? ' — ' : '') + giftText.caption })
             : null
         ]
       })

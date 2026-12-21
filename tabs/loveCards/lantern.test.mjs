@@ -117,3 +117,54 @@ test('cards and surprise merged into «کارت عشق ما», album subtab stay
   const activity = read('tabs/activity/model.js')
   assert.ok(activity.includes('فانوس دلتنگی پنهان'), 'activity feed seals hidden cards')
 })
+
+// 1.1.0.54 — no gift emoji icons, romantic ready-made texts, old
+// saved cards cleaned on display, creation separate from the list,
+// one lantern card on home.
+test('gift options carry no emoji and no imperative ready-made text', () => {
+  assert.equal(cards.GIFT_DEFAULTS.length, 16)
+  for (const option of cards.GIFT_DEFAULTS) {
+    assert.ok(!('emoji' in option), option.id + ' has no emoji field')
+    assert.equal(cards.stripGiftIcons(option.captionFa), option.captionFa, option.id)
+    assert.equal(cards.stripGiftIcons(option.labelFa), option.labelFa, option.id)
+    assert.ok(!option.captionFa.includes('آماده شو'), option.id)
+  }
+  const videoDate = cards.GIFT_DEFAULTS.find(o => o.id === 'both-video-date')
+  assert.ok(videoDate.captionFa.includes('نزدیک‌ترین آغوشِ دور از هم'))
+})
+
+test('old saved gift cards show romantic text without heart/camera icons', () => {
+  const old = { id: 'both-video-date', emoji: '📹💗', labelFa: 'قرار تصویری امشب',
+    captionFa: 'امشب قرار تصویری داریم؛ مثل یک قرار واقعی آماده شو 📹💗' }
+  const text = cards.giftOptionText(old, 'fa')
+  assert.equal(text.label, 'قرار تصویری امشب')
+  assert.ok(text.caption.includes('دلم می‌خواهد صدایت را بشنوم'))
+  assert.ok(!text.caption.includes('آماده شو'))
+  assert.equal(cards.stripGiftIcons(text.caption), text.caption)
+  // Free user text is kept, only attached gift icons are removed.
+  assert.equal(cards.cleanCardCaption({ caption: 'دوستت دارم، همین امشب 💗📹' }, 'fa'), 'دوستت دارم، همین امشب')
+  assert.equal(cards.giftOptionText({ id: 'custom', labelFa: 'هدیه من 🎁', captionFa: 'متن خودم 💗' }, 'fa').caption, 'متن خودم')
+})
+
+test('creation behind its own closed button, lantern list separate, one home card', () => {
+  const screen = read('tabs/loveCards/loveCards.js')
+  assert.ok(screen.includes('ساختن هدیه تازه'))
+  assert.ok(screen.includes('فانوس‌های ما'))
+  assert.ok(screen.includes('love-create-toggle'))
+  assert.ok(screen.includes('love-lantern-list-section'))
+  assert.ok(!screen.includes('st.emoji'), 'gift chips show no emoji')
+  const model = read('tabs/loveCards/model.js')
+  assert.ok(model.includes('useState.state(false)') || model.includes('ViewState.state(false)'))
+  assert.ok(model.includes('createOpen'))
+  const home = read('tabs/home/home.js')
+  assert.ok(home.includes('homeLanternCard'), 'home picks a single lantern')
+  assert.ok(home.includes('home-lantern-empty-card'), 'gentle empty home card')
+  assert.ok(home.includes("setSection('love')"), 'home card tap goes to gifts')
+  assert.ok(!home.includes('latestOutgoing'), 'no second outgoing duplicate card')
+  const list = [
+    lantern('seen-in', 'Ramin', { createdAt: '2026-12-22T03:00:00Z', seenAt: '2026-12-22T04:00:00Z' }),
+    lantern('mine', 'Kimia', { createdAt: '2026-12-22T02:00:00Z' })
+  ]
+  assert.equal(cards.homeLanternCard(list, 'Kimia', null).id, 'seen-in', 'latest card shows even when seen')
+  assert.equal(cards.homeLanternCard([], 'Kimia', null), null)
+})

@@ -3,6 +3,7 @@ Kimia.define("tabs/activity/model", (exports, get, session) => {
 
 exports.useModel = useModel;
 var _helpers = get("app/helpers");
+var _loveCards = get("lib/love-cards");
 function useModel(props) {
   const {
     setSection,
@@ -72,8 +73,10 @@ function useModel(props) {
         // 1.1.0.51: a sealed lantern card must not leak its sentence
         // in the activity feed before the recipient opens it.
         title: item.lantern && item.hidden && !item.seenAt && item.author !== profile
-          ? '🏮 ' + tr('فانوس دلتنگی پنهان', 'A hidden longing lantern')
-          : (item.stickerDef?.emoji || '💗') + ' ' + item.caption,
+          ? tr('فانوس دلتنگی پنهان', 'A hidden longing lantern')
+          : _loveCards.cleanCardCaption(item, language)
+            || (item.stickerDef ? _loveCards.giftOptionText(item.stickerDef, language).caption : '')
+            || tr('کارت عشق ما', 'Our love card'),
         author: item.author,
         createdAt: item.createdAt,
         destination: tr('هدیه‌های عاشقانه', 'Love gifts'),

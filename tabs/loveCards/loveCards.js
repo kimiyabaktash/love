@@ -25,7 +25,8 @@ function Screen(props) {
     giftStickerId, setGiftStickerId,
     hiddenSurprise, setHiddenSurprise,
     giftEditMode, setGiftEditMode, giftForm, setGiftForm,
-    giftOptionsList, saveGiftOption, deleteGiftOption, restoreGiftDefaults
+    giftOptionsList, saveGiftOption, deleteGiftOption, restoreGiftDefaults,
+    createOpen, setCreateOpen
   } = useModel(props);
   const nameOf = owner => owner === 'Kimia'
     ? (globalThis.Couple?.woman ?? tr('کیمیا', 'Kimia'))
@@ -45,7 +46,7 @@ function Screen(props) {
             className: 'gift-edit-toggle' + (giftEditMode ? ' active' : ''),
             "aria-pressed": giftEditMode,
             onClick: () => { setGiftEditMode(v => !v); setGiftForm(null); },
-            children: ["✏️ ", giftEditMode ? tr('تمام شد', 'Done') : tr('ویرایش گزینه‌ها', 'Edit options')]
+            children: [giftEditMode ? tr('تمام شد', 'Done') : tr('ویرایش گزینه‌ها', 'Edit options')]
           })
         ]
       }),
@@ -56,7 +57,7 @@ function Screen(props) {
             Dom.element("p", { children: tr('همه‌ی گزینه‌ها حذف شده‌اند.', 'All options are deleted.') }),
             Dom.element("button", {
               type: "button", className: "gift-restore", onClick: restoreGiftDefaults,
-              children: ["↩️ ", tr('برگرداندن گزینه‌های پیش‌فرض', 'Restore default options')]
+              children: [tr('برگرداندن گزینه‌های پیش‌فرض', 'Restore default options')]
             })
           ]
         })
@@ -80,7 +81,7 @@ function Screen(props) {
                   type: "button", className: "sticker-gift-option",
                   "aria-pressed": giftStickerId === st.id,
                   onClick: () => setGiftStickerId(giftStickerId === st.id ? null : st.id),
-                  children: [st.emoji, " ", language === 'fa' ? st.labelFa : st.labelEn]
+                  children: language === 'fa' ? st.labelFa : st.labelEn
                 }),
                 giftEditMode && Dom.element(OverflowMenu, {
                   id: 'gift-' + st.id,
@@ -94,7 +95,7 @@ function Screen(props) {
                         type: "button", role: "menuitem",
                         onClick: () => {
                           close();
-                          setGiftForm({ id: st.id, emoji: st.emoji, label: language === 'fa' ? st.labelFa : st.labelEn, caption: language === 'fa' ? st.captionFa : st.captionEn });
+                          setGiftForm({ id: st.id, label: language === 'fa' ? st.labelFa : st.labelEn, caption: language === 'fa' ? st.captionFa : st.captionEn });
                         },
                         children: [Dom.element(Pencil, { size: 15 }), tr('ویرایش', 'Edit')]
                       }),
@@ -115,25 +116,18 @@ function Screen(props) {
         children: [
           Dom.element("button", {
             type: "button", className: "gift-add",
-            onClick: () => setGiftForm({ id: null, emoji: '🎁💗', label: '', caption: '' }),
-            children: ["＋ ", tr('افزودن سورپرایز', 'Add a surprise')]
+            onClick: () => setGiftForm({ id: null, label: '', caption: '' }),
+            children: [tr('افزودن سورپرایز', 'Add a surprise')]
           }),
           Dom.element("button", {
             type: "button", className: "gift-restore", onClick: restoreGiftDefaults,
-            children: ["↩️ ", tr('برگرداندن پیش‌فرض‌ها', 'Restore defaults')]
+            children: [tr('برگرداندن پیش‌فرض‌ها', 'Restore defaults')]
           })
         ]
       }),
       giftForm && Dom.element("div", {
         className: "gift-form",
         children: [
-          Dom.element("label", {
-            children: [tr('ایموجی', 'Emoji'), Dom.element("input", {
-              value: giftForm.emoji, maxLength: 12,
-              onChange: e => setGiftForm({ ...giftForm, emoji: e.target.value }),
-              "aria-label": tr('ایموجی سورپرایز', 'Surprise emoji')
-            })]
-          }),
           Dom.element("label", {
             children: [tr('نام سورپرایز', 'Surprise name'), Dom.element("input", {
               value: giftForm.label, maxLength: 60,
@@ -163,14 +157,34 @@ function Screen(props) {
     ]
   });
 
+  // 1.1.0.54 — creating a gift and the lanterns themselves are two
+  // separate sections (Kimiya: «خیلی بهم ریخته اس»): the form sits
+  // behind its own «ساختن هدیه تازه» button, closed by default, and
+  // «فانوس‌های ما» below shows only the cards.
   const cardsPanel = Dom.element("div", {
     className: "love-cards-panel",
     children: [
+      Dom.element("section", {
+        className: "love-create-section",
+        "aria-label": tr('ساختن هدیه تازه', 'Create a new gift'),
+        children: [
+          Dom.element("button", {
+            type: "button",
+            className: "love-create-toggle" + (createOpen ? " is-open" : ""),
+            "aria-expanded": createOpen,
+            onClick: () => setCreateOpen(v => !v),
+            children: createOpen
+              ? tr('بستن فرم ساخت هدیه', 'Close the gift form')
+              : tr('ساختن هدیه تازه', 'Create a new gift')
+          }),
+          createOpen && Dom.element("div", {
+            className: "love-create-panel",
+            children: [
       cardSheets.length === 0
         ? Dom.element("div", {
           className: "sheet-empty",
           children: [
-            Dom.element("p", { children: tr('هنوز ستی در آلبوم مشترک نیست؛ اول شیت‌هایتان را بگذارید تا از میانشان کارت بفرستید 💗', 'No sets in the shared album yet; add your sheets first, then send cards from them 💗') }),
+            Dom.element("p", { children: tr('هنوز ستی در آلبوم مشترک نیست؛ اول شیت‌هایتان را بگذارید تا از میانشان کارت بفرستید', 'No sets in the shared album yet; add your sheets first, then send cards from them') }),
             Dom.element("button", {
               type: "button", className: "sheet-save",
               onClick: () => setLoveTab('vault'),
@@ -187,7 +201,7 @@ function Screen(props) {
                 type: "button", "aria-pressed": pickedSheet && pickedSheet.id === sheet.id,
                 className: "sheet-choice" + (pickedSheet && pickedSheet.id === sheet.id ? " is-active" : ""),
                 onClick: () => { setPickedSheetId(sheet.id); setPickedCell(null); },
-                children: (sheet.owner === 'Kimia' ? '💗 ' : '💙 ') + sheet.name
+                children: sheet.name
               }, sheet.id))
             }),
             pickedSheet && Dom.element("div", {
@@ -237,18 +251,28 @@ function Screen(props) {
                   type: "button", className: "sheet-save love-card-send",
                   disabled: !canSend,
                   onClick: sendCard,
-                  children: tr('🏮 فرستادن فانوس برای ' + partnerName, '🏮 Send the lantern to ' + partnerName)
+                  children: tr('فرستادن فانوس برای ' + partnerName, 'Send the lantern to ' + partnerName)
                 })
               ]
             })
           ]
-        }),
-      cards.length > 0 && Dom.element("div", {
+        })
+            ]
+          })
+        ]
+      }),
+      Dom.element("section", {
+        className: "love-lantern-list-section",
+        "aria-label": tr('فانوس‌های ما', 'Our lanterns'),
+        children: [
+          Dom.element("h5", { className: "love-lantern-list-title", children: tr('فانوس‌های ما', 'Our lanterns') }),
+          cards.length > 0
+            ? Dom.element("div", {
         className: "sticker-recent love-card-list",
         children: [
-          Dom.element("h5", { children: tr('کارت‌های عشق ما', 'Our love cards') }),
           ...cards.slice(0, 12).map(send => Dom.element("div", {
             className: "love-card-item",
+            id: 'love-card-item-' + send.id,
             children: [
               Dom.element(LanternCard, {
                 card: send, sheet: sheetOfSend(send), profile, tr, language, nameOf,
@@ -276,12 +300,18 @@ function Screen(props) {
           }, send.id))
         ]
       })
+            : Dom.element("p", {
+              className: "love-lantern-empty",
+              children: tr('هنوز فانوسی میان ما روشن نشده؛ اولین هدیه را با دکمه‌ی بالا بساز تا دل همدلت روشن شود.', 'No lantern has lit between you yet; create the first gift with the button above.')
+            })
+        ]
+      })
     ]
   });
 
   const subtabs = [
-    { id: 'cards', label: '💗 ' + tr('کارت عشق ما', 'Our love card') },
-    { id: 'vault', label: '🖼️ ' + tr('استیکرها', 'Stickers') }
+    { id: 'cards', label: tr('کارت عشق ما', 'Our love card') },
+    { id: 'vault', label: tr('استیکرها', 'Stickers') }
   ];
   return Dom.element("section", {
     className: "love-sticker-studio love-cards-studio",

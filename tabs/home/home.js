@@ -4,7 +4,8 @@ const { HAFEZ_FALS } = get("poems")
 const { HAFEZ_ORNAMENTS } = get("ornaments")
 const { default: StickerSheetCell } = get("components/StickerSheetCell")
 const { default: LanternCard } = get("components/LanternCard")
-const { unreadIncoming, latestOutgoing, latestIncoming, markCardSeen } = get("lib/love-cards")
+const { unreadIncoming, homeLanternCard, markCardSeen } = get("lib/love-cards")
+const { LANTERN_CLOSED } = get("components/lantern-assets")
 const { pickMoodSheet } = get("lib/sticker-sheets")
 const { Heart, Images, Check, BookHeart, ChevronLeft, Bell } = get("icons")
 const { default: SectionArt } = get("components/SectionArt")
@@ -26,6 +27,7 @@ function Screen(props) {
     setData,
     section,
     setSection,
+    setLoveTab,
     unreadActivityCount,
     openActivity,
     setCalendarTab,
@@ -225,20 +227,48 @@ function Screen(props) {
         ];
       })()
     }), (() => {
-      // 1.1.0.51 — «فانوس دلتنگی» on home: an unread card from the
-      // partner arrives as the sealed watercolor lantern (tap opens
-      // it and stamps seenAt, which syncs back); the sender sees
-      // their latest lantern waiting, then lit once it was opened.
+      // 1.1.0.54 — one «فانوس‌های ما» card on home (Kimiya): the
+      // watercolor lantern with the latest gift/card (sender, time,
+      // its words). An unread incoming lantern still opens with a
+      // tap and lights the sender's lantern; any other tap goes to
+      // that card in the gifts tab. No second duplicate card, and a
+      // gentle empty card when there is no gift yet.
       const sends = data.stickerSends || [];
       const unread = unreadIncoming(sends, profile);
-      const opened = sends.find(send => send.id === openedLanternId && send.author !== profile);
-      const incoming = opened || unread[0] || latestIncoming(sends, profile);
-      const outgoing = latestOutgoing(sends, profile);
-      const showIncoming = !!incoming && (!incoming.seenAt || incoming.id === openedLanternId);
-      const showOutgoing = !!outgoing && outgoing.id !== (incoming && incoming.id);
-      if (!showIncoming && !showOutgoing) return null;
+      const card = homeLanternCard(sends, profile, openedLanternId);
       const nameOf = owner => owner === 'Kimia' ? (globalThis.Couple?.woman ?? tr('زن', 'Woman')) : (globalThis.Couple?.man ?? tr('مرد', 'Man'));
       const sheetOf = send => (data.stickerSheets || []).find(sheet => sheet.id === send.sheetId);
+      const goToGifts = () => {
+        setLoveTab('cards');
+        if (card) session.setItem('jump', JSON.stringify({ id: 'love-card-item-' + card.id }));
+        setSection('love');
+      };
+      if (!card) {
+        return Dom.element("section", {
+          className: "home-lantern-card",
+          "aria-label": tr('فانوس‌های ما', 'Our lanterns'),
+          children: Dom.element("button", {
+            type: "button",
+            className: "lantern-card is-sealed home-lantern-empty-card",
+            onClick: goToGifts,
+            children: [
+              Dom.element("img", {
+                className: "lantern-card-art", src: LANTERN_CLOSED, alt: "",
+                "aria-hidden": "true", loading: "lazy", decoding: "async", draggable: false
+              }),
+              Dom.element("div", {
+                className: "lantern-card-text",
+                children: [
+                  Dom.element("strong", { children: tr('فانوس‌های ما', 'Our lanterns') }),
+                  Dom.element("small", { children: tr('هنوز فانوسی میان ما روشن نشده؛ اولین هدیه را بساز تا دل همدلت روشن شود.', 'No lantern has lit between you yet; create the first gift to light your partner’s heart.') })
+                ]
+              })
+            ]
+          })
+        });
+      }
+      const unreadIncomingCard = card.author !== profile && card.lantern === true && !card.seenAt;
+      const justOpened = card.id === openedLanternId && !!card.seenAt;
       const openCard = id => {
         setOpenedLanternId(id);
         setData(old => {
@@ -246,25 +276,47 @@ function Screen(props) {
           return next === (old.stickerSends || []) ? old : { ...old, stickerSends: next };
         });
       };
+      const lantern = Dom.element(LanternCard, {
+        card, sheet: sheetOf(card), profile, tr, language, nameOf,
+        onOpen: unreadIncomingCard ? openCard : undefined, compact: true
+      });
       return Dom.element("section", {
         className: "home-lantern-card",
-        "aria-label": tr('فانوس دلتنگی', 'Longing lantern'),
+        "aria-label": tr('فانوس‌های ما', 'Our lanterns'),
         children: [
-          showIncoming && Dom.element(LanternCard, {
-            card: incoming, sheet: sheetOf(incoming), profile, tr, language, nameOf, onOpen: openCard
+          unreadIncomingCard || justOpened
+            ? lantern
+            : Dom.element("button", {
+              type: "button",
+              className: "home-lantern-open",
+              "aria-label": tr('دیدن این فانوس در هدیه‌های عاشقانه', 'See this lantern in Love Gifts'),
+              onClick: goToGifts,
+              children: lantern
+            }),
+          Dom.element("p", {
+            className: "home-lantern-meta",
+            children: [nameOf(card.author), " · ", relativeActivityTime(card.createdAt, language)]
           }),
-          showIncoming && incoming.seenAt && Dom.element("button", {
-            type: "button",
-            className: "home-lantern-close",
-            onClick: () => setOpenedLanternId(null),
-            children: tr('بستن فانوس', 'Close the lantern')
+          justOpened && Dom.element("div", {
+            className: "home-lantern-actions",
+            children: [
+              Dom.element("button", {
+                type: "button",
+                className: "home-lantern-close",
+                onClick: () => setOpenedLanternId(null),
+                children: tr('بستن فانوس', 'Close the lantern')
+              }),
+              Dom.element("button", {
+                type: "button",
+                className: "home-lantern-close",
+                onClick: goToGifts,
+                children: tr('دیدن در هدیه‌های عاشقانه', 'See it in Love Gifts')
+              })
+            ]
           }),
-          showIncoming && unread.length > 1 && Dom.element("p", {
+          unread.length > 1 && Dom.element("p", {
             className: "home-lantern-more",
-            children: tr('و ' + (unread.length - 1) + ' فانوس دیگر هم منتظر بازشدن است 🏮', 'And ' + (unread.length - 1) + ' more lanterns waiting 🏮')
-          }),
-          showOutgoing && Dom.element(LanternCard, {
-            card: outgoing, sheet: sheetOf(outgoing), profile, tr, language, nameOf, compact: true
+            children: tr('و ' + (unread.length - 1) + ' فانوس دیگر هم منتظر بازشدن است', 'And ' + (unread.length - 1) + ' more lanterns waiting')
           })
         ]
       });
