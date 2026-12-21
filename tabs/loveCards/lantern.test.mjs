@@ -112,6 +112,7 @@ test('cards and surprise merged into «کارت عشق ما», album subtab stay
   assert.ok(!screen.includes('کارت سورپرایز'), 'separate surprise section gone')
   const home = read('tabs/home/home.js')
   assert.ok(home.includes('LanternCard'), 'home shows the lantern')
+  assert.ok(home.includes('openedLanternId'), 'just-opened lantern stays lit on home with its message')
   assert.ok(!home.includes('home-sticker-card'), 'home sticker duo removed by Kimia')
   const activity = read('tabs/activity/model.js')
   assert.ok(activity.includes('فانوس دلتنگی پنهان'), 'activity feed seals hidden cards')

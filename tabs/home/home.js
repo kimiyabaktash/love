@@ -40,6 +40,9 @@ function Screen(props) {
     falTodayRecord,
     recordTodayFal
   } = useModel(props);
+  // Lantern just opened on home stays lit here so the recipient actually
+  // sees the sticker/sentence/surprise; closing it clears this only.
+  const [openedLanternId, setOpenedLanternId] = ViewState.state(null);
   return Dom.element(Dom.group, {
     children: [Dom.element("section", {
       className: "welcome-card home-welcome-banner home-hafiz-banner home-fortune-card",
@@ -228,23 +231,33 @@ function Screen(props) {
       // their latest lantern waiting, then lit once it was opened.
       const sends = data.stickerSends || [];
       const unread = unreadIncoming(sends, profile);
-      const incoming = unread[0] || latestIncoming(sends, profile);
+      const opened = sends.find(send => send.id === openedLanternId && send.author !== profile);
+      const incoming = opened || unread[0] || latestIncoming(sends, profile);
       const outgoing = latestOutgoing(sends, profile);
-      const showIncoming = !!incoming && (!incoming.seenAt);
+      const showIncoming = !!incoming && (!incoming.seenAt || incoming.id === openedLanternId);
       const showOutgoing = !!outgoing && outgoing.id !== (incoming && incoming.id);
       if (!showIncoming && !showOutgoing) return null;
       const nameOf = owner => owner === 'Kimia' ? (globalThis.Couple?.woman ?? tr('زن', 'Woman')) : (globalThis.Couple?.man ?? tr('مرد', 'Man'));
       const sheetOf = send => (data.stickerSheets || []).find(sheet => sheet.id === send.sheetId);
-      const openCard = id => setData(old => {
-        const next = markCardSeen(old.stickerSends || [], id, profile, new Date().toISOString());
-        return next === (old.stickerSends || []) ? old : { ...old, stickerSends: next };
-      });
+      const openCard = id => {
+        setOpenedLanternId(id);
+        setData(old => {
+          const next = markCardSeen(old.stickerSends || [], id, profile, new Date().toISOString());
+          return next === (old.stickerSends || []) ? old : { ...old, stickerSends: next };
+        });
+      };
       return Dom.element("section", {
         className: "home-lantern-card",
         "aria-label": tr('فانوس دلتنگی', 'Longing lantern'),
         children: [
           showIncoming && Dom.element(LanternCard, {
             card: incoming, sheet: sheetOf(incoming), profile, tr, language, nameOf, onOpen: openCard
+          }),
+          showIncoming && incoming.seenAt && Dom.element("button", {
+            type: "button",
+            className: "home-lantern-close",
+            onClick: () => setOpenedLanternId(null),
+            children: tr('بستن فانوس', 'Close the lantern')
           }),
           showIncoming && unread.length > 1 && Dom.element("p", {
             className: "home-lantern-more",
