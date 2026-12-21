@@ -174,3 +174,23 @@ html:root:root body .app-shell.app-shell section.mood-train.mood-train .relation
 }
 @media(prefers-reduced-motion:no-preference){
 }
+/* 1.1.0.36 editable chip options editor (needs + helps, own lists) */
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-options-head{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px 0 10px}
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-options-head-sub{margin-top:18px}
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-options-head .train-question-sub{margin:0}
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-options-title{font-size:15.5px;color:#8F1457!important}
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-options-menu-button{width:44px;height:44px;min-width:44px;border-radius:50%;background:#FFFFFF!important;border:1.5px solid #F3B8D4!important;color:#BE185D!important}
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-options-editor{max-width:520px;margin:14px auto 4px;padding:14px;border-radius:20px;background:linear-gradient(160deg,#FFF7FB,#FFF0F7 55%,#EFF9FF)!important;border:1.5px dashed #F472B6!important;text-align:start;box-shadow:0 10px 26px rgba(190,90,150,.16)}
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-options-editor-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-options-editor-head b{color:#8F1457!important;font-size:15.5px}
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-options-close{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1.5px solid #F3B8D4!important;background:#FFFFFF!important;color:#BE185D!important;cursor:pointer}
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-options-empty{margin:6px 0 10px;color:#7A5570!important;line-height:1.9;text-align:center}
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-options-row{display:flex;align-items:center;gap:8px;margin:8px 0}
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-options-chip{display:inline-flex;align-items:center;gap:8px;flex:1;min-height:50px;padding:10px 18px;border-radius:99px;background:var(--chip-tint,#FFF9FC)!important;border:2px solid var(--chip-border,#F3B8D4)!important;color:var(--chip-ink,#6B3A5E)!important;font-weight:800;overflow-wrap:anywhere}
+html:root:root body .app-shell.app-shell section.mood-train.mood-train :is(.train-options-row input,.train-options-add input){flex:1;min-width:0;box-sizing:border-box;min-height:50px;border-radius:16px;padding:11px 14px;font:inherit;background:#FFFFFF!important;border:1.5px solid #F3B8D4!important;color:#4A2054!important;-webkit-text-fill-color:#4A2054!important}
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-options-add input::placeholder{color:#A86B8C!important;opacity:1}
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-options-save{display:inline-flex;align-items:center;gap:6px;min-height:50px;padding:11px 20px;border:0;border-radius:99px;background:linear-gradient(120deg,#F472B6,#DB2777)!important;color:#FFFFFF!important;font:inherit;font-weight:900;cursor:pointer}
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-options-cancel{min-height:50px;padding:11px 16px;border-radius:99px;background:#FFFFFF!important;border:1.5px solid #7DD3FC!important;color:#0369A1!important;font:inherit;font-weight:900;cursor:pointer}
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-options-add{display:flex;gap:8px;margin-top:12px;padding-bottom:6px}
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-options-notice{margin:10px 0 2px;text-align:center;color:#BE185D!important;font-weight:800;line-height:1.9}
+html:root:root body .app-shell.app-shell section.mood-train.mood-train :is(.train-options-menu-button,.train-options-close,.train-options-save,.train-options-cancel):focus-visible{outline:3px solid #F59E0B;outline-offset:2px}

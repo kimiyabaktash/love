@@ -61,7 +61,7 @@ test('startup and storage are isolated from original application',()=>{
 
 const modules={poems:{HAFEZ_FALS:[]}}
 const Kimia={define(key,init){init(modules[key]={},id=>modules[id])}}
-for(const file of ['core/lib/presence','core/lib/sync-merge','tabs/calendar/care-support','tabs/mood/mood-unified','tabs/home/fal-records','tabs/memories/album-covers','core/lib/state-normalize']){
+for(const file of ['core/lib/presence','core/lib/sync-merge','tabs/calendar/care-support','tabs/mood/mood-unified','tabs/mood/mood-options','tabs/home/fal-records','tabs/memories/album-covers','core/lib/state-normalize']){
  runInNewContext(read(file+'.js'),{Kimia,URL,crypto})
 }
 const {stampChanges,mergeStates,restoreBackup}=modules['lib/sync-merge']

@@ -1,8 +1,8 @@
 Kimia.define("tabs/mood/screen", (exports, get, session) => {
 "use strict";
-const { Heart, Plus, Trash2, X } = get("icons")
+const { Heart, Pencil, Plus, Trash2, X } = get("icons")
 const { default: OverflowMenu } = get("components/OverflowMenu")
-const { CARE_HELPS, careMessageForKimia } = get("tabs/calendar/care-support")
+const { careMessageForKimia } = get("tabs/calendar/care-support")
 const { toggleSuggestion } = get("tabs/calendar/period-care")
 const { formatMoodDate, moodLabelsOf, moodPeriodRange, moodRecordScore, MOOD_OPTIONS, summarizeMoodRange } = get("lib/state-normalize")
 const { sharedSkySentence, weekConstellation } = get("tabs/mood/sky-model")
@@ -29,7 +29,11 @@ function Screen(props) {
     todayMoodOf, moodCardData, saveUnifiedMood, clearUnifiedMood,
     renderSupportMessages, careToday, partner,
     receivedMeteors, sendMeteor, meteorNotice, markNeedDone,
-    deleteMood, deleteSelectedMoods, deleteOwnMoodHistory
+    deleteMood, deleteSelectedMoods, deleteOwnMoodHistory,
+    moodOptions, optionEditorGroup, optionDraft, setOptionDraft,
+    editingOption, setEditingOption, optionEditDraft, setOptionEditDraft,
+    optionNotice, openOptionEditor, closeOptionEditor, addOwnOption,
+    startEditOption, saveEditOption, deleteOwnOption
   } = useModel(props);
   const nameOf = owner => owner === 'Kimia' ? (globalThis.Couple?.woman ?? tr('زن', 'Woman')) : (globalThis.Couple?.man ?? tr('مرد', 'Man'));
   const partnerName = nameOf(partner);
@@ -70,6 +74,119 @@ function Screen(props) {
     Dom.element("span", { children: label }),
     selected && Dom.element("span", { className: "train-chip-check", "aria-hidden": "true", children: "✓" })
   ];
+
+  const NEED_TONE_CYCLE = [['blue', '💬'], ['pink', '🤗'], ['green', '🌿'], ['gold', '😄'], ['violet', '💜'], ['rose', '💌']];
+  const needToneOf = (label, index) => NEED_TONES[label] || NEED_TONE_CYCLE[index % NEED_TONE_CYCLE.length];
+  const needLabelOf = label => language === 'fa' ? label : (NEED_OPTIONS.find(o => o.fa === label) || {}).en || label;
+
+  // 1.1.0.36 — editable chip options: group ⋮ opens the editor, each
+  // option has its own ⋮ ویرایش/حذف, plus add-new (Kimiya's rule:
+  // edit/delete inside ⋮ menus, page stays compact).
+  const optionGroupMenu = group => Dom.element(OverflowMenu, {
+    id: 'mood-options-' + group,
+    label: tr('گزینه‌های این بخش', 'Options for this group'),
+    wrapClassName: "train-options-menu-wrap",
+    buttonClassName: "train-options-menu-button",
+    iconSize: 17,
+    children: close => Dom.element("button", {
+      type: "button", role: "menuitem",
+      onClick: () => { close(); openOptionEditor(group); },
+      children: [Dom.element(Pencil, { size: 15 }), tr('ویرایش گزینه‌ها', 'Edit options')]
+    })
+  });
+  const optionEditor = group => optionEditorGroup !== group ? null : Dom.element("div", {
+    className: "train-options-editor",
+    "aria-label": group === 'needs' ? tr('ویرایش گزینه‌های نیاز', 'Edit need options') : tr('ویرایش گزینه‌های انرژی‌بخش', 'Edit energizing options'),
+    children: [
+      Dom.element("div", {
+        className: "train-options-editor-head",
+        children: [
+          Dom.element("b", { children: group === 'needs' ? tr('گزینه‌های نیاز من', 'My need options') : tr('گزینه‌های انرژی‌بخش من', 'My energizing options') }),
+          Dom.element("button", {
+            type: "button", className: "train-options-close",
+            "aria-label": tr('بستن ویرایش گزینه‌ها', 'Close option editor'),
+            onClick: closeOptionEditor,
+            children: Dom.element(X, { size: 16 })
+          })
+        ]
+      }),
+      moodOptions[group].length === 0 && Dom.element("p", {
+        className: "train-options-empty",
+        children: tr('هنوز گزینه‌ای نیست؛ اولین گزینه‌ات را پایین بنویس 🌸', 'No options yet; write your first one below 🌸')
+      }),
+      ...moodOptions[group].map((label, index) => {
+        const [tone, icon] = group === 'needs' ? needToneOf(label, index) : [HELP_TONES[index % HELP_TONES.length], '✦'];
+        return editingOption === label ? Dom.element("div", {
+          className: "train-options-row is-editing",
+          children: [
+            Dom.element("input", {
+              type: "text", value: optionEditDraft, maxLength: 60,
+              "aria-label": tr('متن تازه گزینه', 'New option text'),
+              onChange: e => setOptionEditDraft(e.target.value.slice(0, 60)),
+              onKeyDown: e => { if (e.key === 'Enter') saveEditOption(group); }
+            }),
+            Dom.element("button", {
+              type: "button", className: "train-options-save",
+              onClick: () => saveEditOption(group),
+              children: tr('ذخیره', 'Save')
+            }),
+            Dom.element("button", {
+              type: "button", className: "train-options-cancel",
+              onClick: () => setEditingOption(null),
+              children: tr('انصراف', 'Cancel')
+            })
+          ]
+        }, label) : Dom.element("div", {
+          className: "train-options-row",
+          children: [
+            Dom.element("span", {
+              className: 'care-chip train-chip train-options-chip tone-' + tone,
+              children: chipChildren(icon, group === 'needs' ? needLabelOf(label) : label, false)
+            }),
+            Dom.element(OverflowMenu, {
+              id: 'mood-option-' + group + '-' + index,
+              label: tr('گزینه‌های «', 'Options for “') + label + '»',
+              wrapClassName: "train-options-menu-wrap",
+              buttonClassName: "train-options-menu-button",
+              iconSize: 16,
+              children: close => Dom.element(Dom.group, {
+                children: [
+                  Dom.element("button", {
+                    type: "button", role: "menuitem",
+                    onClick: () => { close(); startEditOption(label); },
+                    children: [Dom.element(Pencil, { size: 15 }), tr('ویرایش', 'Edit')]
+                  }),
+                  Dom.element("button", {
+                    type: "button", role: "menuitem", className: "danger",
+                    onClick: () => { close(); deleteOwnOption(group, label); },
+                    children: [Dom.element(Trash2, { size: 15 }), tr('حذف', 'Delete')]
+                  })
+                ]
+              })
+            })
+          ]
+        }, label);
+      }),
+      Dom.element("div", {
+        className: "train-options-add",
+        children: [
+          Dom.element("input", {
+            type: "text", value: optionDraft, maxLength: 60,
+            "aria-label": tr('گزینه تازه', 'New option'),
+            placeholder: tr('گزینه تازه بنویس…', 'Write a new option…'),
+            onChange: e => setOptionDraft(e.target.value.slice(0, 60)),
+            onKeyDown: e => { if (e.key === 'Enter') addOwnOption(group); }
+          }),
+          Dom.element("button", {
+            type: "button", className: "train-options-save",
+            onClick: () => addOwnOption(group),
+            children: [Dom.element(Plus, { size: 15 }), tr('افزودن', 'Add')]
+          })
+        ]
+      }),
+      optionNotice && Dom.element("p", { className: "train-options-notice", role: "status", children: optionNotice })
+    ]
+  });
 
   // ---- حال امروز: two tickets ----
   const ticketOf = owner => {
@@ -254,7 +371,7 @@ function Screen(props) {
   });
 
   const needSentence = (() => {
-    const chosen = [...moodNeeds.map(fa => language === 'fa' ? fa : (NEED_OPTIONS.find(o => o.fa === fa) || {}).en || fa), moodWish.trim()].filter(Boolean);
+    const chosen = [...moodNeeds.map(needLabelOf), moodWish.trim()].filter(Boolean);
     if (!chosen.length) return tr('امشب از ' + partnerName + ' چی لازم داری؟', 'Tonight, what do you need from ' + partnerName + '?');
     return language === 'fa'
       ? 'امشب از ' + partnerName + ' ' + chosen.join(' و ') + ' لازم دارم 💗'
@@ -264,18 +381,23 @@ function Screen(props) {
     children: [
       Dom.element("p", { className: "train-need-sentence", role: "status", children: needSentence }),
       Dom.element("div", {
+        className: "train-options-head",
+        children: [Dom.element("b", { className: "train-options-title", children: tr('نیازهای من', 'My needs') }), optionGroupMenu('needs')]
+      }),
+      Dom.element("div", {
         className: "care-chips mood-need-chips train-chips train-need-chips",
-        children: NEED_OPTIONS.map(option => {
-          const selected = moodNeeds.includes(option.fa);
-          const [tone, icon] = NEED_TONES[option.fa] || ['pink', '♥'];
+        children: [...new Set([...moodOptions.needs, ...moodNeeds])].map((label, index) => {
+          const selected = moodNeeds.includes(label);
+          const [tone, icon] = needToneOf(label, index);
           return Dom.element("button", {
             type: "button", "aria-pressed": selected,
             className: 'care-chip train-chip tone-' + tone + (selected ? ' selected' : ''),
-            onClick: () => { setMoodFormDirty(true); setMoodNeeds(old => toggleSuggestion(old, option.fa)); },
-            children: chipChildren(icon, language === 'fa' ? option.fa : option.en, selected)
-          }, option.fa);
+            onClick: () => { setMoodFormDirty(true); setMoodNeeds(old => toggleSuggestion(old, label)); },
+            children: chipChildren(icon, needLabelOf(label), selected)
+          }, label);
         })
       }),
+      optionEditor('needs'),
       Dom.element("label", {
         className: "mood-wish-label train-wish-label",
         children: Dom.element("input", {
@@ -285,10 +407,16 @@ function Screen(props) {
           placeholder: tr('یا به زبان خودت بنویس… (اختیاری)', 'Or write it your way… (optional)')
         })
       }),
-      Dom.element("b", { className: "train-question train-question-sub", children: tr('چه چیزی به تو انرژی می‌دهد؟', 'What energizes you?') }),
+      Dom.element("div", {
+        className: "train-options-head train-options-head-sub",
+        children: [
+          Dom.element("b", { className: "train-question train-question-sub", children: tr('چه چیزی به تو انرژی می‌دهد؟', 'What energizes you?') }),
+          optionGroupMenu('helps')
+        ]
+      }),
       Dom.element("div", {
         className: "care-chips mood-help-chips train-chips train-help-chips",
-        children: [...new Set([...CARE_HELPS, ...moodHelps])].map((f, helpIndex) => {
+        children: [...new Set([...moodOptions.helps, ...moodHelps])].map((f, helpIndex) => {
           const selected = moodHelps.includes(f);
           return Dom.element("button", {
             type: "button", "aria-pressed": selected,
@@ -297,7 +425,8 @@ function Screen(props) {
             children: chipChildren('✦', f, selected)
           }, f);
         })
-      })
+      }),
+      optionEditor('helps')
     ]
   });
 

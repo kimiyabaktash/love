@@ -6,10 +6,12 @@ import { runInNewContext } from 'node:vm'
 const read = path => readFileSync(new URL('../../' + path, import.meta.url), 'utf8')
 const modules = { poems: { HAFEZ_FALS: [] } }
 const Kimia = { define(key, init) { init(modules[key] = {}, id => modules[id]) } }
-for (const file of ['core/lib/presence', 'core/lib/sync-merge', 'tabs/calendar/care-support', 'tabs/mood/mood-unified', 'tabs/mood/sky-model', 'tabs/home/fal-records', 'tabs/memories/album-covers', 'core/lib/state-normalize'])
+for (const file of ['core/lib/presence', 'core/lib/sync-merge', 'tabs/calendar/care-support', 'tabs/mood/mood-unified', 'tabs/mood/mood-options', 'tabs/mood/sky-model', 'tabs/home/fal-records', 'tabs/memories/album-covers', 'core/lib/state-normalize'])
   runInNewContext(read(file + '.js'), { Kimia, URL, crypto })
 const { sharedSkySentence, weekConstellation } = modules['tabs/mood/sky-model']
 const { normalizeState, moodRecordScore } = modules['lib/state-normalize']
+const { mergeStates } = modules['lib/sync-merge']
+const { normalizeMoodOptions, addMoodOption, renameMoodOption, deleteMoodOption, syncOptionSelection } = modules['tabs/mood/mood-options']
 
 test('shared train sentence follows both partners feelings', () => {
   assert.equal(sharedSkySentence(['دلتنگِ آغوشتم'], ['همش تو فکرم هستی']).key, 'missing')
@@ -63,6 +65,39 @@ test('mood collections normalize safely (night answers kept harmless)', () => {
   assert.deepEqual(state.moodMeteors.map(m => m.id), ['a'])
   assert.equal(state.moodNightAnswers.length, 1)
   assert.equal(state.moodNightAnswers[0].text, 'ویرایش‌شده')
+})
+
+test('editable mood options: defaults seed once, stored lists stay', () => {
+  const seeded = normalizeMoodOptions(undefined)
+  assert.equal(JSON.stringify(seeded.Kimia.needs), JSON.stringify(['باهام حرف بزن', 'بغلم کن از دور', 'فضای آروم', 'بخندونم', 'فقط کنارم باش', 'یک پیام عاشقانه بفرست']))
+  assert.equal(seeded.Ramin.helps.length, 9)
+  // deleted presets stay deleted; empty stored list stays empty
+  const stored = normalizeMoodOptions({ Kimia: { needs: [], helps: [' چای ', 'چای', '', 42, 'x'.repeat(90)] }, Ramin: 'junk' })
+  assert.equal(JSON.stringify(stored.Kimia.needs), JSON.stringify([]))
+  assert.equal(JSON.stringify(stored.Kimia.helps), JSON.stringify(['چای', 'x'.repeat(60)]))
+  assert.equal(stored.Ramin.needs.length, 6)
+  assert.equal(normalizeState({}).moodOptions.Kimia.needs.length, 6)
+  assert.equal(JSON.stringify(normalizeState({ moodOptions: { Kimia: { needs: ['فقط این'] } } }).moodOptions.Kimia.needs), JSON.stringify(['فقط این']))
+})
+
+test('editable mood options: add rename delete and selection sync', () => {
+  assert.equal(JSON.stringify(addMoodOption(['الف'], ' ب ')), JSON.stringify({ list: ['الف', 'ب'], error: null }))
+  assert.equal(addMoodOption(['الف'], 'الف').error, 'duplicate')
+  assert.equal(addMoodOption(['الف'], '  ').error, 'empty')
+  assert.equal(JSON.stringify(renameMoodOption(['الف', 'ب'], 'الف', 'ج')), JSON.stringify({ list: ['ج', 'ب'], error: null }))
+  assert.equal(renameMoodOption(['الف', 'ب'], 'الف', 'ب').error, 'duplicate')
+  assert.equal(renameMoodOption(['الف'], 'نیست', 'ج').error, 'missing')
+  assert.equal(JSON.stringify(deleteMoodOption(['الف', 'ب'], 'الف')), JSON.stringify({ list: ['ب'], error: null }))
+  assert.equal(JSON.stringify(syncOptionSelection(['الف', 'ب'], 'الف', 'ج')), JSON.stringify(['ج', 'ب']))
+  assert.equal(JSON.stringify(syncOptionSelection(['الف', 'ب'], 'الف', null)), JSON.stringify(['ب']))
+  const untouched = ['ب']
+  assert.equal(syncOptionSelection(untouched, 'الف', 'ج'), untouched)
+  // sync merge keeps each partner's newer lists, never clobbering the other
+  const merged = mergeStates(
+    { moodOptions: { Kimia: { needs: ['تازه کیمیا'], helps: [], updatedAt: '2026-12-21T20:00:00.000Z' }, Ramin: { needs: ['قدیمی رامین'], helps: [], updatedAt: '2026-12-20T20:00:00.000Z' } } },
+    { moodOptions: { Kimia: { needs: ['قدیمی کیمیا'], helps: [], updatedAt: '2026-12-20T20:00:00.000Z' }, Ramin: { needs: ['تازه رامین'], helps: [], updatedAt: '2026-12-21T21:00:00.000Z' } } })
+  assert.equal(JSON.stringify(merged.moodOptions.Kimia.needs), JSON.stringify(['تازه کیمیا']))
+  assert.equal(JSON.stringify(merged.moodOptions.Ramin.needs), JSON.stringify(['تازه رامین']))
 })
 
 // --- CSS cascade regression (1.1.0.32 rendered the sky WHITE and
@@ -195,6 +230,14 @@ test('mood train wins the CSS cascade with light cards and dark text', () => {
       ['need chip selected bg', el('button', ['care-chip', 'train-chip', 'tone-green', 'selected']), [...inTrain, journey, stationBody, el('div', ['train-chips'])], ['background', 'background-color'], /var\(--chip-fill/i],
       ['need chip selected color', el('button', ['care-chip', 'train-chip', 'tone-gold', 'selected']), [...inTrain, journey, stationBody, el('div', ['train-chips'])], ['color'], /#FFFFFF/i],
       ['help chip tone tint', el('button', ['care-chip', 'train-chip', 'tone-peach']), [...inTrain, journey, stationBody, el('div', ['train-chips', 'train-help-chips'])], ['--chip-tint'], /#FFEDD5/i],
+      ['options editor bg', el('div', ['train-options-editor']), [...inTrain, journey, stationBody], ['background', 'background-color'], /#FFF7FB/i],
+      ['options chip bg', el('span', ['care-chip', 'train-chip', 'train-options-chip', 'tone-rose']), [...inTrain, journey, stationBody, el('div', ['train-options-editor']), el('div', ['train-options-row'])], ['background', 'background-color'], /var\(--chip-tint/i],
+      ['options chip color', el('span', ['care-chip', 'train-chip', 'train-options-chip', 'tone-rose']), [...inTrain, journey, stationBody, el('div', ['train-options-editor']), el('div', ['train-options-row'])], ['color'], /var\(--chip-ink/i],
+            ['options add input bg', el('input'), [...inTrain, journey, stationBody, el('div', ['train-options-editor']), el('div', ['train-options-add'])], ['background', 'background-color'], /#fff/i],
+      ['options add input color', el('input'), [...inTrain, journey, stationBody, el('div', ['train-options-editor']), el('div', ['train-options-add'])], ['color'], /#4A2054/i],
+      ['options save bg', el('button', ['train-options-save']), [...inTrain, journey, stationBody, el('div', ['train-options-editor']), el('div', ['train-options-add'])], ['background', 'background-color'], /#F472B6/i],
+      ['options save color', el('button', ['train-options-save']), [...inTrain, journey, stationBody, el('div', ['train-options-editor'])], ['color'], /#FFFFFF/i],
+      ['options menu button bg', el('button', ['train-options-menu-button']), [...inTrain, journey, stationBody, el('div', ['train-options-head'])], ['background', 'background-color'], /#FFFFFF/i],
       ['help chip selected bg', el('button', ['care-chip', 'train-chip', 'tone-mint', 'selected']), [...inTrain, journey, stationBody, el('div', ['train-chips', 'train-help-chips'])], ['background', 'background-color'], /var\(--chip-fill/i],
       ['wish input bg', el('input', [], { type: 'text' }), [...inTrain, journey, stationBody, el('label', ['mood-wish-label', 'train-wish-label'])], ['background', 'background-color'], /#FFFFFF/i],
       ['wish input color', el('input', [], { type: 'text' }), [...inTrain, journey, stationBody, el('label', ['train-wish-label'])], ['color'], /#4A2054/i],

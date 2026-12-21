@@ -4,6 +4,7 @@ const { albumCoverOf } = get("tabs/memories/album-covers")
 const { migrateFalLetters } = get("tabs/home/fal-records")
 const { energyLabelOfLevel, energyLevelOfLabel } = get("tabs/mood/mood-unified")
 const { DEFAULT_CARE_IDEAS } = get("tabs/calendar/care-support")
+const { normalizeMoodOptions } = get("tabs/mood/mood-options")
 
 // Legacy / synced / restored records can contain almost any shape (numbers as
 // strings, null entries, objects where text belongs, epoch numbers instead of
@@ -646,6 +647,9 @@ function normalizeState(value, fallbackWheel = []) {
     text: safeText(x.text).slice(0, 200),
     updatedAt: safeInstant(x.updatedAt) || undefined
   })).filter(x => x.text);
+  // 1.1.0.36 editable need/help chip options, per person; a stored list
+  // (even empty) is kept so deleted presets stay deleted.
+  out.moodOptions = normalizeMoodOptions(raw.moodOptions);
   out.supportMessages = records(raw.supportMessages).map((x, i) => ({
     ...base(x, i),
     text: safeText(x.text).slice(0, 300),

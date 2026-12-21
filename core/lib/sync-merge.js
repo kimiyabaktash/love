@@ -99,6 +99,18 @@ function mergeQuiz(local = {}, remote = {}, remoteNewer) {
   }
   return out;
 }
+// 1.1.0.36 editable mood chip options: each partner owns their lists, so
+// merge per person by updatedAt instead of whole-object last-writer-wins.
+function mergeMoodOptions(local, remote) {
+  if (!local || typeof local !== 'object') return remote;
+  if (!remote || typeof remote !== 'object') return local;
+  const out = { ...local };
+  for (const who of ['Kimia', 'Ramin']) {
+    const a = local[who], b = remote[who];
+    if (b && (!a || String(b.updatedAt || '') > String(a.updatedAt || ''))) out[who] = b;
+  }
+  return out;
+}
 function mergeStates(local, remote) {
   var _local$syncMeta, _remote$syncMeta, _rm$fields$quizRespon, _rm$fields2, _lm$fields$quizRespon, _lm$fields2;
   if (!remote || typeof remote !== 'object') return local;
@@ -130,6 +142,7 @@ function mergeStates(local, remote) {
       out[key] = b !== undefined && (a === undefined || rt > lt) ? b : a;
     }
   }
+  if (local.moodOptions || remote.moodOptions) out.moodOptions = mergeMoodOptions(local.moodOptions, remote.moodOptions);
   const presence = mergePresence(local.presence, remote.presence);
   if (Object.keys(presence).length) out.presence = presence;
   if (local.quizResponses || remote.quizResponses) out.quizResponses = mergeQuiz(local.quizResponses, remote.quizResponses, ((_rm$fields$quizRespon = (_rm$fields2 = rm.fields) === null || _rm$fields2 === void 0 ? void 0 : _rm$fields2.quizResponses) !== null && _rm$fields$quizRespon !== void 0 ? _rm$fields$quizRespon : 0) > ((_lm$fields$quizRespon = (_lm$fields2 = lm.fields) === null || _lm$fields2 === void 0 ? void 0 : _lm$fields2.quizResponses) !== null && _lm$fields$quizRespon !== void 0 ? _lm$fields$quizRespon : 0));

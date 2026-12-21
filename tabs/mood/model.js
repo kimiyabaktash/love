@@ -6,6 +6,7 @@ const { blankCareLog, SUPPORT_MESSAGE_PRESETS, careLogForToday } = get("tabs/cal
 const { cycleStats } = get("tabs/calendar/period-care")
 const { formatMoodDate, moodLabelsOf, MOOD_OPTIONS, normalizeMoods } = get("lib/state-normalize")
 const { energyLabelOfLevel, hasUnifiedFields, mergeUnifiedFields, unifiedFieldsFromCareLog, unifiedFieldsFromRecord } = get("tabs/mood/mood-unified")
+const { normalizeMoodOptions, addMoodOption, renameMoodOption, deleteMoodOption, syncOptionSelection, cleanOptionText } = get("tabs/mood/mood-options")
 const { dayBetween, localDateKey, addDateDays, dayNumber } = get("app/helpers")
 function useModel(props) {
   var _data$careShare, _periodStats$latest;
@@ -56,6 +57,12 @@ function useModel(props) {
     return blankCareLog(localDateKey(new Date()));
   });
   const [careNotice, setCareNotice] = ViewState.state('');
+  // 1.1.0.36 editable need/help chip options (own lists only).
+  const [optionEditorGroup, setOptionEditorGroup] = ViewState.state(null);
+  const [optionDraft, setOptionDraft] = ViewState.state('');
+  const [editingOption, setEditingOption] = ViewState.state(null);
+  const [optionEditDraft, setOptionEditDraft] = ViewState.state('');
+  const [optionNotice, setOptionNotice] = ViewState.state('');
   const [supportDraft, setSupportDraft] = ViewState.state('');
   const [meteorNotice, setMeteorNotice] = ViewState.state('');
   const [supportNotice, setSupportNotice] = ViewState.state('');
@@ -333,6 +340,50 @@ function useModel(props) {
     }
     setCareNotice(tr('انتخاب‌های امروز پاک شد؛ فرم از اول خالی است 🌸', 'Today’s selections are cleared; the form starts blank 🌸'));
   };
+  // ---- editable chip options (needs + helps, own lists only) ----
+  const moodOptions = normalizeMoodOptions(data.moodOptions)[profile];
+  const optionErrorText = error => error === 'duplicate'
+    ? tr('این گزینه همین حالا هست 🌸', 'That option already exists 🌸')
+    : tr('اول یک متن بنویس 🌸', 'Write a text first 🌸');
+  const storeMoodOptions = (group, list) => setData(old => {
+    const all = normalizeMoodOptions(old.moodOptions);
+    return { ...old, moodOptions: { ...all, [profile]: { ...all[profile], [group]: list, updatedAt: new Date().toISOString() } } };
+  });
+  const syncSelectionFor = (group, oldText, newText) => {
+    const selection = group === 'needs' ? moodNeeds : moodHelps;
+    const next = syncOptionSelection(selection, oldText, newText);
+    if (next === selection) return;
+    setMoodFormDirty(true);
+    if (group === 'needs') setMoodNeeds(next); else setMoodHelps(next);
+  };
+  const openOptionEditor = group => { setOptionEditorGroup(group); setEditingOption(null); setOptionDraft(''); setOptionNotice(''); };
+  const closeOptionEditor = () => { setOptionEditorGroup(null); setEditingOption(null); setOptionDraft(''); setOptionNotice(''); };
+  const addOwnOption = group => {
+    const result = addMoodOption(moodOptions[group], optionDraft);
+    if (result.error) { setOptionNotice(optionErrorText(result.error)); return; }
+    storeMoodOptions(group, result.list);
+    setOptionDraft('');
+    setOptionNotice(tr('گزینه تازه اضافه شد 💗', 'New option added 💗'));
+  };
+  const startEditOption = text => { setEditingOption(text); setOptionEditDraft(text); setOptionNotice(''); };
+  const saveEditOption = group => {
+    if (!editingOption) return;
+    const result = renameMoodOption(moodOptions[group], editingOption, optionEditDraft);
+    if (result.error) { setOptionNotice(optionErrorText(result.error)); return; }
+    storeMoodOptions(group, result.list);
+    syncSelectionFor(group, editingOption, cleanOptionText(optionEditDraft));
+    setEditingOption(null);
+    setOptionNotice(tr('گزینه ویرایش شد 💗', 'Option updated 💗'));
+  };
+  const deleteOwnOption = (group, text) => {
+    if (!window.confirm(tr('گزینه «' + text + '» حذف شود؟', 'Delete the option “' + text + '”?'))) return;
+    const result = deleteMoodOption(moodOptions[group], text);
+    if (result.error) return;
+    storeMoodOptions(group, result.list);
+    syncSelectionFor(group, text, null);
+    if (editingOption === text) setEditingOption(null);
+    setOptionNotice(tr('گزینه حذف شد 🌸', 'Option deleted 🌸'));
+  };
   const renderSupportMessages = () => {
     var _data$supportMessages;
     const messages = [...((_data$supportMessages = data.supportMessages) !== null && _data$supportMessages !== void 0 ? _data$supportMessages : [])].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
@@ -524,6 +575,21 @@ function useModel(props) {
     meteorNotice,
     markNeedDone,
     deleteMood,
+    moodOptions,
+    optionEditorGroup,
+    optionDraft,
+    setOptionDraft,
+    editingOption,
+    setEditingOption,
+    optionEditDraft,
+    setOptionEditDraft,
+    optionNotice,
+    openOptionEditor,
+    closeOptionEditor,
+    addOwnOption,
+    startEditOption,
+    saveEditOption,
+    deleteOwnOption,
     deleteSelectedMoods,
     deleteOwnMoodHistory
   };
