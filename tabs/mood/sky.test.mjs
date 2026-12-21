@@ -301,19 +301,9 @@ test('mood train wins the CSS cascade with light cards and dark text', () => {
       ['history menu button bg', el('button', ['mood-history-menu-button', 'train-history-menu-button']), [...inTrain, el('article', ['train-history-mini']), el('div', ['train-history-record']), el('div', ['train-history-record-head'])], ['background', 'background-color'], /#FFFFFF/i],
       ['week summary score bg', el('div', ['train-week-summary-score']), [...inTrain, el('section', ['train-card', 'train-week-summary'])], ['background', 'background-color'], /#FFF7E0/i],
       ['week summary sentence', el('p', ['train-week-summary-sentence']), [...inTrain, el('section', ['train-card', 'train-week-summary'])], ['color'], /#6B3A5E/i],
-      ['generic card bg', el('section', ['content-card']), anc, ['background', 'background-color'], /var\(--section-soft\) 0%,var\(--section-soft-2\)/],
-      ['dreams entry bg', el('div', ['dream-entry']), [...anc, el('section', ['content-card', 'dreams-redesign']), el('div', ['dream-group'])], ['background', 'background-color'], /var\(--section-soft\) 0%,var\(--section-soft-2\)/],
-      ['letters row bg', el('button', ['letter-row-button']), [...anc, el('section', ['content-card'])], ['background', 'background-color'], /var\(--section-soft\)/],
-      ['music card bg', el('article', ['media-card']), [...anc, el('section', ['content-card'])], ['background', 'background-color'], /var\(--section-soft\)/],
-      ['work event bg', el('div', ['work-event-item']), [...anc, el('section', ['content-card'])], ['background', 'background-color'], /var\(--section-soft\)/],
-      ['calendar day bg', el('button', ['calendar-day']), [...anc, el('section', ['content-card'])], ['background', 'background-color'], /var\(--section-soft\)/],
-      ['calendar selected bg', el('button', ['calendar-day', 'selected']), [...anc, el('section', ['content-card'])], ['background', 'background-color'], /var\(--section-gradient\)/],
-      ['memories row bg', el('div', ['album2-compact-row']), [...anc, el('section', ['content-card'])], ['background', 'background-color'], /var\(--section-soft\)/],
-      ['wheel item bg', el('div'), [...anc, el('section', ['content-card']), el('div', ['wheel-items-list'])], ['background', 'background-color'], /var\(--section-soft\)/],
-      ['ready card bg', el('div', ['ready-card-row']), [...anc, el('section', ['content-card'])], ['background', 'background-color'], /var\(--section-soft\)/],
-      ['settings row bg', el('div', ['profile-settings-row']), [...anc, el('section', ['content-card'])], ['background', 'background-color'], /var\(--section-soft\)/],
-      ['money card bg', el('section', ['sb-card']), anc, ['background', 'background-color'], /var\(--section-soft\)/],
-      ['inner menu button bg', el('button', ['overflow-menu-button']), [...anc, el('section', ['content-card']), el('div', ['dream-entry'])], ['background', 'background-color'], /var\(--section-soft\)/],
+      // Other sections keep light watercolor pastel (white middle) as before 1.1.0.39; only mood tab changed colour (Kimiya, 2026-12-21).
+      ['generic card bg', el('section', ['content-card']), anc, ['background', 'background-color'], /var\(--section-soft\) 0%,#FFFFFF 54%,var\(--section-soft-2\)/],
+      ['dreams entry bg', el('div', ['dream-entry']), [...anc, el('section', ['content-card', 'dreams-redesign']), el('div', ['dream-group'])], ['background', 'background-color'], /var\(--section-soft\) 0%,#FFFFFF 54%,var\(--section-soft-2\)/],
       ['generic card heading', el('h3'), [...anc, el('section', ['content-card'])], ['color'], /--section-accent/]
     ]
     for (const [name, node, ancestors, props, want] of cases) {
