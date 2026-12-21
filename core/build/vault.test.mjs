@@ -156,10 +156,11 @@ test('Drive HTTP adapter requests only two scopes and commits after verified dow
   assert.equal(api.active(),false)
 })
 
-test('Drive session survives a fresh page but not logout, expiry, client change or 401',async()=>{
+test('Drive session survives a fresh page; expiry and 401 renew silently, logout opts out',async()=>{
+  const prompts=[]
   Object.assign(ctx,{AbortController,setTimeout,clearTimeout,US_GOOGLE_CLIENT_ID:'fixture.apps.googleusercontent.com',
     google:{accounts:{oauth2:{hasGrantedAllScopes:()=>true,initTokenClient:options=>({
-      requestAccessToken:()=>options.callback({access_token:'fixture',expires_in:3600})
+      requestAccessToken:override=>{prompts.push(override?.prompt);options.callback({access_token:'fixture',expires_in:3600})}
     })}}}})
   let saved
   const local={async driveSession(value){
@@ -173,6 +174,7 @@ test('Drive session survives a fresh page but not logout, expiry, client change 
   }
   const api=await reload()
   await api.login()
+  assert.deepEqual(prompts,['']) // no account chooser on ordinary sign-in
   await api.remember(local)
   let cookie=''
   ctx.document={baseURI:'https://example.org/love/',get cookie(){return cookie.split(';')[0]},set cookie(value){cookie=value}}
@@ -184,21 +186,46 @@ test('Drive session survives a fresh page but not logout, expiry, client change 
   await assert.rejects(api.list('pair'))
   assert.equal(api.active(),true)
   const validCookie=cookie
-  cookie='us_drive_id='+crypto.randomUUID()
+  cookie='us_drive_id=00000000-0000-4000-8000-000000000000; Path=/love/'
   assert.equal((await reload()).active(),true)
   assert.equal(ctx.document.cookie,validCookie.split(';')[0])
+  // Expired grant: dead token dropped, account link kept, silent renewal
+  // reconnects with no account chooser.
+  saved={...original,expires:Date.now()-1}
+  const expired=await reload()
+  assert.equal(expired.active(),false)
+  assert.equal(expired.linked(),true)
+  assert.equal(saved.token,undefined)
+  assert.equal(await expired.renew(true),true)
+  assert.equal(expired.active(),true)
+  assert.equal(prompts.at(-1),'')
+  assert.equal(saved.linked,true)
+  // A 401 renews once and retries; a second 401 keeps the link for the
+  // one-tap reconnect instead of forgetting the account.
+  saved=original
+  let calls=0
+  ctx.fetch=async()=>{calls++;return new Response(null,{status:401})}
+  await assert.rejects((await reload()).list('pair'))
+  assert.equal(calls,2)
+  const after401=await reload()
+  assert.equal(after401.active(),false)
+  assert.equal(after401.linked(),true)
+  // Explicit logout opts out: no silent resurrection on the next entry.
+  saved=original
   const next=await reload()
   assert.equal(next.active(),true)
   await next.logout()
   assert.match(cookie,/Max-Age=0;/)
-  assert.equal((await reload()).active(),false)
-  for(const change of [{expires:Date.now()-1},{client:'another'}]){
-    saved={...original,...change}
-    assert.equal((await reload()).active(),false)
-    assert.equal(saved,null)
-  }
-  saved=original
-  ctx.fetch=async()=>new Response(null,{status:401})
-  await assert.rejects((await reload()).list('pair'))
-  assert.equal((await reload()).active(),false)
+  const loggedOut=await reload()
+  assert.equal(loggedOut.active(),false)
+  assert.equal(loggedOut.optedOut(),true)
+  assert.equal(await loggedOut.renew(true),false)
+  // A different OAuth client never inherits the saved grant.
+  saved={...original,client:'another'}
+  const foreign=await reload()
+  assert.equal(foreign.active(),false)
+  assert.equal(foreign.optedOut(),true)
+  // First registration / new device still gets the account picker.
+  await foreign.login({choose:true})
+  assert.equal(prompts.at(-1),'select_account')
 })

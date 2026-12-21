@@ -1,10 +1,17 @@
-// Browser-only GIS token flow. Only the encrypted device store persists the short-lived grant.
+// Browser-only GIS token flow. Google access tokens live about an hour and
+// this static app gets no refresh token, so the encrypted device store keeps
+// the short-lived grant plus a "linked" flag: when the token expires the app
+// renews it with prompt:'' (no account chooser) instead of forgetting the
+// account and forcing a fresh sign-in every entry. Only an explicit logout
+// (disconnect / exit device) clears the link, recorded as linked:false so
+// auto-renewal never resurrects a session the user deliberately ended.
 window.UsGoogle=(()=>{
   const scopes=['drive.file','drive.appdata'].map(x=>'https://www.googleapis.com/auth/'+x)
   const root='https://www.googleapis.com/'
-  let token='',expires=0,loading
+  let token='',expires=0,loading,renewing,lastRenewAt=0
+  let storage,sessionId='',linked=null // true: renew silently; false: opted out; null: unknown
   const active=()=>Boolean(token)&&Date.now()<expires
-  let storage,sessionId=''
+  const fresh=()=>active()&&expires-Date.now()>5*60*1000
   function cookieId(){
     try{return document.cookie.match(/(?:^|; *)us_drive_id=([a-f0-9-]{36})(?:;|$)/)?.[1]||''}
     catch{return ''}
@@ -16,34 +23,51 @@ window.UsGoogle=(()=>{
       document.cookie='us_drive_id='+id+'; Path='+path+'; Max-Age='+age+'; Secure; SameSite=Strict'
     }catch{} // Storage-only fallback when cookies are disabled.
   }
-  function clear(){token='';expires=0;sessionId=''}
+  function clearToken(){token='';expires=0;sessionId=''}
+  async function persist(){
+    if(!storage){setCookie(active()?sessionId:'');return}
+    if(active()){
+      sessionId=crypto.randomUUID()
+      await storage.driveSession({token,expires,client:window.US_GOOGLE_CLIENT_ID,sessionId,linked:true})
+      setCookie(sessionId)
+    }else{
+      // Keep only the link flag, never an expired token.
+      await storage.driveSession({client:window.US_GOOGLE_CLIENT_ID,linked})
+      setCookie('')
+    }
+  }
   async function logout(){
-    setCookie('')
-    clear()
-    if(storage)await storage.driveSession(null)
+    linked=false
+    clearToken()
+    await persist()
   }
   async function remember(local){
     storage=local
     if(!active())return
-    sessionId=crypto.randomUUID()
-    await local.driveSession({token,expires,client:window.US_GOOGLE_CLIENT_ID,sessionId})
-    setCookie(sessionId)
+    linked=true
+    await persist()
   }
   async function restore(local){
     storage=local
     if(active())return
     const saved=await local.driveSession()
     if(!saved)return
-    if(saved.client!==window.US_GOOGLE_CLIENT_ID||typeof saved.token!=='string'||
-       !Number.isFinite(saved.expires)||saved.expires<=Date.now())return logout()
-    const id=cookieId()
-    // A stale cookie must not invalidate the authenticated device record.
-    token=saved.token;expires=saved.expires
-    sessionId=saved.sessionId||''
-    if(sessionId&&id!==sessionId)setCookie(sessionId)
+    if(saved.client!==window.US_GOOGLE_CLIENT_ID)return logout()
+    if(saved.linked===false&&!saved.token){linked=false;return}
+    linked=Boolean(saved.linked||saved.token)
+    if(typeof saved.token==='string'&&Number.isFinite(saved.expires)&&saved.expires>Date.now()){
+      token=saved.token;expires=saved.expires;sessionId=saved.sessionId||''
+      if(sessionId&&cookieId()!==sessionId)setCookie(sessionId)
+      return
+    }
+    // Expired grant: drop the dead token but remember the account is linked
+    // so renew() can reconnect without an account chooser.
+    clearToken()
+    await persist()
   }
   function prepare(){
     if(!window.US_GOOGLE_CLIENT_ID)return Promise.reject(Error('شناسه OAuth هنوز تنظیم نشده است.'))
+    if(window.google?.accounts?.oauth2)return Promise.resolve()
     if(loading)return loading
     loading=new Promise((resolve,reject)=>{
       const script=document.createElement('script')
@@ -54,30 +78,57 @@ window.UsGoogle=(()=>{
     })
     return loading
   }
-  function login(){
+  // Default prompt:'' reuses the already-granted account with no chooser.
+  // choose:true forces the account picker, only for first registration /
+  // joining a new device where picking the couple account matters.
+  function login(options={}){
     return new Promise((resolve,reject)=>{
-      clear()
       const fail=()=>reject(Error('ورود لغو شد یا دسترسی به Drive تأیید نشد.'))
       const client=google.accounts.oauth2.initTokenClient({
         client_id:window.US_GOOGLE_CLIENT_ID,scope:scopes.join(' '),include_granted_scopes:false,
         error_callback:fail,callback:response=>{
           if(!response.access_token||!google.accounts.oauth2.hasGrantedAllScopes(response,...scopes))return fail()
           token=response.access_token;expires=Date.now()+Number(response.expires_in)*1000
+          linked=true
           resolve()
         }
       })
-      client.requestAccessToken({prompt:'select_account'})
+      client.requestAccessToken({prompt:options.choose?'select_account':''})
     })
   }
-  async function request(path,options={}){
-    if(!active())throw Error('برای ادامه با گوگل وارد شو.')
+  // Silent renewal of an expired / soon-to-expire grant. Best effort: a
+  // blocked popup or a signed-out Google session resolves false and the
+  // caller falls back to the one-tap sign-in button. Attempts are cooled
+  // down so timers never spam Google popups.
+  function renew(force=false){
+    if(fresh())return Promise.resolve(true)
+    if(linked===false||(linked===null&&!force))return Promise.resolve(false)
+    if(renewing)return renewing
+    if(!force&&Date.now()-lastRenewAt<60000)return Promise.resolve(active())
+    lastRenewAt=Date.now()
+    renewing=(async()=>{
+      try{
+        await prepare()
+        await login()
+        if(storage)await remember(storage)
+        return active()
+      }catch{return false}finally{renewing=null}
+    })()
+    return renewing
+  }
+  async function request(path,options={},retried=false){
+    if(!active()&&!await renew())throw Error('برای ادامه با گوگل وارد شو.')
     const url=new URL(path,root)
     if(url.origin!==new URL(root).origin||!/^\/(upload\/)?drive\/v3\//.test(url.pathname))throw Error('نشانی Drive نامعتبر است.')
     const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),120000)
     try{
       const res=await fetch(url,{...options,signal:ctrl.signal,credentials:'omit',cache:'no-store',
         headers:{...options.headers,Authorization:'Bearer '+token}})
-      if(res.status===401)await logout()
+      if(res.status===401){
+        clearToken()
+        if(!retried&&await renew(true))return request(path,options,true)
+        await persist().catch(()=>{})
+      }
       if(!res.ok)throw Error('درخواست Drive انجام نشد ('+res.status+'). نسخه محلی را حفظ کن.')
       return res
     }finally{clearTimeout(timer)}
@@ -128,5 +179,6 @@ window.UsGoogle=(()=>{
     }
     return file.id
   }
-  return {remember,restore,prepare,login,active,logout,list,create,download}
+  return {remember,restore,prepare,login,renew,active,logout,list,create,download,
+    linked:()=>linked===true,optedOut:()=>linked===false}
 })()

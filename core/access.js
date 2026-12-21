@@ -125,7 +125,7 @@ window.UsAccess=(()=>{
             await local.activate(result.bundle)
             await local.saveKeys(result.header)
           }else{
-            if(['join','replace','google'].includes(mode))await UsGoogle.login()
+            if(['join','replace','google'].includes(mode))await UsGoogle.login({choose:true})
             if(mode==='google'&&((await UsGoogle.list('pair')).length||(await UsGoogle.list('snapshot')).length))
               throw Error('این حساب قبلاً ثبت شده است. ورود دستگاه دوم یا بازیابی را انتخاب کن.')
             let result=await UsVault.create(code)

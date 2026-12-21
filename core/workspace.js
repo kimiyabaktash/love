@@ -28,7 +28,7 @@ export function useWorkspace(section, setSection) {
   const [driveSession,setDriveSession]=ViewState.state(()=>UsGoogle.active())
   const [googleReady,setGoogleReady]=ViewState.state(false)
   const [cacheStatus,setCacheStatus]=ViewState.state(()=>window.usCacheStatus||'')
-  const [driveStatus,setDriveStatus]=ViewState.state(()=>UsGoogle.active()?'نشست گوگل فعال است.':'هنوز متصل نشده است.')
+  const [driveStatus,setDriveStatus]=ViewState.state(()=>UsGoogle.active()?'نشست گوگل فعال است.':UsGoogle.linked()?'نشست گوگل تمام شده است؛ در حال اتصال دوباره…':'هنوز متصل نشده است.')
   const [driveError,setDriveError]=ViewState.state('')
   const [syncing,setSyncing]=ViewState.state(false)
   const [syncKind,setSyncKind]=ViewState.state(null)
@@ -87,14 +87,22 @@ export function useWorkspace(section, setSection) {
     const updateOnline=()=>setOnline(navigator.onLine)
     window.addEventListener('online',updateOnline)
     window.addEventListener('offline',updateOnline)
-    const timer=setInterval(()=>{
+    // Renew the hour-long Google grant before it lapses (and on return to
+    // the app); only fall back to the sign-in button when silent renewal
+    // is not possible.
+    const check=()=>{
       setClock(Date.now())
-      if(driveSession&&!UsGoogle.active()){
-        setDriveSession(false)
-        setDriveStatus('مجوز گوگل پایان یافت. برای همگام‌سازی دوباره وارد شو.')
-      }
-    },10000)
-    return()=>{window.removeEventListener('online',updateOnline);window.removeEventListener('offline',updateOnline);clearInterval(timer)}
+      if(driveSession&&navigator.onLine&&!document.hidden)void UsGoogle.renew().then(ok=>{
+        if(ok)setDriveSession(true)
+        else if(!UsGoogle.active()){
+          setDriveSession(false)
+          setDriveStatus('مجوز گوگل پایان یافت؛ «ورود با گوگل» را بزن تا بدون انتخاب حساب دوباره وصل شود.')
+        }
+      })
+    }
+    const timer=setInterval(check,10000)
+    document.addEventListener('visibilitychange',check)
+    return()=>{window.removeEventListener('online',updateOnline);window.removeEventListener('offline',updateOnline);document.removeEventListener('visibilitychange',check);clearInterval(timer)}
   },[driveSession])
   const [syncNotice,setSyncNotice] = ViewState.state('')
   ViewState.watch(()=>{
@@ -175,8 +183,6 @@ export function useWorkspace(section, setSection) {
       if(!googleReady){
         await UsGoogle.prepare()
         setGoogleReady(true)
-        setDriveStatus('برای انتخاب حساب، ورود با گوگل را بزن.')
-        return
       }
       await UsGoogle.login()
       await UsGoogle.remember(local)
@@ -346,10 +352,19 @@ export function useWorkspace(section, setSection) {
   ViewState.watch(()=>{
     if(!pair||!online||driveSession)return
     let cancelled=false
-    local.read('cloud-linked').then(async linked=>{
-      if(!linked||cancelled)return
+    local.read('cloud-linked').then(async cloudLinked=>{
+      if(cancelled||(!cloudLinked&&!UsGoogle.linked()))return
+      // Reconnect the remembered account on entry, no account chooser.
+      // An explicit disconnect (optedOut) is never auto-reconnected.
+      if(!UsGoogle.optedOut()&&await UsGoogle.renew(true)){
+        if(!cancelled){setGoogleReady(true);setDriveSession(true);setDriveStatus('نشست گوگل فعال است.')}
+        return
+      }
       await UsGoogle.prepare()
-      if(!cancelled)setGoogleReady(true)
+      if(!cancelled){
+        setGoogleReady(true)
+        if(!UsGoogle.optedOut())setDriveStatus('نشست گوگل تمام شده است؛ «ورود با گوگل» را بزن تا بدون انتخاب حساب دوباره وصل شود.')
+      }
     }).catch(()=>{})
     return ()=>{cancelled=true}
   },[driveSession,online])
