@@ -144,24 +144,24 @@ function Screen(props) {
       onOpen: () => setSection('sky')
     }), Dom.element("section", {
       className: "home-train-card",
-      "aria-label": tr('قطار دلتنگی ما', 'Our Longing Train'),
+      "aria-label": tr('حال دل ما', 'Our Hearts Today'),
       children: [
         Dom.element("div", {
           className: "home-train-head",
           children: [
-            Dom.element("span", { className: "home-train-icon", "aria-hidden": "true", children: "🚂" }),
+            Dom.element("span", { className: "home-train-icon home-mood-thumb", "aria-hidden": "true" }),
             Dom.element("div", {
               children: [
-                Dom.element("h3", { children: tr('قطار دلتنگی ما', 'Our Longing Train') }),
+                Dom.element("h3", { children: tr('حال دل ما', 'Our Hearts Today') }),
                 Dom.element("p", {
                   children: (() => {
                     const todayKey = new Date().toDateString();
                     const mine = moodRecords.some(m => m.owner === profile && new Date(m.createdAt).toDateString() === todayKey);
                     const theirs = moodRecords.some(m => m.owner !== profile && new Date(m.createdAt).toDateString() === todayKey);
                     return mine && theirs
-                      ? tr('امروز هر دو نفر سوار قطار شده‌اید 💗', 'Both of you are on board today 💗')
+                      ? tr('امروز هر دو نفر حالتان را ثبت کرده‌اید 💗', 'Both of you saved your mood today 💗')
                       : mine
-                        ? tr('بلیت امروزت گرفته شده؛ منتظر همسفرت هستیم ✨', 'Your ticket is taken; waiting for your travel companion ✨')
+                        ? tr('حال امروزت ثبت شده؛ منتظر همدلت هستیم ✨', 'Your mood is saved; waiting for your other heart ✨')
                         : tr('چهار ایستگاه تا مقصد آغوش؛ حال امروزت را ثبت کن', 'Four stations to the hug destination; save today’s mood');
                   })()
                 })
@@ -176,7 +176,7 @@ function Screen(props) {
             session.setItem('jump', JSON.stringify({ kind: 'mood-checkin' }));
             setSection('mood');
           },
-          children: tr('سوار قطار شو 🚂', 'Board the train 🚂')
+          children: tr('ثبت حال امروز 💗', 'Save today’s mood 💗')
         })
       ]
     }), Dom.element("section", {

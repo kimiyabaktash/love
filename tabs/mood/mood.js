@@ -9,10 +9,12 @@ const { sharedSkySentence, weekConstellation } = get("tabs/mood/sky-model")
 const { ENERGY_LEVELS, NEED_OPTIONS, energyLabelOfLevel, unifiedFieldsFromRecord } = get("tabs/mood/mood-unified")
 const { moodDisplayLabel, MoodTrendChart } = get("app/helpers")
 const { useModel } = get("tabs/mood/model")
+const { default: SectionArt } = get("components/SectionArt")
 
-// 1.1.0.34 — «قطار دلتنگی ما» (Kimiya's choice): light dawn section,
-// calendar-style subtabs (حال امروز | ثبت حال | هفته ما), no dropdown
-// menus, no nightly question. Check-in is a 4-station train journey;
+// 1.1.0.34/35 — light dawn section with the watercolor mood header
+// (Kimiya: no train/city header), calendar-style subtabs
+// (ثبت حال | حال امروز | هفته ما), no dropdown menus, no nightly
+// question. Check-in is a 4-station step journey;
 // save semantics live unchanged in tabs/mood/model.js.
 function Screen(props) {
   const {
@@ -25,7 +27,7 @@ function Screen(props) {
     setSelectedMoodIds, showAllMoodHistory, setShowAllMoodHistory,
     careNotice, isKimia, carePhaseInfo, careShare, careDaySeed,
     todayMoodOf, moodCardData, saveUnifiedMood, clearUnifiedMood,
-    copyLovingMoodMessage, renderSupportMessages, careToday, partner,
+    renderSupportMessages, careToday, partner,
     receivedMeteors, sendMeteor, meteorNotice, markNeedDone,
     deleteMood, deleteSelectedMoods, deleteOwnMoodHistory
   } = useModel(props);
@@ -49,6 +51,25 @@ function Screen(props) {
       children: "♥"
     }, i))
   });
+
+  // 1.1.0.35 — each need/help/feeling chip has its own vivid identity
+  // (Kimiya: identical pale chips were boring). Tone classes carry CSS
+  // variables in mood-train.css; labels themselves are unchanged.
+  const NEED_TONES = {
+    'باهام حرف بزن': ['blue', '💬'],
+    'بغلم کن از دور': ['pink', '🤗'],
+    'فضای آروم': ['green', '🌿'],
+    'بخندونم': ['gold', '😄'],
+    'فقط کنارم باش': ['violet', '💜'],
+    'یک پیام عاشقانه بفرست': ['rose', '💌']
+  };
+  const HELP_TONES = ['peach', 'sky', 'mint', 'lilac', 'gold', 'rose', 'violet', 'green', 'pink'];
+  const FEELING_TONES = ['pink', 'gold', 'violet', 'sky', 'green', 'rose'];
+  const chipChildren = (icon, label, selected) => [
+    Dom.element("span", { className: "train-chip-icon", "aria-hidden": "true", children: icon }),
+    Dom.element("span", { children: label }),
+    selected && Dom.element("span", { className: "train-chip-check", "aria-hidden": "true", children: "✓" })
+  ];
 
   // ---- حال امروز: two tickets ----
   const ticketOf = owner => {
@@ -97,8 +118,8 @@ function Screen(props) {
         }) : Dom.element("p", {
           className: "train-ticket-empty",
           children: card.record
-            ? tr('امروز هنوز سوار نشده؛ آخرین حال: ', 'Not on board yet today; latest: ') + (feelings || "—") + " · " + formatMoodDate(card.record.updatedAt || card.record.createdAt, language)
-            : tr('هنوز سوار قطار نشده؛ منتظر اولین بلیتش هستیم 🚂', 'Not on the train yet; waiting for their first ticket 🚂')
+            ? tr('امروز هنوز ثبت نکرده؛ آخرین حال: ', 'Not saved yet today; latest: ') + (feelings || "—") + " · " + formatMoodDate(card.record.updatedAt || card.record.createdAt, language)
+            : tr('هنوز حال امروز را ثبت نکرده؛ منتظر اولین ثبتش هستیم 💗', 'No mood saved yet; waiting for their first check-in 💗')
         })
       ]
     }, owner);
@@ -148,7 +169,7 @@ function Screen(props) {
       meteorNotice && Dom.element("p", { className: "train-notice", role: "status", children: meteorNotice }),
       moodSavedNotice === profile && Dom.element("p", {
         className: "train-notice", role: "status",
-        children: tr('حال امروزت ثبت شد و بلیتش در قطار دل ما نشست 🚂💗', 'Your mood is saved and your ticket is on our train 🚂💗')
+        children: tr('حال امروزت ثبت شد و در دل ما نشست 💗', 'Your mood is saved in our hearts 💗')
       }),
       renderSupportMessages()
     ]
@@ -192,10 +213,10 @@ function Screen(props) {
       }),
       Dom.element("div", {
         className: "mood-emoji-picker mood-category-grid train-sticker-grid",
-        children: MOOD_OPTIONS.map(m => {
+        children: MOOD_OPTIONS.map((m, moodIndex) => {
           const selected = selectedLabels.includes(m.label);
           return Dom.element("button", {
-            type: "button", className: selected ? 'selected' : '', "aria-pressed": selected,
+            type: "button", className: 'train-feeling-tile tone-' + FEELING_TONES[moodIndex % FEELING_TONES.length] + (selected ? ' selected' : ''), "aria-pressed": selected,
             onClick: () => {
               setMoodFormDirty(true);
               setMoodLabels(old => ({ ...old, [profile]: selected ? (old[profile] || []).filter(label => label !== m.label) : [...(old[profile] || []), m.label] }));
@@ -232,17 +253,28 @@ function Screen(props) {
     ]
   });
 
+  const needSentence = (() => {
+    const chosen = [...moodNeeds.map(fa => language === 'fa' ? fa : (NEED_OPTIONS.find(o => o.fa === fa) || {}).en || fa), moodWish.trim()].filter(Boolean);
+    if (!chosen.length) return tr('امشب از ' + partnerName + ' چی لازم داری؟', 'Tonight, what do you need from ' + partnerName + '?');
+    return language === 'fa'
+      ? 'امشب از ' + partnerName + ' ' + chosen.join(' و ') + ' لازم دارم 💗'
+      : 'Tonight I need ' + chosen.join(' and ') + ' from ' + partnerName + ' 💗';
+  })();
   const needStation = Dom.element(Dom.group, {
     children: [
-      Dom.element("b", { className: "train-question", children: tr('امشب از ' + partnerName + ' چی لازم داری؟', 'Tonight, what do you need from ' + partnerName + '?') }),
+      Dom.element("p", { className: "train-need-sentence", role: "status", children: needSentence }),
       Dom.element("div", {
-        className: "care-chips mood-need-chips train-chips",
-        children: NEED_OPTIONS.map(option => Dom.element("button", {
-          type: "button", "aria-pressed": moodNeeds.includes(option.fa),
-          className: 'care-chip' + (moodNeeds.includes(option.fa) ? ' selected' : ''),
-          onClick: () => { setMoodFormDirty(true); setMoodNeeds(old => toggleSuggestion(old, option.fa)); },
-          children: language === 'fa' ? option.fa : option.en
-        }, option.fa))
+        className: "care-chips mood-need-chips train-chips train-need-chips",
+        children: NEED_OPTIONS.map(option => {
+          const selected = moodNeeds.includes(option.fa);
+          const [tone, icon] = NEED_TONES[option.fa] || ['pink', '♥'];
+          return Dom.element("button", {
+            type: "button", "aria-pressed": selected,
+            className: 'care-chip train-chip tone-' + tone + (selected ? ' selected' : ''),
+            onClick: () => { setMoodFormDirty(true); setMoodNeeds(old => toggleSuggestion(old, option.fa)); },
+            children: chipChildren(icon, language === 'fa' ? option.fa : option.en, selected)
+          }, option.fa);
+        })
       }),
       Dom.element("label", {
         className: "mood-wish-label train-wish-label",
@@ -255,13 +287,16 @@ function Screen(props) {
       }),
       Dom.element("b", { className: "train-question train-question-sub", children: tr('چه چیزی به تو انرژی می‌دهد؟', 'What energizes you?') }),
       Dom.element("div", {
-        className: "care-chips mood-help-chips train-chips",
-        children: [...new Set([...CARE_HELPS, ...moodHelps])].map(f => Dom.element("button", {
-          type: "button", "aria-pressed": moodHelps.includes(f),
-          className: 'care-chip' + (moodHelps.includes(f) ? ' selected' : ''),
-          onClick: () => { setMoodFormDirty(true); setMoodHelps(old => toggleSuggestion(old, f)); },
-          children: f
-        }, f))
+        className: "care-chips mood-help-chips train-chips train-help-chips",
+        children: [...new Set([...CARE_HELPS, ...moodHelps])].map((f, helpIndex) => {
+          const selected = moodHelps.includes(f);
+          return Dom.element("button", {
+            type: "button", "aria-pressed": selected,
+            className: 'care-chip train-chip tone-' + HELP_TONES[helpIndex % HELP_TONES.length] + (selected ? ' selected' : ''),
+            onClick: () => { setMoodFormDirty(true); setMoodHelps(old => toggleSuggestion(old, f)); },
+            children: chipChildren('✦', f, selected)
+          }, f);
+        })
       })
     ]
   });
@@ -295,10 +330,6 @@ function Screen(props) {
           Dom.element("button", {
             type: "button", className: "train-ghost-button", onClick: clearUnifiedMood,
             children: tr('پاک کردن انتخاب‌های امروز', 'Clear today’s selections')
-          }),
-          (moodSavedNotice === profile || !!todayMoodOf(profile)) && Dom.element("button", {
-            type: "button", className: "train-ghost-button", onClick: copyLovingMoodMessage,
-            children: tr('کپی پیام عاشقانه 💌', 'Copy loving message 💌')
           })
         ]
       })
@@ -351,7 +382,7 @@ function Screen(props) {
           station < 3 ? Dom.element("button", {
             type: "button", className: "train-primary-button",
             onClick: () => setStation(station + 1),
-            children: tr('حرکت به ایستگاه بعدی 🚂', 'Next station 🚂')
+            children: tr('ایستگاه بعدی 💗', 'Next station 💗')
           }) : Dom.element("button", {
             type: "button",
             className: 'train-primary-button mood-today-cta mood-cta-' + profile.toLowerCase(),
@@ -407,7 +438,7 @@ function Screen(props) {
         ]
       }),
       moodRecords.length === 0
-        ? Dom.element("p", { className: "train-empty", children: tr('هنوز حالی ثبت نشده است؛ اولین بلیت قطار را از «ثبت حال» بگیر 🚂', 'No mood entries yet; take the first train ticket in “Save mood” 🚂') })
+        ? Dom.element("p", { className: "train-empty", children: tr('هنوز حالی ثبت نشده است؛ اولین حال را از «ثبت حال» ثبت کن 💗', 'No mood entries yet; save the first one in “Save mood” 💗') })
         : Dom.element(Dom.group, {
           children: [
             ...sortedRecords.slice(0, showAllMoodHistory ? sortedRecords.length : 6).map(m => {
@@ -595,27 +626,20 @@ function Screen(props) {
     ]
   });
 
+  // Kimiya: ثبت حال first and open by default.
   const subtabs = [
-    { id: 'today', fa: 'حال امروز', en: 'Today' },
     { id: 'checkin', fa: 'ثبت حال', en: 'Save mood' },
+    { id: 'today', fa: 'حال امروز', en: 'Today' },
     { id: 'week', fa: 'هفته ما', en: 'Our week' }
   ];
   return Dom.element("section", {
     className: "content-card mood-dashboard mood-unified mood-train",
     children: [
+      Dom.element(SectionArt, { kind: "mood", className: "train-header-art" }),
       Dom.element("div", {
         className: "train-hero",
         children: [
-          Dom.element("div", { className: "train-sun", "aria-hidden": "true" }),
-          Dom.element("h3", { className: "train-title", children: tr('قطار دلتنگی ما', 'Our Longing Train') }),
-          Dom.element("p", {
-            className: "train-route",
-            children: [
-              Dom.element("span", { className: "train-route-city is-kimia", children: tr('اصفهان', 'Isfahan') }),
-              Dom.element("span", { className: "train-route-line", "aria-hidden": "true", children: "♥ 🚂 ♥" }),
-              Dom.element("span", { className: "train-route-city is-ramin", children: tr('رجاینا', 'Regina') })
-            ]
-          }),
+          Dom.element("h3", { className: "train-title", children: tr('حال دل ما', 'Our Hearts Today') }),
           Dom.element("p", { className: "train-subtitle", children: tr('چهار ایستگاه تا مقصد آغوش؛ حس، انرژی، نیاز و یادداشت', 'Four stations to the hug destination: feelings, energy, need and a note') })
         ]
       }),

@@ -1,4 +1,5 @@
-/* 1.1.0.34 — «قطار دلتنگی ما»: light dawn section, white cards, dark
+/* 1.1.0.35 — watercolor mood header (no train/cities), colorful chips,
+   check-in subtab first, copy button removed. 1.1.0.34: light dawn section, white cards, dark
    plum text (fixes invisible energy labels/placeholders on the heavy
    purple of 1.1.0.33). Strong prefix (0,6,3) + !important on
    background/color so legacy theme flatteners cannot wash it out. */
@@ -7,13 +8,9 @@ html:root:root body .app-shell.app-shell section.mood-train.mood-train :is(h3,h4
 html:root:root body .app-shell.app-shell section.mood-train.mood-train :is(p,small,span,label){-webkit-text-fill-color:currentColor!important}
 html:root:root body .app-shell.app-shell section.mood-train.mood-train .muted{color:#7A5570!important}
 /* hero */
-html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-hero{position:relative;text-align:center;padding:10px 6px 14px;overflow:hidden}
-html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-sun{width:74px;height:74px;margin:4px auto 2px;border-radius:50%;background:radial-gradient(circle at 38% 34%,#FFF6D8,#FFD98A 62%,#FFB35C)!important;box-shadow:0 0 34px rgba(255,190,90,.75),0 0 80px rgba(255,160,110,.4)}
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-hero{position:relative;text-align:center;padding:4px 6px 12px;overflow:hidden}
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-header-art{border-radius:20px;overflow:hidden;margin-bottom:6px;box-shadow:0 12px 28px rgba(190,90,150,.28)}
 html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-title{margin:8px 0 4px;font-size:27px;color:#8F1457!important}
-html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-route{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0;font-weight:900;font-size:17px}
-html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-route-city.is-kimia{color:#BE185D!important}
-html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-route-city.is-ramin{color:#0369A1!important}
-html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-route-line{color:#D97706!important;letter-spacing:2px}
 html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-subtitle{margin:2px 0 0;color:#7A5570!important;font-size:13.5px;line-height:1.9}
 /* subtabs like calendar */
 html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-subtabs{display:flex;gap:6px;margin:8px 0 14px;padding:6px;border-radius:99px;background:rgba(255,255,255,.72)!important;border:1.5px solid rgba(245,184,212,.9)!important;box-shadow:0 8px 22px rgba(190,90,150,.18)}
@@ -90,11 +87,10 @@ html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-jo
 html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-selected-chips{justify-content:center;margin:0 0 12px}
 html:root:root body .app-shell.app-shell section.mood-train.mood-train .care-selected-chip{background:linear-gradient(120deg,#FCE7F3,#FBCFE8)!important;border:1.5px solid #F472B6!important;color:#831843!important;min-height:44px}
 html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-sticker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:9px}
-html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-sticker-grid button{display:grid;justify-items:center;gap:5px;min-height:78px;padding:10px 6px;border-radius:18px;background:#FFF9FC!important;border:1.5px solid #F3D9E8!important;color:#4A2054!important;font:inherit;cursor:pointer}
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-sticker-grid button{display:grid;justify-items:center;gap:5px;min-height:78px;padding:10px 6px;border-radius:18px;background:var(--chip-tint,#FFF9FC)!important;border:1.5px solid var(--chip-border,#F3D9E8)!important;color:#4A2054!important;font:inherit;cursor:pointer}
 html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-sticker-grid button small{color:#6B3A5E!important;font-size:12.5px;line-height:1.7}
-html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-sticker-grid button.selected{background:linear-gradient(140deg,#F472B6,#DB2777)!important;border-color:transparent!important;color:#FFFFFF!important;box-shadow:0 10px 22px rgba(219,39,119,.42)}
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-sticker-grid button.selected{background:var(--chip-fill,linear-gradient(140deg,#DB2777,#BE185D))!important;border-color:transparent!important;color:#FFFFFF!important;box-shadow:0 10px 22px var(--chip-glow,rgba(219,39,119,.42))}
 html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-sticker-grid button.selected small{color:#FFFFFF!important}
-html:root:root body .app-shell.app-shell section.mood-train.mood-train .mood-form-ramin .train-sticker-grid button.selected{background:linear-gradient(140deg,#38BDF8,#0284C7)!important;box-shadow:0 10px 22px rgba(2,132,199,.42)}
 html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-sticker-grid .mood-sticker{font-size:27px;line-height:1.2}
 html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-sticker-grid .mood-selected-check{color:#FFFFFF!important;font-weight:900}
 /* energy */
@@ -105,12 +101,26 @@ html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-en
 html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-energy-row .mood-energy-step small{color:#6B3A5E!important;font-size:12.5px;font-weight:700}
 html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-energy-row .mood-energy-step.selected{background:#FFF3D6!important;border-color:#F59E0B!important;box-shadow:0 0 0 3px rgba(245,158,11,.25),0 10px 22px rgba(217,119,6,.28)}
 html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-energy-row .mood-energy-step.selected small{color:#92600A!important;font-weight:900}
-/* chips + inputs */
+/* chips + inputs — 1.1.0.35: every need/help/feeling chip has its own
+   vivid identity (Kimiya: identical pale-pink chips were boring).
+   Unselected = tint + colored border + dark ink; selected = saturated
+   gradient + white text + glow + check. */
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-need-sentence{margin:2px auto 14px;max-width:520px;padding:13px 18px;border-radius:20px;background:linear-gradient(140deg,#FFF0F7,#FFE4F0 55%,#E0F2FE)!important;border:1.5px solid #F9A8D4!important;color:#831843!important;font-size:17px;font-weight:900;line-height:1.95}
 html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-chips{display:flex;flex-wrap:wrap;gap:9px;justify-content:center}
-html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-chips .care-chip{min-height:48px;padding:10px 18px;border-radius:99px;background:#FFF9FC!important;border:1.5px solid #F3B8D4!important;color:#6B3A5E!important;font:inherit;font-weight:800;cursor:pointer}
-html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-chips .care-chip.selected{background:linear-gradient(120deg,#F472B6,#DB2777)!important;border-color:transparent!important;color:#FFFFFF!important;box-shadow:0 8px 20px rgba(219,39,119,.4)}
-html:root:root body .app-shell.app-shell section.mood-train.mood-train .mood-form-ramin .train-chips .care-chip{border-color:#A5DCF9!important;color:#075985!important}
-html:root:root body .app-shell.app-shell section.mood-train.mood-train .mood-form-ramin .train-chips .care-chip.selected{background:linear-gradient(120deg,#38BDF8,#0284C7)!important;color:#FFFFFF!important;box-shadow:0 8px 20px rgba(2,132,199,.4)}
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-chips .care-chip{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:10px 18px;border-radius:99px;background:var(--chip-tint,#FFF9FC)!important;border:2px solid var(--chip-border,#F3B8D4)!important;color:var(--chip-ink,#6B3A5E)!important;font:inherit;font-weight:800;cursor:pointer;max-width:100%}
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-chips .care-chip.selected{background:var(--chip-fill,linear-gradient(120deg,#DB2777,#BE185D))!important;border-color:transparent!important;color:#FFFFFF!important;box-shadow:0 9px 22px var(--chip-glow,rgba(219,39,119,.42))}
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-chip-icon{font-size:17px;line-height:1}
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-chip-check{font-weight:900}
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .tone-blue{--chip-tint:#E0F2FE;--chip-border:#38BDF8;--chip-ink:#075985;--chip-fill:linear-gradient(120deg,#0369A1,#075985);--chip-glow:rgba(3,105,161,.45)}
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .tone-sky{--chip-tint:#E0F7FF;--chip-border:#22B8E6;--chip-ink:#075E7A;--chip-fill:linear-gradient(120deg,#0284C7,#0369A1);--chip-glow:rgba(2,132,199,.45)}
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .tone-pink{--chip-tint:#FCE7F3;--chip-border:#F472B6;--chip-ink:#9D174D;--chip-fill:linear-gradient(120deg,#DB2777,#BE185D);--chip-glow:rgba(219,39,119,.45)}
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .tone-rose{--chip-tint:#FFE4E6;--chip-border:#FB7185;--chip-ink:#9F1239;--chip-fill:linear-gradient(120deg,#E11D48,#BE123C);--chip-glow:rgba(225,29,72,.45)}
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .tone-green{--chip-tint:#DCFCE7;--chip-border:#4ADE80;--chip-ink:#166534;--chip-fill:linear-gradient(120deg,#059669,#047857);--chip-glow:rgba(5,150,105,.45)}
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .tone-mint{--chip-tint:#CCFBF1;--chip-border:#2DD4BF;--chip-ink:#115E59;--chip-fill:linear-gradient(120deg,#0D9488,#0F766E);--chip-glow:rgba(13,148,136,.45)}
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .tone-gold{--chip-tint:#FEF3C7;--chip-border:#FBBF24;--chip-ink:#92400E;--chip-fill:linear-gradient(120deg,#B45309,#92400E);--chip-glow:rgba(217,119,6,.45)}
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .tone-peach{--chip-tint:#FFEDD5;--chip-border:#FB923C;--chip-ink:#9A3412;--chip-fill:linear-gradient(120deg,#EA580C,#C2410C);--chip-glow:rgba(234,88,12,.45)}
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .tone-violet{--chip-tint:#EDE9FE;--chip-border:#A78BFA;--chip-ink:#5B21B6;--chip-fill:linear-gradient(120deg,#7C3AED,#6D28D9);--chip-glow:rgba(124,58,237,.45)}
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .tone-lilac{--chip-tint:#F3E8FF;--chip-border:#C084FC;--chip-ink:#6B21A8;--chip-fill:linear-gradient(120deg,#9333EA,#7E22CE);--chip-glow:rgba(147,51,234,.45)}
 html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-wish-label{display:block;max-width:460px;margin:14px auto 0}
 html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-note-label{display:grid;gap:8px;text-align:start;color:#6B3A5E!important;font-weight:800;max-width:520px;margin:14px auto 0}
 html:root:root body .app-shell.app-shell section.mood-train.mood-train :is(.train-wish-label input,.train-note-label textarea){width:100%;box-sizing:border-box;min-height:52px;border-radius:16px;padding:12px 14px;font:inherit;background:#FFFFFF!important;border:1.5px solid #F3B8D4!important;color:#4A2054!important;-webkit-text-fill-color:#4A2054!important}
@@ -163,6 +173,4 @@ html:root:root body .app-shell.app-shell section.mood-train.mood-train .relation
   html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-rail::before{inset-inline-start:24px}
 }
 @media(prefers-reduced-motion:no-preference){
-  html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-sun{animation:train-sun-pulse 4s ease-in-out infinite}
-  @keyframes train-sun-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 }

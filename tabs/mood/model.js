@@ -2,7 +2,7 @@ Kimia.define("tabs/mood/model", (exports, get, session) => {
 "use strict";
 const { Trash2 } = get("icons")
 const { default: OverflowMenu } = get("components/OverflowMenu")
-const { blankCareLog, SUPPORT_MESSAGE_PRESETS, careLogForToday, careMessage } = get("tabs/calendar/care-support")
+const { blankCareLog, SUPPORT_MESSAGE_PRESETS, careLogForToday } = get("tabs/calendar/care-support")
 const { cycleStats } = get("tabs/calendar/period-care")
 const { formatMoodDate, moodLabelsOf, MOOD_OPTIONS, normalizeMoods } = get("lib/state-normalize")
 const { energyLabelOfLevel, hasUnifiedFields, mergeUnifiedFields, unifiedFieldsFromCareLog, unifiedFieldsFromRecord } = get("tabs/mood/mood-unified")
@@ -32,13 +32,12 @@ function useModel(props) {
   const [moodWish, setMoodWish] = ViewState.state('');
   const [moodCareFeelings, setMoodCareFeelings] = ViewState.state([]);
   const [moodFormDirty, setMoodFormDirty] = ViewState.state(false);
-  const [moodTab, setMoodTab] = ViewState.state(() => { try { return JSON.parse(session.getItem('jump') || '{}').kind === 'mood-checkin' ? 'checkin' : 'today'; } catch { return 'today'; } });
+  const [moodTab, setMoodTab] = ViewState.state('checkin'); // Kimiya: ثبت حال opens first
   const [station, setStation] = ViewState.state(0);
   const [moodSavedNotice, setMoodSavedNotice] = ViewState.state('');
   const [relationshipView, setRelationshipView] = ViewState.state('day');
   const [selectedMoodIds, setSelectedMoodIds] = ViewState.state([]);
   const [showAllMoodHistory, setShowAllMoodHistory] = ViewState.state(false);
-  const [preparedPeriodMessage, setPreparedPeriodMessage] = ViewState.state('');
   const [careLogLocal, setCareLogLocal] = ViewState.state(() => {
     try {
       const v = JSON.parse(session.getItem('us-care-log-private') || 'null');
@@ -334,15 +333,6 @@ function useModel(props) {
     }
     setCareNotice(tr('انتخاب‌های امروز پاک شد؛ فرم از اول خالی است 🌸', 'Today’s selections are cleared; the form starts blank 🌸'));
   };
-  const copyLovingMoodMessage = () => {
-    var _navigator$clipboard;
-    const labels = moodLabels[profile] || [];
-    const details = [labels.length || moodCareFeelings.length ? tr('حس امروزم: ', 'Today I feel: ') + [...labels, ...moodCareFeelings].join('، ') : '', moodEnergy ? tr('انرژی‌ام: ', 'My energy: ') + energyLabelOfLevel(moodEnergy, language) : '', moodHelps.length ? tr('به من انرژی می‌دهد: ', 'What energizes me: ') + moodHelps.join('، ') : '', moodNeeds.length ? tr('امروز لازم دارم: ', 'Today I need: ') + moodNeeds.join('، ') : '', moodWish.trim() ? tr('دوست دارم: ', 'I would love: ') + moodWish.trim() : '', (moodNotes[profile] || '').trim() ? tr('یادداشت: ', 'Note: ') + (moodNotes[profile] || '').trim() : ''].filter(Boolean).join('\n');
-    const msg = (isKimia ? careMessage(carePhaseInfo.phase, language, careDaySeed) : tr(((globalThis.Couple?.woman??'زن')+" جان، کنارتم 💗 حال امروزم را برایت نوشتم:"), ((globalThis.Couple?.woman??'Woman')+", I’m here for you 💗 Here is how I feel today:"))) + (details ? '\n' + details : '');
-    setPreparedPeriodMessage(msg);
-    void ((_navigator$clipboard = navigator.clipboard) === null || _navigator$clipboard === void 0 ? void 0 : _navigator$clipboard.writeText(msg).catch(() => undefined));
-    setCareNotice(tr('پیام عاشقانه کپی شد 💗', 'Loving message copied 💗'));
-  };
   const renderSupportMessages = () => {
     var _data$supportMessages;
     const messages = [...((_data$supportMessages = data.supportMessages) !== null && _data$supportMessages !== void 0 ? _data$supportMessages : [])].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
@@ -526,7 +516,6 @@ function useModel(props) {
     moodCardData,
     saveUnifiedMood,
     clearUnifiedMood,
-    copyLovingMoodMessage,
     renderSupportMessages,
     careToday,
     partner,

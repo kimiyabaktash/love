@@ -13,7 +13,7 @@ const { normalizeState, moodRecordScore } = modules['lib/state-normalize']
 
 test('shared train sentence follows both partners feelings', () => {
   assert.equal(sharedSkySentence(['دلتنگِ آغوشتم'], ['همش تو فکرم هستی']).key, 'missing')
-  assert.match(sharedSkySentence(['دلتنگِ آغوشتم'], ['دلتنگِ آغوشتم']).fa, /قطار دلتنگی/)
+  assert.match(sharedSkySentence(['دلتنگِ آغوشتم'], ['دلتنگِ آغوشتم']).fa, /دلتنگ هم/)
   assert.equal(sharedSkySentence(['ذوق دارم'], ['خوشحال و خندانم']).key, 'joy')
   assert.equal(sharedSkySentence(['دلم گرفته'], ['خسته و خواب‌آلودم']).key, 'care')
   assert.equal(sharedSkySentence(['دلم گرفته'], ['خوبم']).key, 'support')
@@ -179,15 +179,23 @@ test('mood train wins the CSS cascade with light cards and dark text', () => {
       ['station summary', el('span', ['train-station-summary']), [...inTrain, journey, el('button', ['train-station-head'])], ['color'], /#7A5570/i],
       ['station body bg', stationBody, [...inTrain, journey, el('div', ['train-station', 'is-active'])], ['background', 'background-color'], /#FFFFFF/i],
       ['question', el('b', ['train-question']), [...inTrain, journey, stationBody], ['color'], /#8F1457/i],
-      ['sticker tile bg', el('button'), [...inTrain, journey, stationBody, el('div', ['mood-emoji-picker', 'train-sticker-grid'])], ['background', 'background-color'], /#FFF9FC/i],
+      ['sticker tile bg', el('button', ['train-feeling-tile', 'tone-gold']), [...inTrain, journey, stationBody, el('div', ['mood-emoji-picker', 'train-sticker-grid'])], ['background', 'background-color'], /var\(--chip-tint/i],
       ['sticker label', el('small'), [...inTrain, journey, stationBody, el('div', ['train-sticker-grid']), el('button')], ['color'], /#6B3A5E/i],
-      ['sticker selected bg', el('button', ['selected']), [...inTrain, journey, stationBody, el('div', ['train-sticker-grid'])], ['background', 'background-color'], /#F472B6/i],
+      ['sticker selected bg', el('button', ['train-feeling-tile', 'tone-pink', 'selected']), [...inTrain, journey, stationBody, el('div', ['train-sticker-grid'])], ['background', 'background-color'], /var\(--chip-fill/i],
       ['sticker selected label', el('small'), [...inTrain, journey, stationBody, el('div', ['train-sticker-grid']), el('button', ['selected'])], ['color'], /#FFFFFF/i],
       ['energy step bg', el('button', ['mood-energy-step']), [...inTrain, journey, stationBody, el('div', ['mood-energy-row', 'train-energy-row'])], ['background', 'background-color'], /#FFF9FC/i],
       ['energy label', el('small'), [...inTrain, journey, stationBody, el('div', ['train-energy-row']), el('button', ['mood-energy-step'])], ['color'], /#6B3A5E/i],
       ['energy selected label', el('small'), [...inTrain, journey, stationBody, el('div', ['train-energy-row']), el('button', ['mood-energy-step', 'selected'])], ['color'], /#92600A/i],
-      ['need chip color', el('button', ['care-chip']), [...inTrain, journey, stationBody, el('div', ['care-chips', 'train-chips'])], ['color'], /#6B3A5E/i],
-      ['need chip selected color', el('button', ['care-chip', 'selected']), [...inTrain, journey, stationBody, el('div', ['train-chips'])], ['color'], /#FFFFFF/i],
+      ['need sentence color', el('p', ['train-need-sentence']), [...inTrain, journey, stationBody], ['color'], /#831843/i],
+      ['need sentence bg', el('p', ['train-need-sentence']), [...inTrain, journey, stationBody], ['background', 'background-color'], /#FFF0F7/i],
+      ['need chip bg', el('button', ['care-chip', 'train-chip', 'tone-blue']), [...inTrain, journey, stationBody, el('div', ['care-chips', 'train-chips', 'train-need-chips'])], ['background', 'background-color'], /var\(--chip-tint/i],
+      ['need chip color', el('button', ['care-chip', 'train-chip', 'tone-blue']), [...inTrain, journey, stationBody, el('div', ['care-chips', 'train-chips'])], ['color'], /var\(--chip-ink/i],
+      ['need chip tone tint', el('button', ['care-chip', 'train-chip', 'tone-blue']), [...inTrain, journey, stationBody, el('div', ['train-chips'])], ['--chip-tint'], /#E0F2FE/i],
+      ['need chip tone fill', el('button', ['care-chip', 'train-chip', 'tone-pink']), [...inTrain, journey, stationBody, el('div', ['train-chips'])], ['--chip-fill'], /#DB2777/i],
+      ['need chip selected bg', el('button', ['care-chip', 'train-chip', 'tone-green', 'selected']), [...inTrain, journey, stationBody, el('div', ['train-chips'])], ['background', 'background-color'], /var\(--chip-fill/i],
+      ['need chip selected color', el('button', ['care-chip', 'train-chip', 'tone-gold', 'selected']), [...inTrain, journey, stationBody, el('div', ['train-chips'])], ['color'], /#FFFFFF/i],
+      ['help chip tone tint', el('button', ['care-chip', 'train-chip', 'tone-peach']), [...inTrain, journey, stationBody, el('div', ['train-chips', 'train-help-chips'])], ['--chip-tint'], /#FFEDD5/i],
+      ['help chip selected bg', el('button', ['care-chip', 'train-chip', 'tone-mint', 'selected']), [...inTrain, journey, stationBody, el('div', ['train-chips', 'train-help-chips'])], ['background', 'background-color'], /var\(--chip-fill/i],
       ['wish input bg', el('input', [], { type: 'text' }), [...inTrain, journey, stationBody, el('label', ['mood-wish-label', 'train-wish-label'])], ['background', 'background-color'], /#FFFFFF/i],
       ['wish input color', el('input', [], { type: 'text' }), [...inTrain, journey, stationBody, el('label', ['train-wish-label'])], ['color'], /#4A2054/i],
       ['note textarea color', el('textarea'), [...inTrain, journey, stationBody, el('label', ['mood-note-label', 'train-note-label'])], ['color'], /#4A2054/i],
