@@ -175,8 +175,9 @@ function Screen(props) {
         const heartCard = owner => {
           const card = cards[owner];
           const moodSheet = pickMoodSheet(data.stickerSheets, data.moodStickerChoices, owner);
-          const emojis = card.labels.map(label => (MOOD_OPTIONS.find(m => m.label === label) || {}).emoji || '').filter(Boolean).join(' ');
-          const stickerCells = moodSheet ? card.labels.map(label => MOOD_OPTIONS.findIndex(m => m.label === label)).filter(i => i >= 0) : [];
+          const latestLabel = card.labels[0];
+          const emojis = latestLabel ? (MOOD_OPTIONS.find(m => m.label === latestLabel) || {}).emoji || '' : '';
+          const stickerCells = moodSheet && latestLabel ? [MOOD_OPTIONS.findIndex(m => m.label === latestLabel)].filter(i => i >= 0) : [];
           return Dom.element("article", {
             className: "home-mood-heart home-mood-heart-" + owner.toLowerCase() + (card.isToday ? "" : " is-waiting"),
             children: [

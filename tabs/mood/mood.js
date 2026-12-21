@@ -5,7 +5,7 @@ const { default: OverflowMenu } = get("components/OverflowMenu")
 const { careMessageForKimia } = get("tabs/calendar/care-support")
 const { toggleSuggestion } = get("tabs/calendar/period-care")
 const { formatMoodDate, moodLabelsOf, moodPeriodRange, moodRecordScore, MOOD_OPTIONS, summarizeMoodRange } = get("lib/state-normalize")
-const { sharedSkySentence, weekConstellation, groupMoodHistory } = get("tabs/mood/sky-model")
+const { sharedSkySentence, weekConstellation, groupMoodHistory, nextMoodSelection } = get("tabs/mood/sky-model")
 const { ENERGY_LEVELS, NEED_OPTIONS, energyLabelOfLevel, unifiedFieldsFromRecord } = get("tabs/mood/mood-unified")
 const { useModel } = get("tabs/mood/model")
 const { default: SectionArt } = get("components/SectionArt")
@@ -366,7 +366,7 @@ function Screen(props) {
   const feelingsStation = Dom.element(Dom.group, {
     children: [
       Dom.element("b", { className: "train-question", children: tr('الان چه حسی داری؟', 'How do you feel right now?') }),
-      Dom.element("p", { className: "train-hint", children: tr('یک یا چند حس را با هم انتخاب کن؛ با زدن دوباره حذف می‌شود.', 'Choose one or more feelings together; tap again to remove.') }),
+      Dom.element("p", { className: "train-hint", children: tr('فقط یک حس را انتخاب کن؛ با زدن حس دیگر جایش را می‌گیرد و با زدن دوباره حذف می‌شود.', 'Choose just one feeling; tapping another replaces it, tapping again clears it.') }),
       ownMoodSheets.length ? Dom.element("div", {
         className: "train-outfit-chips", role: "group",
         "aria-label": tr('لباس استیکرهای من', 'My sticker outfit'),
@@ -389,7 +389,7 @@ function Screen(props) {
       }),
       (selectedLabels.length > 0 || moodCareFeelings.length > 0) && Dom.element("div", {
         className: "care-selected-chips mood-selected-chips train-selected-chips",
-        "aria-label": tr('حس‌های انتخاب‌شده', 'Selected feelings'),
+        "aria-label": tr('حس انتخاب‌شده', 'Selected feeling'),
         children: [
           ...selectedLabels.map(label => {
             const option = MOOD_OPTIONS.find(m => m.label === label);
@@ -418,7 +418,7 @@ function Screen(props) {
             type: "button", className: 'train-feeling-tile tone-' + FEELING_TONES[moodIndex % FEELING_TONES.length] + (selected ? ' selected' : ''), "aria-pressed": selected,
             onClick: () => {
               setMoodFormDirty(true);
-              setMoodLabels(old => ({ ...old, [profile]: selected ? (old[profile] || []).filter(label => label !== m.label) : [...(old[profile] || []), m.label] }));
+              setMoodLabels(old => ({ ...old, [profile]: nextMoodSelection(old[profile], m.label) }));
             },
             title: language === 'fa' ? m.label : m.en,
             children: [

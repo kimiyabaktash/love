@@ -5,6 +5,6 @@
 .sticker-sheet-cell.is-mood-tile{width:min(80px,100%)}
 .sticker-sheet-cell.is-mood-chip{width:30px;border-radius:9px}
 .sticker-sheet-cell.is-mood-ticket{width:72px}
-.sticker-sheet-cell.is-mood-home{width:76px}
+.sticker-sheet-cell.is-mood-home{width:min(124px,100%)}
 .sticker-sheet-cell.is-card{width:min(150px,60vw)}
 .sticker-sheet-cell.is-album{width:100%}

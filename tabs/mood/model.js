@@ -304,7 +304,7 @@ function useModel(props) {
   };
   const saveUnifiedMood = () => {
     const owner = profile;
-    const labels = moodLabels[owner] || [];
+    const labels = (moodLabels[owner] || []).slice(0, 1);
     const fields = {
       energyLevel: moodEnergy || undefined,
       needs: moodNeeds,
@@ -314,7 +314,7 @@ function useModel(props) {
     };
     if (!labels.length && !hasUnifiedFields(fields)) return;
     const now = new Date().toISOString();
-    const recordLabels = labels.length ? labels : fields.careFeelings.length ? fields.careFeelings : ['ثبت حال امروز'];
+    const recordLabels = labels.length ? labels : fields.careFeelings.length ? fields.careFeelings.slice(0, 1) : ['ثبت حال امروز'];
     const selected = MOOD_OPTIONS.filter(m => recordLabels.includes(m.label));
     // Privacy: without Kimia's shareMood consent her unified fields never
     // enter the shared record; they live only in her private care log.

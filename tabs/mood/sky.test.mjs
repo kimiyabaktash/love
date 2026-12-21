@@ -8,7 +8,7 @@ const modules = { poems: { HAFEZ_FALS: [] } }
 const Kimia = { define(key, init) { init(modules[key] = {}, id => modules[id]) } }
 for (const file of ['core/lib/presence', 'core/lib/sync-merge', 'tabs/calendar/care-support', 'tabs/mood/mood-unified', 'tabs/mood/mood-options', 'tabs/mood/sky-model', 'tabs/home/fal-records', 'tabs/memories/album-covers', 'core/lib/sticker-sheets', 'core/lib/state-normalize', 'tabs/home/home-mood'])
   runInNewContext(read(file + '.js'), { Kimia, URL, crypto })
-const { sharedSkySentence, weekConstellation, groupMoodHistory, summarizeMoodDay } = modules['tabs/mood/sky-model']
+const { sharedSkySentence, weekConstellation, groupMoodHistory, summarizeMoodDay, nextMoodSelection } = modules['tabs/mood/sky-model']
 const { homeMoodCards } = modules['tabs/home/home-mood']
 const { normalizeState, moodRecordScore, summarizeMoodRange } = modules['lib/state-normalize']
 const { mergeStates } = modules['lib/sync-merge']
@@ -25,6 +25,13 @@ test('shared train sentence follows both partners feelings', () => {
   assert.equal(sharedSkySentence(['خوبم'], []).key, 'waiting')
   assert.equal(sharedSkySentence([], []).key, 'empty')
   assert.ok(sharedSkySentence(['ذوق دارم'], ['ذوق دارم']).en.length > 0)
+})
+
+test('feeling selection is single: another feeling replaces, same clears', () => {
+  assert.deepEqual([...nextMoodSelection([], 'خوبم')], ['خوبم'])
+  assert.deepEqual([...nextMoodSelection(['خوبم'], 'ذوق دارم')], ['ذوق دارم'])
+  assert.deepEqual([...nextMoodSelection(['خوبم', 'ذوق دارم'], 'دلم گرفته')], ['دلم گرفته'])
+  assert.deepEqual([...nextMoodSelection(['خوبم'], 'خوبم')], [])
 })
 
 test('home mood card: both saved, one saved, none, and shareMood privacy', () => {

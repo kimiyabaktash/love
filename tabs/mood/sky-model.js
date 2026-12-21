@@ -25,6 +25,13 @@ const sharedSkySentence = (labelsA, labelsB) => {
   return { key: 'together', fa: 'امروز دو قلب کنار هم می‌درخشند', en: 'Today two hearts shine side by side' };
 };
 
+// 1.1.0.50 — one feeling per check-in (Kimiya: «هر بار یه حس انتخاب
+// کنیم»): tapping another feeling replaces the previous one, tapping
+// the same one clears it. Legacy multi-feeling records stay readable;
+// only the form selection is single.
+const nextMoodSelection = (selected, label) =>
+  (selected || []).includes(label) ? [] : [label];
+
 const dateKeyOf = date => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 const shiftKey = (key, days) => {
   const [y, m, d] = String(key).split('-').map(Number);
@@ -149,5 +156,5 @@ const groupMoodHistory = records => {
     }));
 };
 
-Object.assign(exports, { sharedSkySentence, weekConstellation, groupMoodHistory, dominantLabelsOf, summarizeEntries, summarizeMoodDay })
+Object.assign(exports, { sharedSkySentence, weekConstellation, groupMoodHistory, dominantLabelsOf, summarizeEntries, summarizeMoodDay, nextMoodSelection })
 })
