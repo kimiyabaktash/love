@@ -145,18 +145,6 @@ function Screen(props) {
           spinning: wheelSpinning,
           rotation: wheelRotation
         })]
-      }), Dom.element("div", {
-        className: "wheel-legend",
-        children: ((_data$wheelItems2 = data.wheelItems) !== null && _data$wheelItems2 !== void 0 ? _data$wheelItems2 : []).filter(x => x.category === wheelCategory).map((item, i) => {
-          var _data$wheelItems3;
-          return Dom.element("span", {
-            children: [Dom.element("i", {
-              style: {
-                background: wheelColor(i, ((_data$wheelItems3 = data.wheelItems) !== null && _data$wheelItems3 !== void 0 ? _data$wheelItems3 : []).filter(x => x.category === wheelCategory).length).fill
-              }
-            }), item.text]
-          }, item.id);
-        })
       }), Dom.element("button", {
         className: "primary-button wheel-spin-button",
         disabled: wheelSpinning || ((_data$wheelItems4 = data.wheelItems) !== null && _data$wheelItems4 !== void 0 ? _data$wheelItems4 : []).filter(x => x.category === wheelCategory).length === 0,
@@ -175,7 +163,7 @@ function Screen(props) {
         },
         children: [Dom.element(RotateCw, {
           size: 17
-        }), wheelSpinning ? tr('در حال چرخش…', 'Spinning…') : tr('بچرخون ببینیم چی می‌شه!', 'Spin it!')]
+        }), wheelSpinning ? tr('در حال چرخش…', 'Spinning…') : tr('بچرخونش، ببینیم عشق چی می‌گه!', 'Spin it — see what love says!')]
       }), wheelResult && Dom.element("div", {
         className: "wheel-result",
         children: [Dom.element("span", {
@@ -185,6 +173,18 @@ function Screen(props) {
         }), Dom.element("small", {
           children: tr('حکم گردونه صادر شد؛ با لبخند اجراش کنید!', 'The wheel has spoken—make it a happy one!')
         })]
+      }), Dom.element("div", {
+        className: "wheel-legend",
+        children: ((_data$wheelItems2 = data.wheelItems) !== null && _data$wheelItems2 !== void 0 ? _data$wheelItems2 : []).filter(x => x.category === wheelCategory).map((item, i) => {
+          var _data$wheelItems3;
+          return Dom.element("span", {
+            children: [Dom.element("i", {
+              style: {
+                background: wheelColor(i, ((_data$wheelItems3 = data.wheelItems) !== null && _data$wheelItems3 !== void 0 ? _data$wheelItems3 : []).filter(x => x.category === wheelCategory).length).fill
+              }
+            }), item.text]
+          }, item.id);
+        })
       }), Dom.element("details", {
         className: "wheel-item-details",
         children: [Dom.element("summary", {
