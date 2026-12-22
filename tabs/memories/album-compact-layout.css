@@ -113,3 +113,38 @@ html body .app-shell .memory-library .album-unified-list .album2-create[open]>di
 html body .app-shell .memory-library .album-unified-list .album2-create input{flex:1 1 160px;width:auto;min-width:0}
 @media(max-width:340px){html body .app-shell .memory-library .album-unified-list{grid-template-columns:1fr}}
 
+
+/* Album models must visibly change the memory page. The book shows one
+   page at a time and later compact rules flatten grid/aspect differences,
+   so each model now themes the page itself: background, border, shape,
+   tilt and text alignment. The photo frame padding stays the frame's. */
+html body .app-shell .memory-library .album-book .album2-card.album-page:not(.album-book-cover):not(.album-book-end){position:relative;transition:background .3s,border-color .3s,transform .3s}
+html body .app-shell .memory-library .album-book.layout-combined .album2-card.album-page:not(.album-book-cover):not(.album-book-end){background:linear-gradient(160deg,#FFFDF6,#F2F8EC)!important;border:2px solid #B9DCC0!important;border-radius:20px!important;box-shadow:0 12px 28px rgba(90,130,90,.16)!important}
+html body .app-shell .memory-library .album-book.layout-combined .album2-copy{text-align:center!important}
+html body .app-shell .memory-library .album-book.layout-combined .album2-tags,html body .app-shell .memory-library .album-book.layout-combined .album2-foot{justify-content:center!important}
+html body .app-shell .memory-library .album-book.layout-polaroid .album2-card.album-page:not(.album-book-cover):not(.album-book-end){background:#fff!important;border:1px solid #EFE3D8!important;border-radius:6px!important;box-shadow:0 18px 36px rgba(90,50,70,.22)!important;transform:rotate(-1.1deg);margin-inline:8px!important;padding-bottom:20px!important}
+html body .app-shell .memory-library .album-book.layout-polaroid .album2-copy{text-align:center!important}
+html body .app-shell .memory-library .album-book.layout-polaroid .album2-tags,html body .app-shell .memory-library .album-book.layout-polaroid .album2-foot{justify-content:center!important}
+html body .app-shell .memory-library .album-book.layout-timeline{padding-inline-start:30px!important;position:relative}
+html body .app-shell .memory-library .album-book.layout-timeline::before{content:"";position:absolute;top:8px;bottom:8px;inset-inline-start:12px;width:3px;border-radius:3px;background:linear-gradient(180deg,#F4A9C0,#9EC9EE)}
+html body .app-shell .memory-library .album-book.layout-timeline .album2-card.album-page:not(.album-book-cover):not(.album-book-end){background:#FFF9FC!important;border:1.5px solid #F3C6D8!important;border-radius:16px!important}
+html body .app-shell .memory-library .album-book.layout-timeline .album2-card.album-page:not(.album-book-cover):not(.album-book-end)::before{content:"♡";position:absolute;top:16px;inset-inline-start:-30px;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid #EC5F8D;color:#EC5F8D;font-size:12px;display:grid;place-items:center;z-index:2}
+html body .app-shell .memory-library .album-book.layout-golomorgh .album2-card.album-page:not(.album-book-cover):not(.album-book-end){background:#FFFDF4!important;border:3px double #2E7D6B!important;border-radius:10px!important;box-shadow:inset 0 0 0 4px #FFF8EC,inset 0 0 0 7px #E7B958,0 14px 30px rgba(120,90,20,.18)!important;padding:12px!important}
+html body .app-shell .memory-library .album-book.layout-golomorgh .album2-copy{text-align:center!important}
+html body .app-shell .memory-library .album-book.layout-golomorgh .album2-tags,html body .app-shell .memory-library .album-book.layout-golomorgh .album2-foot{justify-content:center!important}
+html body .app-shell .memory-library .album-book.layout-masonry .album2-card.album-page:not(.album-book-cover):not(.album-book-end){background:#fff!important;border:1.5px solid #E9D5E3!important;border-radius:18px!important;box-shadow:0 10px 24px rgba(90,50,70,.12)!important}
+html body .app-shell .memory-library .album-book.layout-masonry .album2-thumbs{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:6px!important}
+html body .app-shell .memory-library .album-book.layout-masonry .album2-thumbs img{height:74px!important}
+html body .app-shell .memory-library .album-book.layout-cinematic{background:#171021!important;border-radius:20px!important;padding:14px 16px!important}
+html body .app-shell .memory-library .album-book.layout-cinematic .album2-card.album-page:not(.album-book-cover):not(.album-book-end){background:#241733!important;border:1px solid #3D2A55!important;border-radius:10px!important;padding-inline:22px!important}
+html body .app-shell .memory-library .album-book.layout-cinematic .album2-card.album-page:not(.album-book-cover):not(.album-book-end)::before,html body .app-shell .memory-library .album-book.layout-cinematic .album2-card.album-page:not(.album-book-cover):not(.album-book-end)::after{content:"";position:absolute;top:0;bottom:0;width:12px;background-image:radial-gradient(circle,#171021 3.5px,transparent 4px);background-size:12px 22px;background-repeat:repeat-y;z-index:2}
+html body .app-shell .memory-library .album-book.layout-cinematic .album2-card.album-page:not(.album-book-cover):not(.album-book-end)::before{inset-inline-start:3px}
+html body .app-shell .memory-library .album-book.layout-cinematic .album2-card.album-page:not(.album-book-cover):not(.album-book-end)::after{inset-inline-end:3px}
+html body .app-shell .memory-library .album-book.layout-cinematic .album2-copy h4{color:#fff!important}
+html body .app-shell .memory-library .album-book.layout-cinematic .album2-copy p{color:#CDB9DE!important}
+html body .app-shell .memory-library .album-book.layout-cinematic .album2-copy time{color:#F4C95D!important}
+html body .app-shell .memory-library .album-book.layout-garden .album2-card.album-page:not(.album-book-cover):not(.album-book-end){background:#FBFFF8!important;border:2px solid #9CCBAA!important;border-radius:130px 130px 22px 22px!important;box-shadow:0 14px 30px rgba(80,140,90,.18)!important;padding-top:16px!important}
+html body .app-shell .memory-library .album-book.layout-garden .album2-photo{border-radius:115px 115px 14px 14px!important;overflow:hidden!important}
+html body .app-shell .memory-library .album-book.layout-garden .album2-copy{text-align:center!important}
+html body .app-shell .memory-library .album-book.layout-garden .album2-tags,html body .app-shell .memory-library .album-book.layout-garden .album2-foot{justify-content:center!important}
+html body .app-shell .memory-library .album-book.layout-storybook .album2-card.album-page:not(.album-book-cover):not(.album-book-end){background:repeating-linear-gradient(180deg,#FDF8EA,#FDF8EA 27px,#F3E7C8 28px)!important;border:1px solid #E8D9AE!important;border-radius:6px 20px 20px 6px!important;box-shadow:inset 8px 0 0 #E8B7C8,0 12px 26px rgba(150,120,60,.16)!important;padding-inline-start:20px!important}
