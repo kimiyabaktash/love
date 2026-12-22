@@ -139,21 +139,40 @@ function useModel(props) {
     setEditingAlbumId(null);
   };
   const compressMemoryImage = async file => {
-    if (!file.type.startsWith('image/')) throw new Error('فقط فایل تصویری انتخاب کن.');
-    const bitmap = await createImageBitmap(file);
-    const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+    if (file.type && !file.type.startsWith('image/')) throw new Error('فقط فایل تصویری انتخاب کن.');
+    // Some phone photos (or browsers) fail createImageBitmap; fall back to
+    // a plain image element so choosing a photo still works.
+    let bitmap = null;
+    try {
+      bitmap = await createImageBitmap(file);
+    } catch {
+      const url = URL.createObjectURL(file);
+      try {
+        bitmap = await new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => reject(new Error('این عکس خوانده نشد؛ یک عکس دیگر انتخاب کن.'));
+          img.src = url;
+        });
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+    const width = bitmap.naturalWidth || bitmap.width;
+    const height = bitmap.naturalHeight || bitmap.height;
+    const scale = Math.min(1, 1600 / Math.max(width, height));
     const canvas = document.createElement('canvas');
-    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    canvas.width = Math.max(1, Math.round(width * scale));
+    canvas.height = Math.max(1, Math.round(height * scale));
     const context = canvas.getContext('2d');
     if (!context) {
-      bitmap.close();
+      if (bitmap.close) bitmap.close();
       throw new Error('فشرده‌سازی تصویر در این مرورگر ممکن نشد.');
     }
     context.fillStyle = '#fff';
     context.fillRect(0, 0, canvas.width, canvas.height);
     context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    bitmap.close();
+    if (bitmap.close) bitmap.close();
     let blob = await new Promise((resolve, reject) => canvas.toBlob(value => value ? resolve(value) : reject(new Error('تبدیل تصویر ناموفق بود.')), 'image/jpeg', 0.76));
     if (blob.size > 450 * 1024) blob = await new Promise((resolve, reject) => canvas.toBlob(value => value ? resolve(value) : reject(new Error('فشرده‌سازی تصویر ناموفق بود.')), 'image/jpeg', 0.58));
     if (blob.size > 900 * 1024) throw new Error('حجم عکس پس از فشرده‌سازی هنوز زیاد است؛ لطفاً عکس کوچک‌تری انتخاب کن.');

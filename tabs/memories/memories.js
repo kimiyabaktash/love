@@ -381,24 +381,27 @@ Dom.element("form",{className:"intro-video-form",onSubmit:async e=>{e.preventDef
         })]
       }), albumStyleOpen && Dom.element("div", {
         className: "album-style-panel",
-        children: [albumView === 'seasons' && Dom.element(Dom.group, {
-          children: [Dom.element("div", {
+        children: [Dom.element(Dom.group, {
+          children: [albumView === 'seasons' && Dom.element("div", {
             className: "album2-models",
             role: "listbox",
             "aria-label": tr('مدل آلبوم', 'Album model'),
             children: ALBUM_MODELS.map(model => Dom.element("button", {
               type: "button",
               className: 'album2-model m-' + model.id + (activeAlbumModel === model.id ? ' selected' : ''),
-              onClick: () => setData(old => {
-                var _old$albumSeasonModel;
-                return {
-                  ...old,
-                  albumSeasonModels: {
-                    ...((_old$albumSeasonModel = old.albumSeasonModels) !== null && _old$albumSeasonModel !== void 0 ? _old$albumSeasonModel : {}),
-                    [activeSeason]: model.id
-                  }
-                };
-              }),
+              onClick: () => {
+                setData(old => {
+                  var _old$albumSeasonModel;
+                  return {
+                    ...old,
+                    albumSeasonModels: {
+                      ...((_old$albumSeasonModel = old.albumSeasonModels) !== null && _old$albumSeasonModel !== void 0 ? _old$albumSeasonModel : {}),
+                      [activeSeason]: model.id
+                    }
+                  };
+                });
+                if (visibleMemories.length) setAlbumPage(1);
+              },
               children: [Dom.element("i", {
                 "aria-hidden": "true",
                 children: [Dom.element("u", {}), Dom.element("u", {}), Dom.element("u", {})]
@@ -416,16 +419,29 @@ Dom.element("form",{className:"intro-video-form",onSubmit:async e=>{e.preventDef
               var _data$albumPhotoFrame2;
               return Dom.element("button", {
                 type: "button",
-                className: ((_data$albumPhotoFrame2 = data.albumPhotoFrame) !== null && _data$albumPhotoFrame2 !== void 0 ? _data$albumPhotoFrame2 : 'auto') === id ? 'selected' : '',
-                onClick: () => setData(old => ({
-                  ...old,
-                  albumPhotoFrame: id
-                })),
-                children: label
+                className: 'frame-choice frame-choice-' + id + (((_data$albumPhotoFrame2 = data.albumPhotoFrame) !== null && _data$albumPhotoFrame2 !== void 0 ? _data$albumPhotoFrame2 : 'auto') === id ? ' selected' : ''),
+                onClick: () => {
+                  setData(old => ({
+                    ...old,
+                    albumPhotoFrame: id
+                  }));
+                  if (visibleMemories.length) setAlbumPage(1);
+                },
+                children: [Dom.element("i", {
+                  "aria-hidden": "true"
+                }), Dom.element("span", {
+                  children: label
+                })]
               }, id);
             }), Dom.element("small", {
               className: "album-frame-auto-note",
-              children: tr('خودکار فصلی: قاب هر عکس بر اساس فصل خاطره انتخاب می‌شود.', 'Seasonal auto: each photo frame is chosen from the memory season.')
+              children: {
+                auto: tr('خودکار فصلی یعنی قاب هر عکس با فصلش عوض می‌شود: بهار شکوفه، تابستان دریا، پاییز برگ، زمستان برف.', 'Seasonal auto: the frame follows each memory season.'),
+                golomorgh: tr('گل و مرغ یعنی قاب سنتی ایرانی، طلایی و فیروزه‌ای با گل و پرنده دور عکس.', 'Gol-o-morgh: a traditional Persian gold and turquoise frame.'),
+                polaroid: tr('پولاروید یعنی مثل عکس چاپی قدیمی؛ حاشیه‌ی سفید پهن زیر عکس با نوشته‌ی «خاطره‌ی ما».', 'Polaroid: like an old printed photo with a wide white border below.'),
+                cinematic: tr('سینمایی یعنی قاب مشکی مثل نوار فیلم، بالا و پایین عکس.', 'Cinematic: a black film-strip frame.'),
+                simple: tr('ساده یعنی حاشیه‌ی سفید باریک و تمیز، بدون هیچ تزئینی.', 'Simple: a clean thin white border.')
+              }[data.albumPhotoFrame || 'auto']
             })]
           })]
         }), Dom.element("div", {

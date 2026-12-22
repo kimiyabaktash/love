@@ -33,3 +33,20 @@ html body .app-shell .memory-library.photoframe-polaroid .album2-photo{padding:1
 html body .app-shell .memory-library.photoframe-cinematic .album2-photo{padding:16px 0;background:#111827;border-radius:8px}
 html body .app-shell .memory-library.photoframe-cinematic .album2-photo img{border-radius:0}
 html body .app-shell .memory-library.photoframe-simple .album2-photo{padding:0;background:none;border:0}
+
+/* Frame choices show a tiny framed photo, so each name is visible before
+   choosing: seasonal, gol-o-morgh, polaroid, cinematic, simple. */
+html body .app-shell .memory-library .album2-framepick button.frame-choice{display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:14px;padding:7px 8px 6px}
+html body .app-shell .memory-library .album2-framepick button.frame-choice i{position:relative;display:block;width:46px;height:36px;border-radius:5px;overflow:hidden}
+html body .app-shell .memory-library .album2-framepick button.frame-choice i::before{content:"";position:absolute;background:linear-gradient(135deg,#F9A8D4,#7DD3FC);border-radius:3px}
+html body .app-shell .memory-library .album2-framepick button.frame-choice-auto i{background:linear-gradient(145deg,#FCE7F3,#ECFDF5);border:2px solid #F9A8D4}
+html body .app-shell .memory-library .album2-framepick button.frame-choice-auto i::before{inset:4px 4px 9px}
+html body .app-shell .memory-library .album2-framepick button.frame-choice-auto i::after{content:"🌸";position:absolute;bottom:-1px;inset-inline:0;font-size:9px;text-align:center}
+html body .app-shell .memory-library .album2-framepick button.frame-choice-golomorgh i{background:#FFF8E7;border:3px double #B8860B;outline:2px solid #0F766E;outline-offset:-6px}
+html body .app-shell .memory-library .album2-framepick button.frame-choice-golomorgh i::before{inset:6px}
+html body .app-shell .memory-library .album2-framepick button.frame-choice-polaroid i{background:#fff;border:1px solid #E5E7EB;box-shadow:0 3px 8px rgba(90,50,70,.18);transform:rotate(-1.5deg)}
+html body .app-shell .memory-library .album2-framepick button.frame-choice-polaroid i::before{inset:4px 4px 13px}
+html body .app-shell .memory-library .album2-framepick button.frame-choice-cinematic i{background:#111827}
+html body .app-shell .memory-library .album2-framepick button.frame-choice-cinematic i::before{inset:9px 3px;border-radius:0}
+html body .app-shell .memory-library .album2-framepick button.frame-choice-simple i{background:#fff;border:1.5px solid #E9D5E3}
+html body .app-shell .memory-library .album2-framepick button.frame-choice-simple i::before{inset:3px}
