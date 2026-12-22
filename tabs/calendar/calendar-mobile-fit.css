@@ -190,3 +190,21 @@ html:root body .app-shell section.calendar-card[class*="calendar-palette-"] .cal
 html:root body .app-shell section.calendar-card[class*="calendar-palette-"] .calendar-day .calendar-day-dots i{
   width:5px!important;height:5px!important;flex:0 0 auto!important;
 }
+
+/* Day markers are small hearts instead of circles (Kimia's request);
+   each keeps its own colour: period/PMS pink, event purple, work orange.
+   The mask only cuts the shape, the background colour rules stay as-is. */
+html:root body .app-shell section.calendar-card[class*="calendar-palette-"] :is(.calendar-day-dots i,.calendar-legend i[class*="dot-"]){
+  border-radius:0!important;box-shadow:none!important;
+  -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'/%3E%3C/svg%3E")!important;
+  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'/%3E%3C/svg%3E")!important;
+  -webkit-mask-size:contain!important;mask-size:contain!important;
+  -webkit-mask-repeat:no-repeat!important;mask-repeat:no-repeat!important;
+  -webkit-mask-position:center!important;mask-position:center!important;
+}
+html:root body .app-shell section.calendar-card[class*="calendar-palette-"] .calendar-day .calendar-day-dots i{
+  width:8px!important;height:8px!important;flex:0 0 auto!important;
+}
+html:root body .app-shell section.calendar-card[class*="calendar-palette-"] .calendar-legend i[class*="dot-"]{
+  width:11px!important;height:11px!important;display:inline-block!important;vertical-align:-1px!important;
+}
