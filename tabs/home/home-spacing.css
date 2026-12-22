@@ -64,3 +64,13 @@ html body .app-shell.home-view :is(.home-mood-card,.home-lantern-card,.home-acti
   content-visibility:auto;
   contain-intrinsic-size:auto 340px;
 }
+
+/* 1.1.0.61 — Kimia: movement in the app was not smooth. More below-fold
+   cards skip layout/paint until they near the viewport (the home rule
+   above started this); look, colors and sizes are unchanged, and the
+   `auto` intrinsic size remembers each card's real height after first
+   render so the scrollbar does not jump. */
+html body .app-shell :is(.activity-group,.album2-month,.memory-album-card){
+  content-visibility:auto;
+  contain-intrinsic-size:auto 300px;
+}

@@ -40,7 +40,6 @@ export function useWorkspace(section, setSection) {
     writeAutoUpload(Boolean(value))
   }
   const [nextUploadAt,setNextUploadAt]=ViewState.state(0)
-  const [clock,setClock]=ViewState.state(Date.now())
   const [showSyncLog,setShowSyncLog]=ViewState.state(false)
   const [syncLogs,setSyncLogs]=ViewState.state([])
   const registration=ViewState.ref(null)
@@ -91,14 +90,11 @@ export function useWorkspace(section, setSection) {
     // the app); only fall back to the sign-in button when silent renewal
     // is not possible.
     const check=()=>{
-      // The clock only feeds the auto-upload countdown; ticking it
-      // unconditionally re-rendered the whole app every 10 seconds.
-      if(autoUpload&&driveSession&&!document.hidden)setClock(Date.now())
       if(driveSession&&navigator.onLine&&!document.hidden)void UsGoogle.renew().then(ok=>{
         if(ok)setDriveSession(true)
         else if(!UsGoogle.active()){
           setDriveSession(false)
-          setDriveStatus('مجوز گوگل پایان یافت؛ «ورود با گوگل» را بزن تا بدون انتخاب حساب دوباره وصل شود.')
+          setDriveStatus('مجوز گوگل پایان یافت؛ با اولین لمس خودش بدون انتخاب حساب وصل می‌شود.')
         }
       })
     }
@@ -141,8 +137,12 @@ export function useWorkspace(section, setSection) {
         await UsGoogle.prepare()
         setGoogleReady(true)
       }
-      await UsGoogle.login()
-      await UsGoogle.remember(local)
+      // A remembered account reconnects with its hint and no account
+      // chooser; the picker is only for a device that never linked one.
+      if(!(UsGoogle.linked()&&await UsGoogle.renew(true,true))){
+        await UsGoogle.login()
+        await UsGoogle.remember(local)
+      }
       setDriveSession(true)
       setDriveStatus('نشست گوگل فعال است.')
       await syncWithDrive(true,'download')
@@ -340,10 +340,28 @@ export function useWorkspace(section, setSection) {
       await UsGoogle.prepare()
       if(!cancelled){
         setGoogleReady(true)
-        if(!UsGoogle.optedOut())setDriveStatus('نشست گوگل تمام شده است؛ «ورود با گوگل» را بزن تا بدون انتخاب حساب دوباره وصل شود.')
+        if(!UsGoogle.optedOut())setDriveStatus('نشست گوگل تمام شده است؛ با اولین لمس خودش بدون انتخاب حساب وصل می‌شود.')
       }
     }).catch(()=>{})
     return ()=>{cancelled=true}
+  },[driveSession,online])
+  // If the browser blocked the silent renewal popup on entry, reconnect on
+  // the first natural tap anywhere in the app: the tap lets Google's popup
+  // open and the remembered hint closes it again with no account chooser,
+  // so she never has to tap her Gmail. Once per entry; an explicit
+  // disconnect is never reconnected this way.
+  ViewState.watch(()=>{
+    if(!pair||!online||driveSession||!UsGoogle.linked()||UsGoogle.optedOut())return
+    let cancelled=false
+    const tap=()=>{
+      document.removeEventListener('pointerdown',tap,true)
+      void UsGoogle.renew(true,true).then(ok=>{
+        if(cancelled||!ok)return
+        setGoogleReady(true);setDriveSession(true);setDriveStatus('نشست گوگل فعال است.')
+      })
+    }
+    document.addEventListener('pointerdown',tap,true)
+    return ()=>{cancelled=true;document.removeEventListener('pointerdown',tap,true)}
   },[driveSession,online])
   ViewState.watch(()=>{
     if(!pair||!driveSession||!online)return
@@ -460,7 +478,7 @@ export function useWorkspace(section, setSection) {
     section,setSection,syncNotice,setSyncNotice,profile,language,changeLanguage,tr,data,setData,setDataRaw:setData,
     sharedTab,setSharedTab,calendarTab,setCalendarTab,loveTab,setLoveTab,moodTab,setMoodTab,
     periodCycles,setPeriodCycles,online,driveSession,googleReady,cacheStatus,lastSynced,syncing,driveStatus,driveError,
-    loginGoogle,disconnect,exitDevice,introVideo,introGate,startIntroVideo,finishIntroVideo,replayVideo,finishReplayVideo,introAlbum,playAlbumVideo,uploadIntroVideo,removeIntroVideo,deleteAlbumVideo,videoNotice,syncWithDrive,storageError,needsSync,syncKind,autoUpload,setAutoUpload,nextUploadAt,clock,
+    loginGoogle,disconnect,exitDevice,introVideo,introGate,startIntroVideo,finishIntroVideo,replayVideo,finishReplayVideo,introAlbum,playAlbumVideo,uploadIntroVideo,removeIntroVideo,deleteAlbumVideo,videoNotice,syncWithDrive,storageError,needsSync,syncKind,autoUpload,setAutoUpload,nextUploadAt,
     showSyncLog,setShowSyncLog,syncLogs,onboardingStep,registerPair,restoreData,exportData,exportPreSync,exportHourly,
     workDayView,setWorkDayView,openMailbox,setOpenMailbox
   }

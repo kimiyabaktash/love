@@ -157,10 +157,10 @@ test('Drive HTTP adapter requests only two scopes and commits after verified dow
 })
 
 test('Drive session survives a fresh page; expiry and 401 renew silently, logout opts out',async()=>{
-  const prompts=[]
+  const prompts=[],hints=[]
   Object.assign(ctx,{AbortController,setTimeout,clearTimeout,US_GOOGLE_CLIENT_ID:'fixture.apps.googleusercontent.com',
     google:{accounts:{oauth2:{hasGrantedAllScopes:()=>true,initTokenClient:options=>({
-      requestAccessToken:override=>{prompts.push(override?.prompt);options.callback({access_token:'fixture',expires_in:3600})}
+      requestAccessToken:override=>{prompts.push(override?.prompt);hints.push(override?.login_hint);options.callback({access_token:'fixture',expires_in:3600})}
     })}}}})
   let saved
   const local={async driveSession(value){
@@ -175,7 +175,12 @@ test('Drive session survives a fresh page; expiry and 401 renew silently, logout
   const api=await reload()
   await api.login()
   assert.deepEqual(prompts,['']) // no account chooser on ordinary sign-in
+  // Remembering learns the account email (login_hint) from Drive about, so
+  // later renewals can name the account instead of showing the picker.
+  ctx.fetch=async url=>String(url).includes('/drive/v3/about')
+    ?Response.json({user:{emailAddress:'couple@example.com'}}):new Response(null,{status:503})
   await api.remember(local)
+  assert.equal(saved.hint,'couple@example.com')
   let cookie=''
   ctx.document={baseURI:'https://example.org/love/',get cookie(){return cookie.split(';')[0]},set cookie(value){cookie=value}}
   await api.remember(local)
@@ -198,13 +203,24 @@ test('Drive session survives a fresh page; expiry and 401 renew silently, logout
   assert.equal(saved.token,undefined)
   assert.equal(await expired.renew(true),true)
   assert.equal(expired.active(),true)
-  assert.equal(prompts.at(-1),'')
+  assert.equal(prompts.at(-1),'none') // truly silent: no Google screen at all
+  assert.equal(hints.at(-1),'couple@example.com')
   assert.equal(saved.linked,true)
+  assert.equal(saved.hint,'couple@example.com')
+  // A tap-gesture reconnect (popup-blocker fallback) is prompt:'' + hint,
+  // still with no account chooser to tap through.
+  saved={...original,expires:Date.now()-1}
+  const tapped=await reload()
+  assert.equal(await tapped.renew(true,true),true)
+  assert.equal(prompts.at(-1),'')
+  assert.equal(hints.at(-1),'couple@example.com')
   // A 401 renews once and retries; a second 401 keeps the link for the
   // one-tap reconnect instead of forgetting the account.
   saved=original
   let calls=0
-  ctx.fetch=async()=>{calls++;return new Response(null,{status:401})}
+  ctx.fetch=async url=>String(url).includes('/drive/v3/about')
+    ?Response.json({user:{emailAddress:'couple@example.com'}})
+    :(calls++,new Response(null,{status:401}))
   await assert.rejects((await reload()).list('pair'))
   assert.equal(calls,2)
   const after401=await reload()
@@ -215,6 +231,7 @@ test('Drive session survives a fresh page; expiry and 401 renew silently, logout
   const next=await reload()
   assert.equal(next.active(),true)
   await next.logout()
+  assert.equal(saved.hint,'') // logout forgets the account hint too
   assert.match(cookie,/Max-Age=0;/)
   const loggedOut=await reload()
   assert.equal(loggedOut.active(),false)
@@ -228,4 +245,5 @@ test('Drive session survives a fresh page; expiry and 401 renew silently, logout
   // First registration / new device still gets the account picker.
   await foreign.login({choose:true})
   assert.equal(prompts.at(-1),'select_account')
+  assert.equal(hints.at(-1),undefined) // picker stays free to choose
 })

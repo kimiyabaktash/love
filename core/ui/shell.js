@@ -60,6 +60,25 @@ export function SyncArrowsIcon({
     })]
   });
 }
+
+// The auto-upload countdown ticks its own text node once a second. It used
+// to be a clock state in the workspace, so every tick re-rendered the whole
+// app and made scrolling stutter; now nothing re-renders for the countdown.
+function UploadCountdown({nextUploadAt,label}) {
+  const timer = ViewState.ref(0)
+  const text = () => {
+    if (!nextUploadAt) return label
+    const left = Math.max(0, Math.ceil((nextUploadAt - Date.now()) / 1000))
+    return Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0')
+  }
+  ViewState.watch(() => () => clearInterval(timer.current), [])
+  const ref = node => {
+    clearInterval(timer.current)
+    if (!node || !nextUploadAt) return
+    timer.current = setInterval(() => { node.textContent = text() }, 1000)
+  }
+  return Dom.element("span", {ref, children: text()})
+}
 export function Shell({
   section,
   setSection,
@@ -70,7 +89,7 @@ export function Shell({
   profile,
   tr,
   language,
-  syncKind,driveSession,nextUploadAt,clock,online,syncing,driveError,needsSync,autoUpload,syncWithDrive,loginGoogle,googleReady,videoNotice,setShowSyncLog,showSyncLog,syncLogs,driveStatus,lastSynced,setAutoUpload,storageError,onboardingStep
+  syncKind,driveSession,nextUploadAt,online,syncing,driveError,needsSync,autoUpload,syncWithDrive,loginGoogle,googleReady,videoNotice,setShowSyncLog,showSyncLog,syncLogs,driveStatus,lastSynced,setAutoUpload,storageError,onboardingStep
 }) {
   const [navOpen, setOpen] = ViewState.state(false);
   const [heartTooltip, setHeartTooltip] = ViewState.state('visible');
@@ -206,11 +225,9 @@ const nav = [{
           title: tr('آپلود دستی همین الان', 'Upload now'),
           children: [Dom.element(Send, {
             size: 14
-          }), Dom.element("span", {
-            children: autoUpload && driveSession ? (() => {
-              const left = Math.max(0, Math.ceil((nextUploadAt - clock) / 1000));
-              return `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
-            })() : tr('آپلود', 'Upload')
+          }), Dom.element(UploadCountdown, {
+            nextUploadAt: autoUpload && driveSession ? nextUploadAt : 0,
+            label: tr('آپلود', 'Upload')
           })]
         }), Dom.element("span", {
           className: 'profile-indicator ' + (profile === 'Kimia' ? 'profile-kimia' : 'profile-ramin'),

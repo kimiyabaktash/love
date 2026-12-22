@@ -161,9 +161,15 @@ window.KimiaArtwork = (() => {
   function prepare(section) { return pool(routes[section]||[],4) }
   function warm() {
     if(warming) return warming
-    // The currently visible tab has priority. Warm remaining artwork in limited parallelism.
+    // Warming decodes every header/cover image; doing it right after entry
+    // fought the first scroll for CPU, so it waits for an idle moment.
+    // The currently visible tab has priority either way.
     const names=[...new Set([...headers,...albums])]
-    warming=pool(names,2).finally(()=>{warming=null})
+    warming=new Promise(resolve=>{
+      const run=()=>pool(names,2).then(resolve,resolve)
+      if(window.requestIdleCallback)window.requestIdleCallback(run,{timeout:15000})
+      else setTimeout(run,4000)
+    }).finally(()=>{warming=null})
     return warming
   }
   return {prepare,warm}

@@ -49,10 +49,13 @@ async function navigate() {
   const id = location.hash.slice(1)
   const next = routes.has(id) ? id : 'home'
   const artwork = window.KimiaArtwork.prepare(next)
+  // Only the first screen waits for its header artwork (behind the splash).
+  // Later tab switches render at once and the header photo fades in when
+  // decoded, instead of the tap feeling stuck on image work.
   if (!screens.has(next)) {
-    const [module] = await Promise.all([loaders.get(next)(),loadStyles(next),artwork])
+    const [module] = await Promise.all([loaders.get(next)(),loadStyles(next),...(refresh?[]:[artwork])])
     screens.set(next,module.default)
-  } else await artwork
+  } else if (!refresh) await artwork
   if (navigation !== token) return
   section = next
   window.scrollTo(0,0)
@@ -154,7 +157,6 @@ function useWorkspace(section, setSection) {
     writeAutoUpload(Boolean(value))
   }
   const [nextUploadAt,setNextUploadAt]=ViewState.state(0)
-  const [clock,setClock]=ViewState.state(Date.now())
   const [showSyncLog,setShowSyncLog]=ViewState.state(false)
   const [syncLogs,setSyncLogs]=ViewState.state([])
   const registration=ViewState.ref(null)
@@ -205,14 +207,11 @@ function useWorkspace(section, setSection) {
     // the app); only fall back to the sign-in button when silent renewal
     // is not possible.
     const check=()=>{
-      // The clock only feeds the auto-upload countdown; ticking it
-      // unconditionally re-rendered the whole app every 10 seconds.
-      if(autoUpload&&driveSession&&!document.hidden)setClock(Date.now())
       if(driveSession&&navigator.onLine&&!document.hidden)void UsGoogle.renew().then(ok=>{
         if(ok)setDriveSession(true)
         else if(!UsGoogle.active()){
           setDriveSession(false)
-          setDriveStatus('مجوز گوگل پایان یافت؛ «ورود با گوگل» را بزن تا بدون انتخاب حساب دوباره وصل شود.')
+          setDriveStatus('مجوز گوگل پایان یافت؛ با اولین لمس خودش بدون انتخاب حساب وصل می‌شود.')
         }
       })
     }
@@ -255,8 +254,12 @@ function useWorkspace(section, setSection) {
         await UsGoogle.prepare()
         setGoogleReady(true)
       }
-      await UsGoogle.login()
-      await UsGoogle.remember(local)
+      // A remembered account reconnects with its hint and no account
+      // chooser; the picker is only for a device that never linked one.
+      if(!(UsGoogle.linked()&&await UsGoogle.renew(true,true))){
+        await UsGoogle.login()
+        await UsGoogle.remember(local)
+      }
       setDriveSession(true)
       setDriveStatus('نشست گوگل فعال است.')
       await syncWithDrive(true,'download')
@@ -454,10 +457,28 @@ function useWorkspace(section, setSection) {
       await UsGoogle.prepare()
       if(!cancelled){
         setGoogleReady(true)
-        if(!UsGoogle.optedOut())setDriveStatus('نشست گوگل تمام شده است؛ «ورود با گوگل» را بزن تا بدون انتخاب حساب دوباره وصل شود.')
+        if(!UsGoogle.optedOut())setDriveStatus('نشست گوگل تمام شده است؛ با اولین لمس خودش بدون انتخاب حساب وصل می‌شود.')
       }
     }).catch(()=>{})
     return ()=>{cancelled=true}
+  },[driveSession,online])
+  // If the browser blocked the silent renewal popup on entry, reconnect on
+  // the first natural tap anywhere in the app: the tap lets Google's popup
+  // open and the remembered hint closes it again with no account chooser,
+  // so she never has to tap her Gmail. Once per entry; an explicit
+  // disconnect is never reconnected this way.
+  ViewState.watch(()=>{
+    if(!pair||!online||driveSession||!UsGoogle.linked()||UsGoogle.optedOut())return
+    let cancelled=false
+    const tap=()=>{
+      document.removeEventListener('pointerdown',tap,true)
+      void UsGoogle.renew(true,true).then(ok=>{
+        if(cancelled||!ok)return
+        setGoogleReady(true);setDriveSession(true);setDriveStatus('نشست گوگل فعال است.')
+      })
+    }
+    document.addEventListener('pointerdown',tap,true)
+    return ()=>{cancelled=true;document.removeEventListener('pointerdown',tap,true)}
   },[driveSession,online])
   ViewState.watch(()=>{
     if(!pair||!driveSession||!online)return
@@ -574,7 +595,7 @@ function useWorkspace(section, setSection) {
     section,setSection,syncNotice,setSyncNotice,profile,language,changeLanguage,tr,data,setData,setDataRaw:setData,
     sharedTab,setSharedTab,calendarTab,setCalendarTab,loveTab,setLoveTab,moodTab,setMoodTab,
     periodCycles,setPeriodCycles,online,driveSession,googleReady,cacheStatus,lastSynced,syncing,driveStatus,driveError,
-    loginGoogle,disconnect,exitDevice,introVideo,introGate,startIntroVideo,finishIntroVideo,replayVideo,finishReplayVideo,introAlbum,playAlbumVideo,uploadIntroVideo,removeIntroVideo,deleteAlbumVideo,videoNotice,syncWithDrive,storageError,needsSync,syncKind,autoUpload,setAutoUpload,nextUploadAt,clock,
+    loginGoogle,disconnect,exitDevice,introVideo,introGate,startIntroVideo,finishIntroVideo,replayVideo,finishReplayVideo,introAlbum,playAlbumVideo,uploadIntroVideo,removeIntroVideo,deleteAlbumVideo,videoNotice,syncWithDrive,storageError,needsSync,syncKind,autoUpload,setAutoUpload,nextUploadAt,
     showSyncLog,setShowSyncLog,syncLogs,onboardingStep,registerPair,restoreData,exportData,exportPreSync,exportHourly,
     workDayView,setWorkDayView,openMailbox,setOpenMailbox
   }
@@ -3730,6 +3751,25 @@ function SyncArrowsIcon({
     })]
   });
 }
+
+// The auto-upload countdown ticks its own text node once a second. It used
+// to be a clock state in the workspace, so every tick re-rendered the whole
+// app and made scrolling stutter; now nothing re-renders for the countdown.
+function UploadCountdown({nextUploadAt,label}) {
+  const timer = ViewState.ref(0)
+  const text = () => {
+    if (!nextUploadAt) return label
+    const left = Math.max(0, Math.ceil((nextUploadAt - Date.now()) / 1000))
+    return Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0')
+  }
+  ViewState.watch(() => () => clearInterval(timer.current), [])
+  const ref = node => {
+    clearInterval(timer.current)
+    if (!node || !nextUploadAt) return
+    timer.current = setInterval(() => { node.textContent = text() }, 1000)
+  }
+  return Dom.element("span", {ref, children: text()})
+}
 function Shell({
   section,
   setSection,
@@ -3740,7 +3780,7 @@ function Shell({
   profile,
   tr,
   language,
-  syncKind,driveSession,nextUploadAt,clock,online,syncing,driveError,needsSync,autoUpload,syncWithDrive,loginGoogle,googleReady,videoNotice,setShowSyncLog,showSyncLog,syncLogs,driveStatus,lastSynced,setAutoUpload,storageError,onboardingStep
+  syncKind,driveSession,nextUploadAt,online,syncing,driveError,needsSync,autoUpload,syncWithDrive,loginGoogle,googleReady,videoNotice,setShowSyncLog,showSyncLog,syncLogs,driveStatus,lastSynced,setAutoUpload,storageError,onboardingStep
 }) {
   const [navOpen, setOpen] = ViewState.state(false);
   const [heartTooltip, setHeartTooltip] = ViewState.state('visible');
@@ -3876,11 +3916,9 @@ const nav = [{
           title: tr('آپلود دستی همین الان', 'Upload now'),
           children: [Dom.element(Send, {
             size: 14
-          }), Dom.element("span", {
-            children: autoUpload && driveSession ? (() => {
-              const left = Math.max(0, Math.ceil((nextUploadAt - clock) / 1000));
-              return `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
-            })() : tr('آپلود', 'Upload')
+          }), Dom.element(UploadCountdown, {
+            nextUploadAt: autoUpload && driveSession ? nextUploadAt : 0,
+            label: tr('آپلود', 'Upload')
           })]
         }), Dom.element("span", {
           className: 'profile-indicator ' + (profile === 'Kimia' ? 'profile-kimia' : 'profile-ramin'),

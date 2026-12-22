@@ -28,10 +28,15 @@ test('all 47 approved WebP assets are byte-identical to the previous base64 file
   }
 })
 
-test('direct hosting and file execution use the same artwork stylesheet after scene defaults',()=>{
+test('hosting skips the base64 scene defaults; file execution still loads them before artwork',()=>{
   const html = readFileSync(join(root,'index.html'),'utf8')
   assert.ok(html.indexOf('./core/styles/artwork.css')>html.indexOf('./core/styles/scenes-4.css'))
   assert.ok(html.includes('href="./core/styles/artwork.css"'))
+  // On http(s) artwork.css/artwork.js override the scene variables, so the
+  // ~730KB base64 sheets must not be boot CSS the phone parses every entry.
+  for (let i=0;i<5;i++) assert.ok(html.includes('data-file-css data-href="./core/styles/scenes-'+i+'.css"'))
+  assert.ok(!html.includes('rel="stylesheet" href="./core/styles/scenes-'))
+  assert.ok(html.includes("location.protocol === 'file:'"))
   for (const [, , path] of declarations) {
     const url = new URL(path,'https://example.invalid/love/core/styles/artwork.css')
     assert.ok(url.pathname.startsWith('/love/core/public/assets/'))

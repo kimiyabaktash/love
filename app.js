@@ -44,10 +44,13 @@ async function navigate() {
   const id = location.hash.slice(1)
   const next = routes.has(id) ? id : 'home'
   const artwork = window.KimiaArtwork.prepare(next)
+  // Only the first screen waits for its header artwork (behind the splash).
+  // Later tab switches render at once and the header photo fades in when
+  // decoded, instead of the tap feeling stuck on image work.
   if (!screens.has(next)) {
-    const [module] = await Promise.all([loaders.get(next)(),loadStyles(next),artwork])
+    const [module] = await Promise.all([loaders.get(next)(),loadStyles(next),...(refresh?[]:[artwork])])
     screens.set(next,module.default)
-  } else await artwork
+  } else if (!refresh) await artwork
   if (navigation !== token) return
   section = next
   window.scrollTo(0,0)
