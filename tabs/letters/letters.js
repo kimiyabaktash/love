@@ -14,6 +14,7 @@ const { default: SharedBudgets } = get("tabs/money/shared-budgets")
 const { formatDualDate } = get("lib/date-calendar")
 const { localDateKey, letterIsLocked, toFaDigits, jalaliDateLabel, dateLabel, letterClosedParts, letterUnlockLabel, localTimeKey, Time24Select } = get("app/helpers")
 const { useModel } = get("tabs/letters/model")
+const { LongingEnvelopes } = get("tabs/letters/together")
 function Screen(props) {
   var _data$shoppingItems, _data$trips, _falTodayRecord$poemF, _falTodayRecord$poemE, _falTodayRecord$refle, _falTodayRecord$refle2;
   const {
@@ -61,6 +62,8 @@ function Screen(props) {
     setOpenMailbox,
     falOpen,
     setFalOpen,
+    longingOpen,
+    setLongingOpen,
     letterComposeMode,
     setLetterComposeMode,
     letterComposeOpen,
@@ -778,15 +781,22 @@ function Screen(props) {
         }].map(box => Dom.element("button", {
           type: "button",
           className: 'mailbox-card mailbox-' + box.id,
+          "aria-expanded": box.id === 'longing' ? longingOpen : undefined,
           onClick: () => {
             setOpenLetterId(null);
             if (box.id === 'longing') {
-              document.querySelector('.tg-envelopes')?.scrollIntoView({
+              // 1.1.0.140 — open/close the longing envelopes panel
+              // right under the mailboxes (was: scroll to a section
+              // that no longer exists, so the tap did nothing).
+              const next = !longingOpen;
+              setLongingOpen(next);
+              if (next) setTimeout(() => document.querySelector('.tg-envelopes')?.scrollIntoView({
                 behavior: 'smooth',
                 block: 'start'
-              });
+              }), 80);
               return;
             }
+            setLongingOpen(false);
             if (box.id === 'future') {
               setLetterAuthorFilter('all');
               setLetterTimeFilter('future');
@@ -820,6 +830,11 @@ function Screen(props) {
             })]
           })]
         }, box.id))
+      }), longingOpen && Dom.element(LongingEnvelopes, {
+        data,
+        profile,
+        language,
+        update: setData
       }), Dom.element("button", {
         type: "button",
         className: "letter-compose-launch letter-compose-launch-top mailbox-compose",

@@ -34,6 +34,9 @@ function useModel(props) {
   const [tripCurrency, setTripCurrency] = ViewState.state('CAD');
   const { openMailbox, setOpenMailbox } = props;
   const [falOpen, setFalOpen] = ViewState.state(false);
+  // 1.1.0.140 — صندوق دلتنگی opens its envelopes panel on tap
+  // (the section was removed in 92, leaving the mailbox tap dead).
+  const [longingOpen, setLongingOpen] = ViewState.state(false);
   const [letterComposeMode, setLetterComposeMode] = ViewState.state('past');
   const [letterComposeOpen, setLetterComposeOpen] = ViewState.state(false);
   const [editingLetterId, setEditingLetterId] = ViewState.state(null);
@@ -144,6 +147,8 @@ function useModel(props) {
     setOpenMailbox,
     falOpen,
     setFalOpen,
+    longingOpen,
+    setLongingOpen,
     letterComposeMode,
     setLetterComposeMode,
     letterComposeOpen,

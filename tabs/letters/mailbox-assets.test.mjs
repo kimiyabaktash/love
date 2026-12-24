@@ -128,9 +128,17 @@ test('letter three-dot menu edits the letter in the compose form', () => {
   assert.match(model, /editingLetterId/)
 })
 
-test('extra longing-envelope section is gone from letters', () => {
+test('longing mailbox tap opens the longing envelopes panel', () => {
+  // 1.1.0.140 — Kimiya: «صندوق دلتنگی رو میزنم روش باز نمیشه». The
+  // tap only scrolled to a section removed in 92; now it toggles
+  // the panel under the mailboxes, wired through model + runtime.
   const letters = read('tabs/letters/letters.js')
-  assert.equal(letters.includes('LongingEnvelopes'), false)
+  assert.match(letters, /get\("tabs\/letters\/together"\)/)
+  assert.match(letters, /longingOpen && Dom\.element\(LongingEnvelopes/)
+  assert.match(letters, /setLongingOpen\(next\)/)
+  const model = read('tabs/letters/model.js')
+  assert.match(model, /const \[longingOpen, setLongingOpen\] = ViewState\.state\(false\)/)
   const runtime = read('core/runtime.js')
-  assert.equal(runtime.includes('tabs/letters/together.js'), false)
+  const lettersChunk = runtime.match(/"letters": \[([\s\S]*?)\]/)[1]
+  assert.ok(lettersChunk.includes('"tabs/letters/together.js"'))
 })
