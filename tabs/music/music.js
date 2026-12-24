@@ -524,70 +524,78 @@ function Screen(props) {
               })]
             })]
           }), Dom.element("div", {
-            className: "review-grid",
-            children: [Dom.element("label", {
-              className: "kimia-review",
-              children: [("♡ "+(globalThis.Couple?.woman??'زن')+" · "), tr('امتیاز از ۱۰', 'Rating / 10'), Dom.element("input", {
-                type: "number",
-                min: "0",
-                max: "10",
-                value: item.kimiaRating,
-                onChange: e => setData(old => {
-                  var _old$sharedMedia4;
-                  return {
-                    ...old,
-                    sharedMedia: ((_old$sharedMedia4 = old.sharedMedia) !== null && _old$sharedMedia4 !== void 0 ? _old$sharedMedia4 : []).map(x => x.id === item.id ? {
-                      ...x,
-                      kimiaRating: Math.min(10, Math.max(0, Number(e.target.value)))
-                    } : x)
-                  };
+            className: "cinema-ticket",
+            children: (() => {
+              // 1.1.0.96 — Model 2 «بلیت سینمای ما» (Kimiya's choice,
+              // no feeling chips): stamp, watched date, our hearts,
+              // rewatch yes/no — replaces numeric rating + notes.
+              const patch = changes => setData(old => ({
+                ...old,
+                sharedMedia: (old.sharedMedia || []).map(x => x.id === item.id ? { ...x, ...changes } : x)
+              }));
+              const done = item.status === 'تمام‌شده';
+              const hearts = item.hearts != null ? item.hearts : Math.round(((item.kimiaRating || 0) + (item.raminRating || 0)) / 4);
+              return [
+                Dom.element("div", {
+                  className: "cinema-ticket-head",
+                  children: [
+                    Dom.element("span", { children: tr('بلیت سینمای ما', 'Our cinema ticket') }),
+                    done
+                      ? Dom.element("span", { className: "cinema-stamp", children: tr('با هم دیدیم 💗', 'We watched it together 💗') })
+                      : Dom.element("button", {
+                          type: "button",
+                          className: "cinema-stamp-button",
+                          onClick: () => patch({ status: 'تمام‌شده', watchedAt: item.watchedAt || new Date().toISOString().slice(0, 10) }),
+                          children: tr('با هم دیدیم', 'We watched it together')
+                        })
+                  ]
+                }),
+                Dom.element(DualDatePicker, {
+                  label: tr('تاریخ دیدن', 'Date we watched it'),
+                  value: item.watchedAt || '',
+                  onChange: iso => patch({ watchedAt: iso || undefined })
+                }),
+                Dom.element("div", {
+                  className: "cinema-ticket-row",
+                  children: [
+                    Dom.element("span", { children: tr('قلب‌های ما', 'Our hearts') }),
+                    Dom.element("span", {
+                      className: "cinema-hearts",
+                      children: [1, 2, 3, 4, 5].map(n => Dom.element("button", {
+                        type: "button",
+                        "aria-label": n + ' ' + tr('قلب', 'hearts'),
+                        className: n <= hearts ? 'cinema-heart on' : 'cinema-heart',
+                        onClick: () => patch({ hearts: n === hearts ? 0 : n }),
+                        children: n <= hearts ? '🩷' : '🤍'
+                      }, n))
+                    })
+                  ]
+                }),
+                Dom.element("div", {
+                  className: "cinema-ticket-row",
+                  children: [
+                    Dom.element("span", { children: tr('دوباره ببینیمش؟', 'Watch it again?') }),
+                    Dom.element("span", {
+                      className: "cinema-rewatch",
+                      children: [
+                        Dom.element("button", {
+                          type: "button",
+                          className: item.rewatch === true ? 'selected yes' : 'yes',
+                          onClick: () => patch({ rewatch: true }),
+                          children: tr('آره 🩷', 'Yes 🩷')
+                        }),
+                        Dom.element("button", {
+                          type: "button",
+                          className: item.rewatch === false ? 'selected no' : 'no',
+                          onClick: () => patch({ rewatch: false }),
+                          children: tr('نه', 'No')
+                        })
+                      ]
+                    })
+                  ]
                 })
-              }), Dom.element("textarea", {
-                placeholder: tr(("نظر کوتاه "+(globalThis.Couple?.woman??'زن')), ((globalThis.Couple?.woman??'Woman')+"’s note")),
-                value: item.kimiaNote,
-                onChange: e => setData(old => {
-                  var _old$sharedMedia5;
-                  return {
-                    ...old,
-                    sharedMedia: ((_old$sharedMedia5 = old.sharedMedia) !== null && _old$sharedMedia5 !== void 0 ? _old$sharedMedia5 : []).map(x => x.id === item.id ? {
-                      ...x,
-                      kimiaNote: e.target.value
-                    } : x)
-                  };
-                })
-              })]
-            }), Dom.element("label", {
-              className: "ramin-review",
-              children: [("♡ "+(globalThis.Couple?.man??'مرد')+" · "), tr('امتیاز از ۱۰', 'Rating / 10'), Dom.element("input", {
-                type: "number",
-                min: "0",
-                max: "10",
-                value: item.raminRating,
-                onChange: e => setData(old => {
-                  var _old$sharedMedia6;
-                  return {
-                    ...old,
-                    sharedMedia: ((_old$sharedMedia6 = old.sharedMedia) !== null && _old$sharedMedia6 !== void 0 ? _old$sharedMedia6 : []).map(x => x.id === item.id ? {
-                      ...x,
-                      raminRating: Math.min(10, Math.max(0, Number(e.target.value)))
-                    } : x)
-                  };
-                })
-              }), Dom.element("textarea", {
-                placeholder: tr(("نظر کوتاه "+(globalThis.Couple?.man??'مرد')), ((globalThis.Couple?.man??'Man')+"’s note")),
-                value: item.raminNote,
-                onChange: e => setData(old => {
-                  var _old$sharedMedia7;
-                  return {
-                    ...old,
-                    sharedMedia: ((_old$sharedMedia7 = old.sharedMedia) !== null && _old$sharedMedia7 !== void 0 ? _old$sharedMedia7 : []).map(x => x.id === item.id ? {
-                      ...x,
-                      raminNote: e.target.value
-                    } : x)
-                  };
-                })
-              })]
-            })]
+              ];
+            })()
           })]
         }, item.id))
       }), ((_data$sharedMedia2 = data.sharedMedia) !== null && _data$sharedMedia2 !== void 0 ? _data$sharedMedia2 : []).filter(x => x.kind === tasteTab).length === 0 && Dom.element("div", {

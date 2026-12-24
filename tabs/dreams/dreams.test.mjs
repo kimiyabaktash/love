@@ -23,3 +23,11 @@ test('money action icons are Kimiya artwork', () => {
   const css = read('tabs/money/shared-budgets.css')
   assert.match(css, /--money-icon-deposit/)
 })
+
+test('cinema ticket replaces movie rating and notes', () => {
+  const js = read('tabs/music/music.js')
+  assert.match(js, /بلیت سینمای ما/)
+  assert.match(js, /دوباره ببینیمش؟/)
+  assert.equal(js.includes('نظر کوتاه'), false)
+  assert.equal(js.includes('حس فیلم'), false)
+})
