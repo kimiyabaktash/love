@@ -3,16 +3,25 @@
    1.1.0.90 — no stretching (Kimiya's phone screenshot): the art is
    drawn twice at natural aspect, anchored top and bottom, fading
    into the cream middle, so a long letter only lengthens the blank
-   centre and the flowers keep their real shape. */
+   centre and the flowers keep their real shape.
+   1.1.0.138 — long letters (Kimiya's phone screenshot): the fade
+   stops were percentages of the whole sheet height, so on a long
+   letter the mask outgrew the art (133cqw tall) and the art's edge
+   showed as a hard horizontal seam, with text running over the
+   side and bottom flowers. Fades are now measured in cqw (percent
+   of sheet width, the unit the art height scales with), so they
+   always finish inside the art whatever the letter length, and
+   the padding keeps text clear of the floral border. */
 html body .app-shell .letter-sheet[class*="sheet-model-art-"]{
   position:relative;
+  container-type:inline-size;
   background-color:#FFFBF4!important;
   background-image:none!important;
   border:none!important;
   border-radius:14px!important;
   box-shadow:0 10px 26px rgba(120,70,90,.16)!important;
   color:#43302E!important;
-  padding:24% 18% 20%!important;
+  padding:25% 21.5% 38%!important;
   overflow:hidden;
 }
 html body .app-shell .letter-sheet[class*="sheet-model-art-"]::before,
@@ -26,11 +35,15 @@ html body .app-shell .letter-sheet[class*="sheet-model-art-"]::before{
   background-position:top center;
   -webkit-mask-image:linear-gradient(180deg,#000 0,#000 42%,transparent 62%);
   mask-image:linear-gradient(180deg,#000 0,#000 42%,transparent 62%);
+  -webkit-mask-image:linear-gradient(180deg,#000 0,#000 52cqw,transparent 92cqw);
+  mask-image:linear-gradient(180deg,#000 0,#000 52cqw,transparent 92cqw);
 }
 html body .app-shell .letter-sheet[class*="sheet-model-art-"]::after{
   background-position:bottom center;
   -webkit-mask-image:linear-gradient(180deg,transparent 38%,#000 58%,#000 100%);
   mask-image:linear-gradient(180deg,transparent 38%,#000 58%,#000 100%);
+  -webkit-mask-image:linear-gradient(180deg,transparent calc(100% - 92cqw),#000 calc(100% - 52cqw),#000 100%);
+  mask-image:linear-gradient(180deg,transparent calc(100% - 92cqw),#000 calc(100% - 52cqw),#000 100%);
 }
 html body .app-shell .letter-sheet[class*="sheet-model-art-"]>*{position:relative;z-index:1}
 html body .app-shell .letter-sheet.sheet-model-art-rose-moon{--sheet-art-current:var(--sheet-art-rose-moon)}

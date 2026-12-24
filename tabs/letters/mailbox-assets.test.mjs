@@ -105,6 +105,18 @@ test('artwork sheets keep natural aspect without stretching', () => {
   assert.equal(css.includes('background-size:100% 100%!important'), false)
 })
 
+test('long letters fade sheet art inside the art, text clear of flowers', () => {
+  // 1.1.0.138 — Kimiya's screenshot: percentage mask stops outgrew
+  // the art on a long letter, leaving a hard seam and text over the
+  // flowers. Fades must be cqw (sheet-width) stops that always end
+  // inside the 133cqw-tall art, with padding clear of the border.
+  const css = read('tabs/letters/letter-sheets-art.css')
+  assert.match(css, /container-type:inline-size/)
+  assert.match(css, /mask-image:linear-gradient\(180deg,#000 0,#000 52cqw,transparent 92cqw\)/)
+  assert.match(css, /mask-image:linear-gradient\(180deg,transparent calc\(100% - 92cqw\),#000 calc\(100% - 52cqw\),#000 100%\)/)
+  assert.match(css, /padding:25% 21\.5% 38%!important/)
+})
+
 test('letter three-dot menu edits the letter in the compose form', () => {
   const letters = read('tabs/letters/letters.js')
   assert.match(letters, /ویرایش نامه/)
