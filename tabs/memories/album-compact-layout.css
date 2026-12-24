@@ -376,3 +376,15 @@ html body .app-shell .memory-library .album-book-nav{order:6!important}
    seasonal courtyard banner. */
 html body .app-shell .memory-library .album-header-banner{display:block!important;height:150px!important;border-radius:20px!important;background-size:cover!important;background-position:center 45%!important;margin-top:10px!important}
 html body .app-shell .memory-library.album2 .album2-head.album-season-arch{background:linear-gradient(160deg,#FDF3E3,#FDF8EC)!important;border:1px solid #EAD9B8!important;border-radius:24px!important;padding:16px 14px 14px!important;margin-bottom:12px!important}
+
+/* 1.1.0.117 — fix the broken wall row (Kimiya screenshot): four
+   round happy watercolor actions in one tidy row. */
+html body .app-shell .memory-library .wall-hidden,html body .app-shell .memory-library .wall-hidden-row{display:none!important}
+html body .app-shell .memory-library .wall-actions{order:2!important;display:flex!important;justify-content:space-around!important;padding:16px 6px 8px!important}
+html body .app-shell .memory-library .wall-actions .wall-action{width:78px!important;background:transparent!important;border:none!important;box-shadow:none!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:7px!important;padding:0!important;color:#4A2340!important;font-weight:800!important;font-size:.85rem!important;cursor:pointer!important}
+html body .app-shell .memory-library .wall-actions .wall-icon{width:64px!important;height:64px!important;border-radius:50%!important;display:grid!important;place-items:center!important;font-size:26px!important}
+html body .app-shell .memory-library .wall-actions .wall-new .wall-icon{color:#fff!important;background:linear-gradient(145deg,#7CC4E8,#5AA7D6)!important;box-shadow:0 8px 18px rgba(90,167,214,.35)!important}
+html body .app-shell .memory-library .wall-actions .wall-albums .wall-icon{background:linear-gradient(145deg,#FBD3E3,#F6C9A8)!important;box-shadow:0 8px 18px rgba(242,139,180,.3)!important}
+html body .app-shell .memory-library .wall-actions .wall-film .wall-icon{color:#fff!important;background:linear-gradient(145deg,#3B2F6E,#2E8FA8)!important;box-shadow:0 8px 18px rgba(59,47,110,.35)!important}
+html body .app-shell .memory-library .wall-actions .wall-cover .wall-icon{background:linear-gradient(145deg,#CDEEDD,#BFE3F2)!important;box-shadow:0 8px 18px rgba(120,190,160,.3)!important}
+html body .app-shell .memory-library .wall-actions .wall-label{display:block!important}
