@@ -5,7 +5,8 @@ Kimia.define("tabs/settings/screen", (exports, get, session) => {
 // شلوغ و نا مرتبه». Settings is now clear categories, each its own
 // card with a header; long, rarely used categories (appearance,
 // sync/account, backup) are collapsible and closed by default so
-// the page is short at first glance. Every control keeps its exact
+// the page is short at first glance. 1.1.0.73 — Kimiya: every
+// settings menu starts closed and «به‌روزرسانی اپ» sits on top. Every control keeps its exact
 // previous behaviour; nothing was removed.
 exports.default = SettingsTab;
 var icons = get("icons");
@@ -44,7 +45,6 @@ function SettingsTab(props) {
 
   const profileGroup = Dom.element(SettingsGroup, {
     title: tr('پروفایل و زبان', 'Profile & language'),
-    defaultOpen: true,
     children: [
       Dom.element("div", {
         className: "profile-settings-row",
@@ -87,7 +87,6 @@ function SettingsTab(props) {
 
   const stickerGroup = Dom.element(SettingsGroup, {
     title: tr('استیکرها', 'Stickers'),
-    defaultOpen: true,
     className: "settings-group-stickers",
     children: [
       Dom.element(_StickerSettings.default, {
@@ -279,12 +278,12 @@ function SettingsTab(props) {
     children: [
       Dom.element(_SectionArt.default, { kind: "settings" }),
       Dom.element("h3", { children: tr('تنظیمات و حریم خصوصی', 'Settings & privacy') }),
+      updateGroup,
       profileGroup,
       stickerGroup,
       appearanceGroup,
       syncGroup,
-      backupGroup,
-      updateGroup
+      backupGroup
     ]
   });
 }
