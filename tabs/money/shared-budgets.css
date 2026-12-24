@@ -137,3 +137,9 @@
 .sb-bankcard-balance small{color:#7a3b5e;text-shadow:0 1px 8px rgba(255,255,255,.95)}
 .sb-bankcard-balance strong{color:#4a2340;text-shadow:0 1px 10px rgba(255,255,255,.95)}
 .sb-bankcard-names span{color:#5b2a4a;background:rgba(255,255,255,.55);border-radius:999px;padding:2px 12px}
+
+.sb-money-icon{display:block;width:52px;height:52px;border-radius:14px;background-size:cover;background-position:center}
+.sb-money-icon-deposit{background-image:var(--money-icon-deposit)}
+.sb-money-icon-withdraw{background-image:var(--money-icon-withdraw)}
+.sb-money-icon-saving{background-image:var(--money-icon-saving)}
+.sb-money-icon-tithe{background-image:var(--money-icon-tithe)}

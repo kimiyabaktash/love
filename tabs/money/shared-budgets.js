@@ -25,22 +25,32 @@ const CURRENCIES = ['تومان', 'CAD', 'USD'];
 // publish path) and loads only when «حساب ما» opens, keeping the app
 // light; the gradient stays as fallback until it arrives.
 let bankcardArtLoading = false;
+async function loadArtVar(name, file) {
+  const res = await fetch('./core/public/assets/' + file, { cache: 'force-cache' });
+  if (!res.ok) throw Error('Art unavailable: ' + file);
+  const bin = atob((await res.text()).trim());
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const url = URL.createObjectURL(new Blob([bytes], { type: 'image/webp' }));
+  document.documentElement.style.setProperty(name, `url(${url})`);
+}
 function loadBankcardArt() {
   if (bankcardArtLoading) return;
   bankcardArtLoading = true;
-  (async () => {
-    try {
-      const res = await fetch('./core/public/assets/bankcard-art.webp.b64.txt', { cache: 'force-cache' });
-      if (!res.ok) throw Error('Bank card art unavailable');
-      const bin = atob((await res.text()).trim());
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      const url = URL.createObjectURL(new Blob([bytes], { type: 'image/webp' }));
-      document.documentElement.style.setProperty('--bankcard-art', `url(${url})`);
-    } catch {
-      bankcardArtLoading = false;
-    }
-  })();
+  // 1.1.0.95 — Kimiya's four money icons join the card art.
+  Promise.all([
+    loadArtVar('--bankcard-art', 'bankcard-art.webp.b64.txt'),
+    loadArtVar('--money-icon-deposit', 'money-icon-deposit.webp.b64.txt'),
+    loadArtVar('--money-icon-withdraw', 'money-icon-withdraw.webp.b64.txt'),
+    loadArtVar('--money-icon-saving', 'money-icon-saving.webp.b64.txt'),
+    loadArtVar('--money-icon-tithe', 'money-icon-tithe.webp.b64.txt')
+  ]).catch(() => { bankcardArtLoading = false; });
+}
+function MoneyIcon({ kind }) {
+  return Dom.element("span", {
+    className: 'sb-money-icon sb-money-icon-' + kind,
+    "aria-hidden": "true"
+  });
 }
 const FUND_CATEGORIES = ['language', 'counseling', 'other'];
 // One summary per currency present (mixed currencies never silently mix);
@@ -733,9 +743,7 @@ function SharedBudgets({
           onClick: () => startForm('fund-deposit'),
           children: Dom.element("span", {
             className: "sb-action-main",
-            children: [Dom.element(DepositIcon, {
-              size: 32
-            }), tr('واریز', 'Deposit')]
+            children: [Dom.element(MoneyIcon, { kind: 'deposit' }), tr('واریز', 'Deposit')]
           })
         }), Dom.element("button", {
           type: "button",
@@ -743,9 +751,7 @@ function SharedBudgets({
           onClick: () => startForm('fund-expense'),
           children: Dom.element("span", {
             className: "sb-action-main",
-            children: [Dom.element(WithdrawIcon, {
-              size: 32
-            }), tr('برداشت', 'Withdraw')]
+            children: [Dom.element(MoneyIcon, { kind: 'withdraw' }), tr('برداشت', 'Withdraw')]
           })
         }), Dom.element("button", {
           type: "button",
@@ -753,9 +759,7 @@ function SharedBudgets({
           onClick: () => startForm('fund-saving'),
           children: [Dom.element("span", {
             className: "sb-action-main",
-            children: [Dom.element(SavingJarIcon, {
-              size: 32
-            }), tr('پس‌انداز', 'Save')]
+            children: [Dom.element(MoneyIcon, { kind: 'saving' }), tr('پس‌انداز', 'Save')]
           }), Dom.element("small", {
             className: "sb-saving-total",
             children: [tr('قلک', 'Piggy'), ": ", summaries.map(sm => money(sm.saved, sm.currency)).join(' · ')]
@@ -772,9 +776,7 @@ function SharedBudgets({
           },
           children: Dom.element("span", {
             className: "sb-action-main",
-            children: [Dom.element(TitheIcon, {
-              size: 32
-            }), tr('عشریه', 'Tithe')]
+            children: [Dom.element(MoneyIcon, { kind: 'tithe' }), tr('عشریه', 'Tithe')]
           })
         })]
       }), openForm === 'fund-deposit' && Dom.element("div", {

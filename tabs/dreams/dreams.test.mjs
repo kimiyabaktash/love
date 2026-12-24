@@ -16,3 +16,10 @@ test('shared bank card uses Kimiya watercolor art', () => {
   const css = read('tabs/money/shared-budgets.css')
   assert.match(css, /background:var\(--bankcard-art/)
 })
+
+test('money action icons are Kimiya artwork', () => {
+  const js = read('tabs/money/shared-budgets.js')
+  for (const kind of ['deposit','withdraw','saving','tithe']) assert.match(js, new RegExp("kind: '" + kind + "'"))
+  const css = read('tabs/money/shared-budgets.css')
+  assert.match(css, /--money-icon-deposit/)
+})
