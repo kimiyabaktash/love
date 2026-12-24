@@ -308,3 +308,9 @@ html body .app-shell .memory-library .album-book .album2-copy{background:transpa
 html body .app-shell .memory-library .album-book .album2-copy h4,html body .app-shell .memory-library .album-book .album2-copy p{color:#4A2340!important;text-shadow:0 1px 10px rgba(255,250,246,.9)!important}
 html body .app-shell .memory-library .album-book .album2-thumbs button{background:transparent!important;border:none!important;box-shadow:none!important;padding:0!important}
 html body .app-shell .memory-library .album-book[class*="set-frame-"] .album2-photo{box-shadow:none!important}
+
+/* 1.1.0.110 — readable writing on the artwork (Kimiya): warm white
+   text with a soft dark halo, matching the sheet. */
+html body .app-shell .memory-library .album-book .album2-copy h4,html body .app-shell .memory-library .album-book .album2-copy p,html body .app-shell .memory-library .album-book .album2-copy a,html body .app-shell .memory-library .album-book .album2-foot time{color:#FFF9F2!important;text-shadow:0 1px 6px rgba(30,16,60,.85),0 0 18px rgba(30,16,60,.55)!important}
+html body .app-shell .memory-library .album-book .album2-copy a{text-decoration:underline!important}
+html body .app-shell .memory-library .album-book-cover-copy h4,html body .app-shell .memory-library .album-book-end-copy h4,html body .app-shell .memory-library .album-book-cover-copy small,html body .app-shell .memory-library .album-book-cover-copy p,html body .app-shell .memory-library .album-book-end-copy p{color:#FFF9F2!important;text-shadow:0 1px 6px rgba(30,16,60,.85),0 0 18px rgba(30,16,60,.55)!important}
