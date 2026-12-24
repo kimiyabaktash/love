@@ -143,3 +143,6 @@
 .sb-money-icon-withdraw{background-image:var(--money-icon-withdraw)}
 .sb-money-icon-saving{background-image:var(--money-icon-saving)}
 .sb-money-icon-tithe{background-image:var(--money-icon-tithe)}
+
+.sb-money-icon-small{display:inline-block;width:34px;height:34px;border-radius:10px;vertical-align:middle}
+.sb-tithe-head .sb-money-icon-small{width:44px;height:44px}

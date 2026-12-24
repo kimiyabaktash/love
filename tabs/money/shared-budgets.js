@@ -46,9 +46,9 @@ function loadBankcardArt() {
     loadArtVar('--money-icon-tithe', 'money-icon-tithe.webp.b64.txt')
   ]).catch(() => { bankcardArtLoading = false; });
 }
-function MoneyIcon({ kind }) {
+function MoneyIcon({ kind, small }) {
   return Dom.element("span", {
-    className: 'sb-money-icon sb-money-icon-' + kind,
+    className: 'sb-money-icon sb-money-icon-' + kind + (small ? ' sb-money-icon-small' : ''),
     "aria-hidden": "true"
   });
 }
@@ -819,9 +819,7 @@ function SharedBudgets({
             type: "button",
             className: !savingOut ? 'is-on' : '',
             onClick: () => setSavingOut(false),
-            children: [Dom.element(SavingJarIcon, {
-              size: 22
-            }), " ", tr('به قلک', 'Into the piggy')]
+            children: [Dom.element(MoneyIcon, { kind: 'saving', small: true }), " ", tr('به قلک', 'Into the piggy')]
           }), Dom.element("button", {
             type: "button",
             className: savingOut ? 'is-on' : '',
@@ -857,9 +855,7 @@ function SharedBudgets({
         className: "sb-form sb-tithe-panel",
         children: [Dom.element("div", {
           className: "sb-tithe-head",
-          children: [Dom.element(TitheIcon, {
-            size: 38
-          }), Dom.element("b", {
+          children: [Dom.element(MoneyIcon, { kind: 'tithe', small: true }), Dom.element("b", {
             children: [tr('عشریه‌ی', 'Tithe of'), " ", monthName(currentMonthKey)]
           })]
         }), tithes.map(t => Dom.element("div", {
