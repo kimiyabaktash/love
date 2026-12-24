@@ -346,3 +346,8 @@ html body .app-shell .memory-library .album2-season.active{background:linear-gra
    it is not stretched blurry. */
 html body .app-shell .memory-library .album-book .album-book-cover,html body .app-shell .memory-library .album-book .album-book-end{background-image:none!important;background-color:transparent!important;padding:0!important;box-shadow:none!important;border:none!important}
 html body .app-shell .memory-library .album-book-cover-art,html body .app-shell .memory-library .album-book-end-art{width:100%!important;height:auto!important;aspect-ratio:4/5!important;background-size:cover!important;background-position:center!important;border-radius:24px!important}
+
+/* 1.1.0.114 — section header restored clearly (Kimiya). */
+html body .app-shell .memory-library.album2 .album2-head.album-season-arch{display:block!important;visibility:visible!important;opacity:1!important;height:auto!important;text-align:center!important;padding:16px 10px 8px!important;background:transparent!important}
+html body .app-shell .memory-library.album2 .album-arch-copy{display:block!important}
+html body .app-shell .memory-library.album2 .album-arch-copy h3{display:block!important;font-size:1.7rem!important;font-weight:800!important;color:#4A2340!important;margin:0!important}
