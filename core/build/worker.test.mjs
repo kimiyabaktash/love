@@ -59,7 +59,7 @@ test('when the page still cannot load, the fallback page retries by itself', asy
 
 test('versioned cache serves repeat opens without network and drops old caches', async () => {
   let calls = 0
-  const stores = new Map([['us-oldhash', new Map()], ['other', new Map()]])
+  const stores = new Map([['us-oldhash', new Map()], ['other', new Map()], ['us-assets', new Map()]])
   const handlers = loadWorker(async () => { calls++; return new Response('asset', {status: 200}) }, stores)
   const get = async () => {
     let result
@@ -72,7 +72,7 @@ test('versioned cache serves repeat opens without network and drops old caches',
   let activated
   handlers.activate({waitUntil: p => { activated = p }})
   await activated
-  assert.deepEqual([...stores.keys()], ['us-testhash']) // old version caches gone
+  assert.deepEqual([...stores.keys()].sort(), ['us-assets', 'us-testhash']) // old version caches gone, artwork cache kept
 })
 
 test('cached page opens offline instead of the retry page', async () => {
@@ -87,4 +87,22 @@ test('cached page opens offline instead of the retry page', async () => {
   const response = await result
   assert.equal(response.status, 200)
   assert.equal(await response.text(), 'app')
+})
+
+test('artwork files use the stable asset cache across versions', async () => {
+  const stores = new Map()
+  let calls = 0
+  const fetchImpl = async () => { calls++; return new Response('art', {status: 200}) }
+  const get = handlers => {
+    const req = {method: 'GET', mode: 'cors',
+      url: 'https://example.test/love/core/public/assets/envelope-model-47.webp.b64.txt',
+      clone: () => req}
+    let result
+    handlers.fetch({request: req, respondWith: p => { result = p }})
+    return result
+  }
+  assert.equal(await (await get(loadWorker(fetchImpl, stores))).text(), 'art')
+  assert.equal(await (await get(loadWorker(fetchImpl, stores))).text(), 'art')
+  assert.equal(calls, 1) // second version still served from us-assets
+  assert.ok(stores.has('us-assets'))
 })

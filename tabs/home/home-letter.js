@@ -12,26 +12,23 @@ function latestLetter(data, now = new Date()) {
     String(b.createdAt || b.date || '').localeCompare(String(a.createdAt || a.date || '')))[0] || null;
 }
 // 1.1.0.108 — Kimiya: the home card shows the latest letter with its
-// own envelope (or its photo). Envelope art lives in the letters
-// chunk, so it loads lazily here only when a letter exists.
+// own envelope (or its photo).
+// 1.1.0.137 — speed: fetch only that one envelope's art file (~30KB)
+// instead of the whole letters artwork chunks (~1.5MB),
+// which made the home page slow to open after every update.
 let envelopeArtCache = {};
 function loadEnvelopeArt(modelId, done) {
-  if (!modelId) return;
+  if (!/^model-\d+$/.test(modelId || '')) return;
   if (envelopeArtCache[modelId]) { done(envelopeArtCache[modelId]); return; }
-  const files = ['tabs/letters/paper3.js', 'tabs/letters/paper2.js'];
-  Promise.all(files.map(name => new Promise(resolve => {
-    const el = document.createElement('script');
-    el.src = './' + name;
-    el.onload = resolve;
-    el.onerror = resolve;
-    document.head.append(el);
-  }))).then(() => {
-    try {
-      const items = [...get('paper3').items, ...get('paper2').items];
-      for (const item of items) envelopeArtCache[item.id] = item.src;
-      if (envelopeArtCache[modelId]) done(envelopeArtCache[modelId]);
-    } catch {}
-  });
+  fetch('./core/public/assets/envelope-' + modelId + '.webp.b64.txt')
+    .then(response => response.ok ? response.text() : '')
+    .then(text => {
+      const b64 = (text || '').trim();
+      if (!b64) return;
+      envelopeArtCache[modelId] = 'data:image/webp;base64,' + b64;
+      done(envelopeArtCache[modelId]);
+    })
+    .catch(() => {});
 }
 function HomeLetterCard(props) {
   const { data, tr, language, setSection, relativeActivityTime } = props;

@@ -1,4 +1,4 @@
-const version="47adfea253f9010342ba"
+const version="ff56aa22fdc11effc759"
 const base=self.registration.scope
 // Versioned runtime cache: `version` is a content hash of every app file,
 // generated into sw.js at build time. Any file change means a new service
@@ -9,12 +9,17 @@ const base=self.registration.scope
 // bulk precache download), and only same-origin GETs are cached; Google and
 // Drive traffic never passes through here.
 const cacheName='us-'+(typeof version!=='undefined'?version:'dev')
+// 1.1.0.137 — artwork files under core/public/assets/ (sticker sheets,
+// envelopes, weather) never change in place, so they live in a stable
+// cache that survives version updates instead of re-downloading after
+// every release.
+const assetCache='us-assets'
 self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()))
 self.addEventListener('message',event=>{
   if(event.data==='us-skip-waiting')self.skipWaiting()
 })
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
-  for(const name of await caches.keys())if(name!==cacheName)await caches.delete(name)
+  for(const name of await caches.keys())if(name!==cacheName&&name!==assetCache)await caches.delete(name)
   await self.clients.claim()
 })()))
 // A single dropped request on a flaky connection must not block the app:
@@ -33,8 +38,8 @@ async function fetchWithRetry(request){
   }
 }
 async function cacheFirst(request){
-  const cache=await caches.open(cacheName)
   const key=new URL(request.url)
+  const cache=await caches.open(key.pathname.includes('/core/public/assets/')?assetCache:cacheName)
   key.search='';key.hash=''
   const hit=await cache.match(key.href)
   if(hit)return hit
