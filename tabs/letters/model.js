@@ -38,7 +38,7 @@ function useModel(props) {
   const [letterComposeOpen, setLetterComposeOpen] = ViewState.state(false);
   const [openLetterId, setOpenLetterId] = ViewState.state(null);
   const [letterEnvelopeModel, setLetterEnvelopeModel] = ViewState.state('auto');
-  const [letterSheetModel, setLetterSheetModel] = ViewState.state('rose');
+  const [letterSheetModel, setLetterSheetModel] = ViewState.state('art-rose-moon');
   const [letterVoiceNoteUrl, setLetterVoiceNoteUrl] = ViewState.state('');
   // 1.1.0.75 — the letter author can be chosen (default: current user),
   // so Ramin's old notes can be filed in his own mailbox.

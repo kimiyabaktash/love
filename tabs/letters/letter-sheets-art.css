@@ -1,0 +1,43 @@
+/* 1.1.0.87 — Kimiya's artwork letter sheets. The art carries its own
+   floral border, so text sits inside it with generous side padding. */
+html body .app-shell .letter-sheet[class*="sheet-model-art-"]{
+  background-color:#FFFBF4!important;
+  background-size:100% 100%!important;
+  background-position:center!important;
+  background-repeat:no-repeat!important;
+  border:none!important;
+  border-radius:14px!important;
+  box-shadow:0 10px 26px rgba(120,70,90,.16)!important;
+  color:#43302E!important;
+  padding:15% 17% 16%!important;
+  min-height:520px;
+}
+html body .app-shell .letter-sheet.sheet-model-art-rose-moon{background-image:var(--sheet-art-rose-moon)!important}
+.sheet-thumb-art-rose-moon .sheet-mini{background-image:var(--sheet-art-rose-moon);background-size:100% 100%;background-position:center;border:1px solid #E7C9A9}
+html body .app-shell .letter-sheet.sheet-model-art-turquoise-birds{background-image:var(--sheet-art-turquoise-birds)!important}
+.sheet-thumb-art-turquoise-birds .sheet-mini{background-image:var(--sheet-art-turquoise-birds);background-size:100% 100%;background-position:center;border:1px solid #E7C9A9}
+html body .app-shell .letter-sheet.sheet-model-art-lilac-rose{background-image:var(--sheet-art-lilac-rose)!important}
+.sheet-thumb-art-lilac-rose .sheet-mini{background-image:var(--sheet-art-lilac-rose);background-size:100% 100%;background-position:center;border:1px solid #E7C9A9}
+html body .app-shell .letter-sheet.sheet-model-art-blue-santur{background-image:var(--sheet-art-blue-santur)!important}
+.sheet-thumb-art-blue-santur .sheet-mini{background-image:var(--sheet-art-blue-santur);background-size:100% 100%;background-position:center;border:1px solid #E7C9A9}
+html body .app-shell .letter-sheet.sheet-model-art-persian-garden{background-image:var(--sheet-art-persian-garden)!important}
+.sheet-thumb-art-persian-garden .sheet-mini{background-image:var(--sheet-art-persian-garden);background-size:100% 100%;background-position:center;border:1px solid #E7C9A9}
+html body .app-shell .letter-sheet.sheet-model-art-peach-tea{background-image:var(--sheet-art-peach-tea)!important}
+.sheet-thumb-art-peach-tea .sheet-mini{background-image:var(--sheet-art-peach-tea);background-size:100% 100%;background-position:center;border:1px solid #E7C9A9}
+html body .app-shell .letter-sheet.sheet-model-art-lilac-book{background-image:var(--sheet-art-lilac-book)!important}
+.sheet-thumb-art-lilac-book .sheet-mini{background-image:var(--sheet-art-lilac-book);background-size:100% 100%;background-position:center;border:1px solid #E7C9A9}
+html body .app-shell .letter-sheet.sheet-model-art-pomegranate{background-image:var(--sheet-art-pomegranate)!important}
+.sheet-thumb-art-pomegranate .sheet-mini{background-image:var(--sheet-art-pomegranate);background-size:100% 100%;background-position:center;border:1px solid #E7C9A9}
+html body .app-shell .letter-sheet.sheet-model-art-winter-cottage{background-image:var(--sheet-art-winter-cottage)!important}
+.sheet-thumb-art-winter-cottage .sheet-mini{background-image:var(--sheet-art-winter-cottage);background-size:100% 100%;background-position:center;border:1px solid #E7C9A9}
+html body .app-shell .letter-sheet.sheet-model-art-aurora-flight{background-image:var(--sheet-art-aurora-flight)!important}
+.sheet-thumb-art-aurora-flight .sheet-mini{background-image:var(--sheet-art-aurora-flight);background-size:100% 100%;background-position:center;border:1px solid #E7C9A9}
+html body .app-shell .letter-sheet.sheet-model-art-sea-boat{background-image:var(--sheet-art-sea-boat)!important}
+.sheet-thumb-art-sea-boat .sheet-mini{background-image:var(--sheet-art-sea-boat);background-size:100% 100%;background-position:center;border:1px solid #E7C9A9}
+html body .app-shell .letter-sheet.sheet-model-art-cherry-butterfly{background-image:var(--sheet-art-cherry-butterfly)!important}
+.sheet-thumb-art-cherry-butterfly .sheet-mini{background-image:var(--sheet-art-cherry-butterfly);background-size:100% 100%;background-position:center;border:1px solid #E7C9A9}
+html body .app-shell .letter-sheet.sheet-model-art-autumn{background-image:var(--sheet-art-autumn)!important}
+.sheet-thumb-art-autumn .sheet-mini{background-image:var(--sheet-art-autumn);background-size:100% 100%;background-position:center;border:1px solid #E7C9A9}
+html body .app-shell .letter-sheet.sheet-model-art-golomorgh{background-image:var(--sheet-art-golomorgh)!important}
+.sheet-thumb-art-golomorgh .sheet-mini{background-image:var(--sheet-art-golomorgh);background-size:100% 100%;background-position:center;border:1px solid #E7C9A9}
+.sheet-thumb-art .sheet-mini-title,.sheet-thumb-art .sheet-mini-body,.sheet-thumb-art .sheet-mini-sign{text-shadow:0 1px 6px #FFFBF4,0 0 10px #FFFBF4}

@@ -4,7 +4,7 @@ const { ENVELOPE_EVERYDAY, ENVELOPE_FUTURE, ENVELOPE_KIMIA, ENVELOPE_RAMIN } = g
 const { letterMailboxOf } = get("tabs/letters/letters-filter")
 const { MAILBOX_KIMIA, MAILBOX_RAMIN, MAILBOX_FUTURE, MAILBOX_LONGING, HAFEZIEH } = get("tabs/letters/mailbox-assets")
 const { ENVELOPE_MODELS, envelopeModelById } = get("tabs/letters/envelope-models")
-const { LETTER_ROSE_TL } = get("tabs/letters/letter-sheet-ornaments")
+const { SHEET_MODELS, loadSheetArt, loadAllSheetArt, sheetModelOf } = get("tabs/letters/sheet-models")
 const { HAFEZ_FALS } = get("poems")
 const { Check, Plus, BookHeart, Trash2, X, ChevronRight, ChevronDown, Feather } = get("icons")
 const { default: OverflowMenu } = get("components/OverflowMenu")
@@ -1017,20 +1017,8 @@ function Screen(props) {
                     },
                     dir: language === 'fa' ? 'rtl' : 'ltr',
                     children: Dom.element("div", {
-                      className: 'letter-sheet letter-sheet-rose sheet-model-' + ((_item$sheetModel = item.sheetModel) !== null && _item$sheetModel !== void 0 ? _item$sheetModel : 'rose') + ' ' + (author === 'Kimia' ? 'sheet-kimia' : 'sheet-ramin'),
-                      children: [((_item$sheetModel2 = item.sheetModel) !== null && _item$sheetModel2 !== void 0 ? _item$sheetModel2 : 'rose') === 'rose' && Dom.element(Dom.group, {
-                        children: [Dom.element("img", {
-                          className: "letter-rose letter-rose-tl",
-                          src: LETTER_ROSE_TL,
-                          alt: "",
-                          "aria-hidden": "true"
-                        }), Dom.element("img", {
-                          className: "letter-rose letter-rose-br",
-                          src: LETTER_ROSE_TL,
-                          alt: "",
-                          "aria-hidden": "true"
-                        })]
-                      }), Dom.element("h6", {
+                      className: 'letter-sheet sheet-model-' + sheetModelOf(item.sheetModel) + ' ' + (author === 'Kimia' ? 'sheet-kimia' : 'sheet-ramin'),
+                      children: [loadSheetArt(sheetModelOf(item.sheetModel)), Dom.element("h6", {
                         className: "letter-sheet-title",
                         children: item.title
                       }), Dom.element("p", {
@@ -1302,11 +1290,11 @@ function Screen(props) {
                 className: "sheet-model-grid",
                 role: "radiogroup",
                 "aria-label": tr('طرح برگه نامه', 'Letter sheet design'),
-                children: [['rose', 'رز کرمی', 'Cream rose', '🌹'], ['golomorgh', 'گل و مرغ سنتی', 'Gol-o-morgh', '✿'], ['pastel', 'پاستیلی مدرن', 'Modern pastel', '💗'], ['night', 'شب صورتی', 'Pink night', '☾'], ['shiraz', 'باغ شیراز', 'Shiraz garden', '🕊️'], ['snow', 'برفی', 'Snowy', '❄️'], ['autumn', 'پاییزی', 'Autumn', '🍂'], ['music', 'موسیقی', 'Music', '🎵'], ['sky', 'آبی آسمانی', 'Sky blue', '🩵'], ['gold', 'طلایی کلاسیک', 'Classic gold', '✨']].map(([id, fa, en, icon]) => Dom.element("button", {
+                children: (loadAllSheetArt(), SHEET_MODELS.map(m => [m.id, m.fa, m.en, ''])).map(([id, fa, en, icon]) => Dom.element("button", {
                   type: "button",
                   role: "radio",
-                  "aria-checked": letterSheetModel === id,
-                  className: 'sheet-model-option sheet-thumb-' + id + (letterSheetModel === id ? ' selected' : ''),
+                  "aria-checked": sheetModelOf(letterSheetModel) === id,
+                  className: 'sheet-model-option sheet-thumb-art sheet-thumb-' + id + (sheetModelOf(letterSheetModel) === id ? ' selected' : ''),
                   onClick: () => setLetterSheetModel(id),
                   children: [Dom.element("span", {
                     className: "sheet-thumb-paper sheet-mini",
@@ -1330,7 +1318,7 @@ function Screen(props) {
                     })]
                   }), Dom.element("span", {
                     children: language === 'fa' ? fa : en
-                  }), letterSheetModel === id && Dom.element("b", {
+                  }), sheetModelOf(letterSheetModel) === id && Dom.element("b", {
                     "aria-hidden": "true",
                     children: "\u2713"
                   })]
@@ -1444,7 +1432,7 @@ function Screen(props) {
                       envelopeStyle,
                       waxSeal: 'rose',
                       envelopeModel,
-                      sheetModel: letterSheetModel,
+                      sheetModel: sheetModelOf(letterSheetModel),
                       createdAt: now
                     }, ...((_old$letters2 = old.letters) !== null && _old$letters2 !== void 0 ? _old$letters2 : [])]
                   };
