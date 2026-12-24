@@ -371,3 +371,8 @@ html body .app-shell .memory-library .album2-albums-panel{order:3!important}
 html body .app-shell .memory-library .album2-seasons{order:4!important;display:flex!important;gap:8px!important}
 html body .app-shell .memory-library .album2-grid{order:5!important}
 html body .app-shell .memory-library .album-book-nav{order:6!important}
+
+/* 1.1.0.116 — header back like before (Kimiya): «خاطرات ما» with the
+   seasonal courtyard banner. */
+html body .app-shell .memory-library .album-header-banner{display:block!important;height:150px!important;border-radius:20px!important;background-size:cover!important;background-position:center 45%!important;margin-top:10px!important}
+html body .app-shell .memory-library.album2 .album2-head.album-season-arch{background:linear-gradient(160deg,#FDF3E3,#FDF8EC)!important;border:1px solid #EAD9B8!important;border-radius:24px!important;padding:16px 14px 14px!important;margin-bottom:12px!important}

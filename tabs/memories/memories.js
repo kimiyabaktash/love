@@ -104,7 +104,7 @@ function Screen(props) {
       children: [Dom.element("div", {
         className: "album-arch-copy",
         children: Dom.element("h3", {
-          children: [tr('بخش خاطرات 📖', 'Memories 📖'), (activeAlbum === null || activeAlbum === void 0 ? void 0 : activeAlbum.kind) === 'seasonal' ? ' · ' + (language === 'fa' ? (_ALBUM_SEASONS$find = ALBUM_SEASONS.find(x => x.id === activeSeason)) === null || _ALBUM_SEASONS$find === void 0 ? void 0 : _ALBUM_SEASONS$find.fa : (_ALBUM_SEASONS$find2 = ALBUM_SEASONS.find(x => x.id === activeSeason)) === null || _ALBUM_SEASONS$find2 === void 0 ? void 0 : _ALBUM_SEASONS$find2.en) : '']
+          children: [tr('خاطرات ما', 'Our Memories'), (activeAlbum === null || activeAlbum === void 0 ? void 0 : activeAlbum.kind) === 'seasonal' ? ' · ' + (language === 'fa' ? (_ALBUM_SEASONS$find = ALBUM_SEASONS.find(x => x.id === activeSeason)) === null || _ALBUM_SEASONS$find === void 0 ? void 0 : _ALBUM_SEASONS$find.fa : (_ALBUM_SEASONS$find2 = ALBUM_SEASONS.find(x => x.id === activeSeason)) === null || _ALBUM_SEASONS$find2 === void 0 ? void 0 : _ALBUM_SEASONS$find2.en) : '']
         })
       }), Dom.element("div", {
         className: 'album-header-banner ' + ((activeAlbum === null || activeAlbum === void 0 ? void 0 : activeAlbum.kind) === 'food' ? 'food-photo' : 'season-photo-' + activeSeason),
