@@ -62,3 +62,19 @@ test('envelope picker offers the 24 earlier models plus Kimia 15 new envelopes',
     assert.ok(bytes.length < 60_000, id + ' stays small')
   }
 })
+
+test('old envelope models are replaced by Kimiya new eight', () => {
+  const runtime = read('core/runtime.js')
+  assert.equal(runtime.includes('tabs/letters/paper0.js'), false)
+  assert.equal(runtime.includes('tabs/letters/paper1.js'), false)
+  assert.match(runtime, /"tabs\/letters\/paper3\.js"/)
+  const models = read('tabs/letters/envelope-models.js')
+  assert.match(models, /paper3.*paper2/)
+  assert.equal(models.includes("get('paper0')"), false)
+  const paper3 = read('tabs/letters/paper3.js')
+  const ids = [...paper3.matchAll(/id: '(model-\d+)'/g)].map(m => m[1])
+  assert.deepEqual(ids, ['model-40','model-41','model-42','model-43','model-44','model-45','model-46','model-47'])
+  const letters = read('tabs/letters/letters.js')
+  assert.equal(letters.includes("'model-11'"), false)
+  assert.match(letters, /future \? 'model-40' : author === 'Kimia' \? 'model-47' : 'model-46'/)
+})

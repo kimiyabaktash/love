@@ -936,7 +936,7 @@ function Screen(props) {
               voiceNoteUrl: undefined,
               envelopeStyle: 'blush',
               waxSeal: 'glass',
-              envelopeModel: 'model-11',
+              envelopeModel: 'model-40',
               sheetModel: undefined,
               writtenAt: undefined,
               unlockAt: undefined,
@@ -962,7 +962,7 @@ function Screen(props) {
                 const author = item.author === 'Ramin' ? 'Ramin' : 'Kimia';
                 const isOpen = openLetterId === item.id && !locked;
                 const chosenModel = envelopeModelById(item.envelopeModel);
-                const legacyModelId = locked ? 'model-11' : item.envelopeStyle === 'blush' ? 'model-02' : item.envelopeStyle === 'lavender' ? 'model-04' : author === 'Kimia' ? 'model-13' : 'model-14';
+                const legacyModelId = locked ? 'model-40' : item.envelopeStyle === 'blush' ? 'model-47' : item.envelopeStyle === 'lavender' ? 'model-42' : author === 'Kimia' ? 'model-47' : 'model-46';
                 const envelopeImg = (_ref3 = (_chosenModel$src = chosenModel === null || chosenModel === void 0 ? void 0 : chosenModel.src) !== null && _chosenModel$src !== void 0 ? _chosenModel$src : (_envelopeModelById = envelopeModelById(legacyModelId)) === null || _envelopeModelById === void 0 ? void 0 : _envelopeModelById.src) !== null && _ref3 !== void 0 ? _ref3 : locked ? ENVELOPE_FUTURE : author === 'Kimia' ? ENVELOPE_KIMIA : ENVELOPE_RAMIN;
                 const closedParts = letterClosedParts(item, language);
                 const preview = locked ? '🔒 ' + tr('زمان باز شدن:', 'Opens at:') + ' ' + letterUnlockLabel(item, language) : ((_item$body$split$find = item.body.split('\n').find(line => line.trim())) !== null && _item$body$split$find !== void 0 ? _item$body$split$find : '').slice(0, 90);
@@ -1423,7 +1423,7 @@ function Screen(props) {
                 const now = new Date().toISOString();
                 const future = letterComposeMode === 'future';
                 const author = letterAuthor === 'Ramin' ? 'Ramin' : 'Kimia';
-                const envelopeModel = letterEnvelopeModel === 'auto' ? future ? 'model-11' : author === 'Kimia' ? 'model-13' : 'model-14' : letterEnvelopeModel;
+                const envelopeModel = letterEnvelopeModel === 'auto' ? future ? 'model-40' : author === 'Kimia' ? 'model-47' : 'model-46' : letterEnvelopeModel;
                 const envelopeStyle = author === 'Kimia' ? 'blush' : 'lavender';
                 setData(old => {
                   var _old$letters2;
