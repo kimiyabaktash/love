@@ -139,7 +139,7 @@ function Screen(props) {
       })]
     }), Dom.element("button", {
       type: "button",
-      className: 'intro-video-toggle wall-action wall-film' + (introOpen ? ' open' : ''),
+      className: 'intro-video-toggle wall-hidden' + (introOpen ? ' open' : ''),
       "aria-expanded": introOpen,
       onClick: () => setIntroOpen(v => !v),
       children: [Dom.element("span", {className:"wall-icon",children: "🎬"}), Dom.element("span", {className:"wall-label",children: tr('فیلم‌ها', 'Videos')}),
@@ -174,7 +174,15 @@ Dom.element("form",{className:"intro-video-form",onSubmit:async e=>{e.preventDef
             Dom.element("button",{type:"button",className:"soft-button",onClick:()=>void props.removeIntroVideo(),children:tr('لغو فیلم‌های دیده‌نشده‌ی من','Cancel my unseen videos')}),
       props.videoNotice&&Dom.element("p",{className:"muted",role:"status",children:props.videoNotice})
     ]}), Dom.element("div", {
-      className: "album2-compact-row",
+      className: "wall-actions",
+      children: [
+        Dom.element("button", {type:"button",className:"wall-action wall-new",onClick:()=>setMemoryFormOpen(v=>!v),children:[Dom.element("span",{className:"wall-icon",children:"📷"}),Dom.element("span",{className:"wall-label",children:tr('خاطره تازه','New memory')})]}),
+        Dom.element("button", {type:"button",className:"wall-action wall-albums",onClick:()=>setAlbumsDrawerOpen(v=>!v),children:[Dom.element("span",{className:"wall-icon",children:"🖼️"}),Dom.element("span",{className:"wall-label",children:tr('آلبوم‌ها','Albums')})]}),
+        Dom.element("button", {type:"button",className:"wall-action wall-film",onClick:()=>setIntroOpen(v=>!v),children:[Dom.element("span",{className:"wall-icon",children:"🎬"}),Dom.element("span",{className:"wall-label",children:tr('فیلم‌ها','Videos')})]}),
+        Dom.element("button", {type:"button",className:"wall-action wall-cover",onClick:()=>{setAlbumsDrawerOpen(true);setCoverGalleryOpen(true)},children:[Dom.element("span",{className:"wall-icon",children:"🎨"}),Dom.element("span",{className:"wall-label",children:tr('جلد و ساخت','Cover & create')})]})
+      ]
+    }), Dom.element("div", {
+      className: "album2-compact-row wall-hidden-row",
       children: [Dom.element("button", {
         type: "button",
         className: 'album2-albums-toggle wall-action wall-albums' + (albumsDrawerOpen ? ' open' : ''),
