@@ -11,9 +11,36 @@ function latestLetter(data, now = new Date()) {
   return unlocked.slice().sort((a, b) =>
     String(b.createdAt || b.date || '').localeCompare(String(a.createdAt || a.date || '')))[0] || null;
 }
+// 1.1.0.108 — Kimiya: the home card shows the latest letter with its
+// own envelope (or its photo). Envelope art lives in the letters
+// chunk, so it loads lazily here only when a letter exists.
+let envelopeArtCache = {};
+function loadEnvelopeArt(modelId, done) {
+  if (!modelId) return;
+  if (envelopeArtCache[modelId]) { done(envelopeArtCache[modelId]); return; }
+  const files = ['tabs/letters/paper3.js', 'tabs/letters/paper2.js'];
+  Promise.all(files.map(name => new Promise(resolve => {
+    const el = document.createElement('script');
+    el.src = './' + name;
+    el.onload = resolve;
+    el.onerror = resolve;
+    document.head.append(el);
+  }))).then(() => {
+    try {
+      const items = [...get('paper3').items, ...get('paper2').items];
+      for (const item of items) envelopeArtCache[item.id] = item.src;
+      if (envelopeArtCache[modelId]) done(envelopeArtCache[modelId]);
+    } catch {}
+  });
+}
 function HomeLetterCard(props) {
   const { data, tr, language, setSection, relativeActivityTime } = props;
   const letter = latestLetter(data);
+  const [envelopeArt, setEnvelopeArt] = ViewState.state('');
+  ViewState.watch(() => {
+    if (letter && !letter.photo) loadEnvelopeArt(letter.envelopeModel, setEnvelopeArt);
+  }, [letter && letter.id, letter && letter.envelopeModel]);
+  const artSrc = (letter && letter.photo) || envelopeArt || HOME_ENVELOPE_ART;
   const nameOf = owner => owner === 'Kimia'
     ? (globalThis.Couple?.woman ?? tr('زن', 'Woman'))
     : (globalThis.Couple?.man ?? tr('مرد', 'Man'));
@@ -46,7 +73,7 @@ function HomeLetterCard(props) {
           ]
         }),
         Dom.element("img", {
-          className: "home-letter-art", src: HOME_ENVELOPE_ART, alt: "",
+          className: "home-letter-art", src: artSrc, alt: "",
           "aria-hidden": "true", loading: "lazy", decoding: "async", draggable: false
         })
       ]
