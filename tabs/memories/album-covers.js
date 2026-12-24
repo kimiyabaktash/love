@@ -5,9 +5,10 @@ exports.albumCoverOf = exports.DEFAULT_ALBUM_COVER = exports.ALBUM_COVERS = void
 exports.loadAlbumCover = loadAlbumCover;
 exports.loadAlbumCoverFront = loadAlbumCoverFront;
 // Kimiya's album sets: 8 full scenes + 8 oval watercolor frames, plus
-// her 12 three-part sets (1.1.0.82) whose front cover, photo frame and
-// back/ending are three separate panels of one design. One set choice
-// sets the front cover, the back/ending and the photo frame together.
+// her 12 three-part sets (1.1.0.82) whose oval panel, photo frame and
+// full-scene panel are three separate panels of one design. Since
+// 1.1.0.129 the full scene is the cover and the oval panel the ending
+// (Kimiya's swap); one set choice sets cover, ending and frame together.
 const ALBUM_COVERS = exports.ALBUM_COVERS = [{
   id: 'scene-aurora',
   fa: 'شفق قطبی',
@@ -148,10 +149,12 @@ function loadCoverArt(key) {
     }
   })();
 }
-// Gallery tiles only need the front panel; frame/back load when the
-// set is actually chosen, so opening Memories stays light.
+// Gallery tiles show the cover: for three-part sets that is the
+// full-scene back panel since 1.1.0.129 (Kimiya swapped cover and
+// ending); frame/front load when the set is actually chosen, so
+// opening Memories stays light.
 function loadAlbumCoverFront(id) {
-  if (/^set-/.test(id)) loadCoverArt(`${id}-front`);
+  if (/^set-/.test(id)) loadCoverArt(`${id}-back`);
   else if (/^(?:scene|oval)-/.test(id)) loadCoverArt(id);
 }
 function loadAlbumCover(id) {

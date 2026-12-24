@@ -145,29 +145,32 @@ html body .app-shell .memory-library .cover-oval-sea-boat{background-image:var(-
 html body .app-shell .memory-library .cover-oval-cottage{background-image:var(--cover-oval-cottage,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
 html body .app-shell .memory-library .cover-oval-vase-lantern{background-image:var(--cover-oval-vase-lantern,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
 
-/* 1.1.0.82 — Kimiya's 12 three-part album sets: front panel is the
-   gallery/cover art, back panel is the ending art. */
-html body .app-shell .memory-library .cover-set-pomegranate{background-image:var(--cover-set-pomegranate-front,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
-html body .app-shell .memory-library .album-book-end-art.cover-set-pomegranate{background-image:var(--cover-set-pomegranate-back,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
-html body .app-shell .memory-library .cover-set-blossom{background-image:var(--cover-set-blossom-front,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
-html body .app-shell .memory-library .album-book-end-art.cover-set-blossom{background-image:var(--cover-set-blossom-back,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
-html body .app-shell .memory-library .cover-set-mountain-road{background-image:var(--cover-set-mountain-road-front,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
-html body .app-shell .memory-library .album-book-end-art.cover-set-mountain-road{background-image:var(--cover-set-mountain-road-back,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
-html body .app-shell .memory-library .cover-set-birds-roses{background-image:var(--cover-set-birds-roses-front,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
-html body .app-shell .memory-library .album-book-end-art.cover-set-birds-roses{background-image:var(--cover-set-birds-roses-back,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
-html body .app-shell .memory-library .cover-set-qanun-rose{background-image:var(--cover-set-qanun-rose-front,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
-html body .app-shell .memory-library .album-book-end-art.cover-set-qanun-rose{background-image:var(--cover-set-qanun-rose-back,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
-html body .app-shell .memory-library .cover-set-tea-window{background-image:var(--cover-set-tea-window-front,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
-html body .app-shell .memory-library .album-book-end-art.cover-set-tea-window{background-image:var(--cover-set-tea-window-back,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
-html body .app-shell .memory-library .cover-set-persian-garden{background-image:var(--cover-set-persian-garden-front,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
-html body .app-shell .memory-library .album-book-end-art.cover-set-persian-garden{background-image:var(--cover-set-persian-garden-back,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
-html body .app-shell .memory-library .cover-set-santur-rose{background-image:var(--cover-set-santur-rose-front,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
-html body .app-shell .memory-library .album-book-end-art.cover-set-santur-rose{background-image:var(--cover-set-santur-rose-back,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
-html body .app-shell .memory-library .cover-set-tombak-rose{background-image:var(--cover-set-tombak-rose-front,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
-html body .app-shell .memory-library .album-book-end-art.cover-set-tombak-rose{background-image:var(--cover-set-tombak-rose-back,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
-html body .app-shell .memory-library .cover-set-winter-village{background-image:var(--cover-set-winter-village-front,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
-html body .app-shell .memory-library .album-book-end-art.cover-set-winter-village{background-image:var(--cover-set-winter-village-back,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
-html body .app-shell .memory-library .cover-set-garden-pond{background-image:var(--cover-set-garden-pond-front,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
-html body .app-shell .memory-library .album-book-end-art.cover-set-garden-pond{background-image:var(--cover-set-garden-pond-back,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
-html body .app-shell .memory-library .cover-set-love-letters{background-image:var(--cover-set-love-letters-front,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
-html body .app-shell .memory-library .album-book-end-art.cover-set-love-letters{background-image:var(--cover-set-love-letters-back,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
+/* 1.1.0.82 — Kimiya's 12 three-part album sets. 1.1.0.129 — Kimiya:
+   cover and ending were the wrong way round («جلد صحنه کامل و پایان
+   قاب بیضی بشه»): the full-scene back panel is now the cover and
+   gallery art, the oval front panel is the ending art. The middle
+   frame panel around inner photos is unchanged. */
+html body .app-shell .memory-library .cover-set-pomegranate{background-image:var(--cover-set-pomegranate-back,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
+html body .app-shell .memory-library .album-book-end-art.cover-set-pomegranate{background-image:var(--cover-set-pomegranate-front,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
+html body .app-shell .memory-library .cover-set-blossom{background-image:var(--cover-set-blossom-back,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
+html body .app-shell .memory-library .album-book-end-art.cover-set-blossom{background-image:var(--cover-set-blossom-front,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
+html body .app-shell .memory-library .cover-set-mountain-road{background-image:var(--cover-set-mountain-road-back,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
+html body .app-shell .memory-library .album-book-end-art.cover-set-mountain-road{background-image:var(--cover-set-mountain-road-front,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
+html body .app-shell .memory-library .cover-set-birds-roses{background-image:var(--cover-set-birds-roses-back,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
+html body .app-shell .memory-library .album-book-end-art.cover-set-birds-roses{background-image:var(--cover-set-birds-roses-front,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
+html body .app-shell .memory-library .cover-set-qanun-rose{background-image:var(--cover-set-qanun-rose-back,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
+html body .app-shell .memory-library .album-book-end-art.cover-set-qanun-rose{background-image:var(--cover-set-qanun-rose-front,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
+html body .app-shell .memory-library .cover-set-tea-window{background-image:var(--cover-set-tea-window-back,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
+html body .app-shell .memory-library .album-book-end-art.cover-set-tea-window{background-image:var(--cover-set-tea-window-front,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
+html body .app-shell .memory-library .cover-set-persian-garden{background-image:var(--cover-set-persian-garden-back,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
+html body .app-shell .memory-library .album-book-end-art.cover-set-persian-garden{background-image:var(--cover-set-persian-garden-front,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
+html body .app-shell .memory-library .cover-set-santur-rose{background-image:var(--cover-set-santur-rose-back,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
+html body .app-shell .memory-library .album-book-end-art.cover-set-santur-rose{background-image:var(--cover-set-santur-rose-front,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
+html body .app-shell .memory-library .cover-set-tombak-rose{background-image:var(--cover-set-tombak-rose-back,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
+html body .app-shell .memory-library .album-book-end-art.cover-set-tombak-rose{background-image:var(--cover-set-tombak-rose-front,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
+html body .app-shell .memory-library .cover-set-winter-village{background-image:var(--cover-set-winter-village-back,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
+html body .app-shell .memory-library .album-book-end-art.cover-set-winter-village{background-image:var(--cover-set-winter-village-front,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
+html body .app-shell .memory-library .cover-set-garden-pond{background-image:var(--cover-set-garden-pond-back,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
+html body .app-shell .memory-library .album-book-end-art.cover-set-garden-pond{background-image:var(--cover-set-garden-pond-front,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
+html body .app-shell .memory-library .cover-set-love-letters{background-image:var(--cover-set-love-letters-back,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
+html body .app-shell .memory-library .album-book-end-art.cover-set-love-letters{background-image:var(--cover-set-love-letters-front,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}

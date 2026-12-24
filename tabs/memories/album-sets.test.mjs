@@ -55,12 +55,13 @@ test('front cover, ending and photo frame all follow the chosen set', () => {
     assert.ok(css.includes(`.cover-scene-${theme} .album2-photo,html body .app-shell .memory-library .album-book.cover-oval-${theme} .album2-photo{background-image:var(--cover-scene-${theme}-frame`), theme + ' frame')
   assert.match(css, /\.set-frame-scene \.album2-photo>button,html body \.app-shell \.memory-library \.album-book\.set-frame-oval \.album2-photo>button\{position:absolute!important;inset:19% 13\.5% 19\.5% 13\.5%!important/)
   assert.match(css, /\.set-frame-scene \.album2-photo\{/)
-  // three-part sets: front panel on the cover, back panel on the ending,
-  // middle panel as the photo frame with the photo in its empty centre
+  // three-part sets (129 swap): full-scene back panel on the cover,
+  // oval front panel on the ending, middle panel as the photo frame
+  // with the photo in its empty centre
   const headerCss = read('tabs/memories/album-header-photo.css')
   for (const c of covers.ALBUM_COVERS.filter(c => c.id.startsWith('set-'))) {
-    assert.ok(headerCss.includes(`.cover-${c.id}{background-image:var(--cover-${c.id}-front`), c.id + ' front')
-    assert.ok(headerCss.includes(`.album-book-end-art.cover-${c.id}{background-image:var(--cover-${c.id}-back`), c.id + ' back')
+    assert.ok(headerCss.includes(`.cover-${c.id}{background-image:var(--cover-${c.id}-back`), c.id + ' cover scene')
+    assert.ok(headerCss.includes(`.album-book-end-art.cover-${c.id}{background-image:var(--cover-${c.id}-front`), c.id + ' ending oval')
     assert.ok(css.includes(`.set-frame-art.cover-${c.id} .album2-photo{background-image:var(--cover-${c.id}-frame`), c.id + ' frame')
   }
   assert.match(css, /\.set-frame-art \.album2-photo>button\{position:absolute!important;inset:20\.5% 16\.5% 21\.5% 16\.5%!important/)
@@ -168,8 +169,33 @@ test('cover and ending are one full-width picture, no second layer behind', () =
   // the single art panel takes the full page width at 4/5 for every
   // set kind, three-part panels included (no narrow centred panel)
   assert.match(css, /\.album-book \.album-book-cover-art\[class\*="cover-"\],html body \.app-shell \.memory-library \.album-book \.album-book-end-art\[class\*="cover-"\]\{width:100%!important;height:auto!important;aspect-ratio:4\/5!important;background-size:cover!important;background-position:center!important/)
-  // album name readable dark on the pale three-part front panels
-  assert.match(css, /\.album-book\[class\*="cover-set-"\] \.album-book-cover-copy h4\{color:#7A1440!important/)
+  // album name readable dark on the cover (soft pill since 129 swap)
+  assert.match(css, /\.album-book\[class\*="cover-set-"\] \.album-book-cover-copy h4\{display:inline-block!important;color:#7A1440!important/)
   // photo page keeps its single sheet background (127 width-fit art)
   assert.match(css, /album2-card\.album-page:not\(\.album-book-cover\):not\(\.album-book-end\)\{[^}]*background-size:100% auto!important/)
+})
+
+test('three-part sets: cover is the full scene, ending is the oval panel', () => {
+  const css = read('tabs/memories/album-header-photo.css')
+  const compact = read('tabs/memories/album-compact-layout.css')
+  const covers = read('tabs/memories/album-covers.js')
+  const screen = read('tabs/memories/memories.js')
+  assert.match(css, /1\.1\.0\.129/)
+  const sets = ['pomegranate', 'blossom', 'mountain-road', 'birds-roses', 'qanun-rose', 'tea-window', 'persian-garden', 'santur-rose', 'tombak-rose', 'winter-village', 'garden-pond', 'love-letters']
+  for (const set of sets) {
+    // cover + gallery tile = full-scene back panel
+    assert.ok(css.includes(`.cover-set-${set}{background-image:var(--cover-set-${set}-back,`), set + ' cover is scene')
+    // ending = oval front panel
+    assert.ok(css.includes(`.album-book-end-art.cover-set-${set}{background-image:var(--cover-set-${set}-front,`), set + ' ending is oval')
+  }
+  // gallery preloads the scene panel it now shows
+  assert.match(covers, /loadAlbumCoverFront[\s\S]*?loadCoverArt\(`\$\{id\}-back`\)/)
+  // album name readable on the scene cover, only the album's own name
+  assert.match(compact, /1\.1\.0\.129/)
+  assert.match(compact, /\.album-book\[class\*="cover-set-"\] \.album-book-cover-copy h4\{display:inline-block!important;color:#7A1440!important;background:rgba\(255,250,246,\.88\)!important/)
+  assert.match(screen, /className: "album-book-cover-copy",\s*children: Dom\.element\("h4", \{\s*children: albumBookTitle/)
+  // ending keeps only the back-to-cover pill, no extra text/heart
+  assert.match(screen, /tr\('برگشت به جلد', 'Back to the cover'\)/)
+  // one full-width picture, no second layer (128) still holds
+  assert.match(compact, /\.album-book\[class\*="cover-"\] \.album2-card\.album-page\.album-book-cover,html body \.app-shell \.memory-library \.album-book\[class\*="cover-"\] \.album2-card\.album-page\.album-book-end\{background-image:none!important/)
 })

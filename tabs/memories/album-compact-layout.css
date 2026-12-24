@@ -487,4 +487,10 @@ html body .app-shell .memory-library .album-book[class*="cover-"] .album2-card.a
 html body .app-shell .memory-library .album-book .album-book-cover-art[class*="cover-"],html body .app-shell .memory-library .album-book .album-book-end-art[class*="cover-"]{width:100%!important;height:auto!important;aspect-ratio:4/5!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;margin-inline:auto!important}
 /* The album name sits on the pale lower part of the three-part front
    panels, so it reads dark there; scene/oval covers keep light text. */
-html body .app-shell .memory-library .album-book[class*="cover-set-"] .album-book-cover-copy h4{color:#7A1440!important;text-shadow:0 1px 10px rgba(255,250,246,.95),0 0 22px rgba(255,250,246,.85)!important}
+/* 1.1.0.129 — cover and ending swapped for the three-part sets
+   (Kimiya: «جلد صحنه کامل و پایان قاب بیضی بشه»): the cover is now
+   the full scene, so the album name gets a soft cream pill on the
+   picture to stay readable on any scene; the ending is the oval
+   panel and its «برگشت به جلد» pill already reads on the pale part.
+   Only the album's own name is written, never «خاطرات ما». */
+html body .app-shell .memory-library .album-book[class*="cover-set-"] .album-book-cover-copy h4{display:inline-block!important;color:#7A1440!important;background:rgba(255,250,246,.88)!important;border:1px solid rgba(233,184,114,.8)!important;border-radius:999px!important;padding:4px 22px!important;text-shadow:none!important;box-shadow:0 6px 16px rgba(90,50,80,.2)!important}
