@@ -128,3 +128,33 @@ test('album photo page: one date in a readable caption card, even thumbs, tidy n
   assert.match(css, /\.album-book-nav\{[^}]*flex-wrap:nowrap!important/)
   assert.match(css, /\.album-book-nav button\{[^}]*white-space:nowrap!important;min-height:44px!important/)
 })
+
+test('album page background is width-fit sharp, menu/count never overlap', () => {
+  const screen = read('tabs/memories/memories.js')
+  const css = read('tabs/memories/album-compact-layout.css')
+  assert.match(css, /1\.1\.0\.127/)
+  // scene/oval page art is width-fit top/bottom anchored, not cover-stretched
+  assert.match(css, /cover-scene-.*album2-card\.album-page:not\(\.album-book-cover\):not\(\.album-book-end\)\{[^}]*background-size:100% auto!important;background-position:center top!important/)
+  assert.match(css, /album2-card\.album-page:not\(\.album-book-cover\):not\(\.album-book-end\)::before\{[^}]*background-size:100% auto!important;background-position:center bottom!important/)
+  assert.match(css, /mask-image:linear-gradient\(to top,#000 42%,transparent 72%\)!important/)
+  for (const theme of ['aurora', 'isfahan-bridge', 'haft-seen', 'book-candle', 'birthday', 'sea-boat', 'cottage', 'vase-lantern'])
+    assert.ok(css.includes(`--album-page-art:var(--cover-scene-${theme})`), theme + ' page art')
+  // caption menu at the physical top-left; no logical side cancelling it
+  const actions = css.match(/\.album2-actions\{position:absolute!important;top:8px!important;left:10px!important;right:auto!important\}/g)
+  assert.ok(actions && actions.length >= 1)
+  assert.equal(css.includes('left:10px!important;inset-inline-end:auto'), false)
+  // title keeps clear of the menu, heart stays on the title line
+  assert.match(css, /\.album2-copy h4\{font-size:1\.08rem!important;[^}]*padding-left:46px!important/)
+  // page counter on its own row, large clear arrows
+  assert.match(css, /\.album-book-nav>span\{order:-1!important;flex:1 1 100%!important\}/)
+  assert.match(css, /\.album-nav-arrow\{font-size:1\.35em!important/)
+  assert.match(screen, /className: "album-nav-arrow"/)
+  // album cards: name, readable count chip and menu in separate places
+  assert.match(screen, /toFaDigits\(data\.memories\.length\) \+ ' ' \+ tr\('خاطره'/)
+  assert.match(screen, /toFaDigits\(albumCountOf\(album\)\) \+ ' ' \+ tr\('خاطره'/)
+  assert.match(css, /\.album-chip-wrap>button\{[^}]*flex-direction:column!important;[^}]*padding:12px 14px 12px 48px!important;color:#4A2340!important/)
+  assert.match(css, /\.album-chip-wrap>button\.active\{color:#4A2340!important\}/)
+  assert.match(css, /\.album-chip-wrap>button b\{[^}]*border-radius:999px!important/)
+  assert.match(css, /\.album-chip-menu\{position:absolute!important;top:10px!important;left:10px!important;right:auto!important;transform:none!important/)
+  assert.match(css, /\.album2-create>summary\{[^}]*min-height:104px!important/)
+})

@@ -416,7 +416,7 @@ html body .app-shell .memory-library .album-book .album2-copy{position:relative!
 html body .app-shell .memory-library .album-book .album2-copy h4{color:#4A2340!important;text-shadow:none!important;padding-inline:42px!important;margin:2px 0 4px!important}
 html body .app-shell .memory-library .album-book .album2-copy p{color:#5B3550!important;text-shadow:none!important;overflow-wrap:anywhere!important;word-break:break-word!important;margin:2px 0!important}
 html body .app-shell .memory-library .album-book .album2-copy a{color:#8A2D6E!important;text-shadow:none!important;text-decoration:underline!important;overflow-wrap:anywhere!important;word-break:break-all!important}
-html body .app-shell .memory-library .album-book .album2-actions{position:absolute!important;top:8px!important;left:10px!important;inset-inline-end:auto!important;z-index:2!important}
+html body .app-shell .memory-library .album-book .album2-actions{position:absolute!important;top:8px!important;left:10px!important;right:auto!important;z-index:2!important}
 html body .app-shell .memory-library .album-book .album2-foot{position:static!important;display:flex!important;justify-content:center!important;margin-top:8px!important}
 html body .app-shell .memory-library .album-book .album2-foot time{color:#8A6A7E!important;text-shadow:none!important;font-size:.85rem!important;font-weight:700!important}
 html:root:root body .app-shell .memory-library .album-book .album2-thumbs{display:flex!important;justify-content:center!important;gap:8px!important;margin-top:12px!important;overflow-x:auto!important;padding:2px 2px 6px!important}
@@ -426,3 +426,50 @@ html:root:root body .app-shell .memory-library .album-book .album2-thumbs img{wi
 html body .app-shell .memory-library .album-book-nav{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between!important;gap:8px!important}
 html body .app-shell .memory-library .album-book-nav button{flex:0 0 auto!important;white-space:nowrap!important;min-height:44px!important;padding:10px 16px!important;font-size:.95rem!important;line-height:1.4!important}
 html body .app-shell .memory-library .album-book-nav>span{flex:1 1 auto!important;text-align:center!important;white-space:nowrap!important;font-weight:800!important}
+
+/* 1.1.0.127 — sharp page background + no overlaps (Kimiya screenshots).
+   Scene/oval art files are 720x847 cut from ~330px-wide source panels;
+   background-size:cover on the tall page stretched them to ~1450 device
+   px (about 2x) and they looked blurry. Width-fit top/bottom anchoring
+   like the letter sheets renders them at ~985 device px (about 1.4x),
+   much sharper, with the join hidden behind photo and caption card.
+   Tall three-part set backs keep cover (already width-bound). */
+html body .app-shell .memory-library .album-book[class*="cover-scene-"] .album2-card.album-page:not(.album-book-cover):not(.album-book-end),html body .app-shell .memory-library .album-book[class*="cover-oval-"] .album2-card.album-page:not(.album-book-cover):not(.album-book-end){position:relative!important;overflow:hidden!important;background-size:100% auto!important;background-position:center top!important;background-repeat:no-repeat!important;background-color:#FFF6EC!important}
+html body .app-shell .memory-library .album-book[class*="cover-scene-"] .album2-card.album-page:not(.album-book-cover):not(.album-book-end)::before,html body .app-shell .memory-library .album-book[class*="cover-oval-"] .album2-card.album-page:not(.album-book-cover):not(.album-book-end)::before{content:""!important;position:absolute!important;inset:0!important;background-image:var(--album-page-art)!important;background-size:100% auto!important;background-position:center bottom!important;background-repeat:no-repeat!important;-webkit-mask-image:linear-gradient(to top,#000 42%,transparent 72%)!important;mask-image:linear-gradient(to top,#000 42%,transparent 72%)!important;pointer-events:none!important}
+html body .app-shell .memory-library .album-book .album2-card.album-page:not(.album-book-cover):not(.album-book-end)>*{position:relative!important;z-index:1!important}
+html body .app-shell .memory-library .album-book.cover-scene-aurora .album2-card.album-page,html body .app-shell .memory-library .album-book.cover-oval-aurora .album2-card.album-page{--album-page-art:var(--cover-scene-aurora)}
+html body .app-shell .memory-library .album-book.cover-scene-isfahan-bridge .album2-card.album-page,html body .app-shell .memory-library .album-book.cover-oval-isfahan-bridge .album2-card.album-page{--album-page-art:var(--cover-scene-isfahan-bridge)}
+html body .app-shell .memory-library .album-book.cover-scene-haft-seen .album2-card.album-page,html body .app-shell .memory-library .album-book.cover-oval-haft-seen .album2-card.album-page{--album-page-art:var(--cover-scene-haft-seen)}
+html body .app-shell .memory-library .album-book.cover-scene-book-candle .album2-card.album-page,html body .app-shell .memory-library .album-book.cover-oval-book-candle .album2-card.album-page{--album-page-art:var(--cover-scene-book-candle)}
+html body .app-shell .memory-library .album-book.cover-scene-birthday .album2-card.album-page,html body .app-shell .memory-library .album-book.cover-oval-birthday .album2-card.album-page{--album-page-art:var(--cover-scene-birthday)}
+html body .app-shell .memory-library .album-book.cover-scene-sea-boat .album2-card.album-page,html body .app-shell .memory-library .album-book.cover-oval-sea-boat .album2-card.album-page{--album-page-art:var(--cover-scene-sea-boat)}
+html body .app-shell .memory-library .album-book.cover-scene-cottage .album2-card.album-page,html body .app-shell .memory-library .album-book.cover-oval-cottage .album2-card.album-page{--album-page-art:var(--cover-scene-cottage)}
+html body .app-shell .memory-library .album-book.cover-scene-vase-lantern .album2-card.album-page,html body .app-shell .memory-library .album-book.cover-oval-vase-lantern .album2-card.album-page{--album-page-art:var(--cover-scene-vase-lantern)}
+/* Caption card: the three-dot menu truly sits at the top-left corner.
+   (In RTL inset-inline-end is the left side, so the old
+   inset-inline-end:auto cancelled left:10px and the menu landed in
+   the middle of the title.) Physical sides only here. */
+html body .app-shell .memory-library .album-book .album2-copy{padding:10px 14px 8px!important}
+html body .app-shell .memory-library .album-book .album2-actions{position:absolute!important;top:8px!important;left:10px!important;right:auto!important}
+html body .app-shell .memory-library .album-book .album2-copy h4{font-size:1.08rem!important;line-height:1.6!important;padding-left:46px!important;padding-right:4px!important;margin:0 0 2px!important}
+html body .app-shell .memory-library .album-book .album2-copy p{margin:0!important;line-height:1.7!important}
+html body .app-shell .memory-library .album-book .album2-foot{margin-top:4px!important}
+/* Page navigation: counter on its own row above the buttons, so the
+   fixed home heart never covers it; clear large arrows. */
+html body .app-shell .memory-library .album-book-nav{flex-wrap:wrap!important;row-gap:6px!important}
+html body .app-shell .memory-library .album-book-nav>span{order:-1!important;flex:1 1 100%!important}
+html body .app-shell .memory-library .album-book-nav .album-nav-arrow{font-size:1.35em!important;font-weight:900!important;line-height:1!important;vertical-align:-2px!important}
+/* Album list cards: name, count chip and three-dot menu each in its
+   own place, dark readable text, equal heights. */
+html body .app-shell .memory-library .album-unified-list{align-items:stretch!important}
+html body .app-shell .memory-library .album-chip-wrap{display:flex!important;height:100%!important}
+html body .app-shell .memory-library .album-chip-wrap>button{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:5px!important;flex:1 1 auto!important;height:100%!important;min-height:78px!important;padding:12px 14px 12px 48px!important;color:#4A2340!important;text-align:right!important}
+html body .app-shell .memory-library .album-chip-wrap>button.active{color:#4A2340!important}
+html body .app-shell .memory-library .album-chip-wrap>button .album-chip-title{font-weight:800!important;color:#4A2340!important;max-width:100%!important}
+html body .app-shell .memory-library .album-chip-wrap>button b{margin:0!important;background:rgba(255,255,255,.78)!important;border:1px solid rgba(214,150,180,.55)!important;border-radius:999px!important;padding:1px 10px!important;font-size:.78rem!important;font-weight:800!important;color:#7A2D52!important;white-space:nowrap!important}
+html body .app-shell .memory-library .album-chip-menu{position:absolute!important;top:10px!important;left:10px!important;right:auto!important;transform:none!important;z-index:2!important}
+html body .app-shell .memory-library .album-chip-menu-button{width:32px!important;height:32px!important;min-height:32px!important;border-radius:50%!important;background:rgba(255,255,255,.92)!important;border:1.5px solid #F3C6D8!important;color:#BE185D!important}
+html body .app-shell .memory-library .album-chip-wrap:has(>button.active) .album-chip-menu-button{color:#BE185D!important}
+html body .app-shell .memory-library .album-unified-list .album2-create{display:flex!important}
+html body .app-shell .memory-library .album-unified-list .album2-create>summary{display:grid!important;place-items:center!important;width:100%!important;min-height:104px!important;box-sizing:border-box!important}
+html body .app-shell .memory-library .album-unified-list .album2-create[open]{display:block!important}

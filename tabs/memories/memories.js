@@ -225,8 +225,11 @@ Dom.element("form",{className:"intro-video-form",onSubmit:async e=>{e.preventDef
             type: "button",
             className: activeAlbumId === 'all' ? 'active' : '',
             onClick: () => selectAlbum(null),
-            children: [tr('همه', 'All'), " ", Dom.element("b", {
-              children: toFaDigits(data.memories.length)
+            children: [Dom.element("span", {
+              className: "album-chip-title",
+              children: tr('همه', 'All')
+            }), Dom.element("b", {
+              children: toFaDigits(data.memories.length) + ' ' + tr('خاطره', data.memories.length === 1 ? 'memory' : 'memories')
             })]
           })
         }), [...((_data$albums = data.albums) !== null && _data$albums !== void 0 ? _data$albums : [])].sort((a, b) => (a.kind === 'seasonal' ? 0 : a.kind === 'food' ? 1 : 2) - (b.kind === 'seasonal' ? 0 : b.kind === 'food' ? 1 : 2)).map(album => Dom.element("span", {
@@ -238,8 +241,8 @@ Dom.element("form",{className:"intro-video-form",onSubmit:async e=>{e.preventDef
             children: [Dom.element("span", {
               className: "album-chip-title",
               children: album.title
-            }), " ", Dom.element("b", {
-              children: toFaDigits(albumCountOf(album))
+            }), Dom.element("b", {
+              children: toFaDigits(albumCountOf(album)) + ' ' + tr('خاطره', albumCountOf(album) === 1 ? 'memory' : 'memories')
             })]
           }), Dom.element(OverflowMenu, {
             id: 'album-menu-' + album.id,
@@ -757,7 +760,7 @@ Dom.element("form",{className:"intro-video-form",onSubmit:async e=>{e.preventDef
           setAlbumFlip('prev');
           setAlbumPage(albumBookPage - 1);
         },
-        children: ["\u203A ", tr('صفحه قبل', 'Previous')]
+        children: [Dom.element("span", { className: "album-nav-arrow", children: "\u203A" }), " ", tr('صفحه قبل', 'Previous')]
       }), Dom.element("span", {
         children: albumBookPage === 0 ? tr('ست آلبوم', 'Album set') : albumBookPage === albumBookTotal - 1 ? tr('پایان آلبوم', 'End of album') : tr('صفحه', 'Page') + ' ' + toFaDigits(albumBookPage) + ' ' + tr('از', 'of') + ' ' + toFaDigits(visibleMemories.length)
       }), Dom.element("button", {
@@ -767,7 +770,7 @@ Dom.element("form",{className:"intro-video-form",onSubmit:async e=>{e.preventDef
           setAlbumFlip('next');
           setAlbumPage(albumBookPage + 1);
         },
-        children: [tr('ورق بعدی', 'Next page'), " \u2039"]
+        children: [tr('ورق بعدی', 'Next page'), " ", Dom.element("span", { className: "album-nav-arrow", children: "\u2039" })]
       })]
     }), visibleMemories.length === 0 && memorySearch && Dom.element("div", {
       className: "album2-empty",
