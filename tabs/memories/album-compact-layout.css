@@ -314,3 +314,29 @@ html body .app-shell .memory-library .album-book[class*="set-frame-"] .album2-ph
 html body .app-shell .memory-library .album-book .album2-copy h4,html body .app-shell .memory-library .album-book .album2-copy p,html body .app-shell .memory-library .album-book .album2-copy a,html body .app-shell .memory-library .album-book .album2-foot time{color:#FFF9F2!important;text-shadow:0 1px 6px rgba(30,16,60,.85),0 0 18px rgba(30,16,60,.55)!important}
 html body .app-shell .memory-library .album-book .album2-copy a{text-decoration:underline!important}
 html body .app-shell .memory-library .album-book-cover-copy h4,html body .app-shell .memory-library .album-book-end-copy h4,html body .app-shell .memory-library .album-book-cover-copy small,html body .app-shell .memory-library .album-book-cover-copy p,html body .app-shell .memory-library .album-book-end-copy p{color:#FFF9F2!important;text-shadow:0 1px 6px rgba(30,16,60,.85),0 0 18px rgba(30,16,60,.55)!important}
+
+/* 1.1.0.112 — photo-wall model chosen by Kimiya: «بخش خاطرات» header,
+   watercolor buttons matched to the season, album chips like photos
+   on a wall. */
+html body .app-shell .memory-library .album-season-arch{display:block!important;text-align:center!important;padding:14px 10px 4px!important;background:transparent!important}
+html body .app-shell .memory-library .album-arch-copy h3{font-size:1.6rem!important;color:#4A2340!important;margin:0!important}
+html body .app-shell .memory-library .intro-video-toggle{width:100%!important;border:none!important;border-radius:18px!important;padding:15px 18px!important;color:#fff!important;font-weight:800!important;background:linear-gradient(135deg,#3B2F6E,#7A4A9E 55%,#2E8FA8)!important;box-shadow:0 10px 22px rgba(80,60,140,.28)!important}
+html body .app-shell .memory-library .album2-compact-row{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important}
+html body .app-shell .memory-library .memory-form-toggle{border:none!important;border-radius:18px!important;padding:15px 12px!important;color:#fff!important;font-weight:800!important;background:linear-gradient(135deg,#7CC4E8,#5AA7D6)!important;box-shadow:0 10px 22px rgba(90,167,214,.3)!important}
+html body .app-shell .memory-library .album2-albums-toggle{border:none!important;border-radius:18px!important;padding:15px 12px!important;color:#7A2D52!important;font-weight:800!important;background:linear-gradient(135deg,#FBD3E3,#F6C9A8)!important;box-shadow:0 10px 22px rgba(242,139,180,.28)!important}
+html body .app-shell .memory-library.season-spring .memory-form-toggle{background:linear-gradient(135deg,#F9A8D4,#A7D8B8)!important}
+html body .app-shell .memory-library.season-summer .memory-form-toggle{background:linear-gradient(135deg,#7CC4E8,#7ED6C4)!important}
+html body .app-shell .memory-library.season-autumn .memory-form-toggle{background:linear-gradient(135deg,#F6C9A8,#E8956D)!important}
+html body .app-shell .memory-library.season-winter .memory-form-toggle{background:linear-gradient(135deg,#5B4A9E,#2E8FA8)!important}
+html body .app-shell .memory-library .album2-shelves{display:grid!important;grid-template-columns:1fr 1fr!important;gap:12px!important}
+html body .app-shell .memory-library .album-chip-wrap{background:#fff!important;border-radius:10px!important;padding:8px 8px 18px!important;box-shadow:0 8px 18px rgba(120,80,100,.16)!important;transform:rotate(-1deg)}
+html body .app-shell .memory-library .album-chip-wrap:nth-child(even){transform:rotate(1.2deg)}
+html body .app-shell .memory-library .album-chip-wrap>button{width:100%!important;border:none!important;background:linear-gradient(160deg,#FDF3F7,#EEF6FB)!important;border-radius:8px!important;padding:20px 10px!important;font-weight:700!important;color:#4A2340!important}
+html body .app-shell .memory-library .album-chip-wrap>button.active{background:linear-gradient(160deg,#FBD3E3,#BFE3F2)!important}
+html body .app-shell .memory-library .album2-create summary{border-radius:18px!important;padding:14px!important;text-align:center!important;font-weight:800!important;color:#5B4A1F!important;background:linear-gradient(135deg,#FDE9C8,#FBD3E3)!important;border:1px dashed #E3B8CC!important;list-style:none!important}
+html body .app-shell .memory-library .album2-season{border:none!important;border-radius:999px!important;font-weight:700!important}
+html body .app-shell .memory-library .album2-season.s-spring{background:#FDEEF4!important}
+html body .app-shell .memory-library .album2-season.s-summer{background:#E8F6FB!important}
+html body .app-shell .memory-library .album2-season.s-autumn{background:#FDF0E2!important}
+html body .app-shell .memory-library .album2-season.s-winter{background:#ECE9FB!important}
+html body .app-shell .memory-library .album2-season.active{background:linear-gradient(135deg,#5B4A9E,#2E8FA8)!important;color:#fff!important}
