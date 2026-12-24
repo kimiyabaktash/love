@@ -300,3 +300,11 @@ html body .app-shell .memory-library .album-book .album2-copy{padding:12px 14px 
 html body .app-shell .memory-library .album-book .album2-foot{position:static!important;margin-top:8px!important}
 html body .app-shell .memory-library .album-book .album2-actions{position:absolute!important;top:8px!important;inset-inline-end:10px!important}
 html body .app-shell .memory-library .album-book-cover-art,html body .app-shell .memory-library .album-book-end-art{aspect-ratio:auto!important;height:min(74dvh,720px)!important}
+
+/* 1.1.0.109 — one image only (Kimiya): the set art is the single
+   background; photo and writing sit directly on it, no layered
+   cards or frames. */
+html body .app-shell .memory-library .album-book .album2-copy{background:transparent!important;border:none!important;box-shadow:none!important}
+html body .app-shell .memory-library .album-book .album2-copy h4,html body .app-shell .memory-library .album-book .album2-copy p{color:#4A2340!important;text-shadow:0 1px 10px rgba(255,250,246,.9)!important}
+html body .app-shell .memory-library .album-book .album2-thumbs button{background:transparent!important;border:none!important;box-shadow:none!important;padding:0!important}
+html body .app-shell .memory-library .album-book[class*="set-frame-"] .album2-photo{box-shadow:none!important}
