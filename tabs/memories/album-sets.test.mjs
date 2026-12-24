@@ -158,3 +158,18 @@ test('album page background is width-fit sharp, menu/count never overlap', () =>
   assert.match(css, /\.album-chip-menu\{position:absolute!important;top:10px!important;left:10px!important;right:auto!important;transform:none!important/)
   assert.match(css, /\.album2-create>summary\{[^}]*min-height:104px!important/)
 })
+
+test('cover and ending are one full-width picture, no second layer behind', () => {
+  const css = read('tabs/memories/album-compact-layout.css')
+  assert.match(css, /1\.1\.0\.128/)
+  // the page card itself carries no background image on cover/ending,
+  // with a selector strong enough to beat the per-set page-art rules
+  assert.match(css, /\.album-book\[class\*="cover-"\] \.album2-card\.album-page\.album-book-cover,html body \.app-shell \.memory-library \.album-book\[class\*="cover-"\] \.album2-card\.album-page\.album-book-end\{background-image:none!important/)
+  // the single art panel takes the full page width at 4/5 for every
+  // set kind, three-part panels included (no narrow centred panel)
+  assert.match(css, /\.album-book \.album-book-cover-art\[class\*="cover-"\],html body \.app-shell \.memory-library \.album-book \.album-book-end-art\[class\*="cover-"\]\{width:100%!important;height:auto!important;aspect-ratio:4\/5!important;background-size:cover!important;background-position:center!important/)
+  // album name readable dark on the pale three-part front panels
+  assert.match(css, /\.album-book\[class\*="cover-set-"\] \.album-book-cover-copy h4\{color:#7A1440!important/)
+  // photo page keeps its single sheet background (127 width-fit art)
+  assert.match(css, /album2-card\.album-page:not\(\.album-book-cover\):not\(\.album-book-end\)\{[^}]*background-size:100% auto!important/)
+})

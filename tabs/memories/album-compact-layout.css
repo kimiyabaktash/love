@@ -473,3 +473,18 @@ html body .app-shell .memory-library .album-chip-wrap:has(>button.active) .album
 html body .app-shell .memory-library .album-unified-list .album2-create{display:flex!important}
 html body .app-shell .memory-library .album-unified-list .album2-create>summary{display:grid!important;place-items:center!important;width:100%!important;min-height:104px!important;box-sizing:border-box!important}
 html body .app-shell .memory-library .album-unified-list .album2-create[open]{display:block!important}
+
+/* 1.1.0.128 — one picture only on cover and ending, like the aurora
+   (Kimiya screenshots: «اینا چرا دو تصویریه مثل شفق نیست»). Two layers
+   were showing for the three-part sets: the page card itself carried
+   the set art as a wide blurry background (the per-set page rules
+   outranked the 1.1.0.113 no-background rule), and the tall narrow
+   front/back panel sat on top of it in the middle. Now the card has
+   no background image at all and the single art panel takes the full
+   page width at the same 4/5 proportion as the scene/oval sets; the
+   centre crop keeps the oval frame and the road scene whole. */
+html body .app-shell .memory-library .album-book[class*="cover-"] .album2-card.album-page.album-book-cover,html body .app-shell .memory-library .album-book[class*="cover-"] .album2-card.album-page.album-book-end{background-image:none!important;background-color:transparent!important}
+html body .app-shell .memory-library .album-book .album-book-cover-art[class*="cover-"],html body .app-shell .memory-library .album-book .album-book-end-art[class*="cover-"]{width:100%!important;height:auto!important;aspect-ratio:4/5!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;margin-inline:auto!important}
+/* The album name sits on the pale lower part of the three-part front
+   panels, so it reads dark there; scene/oval covers keep light text. */
+html body .app-shell .memory-library .album-book[class*="cover-set-"] .album-book-cover-copy h4{color:#7A1440!important;text-shadow:0 1px 10px rgba(255,250,246,.95),0 0 22px rgba(255,250,246,.85)!important}
