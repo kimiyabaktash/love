@@ -209,7 +209,7 @@ test('set label is only its number, owner sections collapse, settings categorise
 test('built-in Ramin sets merge in, blue gift-card only, red mood', () => {
   const stored = [sheet('r1', 'Ramin', 'mood', 'کت سبز', '2026-12-22T00:00:00Z')]
   const all = sheets.withBuiltinSheets(stored)
-  assert.equal(all.length, 5)
+  assert.equal(all.length, 7)
   assert.equal(stored.length, 1, 'stored records untouched')
   const blue = all.find(s => s.id === 'builtin-ramin-blue')
   const red = all.find(s => s.id === 'builtin-ramin-red')
@@ -218,7 +218,7 @@ test('built-in Ramin sets merge in, blue gift-card only, red mood', () => {
   assert.equal(red.kind, 'mood')
   assert.equal(sheets.sheetCells(red), 18)
   assert.equal(sheets.moodSheetsOf(all, 'Ramin').map(s => s.id).join(','),
-    'r1,builtin-ramin-red,builtin-ramin-yellow,builtin-ramin-blue-mood', 'blue gift set never enters the feelings station')
+    'r1,builtin-ramin-red,builtin-ramin-yellow,builtin-ramin-blue-mood,builtin-ramin-striped', 'romantic sets never enter the feelings station')
   const yellow = all.find(s => s.id === 'builtin-ramin-yellow')
   assert.equal(yellow.kind, 'mood', 'yellow set is a feelings outfit')
   assert.equal(sheets.sheetCells(yellow), 18)
@@ -227,10 +227,18 @@ test('built-in Ramin sets merge in, blue gift-card only, red mood', () => {
   assert.equal(blueMood.kind, 'mood')
   assert.equal(sheets.sheetCells(blueMood), 18)
   assert.equal(sheets.sheetDisplayName(all, blueMood, 'رامین', 'fa'), 'ست ۵')
+  const striped = all.find(s => s.id === 'builtin-ramin-striped')
+  assert.equal(striped.kind, 'mood')
+  assert.equal(sheets.sheetCells(striped), 18)
+  assert.equal(sheets.sheetDisplayName(all, striped, 'رامین', 'fa'), 'ست ۶')
+  const stripedRomantic = all.find(s => s.id === 'builtin-ramin-striped-romantic')
+  assert.equal(stripedRomantic.kind, 'romantic')
+  assert.equal(sheets.sheetCells(stripedRomantic), 16)
+  assert.equal(sheets.sheetDisplayName(all, stripedRomantic, 'رامین', 'fa'), 'ست ۷')
   assert.equal(sheets.sheetDisplayName(all, blue, 'رامین', 'fa'), 'ست ۲')
   assert.equal(sheets.sheetDisplayName(all, red, 'رامین', 'fa'), 'ست ۳')
-  assert.equal(sheets.withBuiltinSheets(all).length, 5, 'merge is idempotent')
-  assert.equal(sheets.withBuiltinSheets(undefined).length, 4)
+  assert.equal(sheets.withBuiltinSheets(all).length, 7, 'merge is idempotent')
+  assert.equal(sheets.withBuiltinSheets(undefined).length, 6)
 })
 
 test('sheet grids crop by their own cols and rows', () => {

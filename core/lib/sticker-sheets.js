@@ -180,6 +180,18 @@ const BUILTIN_STICKER_SHEETS = [
     id: 'builtin-ramin-blue-mood', owner: 'Ramin', kind: 'mood',
     name: 'آبی حس‌ها', art: 'ramin-blue-mood', cols: 6, rows: 3,
     builtin: true, createdAt: '2026-12-24T19:12:00.000Z'
+  },
+  // 1.1.0.136 — striped-polo sheets made from Ramin's photos, both
+  // approved by Kimiya («هر دو رو به اپ اضافه کن»).
+  {
+    id: 'builtin-ramin-striped', owner: 'Ramin', kind: 'mood',
+    name: 'راه‌راه حس‌ها', art: 'ramin-striped', cols: 6, rows: 3,
+    builtin: true, createdAt: '2026-12-24T19:24:00.000Z'
+  },
+  {
+    id: 'builtin-ramin-striped-romantic', owner: 'Ramin', kind: 'romantic',
+    name: 'راه‌راه عاشقانه', art: 'ramin-striped-romantic', cols: 4, rows: 4,
+    builtin: true, createdAt: '2026-12-24T19:25:00.000Z'
   }
 ];
 const withBuiltinSheets = sheets => {
