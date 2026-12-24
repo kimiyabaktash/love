@@ -20,6 +20,9 @@ function Screen(props) {
     activityKindLabel
   } = props;
   const [clock, setClock] = ViewState.state(Date.now());
+  // Kimia: only today and yesterday show; older notifications sit
+  // in a collapsible «قبل‌تر» menu, closed by default.
+  const [earlierOpen, setEarlierOpen] = ViewState.state(false);
   ViewState.watch(() => {
     const timer = window.setInterval(() => setClock(Date.now()), 1000);
     return () => window.clearInterval(timer);
@@ -100,11 +103,21 @@ function Screen(props) {
         return group === 'today' ? d === today : group === 'yesterday' ? d === localDateKey(y) : d < localDateKey(y);
       });
       if (!items.length) return null;
+      const earlier = group === 'earlier';
       return Dom.element("div", {
-        className: "activity-group",
-        children: [Dom.element("h4", {
-          children: group === 'today' ? tr('امروز', 'Today') : group === 'yesterday' ? tr('دیروز', 'Yesterday') : tr('قبل‌تر', 'Earlier')
-        }), Dom.element("div", {
+        className: "activity-group" + (earlier ? " activity-earlier" + (earlierOpen ? " is-open" : "") : ""),
+        children: [earlier ? Dom.element("button", {
+          type: "button",
+          className: "activity-earlier-toggle",
+          "aria-expanded": earlierOpen,
+          onClick: () => setEarlierOpen(!earlierOpen),
+          children: [
+            Dom.element("span", { children: tr('قبل‌تر', 'Earlier') + ' · ' + (language === 'fa' ? toFaDigits(items.length) : items.length) }),
+            Dom.element("span", { className: "activity-earlier-chevron", "aria-hidden": "true", children: earlierOpen ? '▾' : '▸' })
+          ]
+        }) : Dom.element("h4", {
+          children: group === 'today' ? tr('امروز', 'Today') : tr('دیروز', 'Yesterday')
+        }), (!earlier || earlierOpen) && Dom.element("div", {
           className: "activity-list",
           children: items.map(item => {
             const unread = isUnreadActivity(item);

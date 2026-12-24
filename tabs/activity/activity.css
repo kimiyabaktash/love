@@ -191,3 +191,9 @@ html body .app-shell .activity-close-btn{display:inline-flex!important;align-ite
 html body .app-shell .activity-page-head:has(.activity-unread-badge) .activity-close-btn{margin-inline-start:0!important}
 html body .app-shell .activity-close-btn:focus-visible{outline:3px solid #F59E0B!important;outline-offset:2px!important}
 :root[data-theme="dark"] body .app-shell .activity-close-btn{background:linear-gradient(135deg,#452536,#38202C)!important;border-color:#E64980!important;color:#FFD6E8!important;-webkit-text-fill-color:#FFD6E8!important}
+
+/* Older bell notifications: collapsible «قبل‌تر», closed by default
+   so only today and yesterday show (Kimia). */
+html body .app-shell .activity-earlier-toggle{display:flex!important;align-items:center!important;justify-content:space-between!important;width:100%!important;min-height:44px!important;padding:8px 14px!important;margin:10px 0 4px!important;border-radius:999px!important;border:1.5px solid #F3A8C6!important;background:linear-gradient(135deg,#FFFFFF,#FFF0F6)!important;color:#9D174D!important;-webkit-text-fill-color:#9D174D!important;font:inherit!important;font-size:14px!important;font-weight:900!important;cursor:pointer!important;box-shadow:0 4px 12px rgba(210,80,150,.14)!important}
+html body .app-shell .activity-earlier-toggle:focus-visible{outline:3px solid #F59E0B!important;outline-offset:2px!important}
+:root[data-theme="dark"] body .app-shell .activity-earlier-toggle{background:linear-gradient(135deg,#452536,#38202C)!important;border-color:#E64980!important;color:#FFD6E8!important;-webkit-text-fill-color:#FFD6E8!important}
