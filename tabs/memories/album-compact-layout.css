@@ -388,3 +388,10 @@ html body .app-shell .memory-library .wall-actions .wall-albums .wall-icon{backg
 html body .app-shell .memory-library .wall-actions .wall-film .wall-icon{color:#fff!important;background:linear-gradient(145deg,#3B2F6E,#2E8FA8)!important;box-shadow:0 8px 18px rgba(59,47,110,.35)!important}
 html body .app-shell .memory-library .wall-actions .wall-cover .wall-icon{background:linear-gradient(145deg,#CDEEDD,#BFE3F2)!important;box-shadow:0 8px 18px rgba(120,190,160,.3)!important}
 html body .app-shell .memory-library .wall-actions .wall-label{display:block!important}
+
+/* 1.1.0.119 — every icon opens its panel right under the action row
+   (Kimiya). */
+html body .app-shell .memory-library .intro-video-album,html body .app-shell .memory-library .album2-albums-panel,html body .app-shell .memory-library .memory-form,html body .app-shell .memory-library .album-edit-panel,html body .app-shell .memory-library .album-cover-gallery{order:3!important}
+html body .app-shell .memory-library .album2-seasons{order:4!important}
+html body .app-shell .memory-library .album2-grid{order:5!important}
+html body .app-shell .memory-library .album-book-nav{order:6!important}
