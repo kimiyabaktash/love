@@ -224,3 +224,15 @@ html body .app-shell .memory-library .album-book.layout-open .album2-card.album-
 html body .app-shell .memory-library .album-book[class*="set-frame-"] .album2-photo{padding:30px 24px!important;border-radius:24px!important}
 html body .app-shell .memory-library .album-book .album2-copy{margin-top:16px!important}
 html body .app-shell .memory-library .album-book-nav button{border-radius:999px!important}
+
+/* 1.1.0.101 — cover and ending are full pages like the inside
+   (Kimiya screenshots): same width, compact writing under them, no
+   double frame on the photo, square proportional photos. */
+html body .app-shell .memory-library .album-book-cover,html body .app-shell .memory-library .album-book-end{background:transparent!important;border:none!important;box-shadow:none!important;padding:4px 2px!important}
+html body .app-shell .memory-library .album-book-cover-art,html body .app-shell .memory-library .album-book-end-art{width:100%!important;aspect-ratio:4/5!important;height:auto!important;max-height:none!important;background-size:cover!important;background-position:center!important;border-radius:24px!important;border:none!important;box-shadow:0 14px 30px rgba(90,60,90,.22)!important}
+html body .app-shell .memory-library .album-book-cover-copy,html body .app-shell .memory-library .album-book-end-copy{padding:10px 8px 2px!important}
+html body .app-shell .memory-library .album-book-cover-copy h4,html body .app-shell .memory-library .album-book-end-copy h4{margin:2px 0!important;font-size:1.3rem!important}
+html body .app-shell .memory-library .album-book[class*="set-frame-"] .album2-photo img{aspect-ratio:1/1!important;object-fit:cover!important;border:none!important;box-shadow:none!important;border-radius:16px!important;max-height:none!important}
+html body .app-shell .memory-library .album-book .album2-copy{padding:12px 16px!important;margin-top:12px!important}
+html body .app-shell .memory-library .album-book .album2-copy h4{font-size:1.2rem!important}
+html body .app-shell .memory-library .album-book .album2-copy p{margin:2px 0!important;line-height:1.8!important}
