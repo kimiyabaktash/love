@@ -25,6 +25,21 @@ test('money action icons are Kimiya artwork', () => {
   assert.match(css, /--money-icon-deposit/)
 })
 
+test('account buttons show totals, bank card has no names row', () => {
+  const js = read('tabs/money/shared-budgets.js')
+  // Deposit/withdraw/tithe totals like saving, number + unit only;
+  // «قلک» stays only under saving.
+  for (const field of ['received', 'spent', 'tithePaid'])
+    assert.match(js, new RegExp('className: "sb-action-total",\\s*children: summaries\\.map\\(sm => money\\(sm\\.' + field + ', sm\\.currency\\)\\)'))
+  assert.match(js, /sb-action-total sb-saving-total"[\s\S]*?tr\('قلک', 'Piggy'\), ": ", summaries\.map\(sm => money\(sm\.saved/)
+  assert.equal((js.match(/sb-action-total/g) || []).length, 4)
+  // Names row removed from the bank card; title + balance stay.
+  assert.equal(js.includes('sb-bankcard-names'), false)
+  assert.equal(read('tabs/money/shared-budgets.css').includes('sb-bankcard-names'), false)
+  assert.match(js, /کارت مشترک ما/)
+  assert.match(js, /sb-bankcard-balance/)
+})
+
 test('cinema ticket replaces movie rating and notes', () => {
   const js = read('tabs/music/music.js')
   assert.match(js, /بلیت سینمای ما/)

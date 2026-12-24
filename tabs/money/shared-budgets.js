@@ -723,36 +723,31 @@ function SharedBudgets({
           }), Dom.element("strong", {
             children: money(sm.balance, sm.currency)
           })]
-        }, sm.currency)), Dom.element("div", {
-          className: "sb-bankcard-names",
-          children: [Dom.element("span", {
-            children: [Dom.element(HeartIcon, {
-              color: "#f9a8d4"
-            }), tr((globalThis.Couple?.woman??'زن'), (globalThis.Couple?.woman??'Woman'))]
-          }), Dom.element("span", {
-            children: [Dom.element(HeartIcon, {
-              color: "#7dd3fc"
-            }), tr((globalThis.Couple?.man??'مرد'), (globalThis.Couple?.man??'Man'))]
-          })]
-        })]
+        }, sm.currency))]
       }), Dom.element("div", {
         className: "sb-actions sb-actions-four",
         children: [Dom.element("button", {
           type: "button",
           className: "soft-button sb-deposit-button",
           onClick: () => startForm('fund-deposit'),
-          children: Dom.element("span", {
+          children: [Dom.element("span", {
             className: "sb-action-main",
             children: [Dom.element(MoneyIcon, { kind: 'deposit' }), tr('واریز', 'Deposit')]
-          })
+          }), Dom.element("small", {
+            className: "sb-action-total",
+            children: summaries.map(sm => money(sm.received, sm.currency)).join(' · ')
+          })]
         }), Dom.element("button", {
           type: "button",
           className: "soft-button sb-withdraw-button",
           onClick: () => startForm('fund-expense'),
-          children: Dom.element("span", {
+          children: [Dom.element("span", {
             className: "sb-action-main",
             children: [Dom.element(MoneyIcon, { kind: 'withdraw' }), tr('برداشت', 'Withdraw')]
-          })
+          }), Dom.element("small", {
+            className: "sb-action-total",
+            children: summaries.map(sm => money(sm.spent, sm.currency)).join(' · ')
+          })]
         }), Dom.element("button", {
           type: "button",
           className: "soft-button sb-saving-button",
@@ -761,7 +756,7 @@ function SharedBudgets({
             className: "sb-action-main",
             children: [Dom.element(MoneyIcon, { kind: 'saving' }), tr('پس‌انداز', 'Save')]
           }), Dom.element("small", {
-            className: "sb-saving-total",
+            className: "sb-action-total sb-saving-total",
             children: [tr('قلک', 'Piggy'), ": ", summaries.map(sm => money(sm.saved, sm.currency)).join(' · ')]
           })]
         }), Dom.element("button", {
@@ -774,10 +769,13 @@ function SharedBudgets({
               currency: (_tithes$0$currency = (_tithes$2 = tithes[0]) === null || _tithes$2 === void 0 ? void 0 : _tithes$2.currency) !== null && _tithes$0$currency !== void 0 ? _tithes$0$currency : 'تومان'
             });
           },
-          children: Dom.element("span", {
+          children: [Dom.element("span", {
             className: "sb-action-main",
             children: [Dom.element(MoneyIcon, { kind: 'tithe' }), tr('عشریه', 'Tithe')]
-          })
+          }), Dom.element("small", {
+            className: "sb-action-total",
+            children: summaries.map(sm => money(sm.tithePaid, sm.currency)).join(' · ')
+          })]
         })]
       }), openForm === 'fund-deposit' && Dom.element("div", {
         className: "sb-form",
