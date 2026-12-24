@@ -137,13 +137,13 @@ test('library subtabs render one panel once with full ticket rows', async () => 
   assert.equal(count('موسیقی مشترک ما'), 1)
   await expectOnly('فیلم', 'فیلم‌های ما',
     ['بلیت سینمای ما', 'با هم دیدیم', 'تاریخ دیدن', 'قلب‌های ما', 'دوباره ببینیمش؟'],
-    ['موسیقی مشترک ما', 'نشانک کتاب ما', 'نظر', 'امتیاز', 'حس فیلم'])
+    ['موسیقی مشترک ما', 'نشانک کتاب ما', 'نظر', 'امتیاز', 'حس فیلم', 'وضعیت', 'همه وضعیت‌ها', 'در حال تجربه'])
   await expectOnly('سریال', 'سریال‌های ما',
     ['بلیت سریال ما', 'با هم دیدیم', 'تاریخ دیدن', 'قلب‌های ما', 'دوباره ببینیمش؟'],
-    ['بلیت سینمای ما', 'نشانک کتاب ما', 'نظر', 'امتیاز', 'حس فیلم'])
+    ['بلیت سینمای ما', 'نشانک کتاب ما', 'نظر', 'امتیاز', 'حس فیلم', 'وضعیت', 'همه وضعیت‌ها', 'در حال تجربه'])
   await expectOnly('کتاب', 'کتاب‌های ما',
     ['نشانک کتاب ما', 'با هم خواندیم', 'تاریخ خواندن', 'قلب‌های ما', 'دوباره بخوانیمش؟'],
-    ['بلیت سینمای ما', 'بلیت سریال ما', 'با هم دیدیم', 'تاریخ دیدن', 'دوباره ببینیمش؟', 'نظر', 'امتیاز', 'حس فیلم'])
+    ['بلیت سینمای ما', 'بلیت سریال ما', 'با هم دیدیم', 'تاریخ دیدن', 'دوباره ببینیمش؟', 'نظر', 'امتیاز', 'حس فیلم', 'وضعیت', 'همه وضعیت‌ها', 'در حال تجربه'])
   await expectOnly('music', 'موسیقی مشترک ما', ['آهنگ نمونه'], ['فیلم‌های ما', 'بلیت سینمای ما'])
   await expectOnly('فیلم', 'فیلم‌های ما', ['بلیت سینمای ما', 'قلب‌های ما'], ['موسیقی مشترک ما'])
 
@@ -155,8 +155,17 @@ test('library subtabs render one panel once with full ticket rows', async () => 
   assert.equal(count('افزودن به دنیای مشترک'), 0, 'add form closed by default')
   const card = walk(host).find(e => e.localName === 'article' && (e.attrs.class || '').includes('taste-media-card'))
   assert.ok(card, 'media card exists')
-  for (const inside of ['فیلم نمونه', '⋮', 'ویرایش', 'حذف', 'وضعیت', 'بلیت سینمای ما', 'قلب‌های ما'])
+  for (const inside of ['فیلم نمونه', '⋮', 'ویرایش', 'حذف', 'بلیت سینمای ما', 'قلب‌های ما'])
     assert.ok(card.textContent.includes(inside), `inside card: ${inside}`)
+  // 1.1.0.130: the cream ticket is the whole card — title + ⋮ inside
+  // it, nothing outside it, no status row or status filter.
+  assert.equal(card.children.length, 1, 'card is only the cream ticket')
+  const ticketEl = card.children[0]
+  assert.ok((ticketEl.attrs.class || '').includes('cinema-ticket'), 'sole child is the ticket')
+  for (const inside of ['فیلم نمونه', '⋮', 'ویرایش', 'حذف'])
+    assert.ok(ticketEl.textContent.includes(inside), `inside cream ticket: ${inside}`)
+  assert.equal(count('وضعیت'), 0, 'no status anywhere')
+  assert.equal(count('همه وضعیت‌ها'), 0, 'no status filter')
   buttonWith('＋ فیلم تازه').click(); await tick()
   assert.equal(count('افزودن به دنیای مشترک'), 1, 'add form opens on tap')
   buttonWith('لغو').click(); await tick()
@@ -178,6 +187,10 @@ test('media card menu sits top-left and add form starts closed', () => {
   assert.match(model, /mediaFormOpen, setMediaFormOpen\] = ViewState\.state\(false\)/)
   assert.match(model, /startEditMedia/)
   const js = read('tabs/music/music.js')
+  assert.equal(js.includes('همه وضعیت‌ها'), false)
+  assert.equal(js.includes('در حال تجربه'), false)
+  assert.equal(js.includes('taste-status-label'), false)
+  assert.match(css, /\.taste-media-card\{[^}]*background:transparent!important/)
   assert.match(js, /taste-media-add-toggle/)
   assert.match(js, /mediaFormOpen && Dom\.element\("div", \{\s*className: "shared-form taste-media-form"/)
 })

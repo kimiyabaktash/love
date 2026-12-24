@@ -46,8 +46,6 @@ function Screen(props) {
     setMediaTitle,
     mediaNote,
     setMediaNote,
-    mediaFilter,
-    setMediaFilter,
     mediaFormOpen,
     mediaEditingId,
     startAddMedia,
@@ -450,29 +448,33 @@ function Screen(props) {
           children: tr('لغو', 'Cancel')
         })]
       }), Dom.element("div", {
-        className: "shared-filters",
-        children: Dom.element("select", {
-          value: mediaFilter,
-          onChange: e => setMediaFilter(e.target.value),
-          children: [Dom.element("option", {
-            value: "\u0647\u0645\u0647",
-            children: tr('همه وضعیت‌ها', 'All statuses')
-          }), Dom.element("option", {
-            value: "\u062F\u0631 \u0646\u0648\u0628\u062A",
-            children: tr('در نوبت', 'Up next')
-          }), Dom.element("option", {
-            value: "\u062F\u0631 \u062D\u0627\u0644 \u062A\u062C\u0631\u0628\u0647",
-            children: tr('در حال تجربه', 'In progress')
-          }), Dom.element("option", {
-            value: "\u062A\u0645\u0627\u0645\u200C\u0634\u062F\u0647",
-            children: tr('تمام‌شده', 'Finished')
-          })]
-        })
-      }), Dom.element("div", {
         className: "shared-list",
-        children: ((_data$sharedMedia = data.sharedMedia) !== null && _data$sharedMedia !== void 0 ? _data$sharedMedia : []).filter(x => x.kind === tasteTab && (mediaFilter === 'همه' || x.status === mediaFilter || mediaFilter === 'در حال تجربه' && x.status === 'در حال دیدن یا خواندن')).map(item => Dom.element("article", {
+        children: ((_data$sharedMedia = data.sharedMedia) !== null && _data$sharedMedia !== void 0 ? _data$sharedMedia : []).filter(x => x.kind === tasteTab).map(item => Dom.element("article", {
           className: "media-card taste-media-card",
           children: [Dom.element("div", {
+            className: "cinema-ticket",
+            children: (() => {
+              // 1.1.0.96 — Model 2 «بلیت سینمای ما» (Kimiya's choice,
+              // no feeling chips): stamp, watched date, our hearts,
+              // rewatch yes/no — replaces numeric rating + notes.
+              // 1.1.0.122 — same ticket for series («بلیت سریال ما») and
+              // books («نشانک کتاب ما», reading words, never cinema
+              // words). Data fields stay watchedAt/hearts/rewatch.
+              const patch = changes => setData(old => ({
+                ...old,
+                sharedMedia: (old.sharedMedia || []).map(x => x.id === item.id ? { ...x, ...changes } : x)
+              }));
+              const done = item.status === 'تمام‌شده';
+              const hearts = item.hearts != null ? item.hearts : Math.round(((item.kimiaRating || 0) + (item.raminRating || 0)) / 4);
+              const ticket = item.kind === 'کتاب'
+                ? { title: tr('نشانک کتاب ما', 'Our book bookmark'), stamp: tr('با هم خواندیم', 'We read it together'), date: tr('تاریخ خواندن', 'Date we read it'), again: tr('دوباره بخوانیمش؟', 'Read it again?') }
+                : item.kind === 'سریال'
+                  ? { title: tr('بلیت سریال ما', 'Our series ticket'), stamp: tr('با هم دیدیم', 'We watched it together'), date: tr('تاریخ دیدن', 'Date we watched it'), again: tr('دوباره ببینیمش؟', 'Watch it again?') }
+                  : { title: tr('بلیت سینمای ما', 'Our cinema ticket'), stamp: tr('با هم دیدیم', 'We watched it together'), date: tr('تاریخ دیدن', 'Date we watched it'), again: tr('دوباره ببینیمش؟', 'Watch it again?') };
+              // 1.1.0.130 — title + menu + note live inside the
+              // cream ticket itself; no status row/filter (Kimiya).
+              return [
+                Dom.element("div", {
             className: "taste-media-card-head",
             children: [Dom.element("b", {
               className: "taste-media-title",
@@ -506,52 +508,11 @@ function Screen(props) {
                 }), tr('حذف', 'Delete')]
               })]
             })]
-          }), item.note && Dom.element("p", {
-            className: "taste-shared-note",
-            children: item.note
-          }), Dom.element("label", {
-            className: "taste-status-label",
-            children: [tr('وضعیت', 'Status'), Dom.element("select", {
-              value: item.status === 'در حال دیدن یا خواندن' ? 'در حال تجربه' : item.status,
-              onChange: e => setData(old => {
-                var _old$sharedMedia3;
-                return {
-                  ...old,
-                  sharedMedia: ((_old$sharedMedia3 = old.sharedMedia) !== null && _old$sharedMedia3 !== void 0 ? _old$sharedMedia3 : []).map(x => x.id === item.id ? {
-                    ...x,
-                    status: e.target.value
-                  } : x)
-                };
-              }),
-              children: [Dom.element("option", {
-                children: "\u062F\u0631 \u0646\u0648\u0628\u062A"
-              }), Dom.element("option", {
-                children: "\u062F\u0631 \u062D\u0627\u0644 \u062A\u062C\u0631\u0628\u0647"
-              }), Dom.element("option", {
-                children: "\u062A\u0645\u0627\u0645\u200C\u0634\u062F\u0647"
-              })]
-            })]
-          }), Dom.element("div", {
-            className: "cinema-ticket",
-            children: (() => {
-              // 1.1.0.96 — Model 2 «بلیت سینمای ما» (Kimiya's choice,
-              // no feeling chips): stamp, watched date, our hearts,
-              // rewatch yes/no — replaces numeric rating + notes.
-              // 1.1.0.122 — same ticket for series («بلیت سریال ما») and
-              // books («نشانک کتاب ما», reading words, never cinema
-              // words). Data fields stay watchedAt/hearts/rewatch.
-              const patch = changes => setData(old => ({
-                ...old,
-                sharedMedia: (old.sharedMedia || []).map(x => x.id === item.id ? { ...x, ...changes } : x)
-              }));
-              const done = item.status === 'تمام‌شده';
-              const hearts = item.hearts != null ? item.hearts : Math.round(((item.kimiaRating || 0) + (item.raminRating || 0)) / 4);
-              const ticket = item.kind === 'کتاب'
-                ? { title: tr('نشانک کتاب ما', 'Our book bookmark'), stamp: tr('با هم خواندیم', 'We read it together'), date: tr('تاریخ خواندن', 'Date we read it'), again: tr('دوباره بخوانیمش؟', 'Read it again?') }
-                : item.kind === 'سریال'
-                  ? { title: tr('بلیت سریال ما', 'Our series ticket'), stamp: tr('با هم دیدیم', 'We watched it together'), date: tr('تاریخ دیدن', 'Date we watched it'), again: tr('دوباره ببینیمش؟', 'Watch it again?') }
-                  : { title: tr('بلیت سینمای ما', 'Our cinema ticket'), stamp: tr('با هم دیدیم', 'We watched it together'), date: tr('تاریخ دیدن', 'Date we watched it'), again: tr('دوباره ببینیمش؟', 'Watch it again?') };
-              return [
+          }),
+                item.note && Dom.element("p", {
+                  className: "taste-shared-note",
+                  children: item.note
+                }),
                 Dom.element("div", {
                   className: "cinema-ticket-head",
                   children: [

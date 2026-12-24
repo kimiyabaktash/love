@@ -216,3 +216,11 @@ html body .app-shell section.music-library .taste-media-menu{
 }
 html body .app-shell section.music-library .taste-media-form h4{margin:0!important}
 html body .app-shell section.music-library .taste-media-cancel{justify-self:start!important;margin-top:0!important}
+
+/* 1.1.0.130 — the cream ticket is the whole card: title + ⋮ + note
+   inside it, no white outer frame, no status row/filter (Kimiya). */
+html body .app-shell section.music-library .taste-media-card{
+  background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important;
+}
+html body .app-shell section.music-library .cinema-ticket .taste-media-title{font-size:17px!important}
+html body .app-shell section.music-library .cinema-ticket .taste-shared-note{background:#fffdf6!important}

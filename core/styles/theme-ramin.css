@@ -1174,15 +1174,12 @@ html.theme-ramin .taste-tabs button.active:not([class*=kimia]):not([class*=kimia
     color: #508ca0;
     box-shadow: 0 3px 11px #3f687918
 }
-html.theme-ramin .taste-media-form label:not([class*=kimia]):not([class*=kimia] *),html.theme-ramin .taste-status-label:not([class*=kimia]):not([class*=kimia] *) {
+html.theme-ramin .taste-media-form label:not([class*=kimia]):not([class*=kimia] *) {
     color: #6a838d
 }
 html.theme-ramin .taste-shared-note:not([class*=kimia]):not([class*=kimia] *) {
     background: #f5fafc;
     color: #63777f
-}
-html.theme-ramin .taste-status-label select:not([class*=kimia]):not([class*=kimia] *) {
-    border: 1px solid #e1ebef
 }
 html.theme-ramin .money-ledger-head:not([class*=kimia]):not([class*=kimia] *) {
     background: linear-gradient(125deg,#eaf6ff,#f0fffd,#eff8ff)

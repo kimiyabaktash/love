@@ -28,7 +28,6 @@ function useModel(props) {
   const [tasteTab, setTasteTab] = ViewState.state('music');
   const [mediaTitle, setMediaTitle] = ViewState.state('');
   const [mediaNote, setMediaNote] = ViewState.state('');
-  const [mediaFilter, setMediaFilter] = ViewState.state('همه');
   const [mediaFormOpen, setMediaFormOpen] = ViewState.state(false);
   const [mediaEditingId, setMediaEditingId] = ViewState.state(null);
   const musicMoods = ['عاشقانه', 'دلتنگی', 'آرامش', 'خاطره‌انگیز', 'امید', 'شادی', 'سفر', 'سایر'];
@@ -229,8 +228,6 @@ function useModel(props) {
     setMediaTitle,
     mediaNote,
     setMediaNote,
-    mediaFilter,
-    setMediaFilter,
     mediaFormOpen,
     mediaEditingId,
     startAddMedia,

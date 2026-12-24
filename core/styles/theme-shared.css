@@ -1167,15 +1167,12 @@ html.theme-shared .taste-tabs button.active:not([class*=kimia]):not([class*=kimi
     color: #7e5997;
     box-shadow: 0 3px 11px #61457318
 }
-html.theme-shared .taste-media-form label:not([class*=kimia]):not([class*=kimia] *),html.theme-shared .taste-status-label:not([class*=kimia]):not([class*=kimia] *) {
+html.theme-shared .taste-media-form label:not([class*=kimia]):not([class*=kimia] *) {
     color: #7e6e89
 }
 html.theme-shared .taste-shared-note:not([class*=kimia]):not([class*=kimia] *) {
     background: #f9f6fb;
     color: #73667c
-}
-html.theme-shared .taste-status-label select:not([class*=kimia]):not([class*=kimia] *) {
-    border: 1px solid #e9e2ee
 }
 html.theme-shared .money-ledger-head:not([class*=kimia]):not([class*=kimia] *) {
     background: linear-gradient(125deg,#f4edfc,#faf2fd,#eff8ff)
