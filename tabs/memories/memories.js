@@ -483,7 +483,7 @@ Dom.element("form",{className:"intro-video-form",onSubmit:async e=>{e.preventDef
               });
             },
             children: ["\uD83D\uDDBC\uFE0F ", album ? tr('جلد این آلبوم', 'This album’s cover') + ': ' + (language === 'fa' ? (_ALBUM_COVERS$find = ALBUM_COVERS.find(c => c.id === albumCoverOf(album.cover))) === null || _ALBUM_COVERS$find === void 0 ? void 0 : _ALBUM_COVERS$find.fa : (_ALBUM_COVERS$find2 = ALBUM_COVERS.find(c => c.id === albumCoverOf(album.cover))) === null || _ALBUM_COVERS$find2 === void 0 ? void 0 : _ALBUM_COVERS$find2.en) : tr('جلد آلبوم', 'Album cover'), Dom.element("small", {
-              children: album ? tr('برای تغییر، گالری جلدها را باز کن', 'Open the cover gallery to change it') : tr('از میان ۲۰ جلد برای آلبوم تازه انتخاب کن', 'Choose from 20 covers for a new album')
+              children: album ? tr('برای تغییر، گالری جلدها را باز کن', 'Open the cover gallery to change it') : tr('از میان ۳۶ جلد برای آلبوم تازه انتخاب کن', 'Choose from 36 covers for a new album')
             })]
           });
         })(), coverGalleryOpen && (_data$albums4 => {

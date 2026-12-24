@@ -126,3 +126,21 @@ html body .app-shell .memory-library .album-cover-gallery-head h4{margin:0;font-
 html body .app-shell .memory-library .album-cover-gallery-head button{border:1px solid #F9A8D4;background:#fff;color:#831843;border-radius:999px;padding:6px 12px;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
 html body .app-shell .memory-library .album-cover-gallery p{margin:0 0 8px;font-size:12.5px;color:#9D4E73}
 html body .app-shell .memory-library .album-cover-gallery .album-cover-picker{padding-bottom:6px}
+
+/* 1.1.0.72 — 16 covers from Kimiya sheets: full scenes + oval frames */
+html body .app-shell .memory-library .cover-scene-aurora{background-image:var(--cover-scene-aurora,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
+html body .app-shell .memory-library .cover-scene-isfahan-bridge{background-image:var(--cover-scene-isfahan-bridge,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
+html body .app-shell .memory-library .cover-scene-haft-seen{background-image:var(--cover-scene-haft-seen,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
+html body .app-shell .memory-library .cover-scene-book-candle{background-image:var(--cover-scene-book-candle,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
+html body .app-shell .memory-library .cover-scene-birthday{background-image:var(--cover-scene-birthday,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
+html body .app-shell .memory-library .cover-scene-sea-boat{background-image:var(--cover-scene-sea-boat,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
+html body .app-shell .memory-library .cover-scene-cottage{background-image:var(--cover-scene-cottage,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
+html body .app-shell .memory-library .cover-scene-vase-lantern{background-image:var(--cover-scene-vase-lantern,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
+html body .app-shell .memory-library .cover-oval-aurora{background-image:var(--cover-oval-aurora,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
+html body .app-shell .memory-library .cover-oval-isfahan-bridge{background-image:var(--cover-oval-isfahan-bridge,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
+html body .app-shell .memory-library .cover-oval-haft-seen{background-image:var(--cover-oval-haft-seen,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
+html body .app-shell .memory-library .cover-oval-book-candle{background-image:var(--cover-oval-book-candle,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
+html body .app-shell .memory-library .cover-oval-birthday{background-image:var(--cover-oval-birthday,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
+html body .app-shell .memory-library .cover-oval-sea-boat{background-image:var(--cover-oval-sea-boat,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
+html body .app-shell .memory-library .cover-oval-cottage{background-image:var(--cover-oval-cottage,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
+html body .app-shell .memory-library .cover-oval-vase-lantern{background-image:var(--cover-oval-vase-lantern,linear-gradient(150deg,#FCE7F3,#DBEAFE))!important}
