@@ -979,9 +979,9 @@ function Screen(props) {
                       children: [Dom.element("strong", {
                         className: "letter-row-title",
                         children: locked ? tr('نامه‌ای برای آینده 🔒', 'A letter for the future 🔒') : item.title
-                      }), Dom.element("small", {
+                      }), locked && Dom.element("small", {
                         className: "letter-row-preview",
-                        children: [preview, item.voiceNoteUrl ? ' 🎙' : '']
+                        children: preview
                       }), Dom.element("small", {
                         className: "letter-row-meta",
                         children: [Dom.element("span", {
