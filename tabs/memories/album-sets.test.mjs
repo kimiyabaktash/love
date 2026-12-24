@@ -97,3 +97,34 @@ test('every frame uses the writing-under-frame model', () => {
   assert.match(css, /cover-set-pomegranate \.album2-photo\{background-image:var\(--cover-set-pomegranate-back/)
   assert.match(css, /cover-scene-aurora \.album2-photo/)
 })
+
+test('album photo page: one date in a readable caption card, even thumbs, tidy nav', () => {
+  const screen = read('tabs/memories/memories.js')
+  const css = read('tabs/memories/album-compact-layout.css')
+  // no faint month/date header above the page, no photo-count badge
+  assert.equal(screen.includes('album2-month'), false)
+  assert.equal(screen.includes('album2-count'), false)
+  assert.match(css, /\.album2-month\{display:none!important\}/)
+  // caption card under the photo with dark readable text, menu top-left
+  assert.match(css, /1\.1\.0\.126/)
+  assert.match(css, /\.album2-copy\{[^}]*background:rgba\(255,251,244,\.94\)!important/)
+  assert.match(css, /\.album2-copy h4\{color:#4A2340!important;text-shadow:none!important/)
+  assert.match(css, /\.album2-actions\{position:absolute!important;top:8px!important;left:10px!important/)
+  assert.match(css, /\.album2-foot time\{color:#8A6A7E!important;text-shadow:none!important/)
+  // long links stay tappable and wrap inside the card
+  assert.match(screen, /albumNoteNodes/)
+  assert.match(screen, /rel: "noopener noreferrer"/)
+  assert.match(css, /\.album2-copy a\{[^}]*overflow-wrap:anywhere!important/)
+  // thumbnails: all photos, square, uniform cover crop, shown one marked
+  assert.match(screen, /children: photos\.map\(\(photo, index\)/)
+  assert.match(screen, /className: index === 0 \? "selected" : ""/)
+  assert.match(css, /\.album2-thumbs button\{[^}]*width:64px!important;height:64px!important;aspect-ratio:1\/1!important/)
+  assert.match(css, /\.album2-thumbs img\{[^}]*object-fit:cover!important/)
+  assert.match(css, /\.album2-thumbs button\.selected\{border-color:#EC5F8D!important\}/)
+  // navigation: one line, no stray parentheses, one clear page counter
+  assert.match(screen, /tr\('صفحه قبل', 'Previous'\)/)
+  assert.equal(screen.includes('صفحه‌ی قبل'), false)
+  assert.equal(screen.includes('toFaDigits(albumBookTotal)'), false)
+  assert.match(css, /\.album-book-nav\{[^}]*flex-wrap:nowrap!important/)
+  assert.match(css, /\.album-book-nav button\{[^}]*white-space:nowrap!important;min-height:44px!important/)
+})

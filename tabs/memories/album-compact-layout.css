@@ -406,3 +406,23 @@ html body .app-shell .memory-library .wall-actions .wall-action:active .wall-ico
    including the last twelve sets (Kimiya screenshot). */
 html body .app-shell .memory-library .album-cover-choice{background-size:cover!important;background-repeat:no-repeat!important;background-position:center!important}
 html body .app-shell .memory-library .album-cover-picker{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:10px!important}
+
+/* 1.1.0.126 — album photo page tidy (Kimiya screenshot): one readable
+   date inside a compact caption card under the photo, no faint date
+   above the page, square even thumbnails, one-line page navigation. */
+html body .app-shell .memory-library .album-book .album2-month{display:none!important}
+html body .app-shell .memory-library .album-book .album2-count{display:none!important}
+html body .app-shell .memory-library .album-book .album2-copy{position:relative!important;background:rgba(255,251,244,.94)!important;border:1px solid rgba(243,220,232,.9)!important;border-radius:18px!important;box-shadow:0 8px 20px rgba(90,50,80,.16)!important;padding:14px 16px 12px!important;margin-top:12px!important;text-align:center!important;color:#4A2340!important}
+html body .app-shell .memory-library .album-book .album2-copy h4{color:#4A2340!important;text-shadow:none!important;padding-inline:42px!important;margin:2px 0 4px!important}
+html body .app-shell .memory-library .album-book .album2-copy p{color:#5B3550!important;text-shadow:none!important;overflow-wrap:anywhere!important;word-break:break-word!important;margin:2px 0!important}
+html body .app-shell .memory-library .album-book .album2-copy a{color:#8A2D6E!important;text-shadow:none!important;text-decoration:underline!important;overflow-wrap:anywhere!important;word-break:break-all!important}
+html body .app-shell .memory-library .album-book .album2-actions{position:absolute!important;top:8px!important;left:10px!important;inset-inline-end:auto!important;z-index:2!important}
+html body .app-shell .memory-library .album-book .album2-foot{position:static!important;display:flex!important;justify-content:center!important;margin-top:8px!important}
+html body .app-shell .memory-library .album-book .album2-foot time{color:#8A6A7E!important;text-shadow:none!important;font-size:.85rem!important;font-weight:700!important}
+html:root:root body .app-shell .memory-library .album-book .album2-thumbs{display:flex!important;justify-content:center!important;gap:8px!important;margin-top:12px!important;overflow-x:auto!important;padding:2px 2px 6px!important}
+html:root:root body .app-shell .memory-library .album-book .album2-thumbs button{flex:0 0 auto!important;width:64px!important;height:64px!important;aspect-ratio:1/1!important;padding:0!important;border:3px solid transparent!important;border-radius:14px!important;overflow:hidden!important;background:transparent!important;box-shadow:none!important}
+html:root:root body .app-shell .memory-library .album-book .album2-thumbs button.selected{border-color:#EC5F8D!important}
+html:root:root body .app-shell .memory-library .album-book .album2-thumbs img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;background:transparent!important;display:block!important;border-radius:11px!important}
+html body .app-shell .memory-library .album-book-nav{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between!important;gap:8px!important}
+html body .app-shell .memory-library .album-book-nav button{flex:0 0 auto!important;white-space:nowrap!important;min-height:44px!important;padding:10px 16px!important;font-size:.95rem!important;line-height:1.4!important}
+html body .app-shell .memory-library .album-book-nav>span{flex:1 1 auto!important;text-align:center!important;white-space:nowrap!important;font-weight:800!important}

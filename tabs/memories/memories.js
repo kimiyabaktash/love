@@ -6,6 +6,13 @@ const { default: DualDatePicker } = get("components/DualDatePicker")
 const { ALBUM_COVERS, albumCoverOf } = get("tabs/memories/album-covers")
 const { albumSeasonOf, ALBUM_SEASONS, toFaDigits, albumNoteText, Time24Select } = get("app/helpers")
 const { useModel } = get("tabs/memories/model")
+// 1.1.0.126 — note links stay tappable and never break the caption
+// card; Persian digits inside a URL go back to Latin so it opens.
+const albumNoteNodes = note => albumNoteText(note).split(/(https?:\/\/[^\s]+)/g).filter(Boolean).map((part, index) => {
+  if (!/^https?:\/\//.test(part)) return part;
+  const href = part.replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+  return Dom.element("a", { href, target: "_blank", rel: "noopener noreferrer", children: href }, index);
+});
 function Screen(props) {
   var _ALBUM_SEASONS$find, _ALBUM_SEASONS$find2, _data$albums, _data$albums5;
   const {
@@ -621,16 +628,8 @@ Dom.element("form",{className:"intro-video-form",onSubmit:async e=>{e.preventDef
         var _data$albums6, _memory$photos, _memory$rating, _memory$rating2;
         const album = ((_data$albums6 = data.albums) !== null && _data$albums6 !== void 0 ? _data$albums6 : []).find(i => i.id === memory.albumId);
         const photos = (_memory$photos = memory.photos) !== null && _memory$photos !== void 0 ? _memory$photos : [];
-        const monthKey = new Date(memory.createdAt).getFullYear() + '-' + new Date(memory.createdAt).getMonth();
-        const prevMonthKey = memoryIndex > 0 ? new Date(memoryList[memoryIndex - 1].createdAt).getFullYear() + '-' + new Date(memoryList[memoryIndex - 1].createdAt).getMonth() : '';
         return Dom.element(Dom.group, {
-          children: [monthKey !== prevMonthKey && Dom.element("div", {
-            className: "album2-month",
-            children: new Intl.DateTimeFormat(language === 'fa' ? 'fa-IR' : 'en-CA', {
-              month: 'long',
-              year: 'numeric'
-            }).format(new Date(memory.createdAt))
-          }), Dom.element("article", {
+          children: [Dom.element("article", {
             id: 'activity-memory-' + memory.id,
             className: 'album2-card album-page flip-' + albumFlip,
             children: [Dom.element("div", {
@@ -651,9 +650,6 @@ Dom.element("form",{className:"intro-video-form",onSubmit:async e=>{e.preventDef
                 children: Dom.element(BookHeart, {
                   size: 22
                 })
-              }), photos.length > 1 && Dom.element("span", {
-                className: "album2-count",
-                children: [toFaDigits(photos.length), " ", tr('عکس', 'photos')]
               })]
             }), Dom.element("div", {
               className: "album2-copy",
@@ -671,7 +667,7 @@ Dom.element("form",{className:"intro-video-form",onSubmit:async e=>{e.preventDef
                 className: "food-rating",
                 children: ['♥'.repeat((_memory$rating = memory.rating) !== null && _memory$rating !== void 0 ? _memory$rating : 0), '♡'.repeat(5 - ((_memory$rating2 = memory.rating) !== null && _memory$rating2 !== void 0 ? _memory$rating2 : 0))]
               }), albumNoteText(memory.note) && Dom.element("p", {
-                children: language === 'fa' ? albumNoteText(memory.note) : memory.note
+                children: albumNoteNodes(memory.note)
               }), Dom.element("div", {
                 className: "album2-foot",
                 children: [Dom.element("time", {
@@ -717,11 +713,13 @@ Dom.element("form",{className:"intro-video-form",onSubmit:async e=>{e.preventDef
               })]
             }), photos.length > 1 && Dom.element("div", {
               className: "album2-thumbs",
-              children: photos.slice(1, 5).map((photo, index) => Dom.element("button", {
+              children: photos.map((photo, index) => Dom.element("button", {
                 type: "button",
+                className: index === 0 ? "selected" : "",
+                "aria-current": index === 0 ? "true" : undefined,
                 onClick: () => setLightbox({
                   memoryId: memory.id,
-                  index: index + 1
+                  index
                 }),
                 children: Dom.element("img", {
                   src: photo,
@@ -759,9 +757,9 @@ Dom.element("form",{className:"intro-video-form",onSubmit:async e=>{e.preventDef
           setAlbumFlip('prev');
           setAlbumPage(albumBookPage - 1);
         },
-        children: ["\u2039 ", tr('صفحه‌ی قبل', 'Previous')]
+        children: ["\u203A ", tr('صفحه قبل', 'Previous')]
       }), Dom.element("span", {
-        children: [albumBookPage === 0 ? tr('ست آلبوم', 'Album set') : albumBookPage === albumBookTotal - 1 ? tr('پایان آلبوم', 'End of album') : tr('صفحه', 'Page') + ' ' + toFaDigits(albumBookPage) + ' ' + tr('از', 'of') + ' ' + toFaDigits(visibleMemories.length), " \xB7 ", toFaDigits(albumBookPage + 1), "/", toFaDigits(albumBookTotal)]
+        children: albumBookPage === 0 ? tr('ست آلبوم', 'Album set') : albumBookPage === albumBookTotal - 1 ? tr('پایان آلبوم', 'End of album') : tr('صفحه', 'Page') + ' ' + toFaDigits(albumBookPage) + ' ' + tr('از', 'of') + ' ' + toFaDigits(visibleMemories.length)
       }), Dom.element("button", {
         type: "button",
         disabled: albumBookPage >= albumBookTotal - 1,
@@ -769,7 +767,7 @@ Dom.element("form",{className:"intro-video-form",onSubmit:async e=>{e.preventDef
           setAlbumFlip('next');
           setAlbumPage(albumBookPage + 1);
         },
-        children: [tr('ورق بعدی', 'Next page'), " \u203A"]
+        children: [tr('ورق بعدی', 'Next page'), " \u2039"]
       })]
     }), visibleMemories.length === 0 && memorySearch && Dom.element("div", {
       className: "album2-empty",
