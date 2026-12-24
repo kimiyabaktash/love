@@ -11,7 +11,12 @@
    side and bottom flowers. Fades are now measured in cqw (percent
    of sheet width, the unit the art height scales with), so they
    always finish inside the art whatever the letter length, and
-   the padding keeps text clear of the floral border. */
+   the padding keeps text clear of the floral border.
+   1.1.0.139 — Kimiya's next screenshot: 138's side padding was so
+   wide that poem lines broke with one word («است») alone on a
+   line and the flowers faded to almost nothing. Text area is
+   wider again, body slightly smaller/tighter on art sheets, and
+   the floral border stays solid further before fading. */
 html body .app-shell .letter-sheet[class*="sheet-model-art-"]{
   position:relative;
   container-type:inline-size;
@@ -21,7 +26,7 @@ html body .app-shell .letter-sheet[class*="sheet-model-art-"]{
   border-radius:14px!important;
   box-shadow:0 10px 26px rgba(120,70,90,.16)!important;
   color:#43302E!important;
-  padding:25% 21.5% 38%!important;
+  padding:22% 15.5% 32%!important;
   overflow:hidden;
 }
 html body .app-shell .letter-sheet[class*="sheet-model-art-"]::before,
@@ -35,17 +40,18 @@ html body .app-shell .letter-sheet[class*="sheet-model-art-"]::before{
   background-position:top center;
   -webkit-mask-image:linear-gradient(180deg,#000 0,#000 42%,transparent 62%);
   mask-image:linear-gradient(180deg,#000 0,#000 42%,transparent 62%);
-  -webkit-mask-image:linear-gradient(180deg,#000 0,#000 52cqw,transparent 92cqw);
-  mask-image:linear-gradient(180deg,#000 0,#000 52cqw,transparent 92cqw);
+  -webkit-mask-image:linear-gradient(180deg,#000 0,#000 66cqw,transparent 104cqw);
+  mask-image:linear-gradient(180deg,#000 0,#000 66cqw,transparent 104cqw);
 }
 html body .app-shell .letter-sheet[class*="sheet-model-art-"]::after{
   background-position:bottom center;
   -webkit-mask-image:linear-gradient(180deg,transparent 38%,#000 58%,#000 100%);
   mask-image:linear-gradient(180deg,transparent 38%,#000 58%,#000 100%);
-  -webkit-mask-image:linear-gradient(180deg,transparent calc(100% - 92cqw),#000 calc(100% - 52cqw),#000 100%);
-  mask-image:linear-gradient(180deg,transparent calc(100% - 92cqw),#000 calc(100% - 52cqw),#000 100%);
+  -webkit-mask-image:linear-gradient(180deg,transparent calc(100% - 104cqw),#000 calc(100% - 66cqw),#000 100%);
+  mask-image:linear-gradient(180deg,transparent calc(100% - 104cqw),#000 calc(100% - 66cqw),#000 100%);
 }
 html body .app-shell .letter-sheet[class*="sheet-model-art-"]>*{position:relative;z-index:1}
+html body .app-shell .letter-sheet[class*="sheet-model-art-"] .letter-sheet-body{font-size:17.5px!important;line-height:2.05!important}
 html body .app-shell .letter-sheet.sheet-model-art-rose-moon{--sheet-art-current:var(--sheet-art-rose-moon)}
 .sheet-thumb-art-rose-moon .sheet-mini{background-image:var(--sheet-art-rose-moon);background-size:100% 100%;background-position:center;border:1px solid #E7C9A9}
 html body .app-shell .letter-sheet.sheet-model-art-turquoise-birds{--sheet-art-current:var(--sheet-art-turquoise-birds)}

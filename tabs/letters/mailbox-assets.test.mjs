@@ -112,9 +112,10 @@ test('long letters fade sheet art inside the art, text clear of flowers', () => 
   // inside the 133cqw-tall art, with padding clear of the border.
   const css = read('tabs/letters/letter-sheets-art.css')
   assert.match(css, /container-type:inline-size/)
-  assert.match(css, /mask-image:linear-gradient\(180deg,#000 0,#000 52cqw,transparent 92cqw\)/)
-  assert.match(css, /mask-image:linear-gradient\(180deg,transparent calc\(100% - 92cqw\),#000 calc\(100% - 52cqw\),#000 100%\)/)
-  assert.match(css, /padding:25% 21\.5% 38%!important/)
+  assert.match(css, /mask-image:linear-gradient\(180deg,#000 0,#000 66cqw,transparent 104cqw\)/)
+  assert.match(css, /mask-image:linear-gradient\(180deg,transparent calc\(100% - 104cqw\),#000 calc\(100% - 66cqw\),#000 100%\)/)
+  assert.match(css, /padding:22% 15\.5% 32%!important/)
+  assert.match(css, /letter-sheet-body\{font-size:17\.5px!important;line-height:2\.05!important\}/)
 })
 
 test('letter three-dot menu edits the letter in the compose form', () => {
