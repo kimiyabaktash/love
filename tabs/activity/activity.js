@@ -1,6 +1,6 @@
 Kimia.define("tabs/activity/screen", (exports, get, session) => {
 "use strict";
-const { Bell } = get("icons")
+const { Bell, X } = get("icons")
 const { default: SectionArt } = get("components/SectionArt")
 const { isOnlinePresence, lastSeenText } = get("lib/presence")
 const { toFaDigits, localDateKey, relativeActivityTime } = get("app/helpers")
@@ -14,6 +14,7 @@ function Screen(props) {
     profile,
     openActivity,
     section,
+    setSection,
     isUnreadActivity,
     activityKindIcon,
     activityKindLabel
@@ -44,6 +45,15 @@ function Screen(props) {
       }), unreadActivityCount > 0 && Dom.element("span", {
         className: "activity-unread-badge",
         children: language === 'fa' ? toFaDigits(unreadActivityCount) : unreadActivityCount
+      }), Dom.element("button", {
+        type: "button",
+        className: "activity-close-btn",
+        "aria-label": tr('بستن تازه‌های ما و برگشتن به خانه', 'Close Our latest and return home'),
+        onClick: () => setSection('home'),
+        children: [Dom.element(X, {
+          size: 16,
+          "aria-hidden": "true"
+        }), tr('بستن', 'Close')]
       })]
     }), Dom.element("div", {
       className: "presence-card",

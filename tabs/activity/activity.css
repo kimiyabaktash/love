@@ -184,3 +184,10 @@ html body .app-shell .presence-dot{width:10px;height:10px;border-radius:50%;back
 html body .app-shell .presence-last{font-weight:700}
 html body .app-shell .presence-abs{opacity:.72}
 html body .app-shell .presence-note{opacity:.72}
+
+/* Close option for the bell page («تازه‌های ما»): always visible in
+   the header, grouped with the unread badge at the far end. */
+html body .app-shell .activity-close-btn{display:inline-flex!important;align-items:center!important;gap:5px!important;min-height:44px!important;padding:8px 14px!important;margin-inline-start:auto!important;border-radius:999px!important;border:1.5px solid #F3A8C6!important;background:linear-gradient(135deg,#FFFFFF,#FFF0F6)!important;color:#9D174D!important;-webkit-text-fill-color:#9D174D!important;font:inherit!important;font-size:13.5px!important;font-weight:900!important;cursor:pointer!important;flex:0 0 auto!important;box-shadow:0 4px 12px rgba(210,80,150,.18)!important}
+html body .app-shell .activity-page-head:has(.activity-unread-badge) .activity-close-btn{margin-inline-start:0!important}
+html body .app-shell .activity-close-btn:focus-visible{outline:3px solid #F59E0B!important;outline-offset:2px!important}
+:root[data-theme="dark"] body .app-shell .activity-close-btn{background:linear-gradient(135deg,#452536,#38202C)!important;border-color:#E64980!important;color:#FFD6E8!important;-webkit-text-fill-color:#FFD6E8!important}
