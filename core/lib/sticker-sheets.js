@@ -174,6 +174,12 @@ const BUILTIN_STICKER_SHEETS = [
     id: 'builtin-ramin-yellow', owner: 'Ramin', kind: 'mood',
     name: 'زرد حس‌ها', art: 'ramin-yellow', cols: 6, rows: 3,
     builtin: true, createdAt: '2026-12-24T19:10:00.000Z'
+  },
+  // 1.1.0.135 — blue-puffer feelings sheet Kimiya sent («اینم بزار»).
+  {
+    id: 'builtin-ramin-blue-mood', owner: 'Ramin', kind: 'mood',
+    name: 'آبی حس‌ها', art: 'ramin-blue-mood', cols: 6, rows: 3,
+    builtin: true, createdAt: '2026-12-24T19:12:00.000Z'
   }
 ];
 const withBuiltinSheets = sheets => {
