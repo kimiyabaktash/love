@@ -730,6 +730,83 @@ function Screen(props) {
     }), sharedTab === 'letters' && Dom.element("div", {
       className: "shared-panel letters-panel letters-mailbox-panel",
       children: [Dom.element("div", {
+        className: "mailbox-grid",
+        role: "group",
+        "aria-label": tr('صندوق‌های نامه', 'Letter mailboxes'),
+        children: [{
+          id: 'kimia',
+          art: MAILBOX_KIMIA,
+          label: tr(("صندوق " + (globalThis.Couple?.woman ?? 'زن')), ((globalThis.Couple?.woman ?? 'Woman') + "’s mailbox")),
+          count: letterMailboxCounts.kimia,
+          unit: tr('نامه', 'letters'),
+          badge: 0
+        }, {
+          id: 'ramin',
+          art: MAILBOX_RAMIN,
+          label: tr(("صندوق " + (globalThis.Couple?.man ?? 'مرد')), ((globalThis.Couple?.man ?? 'Man') + "’s mailbox")),
+          count: letterMailboxCounts.ramin,
+          unit: tr('نامه', 'letters'),
+          badge: 0
+        }, {
+          id: 'future',
+          art: MAILBOX_FUTURE,
+          label: tr('صندوق آینده', 'Future mailbox'),
+          count: letterMailboxCounts.future,
+          unit: tr('نامه', 'letters'),
+          badge: 0
+        }, {
+          id: 'longing',
+          art: MAILBOX_LONGING,
+          label: tr('صندوق دلتنگی', 'Longing mailbox'),
+          count: letterMailboxCounts.longing,
+          unit: tr('پاکت', 'envelopes'),
+          badge: sealedLongingForMe
+        }].map(box => Dom.element("button", {
+          type: "button",
+          className: 'mailbox-card mailbox-' + box.id,
+          onClick: () => {
+            setOpenLetterId(null);
+            if (box.id === 'longing') {
+              document.querySelector('.tg-envelopes')?.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+              });
+              return;
+            }
+            if (box.id === 'future') {
+              setLetterAuthorFilter('all');
+              setLetterTimeFilter('future');
+              return;
+            }
+            setLetterAuthorFilter(box.id === 'kimia' ? profile === 'Kimia' ? 'mine' : 'other' : profile === 'Ramin' ? 'mine' : 'other');
+            setLetterTimeFilter('past');
+          },
+          children: [box.badge > 0 && Dom.element("span", {
+            className: "mailbox-badge",
+            "aria-label": tr('پاکت مهرشده برای تو', 'Sealed envelope for you'),
+            children: ["\u2B50 ", language === 'fa' ? toFaDigits(box.badge) : box.badge]
+          }), Dom.element("img", {
+            className: "mailbox-art",
+            src: box.art,
+            alt: "",
+            "aria-hidden": "true",
+            width: 320,
+            height: 320,
+            loading: "lazy",
+            decoding: "async",
+            draggable: false
+          }), Dom.element("span", {
+            className: "mailbox-text",
+            children: [Dom.element("strong", {
+              className: "mailbox-name",
+              children: box.label
+            }), Dom.element("span", {
+              className: "mailbox-count",
+              children: [language === 'fa' ? toFaDigits(box.count) : box.count, " ", box.unit]
+            })]
+          })]
+        }, box.id))
+      }), Dom.element("div", {
         className: "letters-nav-card",
         children: [Dom.element("p", {
           className: "letters-nav-caption",
