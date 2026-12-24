@@ -3,9 +3,10 @@ Kimia.define("tabs/memories/album-covers", (exports, get, session) => {
 
 exports.albumCoverOf = exports.DEFAULT_ALBUM_COVER = exports.ALBUM_COVERS = void 0;
 exports.loadAlbumCover = loadAlbumCover;
-// Kimiya's 16 album sets: 8 full scenes + 8 oval watercolor frames.
-// One set choice sets the front cover, the back/ending and the photo
-// frame together.
+// Kimiya's album sets: 8 full scenes + 8 oval watercolor frames, plus
+// her 12 three-part sets (1.1.0.82) whose front cover, photo frame and
+// back/ending are three separate panels of one design. One set choice
+// sets the front cover, the back/ending and the photo frame together.
 const ALBUM_COVERS = exports.ALBUM_COVERS = [{
   id: 'scene-aurora',
   fa: 'شفق قطبی',
@@ -70,32 +71,85 @@ const ALBUM_COVERS = exports.ALBUM_COVERS = [{
   id: 'oval-vase-lantern',
   fa: 'گلدان قاب‌دار',
   en: 'Framed vase'
+}, {
+  id: 'set-pomegranate',
+  fa: 'انار پاییزی',
+  en: 'Autumn pomegranate'
+}, {
+  id: 'set-blossom',
+  fa: 'شکوفه بهاری',
+  en: 'Spring blossom'
+}, {
+  id: 'set-mountain-road',
+  fa: 'جاده کوهستان',
+  en: 'Mountain road'
+}, {
+  id: 'set-birds-roses',
+  fa: 'پرنده و رز',
+  en: 'Birds and roses'
+}, {
+  id: 'set-qanun-rose',
+  fa: 'قانون و رز',
+  en: 'Qanun and rose'
+}, {
+  id: 'set-tea-window',
+  fa: 'پنجره و چای',
+  en: 'Tea window'
+}, {
+  id: 'set-persian-garden',
+  fa: 'باغ ایرانی',
+  en: 'Persian garden'
+}, {
+  id: 'set-santur-rose',
+  fa: 'سنتور و رز',
+  en: 'Santur and rose'
+}, {
+  id: 'set-tombak-rose',
+  fa: 'تمبک و رز',
+  en: 'Tombak and rose'
+}, {
+  id: 'set-winter-village',
+  fa: 'دهکده برفی',
+  en: 'Winter village'
+}, {
+  id: 'set-garden-pond',
+  fa: 'حوض باغ ایرانی',
+  en: 'Persian garden pond'
+}, {
+  id: 'set-love-letters',
+  fa: 'نامه‌های عاشقانه',
+  en: 'Love letters'
 }];
 const DEFAULT_ALBUM_COVER = exports.DEFAULT_ALBUM_COVER = 'scene-aurora';
 // 1.1.0.80 — Kimiya: only her 16 new sets remain; an album that still
 // carries an old cover design moves to the first new set automatically.
 const albumCoverOf = value => ALBUM_COVERS.some(c => c.id === value) ? value : DEFAULT_ALBUM_COVER;
 exports.albumCoverOf = albumCoverOf;
-// Scene/oval covers ship as base64 text like the weather scenes (binary
-// files cannot ride the snapshot publish path); decode each into its CSS
-// variable, keeping the gradient fallback until it arrives.
+// Covers ship as base64 text like the weather scenes (binary files
+// cannot ride the snapshot publish path); decode each into its CSS
+// variable, keeping the gradient fallback until it arrives. Three-part
+// sets load their front, frame and back panels separately.
 const loadingCovers = new Set();
-function loadAlbumCover(id) {
-  if (!/^(?:scene|oval)-/.test(id) || loadingCovers.has(id)) return;
-  loadingCovers.add(id);
+function loadCoverArt(key) {
+  if (loadingCovers.has(key)) return;
+  loadingCovers.add(key);
   (async () => {
     try {
-      const res = await fetch(`./core/public/assets/cover-${id}.webp.b64.txt`, { cache: 'force-cache' });
+      const res = await fetch(`./core/public/assets/cover-${key}.webp.b64.txt`, { cache: 'force-cache' });
       if (!res.ok) throw Error('Cover art unavailable');
       const bin = atob((await res.text()).trim());
       const bytes = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
       const url = URL.createObjectURL(new Blob([bytes], { type: 'image/webp' }));
-      document.documentElement.style.setProperty(`--cover-${id}`, `url(${url})`);
+      document.documentElement.style.setProperty(`--cover-${key}`, `url(${url})`);
     } catch {
-      loadingCovers.delete(id);
+      loadingCovers.delete(key);
     }
   })();
+}
+function loadAlbumCover(id) {
+  if (/^set-/.test(id)) ['front', 'frame', 'back'].forEach(part => loadCoverArt(`${id}-${part}`));
+  else if (/^(?:scene|oval)-/.test(id)) loadCoverArt(id);
 }
 
 })

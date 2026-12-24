@@ -45,3 +45,20 @@ test('fal is named «فال حافظ امروز ما» in letters and home, old 
   assert.ok(letters.includes('className: "mailbox-grid"'), 'mailboxes stay on top')
   assert.ok(letters.includes('className: "fal-launch-art"'), 'fal button shows the Hafezieh art')
 })
+
+test('envelope picker offers the 24 earlier models plus Kimia 15 new envelopes', () => {
+  const runtime = read('core/runtime.js')
+  const lettersChunk = runtime.match(/"letters": \[([\s\S]*?)\]/)[1]
+  assert.ok(lettersChunk.includes('"tabs/letters/paper2.js"'))
+  const models = read('tabs/letters/envelope-models.js')
+  assert.ok(models.includes("get('paper2').items"))
+  const paper2 = read('tabs/letters/paper2.js')
+  const ids = [...paper2.matchAll(/\{ id: '(model-\d+)', fa: '([^']+)', en: '([^']+)', src: 'data:image\/webp;base64,([A-Za-z0-9+/=]+)' \}/g)]
+  assert.equal(ids.length, 15)
+  assert.deepEqual(ids.map(m => m[1]), Array.from({ length: 15 }, (_, i) => 'model-' + (25 + i)))
+  for (const [, id, , , b64] of ids) {
+    const bytes = Buffer.from(b64, 'base64')
+    assert.equal(bytes.subarray(0, 4).toString(), 'RIFF', id + ' decodes to WebP')
+    assert.ok(bytes.length < 60_000, id + ' stays small')
+  }
+})

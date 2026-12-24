@@ -12,8 +12,8 @@ const names = readdirSync(artwork).filter(n => /^(?:header-|home-love-header|sea
 const declarations = [...css.matchAll(/(--[\w-]+):url\("([^"]+)"\);/g)]
 const variables = new Map(declarations.map(([,name,path])=>[name,path]))
 
-test('all 63 approved WebP assets are byte-identical to the previous base64 files',()=>{
-  assert.equal(names.length,63)
+test('all 99 approved WebP assets are byte-identical to the previous base64 files',()=>{
+  assert.equal(names.length,99)
   assert.equal(declarations.length,names.length)
   for (const name of names) {
     const data = readFileSync(join(artwork,name))

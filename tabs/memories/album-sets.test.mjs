@@ -12,8 +12,9 @@ for (const file of ['tabs/calendar/care-support', 'tabs/mood/mood-unified', 'tab
 const covers = modules['tabs/memories/album-covers']
 const { normalizeState } = modules['lib/state-normalize']
 
-test('album gallery offers only Kimia 16 new sets, old designs are gone', () => {
-  assert.equal(covers.ALBUM_COVERS.length, 16)
+test('album gallery offers Kimia 16 sets plus her 12 three-part sets, old designs are gone', () => {
+  assert.equal(covers.ALBUM_COVERS.length, 28)
+  assert.equal(covers.ALBUM_COVERS.filter(c => c.id.startsWith('set-')).length, 12)
   assert.equal(covers.ALBUM_COVERS.filter(c => c.id.startsWith('scene-')).length, 8)
   assert.equal(covers.ALBUM_COVERS.filter(c => c.id.startsWith('oval-')).length, 8)
   for (const old of ['shiraz-garden', 'journey', 'tea', 'starry-night', 'spring', 'autumn',
@@ -46,10 +47,19 @@ test('front cover, ending and photo frame all follow the chosen set', () => {
   assert.match(screen, /album-book-cover-art ' \+ albumBookCover/)
   assert.match(screen, /album-book-end-art ' \+ albumBookCover/)
   // the open book carries the set frame kind, oval vs scene
-  assert.match(screen, /set-frame-' \+ \(albumBookCover\.startsWith\('cover-oval-'\) \? 'oval' : 'scene'\)/)
+  assert.match(screen, /set-frame-' \+ \(albumBookCover\.startsWith\('cover-oval-'\) \? 'oval' : albumBookCover\.startsWith\('cover-set-'\) \? 'art' : 'scene'\)/)
   const css = read('tabs/memories/album-compact-layout.css')
   assert.match(css, /\.set-frame-oval \.album2-photo\{[^}]*border-radius:50%/)
   assert.match(css, /\.set-frame-scene \.album2-photo\{/)
+  // three-part sets: front panel on the cover, back panel on the ending,
+  // middle panel as the photo frame with the photo in its empty centre
+  const headerCss = read('tabs/memories/album-header-photo.css')
+  for (const c of covers.ALBUM_COVERS.filter(c => c.id.startsWith('set-'))) {
+    assert.ok(headerCss.includes(`.cover-${c.id}{background-image:var(--cover-${c.id}-front`), c.id + ' front')
+    assert.ok(headerCss.includes(`.album-book-end-art.cover-${c.id}{background-image:var(--cover-${c.id}-back`), c.id + ' back')
+    assert.ok(css.includes(`.set-frame-art.cover-${c.id} .album2-photo{background-image:var(--cover-${c.id}-frame`), c.id + ' frame')
+  }
+  assert.match(css, /\.set-frame-art \.album2-photo>button\{position:absolute!important;inset:20\.5% 16\.5% 21\.5% 16\.5%!important/)
   // choosing a set in the gallery saves it on the album and shows the cover
   assert.match(screen, /cover: c\.id/)
   assert.match(screen, /setAlbumPage\(0\)/)

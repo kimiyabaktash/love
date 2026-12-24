@@ -576,7 +576,7 @@ Dom.element("form",{className:"intro-video-form",onSubmit:async e=>{e.preventDef
         })]
       })]
     }), (visibleMemories.length > 0 || !memorySearch) && Dom.element("div", {
-      className: 'album2-grid album-book layout-open set-frame-' + (albumBookCover.startsWith('cover-oval-') ? 'oval' : 'scene') + ' ' + albumBookCover,
+      className: 'album2-grid album-book layout-open set-frame-' + (albumBookCover.startsWith('cover-oval-') ? 'oval' : albumBookCover.startsWith('cover-set-') ? 'art' : 'scene') + ' ' + albumBookCover,
       onTouchStart: e => {
         var _e$touches$0$clientX, _e$touches$;
         albumTouch.current = (_e$touches$0$clientX = (_e$touches$ = e.touches[0]) === null || _e$touches$ === void 0 ? void 0 : _e$touches$.clientX) !== null && _e$touches$0$clientX !== void 0 ? _e$touches$0$clientX : null;
