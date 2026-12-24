@@ -79,7 +79,7 @@ test('old envelope models are replaced by Kimiya new eight', () => {
   assert.match(letters, /future \? 'model-40' : author === 'Kimia' \? 'model-47' : 'model-46'/)
 })
 
-test('old letter sheets are replaced by Kimiya fourteen artwork sheets', () => {
+test('old letter sheets are replaced by Kimiya eighteen artwork sheets', () => {
   const letters = read('tabs/letters/letters.js')
   assert.equal(letters.includes("'رز کرمی'"), false)
   assert.equal(letters.includes('LETTER_ROSE_TL'), false)
@@ -87,8 +87,8 @@ test('old letter sheets are replaced by Kimiya fourteen artwork sheets', () => {
   assert.match(letters, /sheetModelOf\(item\.sheetModel\)/)
   const sheets = read('tabs/letters/sheet-models.js')
   const ids = [...sheets.matchAll(/id: '(art-[a-z-]+)'/g)].map(m => m[1])
-  assert.equal(ids.length, 14)
-  assert.equal(new Set(ids).size, 14)
+  assert.equal(ids.length, 18)
+  assert.equal(new Set(ids).size, 18)
   const runtime = read('core/runtime.js')
   assert.match(runtime, /"tabs\/letters\/sheet-models\.js"/)
   const css = read('tabs/letters/letter-sheets-art.css')

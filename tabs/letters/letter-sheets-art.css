@@ -41,3 +41,11 @@ html body .app-shell .letter-sheet.sheet-model-art-autumn{background-image:var(-
 html body .app-shell .letter-sheet.sheet-model-art-golomorgh{background-image:var(--sheet-art-golomorgh)!important}
 .sheet-thumb-art-golomorgh .sheet-mini{background-image:var(--sheet-art-golomorgh);background-size:100% 100%;background-position:center;border:1px solid #E7C9A9}
 .sheet-thumb-art .sheet-mini-title,.sheet-thumb-art .sheet-mini-body,.sheet-thumb-art .sheet-mini-sign{text-shadow:0 1px 6px #FFFBF4,0 0 10px #FFFBF4}
+html body .app-shell .letter-sheet.sheet-model-art-pink-daf{background-image:var(--sheet-art-pink-daf)!important}
+.sheet-thumb-art-pink-daf .sheet-mini{background-image:var(--sheet-art-pink-daf);background-size:100% 100%;background-position:center;border:1px solid #E7C9A9}
+html body .app-shell .letter-sheet.sheet-model-art-mint-bow{background-image:var(--sheet-art-mint-bow)!important}
+.sheet-thumb-art-mint-bow .sheet-mini{background-image:var(--sheet-art-mint-bow);background-size:100% 100%;background-position:center;border:1px solid #E7C9A9}
+html body .app-shell .letter-sheet.sheet-model-art-blue-lilac-bow{background-image:var(--sheet-art-blue-lilac-bow)!important}
+.sheet-thumb-art-blue-lilac-bow .sheet-mini{background-image:var(--sheet-art-blue-lilac-bow);background-size:100% 100%;background-position:center;border:1px solid #E7C9A9}
+html body .app-shell .letter-sheet.sheet-model-art-magenta-music{background-image:var(--sheet-art-magenta-music)!important}
+.sheet-thumb-art-magenta-music .sheet-mini{background-image:var(--sheet-art-magenta-music);background-size:100% 100%;background-position:center;border:1px solid #E7C9A9}

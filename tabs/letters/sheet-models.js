@@ -1,4 +1,4 @@
-// 1.1.0.87 — Kimiya's fourteen letter sheets replace the old CSS
+// 1.1.0.87 — Kimiya's eighteen letter sheets replace the old CSS
 // sheet models at her request. Artwork ships as base64 text and is
 // fetched only when the letters tab needs it, then cached.
 Kimia.define("tabs/letters/sheet-models", (exports, get, session) => {
@@ -16,7 +16,11 @@ const SHEET_MODELS = [
   { id: 'art-sea-boat', fa: 'دریا و قایق', en: 'Sea and boat' },
   { id: 'art-cherry-butterfly', fa: 'شکوفه و پروانه', en: 'Cherry butterfly' },
   { id: 'art-autumn', fa: 'پاییز و خرمالو', en: 'Autumn persimmon' },
-  { id: 'art-golomorgh', fa: 'گل و مرغ', en: 'Gol-o-morgh' }
+  { id: 'art-golomorgh', fa: 'گل و مرغ', en: 'Gol-o-morgh' },
+  { id: 'art-pink-daf', fa: 'دف صورتی', en: 'Pink daf' },
+  { id: 'art-mint-bow', fa: 'سبز و پاپیون', en: 'Mint bow' },
+  { id: 'art-blue-lilac-bow', fa: 'آبی یاسی و پاپیون', en: 'Blue lilac bow' },
+  { id: 'art-magenta-music', fa: 'سرخابی و آهنگ', en: 'Magenta music' }
 ];
 const loaded = {};
 function loadSheetArt(id) {
