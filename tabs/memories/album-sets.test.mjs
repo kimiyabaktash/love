@@ -89,3 +89,11 @@ test('album panel carries no extra explanation texts', () => {
     'جلد و پایان آلبوم هر دو همین ست‌اند؛ برای تغییر'])
     assert.equal(screen.includes(gone), false, gone)
 })
+
+test('every frame uses the writing-under-frame model', () => {
+  const css = readFileSync(new URL('./album-compact-layout.css', import.meta.url), 'utf8')
+  assert.match(css, /نوشته زیر قاب/)
+  assert.match(css, /object-fit:contain!important/)
+  assert.match(css, /cover-set-pomegranate \.album2-photo\{background-image:var\(--cover-set-pomegranate-back/)
+  assert.match(css, /cover-scene-aurora \.album2-photo/)
+})
