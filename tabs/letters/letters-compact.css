@@ -164,3 +164,11 @@ html:root:root:root body .app-shell.app-shell .letter-collection{margin-top:0!im
 :root[data-theme="dark"] body .app-shell.app-shell .letter-compose-launch-top :is(span,svg){
   color:#FFF7ED!important;-webkit-text-fill-color:#FFF7ED!important;
 }
+
+/* 1.1.0.75 — choose the letter author (Kimia/Ramin) in the compose form. */
+.letter-author-pick{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.letter-author-choice{min-height:40px;padding:7px 16px;border-radius:999px;border:1.5px solid #E7D5E8;background:#FFFDFE;font-weight:700}
+.letter-author-choice.letter-author-kimia{color:#B94E87}
+.letter-author-choice.letter-author-ramin{color:#397FB5}
+.letter-author-choice.selected{border-color:currentColor;background:#FCE7F3;box-shadow:0 4px 14px rgba(180,90,140,.16)}
+.letter-author-choice.letter-author-ramin.selected{background:#E0F2FE}

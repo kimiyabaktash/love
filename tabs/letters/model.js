@@ -40,6 +40,9 @@ function useModel(props) {
   const [letterEnvelopeModel, setLetterEnvelopeModel] = ViewState.state('auto');
   const [letterSheetModel, setLetterSheetModel] = ViewState.state('rose');
   const [letterVoiceNoteUrl, setLetterVoiceNoteUrl] = ViewState.state('');
+  // 1.1.0.75 — the letter author can be chosen (default: current user),
+  // so Ramin's old notes can be filed in his own mailbox.
+  const [letterAuthor, setLetterAuthor] = ViewState.state(() => profile === 'Ramin' ? 'Ramin' : 'Kimia');
   const [letterTitle, setLetterTitle] = ViewState.state('');
   const [letterBody, setLetterBody] = ViewState.state('');
   const [letterDate, setLetterDate] = ViewState.state(localDateKey(new Date()));
@@ -152,6 +155,8 @@ function useModel(props) {
     setLetterSheetModel,
     letterVoiceNoteUrl,
     setLetterVoiceNoteUrl,
+    letterAuthor,
+    setLetterAuthor,
     letterTitle,
     setLetterTitle,
     letterBody,

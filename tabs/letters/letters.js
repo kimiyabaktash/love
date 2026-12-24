@@ -74,6 +74,8 @@ function Screen(props) {
     setLetterSheetModel,
     letterVoiceNoteUrl,
     setLetterVoiceNoteUrl,
+    letterAuthor,
+    setLetterAuthor,
     letterTitle,
     setLetterTitle,
     letterBody,
@@ -1400,19 +1402,27 @@ function Screen(props) {
             }), letterError && Dom.element("p", {
               className: "letter-error",
               children: letterError
-            }), Dom.element("small", {
-              className: "letter-author-note",
-              children: [tr('نویسنده:', 'Written by:'), " ", Dom.element("b", {
-                className: profile === 'Kimia' ? 'letter-author-kimia' : 'letter-author-ramin',
-                children: profile === 'Kimia' ? tr((globalThis.Couple?.woman??'زن'), (globalThis.Couple?.woman??'Woman')) : tr((globalThis.Couple?.man??'مرد'), (globalThis.Couple?.man??'Man'))
-              })]
+            }), Dom.element("div", {
+              className: "letter-author-note letter-author-pick",
+              role: "radiogroup",
+              "aria-label": tr('نویسنده نامه', 'Letter author'),
+              children: [Dom.element("span", {
+                children: tr('نویسنده:', 'Written by:')
+              }), [['Kimia', '🩷 ' + tr((globalThis.Couple?.woman??'زن'), (globalThis.Couple?.woman??'Woman'))], ['Ramin', '🩵 ' + tr((globalThis.Couple?.man??'مرد'), (globalThis.Couple?.man??'Man'))]].map(([id, label]) => Dom.element("button", {
+                type: "button",
+                role: "radio",
+                "aria-checked": letterAuthor === id,
+                className: 'letter-author-choice ' + (id === 'Kimia' ? 'letter-author-kimia' : 'letter-author-ramin') + (letterAuthor === id ? ' selected' : ''),
+                onClick: () => setLetterAuthor(id),
+                children: label
+              }, id))]
             }), Dom.element("button", {
               className: "primary-button",
               disabled: !letterTitle.trim() || !letterBody.trim() && !letterPhoto || !letterDate || !letterTime || letterComposeMode === 'future' && new Date(letterDate + 'T' + letterTime).getTime() <= Date.now() || letterComposeMode === 'past' && new Date(letterDate + 'T' + letterTime).getTime() > Date.now() || letterPhotoBusy || !!letterVoiceNoteUrl.trim() && !/^https?:\/\//i.test(letterVoiceNoteUrl.trim()),
               onClick: () => {
                 const now = new Date().toISOString();
                 const future = letterComposeMode === 'future';
-                const author = profile === 'Ramin' ? 'Ramin' : 'Kimia';
+                const author = letterAuthor === 'Ramin' ? 'Ramin' : 'Kimia';
                 const envelopeModel = letterEnvelopeModel === 'auto' ? future ? 'model-11' : author === 'Kimia' ? 'model-13' : 'model-14' : letterEnvelopeModel;
                 const envelopeStyle = author === 'Kimia' ? 'blush' : 'lavender';
                 setData(old => {
@@ -1449,6 +1459,7 @@ function Screen(props) {
                 setLetterTime(localTimeKey(new Date()));
                 setLetterSignature('با مهرِ بی‌نهایت');
                 setLetterSignatureCustom('');
+                setLetterAuthor(profile === 'Ramin' ? 'Ramin' : 'Kimia');
                 setLetterComposeOpen(false);
                 setOpenLetterId(null);
                 setOpenMailbox(future ? 'future' : author === 'Ramin' ? 'ramin' : 'kimia');
