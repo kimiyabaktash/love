@@ -139,10 +139,10 @@ function Screen(props) {
       })]
     }), Dom.element("button", {
       type: "button",
-      className: 'intro-video-toggle' + (introOpen ? ' open' : ''),
+      className: 'intro-video-toggle wall-action wall-film' + (introOpen ? ' open' : ''),
       "aria-expanded": introOpen,
       onClick: () => setIntroOpen(v => !v),
-      children: [Dom.element("span", {children: ["🎬 ", tr('فیلم‌های ورود ما', 'Our intro videos')]}),
+      children: [Dom.element("span", {className:"wall-icon",children: "🎬"}), Dom.element("span", {className:"wall-label",children: tr('فیلم‌ها', 'Videos')}),
         Dom.element("small", {children: toFaDigits((props.introAlbum || []).length) + ' ' + tr('فیلم', 'videos')}),
         Dom.element("span", {"aria-hidden": "true", children: introOpen ? '▴' : '▾'})]
     }), introOpen && Dom.element("div",{className:"intro-video-album",children:[
@@ -177,7 +177,7 @@ Dom.element("form",{className:"intro-video-form",onSubmit:async e=>{e.preventDef
       className: "album2-compact-row",
       children: [Dom.element("button", {
         type: "button",
-        className: 'album2-albums-toggle' + (albumsDrawerOpen ? ' open' : ''),
+        className: 'album2-albums-toggle wall-action wall-albums' + (albumsDrawerOpen ? ' open' : ''),
         "aria-expanded": albumsDrawerOpen,
         onClick: () => setAlbumsDrawerOpen(v => !v),
         children: [Dom.element("span", {
@@ -190,7 +190,7 @@ Dom.element("form",{className:"intro-video-form",onSubmit:async e=>{e.preventDef
         })]
       }), Dom.element("button", {
         type: "button",
-        className: "memory-form-toggle",
+        className: "memory-form-toggle wall-action wall-new",
         "aria-expanded": memoryFormOpen,
         onClick: () => setMemoryFormOpen(v => !v),
         children: [Dom.element("span", {

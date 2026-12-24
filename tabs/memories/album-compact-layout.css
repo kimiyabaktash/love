@@ -351,3 +351,23 @@ html body .app-shell .memory-library .album-book-cover-art,html body .app-shell 
 html body .app-shell .memory-library.album2 .album2-head.album-season-arch{display:block!important;visibility:visible!important;opacity:1!important;height:auto!important;text-align:center!important;padding:16px 10px 8px!important;background:transparent!important}
 html body .app-shell .memory-library.album2 .album-arch-copy{display:block!important}
 html body .app-shell .memory-library.album2 .album-arch-copy h3{display:block!important;font-size:1.7rem!important;font-weight:800!important;color:#4A2340!important;margin:0!important}
+
+/* 1.1.0.115 — exactly Kimiya's chosen photo-wall model: four round
+   watercolor actions in one row, albums like photos on a wall. */
+html body .app-shell .memory-library.album2{display:flex!important;flex-direction:column!important}
+html body .app-shell .memory-library .album2-head{order:0!important}
+html body .app-shell .memory-library .album-search{order:1!important}
+html body .app-shell .memory-library .album2-compact-row{order:2!important;display:flex!important;justify-content:space-around!important;gap:6px!important;padding:14px 4px 4px!important;background:transparent!important;border:none!important;box-shadow:none!important}
+html body .app-shell .memory-library .intro-video-toggle.wall-action{order:2!important}
+html body .app-shell .memory-library .wall-action{width:76px!important;height:auto!important;background:transparent!important;border:none!important;box-shadow:none!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:7px!important;padding:0!important;color:#4A2340!important;font-weight:800!important;font-size:.85rem!important}
+html body .app-shell .memory-library .wall-action .wall-icon,html body .app-shell .memory-library .wall-action>span:first-child{width:64px!important;height:64px!important;border-radius:50%!important;display:grid!important;place-items:center!important;font-size:26px!important}
+html body .app-shell .memory-library .wall-new>span:first-child{color:#fff!important;background:linear-gradient(145deg,#7CC4E8,#5AA7D6)!important;box-shadow:0 8px 18px rgba(90,167,214,.35)!important}
+html body .app-shell .memory-library .wall-albums>span:first-child{background:linear-gradient(145deg,#FBD3E3,#F6C9A8)!important;box-shadow:0 8px 18px rgba(242,139,180,.3)!important}
+html body .app-shell .memory-library .wall-film .wall-icon{color:#fff!important;background:linear-gradient(145deg,#3B2F6E,#2E8FA8)!important;box-shadow:0 8px 18px rgba(59,47,110,.35)!important}
+html body .app-shell .memory-library .wall-action small{display:none!important}
+html body .app-shell .memory-library .wall-action>span:last-child{display:none!important}
+html body .app-shell .memory-library .intro-video-album{order:3!important}
+html body .app-shell .memory-library .album2-albums-panel{order:3!important}
+html body .app-shell .memory-library .album2-seasons{order:4!important;display:flex!important;gap:8px!important}
+html body .app-shell .memory-library .album2-grid{order:5!important}
+html body .app-shell .memory-library .album-book-nav{order:6!important}
