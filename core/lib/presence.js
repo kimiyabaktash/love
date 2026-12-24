@@ -3,10 +3,24 @@ Kimia.define("lib/presence", (exports, get, session) => {
 // 1.0.353.0 — last-seen presence («رامین و کیمیا کی توی اپ بودند»).
 // Each phone stamps its own profile's last-seen time into synced state;
 // merge keeps the newest per person. No server/push: it travels with
-// Drive sync, so «آنلاین» means "seen in the app within the last few
-// minutes as of the last sync", never a live socket.
+// Drive sync, so «آنلاین» means "seen in the app recently as of the
+// last sync", never a live socket. The stamp is refreshed on entry,
+// on return to the app and every two minutes while it is open, and
+// rides the regular sync (upload at most every four minutes, download
+// at most every three), so the online window covers that cadence.
 
-const PRESENCE_ONLINE_MS = 6 * 60 * 1000;
+const PRESENCE_ONLINE_MS = 10 * 60 * 1000;
+const PRESENCE_STAMP_MS = 2 * 60 * 1000;
+// Stamp only the device owner's own profile; the partner's stamp is
+// never touched here, and an unknown profile changes nothing.
+function stampPresence(data, profile, iso) {
+  if (!data || typeof data !== 'object') return data;
+  if (profile !== 'Kimia' && profile !== 'Ramin') return data;
+  if (typeof iso !== 'string' || !Number.isFinite(new Date(iso).getTime())) return data;
+  const current = data.presence && typeof data.presence === 'object' ? data.presence : {};
+  if (current[profile] === iso) return data;
+  return { ...data, presence: { ...current, [profile]: iso } };
+}
 function mergePresence(a, b) {
   const out = {};
   for (const person of ['Kimia', 'Ramin']) {
@@ -53,5 +67,17 @@ function lastSeenText(iso, nowMs, fa) {
   return date;
 }
 
-Object.assign(exports, { PRESENCE_ONLINE_MS, mergePresence, isOnlinePresence, lastSeenText })
+// Explicit clock in a named city, so the partner's last-seen time can
+// be read in both Tehran and Regina whatever phone shows it.
+function presenceClockText(iso, fa, timeZone) {
+  if (!iso || !Number.isFinite(new Date(iso).getTime())) return '';
+  return new Intl.DateTimeFormat(fa ? 'fa-IR' : 'en-CA', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+    timeZone
+  }).format(new Date(iso));
+}
+
+Object.assign(exports, { PRESENCE_ONLINE_MS, PRESENCE_STAMP_MS, stampPresence, mergePresence, isOnlinePresence, lastSeenText, presenceClockText })
 })

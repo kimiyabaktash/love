@@ -132,6 +132,7 @@ function useWorkspace(section, setSection) {
   const local=window.KimiaLocal, drive=window.KimiaDrive
   const {normalizeState,initial}=Kimia.get('app/helpers')
   const {mergeStates,stampChanges,restoreBackup}=Kimia.get('lib/sync-merge')
+  const {stampPresence,PRESENCE_STAMP_MS}=Kimia.get('lib/presence')
   const pair=window.Couple
   const profile=pair?.self==='man'?'Ramin':'Kimia'
   const [language,setLanguage] = ViewState.state(()=>local.pref('language')==='en'?'en':'fa')
@@ -261,6 +262,29 @@ function useWorkspace(section, setSection) {
     const next=typeof write==='function'?write(old):write
     if(next!==old)commit(stampChanges(old,next))
   }
+  // Presence: stamp only this device owner's profile on entry, on
+  // return to the app and periodically while it stays open. The stamp
+  // is saved locally without re-rendering (so typing is never
+  // disturbed) and travels with the next regular sync; syncWithDrive
+  // re-stamps right before it reads the state, so an upload always
+  // carries a fresh time. Presence alone never marks the app unsaved.
+  function stampOwnPresence(){
+    if(!pair||onboardingStep||document.hidden)return
+    const old=latest.current
+    const seen=old.presence?.[profile]
+    if(seen&&Date.now()-new Date(seen).getTime()<30000)return
+    const next=stampPresence(old,profile,new Date().toISOString())
+    if(next===old)return
+    latest.current=next
+    local.save(next).catch(()=>{})
+  }
+  ViewState.watch(()=>{
+    if(!pair)return
+    stampOwnPresence()
+    const timer=setInterval(stampOwnPresence,PRESENCE_STAMP_MS)
+    document.addEventListener('visibilitychange',stampOwnPresence)
+    return ()=>{clearInterval(timer);document.removeEventListener('visibilitychange',stampOwnPresence)}
+  },[])
   async function loginGoogle(){
     if(lock.current)return
     setDriveError('')
@@ -424,7 +448,8 @@ function useWorkspace(section, setSection) {
       const known=await local.read('cloud-head')
       const remote=await UsCloud.read(UsGoogle,local.keys,pair,known)
       const baseline=await local.read('drive-baseline')
-      const editing=latest.current
+      const editingRaw=latest.current
+      const editing=document.hidden?editingRaw:stampPresence(editingRaw,profile,new Date().toISOString())
       const snapshot=drive.validate(editing)
       await local.backup(snapshot,remote.data)
       const clean=value=>drive.preserveRecords(value,drive.validate(normalizeState(value)))
@@ -436,17 +461,21 @@ function useWorkspace(section, setSection) {
       }
       let head=remote.head
       const dirty=!drive.equal(next,incoming)
+      // A fresher presence stamp alone is not an unsaved user edit:
+      // it must ride uploads, but never flag the app as unsaved.
+      const stripPresence=value=>value?{...value,presence:undefined}:value
+      const dirtyContent=!drive.equal(stripPresence(next),stripPresence(incoming))
       if(upload&&dirty)head=await UsCloud.publish(UsGoogle,local,pair,next,remote.head)
       const checkEdits=()=>{
-        if(latest.current!==editing)throw Error('هنگام همگام‌سازی تغییر جدیدی ثبت شد. تغییرات محلی حفظ شدند.')
+        if(latest.current!==editingRaw&&!drive.equal(stripPresence(latest.current),stripPresence(editing)))throw Error('هنگام همگام‌سازی تغییر جدیدی ثبت شد. تغییرات محلی حفظ شدند.')
       }
       checkEdits()
       await local.save(next,{baseline:upload?next:incoming,head})
       if(!linked)await local.write('cloud-linked',true)
       checkEdits()
-      latest.current=next;update(next);setNeedsSync(!upload&&dirty)
+      latest.current=next;update(next);setNeedsSync(!upload&&dirtyContent)
       setDriveSession(true);setLastSynced(new Date().toISOString())
-      const msg=upload?'همگام‌سازی و بررسی نسخه انجام شد.':dirty?'دریافت انجام شد. برای ارسال تغییرات آپلود را بزن.':'داده‌ها به‌روز هستند.'
+      const msg=upload?'همگام‌سازی و بررسی نسخه انجام شد.':dirtyContent?'دریافت انجام شد. برای ارسال تغییرات آپلود را بزن.':'داده‌ها به‌روز هستند.'
       setDriveStatus(msg);setSyncLogs(old=>[{ok:true,kind,at:new Date().toISOString(),message:msg},...old].slice(0,30))
       if(showNotice)setSyncNotice(msg)
       return true
@@ -509,14 +538,17 @@ function useWorkspace(section, setSection) {
     }
     void resume()
     document.addEventListener('visibilitychange',resume)
-    const pull=setInterval(()=>void syncRef.current(false,'download'),300000)
+    // Presence rides this cadence: download at most every three
+    // minutes and upload at most every four, inside the ten-minute
+    // online window, so a partner who is in the app shows as online.
+    const pull=setInterval(()=>void syncRef.current(false,'download'),180000)
     let push
     if(autoUpload){
-      setNextUploadAt(Date.now()+420000)
+      setNextUploadAt(Date.now()+240000)
       push=setInterval(()=>{
-        setNextUploadAt(Date.now()+420000)
+        setNextUploadAt(Date.now()+240000)
         void syncRef.current(false,'upload')
-      },420000)
+      },240000)
     }
     return ()=>{
       disposed=true
