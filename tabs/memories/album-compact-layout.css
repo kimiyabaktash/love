@@ -215,3 +215,12 @@ html body .app-shell .memory-library .album-book.cover-set-tombak-rose .album2-p
 html body .app-shell .memory-library .album-book.cover-set-winter-village .album2-photo{background-image:var(--cover-set-winter-village-back,linear-gradient(160deg,#FFF7FB,#FDF1E7))!important}
 html body .app-shell .memory-library .album-book.cover-set-garden-pond .album2-photo{background-image:var(--cover-set-garden-pond-back,linear-gradient(160deg,#FFF7FB,#FDF1E7))!important}
 html body .app-shell .memory-library .album-book.cover-set-love-letters .album2-photo{background-image:var(--cover-set-love-letters-back,linear-gradient(160deg,#FFF7FB,#FDF1E7))!important}
+
+/* 1.1.0.99 — exactly Kimiya's model picture: no gold/yellow outer
+   frame, no nested cards, no banner band above the page. Only the
+   set-art border around the photo, caption card, thumbnails. */
+html body .app-shell .memory-library .album-header-banner{display:none!important}
+html body .app-shell .memory-library .album-book.layout-open .album2-card.album-page:not(.album-book-cover):not(.album-book-end){background:transparent!important;border:none!important;box-shadow:none!important;padding:4px 2px!important;border-radius:0!important}
+html body .app-shell .memory-library .album-book[class*="set-frame-"] .album2-photo{padding:30px 24px!important;border-radius:24px!important}
+html body .app-shell .memory-library .album-book .album2-copy{margin-top:16px!important}
+html body .app-shell .memory-library .album-book-nav button{border-radius:999px!important}
