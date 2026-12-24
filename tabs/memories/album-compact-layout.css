@@ -291,3 +291,12 @@ html body .app-shell .memory-library .album-book .album2-foot time{font-size:.8r
 html body .app-shell .memory-library .album-book[class*="set-frame-"] .album2-photo{background-image:none!important;background-color:transparent!important;padding:0!important}
 html body .app-shell .memory-library .album-book.layout-open .album2-card.album-page:not(.album-book-cover):not(.album-book-end){padding:14px 14px 12px!important}
 html body .app-shell .memory-library .album-book[class*="set-frame-"] .album2-photo img{image-rendering:auto!important}
+
+/* 1.1.0.107 — Kimiya: faint date at the top goes, the memory date
+   sits at the bottom of the writing card, cover/ending match the
+   inner page size. */
+html body .app-shell .memory-library .album-season-arch{display:none!important}
+html body .app-shell .memory-library .album-book .album2-copy{padding:12px 14px 10px!important}
+html body .app-shell .memory-library .album-book .album2-foot{position:static!important;margin-top:8px!important}
+html body .app-shell .memory-library .album-book .album2-actions{position:absolute!important;top:8px!important;inset-inline-end:10px!important}
+html body .app-shell .memory-library .album-book-cover-art,html body .app-shell .memory-library .album-book-end-art{aspect-ratio:auto!important;height:min(74dvh,720px)!important}
