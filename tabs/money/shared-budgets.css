@@ -127,3 +127,13 @@
 .sb-total-label{display:inline-flex;align-items:center;justify-content:center;gap:4px}
 .sb-empty-flower{display:flex;align-items:center;justify-content:center;gap:7px}
 .sb-flower-icon{flex:none}
+/* 1.1.0.94 — Kimiya's watercolor art IS the shared card (her phone
+   screenshot still showed the purple gradient: the art loaded into
+   --bankcard-art but no rule ever used it). */
+.sb-bankcard{background:var(--bankcard-art,linear-gradient(135deg,#312e81 0%,#7e22ce 55%,#be185d 100%)) center/cover no-repeat;
+  box-shadow:0 14px 30px rgba(190,120,150,.35)}
+.sb-bankcard-title{color:#5b2a4a;text-shadow:0 1px 8px rgba(255,255,255,.9)}
+.sb-bankcard-balance{margin-top:34px}
+.sb-bankcard-balance small{color:#7a3b5e;text-shadow:0 1px 8px rgba(255,255,255,.95)}
+.sb-bankcard-balance strong{color:#4a2340;text-shadow:0 1px 10px rgba(255,255,255,.95)}
+.sb-bankcard-names span{color:#5b2a4a;background:rgba(255,255,255,.55);border-radius:999px;padding:2px 12px}

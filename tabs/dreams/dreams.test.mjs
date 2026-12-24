@@ -11,3 +11,8 @@ test('ticking a dream moves it to lived dreams and edit carries its date', () =>
   assert.match(model, /editingDreamDate/)
   assert.match(model, /done: editingDreamDate \? true : dream\.done/)
 })
+
+test('shared bank card uses Kimiya watercolor art', () => {
+  const css = read('tabs/money/shared-budgets.css')
+  assert.match(css, /background:var\(--bankcard-art/)
+})
