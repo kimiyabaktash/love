@@ -53,7 +53,8 @@ test('library subtabs render one panel once with full ticket rows', async () => 
     insertBefore(node, ref) { node.remove(); const i = ref ? this.children.indexOf(ref) : -1; i < 0 ? this.children.push(node) : this.children.splice(i, 0, node); node.parent = this; return node }
     remove() { if (this.parent) { this.parent.children.splice(this.parent.children.indexOf(this), 1); this.parent = null } }
     setAttribute(k, v) { this.attrs[k] = String(v) } removeAttribute(k) { delete this.attrs[k] }
-    addEventListener() {} removeEventListener() {}
+    addEventListener(k, v) { (this.listeners ??= {})[k] = [...(this.listeners[k] || []), v] } removeEventListener() {}
+    click() { for (const f of (this.listeners?.click || [])) f({}) }
     get textContent() { return this.children.map(c => c.nodeType === 3 ? c.data : c.textContent).join(' ') }
   }
   const document = {
@@ -75,7 +76,7 @@ test('library subtabs render one panel once with full ticket rows', async () => 
   const icon = () => function Icon() { return sandbox.Dom.element('span', { children: '•' }) }
   cache.set('icons', Object.fromEntries(['Heart','Music2','Sparkles','Plus','Trash2','Pencil','CalendarDays','ChevronLeft','ChevronRight','X'].map(n => [n, icon()])))
   cache.set('components/MusicPlayer', { default: function MusicPlayer() { return sandbox.Dom.element('div', { children: 'player' }) } })
-  cache.set('components/OverflowMenu', { default: function OverflowMenu() { return sandbox.Dom.element('button', { children: '⋮' }) } })
+  cache.set('components/OverflowMenu', { default: function OverflowMenu(props) { return sandbox.Dom.element('span', { className: props.wrapClassName, children: [sandbox.Dom.element('button', { children: '⋮' }), sandbox.Dom.element('div', { children: props.children(() => {}) })] }) } })
   cache.set('components/SectionArt', { default: function SectionArt() { return sandbox.Dom.element('div', { children: 'art' }) } })
   cache.set('tabs/music/music-lyrics', { musicSentDateKey: () => '2026-06-01' })
   cache.set('tabs/music/music-link', { parseMusicLink: () => ({ kind: 'none' }) })
@@ -83,6 +84,10 @@ test('library subtabs render one panel once with full ticket rows', async () => 
   const track = { id: 'm1', title: 'آهنگ نمونه', artist: 'خواننده', mood: 'عاشقانه', memory: 'خاطره', lyrics: '', link: '' }
   cache.set('tabs/music/model', { useModel: () => {
     const [tasteTab, setTab] = sandbox.ViewState.state('music'); setTasteTab = setTab
+    const [mediaFormOpen, setMediaFormOpen] = sandbox.ViewState.state(false)
+    const [mediaEditingId, setMediaEditingId] = sandbox.ViewState.state(null)
+    const [mediaTitle, setMediaTitle] = sandbox.ViewState.state('')
+    const [mediaNote, setMediaNote] = sandbox.ViewState.state('')
     const noop = () => {}
     return { language: 'fa', profile: 'Kimia', tr: fa => fa,
       data: { music: [track], sharedMedia: [
@@ -93,8 +98,12 @@ test('library subtabs render one panel once with full ticket rows', async () => 
       musicMemory: '', setMusicMemory: noop, musicLink: '', setMusicLink: noop, musicLyrics: '', setMusicLyrics: noop,
       musicDate: '2026-06-01', setMusicDate: noop, musicEditingId: null, musicFormOpen: false, setMusicFormOpen: noop,
       openLyricsId: null, setOpenLyricsId: noop, musicSearch: '', setMusicSearch: noop, musicMoodFilter: 'all', setMusicMoodFilter: noop,
-      tasteTab, setTasteTab: setTab, mediaTitle: '', setMediaTitle: noop, mediaNote: '', setMediaNote: noop,
-      mediaFilter: 'همه', setMediaFilter: noop, musicMoods: ['عاشقانه'], visibleMusic: [track],
+      tasteTab, setTasteTab: setTab, mediaTitle, setMediaTitle, mediaNote, setMediaNote,
+      mediaFilter: 'همه', setMediaFilter: noop, mediaFormOpen, mediaEditingId,
+      startAddMedia: () => { setMediaEditingId(null); setMediaTitle(''); setMediaNote(''); setMediaFormOpen(true) },
+      startEditMedia: item => { setMediaEditingId(item.id); setMediaTitle(item.title); setMediaNote(item.note || ''); setMediaFormOpen(true) },
+      resetMediaForm: () => { setMediaTitle(''); setMediaNote(''); setMediaEditingId(null); setMediaFormOpen(false) },
+      saveMedia: () => setMediaFormOpen(false), deleteMedia: noop, musicMoods: ['عاشقانه'], visibleMusic: [track],
       resetMusicForm: noop, startEditMusic: noop, addMusicTrack: noop, deleteMusicTrack: noop }
   } })
   for (const f of ['core/state.js', 'core/dom.js', 'core/lib/date-calendar.js', 'core/components/DualDatePicker.js', 'tabs/music/music.js'])
@@ -122,4 +131,38 @@ test('library subtabs render one panel once with full ticket rows', async () => 
     ['بلیت سینمای ما', 'بلیت سریال ما', 'با هم دیدیم', 'تاریخ دیدن', 'دوباره ببینیمش؟', 'نظر', 'امتیاز', 'حس فیلم'])
   await expectOnly('music', 'موسیقی مشترک ما', ['آهنگ نمونه'], ['فیلم‌های ما', 'بلیت سینمای ما'])
   await expectOnly('فیلم', 'فیلم‌های ما', ['بلیت سینمای ما', 'قلب‌های ما'], ['موسیقی مشترک ما'])
+
+  // 1.1.0.123 layout: add form behind its own button (closed by
+  // default), title + ⋮ edit/delete + ticket all inside one card.
+  const walk = (n, out = []) => { if (n.nodeType === 1) { out.push(n); n.children.forEach(c => walk(c, out)) } return out }
+  const buttonWith = text => walk(host).find(e => e.localName === 'button' && e.textContent.includes(text))
+  assert.equal(count('＋ فیلم تازه'), 1)
+  assert.equal(count('افزودن به دنیای مشترک'), 0, 'add form closed by default')
+  const card = walk(host).find(e => e.localName === 'article' && (e.attrs.class || '').includes('taste-media-card'))
+  assert.ok(card, 'media card exists')
+  for (const inside of ['فیلم نمونه', '⋮', 'ویرایش', 'حذف', 'وضعیت', 'بلیت سینمای ما', 'قلب‌های ما'])
+    assert.ok(card.textContent.includes(inside), `inside card: ${inside}`)
+  buttonWith('＋ فیلم تازه').click(); await tick()
+  assert.equal(count('افزودن به دنیای مشترک'), 1, 'add form opens on tap')
+  buttonWith('لغو').click(); await tick()
+  assert.equal(count('افزودن به دنیای مشترک'), 0, 'cancel closes add form')
+  buttonWith('ویرایش').click(); await tick()
+  assert.equal(count('ویرایش فیلم'), 1, 'edit form auto-opens from ⋮')
+  assert.equal(count('ذخیره‌ی ویرایش'), 1)
+  buttonWith('لغو').click(); await tick()
+  assert.equal(count('ذخیره‌ی ویرایش'), 0)
+  await expectOnly('کتاب', 'کتاب‌های ما', ['＋ کتاب تازه', 'نشانک کتاب ما'], ['افزودن به دنیای مشترک', 'بلیت سینمای ما'])
+  await expectOnly('سریال', 'سریال‌های ما', ['＋ سریال تازه', 'بلیت سریال ما'], ['افزودن به دنیای مشترک'])
+})
+
+test('media card menu sits top-left and add form starts closed', () => {
+  const css = read('core/styles/library-fit.css')
+  assert.match(css, /\.taste-media-card-head\{[^}]*flex-direction:row!important/)
+  assert.match(css, /\.taste-media-menu\{[^}]*margin-inline-start:auto!important/)
+  const model = read('tabs/music/model.js')
+  assert.match(model, /mediaFormOpen, setMediaFormOpen\] = ViewState\.state\(false\)/)
+  assert.match(model, /startEditMedia/)
+  const js = read('tabs/music/music.js')
+  assert.match(js, /taste-media-add-toggle/)
+  assert.match(js, /mediaFormOpen && Dom\.element\("div", \{\s*className: "shared-form taste-media-form"/)
 })

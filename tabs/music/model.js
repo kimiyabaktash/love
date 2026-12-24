@@ -29,6 +29,8 @@ function useModel(props) {
   const [mediaTitle, setMediaTitle] = ViewState.state('');
   const [mediaNote, setMediaNote] = ViewState.state('');
   const [mediaFilter, setMediaFilter] = ViewState.state('همه');
+  const [mediaFormOpen, setMediaFormOpen] = ViewState.state(false);
+  const [mediaEditingId, setMediaEditingId] = ViewState.state(null);
   const musicMoods = ['عاشقانه', 'دلتنگی', 'آرامش', 'خاطره‌انگیز', 'امید', 'شادی', 'سفر', 'سایر'];
   const visibleMusic = _musicLyrics.sortMusicBySentDate(((_data$music = data.music) !== null && _data$music !== void 0 ? _data$music : []).filter(track => (musicMoodFilter === 'all' || track.mood === musicMoodFilter) && _musicLyrics.musicMatchesSearch(track, musicSearch)));
   const resetMusicForm = () => {
@@ -127,6 +129,71 @@ function useModel(props) {
     });
     if (musicEditingId === id) resetMusicForm();
   };
+  // Film/series/book form: closed by default behind its own add
+  // button; editing from the card ⋮ menu opens it with the item.
+  const resetMediaForm = () => {
+    setMediaTitle('');
+    setMediaNote('');
+    setMediaEditingId(null);
+    setMediaFormOpen(false);
+  };
+  const startAddMedia = () => {
+    setMediaEditingId(null);
+    setMediaTitle('');
+    setMediaNote('');
+    setMediaFormOpen(true);
+  };
+  const startEditMedia = item => {
+    setMediaEditingId(item.id);
+    setMediaTitle(item.title || '');
+    setMediaNote(item.note || '');
+    setMediaFormOpen(true);
+    window.setTimeout(() => {
+      var _document$getElementB3;
+      (_document$getElementB3 = document.getElementById('taste-media-form')) === null || _document$getElementB3 === void 0 || _document$getElementB3.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      });
+    }, 60);
+  };
+  const saveMedia = () => {
+    if (!mediaTitle.trim()) return;
+    if (mediaEditingId) {
+      // Edit touches title/note only; ticket data stays as it was.
+      setData(old => ({
+        ...old,
+        sharedMedia: (old.sharedMedia || []).map(x => x.id === mediaEditingId ? {
+          ...x,
+          title: mediaTitle.trim(),
+          note: mediaNote.trim()
+        } : x)
+      }));
+    } else {
+      setData(old => ({
+        ...old,
+        sharedMedia: [{
+          id: crypto.randomUUID(),
+          kind: tasteTab,
+          title: mediaTitle.trim(),
+          status: 'در نوبت',
+          note: mediaNote.trim(),
+          kimiaRating: 0,
+          kimiaNote: '',
+          raminRating: 0,
+          raminNote: '',
+          createdAt: new Date().toISOString()
+        }, ...(old.sharedMedia || [])]
+      }));
+    }
+    resetMediaForm();
+  };
+  const deleteMedia = id => {
+    setData(old => ({
+      ...old,
+      sharedMedia: (old.sharedMedia || []).filter(x => x.id !== id)
+    }));
+    if (mediaEditingId === id) resetMediaForm();
+  };
   return {
     language,
     profile,
@@ -164,6 +231,13 @@ function useModel(props) {
     setMediaNote,
     mediaFilter,
     setMediaFilter,
+    mediaFormOpen,
+    mediaEditingId,
+    startAddMedia,
+    startEditMedia,
+    resetMediaForm,
+    saveMedia,
+    deleteMedia,
     musicMoods,
     visibleMusic,
     resetMusicForm,

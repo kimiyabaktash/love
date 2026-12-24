@@ -199,3 +199,20 @@ html body .app-shell .cinema-rewatch{display:flex;gap:8px}
 html body .app-shell .cinema-rewatch button{border-radius:999px;padding:5px 16px;border:1px solid #e5d5f0;background:#fff}
 html body .app-shell .cinema-rewatch button.selected.yes{background:#ffe3ef;border-color:#f0a8c4;font-weight:800}
 html body .app-shell .cinema-rewatch button.selected.no{background:#e1f0ff;border-color:#90caf9;font-weight:800}
+
+/* 1.1.0.123 — film/series/book: one tidy card per item (title inside
+   the card, ⋮ edit/delete at the top-left corner), add form behind
+   its own button, closed by default. */
+html body .app-shell section.music-library .taste-media-card{position:relative!important}
+html body .app-shell section.music-library .taste-media-card-head{
+  display:flex!important;flex-direction:row!important;justify-content:space-between!important;
+  align-items:flex-start!important;gap:8px!important;width:100%!important;
+}
+html body .app-shell section.music-library .taste-media-title{
+  flex:1 1 auto!important;min-width:0!important;overflow-wrap:anywhere!important;text-align:start!important;
+}
+html body .app-shell section.music-library .taste-media-menu{
+  flex:0 0 auto!important;margin-inline-start:auto!important;
+}
+html body .app-shell section.music-library .taste-media-form h4{margin:0!important}
+html body .app-shell section.music-library .taste-media-cancel{justify-self:start!important;margin-top:0!important}

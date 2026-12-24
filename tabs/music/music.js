@@ -48,6 +48,13 @@ function Screen(props) {
     setMediaNote,
     mediaFilter,
     setMediaFilter,
+    mediaFormOpen,
+    mediaEditingId,
+    startAddMedia,
+    startEditMedia,
+    resetMediaForm,
+    saveMedia,
+    deleteMedia,
     musicMoods,
     visibleMusic,
     resetMusicForm,
@@ -403,9 +410,21 @@ function Screen(props) {
             children: tr('چیزهایی که با هم می‌بینیم، می‌خوانیم و درباره‌شان حرف می‌زنیم.', 'Things we watch, read and talk about together.')
           })]
         })]
-      }), Dom.element("div", {
+      }), !mediaFormOpen && Dom.element("button", {
+        type: "button",
+        className: "music-add-toggle taste-media-add-toggle",
+        "aria-expanded": mediaFormOpen,
+        "aria-controls": "taste-media-form",
+        onClick: () => startAddMedia(),
+        children: tasteTab === 'کتاب' ? tr('＋ کتاب تازه', '＋ New book') : tasteTab === 'سریال' ? tr('＋ سریال تازه', '＋ New series') : tr('＋ فیلم تازه', '＋ New film')
+      }), mediaFormOpen && Dom.element("div", {
         className: "shared-form taste-media-form",
-        children: [Dom.element("label", {
+        id: "taste-media-form",
+        children: [Dom.element("h4", {
+          children: mediaEditingId
+            ? (tasteTab === 'کتاب' ? tr('ویرایش کتاب', 'Edit book') : tasteTab === 'سریال' ? tr('ویرایش سریال', 'Edit series') : tr('ویرایش فیلم', 'Edit film'))
+            : (tasteTab === 'کتاب' ? tr('کتاب تازه', 'New book') : tasteTab === 'سریال' ? tr('سریال تازه', 'New series') : tr('فیلم تازه', 'New film'))
+        }), Dom.element("label", {
           children: [tr('عنوان', 'Title'), Dom.element("input", {
             value: mediaTitle,
             onChange: e => setMediaTitle(e.target.value),
@@ -420,31 +439,15 @@ function Screen(props) {
         }), Dom.element("button", {
           className: "primary-button",
           disabled: !mediaTitle.trim(),
-          onClick: () => {
-            setData(old => {
-              var _old$sharedMedia;
-              return {
-                ...old,
-                sharedMedia: [{
-                  id: crypto.randomUUID(),
-                  kind: tasteTab,
-                  title: mediaTitle.trim(),
-                  status: 'در نوبت',
-                  note: mediaNote.trim(),
-                  kimiaRating: 0,
-                  kimiaNote: '',
-                  raminRating: 0,
-                  raminNote: '',
-                  createdAt: new Date().toISOString()
-                }, ...((_old$sharedMedia = old.sharedMedia) !== null && _old$sharedMedia !== void 0 ? _old$sharedMedia : [])]
-              };
-            });
-            setMediaTitle('');
-            setMediaNote('');
-          },
+          onClick: () => saveMedia(),
           children: [Dom.element(Plus, {
             size: 16
-          }), " ", tr('افزودن به دنیای مشترک', 'Add to our world')]
+          }), " ", mediaEditingId ? tr('ذخیره‌ی ویرایش', 'Save edit') : tr('افزودن به دنیای مشترک', 'Add to our world')]
+        }), Dom.element("button", {
+          type: "button",
+          className: "music-cancel-edit taste-media-cancel",
+          onClick: () => resetMediaForm(),
+          children: tr('لغو', 'Cancel')
         })]
       }), Dom.element("div", {
         className: "shared-filters",
@@ -468,35 +471,40 @@ function Screen(props) {
       }), Dom.element("div", {
         className: "shared-list",
         children: ((_data$sharedMedia = data.sharedMedia) !== null && _data$sharedMedia !== void 0 ? _data$sharedMedia : []).filter(x => x.kind === tasteTab && (mediaFilter === 'همه' || x.status === mediaFilter || mediaFilter === 'در حال تجربه' && x.status === 'در حال دیدن یا خواندن')).map(item => Dom.element("article", {
-          className: "media-card",
+          className: "media-card taste-media-card",
           children: [Dom.element("div", {
-            className: "trip-heading",
+            className: "taste-media-card-head",
             children: [Dom.element("b", {
+              className: "taste-media-title",
               children: item.title
             }), Dom.element(OverflowMenu, {
               id: 'media-' + item.id,
               label: tr('گزینه‌های این مورد', 'Item options'),
-              wrapClassName: "shared-item-menu",
+              wrapClassName: "shared-item-menu taste-media-menu",
               buttonClassName: "shared-item-menu-button",
               iconSize: 16,
-              children: close => Dom.element("button", {
+              children: close => [Dom.element("button", {
+                type: "button",
+                role: "menuitem",
+                onClick: () => {
+                  close();
+                  startEditMedia(item);
+                },
+                children: [Dom.element(Pencil, {
+                  size: 15
+                }), tr('ویرایش', 'Edit')]
+              }), Dom.element("button", {
                 type: "button",
                 role: "menuitem",
                 className: "danger",
                 onClick: () => {
                   close();
-                  if (window.confirm(tr('این مورد حذف شود؟', 'Delete this item?'))) setData(old => {
-                    var _old$sharedMedia2;
-                    return {
-                      ...old,
-                      sharedMedia: ((_old$sharedMedia2 = old.sharedMedia) !== null && _old$sharedMedia2 !== void 0 ? _old$sharedMedia2 : []).filter(x => x.id !== item.id)
-                    };
-                  });
+                  if (window.confirm(tr('این مورد حذف شود؟', 'Delete this item?'))) deleteMedia(item.id);
                 },
                 children: [Dom.element(Trash2, {
                   size: 15
                 }), tr('حذف', 'Delete')]
-              })
+              })]
             })]
           }), item.note && Dom.element("p", {
             className: "taste-shared-note",
