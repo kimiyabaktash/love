@@ -67,3 +67,8 @@ html.theme-shared .app-shell .letters-panel .letters-tab-count{
 .letters-mailbox-panel .letter-big-list .letter-row-preview{font-size:14px;white-space:normal}
 .letters-mailbox-panel .letter-big-list .letter-row-meta{justify-content:center;font-size:12.5px}
 .letters-mailbox-panel .letter-big-list .letter-row-chevron{display:none}
+.letters-mailbox-panel .letter-big-list .letter-row-title,
+.letters-mailbox-panel .letter-big-list .letter-row-preview,
+.letters-mailbox-panel .letter-big-list .letter-row-meta{
+  font-family:'Vazirmatn',Tahoma,sans-serif!important;letter-spacing:0!important;
+}
