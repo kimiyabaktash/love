@@ -1,4 +1,6 @@
 import test from 'node:test'
+import { readFileSync } from 'node:fs'
+const read = path => readFileSync(new URL('../../' + path, import.meta.url), 'utf8')
 import assert from 'node:assert/strict'
 import { checkedSource, previewSource } from '../../core/data.js'
 import { favoritesFor } from './contract.js'
@@ -25,4 +27,19 @@ test('saved IDs survive remounts, never leak to another preview and reject bad d
   await assert.rejects(favoritesFor({list: async () => [40]}, 40).list())
   await open().set(0, false)
   assert.deepEqual(await open().list(), [])
+})
+
+test('home shows the latest letter envelope and tapping opens it', () => {
+  const home = read('tabs/home/home.js')
+  assert.match(home, /HomeLetterCard/)
+  const card = read('tabs/home/home-letter.js')
+  assert.match(card, /آخرین نامه ما/)
+  assert.match(card, /openLetter: letter\.id/)
+  assert.match(card, /setSection\('shared'\)/)
+  assert.match(card, /unlockAt/)
+  const letters = read('tabs/letters/letters.js')
+  assert.match(letters, /jump\.openLetter/)
+  assert.match(letters, /setOpenLetterId\(jump\.openLetter\)/)
+  const runtime = read('core/runtime.js')
+  assert.match(runtime, /"tabs\/home\/home-letter\.js"/)
 })

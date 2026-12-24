@@ -17,6 +17,7 @@ const { sharedSkySentence } = get("tabs/mood/sky-model")
 const { energyLabelOfLevel } = get("tabs/mood/mood-unified")
 const { relativeActivityTime, toFaDigits } = get("app/helpers")
 const { useModel } = get("tabs/home/model")
+const { HomeLetterCard } = get("tabs/home/home-letter")
 function Screen(props) {
   var _nav$find, _data$memories, _data$memories2;
   const {
@@ -320,7 +321,13 @@ function Screen(props) {
           })
         ]
       });
-    })(), Dom.element("section", {
+    })(), Dom.element(HomeLetterCard, {
+      data: data,
+      tr: tr,
+      language: language,
+      setSection: setSection,
+      relativeActivityTime: relativeActivityTime
+    }), Dom.element("section", {
       className: "home-activity-card",
       "aria-label": tr('تازه‌های ما', 'Our latest'),
       children: [Dom.element("div", {

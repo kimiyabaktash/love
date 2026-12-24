@@ -108,6 +108,17 @@ function Screen(props) {
     falHistory,
     recordTodayFal
   } = useModel(props);
+  // 1.1.0.89: tapping the latest envelope on home lands here with the
+  // letter already open (jump carries openLetter + its mailbox).
+  ViewState.watch(() => {
+    try {
+      const jump = JSON.parse(session.getItem('jump') || '{}');
+      if (jump.openLetter) {
+        if (jump.mailbox) setOpenMailbox(jump.mailbox);
+        setOpenLetterId(jump.openLetter);
+      }
+    } catch {}
+  }, []);
   return Dom.element("section", {
     className: "content-card shared-hub",
     children: [sharedTab !== 'letters' && Dom.element("button", {
