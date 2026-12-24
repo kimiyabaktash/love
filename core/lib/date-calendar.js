@@ -156,7 +156,9 @@ const weekdayOfIso = iso => {
 exports.weekdayOfIso = weekdayOfIso;
 const defaultCalendarForProfile = profile => profile === 'Kimia' ? 'jalaali' : 'gregorian';
 exports.defaultCalendarForProfile = defaultCalendarForProfile;
-const datePickerStorageKey = profile => `us-date-picker-calendar-${profile.toLowerCase()}`;
+// A missing profile must never throw: the picker is rendered inside
+// other screens, and one throw aborts the whole DOM draw mid-panel.
+const datePickerStorageKey = profile => `us-date-picker-calendar-${String(profile || 'shared').toLowerCase()}`;
 exports.datePickerStorageKey = datePickerStorageKey;
 const storedCalendarForProfile = (profile, storage = session) => {
   const stored = storage === null || storage === void 0 ? void 0 : storage.getItem(datePickerStorageKey(profile));

@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { runInNewContext } from 'node:vm'
 const read = path => readFileSync(new URL('../../' + path, import.meta.url), 'utf8')
 
 test('ticking a dream moves it to lived dreams and edit carries its date', () => {
@@ -28,6 +29,97 @@ test('cinema ticket replaces movie rating and notes', () => {
   const js = read('tabs/music/music.js')
   assert.match(js, /بلیت سینمای ما/)
   assert.match(js, /دوباره ببینیمش؟/)
+  assert.match(js, /بلیت سریال ما/)
+  assert.match(js, /نشانک کتاب ما/)
+  assert.match(js, /با هم خواندیم/)
+  assert.match(js, /تاریخ خواندن/)
+  assert.match(js, /دوباره بخوانیمش؟/)
   assert.equal(js.includes('نظر کوتاه'), false)
   assert.equal(js.includes('حس فیلم'), false)
+  // The ticket date picker needs profile/language; without profile it
+  // threw and aborted the whole render (duplicated panels on phone).
+  assert.match(js, /label: ticket\.date,[\s\S]*?profile: profile,\s*language: language/)
+  assert.match(read('core/lib/date-calendar.js'), /String\(profile \|\| 'shared'\)/)
+})
+
+// Real render of the library screen (Kimiya's screenshots, 1.1.0.122):
+// switching subtabs must show exactly one panel, once, and every ticket
+// row (head/stamp, date, hearts, again) must actually render.
+test('library subtabs render one panel once with full ticket rows', async () => {
+  class El {
+    constructor(tag) { this.localName = tag; this.nodeType = 1; this.children = []; this.parent = null; this.attrs = {}; this.style = { setProperty() {} }; this.namespaceURI = 'x' }
+    get firstChild() { return this.children[0] || null }
+    get nextSibling() { if (!this.parent) return null; return this.parent.children[this.parent.children.indexOf(this) + 1] || null }
+    insertBefore(node, ref) { node.remove(); const i = ref ? this.children.indexOf(ref) : -1; i < 0 ? this.children.push(node) : this.children.splice(i, 0, node); node.parent = this; return node }
+    remove() { if (this.parent) { this.parent.children.splice(this.parent.children.indexOf(this), 1); this.parent = null } }
+    setAttribute(k, v) { this.attrs[k] = String(v) } removeAttribute(k) { delete this.attrs[k] }
+    addEventListener() {} removeEventListener() {}
+    get textContent() { return this.children.map(c => c.nodeType === 3 ? c.data : c.textContent).join(' ') }
+  }
+  const document = {
+    createElement: t => new El(t),
+    createElementNS: (ns, t) => { const e = new El(t); e.namespaceURI = ns; return e },
+    createTextNode: t => ({ nodeType: 3, data: String(t), parent: null,
+      remove() { if (this.parent) { this.parent.children.splice(this.parent.children.indexOf(this), 1); this.parent = null } },
+      get nextSibling() { if (!this.parent) return null; return this.parent.children[this.parent.children.indexOf(this) + 1] || null } }),
+    addEventListener() {}, removeEventListener() {},
+  }
+  const sandbox = { console, document, setTimeout, queueMicrotask, crypto: globalThis.crypto }
+  sandbox.window = sandbox
+  const registry = new Map(), cache = new Map()
+  sandbox.Kimia = { define: (name, fn) => registry.set(name, fn) }
+  const get = name => {
+    if (!cache.has(name)) { const exports = {}; cache.set(name, exports); registry.get(name)(exports, get, { getItem: () => null, setItem() {} }) }
+    return cache.get(name)
+  }
+  const icon = () => function Icon() { return sandbox.Dom.element('span', { children: '•' }) }
+  cache.set('icons', Object.fromEntries(['Heart','Music2','Sparkles','Plus','Trash2','Pencil','CalendarDays','ChevronLeft','ChevronRight','X'].map(n => [n, icon()])))
+  cache.set('components/MusicPlayer', { default: function MusicPlayer() { return sandbox.Dom.element('div', { children: 'player' }) } })
+  cache.set('components/OverflowMenu', { default: function OverflowMenu() { return sandbox.Dom.element('button', { children: '⋮' }) } })
+  cache.set('components/SectionArt', { default: function SectionArt() { return sandbox.Dom.element('div', { children: 'art' }) } })
+  cache.set('tabs/music/music-lyrics', { musicSentDateKey: () => '2026-06-01' })
+  cache.set('tabs/music/music-link', { parseMusicLink: () => ({ kind: 'none' }) })
+  let setTasteTab
+  const track = { id: 'm1', title: 'آهنگ نمونه', artist: 'خواننده', mood: 'عاشقانه', memory: 'خاطره', lyrics: '', link: '' }
+  cache.set('tabs/music/model', { useModel: () => {
+    const [tasteTab, setTab] = sandbox.ViewState.state('music'); setTasteTab = setTab
+    const noop = () => {}
+    return { language: 'fa', profile: 'Kimia', tr: fa => fa,
+      data: { music: [track], sharedMedia: [
+        { id: 'f1', kind: 'فیلم', title: 'فیلم نمونه', status: 'در نوبت', note: '', kimiaRating: 8, raminRating: 8 },
+        { id: 's1', kind: 'سریال', title: 'سریال نمونه', status: 'تمام‌شده', note: '', watchedAt: '2026-06-02', hearts: 4, rewatch: true },
+        { id: 'b1', kind: 'کتاب', title: 'کتاب نمونه', status: 'تمام‌شده', note: '', watchedAt: '2026-06-03', hearts: 5, rewatch: false } ] },
+      setData: noop, musicTitle: '', setMusicTitle: noop, musicArtist: '', setMusicArtist: noop, musicMood: 'عاشقانه', setMusicMood: noop,
+      musicMemory: '', setMusicMemory: noop, musicLink: '', setMusicLink: noop, musicLyrics: '', setMusicLyrics: noop,
+      musicDate: '2026-06-01', setMusicDate: noop, musicEditingId: null, musicFormOpen: false, setMusicFormOpen: noop,
+      openLyricsId: null, setOpenLyricsId: noop, musicSearch: '', setMusicSearch: noop, musicMoodFilter: 'all', setMusicMoodFilter: noop,
+      tasteTab, setTasteTab: setTab, mediaTitle: '', setMediaTitle: noop, mediaNote: '', setMediaNote: noop,
+      mediaFilter: 'همه', setMediaFilter: noop, musicMoods: ['عاشقانه'], visibleMusic: [track],
+      resetMusicForm: noop, startEditMusic: noop, addMusicTrack: noop, deleteMusicTrack: noop }
+  } })
+  for (const f of ['core/state.js', 'core/dom.js', 'core/lib/date-calendar.js', 'core/components/DualDatePicker.js', 'tabs/music/music.js'])
+    runInNewContext(read(f), sandbox, { filename: f })
+  const host = new El('div')
+  sandbox.Dom.mount(host, () => sandbox.Dom.element(get('tabs/music/screen').default, {}))
+  const count = s => host.textContent.split(s).length - 1
+  const tick = () => new Promise(r => setTimeout(r, 10))
+  const panels = ['موسیقی مشترک ما', 'فیلم‌های ما', 'سریال‌های ما', 'کتاب‌های ما']
+  const expectOnly = async (tab, panel, rows, absent) => {
+    setTasteTab(tab); await tick(); setTasteTab(tab); await tick()
+    for (const p of panels) assert.equal(count(p), p === panel ? 1 : 0, `${tab}: panel ${p}`)
+    for (const row of rows) assert.equal(count(row), 1, `${tab}: row ${row}`)
+    for (const s of absent) assert.equal(count(s), 0, `${tab}: absent ${s}`)
+  }
+  assert.equal(count('موسیقی مشترک ما'), 1)
+  await expectOnly('فیلم', 'فیلم‌های ما',
+    ['بلیت سینمای ما', 'با هم دیدیم', 'تاریخ دیدن', 'قلب‌های ما', 'دوباره ببینیمش؟'],
+    ['موسیقی مشترک ما', 'نشانک کتاب ما', 'نظر', 'امتیاز', 'حس فیلم'])
+  await expectOnly('سریال', 'سریال‌های ما',
+    ['بلیت سریال ما', 'با هم دیدیم', 'تاریخ دیدن', 'قلب‌های ما', 'دوباره ببینیمش؟'],
+    ['بلیت سینمای ما', 'نشانک کتاب ما', 'نظر', 'امتیاز', 'حس فیلم'])
+  await expectOnly('کتاب', 'کتاب‌های ما',
+    ['نشانک کتاب ما', 'با هم خواندیم', 'تاریخ خواندن', 'قلب‌های ما', 'دوباره بخوانیمش؟'],
+    ['بلیت سینمای ما', 'بلیت سریال ما', 'با هم دیدیم', 'تاریخ دیدن', 'دوباره ببینیمش؟', 'نظر', 'امتیاز', 'حس فیلم'])
+  await expectOnly('music', 'موسیقی مشترک ما', ['آهنگ نمونه'], ['فیلم‌های ما', 'بلیت سینمای ما'])
+  await expectOnly('فیلم', 'فیلم‌های ما', ['بلیت سینمای ما', 'قلب‌های ما'], ['موسیقی مشترک ما'])
 })

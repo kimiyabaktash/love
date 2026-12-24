@@ -409,7 +409,7 @@ function Screen(props) {
           children: [tr('عنوان', 'Title'), Dom.element("input", {
             value: mediaTitle,
             onChange: e => setMediaTitle(e.target.value),
-            placeholder: tr('عنوان فیلم، سریال یا کتاب', 'Title')
+            placeholder: tasteTab === 'کتاب' ? tr('عنوان کتاب', 'Book title') : tasteTab === 'سریال' ? tr('عنوان سریال', 'Series title') : tr('عنوان فیلم', 'Film title')
           })]
         }), Dom.element("label", {
           children: [tr('یادداشت کوتاه مشترک', 'A short shared note'), Dom.element("textarea", {
@@ -529,31 +529,46 @@ function Screen(props) {
               // 1.1.0.96 — Model 2 «بلیت سینمای ما» (Kimiya's choice,
               // no feeling chips): stamp, watched date, our hearts,
               // rewatch yes/no — replaces numeric rating + notes.
+              // 1.1.0.122 — same ticket for series («بلیت سریال ما») and
+              // books («نشانک کتاب ما», reading words, never cinema
+              // words). Data fields stay watchedAt/hearts/rewatch.
               const patch = changes => setData(old => ({
                 ...old,
                 sharedMedia: (old.sharedMedia || []).map(x => x.id === item.id ? { ...x, ...changes } : x)
               }));
               const done = item.status === 'تمام‌شده';
               const hearts = item.hearts != null ? item.hearts : Math.round(((item.kimiaRating || 0) + (item.raminRating || 0)) / 4);
+              const ticket = item.kind === 'کتاب'
+                ? { title: tr('نشانک کتاب ما', 'Our book bookmark'), stamp: tr('با هم خواندیم', 'We read it together'), date: tr('تاریخ خواندن', 'Date we read it'), again: tr('دوباره بخوانیمش؟', 'Read it again?') }
+                : item.kind === 'سریال'
+                  ? { title: tr('بلیت سریال ما', 'Our series ticket'), stamp: tr('با هم دیدیم', 'We watched it together'), date: tr('تاریخ دیدن', 'Date we watched it'), again: tr('دوباره ببینیمش؟', 'Watch it again?') }
+                  : { title: tr('بلیت سینمای ما', 'Our cinema ticket'), stamp: tr('با هم دیدیم', 'We watched it together'), date: tr('تاریخ دیدن', 'Date we watched it'), again: tr('دوباره ببینیمش؟', 'Watch it again?') };
               return [
                 Dom.element("div", {
                   className: "cinema-ticket-head",
                   children: [
-                    Dom.element("span", { children: tr('بلیت سینمای ما', 'Our cinema ticket') }),
+                    Dom.element("span", { children: ticket.title }),
                     done
-                      ? Dom.element("span", { className: "cinema-stamp", children: tr('با هم دیدیم 💗', 'We watched it together 💗') })
+                      ? Dom.element("span", { className: "cinema-stamp", children: ticket.stamp + ' 💗' })
                       : Dom.element("button", {
                           type: "button",
                           className: "cinema-stamp-button",
                           onClick: () => patch({ status: 'تمام‌شده', watchedAt: item.watchedAt || new Date().toISOString().slice(0, 10) }),
-                          children: tr('با هم دیدیم', 'We watched it together')
+                          children: ticket.stamp
                         })
                   ]
                 }),
+                // profile/language are required: without profile the
+                // picker threw on profile.toLowerCase(), aborting the
+                // whole render mid-ticket — panels then duplicated on
+                // every redraw and the music panel stayed below.
                 Dom.element(DualDatePicker, {
-                  label: tr('تاریخ دیدن', 'Date we watched it'),
+                  label: ticket.date,
                   value: item.watchedAt || '',
-                  onChange: iso => patch({ watchedAt: iso || undefined })
+                  onChange: iso => patch({ watchedAt: iso || undefined }),
+                  profile: profile,
+                  language: language,
+                  accent: "pink"
                 }),
                 Dom.element("div", {
                   className: "cinema-ticket-row",
@@ -574,7 +589,7 @@ function Screen(props) {
                 Dom.element("div", {
                   className: "cinema-ticket-row",
                   children: [
-                    Dom.element("span", { children: tr('دوباره ببینیمش؟', 'Watch it again?') }),
+                    Dom.element("span", { children: ticket.again }),
                     Dom.element("span", {
                       className: "cinema-rewatch",
                       children: [
