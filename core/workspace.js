@@ -68,7 +68,7 @@ export function useWorkspace(section, setSection) {
       }
       await local.flush()
       location.reload()
-    }finally{lock.current=false;setSyncing(false)}
+    }finally{lock.current=false;setSyncing(false);flushPendingWrites()}
   }
   ViewState.watch(()=>{
     const fail=()=>setStorageError('ذخیره محلی ناموفق بود. قبل از خروج پشتیبان بگیر.')
@@ -123,8 +123,23 @@ export function useWorkspace(section, setSection) {
     return next
   })
   const tr = (fa,en) => language === 'fa' ? fa : en
+  // Writes tapped during a sync used to be dropped while the form still
+  // closed and cleared, so a new song/event vanished and had to be typed
+  // again. Queue them instead and apply them on the merged state the
+  // moment the sync lock releases.
+  const pendingWrites=ViewState.ref([])
+  function flushPendingWrites(){
+    if(lock.current||!pendingWrites.current.length)return
+    const writes=pendingWrites.current;pendingWrites.current=[]
+    for(const write of writes){
+      const old=latest.current
+      const next=typeof write==='function'?write(old):write
+      if(next!==old)commit(stampChanges(old,next))
+    }
+  }
   function setData(write){
-    if(lock.current||onboardingStep){setSyncNotice(tr('ابتدا راه‌اندازی یا همگام‌سازی را تمام کن.','Finish setup or sync first.'));return}
+    if(onboardingStep){setSyncNotice(tr('ابتدا راه‌اندازی را تمام کن.','Finish setup first.'));return}
+    if(lock.current){pendingWrites.current.push(write);setSyncNotice(tr('همگام‌سازی در جریان است؛ ثبتت نگه داشته شد و بلافاصله بعدش ذخیره می‌شود.','Syncing now; your entry is kept and saved right after.'));return}
     const old=latest.current
     const next=typeof write==='function'?write(old):write
     if(next!==old)commit(stampChanges(old,next))
@@ -323,7 +338,7 @@ export function useWorkspace(section, setSection) {
       if(!UsGoogle.active())setDriveSession(false)
       if(showNotice)setSyncNotice(error.message)
       return false
-    }finally{lock.current=false;setSyncing(false);setSyncKind(null)}
+    }finally{lock.current=false;setSyncing(false);setSyncKind(null);flushPendingWrites()}
   }
   const syncRef=ViewState.ref(syncWithDrive);syncRef.current=syncWithDrive
   ViewState.watch(()=>{
@@ -462,7 +477,7 @@ export function useWorkspace(section, setSection) {
       if(!oldCare&&parsed.careLog&&!local.setPref('session:us-care-log-private',parsed.careLog))throw Error('ذخیره گزارش خصوصی کامل نشد. فایل را نگه دار.')
       await local.flush()
       return true
-    }finally{lock.current=false;setSyncing(false)}
+    }finally{lock.current=false;setSyncing(false);flushPendingWrites()}
   }
   ViewState.watch(() => {
     const html = document.documentElement

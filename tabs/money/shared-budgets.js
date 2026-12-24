@@ -1,6 +1,7 @@
 Kimia.define("tabs/money/shared-budgets", (exports, get, session) => {
 "use strict";
 const { default: OverflowMenu } = get("components/OverflowMenu")
+const { default: DualDatePicker } = get("components/DualDatePicker")
 const { Pencil, Trash2 } = get("icons")
 
 // 1.0.346.0 — held proposals 17 + 18 inside «حساب مشترک ما» (two separate
@@ -430,6 +431,7 @@ function FlowerIcon() {
 }
 function SharedBudgets({
   data,
+  profile,
   language,
   update,
   part = 'fund'
@@ -617,12 +619,13 @@ function SharedBudgets({
           }, c))
         })]
       })]
-    }), Dom.element("label", {
-      children: [tr('تاریخ', 'Date'), Dom.element("input", {
-        type: "date",
-        value: date,
-        onChange: e => setDate(e.target.value)
-      })]
+    }), Dom.element(DualDatePicker, {
+      label: tr('تاریخ', 'Date'),
+      value: date,
+      onChange: setDate,
+      profile: profile,
+      language: language,
+      accent: "green"
     })]
   });
   const formActions = onSave => Dom.element("div", {

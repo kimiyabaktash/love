@@ -84,7 +84,7 @@ test('mailboxes, tasks and balances keep independent records',async()=>{
   ctx.window=ctx
   const run=file=>vm.runInContext(readFileSync(join(__dirname,'..',file+'.js'),'utf8'),ctx)
   for(const path of ['core/runtime','core/components/icons','core/lib/overflow-menu-position',
-    'core/components/OverflowMenu','tabs/calendar/daily-tasks','tabs/letters/letters-filter',
+    'core/components/OverflowMenu','core/lib/date-calendar','core/components/DualDatePicker','tabs/calendar/daily-tasks','tabs/letters/letters-filter',
     'tabs/money/shared-budgets','core/lib/presence']) run(path)
   const {get}=ctx.Kimia
   const {tasksForDate}=get('tabs/calendar/daily-tasks')
