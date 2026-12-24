@@ -17,6 +17,7 @@ const { sharedSkySentence } = get("tabs/mood/sky-model")
 const { energyLabelOfLevel } = get("tabs/mood/mood-unified")
 const { relativeActivityTime, toFaDigits } = get("app/helpers")
 const { useModel } = get("tabs/home/model")
+const { isOnlinePresence, lastSeenText } = get("lib/presence")
 function Screen(props) {
   var _nav$find, _data$memories, _data$memories2;
   const {
@@ -45,8 +46,44 @@ function Screen(props) {
   // Lantern just opened on home stays lit here so the recipient actually
   // sees the sticker/sentence/surprise; closing it clears this only.
   const [openedLanternId, setOpenedLanternId] = ViewState.state(null);
+  // 1.1.0.76 — small partner-presence card on top of Love Home (model 1):
+  // online now, or when they were last in the app. Same presence data as
+  // the bell page; it travels with sync, no server/push.
+  const [presenceClock, setPresenceClock] = ViewState.state(Date.now());
+  ViewState.watch(() => {
+    const timer = window.setInterval(() => setPresenceClock(Date.now()), 30000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const partner = profile === 'Kimia' ? 'Ramin' : 'Kimia';
+  const partnerSeen = data.presence?.[partner];
+  const partnerOnline = isOnlinePresence(partnerSeen, presenceClock);
+  const partnerName = partner === 'Kimia'
+    ? tr((globalThis.Couple?.woman ?? 'زن'), (globalThis.Couple?.woman ?? 'Woman'))
+    : tr((globalThis.Couple?.man ?? 'مرد'), (globalThis.Couple?.man ?? 'Man'));
   return Dom.element(Dom.group, {
     children: [Dom.element("section", {
+      className: 'home-presence-card presence-' + partner.toLowerCase() + (partnerOnline ? ' is-online' : ''),
+      "aria-label": tr('حضور ', 'Presence of ') + partnerName,
+      children: [Dom.element("span", {
+        className: "home-presence-heart",
+        "aria-hidden": "true",
+        children: partner === 'Kimia' ? '🩷' : '🩵'
+      }), Dom.element("div", {
+        className: "home-presence-copy",
+        children: [Dom.element("strong", {
+          children: partnerOnline
+            ? partnerName + tr(' الان توی اپه 💗', ' is in the app now 💗')
+            : partnerName + tr(' آخرین بار ', ' was last here ') + lastSeenText(partnerSeen, presenceClock, language === 'fa')
+        }), Dom.element("small", {
+          children: partnerOnline
+            ? tr('همین حالا آنلاین', 'Online right now')
+            : tr('با هر همگام‌سازی به‌روز می‌شود', 'Updates with each sync')
+        })]
+      }), Dom.element("span", {
+        className: "home-presence-dot",
+        "aria-hidden": "true"
+      })]
+    }), Dom.element("section", {
       className: "welcome-card home-welcome-banner home-hafiz-banner home-fortune-card",
       children: [Dom.element("img", {
         className: "hafez-ornament hafez-ornament-top-start",
