@@ -11,7 +11,6 @@ const { default: OverflowMenu } = get("components/OverflowMenu")
 const { default: SectionArt } = get("components/SectionArt")
 const { default: DualDatePicker } = get("components/DualDatePicker")
 const { default: SharedBudgets } = get("tabs/money/shared-budgets")
-const { LongingEnvelopes } = get("tabs/letters/together")
 const { formatDualDate } = get("lib/date-calendar")
 const { localDateKey, letterIsLocked, toFaDigits, jalaliDateLabel, dateLabel, letterClosedParts, letterUnlockLabel, localTimeKey, Time24Select } = get("app/helpers")
 const { useModel } = get("tabs/letters/model")
@@ -1149,11 +1148,6 @@ function Screen(props) {
             });
           })()
         })]
-      }), Dom.element(LongingEnvelopes, {
-        data: data,
-        profile: profile,
-        language: language,
-        update: setData
       }), letterComposeOpen && Dom.element("div", {
         className: "letter-compose-overlay",
         role: "presentation",

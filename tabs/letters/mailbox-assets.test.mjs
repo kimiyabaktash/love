@@ -114,3 +114,10 @@ test('letter three-dot menu edits the letter in the compose form', () => {
   const model = read('tabs/letters/model.js')
   assert.match(model, /editingLetterId/)
 })
+
+test('extra longing-envelope section is gone from letters', () => {
+  const letters = read('tabs/letters/letters.js')
+  assert.equal(letters.includes('LongingEnvelopes'), false)
+  const runtime = read('core/runtime.js')
+  assert.equal(runtime.includes('tabs/letters/together.js'), false)
+})
