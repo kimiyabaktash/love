@@ -1,7 +1,7 @@
 Kimia.define("tabs/letters/screen", (exports, get, session) => {
 "use strict";
 const { ENVELOPE_EVERYDAY, ENVELOPE_FUTURE, ENVELOPE_KIMIA, ENVELOPE_RAMIN } = get("tabs/letters/envelope-assets")
-const { letterMailboxOf } = get("tabs/letters/letters-filter")
+const { letterMailboxOf, textDirection } = get("tabs/letters/letters-filter")
 const { MAILBOX_KIMIA, MAILBOX_RAMIN, MAILBOX_FUTURE, MAILBOX_LONGING, HAFEZIEH } = get("tabs/letters/mailbox-assets")
 const { ENVELOPE_MODELS, envelopeModelById } = get("tabs/letters/envelope-models")
 const { SHEET_MODELS, loadSheetArt, loadAllSheetArt, sheetModelOf } = get("tabs/letters/sheet-models")
@@ -1047,11 +1047,16 @@ function Screen(props) {
                     children: Dom.element("div", {
                       className: 'letter-sheet sheet-model-' + sheetModelOf(item.sheetModel) + ' ' + (author === 'Kimia' ? 'sheet-kimia' : 'sheet-ramin'),
                       children: [loadSheetArt(sheetModelOf(item.sheetModel)), Dom.element("h6", {
-                        className: "letter-sheet-title",
+                        className: "letter-sheet-title" + (textDirection(item.title) === 'ltr' ? " letter-latin" : ""),
+                        dir: textDirection(item.title),
                         children: item.title
                       }), Dom.element("p", {
                         className: "letter-sheet-body",
-                        children: item.body
+                        children: String(item.body ?? '').split('\n').map((line, i) => Dom.element("span", {
+                          className: "letter-line" + (textDirection(line) === 'ltr' ? " letter-latin" : ""),
+                          dir: textDirection(line),
+                          children: line || "\u00A0"
+                        }, i))
                       }), item.photo && Dom.element("button", {
                         type: "button",
                         className: "letter-photo-open",
@@ -1224,10 +1229,14 @@ function Screen(props) {
                 children: ["\uD83D\uDD12 ", tr('نامه‌ای برای آینده', 'A letter for the future')]
               })]
             }), Dom.element("input", {
+              className: textDirection(letterTitle) === 'ltr' ? "letter-latin" : undefined,
+              dir: textDirection(letterTitle),
               value: letterTitle,
               onChange: e => setLetterTitle(e.target.value),
               placeholder: tr('عنوان نامه؛ مثلاً دلتنگی‌های امشب…', 'Letter title…')
             }), Dom.element("textarea", {
+              className: textDirection(letterBody) === 'ltr' ? "letter-latin" : undefined,
+              dir: textDirection(letterBody),
               value: letterBody,
               onChange: e => setLetterBody(e.target.value),
               placeholder: letterComposeMode === 'future' ? tr('برای روزی که این نامه را باز می‌کنیم، چه می‌خواهی بنویسی؟', 'Write a message for the day this letter is opened…') : tr('از آن روز، حس‌وحال یا خاطره‌ای که می‌خواهی نگه داری بنویس…', 'Write the memory or feeling you want to keep…')

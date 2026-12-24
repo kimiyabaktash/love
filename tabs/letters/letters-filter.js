@@ -48,5 +48,16 @@ function mailboxCounts(items, isLocked, longingCount) {
   return counts;
 }
 
-Object.assign(exports, { letterAuthorOf, otherProfile, letterAuthorMatches, letterCounts, letterMailboxOf, mailboxCounts })
+// 1.1.0.141 — English letter text reads left-to-right in a flowing
+// script font (Kimiya: «متن انگلیسی داخل نامه از چپ به راست نوشته
+// بشه، فونت خوب و خوانا شبیه نستعلیق»). Direction follows the
+// majority script of the text, line by line in the sheet.
+function textDirection(text) {
+  const s = String(text ?? '');
+  const latin = (s.match(/[A-Za-z]/g) || []).length;
+  const arabic = (s.match(/[\u0600-\u06FF]/g) || []).length;
+  return latin > arabic ? 'ltr' : 'rtl';
+}
+
+Object.assign(exports, { letterAuthorOf, otherProfile, letterAuthorMatches, letterCounts, letterMailboxOf, mailboxCounts, textDirection })
 })

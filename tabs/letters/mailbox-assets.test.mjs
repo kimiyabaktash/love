@@ -142,3 +142,25 @@ test('longing mailbox tap opens the longing envelopes panel', () => {
   const lettersChunk = runtime.match(/"letters": \[([\s\S]*?)\]/)[1]
   assert.ok(lettersChunk.includes('"tabs/letters/together.js"'))
 })
+
+test('english letter text is ltr in a readable script font', () => {
+  // 1.1.0.141 — Kimiya: English inside a letter writes left-to-right
+  // in a good readable font like Nastaliq; Persian stays Nastaliq RTL.
+  const filter = read('tabs/letters/letters-filter.js')
+  let exported
+  globalThis.Kimia = { define: (name, fn) => { exported = {}; fn(exported, () => ({}), {}) } }
+  eval(filter)
+  assert.equal(exported.textDirection('I miss you so much'), 'ltr')
+  assert.equal(exported.textDirection('دلم برایت تنگ شده'), 'rtl')
+  assert.equal(exported.textDirection(''), 'rtl')
+  assert.equal(exported.textDirection('عشقم my endless love'), 'ltr')
+  const letters = read('tabs/letters/letters.js')
+  assert.match(letters, /letter-line.*letter-latin/)
+  assert.match(letters, /dir: textDirection\(letterBody\)/)
+  assert.match(letters, /dir: textDirection\(letterTitle\)/)
+  const css = read('tabs/letters/letter-latin-font.css')
+  assert.match(css, /@font-face\{font-family:'Dancing Script'/)
+  assert.match(css, /src:url\(data:font\/woff2;base64,[A-Za-z0-9+/=]+\)/)
+  assert.ok(css.length < 70_000, 'embedded font stays small, got ' + css.length)
+  assert.match(read('index.html'), /letter-latin-font\.css/)
+})
