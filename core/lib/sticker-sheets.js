@@ -167,6 +167,13 @@ const BUILTIN_STICKER_SHEETS = [
     id: 'builtin-ramin-red', owner: 'Ramin', kind: 'mood',
     name: 'قرمز حس‌ها', art: 'ramin-red', cols: 6, rows: 3,
     builtin: true, createdAt: '2026-12-24T19:05:01.000Z'
+  },
+  // 1.1.0.134 — yellow-polo sheet made from Ramin's photo at
+  // Kimiya's request («استیکر بساز»), approved by her for the app.
+  {
+    id: 'builtin-ramin-yellow', owner: 'Ramin', kind: 'mood',
+    name: 'زرد حس‌ها', art: 'ramin-yellow', cols: 6, rows: 3,
+    builtin: true, createdAt: '2026-12-24T19:10:00.000Z'
   }
 ];
 const withBuiltinSheets = sheets => {
