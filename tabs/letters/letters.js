@@ -66,6 +66,8 @@ function Screen(props) {
     setLetterComposeMode,
     letterComposeOpen,
     setLetterComposeOpen,
+    editingLetterId,
+    setEditingLetterId,
     openLetterId,
     setOpenLetterId,
     letterEnvelopeModel,
@@ -823,6 +825,7 @@ function Screen(props) {
         type: "button",
         className: "letter-compose-launch letter-compose-launch-top mailbox-compose",
         onClick: () => {
+          setEditingLetterId(null);
           setLetterComposeMode(letterTimeFilter === 'future' ? 'future' : 'past');
           setLetterComposeOpen(true);
         },
@@ -1079,7 +1082,38 @@ function Screen(props) {
                       wrapClassName: "letter-menu",
                       buttonClassName: "letter-menu-button",
                       iconSize: 16,
-                      children: close => Dom.element("button", {
+                      children: close => [Dom.element("button", {
+                        type: "button",
+                        role: "menuitem",
+                        onClick: () => {
+                          close();
+                          // 1.1.0.91 — edit this letter in the same
+                          // compose form, prefilled (Kimiya asked for
+                          // edit inside the three-dot menu).
+                          const locked = letterIsLocked(item);
+                          setEditingLetterId(item.id);
+                          setLetterComposeMode(locked ? 'future' : 'past');
+                          setLetterTitle(item.title || '');
+                          setLetterBody(item.body || '');
+                          setLetterAuthor(author);
+                          setLetterEnvelopeModel(item.envelopeModel || 'auto');
+                          setLetterSheetModel(sheetModelOf(item.sheetModel));
+                          setLetterPhoto(item.photo || '');
+                          setLetterVoiceNoteUrl(item.voiceNoteUrl || '');
+                          setLetterSignature(item.signature || 'با مهرِ بی‌نهایت');
+                          setLetterSignatureCustom('');
+                          const when = new Date(locked ? (item.unlockAt || item.unlockDate) : (item.writtenAt || item.date));
+                          if (Number.isFinite(when.getTime())) {
+                            setLetterDate(localDateKey(when));
+                            setLetterTime(localTimeKey(when));
+                          }
+                          setLetterError('');
+                          setLetterComposeOpen(true);
+                        },
+                        children: [Dom.element(Feather, {
+                          size: 15
+                        }), tr('ویرایش نامه', 'Edit letter')]
+                      }), Dom.element("button", {
                         type: "button",
                         role: "menuitem",
                         className: "danger",
@@ -1097,7 +1131,7 @@ function Screen(props) {
                         children: [Dom.element(Trash2, {
                           size: 15
                         }), tr('حذف نامه', 'Delete letter')]
-                      })
+                      })]
                     })
                   })]
                 }, item.id);
@@ -1426,10 +1460,8 @@ function Screen(props) {
                 const envelopeStyle = author === 'Kimia' ? 'blush' : 'lavender';
                 setData(old => {
                   var _old$letters2;
-                  return {
-                    ...old,
-                    letters: [{
-                      id: crypto.randomUUID(),
+                  const record = {
+                      id: editingLetterId || crypto.randomUUID(),
                       title: letterTitle.trim(),
                       body: letterBody.trim(),
                       author,
@@ -1444,16 +1476,21 @@ function Screen(props) {
                       waxSeal: 'rose',
                       envelopeModel,
                       sheetModel: sheetModelOf(letterSheetModel),
-                      createdAt: now
-                    }, ...((_old$letters2 = old.letters) !== null && _old$letters2 !== void 0 ? _old$letters2 : [])]
+                      createdAt: editingLetterId ? ((old.letters || []).find(x => x.id === editingLetterId) || {}).createdAt || now : now
+                  };
+                  const rest = ((_old$letters2 = old.letters) !== null && _old$letters2 !== void 0 ? _old$letters2 : []).filter(x => x.id !== editingLetterId);
+                  return {
+                    ...old,
+                    letters: [record, ...rest]
                   };
                 });
+                setEditingLetterId(null);
                 setLetterTitle('');
                 setLetterBody('');
                 setLetterPhoto('');
                 setLetterVoiceNoteUrl('');
                 setLetterEnvelopeModel('auto');
-                setLetterSheetModel('rose');
+                setLetterSheetModel('art-rose-moon');
                 setLetterDate(localDateKey(new Date()));
                 setLetterTime(localTimeKey(new Date()));
                 setLetterSignature('با مهرِ بی‌نهایت');
@@ -1465,7 +1502,7 @@ function Screen(props) {
               },
               children: [Dom.element(Plus, {
                 size: 16
-              }), letterPhotoBusy ? tr('در حال فشرده‌سازی عکس…', 'Compressing photo…') : letterComposeMode === 'future' ? tr('مهر و موم برای آینده', 'Seal for the future') : tr('ثبت در یادگاری‌های گذشته', 'Save to the past')]
+              }), letterPhotoBusy ? tr('در حال فشرده‌سازی عکس…', 'Compressing photo…') : editingLetterId ? tr('ذخیره ویرایش نامه', 'Save letter edit') : letterComposeMode === 'future' ? tr('مهر و موم برای آینده', 'Seal for the future') : tr('ثبت در یادگاری‌های گذشته', 'Save to the past')]
             })]
           })]
         })

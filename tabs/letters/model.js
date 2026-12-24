@@ -36,6 +36,7 @@ function useModel(props) {
   const [falOpen, setFalOpen] = ViewState.state(false);
   const [letterComposeMode, setLetterComposeMode] = ViewState.state('past');
   const [letterComposeOpen, setLetterComposeOpen] = ViewState.state(false);
+  const [editingLetterId, setEditingLetterId] = ViewState.state(null);
   const [openLetterId, setOpenLetterId] = ViewState.state(null);
   const [letterEnvelopeModel, setLetterEnvelopeModel] = ViewState.state('auto');
   const [letterSheetModel, setLetterSheetModel] = ViewState.state('art-rose-moon');
@@ -146,6 +147,8 @@ function useModel(props) {
     letterComposeMode,
     setLetterComposeMode,
     letterComposeOpen,
+    editingLetterId,
+    setEditingLetterId,
     setLetterComposeOpen,
     openLetterId,
     setOpenLetterId,

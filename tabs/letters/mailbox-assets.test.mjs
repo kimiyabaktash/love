@@ -104,3 +104,13 @@ test('artwork sheets keep natural aspect without stretching', () => {
   assert.match(css, /background-position:bottom center/)
   assert.equal(css.includes('background-size:100% 100%!important'), false)
 })
+
+test('letter three-dot menu edits the letter in the compose form', () => {
+  const letters = read('tabs/letters/letters.js')
+  assert.match(letters, /ویرایش نامه/)
+  assert.match(letters, /setEditingLetterId\(item\.id\)/)
+  assert.match(letters, /ذخیره ویرایش نامه/)
+  assert.match(letters, /filter\(x => x\.id !== editingLetterId\)/)
+  const model = read('tabs/letters/model.js')
+  assert.match(model, /editingLetterId/)
+})
