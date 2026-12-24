@@ -3,9 +3,9 @@
   "private": true,
   "type": "module",
   "version": "1.1.0",
-  "appVersion": "1.1.0.92",
+  "appVersion": "1.1.0.93",
   "scripts": {
-    "test": "node --test core/session.test.cjs core/runtime.test.mjs core/intro-video.test.mjs core/build/worker.test.mjs tabs/home/cards.test.mjs tabs/home/home.test.mjs tabs/sky/sky.test.mjs core/build/artwork.test.mjs core/artwork.test.mjs core/build/version.test.mjs core/build/native-sync.test.mjs core/build/vault.test.mjs tabs/mood/sky.test.mjs core/lib/sticker-sheets.test.mjs tabs/letters/mailbox-assets.test.mjs tabs/loveCards/lantern.test.mjs core/lib/presence.test.mjs tabs/memories/album-sets.test.mjs",
+    "test": "node --test core/session.test.cjs core/runtime.test.mjs core/intro-video.test.mjs core/build/worker.test.mjs tabs/home/cards.test.mjs tabs/home/home.test.mjs tabs/sky/sky.test.mjs core/build/artwork.test.mjs core/artwork.test.mjs core/build/version.test.mjs core/build/native-sync.test.mjs core/build/vault.test.mjs tabs/mood/sky.test.mjs core/lib/sticker-sheets.test.mjs tabs/letters/mailbox-assets.test.mjs tabs/loveCards/lantern.test.mjs core/lib/presence.test.mjs tabs/memories/album-sets.test.mjs tabs/dreams/dreams.test.mjs",
     "build": "node core/build/build-offline.mjs && node core/build/build-netlify.mjs",
     "version:sync": "node core/build/sync-version.mjs"
   }

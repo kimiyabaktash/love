@@ -14,6 +14,7 @@ function useModel(props) {
   const [dreamTitle, setDreamTitle] = ViewState.state('');
   const [editingDreamId, setEditingDreamId] = ViewState.state(null);
   const [editingDreamTitle, setEditingDreamTitle] = ViewState.state('');
+  const [editingDreamDate, setEditingDreamDate] = ViewState.state('');
   const [heldDreamId, setHeldDreamId] = ViewState.state(null);
   const dreamHoldTimer = ViewState.ref(null);
   const addDream = () => {
@@ -30,27 +31,41 @@ function useModel(props) {
     }));
     setDreamTitle('');
   };
+  const startDreamEdit = dream => {
+    setEditingDreamId(dream.id);
+    setEditingDreamTitle(dream.title);
+    setEditingDreamDate(dream.doneAt ? dream.doneAt.slice(0, 10) : '');
+  };
   const saveDreamEdit = id => {
     if (!editingDreamTitle.trim()) return;
+    // 1.1.0.93 — Kimiya: the edit form also carries the dream's date;
+    // setting a date means we lived it that day.
     setData(current => ({
       ...current,
       dreams: current.dreams.map(dream => dream.id === id ? {
         ...dream,
-        title: editingDreamTitle.trim()
+        title: editingDreamTitle.trim(),
+        done: editingDreamDate ? true : dream.done,
+        doneAt: editingDreamDate ? new Date(editingDreamDate + 'T12:00:00').toISOString() : dream.doneAt
       } : dream)
     }));
     setEditingDreamId(null);
     setEditingDreamTitle('');
+    setEditingDreamDate('');
   };
-  const toggleDreamDone = id => {
+  const setDreamDone = (id, done) => {
     setData(current => ({
       ...current,
       dreams: current.dreams.map(dream => dream.id === id ? {
         ...dream,
-        done: !dream.done,
-        doneAt: dream.done ? undefined : new Date().toISOString()
+        done,
+        doneAt: done ? (dream.doneAt || new Date().toISOString()) : undefined
       } : dream)
     }));
+  };
+  const toggleDreamDone = id => {
+    const dream = (data.dreams || []).find(d => d.id === id);
+    if (dream) setDreamDone(id, !dream.done);
   };
   const startDreamHold = id => {
     if (dreamHoldTimer.current !== null) window.clearTimeout(dreamHoldTimer.current);
@@ -82,12 +97,16 @@ function useModel(props) {
     setEditingDreamId,
     editingDreamTitle,
     setEditingDreamTitle,
+    editingDreamDate,
+    setEditingDreamDate,
+    startDreamEdit,
     heldDreamId,
     setHeldDreamId,
     setSharedTab,
     addDream,
     saveDreamEdit,
     toggleDreamDone,
+    setDreamDone,
     startDreamHold,
     clearDreamHold,
     deleteDream

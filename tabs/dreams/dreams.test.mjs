@@ -1,0 +1,13 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+const read = path => readFileSync(new URL('../../' + path, import.meta.url), 'utf8')
+
+test('ticking a dream moves it to lived dreams and edit carries its date', () => {
+  const dreams = read('tabs/dreams/dreams.js')
+  assert.match(dreams, /setDreamDone\(dream\.id, event\.currentTarget\.checked\)/)
+  assert.match(dreams, /تاریخ زندگی‌کردنش/)
+  const model = read('tabs/dreams/model.js')
+  assert.match(model, /editingDreamDate/)
+  assert.match(model, /done: editingDreamDate \? true : dream\.done/)
+})

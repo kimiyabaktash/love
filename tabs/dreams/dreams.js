@@ -7,6 +7,7 @@ var _OverflowMenu = get("components/OverflowMenu");
 var _SectionArt = get("components/SectionArt");
 var _model = get("tabs/dreams/model");
 var _helpers = get("app/helpers");
+var _DualDatePicker = get("components/DualDatePicker");
 function DreamsTab(props) {
   const {
     setSection,
@@ -19,12 +20,16 @@ function DreamsTab(props) {
     setEditingDreamId,
     editingDreamTitle,
     setEditingDreamTitle,
+    editingDreamDate,
+    setEditingDreamDate,
+    startDreamEdit,
     heldDreamId,
     setHeldDreamId,
     setSharedTab,
     addDream,
     saveDreamEdit,
     toggleDreamDone,
+    setDreamDone,
     startDreamHold,
     clearDreamHold,
     deleteDream
@@ -78,7 +83,11 @@ function DreamsTab(props) {
             type: "checkbox",
             "aria-label": `«${dream.title}» را زندگی کردیم`,
             checked: false,
-            onChange: () => toggleDreamDone(dream.id)
+            onPointerDown: event => event.stopPropagation(),
+            onClick: event => {
+              event.stopPropagation();
+              setDreamDone(dream.id, event.currentTarget.checked);
+            }
           }), editingDreamId === dream.id ? Dom.element("div", {
             className: "dream-edit-inline",
             children: [Dom.element("input", {
@@ -89,6 +98,10 @@ function DreamsTab(props) {
                 if (e.key === 'Enter') saveDreamEdit(dream.id);
                 if (e.key === 'Escape') setEditingDreamId(null);
               }
+            }), Dom.element(_DualDatePicker.default, {
+              label: tr('تاریخ زندگی‌کردنش (اختیاری)', 'Date we lived it (optional)'),
+              value: editingDreamDate,
+              onChange: iso => setEditingDreamDate(iso || '')
             }), Dom.element("button", {
               type: "button",
               "aria-label": tr('ذخیره', 'Save'),
@@ -118,8 +131,7 @@ function DreamsTab(props) {
               return Dom.element(Dom.group, {
                 children: [Dom.element("button", {
                   onClick: () => {
-                    setEditingDreamId(dream.id);
-                    setEditingDreamTitle(dream.title);
+                    startDreamEdit(dream);
                     close();
                   },
                   children: [Dom.element(icons.Pencil, {
@@ -193,7 +205,10 @@ function DreamsTab(props) {
             type: "checkbox",
             "aria-label": tr('بازگرداندن به رؤیاهای پیش رو', 'Move back to upcoming dreams'),
             checked: true,
-            onChange: () => toggleDreamDone(dream.id)
+            onClick: event => {
+              event.stopPropagation();
+              setDreamDone(dream.id, event.currentTarget.checked);
+            }
           }), Dom.element("span", {
             className: "dream-text",
             children: dream.title
@@ -215,8 +230,7 @@ function DreamsTab(props) {
             children: close => Dom.element(Dom.group, {
               children: [Dom.element("button", {
                 onClick: () => {
-                  setEditingDreamId(dream.id);
-                  setEditingDreamTitle(dream.title);
+                  startDreamEdit(dream);
                   close();
                 },
                 children: [Dom.element(icons.Pencil, {
@@ -241,6 +255,10 @@ function DreamsTab(props) {
               onKeyDown: e => {
                 if (e.key === 'Enter') saveDreamEdit(dream.id);
               }
+            }), Dom.element(_DualDatePicker.default, {
+              label: tr('تاریخ زندگی‌کردنش (اختیاری)', 'Date we lived it (optional)'),
+              value: editingDreamDate,
+              onChange: iso => setEditingDreamDate(iso || '')
             }), Dom.element("button", {
               onClick: () => saveDreamEdit(dream.id),
               children: Dom.element(icons.Heart, {
