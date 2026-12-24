@@ -17,7 +17,11 @@ function useModel(props) {
   const [memoryNote, setMemoryNote] = ViewState.state('');
   const [memoryAlbumId, setMemoryAlbumId] = ViewState.state('');
   const [albumTitle, setAlbumTitle] = ViewState.state('');
-  const [newAlbumCover, setNewAlbumCover] = ViewState.state('scene-aurora');
+  // 1.1.0.132 — the chosen album set stays (Kimiya: «انتخاب میکنیم
+  // بمونه»): it is shared data, so closing the panel or reopening
+  // the app keeps the same set on the album and marked in the gallery.
+  const [newAlbumCover, setNewAlbumCoverState] = ViewState.state(() => _albumCovers.albumCoverOf(data.albumSet));
+  const setNewAlbumCover = id => { setNewAlbumCoverState(id); setData(old => ({ ...old, albumSet: _albumCovers.albumCoverOf(id) })); };
   const [coverGalleryOpen, setCoverGalleryOpen] = ViewState.state(false);
   const [albumsDrawerOpen, setAlbumsDrawerOpen] = ViewState.state(false);
   const [albumStyleOpen, setAlbumStyleOpen] = ViewState.state(false);
@@ -318,9 +322,9 @@ function useModel(props) {
   // when a picker actually opens, and frame/back only for the chosen set.
   ViewState.watch(() => {
     _albumCovers.loadAlbumCover(albumBookCover.replace(/^cover-/, ''));
-    if (coverGalleryOpen || albumsDrawerOpen || editingAlbumId)
+    if (coverGalleryOpen || albumsDrawerOpen || albumStyleOpen || editingAlbumId)
       _albumCovers.ALBUM_COVERS.forEach(c => _albumCovers.loadAlbumCoverFront(c.id));
-  }, [albumBookCover, coverGalleryOpen, albumsDrawerOpen, editingAlbumId]);
+  }, [albumBookCover, coverGalleryOpen, albumsDrawerOpen, albumStyleOpen, editingAlbumId]);
   return {
     language,
     profile,

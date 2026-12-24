@@ -104,6 +104,9 @@ function Screen(props) {
   // cover and its ending, the album is only the open book, and the photo
   // size (small/medium/large) is a shared, persistent choice.
   const photoSize = ['small', 'large'].includes(data.albumPhotoSize) ? data.albumPhotoSize : 'medium';
+  // 1.1.0.132 — album sets & photo size live inside the palette
+  // panel only (Kimiya: «ستهای آلبوم و سایز عکسها بره توی بخش پالت
+  // بقیه بمونه»); everything else stays exactly where it was.
   return Dom.element("section", {
     className: 'content-card memory-library album2 season-' + activeSeason + ' photosize-' + photoSize + (albumView === 'food' ? ' album-food-view' : ''),
     children: [Dom.element("header", {
@@ -144,14 +147,14 @@ function Screen(props) {
           children: "\xD7"
         })]
       })]
-    }), Dom.element("button", {
-      type: "button",
-      className: 'intro-video-toggle wall-hidden' + (introOpen ? ' open' : ''),
-      "aria-expanded": introOpen,
-      onClick: () => setIntroOpen(v => !v),
-      children: [Dom.element("span", {className:"wall-icon",children: "🎬"}), Dom.element("span", {className:"wall-label",children: tr('فیلم‌ها', 'Videos')}),
-        Dom.element("small", {children: toFaDigits((props.introAlbum || []).length) + ' ' + tr('فیلم', 'videos')}),
-        Dom.element("span", {"aria-hidden": "true", children: introOpen ? '▴' : '▾'})]
+    }),Dom.element("div", {
+      className: "wall-actions",
+      children: [
+        Dom.element("button", {type:"button",className:"wall-action wall-new","aria-expanded":memoryFormOpen,onClick:()=>setMemoryFormOpen(v=>!v),children:[Dom.element("span",{className:"wall-icon",children:"📷"}),Dom.element("span",{className:"wall-label",children:tr('خاطره تازه','New memory')})]}),
+        Dom.element("button", {type:"button",className:"wall-action wall-albums","aria-expanded":albumsDrawerOpen,onClick:()=>setAlbumsDrawerOpen(v=>!v),children:[Dom.element("span",{className:"wall-icon",children:"🖼️"}),Dom.element("span",{className:"wall-label",children:tr('آلبوم‌ها','Albums')})]}),
+        Dom.element("button", {type:"button",className:"wall-action wall-film","aria-expanded":introOpen,onClick:()=>setIntroOpen(v=>!v),children:[Dom.element("span",{className:"wall-icon",children:"🎬"}),Dom.element("span",{className:"wall-label",children:tr('فیلم‌ها','Videos')})]}),
+        Dom.element("button", {type:"button",className:"wall-action wall-cover","aria-expanded":albumStyleOpen,onClick:()=>{const next=!albumStyleOpen;setAlbumStyleOpen(next);setCoverGalleryOpen(next)},children:[Dom.element("span",{className:"wall-icon",children:"🎨"}),Dom.element("span",{className:"wall-label",children:tr('جلد و ساخت','Cover & create')})]})
+      ]
     }), introOpen && Dom.element("div",{className:"intro-video-album",children:[
       Dom.element("p",{className:"muted",children:tr('هر فیلمی که برای هم می‌گذارید اینجا با تاریخ می‌ماند و هر وقت خواستید دوباره می‌بینیدش.','Every intro video you set for each other stays here with its date.')}),
       (props.introAlbum||[]).length?(props.introAlbum||[]).map(item=>Dom.element("div",{className:"entry",key:item.id,children:[
@@ -180,42 +183,7 @@ Dom.element("form",{className:"intro-video-form",onSubmit:async e=>{e.preventDef
       ]}),
             Dom.element("button",{type:"button",className:"soft-button",onClick:()=>void props.removeIntroVideo(),children:tr('لغو فیلم‌های دیده‌نشده‌ی من','Cancel my unseen videos')}),
       props.videoNotice&&Dom.element("p",{className:"muted",role:"status",children:props.videoNotice})
-    ]}), Dom.element("div", {
-      className: "wall-actions",
-      children: [
-        Dom.element("button", {type:"button",className:"wall-action wall-new",onClick:()=>setMemoryFormOpen(v=>!v),children:[Dom.element("span",{className:"wall-icon",children:"📷"}),Dom.element("span",{className:"wall-label",children:tr('خاطره تازه','New memory')})]}),
-        Dom.element("button", {type:"button",className:"wall-action wall-albums",onClick:()=>setAlbumsDrawerOpen(v=>!v),children:[Dom.element("span",{className:"wall-icon",children:"🖼️"}),Dom.element("span",{className:"wall-label",children:tr('آلبوم‌ها','Albums')})]}),
-        Dom.element("button", {type:"button",className:"wall-action wall-film",onClick:()=>setIntroOpen(v=>!v),children:[Dom.element("span",{className:"wall-icon",children:"🎬"}),Dom.element("span",{className:"wall-label",children:tr('فیلم‌ها','Videos')})]}),
-        Dom.element("button", {type:"button",className:"wall-action wall-cover",onClick:()=>{setAlbumsDrawerOpen(true);setCoverGalleryOpen(true)},children:[Dom.element("span",{className:"wall-icon",children:"🎨"}),Dom.element("span",{className:"wall-label",children:tr('جلد و ساخت','Cover & create')})]})
-      ]
-    }), Dom.element("div", {
-      className: "album2-compact-row wall-hidden-row",
-      children: [Dom.element("button", {
-        type: "button",
-        className: 'album2-albums-toggle wall-action wall-albums' + (albumsDrawerOpen ? ' open' : ''),
-        "aria-expanded": albumsDrawerOpen,
-        onClick: () => setAlbumsDrawerOpen(v => !v),
-        children: [Dom.element("span", {
-          children: ["\uD83D\uDDBC\uFE0F ", tr('آلبوم‌ها', 'Albums')]
-        }), Dom.element("small", {
-          children: activeAlbum ? activeAlbum.title : tr('همه', 'All')
-        }), Dom.element("span", {
-          "aria-hidden": "true",
-          children: albumsDrawerOpen ? '▴' : '▾'
-        })]
-      }), Dom.element("button", {
-        type: "button",
-        className: "memory-form-toggle wall-action wall-new",
-        "aria-expanded": memoryFormOpen,
-        onClick: () => setMemoryFormOpen(v => !v),
-        children: [Dom.element("span", {
-          children: editingMemoryId ? tr('ویرایش', 'Edit') : (activeAlbum === null || activeAlbum === void 0 ? void 0 : activeAlbum.kind) === 'food' ? tr('＋ غذای تازه', '＋ New food') : tr('＋ خاطره‌ی تازه', '＋ New memory')
-        }), Dom.element("span", {
-          "aria-hidden": "true",
-          children: memoryFormOpen ? '▴' : '▾'
-        })]
-      })]
-    }), albumsDrawerOpen && Dom.element("div", {
+    ]}), albumsDrawerOpen && Dom.element("div", {
       className: "album2-albums-panel",
       children: [Dom.element("div", {
         className: "album2-shelves album-unified-list",
@@ -387,20 +355,13 @@ Dom.element("form",{className:"intro-video-form",onSubmit:async e=>{e.preventDef
             })]
           })]
         });
-      })(), Dom.element("button", {
-        type: "button",
-        className: 'album-style-toggle' + (albumStyleOpen ? ' open' : ''),
-        "aria-expanded": albumStyleOpen,
-        onClick: () => setAlbumStyleOpen(v => !v),
-        children: [Dom.element("span", {
-          children: ["\uD83C\uDFA8 ", tr('ست‌های آلبوم ما و سایز عکس‌ها', 'Our album sets & photo size')]
-        }), Dom.element("span", {
-          "aria-hidden": "true",
-          children: albumStyleOpen ? '▴' : '▾'
-        })]
-      }), albumStyleOpen && Dom.element("div", {
-        className: "album-style-panel",
-        children: [Dom.element("div", {
+      })()]
+    }), albumStyleOpen && Dom.element("div", {
+      className: "album-style-panel wall-panel",
+      children: [Dom.element("h4", {
+        className: "album-style-title",
+        children: ["\uD83C\uDFA8 ", tr('ست‌های آلبوم ما و سایز عکس‌ها', 'Our album sets & photo size')]
+      }), Dom.element("div", {
           className: "album-size-pick",
           role: "radiogroup",
           "aria-label": tr('سایز عکس‌های آلبوم', 'Album photo size'),
@@ -472,6 +433,7 @@ Dom.element("form",{className:"intro-video-form",onSubmit:async e=>{e.preventDef
                     var _old$albums;
                     return {
                       ...old,
+                      albumSet: c.id,
                       albums: ((_old$albums = old.albums) !== null && _old$albums !== void 0 ? _old$albums : []).map(a => a.id === album.id ? {
                         ...a,
                         cover: c.id
@@ -490,7 +452,6 @@ Dom.element("form",{className:"intro-video-form",onSubmit:async e=>{e.preventDef
             })]
           });
         })()]
-      })]
     }), memoryFormOpen && Dom.element("div", {
       className: "memory-form",
       children: [Dom.element("h4", {

@@ -76,7 +76,7 @@ test('front cover, ending and photo frame all follow the chosen set', () => {
   // light opening: only the chosen set loads up front, gallery fronts
   // load when a picker opens (quality without a heavy, slow app)
   assert.match(model, /loadAlbumCover\(albumBookCover\.replace\(\/\^cover-\/, ''\)\)/)
-  assert.match(model, /if \(coverGalleryOpen \|\| albumsDrawerOpen \|\| editingAlbumId\)/)
+  assert.match(model, /if \(coverGalleryOpen \|\| albumsDrawerOpen \|\| albumStyleOpen \|\| editingAlbumId\)/)
   assert.match(model, /loadAlbumCoverFront\(c\.id\)/)
   assert.equal(model.includes('ALBUM_COVERS.forEach(c => _albumCovers.loadAlbumCover(c.id))'), false)
   // user photos: WebP first for crisp quality at a smaller size
@@ -225,4 +225,51 @@ test('oval ending of three-part sets is whole, pill below the picture', () => {
   assert.match(css, /\.album-book\[class\*="cover-set-"\] \.album-book-end-copy\{position:static!important/)
   // cover scene and one-picture rule stay as 128/129 left them
   assert.match(css, /\.album-book \.album-book-cover-art\[class\*="cover-"\],html body \.app-shell \.memory-library \.album-book \.album-book-end-art\[class\*="cover-"\]\{width:100%!important;height:auto!important;aspect-ratio:4\/5!important/)
+})
+
+test('sets & photo size live in the palette panel only, the rest stays', () => {
+  const screen = read('tabs/memories/memories.js')
+  const css = read('tabs/memories/album-compact-layout.css')
+  // Kimiya: «ستهای آلبوم و سایز عکسها بره توی بخش پالت بقیه بمونه»
+  assert.match(css, /1\.1\.0\.132/)
+  // the always-visible bar is gone; the label lives inside the panel
+  assert.doesNotMatch(screen, /album-style-toggle/)
+  assert.match(screen, /albumStyleOpen && Dom\.element\("div", \{\s*className: "album-style-panel wall-panel",\s*children: \[Dom\.element\("h4", \{\s*className: "album-style-title",\s*children: \["\\uD83C\\uDFA8 ", tr\('ست‌های آلبوم ما و سایز عکس‌ها'/)
+  // palette button toggles only the sets panel (and its gallery)
+  assert.match(screen, /wall-action wall-cover","aria-expanded":albumStyleOpen,onClick:\(\)=>\{const next=!albumStyleOpen;setAlbumStyleOpen\(next\);setCoverGalleryOpen\(next\)\}/)
+  // style panel is a sibling after the albums panel, not inside it:
+  // album cards stay in the albums panel exactly as before
+  const albumsAt = screen.indexOf('albumsDrawerOpen && Dom.element("div", {')
+  const shelvesAt = screen.indexOf('album2-shelves album-unified-list')
+  const styleAt = screen.indexOf('albumStyleOpen && Dom.element("div", {')
+  assert.ok(albumsAt > -1 && shelvesAt > albumsAt && styleAt > shelvesAt)
+  assert.doesNotMatch(screen.slice(albumsAt, styleAt), /album-size-pick|album-cover-gallery/)
+  assert.match(screen.slice(styleAt), /album-size-pick[\s\S]*album-cover-gallery/)
+  // the other three round buttons keep their own toggles
+  assert.match(screen, /wall-action wall-new","aria-expanded":memoryFormOpen,onClick:\(\)=>setMemoryFormOpen\(v=>!v\)/)
+  assert.match(screen, /wall-action wall-albums","aria-expanded":albumsDrawerOpen,onClick:\(\)=>setAlbumsDrawerOpen\(v=>!v\)/)
+  assert.match(screen, /wall-action wall-film","aria-expanded":introOpen,onClick:\(\)=>setIntroOpen\(v=>!v\)/)
+})
+
+test('the chosen album set stays after closing the panel and reopening', () => {
+  const model = read('tabs/memories/model.js')
+  const screen = read('tabs/memories/memories.js')
+  // shared data, restored on open, marked selected in the gallery
+  assert.match(model, /useState|ViewState\.state\(\(\) => _albumCovers\.albumCoverOf\(data\.albumSet\)\)/)
+  assert.match(model, /const setNewAlbumCover = id => \{ setNewAlbumCoverState\(id\); setData\(old => \(\{ \.\.\.old, albumSet: _albumCovers\.albumCoverOf\(id\) \}\)\); \}/)
+  assert.match(screen, /albumSet: c\.id,/)
+  assert.match(screen, /"aria-checked": selected === c\.id/)
+  // normalize keeps a valid chosen set and falls back whole otherwise
+  assert.equal(normalizeState({ albumSet: 'set-mountain-road' }).albumSet, 'set-mountain-road')
+  assert.equal(normalizeState({ albumSet: 'oval-aurora' }).albumSet, 'scene-aurora')
+  assert.equal(normalizeState({}).albumSet, 'scene-aurora')
+  // an album on the chosen set keeps it through normalize (reopen)
+  const state = normalizeState({
+    albumSet: 'set-birds-roses',
+    albums: [{ id: 'a1', title: 'لحظه‌های فصلی', cover: 'set-birds-roses', createdAt: '2026-12-01T00:00:00Z' }],
+    memories: [{ id: 'm1', title: 'خاطره', note: '', albumId: 'a1', photos: [], createdAt: '2026-12-03T00:00:00Z' }]
+  })
+  assert.equal(state.albumSet, 'set-birds-roses')
+  assert.equal(state.albums[0].cover, 'set-birds-roses')
+  assert.equal(state.memories.length, 1)
 })

@@ -716,6 +716,8 @@ function normalizeState(value, fallbackWheel = []) {
   // 1.1.0.46 shared sticker album + each partner's mood outfit choice.
   // 1.1.0.74 — shared album photo size (small/medium/large).
   out.albumPhotoSize = ['small', 'large'].includes(raw.albumPhotoSize) ? raw.albumPhotoSize : 'medium';
+  // 1.1.0.132 — shared chosen album set; unknown/removed sets fall back whole.
+  out.albumSet = albumCoverOf(raw.albumSet);
   out.stickerSheets = normalizeStickerSheets(raw.stickerSheets);
   out.moodStickerChoices = normalizeMoodStickerChoices(raw.moodStickerChoices);
   out.syncMeta = normalizeSyncMeta(raw.syncMeta);
