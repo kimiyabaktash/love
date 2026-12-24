@@ -40,6 +40,8 @@ test('fal is named «فال حافظ امروز ما» in letters and home, old 
   }
   const letters = read('tabs/letters/letters.js')
   assert.ok(letters.includes('شعر امروز از دیوان حافظ'), 'fal subtitle names the Divan')
-  assert.ok(letters.includes('className: "mailbox-art"'), 'mailbox buttons show the watercolor art')
+  assert.ok(letters.includes('letters-author-tabs'), 'old author filter model is back')
+  assert.ok(letters.includes('نامه‌های چه کسی را ببینیم؟'), 'old filter caption is back')
+  assert.ok(!letters.includes('className: "mailbox-grid"'), 'mailbox grid is gone')
   assert.ok(letters.includes('className: "fal-launch-art"'), 'fal button shows the Hafezieh art')
 })

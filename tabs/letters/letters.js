@@ -95,6 +95,11 @@ function Screen(props) {
     setLetterViewer,
     transferExpense,
     letterMailboxCounts,
+    letterAuthorFilter,
+    setLetterAuthorFilter,
+    letterTimeFilter,
+    setLetterTimeFilter,
+    letterFilterCounts,
     sealedLongingForMe,
     falTodayKey,
     falTodayRecord,
@@ -725,75 +730,81 @@ function Screen(props) {
     }), sharedTab === 'letters' && Dom.element("div", {
       className: "shared-panel letters-panel letters-mailbox-panel",
       children: [Dom.element("div", {
-        className: "mailbox-grid",
-        role: "group",
-        "aria-label": tr('صندوق‌های نامه', 'Letter mailboxes'),
-        children: [{
-          id: 'kimia',
-          art: MAILBOX_KIMIA,
-          label: tr(("صندوق "+(globalThis.Couple?.woman??'زن')), ((globalThis.Couple?.woman??'Woman')+"’s mailbox")),
-          count: letterMailboxCounts.kimia,
-          unit: tr('نامه', 'letters'),
-          badge: 0
-        }, {
-          id: 'ramin',
-          art: MAILBOX_RAMIN,
-          label: tr(("صندوق "+(globalThis.Couple?.man??'مرد')), ((globalThis.Couple?.man??'Man')+"’s mailbox")),
-          count: letterMailboxCounts.ramin,
-          unit: tr('نامه', 'letters'),
-          badge: 0
-        }, {
-          id: 'future',
-          art: MAILBOX_FUTURE,
-          label: tr('صندوق آینده', 'Future mailbox'),
-          count: letterMailboxCounts.future,
-          unit: tr('نامه', 'letters'),
-          badge: 0
-        }, {
-          id: 'longing',
-          art: MAILBOX_LONGING,
-          label: tr('صندوق دلتنگی', 'Longing mailbox'),
-          count: letterMailboxCounts.longing,
-          unit: tr('پاکت', 'envelopes'),
-          badge: sealedLongingForMe
-        }].map(box => Dom.element("button", {
-          type: "button",
-          "aria-expanded": openMailbox === box.id,
-          className: 'mailbox-card mailbox-' + box.id + (openMailbox === box.id ? ' is-open' : ''),
-          onClick: () => {
-            setOpenMailbox(current => current === box.id ? null : box.id);
-            setOpenLetterId(null);
-          },
-          children: [box.badge > 0 && Dom.element("span", {
-            className: "mailbox-badge",
-            "aria-label": tr('پاکت مهرشده برای تو', 'Sealed envelope for you'),
-            children: ["\u2B50 ", language === 'fa' ? toFaDigits(box.badge) : box.badge]
-          }), Dom.element("img", {
-            className: "mailbox-art",
-            src: box.art,
-            alt: "",
-            "aria-hidden": "true",
-            width: 320,
-            height: 320,
-            loading: "lazy",
-            decoding: "async",
-            draggable: false
-          }), Dom.element("span", {
-            className: "mailbox-text",
-            children: [Dom.element("strong", {
-              className: "mailbox-name",
-              children: box.label
+        className: "letters-nav-card",
+        children: [Dom.element("p", {
+          className: "letters-nav-caption",
+          children: tr('نامه‌های چه کسی را ببینیم؟', 'Whose letters shall we see?')
+        }), Dom.element("div", {
+          className: "letters-author-tabs",
+          role: "group",
+          "aria-label": tr('نامه‌های چه کسی را ببینیم؟', 'Whose letters shall we see?'),
+          children: [{
+            id: 'all',
+            label: tr('همه نامه‌ها 💌', 'All letters 💌'),
+            count: letterFilterCounts.all
+          }, {
+            id: 'mine',
+            label: tr('نامه‌های من 🩷', 'My letters 🩷'),
+            count: letterFilterCounts.mine
+          }, {
+            id: 'other',
+            label: profile === 'Kimia' ? tr('نامه‌های ' + (globalThis.Couple?.man ?? 'مرد') + ' 🩵', (globalThis.Couple?.man ?? 'Man') + '’s letters 🩵') : tr('نامه‌های ' + (globalThis.Couple?.woman ?? 'زن') + ' 🩷', (globalThis.Couple?.woman ?? 'Woman') + '’s letters 🩷'),
+            count: letterFilterCounts.other
+          }].map(tab => Dom.element("button", {
+            type: "button",
+            className: 'chip-' + (tab.id === 'all' ? 'all' : tab.id === 'mine' ? profile === 'Kimia' ? 'kimia' : 'ramin' : profile === 'Kimia' ? 'ramin' : 'kimia') + (letterAuthorFilter === tab.id ? ' active' : ''),
+            "aria-pressed": letterAuthorFilter === tab.id,
+            onClick: () => {
+              setLetterAuthorFilter(tab.id);
+              setOpenLetterId(null);
+            },
+            children: [Dom.element("span", {
+              children: tab.label
             }), Dom.element("span", {
-              className: "mailbox-count",
-              children: [language === 'fa' ? toFaDigits(box.count) : box.count, " ", box.unit]
+              className: "letters-tab-count",
+              children: language === 'fa' ? toFaDigits(tab.count) : tab.count
             })]
-          })]
-        }, box.id))
+          }, tab.id))
+        }), Dom.element("p", {
+          className: "letters-nav-caption",
+          children: tr('نمایش:', 'Show:')
+        }), Dom.element("div", {
+          className: "letters-tabs",
+          role: "group",
+          "aria-label": tr('نمایش نامه‌ها', 'Show letters'),
+          children: [{
+            id: 'all',
+            label: tr('همه', 'All'),
+            count: letterFilterCounts.timeAll
+          }, {
+            id: 'past',
+            label: tr('بازشده و گذشته 🌷', 'Opened & past 🌷'),
+            count: letterFilterCounts.past
+          }, {
+            id: 'future',
+            label: tr('نامه‌ای برای آینده 🔒', 'A letter for the future 🔒'),
+            count: letterFilterCounts.future
+          }].map(tab => Dom.element("button", {
+            type: "button",
+            className: letterTimeFilter === tab.id ? 'active' : '',
+            "aria-pressed": letterTimeFilter === tab.id,
+            onClick: () => {
+              setLetterTimeFilter(tab.id);
+              setOpenLetterId(null);
+            },
+            children: [Dom.element("span", {
+              children: tab.label
+            }), Dom.element("span", {
+              className: "letters-tab-count",
+              children: language === 'fa' ? toFaDigits(tab.count) : tab.count
+            })]
+          }, tab.id))
+        })]
       }), Dom.element("button", {
         type: "button",
         className: "letter-compose-launch letter-compose-launch-top mailbox-compose",
         onClick: () => {
-          setLetterComposeMode(openMailbox === 'future' ? 'future' : 'past');
+          setLetterComposeMode(letterTimeFilter === 'future' ? 'future' : 'past');
           setLetterComposeOpen(true);
         },
         children: [Dom.element(Feather, {
@@ -901,30 +912,9 @@ function Screen(props) {
             }, record.id);
           })]
         })]
-      }), openMailbox && Dom.element("div", {
-        className: 'mailbox-panel mailbox-panel-' + openMailbox,
+      }), Dom.element("div", {
+        className: 'mailbox-panel letters-list-panel',
         children: [Dom.element("div", {
-          className: "mailbox-panel-head",
-          children: [Dom.element("h4", {
-            children: openMailbox === 'kimia' ? tr(("صندوق "+(globalThis.Couple?.woman??'زن')+" 🩷"), ((globalThis.Couple?.woman??'Woman')+"’s mailbox 🩷")) : openMailbox === 'ramin' ? tr(("صندوق "+(globalThis.Couple?.man??'مرد')+" 🩵"), ((globalThis.Couple?.man??'Man')+"’s mailbox 🩵")) : openMailbox === 'future' ? tr('صندوق آینده 🔒', 'Future mailbox 🔒') : tr('صندوق دلتنگی ⭐', 'Longing mailbox ⭐')
-          }), Dom.element("button", {
-            type: "button",
-            className: "mailbox-panel-close",
-            "aria-label": tr('بستن صندوق', 'Close mailbox'),
-            onClick: () => {
-              setOpenMailbox(null);
-              setOpenLetterId(null);
-            },
-            children: Dom.element(X, {
-              size: 17
-            })
-          })]
-        }), openMailbox === 'longing' ? Dom.element(LongingEnvelopes, {
-          data: data,
-          profile: profile,
-          language: language,
-          update: setData
-        }) : Dom.element("div", {
           className: "letter-collection",
           children: ((_data$timeCapsules, _data$letters) => {
             const legacy = ((_data$timeCapsules = data.timeCapsules) !== null && _data$timeCapsules !== void 0 ? _data$timeCapsules : []).map(item => ({
@@ -946,12 +936,18 @@ function Screen(props) {
               createdAt: item.createdAt
             }));
             const all = [...((_data$letters = data.letters) !== null && _data$letters !== void 0 ? _data$letters : []), ...legacy];
-            const visible = all.filter(item => letterMailboxOf(item, letterIsLocked) === openMailbox).sort((a, b) => {
+            const visible = all.filter(item => {
+              const author = item.author === 'Ramin' ? 'Ramin' : 'Kimia';
+              const locked = letterIsLocked(item);
+              const authorOk = letterAuthorFilter === 'all' || letterAuthorFilter === 'mine' ? letterAuthorFilter === 'all' || author === profile : author !== profile;
+              const timeOk = letterTimeFilter === 'all' || letterTimeFilter === 'future' ? letterTimeFilter === 'all' || locked : !locked;
+              return authorOk && timeOk;
+            }).sort((a, b) => {
               var _ref, _a$unlockAt, _ref2, _b$unlockAt, _b$writtenAt, _a$writtenAt;
-              return openMailbox === 'future' ? ((_ref = (_a$unlockAt = a.unlockAt) !== null && _a$unlockAt !== void 0 ? _a$unlockAt : a.unlockDate) !== null && _ref !== void 0 ? _ref : '').localeCompare((_ref2 = (_b$unlockAt = b.unlockAt) !== null && _b$unlockAt !== void 0 ? _b$unlockAt : b.unlockDate) !== null && _ref2 !== void 0 ? _ref2 : '') : ((_b$writtenAt = b.writtenAt) !== null && _b$writtenAt !== void 0 ? _b$writtenAt : b.date).localeCompare((_a$writtenAt = a.writtenAt) !== null && _a$writtenAt !== void 0 ? _a$writtenAt : a.date);
+              return letterTimeFilter === 'future' ? ((_ref = (_a$unlockAt = a.unlockAt) !== null && _a$unlockAt !== void 0 ? _a$unlockAt : a.unlockDate) !== null && _ref !== void 0 ? _ref : '').localeCompare((_ref2 = (_b$unlockAt = b.unlockAt) !== null && _b$unlockAt !== void 0 ? _b$unlockAt : b.unlockDate) !== null && _ref2 !== void 0 ? _ref2 : '') : ((_b$writtenAt = b.writtenAt) !== null && _b$writtenAt !== void 0 ? _b$writtenAt : b.date).localeCompare((_a$writtenAt = a.writtenAt) !== null && _a$writtenAt !== void 0 ? _a$writtenAt : a.date);
             });
             return visible.length ? Dom.element("div", {
-              className: "letter-row-list",
+              className: "letter-row-list letter-big-list",
               children: visible.map(item => {
                 var _ref3, _chosenModel$src, _envelopeModelById, _item$body$split$find, _item$sheetModel, _item$sheetModel2, _item$signature, _item$signature2;
                 const locked = letterIsLocked(item);
@@ -1107,11 +1103,16 @@ function Screen(props) {
                 loading: "lazy"
               }), Dom.element("p", {
                 className: "muted",
-                children: openMailbox === 'future' ? tr('هنوز نامه‌ای برای آینده مهر نشده؛ با دکمه‌ی نوشتن نامه‌ی جدید، یکی برای روز موعود بنویس 🔒', 'No future letter sealed yet; write one for its day 🔒') : tr('این صندوق هنوز خالی است؛ اولین پاکت عاشقانه را بسازید 💌', 'This mailbox is still empty; create the first love letter 💌')
+                children: letterTimeFilter === 'future' ? tr('هنوز نامه‌ای برای آینده مهر نشده؛ با دکمه‌ی نوشتن نامه‌ی جدید، یکی برای روز موعود بنویس 🔒', 'No future letter sealed yet; write one for its day 🔒') : tr('هنوز نامه‌ای اینجا نیست؛ اولین پاکت عاشقانه را بسازید 💌', 'No letters here yet; create the first love letter 💌')
               })]
             });
           })()
         })]
+      }), Dom.element(LongingEnvelopes, {
+        data: data,
+        profile: profile,
+        language: language,
+        update: setData
       }), letterComposeOpen && Dom.element("div", {
         className: "letter-compose-overlay",
         role: "presentation",

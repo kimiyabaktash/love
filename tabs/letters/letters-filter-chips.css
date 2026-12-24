@@ -43,3 +43,27 @@ html.theme-shared .app-shell .letters-panel .letters-summary-heading{display:non
   html.theme-shared .app-shell .letters-panel .letters-author-tabs>button,
   html.theme-shared .app-shell .letters-panel .letters-tabs>button{font-size:11.5px!important;padding:7px 3px!important;gap:3px}
 }
+
+/* Old letters model restored (Kimiya, 2026-12-24): tall oval filter chips
+   with the count under the label, then big envelope cards. */
+html.theme-shared .app-shell .letters-panel .letters-author-tabs>button,
+html.theme-shared .app-shell .letters-panel .letters-tabs>button{
+  flex-direction:column!important;gap:6px!important;padding:12px 6px!important;
+  border-radius:30px!important;white-space:normal!important;text-align:center;
+}
+html.theme-shared .app-shell .letters-panel .letters-tab-count{
+  min-width:26px;height:26px;font-size:12.5px!important;
+}
+.letters-mailbox-panel .letter-big-list{gap:16px}
+.letters-mailbox-panel .letter-big-list .letter-row{border-radius:26px}
+.letters-mailbox-panel .letter-big-list .letter-row-button{
+  flex-direction:column;align-items:stretch;gap:10px;padding:16px;text-align:center;
+}
+.letters-mailbox-panel .letter-big-list .letter-row-thumb{
+  width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:18px;
+}
+.letters-mailbox-panel .letter-big-list .letter-row-main{align-items:center;text-align:center;gap:5px}
+.letters-mailbox-panel .letter-big-list .letter-row-title{font-size:19px;white-space:normal}
+.letters-mailbox-panel .letter-big-list .letter-row-preview{font-size:14px;white-space:normal}
+.letters-mailbox-panel .letter-big-list .letter-row-meta{justify-content:center;font-size:12.5px}
+.letters-mailbox-panel .letter-big-list .letter-row-chevron{display:none}

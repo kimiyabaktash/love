@@ -1,6 +1,6 @@
 Kimia.define("tabs/letters/model", (exports, get, session) => {
 "use strict";
-const { mailboxCounts } = get("tabs/letters/letters-filter")
+const { mailboxCounts, letterCounts } = get("tabs/letters/letters-filter")
 const { dailyHafezIndex, tehranDateKey } = get("poems")
 const { dedupeFalRecords, makeFalRecord } = get("tabs/home/fal-records")
 const { localDateKey, letterIsLocked, localTimeKey } = get("app/helpers")
@@ -75,6 +75,9 @@ function useModel(props) {
     unlockDate: item.unlockDate,
     unlockAt: undefined
   }))];
+  const [letterAuthorFilter, setLetterAuthorFilter] = ViewState.state('all');
+  const [letterTimeFilter, setLetterTimeFilter] = ViewState.state('all');
+  const letterFilterCounts = letterCounts(letterCountItems, profile, letterAuthorFilter, letterIsLocked);
   const letterMailboxCounts = mailboxCounts(letterCountItems, letterIsLocked, ((_data$longingEnvelope = data.longingEnvelopes) !== null && _data$longingEnvelope !== void 0 ? _data$longingEnvelope : []).length);
   const sealedLongingForMe = ((_data$longingEnvelope2 = data.longingEnvelopes) !== null && _data$longingEnvelope2 !== void 0 ? _data$longingEnvelope2 : []).filter(e => e.author !== profile && !e.openedAt).length;
   const falTodayKey = tehranDateKey(new Date());
@@ -170,6 +173,11 @@ function useModel(props) {
     setLetterViewer,
     transferExpense,
     letterMailboxCounts,
+    letterAuthorFilter,
+    setLetterAuthorFilter,
+    letterTimeFilter,
+    setLetterTimeFilter,
+    letterFilterCounts,
     sealedLongingForMe,
     falTodayKey,
     falTodayRecord,
