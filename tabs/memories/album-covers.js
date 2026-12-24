@@ -3,6 +3,7 @@ Kimia.define("tabs/memories/album-covers", (exports, get, session) => {
 
 exports.albumCoverOf = exports.DEFAULT_ALBUM_COVER = exports.ALBUM_COVERS = void 0;
 exports.loadAlbumCover = loadAlbumCover;
+exports.loadAlbumCoverFront = loadAlbumCoverFront;
 // Kimiya's album sets: 8 full scenes + 8 oval watercolor frames, plus
 // her 12 three-part sets (1.1.0.82) whose front cover, photo frame and
 // back/ending are three separate panels of one design. One set choice
@@ -147,9 +148,20 @@ function loadCoverArt(key) {
     }
   })();
 }
+// Gallery tiles only need the front panel; frame/back load when the
+// set is actually chosen, so opening Memories stays light.
+function loadAlbumCoverFront(id) {
+  if (/^set-/.test(id)) loadCoverArt(`${id}-front`);
+  else if (/^(?:scene|oval)-/.test(id)) loadCoverArt(id);
+}
 function loadAlbumCover(id) {
   if (/^set-/.test(id)) ['front', 'frame', 'back'].forEach(part => loadCoverArt(`${id}-${part}`));
-  else if (/^(?:scene|oval)-/.test(id)) loadCoverArt(id);
+  else if (/^(?:scene|oval)-/.test(id)) {
+    loadCoverArt(id);
+    // Scene and oval sets share the theme's frame panel (Kimiya's frame
+    // sheet) around their photos.
+    loadCoverArt(`scene-${id.replace(/^(?:scene|oval)-/, '')}-frame`);
+  }
 }
 
 })

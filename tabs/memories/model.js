@@ -6,9 +6,6 @@ var _albumCovers = get("tabs/memories/album-covers");
 var _helpers = get("app/helpers");
 function useModel(props) {
   var _data$albums5, _data$albums7;
-  ViewState.watch(() => {
-    _albumCovers.ALBUM_COVERS.forEach(c => _albumCovers.loadAlbumCover(c.id));
-  }, []);
   const {
     profile,
     language,
@@ -166,8 +163,12 @@ function useModel(props) {
     context.fillRect(0, 0, canvas.width, canvas.height);
     context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
     if (bitmap.close) bitmap.close();
-    let blob = await new Promise((resolve, reject) => canvas.toBlob(value => value ? resolve(value) : reject(new Error('تبدیل تصویر ناموفق بود.')), 'image/jpeg', 0.76));
-    if (blob.size > 450 * 1024) blob = await new Promise((resolve, reject) => canvas.toBlob(value => value ? resolve(value) : reject(new Error('فشرده‌سازی تصویر ناموفق بود.')), 'image/jpeg', 0.58));
+    // WebP keeps the photo crisp at a smaller size than JPEG; browsers
+    // without WebP encoding fall back to JPEG at the same quality.
+    const encode = (type, quality) => new Promise((resolve, reject) => canvas.toBlob(value => value ? resolve(value) : reject(new Error('تبدیل تصویر ناموفق بود.')), type, quality));
+    let blob = await encode('image/webp', 0.82);
+    if (blob.type !== 'image/webp') blob = await encode('image/jpeg', 0.82);
+    if (blob.size > 450 * 1024) blob = await encode(blob.type, 0.68);
     if (blob.size > 900 * 1024) throw new Error('حجم عکس پس از فشرده‌سازی هنوز زیاد است؛ لطفاً عکس کوچک‌تری انتخاب کن.');
     return await new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -307,8 +308,19 @@ function useModel(props) {
   const albumBookTotal = visibleMemories.length + 2;
   const albumBookPage = Math.min(Math.max(albumPage, 0), albumBookTotal - 1);
   const albumBookAlbum = activeAlbumId !== 'all' ? ((_data$albums7 = data.albums) !== null && _data$albums7 !== void 0 ? _data$albums7 : []).find(a => a.id === activeAlbumId) : undefined;
-  const albumBookCover = 'cover-' + _albumCovers.albumCoverOf(albumBookAlbum === null || albumBookAlbum === void 0 ? void 0 : albumBookAlbum.cover);
+  // With no single album open («همه»/seasonal), the gallery choice itself
+  // is the book's set, so picking a model visibly changes cover, frame
+  // and ending at once instead of only arming the next new album.
+  const albumBookCover = 'cover-' + _albumCovers.albumCoverOf(albumBookAlbum ? albumBookAlbum.cover : newAlbumCover);
   const albumBookTitle = albumBookAlbum ? albumBookAlbum.title : tr('خاطرات ما', 'Our Memories');
+  // Light opening (Kimiya: quality photos, but no heavy/slow app): only
+  // the chosen set's panels load up front; every gallery front loads
+  // when a picker actually opens, and frame/back only for the chosen set.
+  ViewState.watch(() => {
+    _albumCovers.loadAlbumCover(albumBookCover.replace(/^cover-/, ''));
+    if (coverGalleryOpen || albumsDrawerOpen || editingAlbumId)
+      _albumCovers.ALBUM_COVERS.forEach(c => _albumCovers.loadAlbumCoverFront(c.id));
+  }, [albumBookCover, coverGalleryOpen, albumsDrawerOpen, editingAlbumId]);
   return {
     language,
     profile,

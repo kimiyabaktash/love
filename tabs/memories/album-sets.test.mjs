@@ -50,6 +50,10 @@ test('front cover, ending and photo frame all follow the chosen set', () => {
   assert.match(screen, /set-frame-' \+ \(albumBookCover\.startsWith\('cover-oval-'\) \? 'oval' : albumBookCover\.startsWith\('cover-set-'\) \? 'art' : 'scene'\)/)
   const css = read('tabs/memories/album-compact-layout.css')
   assert.match(css, /\.set-frame-oval \.album2-photo\{[^}]*border-radius:50%/)
+  // scene/oval sets use Kimiya's real frame panels around the photo
+  for (const theme of ['aurora', 'isfahan-bridge', 'haft-seen', 'book-candle', 'birthday', 'sea-boat', 'cottage', 'vase-lantern'])
+    assert.ok(css.includes(`.cover-scene-${theme} .album2-photo,html body .app-shell .memory-library .album-book.cover-oval-${theme} .album2-photo{background-image:var(--cover-scene-${theme}-frame`), theme + ' frame')
+  assert.match(css, /\.set-frame-scene \.album2-photo>button,html body \.app-shell \.memory-library \.album-book\.set-frame-oval \.album2-photo>button\{position:absolute!important;inset:19% 13\.5% 19\.5% 13\.5%!important/)
   assert.match(css, /\.set-frame-scene \.album2-photo\{/)
   // three-part sets: front panel on the cover, back panel on the ending,
   // middle panel as the photo frame with the photo in its empty centre
@@ -63,6 +67,20 @@ test('front cover, ending and photo frame all follow the chosen set', () => {
   // choosing a set in the gallery saves it on the album and shows the cover
   assert.match(screen, /cover: c\.id/)
   assert.match(screen, /setAlbumPage\(0\)/)
+  // picking a model with no single album open («همه») changes the book
+  // cover/frame/ending visibly instead of doing nothing on screen
+  const model = read('tabs/memories/model.js')
+  assert.match(model, /albumCoverOf\(albumBookAlbum \? albumBookAlbum\.cover : newAlbumCover\)/)
+  assert.match(screen, /setNewAlbumCover\(c\.id\); setAlbumFlip\('prev'\); setAlbumPage\(0\)/)
+  // light opening: only the chosen set loads up front, gallery fronts
+  // load when a picker opens (quality without a heavy, slow app)
+  assert.match(model, /loadAlbumCover\(albumBookCover\.replace\(\/\^cover-\/, ''\)\)/)
+  assert.match(model, /if \(coverGalleryOpen \|\| albumsDrawerOpen \|\| editingAlbumId\)/)
+  assert.match(model, /loadAlbumCoverFront\(c\.id\)/)
+  assert.equal(model.includes('ALBUM_COVERS.forEach(c => _albumCovers.loadAlbumCover(c.id))'), false)
+  // user photos: WebP first for crisp quality at a smaller size
+  assert.match(model, /encode\('image\/webp', 0\.82\)/)
+  assert.match(model, /1600 \/ Math\.max\(width, height\)/)
 })
 
 test('album panel carries no extra explanation texts', () => {

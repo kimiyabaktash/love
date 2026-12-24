@@ -462,7 +462,7 @@ Dom.element("form",{className:"intro-video-form",onSubmit:async e=>{e.preventDef
                   });
                     setAlbumFlip('prev');
                     setAlbumPage(0);
-                  } else setNewAlbumCover(c.id);
+                  } else { setNewAlbumCover(c.id); setAlbumFlip('prev'); setAlbumPage(0); }
                 },
                 title: language === 'fa' ? c.fa : c.en,
                 children: Dom.element("span", {
