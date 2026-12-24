@@ -35,20 +35,19 @@ function HomeLetterCard(props) {
         ? tr('باز کردن آخرین نامه: ', 'Open the latest letter: ') + letter.title
         : tr('نوشتن اولین نامه', 'Write the first letter'),
       children: [
+        Dom.element("span", {
+          className: "home-letter-head",
+          children: letter ? [
+            Dom.element("strong", { children: tr('آخرین نامه ما 🩷', 'Our latest letter 🩷') }),
+            Dom.element("small", { children: nameOf(letter.author === 'Ramin' ? 'Ramin' : 'Kimia') + '، ' + relativeActivityTime(letter.createdAt || letter.date, language) })
+          ] : [
+            Dom.element("strong", { children: tr('آخرین نامه ما 🩷', 'Our latest letter 🩷') }),
+            Dom.element("small", { children: tr('هنوز نامه‌ای میان ما نیست؛ اولین نامه را بنویس تا پاکتش اینجا بنشیند.', 'No letter between you yet; write the first and its envelope will sit here.') })
+          ]
+        }),
         Dom.element("img", {
           className: "home-letter-art", src: HOME_ENVELOPE_ART, alt: "",
           "aria-hidden": "true", loading: "lazy", decoding: "async", draggable: false
-        }),
-        Dom.element("span", {
-          className: "home-letter-caption",
-          children: letter ? [
-            Dom.element("strong", { children: tr('آخرین نامه ما', 'Our latest letter') }),
-            Dom.element("small", { children: letter.title }),
-            Dom.element("small", { children: nameOf(letter.author === 'Ramin' ? 'Ramin' : 'Kimia') + ' · ' + relativeActivityTime(letter.createdAt || letter.date, language) + tr(' · بزن تا نامه باز شود', ' · tap to open') })
-          ] : [
-            Dom.element("strong", { children: tr('آخرین نامه ما', 'Our latest letter') }),
-            Dom.element("small", { children: tr('هنوز نامه‌ای میان ما نیست؛ اولین نامه را بنویس تا پاکتش اینجا بنشیند.', 'No letter between you yet; write the first and its envelope will sit here.') })
-          ]
         })
       ]
     })

@@ -5,3 +5,13 @@
 .home-letter-caption{position:absolute;inset-inline:12px;bottom:12px;display:grid;gap:2px;padding:10px 14px;border-radius:14px;background:rgba(255,250,246,.88);color:#5B2340;text-align:center;backdrop-filter:blur(3px)}
 .home-letter-caption strong{font-size:1rem}
 .home-letter-caption small{font-size:.82rem;line-height:1.7}
+
+/* 1.1.0.100 — writing above the envelope, exactly Kimiya's model:
+   «آخرین نامه ما 🩷» one side, author and time the other, on a clean
+   white card; the envelope itself carries no text. */
+.home-letter-card{background:#fff;border:1px solid #F3DCE8;border-radius:22px;padding:16px 16px 14px;box-shadow:0 10px 24px rgba(190,120,150,.14)}
+.home-letter-envelope{display:grid;gap:12px;box-shadow:none;overflow:visible;border-radius:0}
+.home-letter-head{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#4A2340;text-align:start}
+.home-letter-head strong{font-size:1.25rem}
+.home-letter-head small{color:#8A6A7E;font-size:.9rem;white-space:nowrap}
+.home-letter-art{border-radius:18px;box-shadow:0 12px 28px rgba(190,60,110,.22)}
