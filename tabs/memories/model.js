@@ -5,10 +5,9 @@ exports.useModel = useModel;
 var _albumCovers = get("tabs/memories/album-covers");
 var _helpers = get("app/helpers");
 function useModel(props) {
-  var _data$albumSeasonMode, _data$albumSeasonMode2, _data$albums5, _data$albums7;
+  var _data$albums5, _data$albums7;
   ViewState.watch(() => {
     _albumCovers.ALBUM_COVERS.forEach(c => _albumCovers.loadAlbumCover(c.id));
-    _albumCovers.ALBUM_ENDINGS.forEach(c => _albumCovers.loadAlbumEnding(c.id));
   }, []);
   const {
     profile,
@@ -25,12 +24,6 @@ function useModel(props) {
   const [coverGalleryOpen, setCoverGalleryOpen] = ViewState.state(false);
   const [albumsDrawerOpen, setAlbumsDrawerOpen] = ViewState.state(false);
   const [albumStyleOpen, setAlbumStyleOpen] = ViewState.state(false);
-  const [albumEnding, setAlbumEnding] = ViewState.state(() => _albumCovers.albumEndingOf(session.getItem('us-album-ending')));
-  const chooseAlbumEnding = id => {
-    setAlbumEnding(id);
-    session.setItem('us-album-ending', id);
-    _albumCovers.loadAlbumEnding(id);
-  };
   const [activeAlbumId, setActiveAlbumId] = ViewState.state(() => JSON.parse(session.getItem('jump') || '{}').album || 'all');
   const [editingAlbumId, setEditingAlbumId] = ViewState.state(null);
   const [editAlbumTitle, setEditAlbumTitle] = ViewState.state('');
@@ -288,13 +281,6 @@ function useModel(props) {
     });
     if (editingMemoryId === id) cancelMemoryEdit();
   };
-  const albumSeasonDefaults = {
-    spring: 'combined',
-    summer: 'garden',
-    autumn: 'combined',
-    winter: 'cinematic'
-  };
-  const activeAlbumModel = (_data$albumSeasonMode = (_data$albumSeasonMode2 = data.albumSeasonModels) === null || _data$albumSeasonMode2 === void 0 ? void 0 : _data$albumSeasonMode2[activeSeason]) !== null && _data$albumSeasonMode !== void 0 ? _data$albumSeasonMode : albumSeasonDefaults[activeSeason];
   const memoryQuery = memorySearch.trim().toLowerCase().replace(/[ي]/g, 'ی').replace(/[ك]/g, 'ک').replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
   const activeAlbum = ((_data$albums5 = data.albums) !== null && _data$albums5 !== void 0 ? _data$albums5 : []).find(a => a.id === activeAlbumId);
   const visibleMemories = data.memories.filter(m => {
@@ -345,8 +331,6 @@ function useModel(props) {
     setAlbumsDrawerOpen,
     albumStyleOpen,
     setAlbumStyleOpen,
-    albumEnding,
-    chooseAlbumEnding,
     activeAlbumId,
     editingAlbumId,
     setEditingAlbumId,
@@ -391,7 +375,6 @@ function useModel(props) {
     editMemory,
     cancelMemoryEdit,
     deleteMemory,
-    activeAlbumModel,
     activeAlbum,
     visibleMemories,
     albumBookTotal,

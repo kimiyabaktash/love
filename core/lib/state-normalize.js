@@ -714,6 +714,8 @@ function normalizeState(value, fallbackWheel = []) {
     out.quizResponses = quiz;
   } else delete out.quizResponses;
   // 1.1.0.46 shared sticker album + each partner's mood outfit choice.
+  // 1.1.0.74 — shared album photo size (small/medium/large).
+  out.albumPhotoSize = ['small', 'large'].includes(raw.albumPhotoSize) ? raw.albumPhotoSize : 'medium';
   out.stickerSheets = normalizeStickerSheets(raw.stickerSheets);
   out.moodStickerChoices = normalizeMoodStickerChoices(raw.moodStickerChoices);
   out.syncMeta = normalizeSyncMeta(raw.syncMeta);

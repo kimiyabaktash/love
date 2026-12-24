@@ -80,11 +80,6 @@ html body .app-shell .memory-library .album-book .album2-card{padding:6px!import
 html body .app-shell .memory-library .album-book .album2-photo{margin:0!important}
 html body .app-shell .memory-library .album-book .album2-photo>button{display:flex!important;align-items:center;justify-content:center;width:100%!important;padding:0!important;background:transparent!important}
 html body .app-shell .memory-library .album-book .album2-photo img{width:auto!important;max-width:100%!important;height:auto!important;max-height:min(72dvh,680px)!important;aspect-ratio:auto!important;object-fit:contain!important;object-position:center!important;background:transparent!important;margin-inline:auto!important}
-html body .app-shell .memory-library.photoframe-auto .album-book .album2-photo{padding:10px 10px 30px!important}
-html body .app-shell .memory-library.photoframe-golomorgh .album-book .album2-photo{padding:12px!important}
-html body .app-shell .memory-library.photoframe-polaroid .album-book .album2-photo{padding:8px 8px 42px!important}
-html body .app-shell .memory-library.photoframe-cinematic .album-book .album2-photo{padding:22px 10px!important}
-html body .app-shell .memory-library.photoframe-simple .album-book .album2-photo{padding:0!important}
 html body .app-shell .memory-library .album-book .album2-copy{padding:8px 8px 6px!important}
 html body .app-shell .memory-library .album-book .album2-copy h4{margin-top:4px!important}
 html body .app-shell .memory-library .album-book .album2-copy p{margin-top:3px!important;line-height:1.75!important}
@@ -114,37 +109,20 @@ html body .app-shell .memory-library .album-unified-list .album2-create input{fl
 @media(max-width:340px){html body .app-shell .memory-library .album-unified-list{grid-template-columns:1fr}}
 
 
-/* Album models must visibly change the memory page. The book shows one
-   page at a time and later compact rules flatten grid/aspect differences,
-   so each model now themes the page itself: background, border, shape,
-   tilt and text alignment. The photo frame padding stays the frame's. */
-html body .app-shell .memory-library .album-book .album2-card.album-page:not(.album-book-cover):not(.album-book-end){position:relative;transition:background .3s,border-color .3s,transform .3s}
-html body .app-shell .memory-library .album-book.layout-combined .album2-card.album-page:not(.album-book-cover):not(.album-book-end){background:linear-gradient(160deg,#FFFDF6,#F2F8EC)!important;border:2px solid #B9DCC0!important;border-radius:20px!important;box-shadow:0 12px 28px rgba(90,130,90,.16)!important}
-html body .app-shell .memory-library .album-book.layout-combined .album2-copy{text-align:center!important}
-html body .app-shell .memory-library .album-book.layout-combined .album2-tags,html body .app-shell .memory-library .album-book.layout-combined .album2-foot{justify-content:center!important}
-html body .app-shell .memory-library .album-book.layout-polaroid .album2-card.album-page:not(.album-book-cover):not(.album-book-end){background:#fff!important;border:1px solid #EFE3D8!important;border-radius:6px!important;box-shadow:0 18px 36px rgba(90,50,70,.22)!important;transform:rotate(-1.1deg);margin-inline:8px!important;padding-bottom:20px!important}
-html body .app-shell .memory-library .album-book.layout-polaroid .album2-copy{text-align:center!important}
-html body .app-shell .memory-library .album-book.layout-polaroid .album2-tags,html body .app-shell .memory-library .album-book.layout-polaroid .album2-foot{justify-content:center!important}
-html body .app-shell .memory-library .album-book.layout-timeline{padding-inline-start:30px!important;position:relative}
-html body .app-shell .memory-library .album-book.layout-timeline::before{content:"";position:absolute;top:8px;bottom:8px;inset-inline-start:12px;width:3px;border-radius:3px;background:linear-gradient(180deg,#F4A9C0,#9EC9EE)}
-html body .app-shell .memory-library .album-book.layout-timeline .album2-card.album-page:not(.album-book-cover):not(.album-book-end){background:#FFF9FC!important;border:1.5px solid #F3C6D8!important;border-radius:16px!important}
-html body .app-shell .memory-library .album-book.layout-timeline .album2-card.album-page:not(.album-book-cover):not(.album-book-end)::before{content:"♡";position:absolute;top:16px;inset-inline-start:-30px;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid #EC5F8D;color:#EC5F8D;font-size:12px;display:grid;place-items:center;z-index:2}
-html body .app-shell .memory-library .album-book.layout-golomorgh .album2-card.album-page:not(.album-book-cover):not(.album-book-end){background:#FFFDF4!important;border:3px double #2E7D6B!important;border-radius:10px!important;box-shadow:inset 0 0 0 4px #FFF8EC,inset 0 0 0 7px #E7B958,0 14px 30px rgba(120,90,20,.18)!important;padding:12px!important}
-html body .app-shell .memory-library .album-book.layout-golomorgh .album2-copy{text-align:center!important}
-html body .app-shell .memory-library .album-book.layout-golomorgh .album2-tags,html body .app-shell .memory-library .album-book.layout-golomorgh .album2-foot{justify-content:center!important}
-html body .app-shell .memory-library .album-book.layout-masonry .album2-card.album-page:not(.album-book-cover):not(.album-book-end){background:#fff!important;border:1.5px solid #E9D5E3!important;border-radius:18px!important;box-shadow:0 10px 24px rgba(90,50,70,.12)!important}
-html body .app-shell .memory-library .album-book.layout-masonry .album2-thumbs{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:6px!important}
-html body .app-shell .memory-library .album-book.layout-masonry .album2-thumbs img{height:74px!important}
-html body .app-shell .memory-library .album-book.layout-cinematic{background:#171021!important;border-radius:20px!important;padding:14px 16px!important}
-html body .app-shell .memory-library .album-book.layout-cinematic .album2-card.album-page:not(.album-book-cover):not(.album-book-end){background:#241733!important;border:1px solid #3D2A55!important;border-radius:10px!important;padding-inline:22px!important}
-html body .app-shell .memory-library .album-book.layout-cinematic .album2-card.album-page:not(.album-book-cover):not(.album-book-end)::before,html body .app-shell .memory-library .album-book.layout-cinematic .album2-card.album-page:not(.album-book-cover):not(.album-book-end)::after{content:"";position:absolute;top:0;bottom:0;width:12px;background-image:radial-gradient(circle,#171021 3.5px,transparent 4px);background-size:12px 22px;background-repeat:repeat-y;z-index:2}
-html body .app-shell .memory-library .album-book.layout-cinematic .album2-card.album-page:not(.album-book-cover):not(.album-book-end)::before{inset-inline-start:3px}
-html body .app-shell .memory-library .album-book.layout-cinematic .album2-card.album-page:not(.album-book-cover):not(.album-book-end)::after{inset-inline-end:3px}
-html body .app-shell .memory-library .album-book.layout-cinematic .album2-copy h4{color:#fff!important}
-html body .app-shell .memory-library .album-book.layout-cinematic .album2-copy p{color:#CDB9DE!important}
-html body .app-shell .memory-library .album-book.layout-cinematic .album2-copy time{color:#F4C95D!important}
-html body .app-shell .memory-library .album-book.layout-garden .album2-card.album-page:not(.album-book-cover):not(.album-book-end){background:#FBFFF8!important;border:2px solid #9CCBAA!important;border-radius:130px 130px 22px 22px!important;box-shadow:0 14px 30px rgba(80,140,90,.18)!important;padding-top:16px!important}
-html body .app-shell .memory-library .album-book.layout-garden .album2-photo{border-radius:115px 115px 14px 14px!important;overflow:hidden!important}
-html body .app-shell .memory-library .album-book.layout-garden .album2-copy{text-align:center!important}
-html body .app-shell .memory-library .album-book.layout-garden .album2-tags,html body .app-shell .memory-library .album-book.layout-garden .album2-foot{justify-content:center!important}
-html body .app-shell .memory-library .album-book.layout-storybook .album2-card.album-page:not(.album-book-cover):not(.album-book-end){background:repeating-linear-gradient(180deg,#FDF8EA,#FDF8EA 27px,#F3E7C8 28px)!important;border:1px solid #E8D9AE!important;border-radius:6px 20px 20px 6px!important;box-shadow:inset 8px 0 0 #E8B7C8,0 12px 26px rgba(150,120,60,.16)!important;padding-inline-start:20px!important}
+/* 1.1.0.74 — «ست‌های آلبوم ما»: the album is only the open book. The page
+   reads as an open spread (soft centre spine), the chosen set is both
+   cover and ending, and the photo size choice really resizes photos. */
+html body .app-shell .memory-library .album-book.layout-open .album2-card.album-page:not(.album-book-cover):not(.album-book-end){position:relative;background:linear-gradient(90deg,#FFF8EC 0,#FFFDF6 46%,#F3E3CE 50%,#FFFDF6 54%,#FFF8EC 100%)!important;border:2px solid #E9B872!important;border-radius:18px!important;box-shadow:0 14px 30px rgba(150,105,50,.18)!important;padding:12px!important}
+html body .app-shell .memory-library .album-book.layout-open .album2-photo{padding:8px!important;background:#fff!important;border:1px solid #F0DFC8!important;border-radius:12px!important}
+html body .app-shell .memory-library.photosize-small .album-book .album2-photo img{max-height:min(38dvh,340px)!important;max-width:72%!important}
+html body .app-shell .memory-library.photosize-medium .album-book .album2-photo img{max-height:min(56dvh,520px)!important;max-width:92%!important}
+html body .app-shell .memory-library.photosize-large .album-book .album2-photo img{max-height:min(74dvh,700px)!important;max-width:100%!important}
+html body .app-shell .memory-library .album-size-pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0}
+html body .app-shell .memory-library .album-size-pick>span{font-weight:700;width:100%}
+html body .app-shell .memory-library .album-size-choice{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:8px 14px;border-radius:999px;border:1.5px solid #E9B872;background:#FFFDF6;color:inherit}
+html body .app-shell .memory-library .album-size-choice i{display:block;background:linear-gradient(145deg,#F9A8D4,#93C5FD);border-radius:3px}
+html body .app-shell .memory-library .album-size-choice.size-small i{width:12px;height:9px}
+html body .app-shell .memory-library .album-size-choice.size-medium i{width:18px;height:13px}
+html body .app-shell .memory-library .album-size-choice.size-large i{width:24px;height:17px}
+html body .app-shell .memory-library .album-size-choice.selected{background:#FCE7F3;border-color:#EC5F8D;font-weight:700}
+html body .app-shell .memory-library .album-size-note{width:100%;opacity:.85;line-height:1.8}

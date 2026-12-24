@@ -3,11 +3,11 @@ Kimia.define("tabs/memories/screen", (exports, get, session) => {
 const { Plus, BookHeart, Trash2, Pencil, X, ChevronLeft, ChevronRight, ImagePlus } = get("icons")
 const { default: OverflowMenu } = get("components/OverflowMenu")
 const { default: DualDatePicker } = get("components/DualDatePicker")
-const { ALBUM_COVERS, ALBUM_ENDINGS, albumCoverOf } = get("tabs/memories/album-covers")
-const { albumSeasonOf, ALBUM_SEASONS, toFaDigits, ALBUM_MODELS, albumNoteText, Time24Select } = get("app/helpers")
+const { ALBUM_COVERS, albumCoverOf } = get("tabs/memories/album-covers")
+const { albumSeasonOf, ALBUM_SEASONS, toFaDigits, albumNoteText, Time24Select } = get("app/helpers")
 const { useModel } = get("tabs/memories/model")
 function Screen(props) {
-  var _data$albumPhotoFrame, _ALBUM_SEASONS$find, _ALBUM_SEASONS$find2, _data$albums, _data$albums5;
+  var _ALBUM_SEASONS$find, _ALBUM_SEASONS$find2, _data$albums, _data$albums5;
   const {
     language,
     profile,
@@ -30,8 +30,6 @@ function Screen(props) {
     setAlbumsDrawerOpen,
     albumStyleOpen,
     setAlbumStyleOpen,
-    albumEnding,
-    chooseAlbumEnding,
     activeAlbumId,
     editingAlbumId,
     setEditingAlbumId,
@@ -76,7 +74,6 @@ function Screen(props) {
     editMemory,
     cancelMemoryEdit,
     deleteMemory,
-    activeAlbumModel,
     activeAlbum,
     visibleMemories,
     albumBookTotal,
@@ -96,8 +93,12 @@ function Screen(props) {
     return d.toLocaleDateString(fa ? 'fa-IR' : 'en-CA', {day: 'numeric', month: 'long', year: 'numeric'}) +
       (fa ? '، ساعت ' : ', ') + d.toLocaleTimeString(fa ? 'fa-IR' : 'en-CA', {hour: '2-digit', minute: '2-digit'});
   };
+  // 1.1.0.74 — «ست‌های آلبوم ما»: one set choice covers both the album
+  // cover and its ending, the album is only the open book, and the photo
+  // size (small/medium/large) is a shared, persistent choice.
+  const photoSize = ['small', 'large'].includes(data.albumPhotoSize) ? data.albumPhotoSize : 'medium';
   return Dom.element("section", {
-    className: 'content-card memory-library album2 season-' + activeSeason + ' model-' + activeAlbumModel + ' photoframe-' + ((_data$albumPhotoFrame = data.albumPhotoFrame) !== null && _data$albumPhotoFrame !== void 0 ? _data$albumPhotoFrame : 'auto') + (albumView === 'food' ? ' album-food-view' : ''),
+    className: 'content-card memory-library album2 season-' + activeSeason + ' photosize-' + photoSize + (albumView === 'food' ? ' album-food-view' : ''),
     children: [Dom.element("header", {
       className: "album2-head album-season-arch",
       children: [Dom.element("div", {
@@ -268,7 +269,7 @@ Dom.element("form",{className:"intro-video-form",onSubmit:async e=>{e.preventDef
             }), Dom.element("div", {
               className: "album-cover-picker",
               role: "radiogroup",
-              "aria-label": tr('جلد آلبوم', 'Album cover'),
+              "aria-label": tr('ست آلبوم', 'Album set'),
               children: ALBUM_COVERS.map(c => Dom.element("button", {
                 type: "button",
                 role: "radio",
@@ -318,7 +319,7 @@ Dom.element("form",{className:"intro-video-form",onSubmit:async e=>{e.preventDef
         }), Dom.element("div", {
           className: "album-cover-picker",
           role: "radiogroup",
-          "aria-label": tr('جلد آلبوم', 'Album cover'),
+          "aria-label": tr('ست آلبوم', 'Album set'),
           children: ALBUM_COVERS.map(c => Dom.element("button", {
             type: "button",
             role: "radio",
@@ -374,97 +375,39 @@ Dom.element("form",{className:"intro-video-form",onSubmit:async e=>{e.preventDef
         "aria-expanded": albumStyleOpen,
         onClick: () => setAlbumStyleOpen(v => !v),
         children: [Dom.element("span", {
-          children: ["\uD83C\uDFA8 ", tr('مدل آلبوم، قاب عکس، جلد و پایان آلبوم', 'Album model, frame, cover & ending')]
+          children: ["\uD83C\uDFA8 ", tr('ست‌های آلبوم ما و سایز عکس‌ها', 'Our album sets & photo size')]
         }), Dom.element("span", {
           "aria-hidden": "true",
           children: albumStyleOpen ? '▴' : '▾'
         })]
       }), albumStyleOpen && Dom.element("div", {
         className: "album-style-panel",
-        children: [Dom.element(Dom.group, {
-          children: [albumView === 'seasons' && Dom.element("div", {
-            className: "album2-models",
-            role: "listbox",
-            "aria-label": tr('مدل آلبوم', 'Album model'),
-            children: ALBUM_MODELS.map(model => Dom.element("button", {
-              type: "button",
-              className: 'album2-model m-' + model.id + (activeAlbumModel === model.id ? ' selected' : ''),
-              onClick: () => {
-                setData(old => {
-                  var _old$albumSeasonModel;
-                  return {
-                    ...old,
-                    albumSeasonModels: {
-                      ...((_old$albumSeasonModel = old.albumSeasonModels) !== null && _old$albumSeasonModel !== void 0 ? _old$albumSeasonModel : {}),
-                      [activeSeason]: model.id
-                    }
-                  };
-                });
-                if (visibleMemories.length) setAlbumPage(1);
-              },
-              children: [Dom.element("i", {
-                "aria-hidden": "true",
-                children: [Dom.element("u", {}), Dom.element("u", {}), Dom.element("u", {})]
-              }), Dom.element("span", {
-                children: model.fa.replace(/^[۰-۹0-9] · /, '')
-              })]
-            }, model.id))
-          }), Dom.element("div", {
-            className: "album2-framepick",
-            role: "listbox",
-            "aria-label": tr('قاب عکس‌ها', 'Photo frame'),
-            children: [Dom.element("span", {
-              children: tr('قاب عکس‌ها', 'Photo frame')
-            }), [['auto', tr('خودکار فصلی', 'Seasonal auto')], ['golomorgh', tr('گل و مرغ', 'Gol-o-morgh')], ['polaroid', tr('پولاروید', 'Polaroid')], ['cinematic', tr('سینمایی', 'Cinematic')], ['simple', tr('ساده', 'Simple')]].map(([id, label]) => {
-              var _data$albumPhotoFrame2;
-              return Dom.element("button", {
-                type: "button",
-                className: 'frame-choice frame-choice-' + id + (((_data$albumPhotoFrame2 = data.albumPhotoFrame) !== null && _data$albumPhotoFrame2 !== void 0 ? _data$albumPhotoFrame2 : 'auto') === id ? ' selected' : ''),
-                onClick: () => {
-                  setData(old => ({
-                    ...old,
-                    albumPhotoFrame: id
-                  }));
-                  if (visibleMemories.length) setAlbumPage(1);
-                },
-                children: [Dom.element("i", {
-                  "aria-hidden": "true"
-                }), Dom.element("span", {
-                  children: label
-                })]
-              }, id);
-            }), Dom.element("small", {
-              className: "album-frame-auto-note",
-              children: {
-                auto: tr('خودکار فصلی یعنی قاب هر عکس با فصلش عوض می‌شود: بهار شکوفه، تابستان دریا، پاییز برگ، زمستان برف.', 'Seasonal auto: the frame follows each memory season.'),
-                golomorgh: tr('گل و مرغ یعنی قاب سنتی ایرانی، طلایی و فیروزه‌ای با گل و پرنده دور عکس.', 'Gol-o-morgh: a traditional Persian gold and turquoise frame.'),
-                polaroid: tr('پولاروید یعنی مثل عکس چاپی قدیمی؛ حاشیه‌ی سفید پهن زیر عکس با نوشته‌ی «خاطره‌ی ما».', 'Polaroid: like an old printed photo with a wide white border below.'),
-                cinematic: tr('سینمایی یعنی قاب مشکی مثل نوار فیلم، بالا و پایین عکس.', 'Cinematic: a black film-strip frame.'),
-                simple: tr('ساده یعنی حاشیه‌ی سفید باریک و تمیز، بدون هیچ تزئینی.', 'Simple: a clean thin white border.')
-              }[data.albumPhotoFrame || 'auto']
-            })]
-          })]
-        }), Dom.element("div", {
-          className: "album-ending-pick",
+        children: [Dom.element("div", {
+          className: "album-size-pick",
           role: "radiogroup",
-          "aria-label": tr('پایان آلبوم', 'Album ending'),
+          "aria-label": tr('سایز عکس‌های آلبوم', 'Album photo size'),
           children: [Dom.element("span", {
-            children: tr('پایان آلبوم', 'Album ending')
-          }), Dom.element("div", {
-            className: "album-ending-options",
-            children: ALBUM_ENDINGS.map(e => Dom.element("button", {
-              type: "button",
-              role: "radio",
-              "aria-checked": albumEnding === e.id,
-              className: 'album-ending-choice' + (albumEnding === e.id ? ' selected' : ''),
-              onClick: () => chooseAlbumEnding(e.id),
-              children: [Dom.element("i", {
-                "aria-hidden": "true",
-                className: 'album-ending-preview ' + (e.id === 'back-cover' ? albumBookCover : 'ending-' + e.id)
-              }), Dom.element("span", {
-                children: language === 'fa' ? e.fa : e.en
-              })]
-            }, e.id))
+            children: tr('سایز عکس‌های آلبوم', 'Album photo size')
+          }), [['small', tr('کوچک', 'Small')], ['medium', tr('متوسط', 'Medium')], ['large', tr('بزرگ', 'Large')]].map(([id, label]) => Dom.element("button", {
+            type: "button",
+            role: "radio",
+            "aria-checked": photoSize === id,
+            className: 'album-size-choice size-' + id + (photoSize === id ? ' selected' : ''),
+            onClick: () => {
+              setData(old => ({
+                ...old,
+                albumPhotoSize: id
+              }));
+              if (visibleMemories.length) setAlbumPage(1);
+            },
+            children: [Dom.element("i", {
+              "aria-hidden": "true"
+            }), Dom.element("span", {
+              children: label
+            })]
+          }, id)), Dom.element("small", {
+            className: "album-size-note",
+            children: tr('آلبوم همیشه باز است و عکس‌ها در همان صفحه‌های باز اضافه می‌شوند؛ ست انتخابی، جلد و پایان آلبوم هر دو است.', 'The album is always open and photos are added on its open pages; the chosen set is both its cover and its ending.')
           })]
         }), ((_data$albums3, _ALBUM_COVERS$find, _ALBUM_COVERS$find2) => {
           const album = activeAlbumId !== 'all' ? ((_data$albums3 = data.albums) !== null && _data$albums3 !== void 0 ? _data$albums3 : []).find(a => a.id === activeAlbumId) : undefined;
@@ -482,8 +425,8 @@ Dom.element("form",{className:"intro-video-form",onSubmit:async e=>{e.preventDef
                 });
               });
             },
-            children: ["\uD83D\uDDBC\uFE0F ", album ? tr('جلد این آلبوم', 'This album’s cover') + ': ' + (language === 'fa' ? (_ALBUM_COVERS$find = ALBUM_COVERS.find(c => c.id === albumCoverOf(album.cover))) === null || _ALBUM_COVERS$find === void 0 ? void 0 : _ALBUM_COVERS$find.fa : (_ALBUM_COVERS$find2 = ALBUM_COVERS.find(c => c.id === albumCoverOf(album.cover))) === null || _ALBUM_COVERS$find2 === void 0 ? void 0 : _ALBUM_COVERS$find2.en) : tr('جلد آلبوم', 'Album cover'), Dom.element("small", {
-              children: album ? tr('برای تغییر، گالری جلدها را باز کن', 'Open the cover gallery to change it') : tr('از میان ۳۶ جلد برای آلبوم تازه انتخاب کن', 'Choose from 36 covers for a new album')
+            children: ["\uD83D\uDDBC\uFE0F ", album ? tr('ست این آلبوم', 'This album’s set') + ': ' + (language === 'fa' ? (_ALBUM_COVERS$find = ALBUM_COVERS.find(c => c.id === albumCoverOf(album.cover))) === null || _ALBUM_COVERS$find === void 0 ? void 0 : _ALBUM_COVERS$find.fa : (_ALBUM_COVERS$find2 = ALBUM_COVERS.find(c => c.id === albumCoverOf(album.cover))) === null || _ALBUM_COVERS$find2 === void 0 ? void 0 : _ALBUM_COVERS$find2.en) : tr('ست آلبوم', 'Album set'), Dom.element("small", {
+              children: album ? tr('جلد و پایان آلبوم هر دو همین ست‌اند؛ برای تغییر گالری را باز کن', 'Cover and ending are this same set; open the gallery to change it') : tr('از میان ۳۶ ست برای آلبوم تازه انتخاب کن', 'Choose from 36 sets for a new album')
             })]
           });
         })(), coverGalleryOpen && (_data$albums4 => {
@@ -492,22 +435,22 @@ Dom.element("form",{className:"intro-video-form",onSubmit:async e=>{e.preventDef
           return Dom.element("section", {
             className: "album-cover-gallery",
             id: "album-cover-gallery",
-            "aria-label": tr('گالری جلد آلبوم', 'Album cover gallery'),
+            "aria-label": tr('گالری ست‌های آلبوم ما', 'Our album sets gallery'),
             children: [Dom.element("div", {
               className: "album-cover-gallery-head",
               children: [Dom.element("h4", {
-                children: ["\uD83D\uDDBC\uFE0F ", tr('جلد آلبوم', 'Album cover')]
+                children: ["\uD83D\uDDBC\uFE0F ", tr('ست آلبوم', 'Album set')]
               }), Dom.element("button", {
                 type: "button",
                 onClick: () => setCoverGalleryOpen(false),
                 children: tr('بستن', 'Close')
               })]
             }), Dom.element("p", {
-              children: album ? tr('جلد «' + album.title + '» را انتخاب کن؛ همان لحظه روی کارت و سربرگ آلبوم دیده می‌شود.', 'Choose the cover for “' + album.title + '”; it appears on the album card and header right away.') : tr('یک جلد برای آلبوم تازه انتخاب کن، بعد از «آلبوم تازه» نامش را بنویس و بساز.', 'Choose a cover for the new album, then name and create it from “New album”.')
+              children: album ? tr('ست «' + album.title + '» را انتخاب کن؛ جلد و پایان آلبوم هر دو همین ست می‌شوند و همان لحظه دیده می‌شود.', 'Choose the set for “' + album.title + '”; cover and ending both become this set right away.') : tr('یک ست برای آلبوم تازه انتخاب کن، بعد از «آلبوم تازه» نامش را بنویس و بساز.', 'Choose a set for the new album, then name and create it from “New album”.')
             }), Dom.element("div", {
               className: "album-cover-picker",
               role: "radiogroup",
-              "aria-label": tr('جلد آلبوم', 'Album cover'),
+              "aria-label": tr('ست آلبوم', 'Album set'),
               children: ALBUM_COVERS.map(c => Dom.element("button", {
                 type: "button",
                 role: "radio",
@@ -637,7 +580,7 @@ Dom.element("form",{className:"intro-video-form",onSubmit:async e=>{e.preventDef
         })]
       })]
     }), (visibleMemories.length > 0 || !memorySearch) && Dom.element("div", {
-      className: 'album2-grid album-book layout-' + (albumView === 'food' ? 'polaroid' : activeAlbumModel),
+      className: 'album2-grid album-book layout-open',
       onTouchStart: e => {
         var _e$touches$0$clientX, _e$touches$;
         albumTouch.current = (_e$touches$0$clientX = (_e$touches$ = e.touches[0]) === null || _e$touches$ === void 0 ? void 0 : _e$touches$.clientX) !== null && _e$touches$0$clientX !== void 0 ? _e$touches$0$clientX : null;
@@ -659,7 +602,7 @@ Dom.element("form",{className:"intro-video-form",onSubmit:async e=>{e.preventDef
       },
       children: [albumBookPage === 0 && Dom.element("article", {
         className: 'album2-card album-page album-book-cover flip-' + albumFlip,
-        "aria-label": tr('جلد آلبوم', 'Album cover'),
+        "aria-label": tr('ست آلبوم', 'Album set'),
         children: [Dom.element("div", {
           className: 'album-book-cover-art ' + albumBookCover,
           role: "img",
@@ -788,11 +731,11 @@ Dom.element("form",{className:"intro-video-form",onSubmit:async e=>{e.preventDef
         className: 'album2-card album-page album-book-end flip-' + albumFlip,
         "aria-label": tr('پایان آلبوم', 'End of album'),
         children: [Dom.element("div", {
-          className: 'album-book-end-art ' + (albumEnding === 'back-cover' ? albumBookCover : 'ending-' + albumEnding),
+          className: 'album-book-end-art ' + albumBookCover,
           "aria-hidden": "true"
         }), Dom.element("div", {
           className: "album-book-end-copy",
-          children: [albumEnding !== 'golomorgh' && Dom.element(Dom.group, {
+          children: [Dom.element(Dom.group, {
             children: [Dom.element("span", {
               "aria-hidden": "true",
               children: "\uD83D\uDC97"
@@ -821,7 +764,7 @@ Dom.element("form",{className:"intro-video-form",onSubmit:async e=>{e.preventDef
         },
         children: ["\u2039 ", tr('صفحه‌ی قبل', 'Previous')]
       }), Dom.element("span", {
-        children: [albumBookPage === 0 ? tr('جلد آلبوم', 'Album cover') : albumBookPage === albumBookTotal - 1 ? tr('پایان آلبوم', 'End of album') : tr('صفحه', 'Page') + ' ' + toFaDigits(albumBookPage) + ' ' + tr('از', 'of') + ' ' + toFaDigits(visibleMemories.length), " \xB7 ", toFaDigits(albumBookPage + 1), "/", toFaDigits(albumBookTotal)]
+        children: [albumBookPage === 0 ? tr('ست آلبوم', 'Album set') : albumBookPage === albumBookTotal - 1 ? tr('پایان آلبوم', 'End of album') : tr('صفحه', 'Page') + ' ' + toFaDigits(albumBookPage) + ' ' + tr('از', 'of') + ' ' + toFaDigits(visibleMemories.length), " \xB7 ", toFaDigits(albumBookPage + 1), "/", toFaDigits(albumBookTotal)]
       }), Dom.element("button", {
         type: "button",
         disabled: albumBookPage >= albumBookTotal - 1,
