@@ -96,3 +96,11 @@ test('old letter sheets are replaced by Kimiya eighteen artwork sheets', () => {
   const model = read('tabs/letters/model.js')
   assert.match(model, /state\('art-rose-moon'\)/)
 })
+
+test('artwork sheets keep natural aspect without stretching', () => {
+  const css = read('tabs/letters/letter-sheets-art.css')
+  assert.match(css, /background-size:100% auto/)
+  assert.match(css, /background-position:top center/)
+  assert.match(css, /background-position:bottom center/)
+  assert.equal(css.includes('background-size:100% 100%!important'), false)
+})
