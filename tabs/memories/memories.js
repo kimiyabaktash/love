@@ -405,10 +405,7 @@ Dom.element("form",{className:"intro-video-form",onSubmit:async e=>{e.preventDef
             }), Dom.element("span", {
               children: label
             })]
-          }, id)), Dom.element("small", {
-            className: "album-size-note",
-            children: tr('آلبوم همیشه باز است و عکس‌ها در همان صفحه‌های باز اضافه می‌شوند؛ ست انتخابی، جلد و پایان آلبوم هر دو است.', 'The album is always open and photos are added on its open pages; the chosen set is both its cover and its ending.')
-          })]
+          }, id))]
         }), ((_data$albums3, _ALBUM_COVERS$find, _ALBUM_COVERS$find2) => {
           const album = activeAlbumId !== 'all' ? ((_data$albums3 = data.albums) !== null && _data$albums3 !== void 0 ? _data$albums3 : []).find(a => a.id === activeAlbumId) : undefined;
           return Dom.element("button", {
@@ -425,9 +422,7 @@ Dom.element("form",{className:"intro-video-form",onSubmit:async e=>{e.preventDef
                 });
               });
             },
-            children: ["\uD83D\uDDBC\uFE0F ", album ? tr('ست این آلبوم', 'This album’s set') + ': ' + (language === 'fa' ? (_ALBUM_COVERS$find = ALBUM_COVERS.find(c => c.id === albumCoverOf(album.cover))) === null || _ALBUM_COVERS$find === void 0 ? void 0 : _ALBUM_COVERS$find.fa : (_ALBUM_COVERS$find2 = ALBUM_COVERS.find(c => c.id === albumCoverOf(album.cover))) === null || _ALBUM_COVERS$find2 === void 0 ? void 0 : _ALBUM_COVERS$find2.en) : tr('ست آلبوم', 'Album set'), Dom.element("small", {
-              children: album ? tr('جلد و پایان آلبوم هر دو همین ست‌اند؛ برای تغییر گالری را باز کن', 'Cover and ending are this same set; open the gallery to change it') : tr('از میان ۳۶ ست برای آلبوم تازه انتخاب کن', 'Choose from 36 sets for a new album')
-            })]
+            children: ["\uD83D\uDDBC\uFE0F ", album ? tr('ست این آلبوم', 'This album’s set') + ': ' + (language === 'fa' ? (_ALBUM_COVERS$find = ALBUM_COVERS.find(c => c.id === albumCoverOf(album.cover))) === null || _ALBUM_COVERS$find === void 0 ? void 0 : _ALBUM_COVERS$find.fa : (_ALBUM_COVERS$find2 = ALBUM_COVERS.find(c => c.id === albumCoverOf(album.cover))) === null || _ALBUM_COVERS$find2 === void 0 ? void 0 : _ALBUM_COVERS$find2.en) : tr('ست آلبوم', 'Album set')]
           });
         })(), coverGalleryOpen && (_data$albums4 => {
           const album = activeAlbumId !== 'all' ? ((_data$albums4 = data.albums) !== null && _data$albums4 !== void 0 ? _data$albums4 : []).find(a => a.id === activeAlbumId) : undefined;
@@ -445,8 +440,6 @@ Dom.element("form",{className:"intro-video-form",onSubmit:async e=>{e.preventDef
                 onClick: () => setCoverGalleryOpen(false),
                 children: tr('بستن', 'Close')
               })]
-            }), Dom.element("p", {
-              children: album ? tr('ست «' + album.title + '» را انتخاب کن؛ جلد و پایان آلبوم هر دو همین ست می‌شوند و همان لحظه دیده می‌شود.', 'Choose the set for “' + album.title + '”; cover and ending both become this set right away.') : tr('یک ست برای آلبوم تازه انتخاب کن، بعد از «آلبوم تازه» نامش را بنویس و بساز.', 'Choose a set for the new album, then name and create it from “New album”.')
             }), Dom.element("div", {
               className: "album-cover-picker",
               role: "radiogroup",
@@ -457,7 +450,7 @@ Dom.element("form",{className:"intro-video-form",onSubmit:async e=>{e.preventDef
                 "aria-checked": selected === c.id,
                 className: 'album-cover-choice cover-' + c.id + (selected === c.id ? ' selected' : ''),
                 onClick: () => {
-                  if (album) setData(old => {
+                  if (album) { setData(old => {
                     var _old$albums;
                     return {
                       ...old,
@@ -466,7 +459,10 @@ Dom.element("form",{className:"intro-video-form",onSubmit:async e=>{e.preventDef
                         cover: c.id
                       } : a)
                     };
-                  });else setNewAlbumCover(c.id);
+                  });
+                    setAlbumFlip('prev');
+                    setAlbumPage(0);
+                  } else setNewAlbumCover(c.id);
                 },
                 title: language === 'fa' ? c.fa : c.en,
                 children: Dom.element("span", {
@@ -580,7 +576,7 @@ Dom.element("form",{className:"intro-video-form",onSubmit:async e=>{e.preventDef
         })]
       })]
     }), (visibleMemories.length > 0 || !memorySearch) && Dom.element("div", {
-      className: 'album2-grid album-book layout-open',
+      className: 'album2-grid album-book layout-open set-frame-' + (albumBookCover.startsWith('cover-oval-') ? 'oval' : 'scene') + ' ' + albumBookCover,
       onTouchStart: e => {
         var _e$touches$0$clientX, _e$touches$;
         albumTouch.current = (_e$touches$0$clientX = (_e$touches$ = e.touches[0]) === null || _e$touches$ === void 0 ? void 0 : _e$touches$.clientX) !== null && _e$touches$0$clientX !== void 0 ? _e$touches$0$clientX : null;

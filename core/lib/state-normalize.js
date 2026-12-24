@@ -291,12 +291,12 @@ function normalizeState(value, fallbackWheel = []) {
   for (const sys of [{
     id: 'album-seasonal',
     title: 'لحظه‌های فصلی',
-    cover: 'shiraz-garden',
+    cover: 'scene-aurora',
     kind: 'seasonal'
   }, {
     id: 'album-food',
     title: 'سفره‌ی عاشقانه',
-    cover: 'tea',
+    cover: 'scene-haft-seen',
     kind: 'food'
   }]) if (!out.albums.some(a => a.id === sys.id) && !out.deletedAlbumIds.includes(sys.id)) out.albums.push({
     ...sys,

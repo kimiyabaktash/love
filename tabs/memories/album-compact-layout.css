@@ -126,3 +126,13 @@ html body .app-shell .memory-library .album-size-choice.size-medium i{width:18px
 html body .app-shell .memory-library .album-size-choice.size-large i{width:24px;height:17px}
 html body .app-shell .memory-library .album-size-choice.selected{background:#FCE7F3;border-color:#EC5F8D;font-weight:700}
 html body .app-shell .memory-library .album-size-note{width:100%;opacity:.85;line-height:1.8}
+
+/* 1.1.0.80 — the chosen set also frames the photos automatically:
+   oval sets give the photo an oval watercolor frame, scene sets a
+   full rectangular frame. Front cover and ending already use the
+   same set art. */
+html body .app-shell .memory-library .album-book.set-frame-oval .album2-photo{background:linear-gradient(160deg,#FFF7FB,#FDF1E7)!important;border:2px solid #F3C6DA!important;border-radius:50%!important;padding:14px 18px!important;box-shadow:inset 0 0 0 3px #FFF,0 10px 24px rgba(210,120,160,.20)!important}
+html body .app-shell .memory-library .album-book.set-frame-oval .album2-photo img{border-radius:50%!important;object-fit:cover!important;aspect-ratio:4/5!important}
+html body .app-shell .memory-library .album-book.set-frame-oval .album2-nophoto{border-radius:50%!important}
+html body .app-shell .memory-library .album-book.set-frame-scene .album2-photo{background:#FFFDF6!important;border:2px solid #E9B872!important;border-radius:14px!important;padding:8px!important;box-shadow:0 10px 24px rgba(150,105,50,.18)!important}
+html body .app-shell .memory-library .album-book.set-frame-scene .album2-photo img{border-radius:8px!important}

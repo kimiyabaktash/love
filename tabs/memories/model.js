@@ -20,14 +20,14 @@ function useModel(props) {
   const [memoryNote, setMemoryNote] = ViewState.state('');
   const [memoryAlbumId, setMemoryAlbumId] = ViewState.state('');
   const [albumTitle, setAlbumTitle] = ViewState.state('');
-  const [newAlbumCover, setNewAlbumCover] = ViewState.state('shiraz-garden');
+  const [newAlbumCover, setNewAlbumCover] = ViewState.state('scene-aurora');
   const [coverGalleryOpen, setCoverGalleryOpen] = ViewState.state(false);
   const [albumsDrawerOpen, setAlbumsDrawerOpen] = ViewState.state(false);
   const [albumStyleOpen, setAlbumStyleOpen] = ViewState.state(false);
   const [activeAlbumId, setActiveAlbumId] = ViewState.state(() => JSON.parse(session.getItem('jump') || '{}').album || 'all');
   const [editingAlbumId, setEditingAlbumId] = ViewState.state(null);
   const [editAlbumTitle, setEditAlbumTitle] = ViewState.state('');
-  const [editAlbumCover, setEditAlbumCover] = ViewState.state('shiraz-garden');
+  const [editAlbumCover, setEditAlbumCover] = ViewState.state('scene-aurora');
   const [deletingAlbumId, setDeletingAlbumId] = ViewState.state(null);
   const [pendingPhotos, setPendingPhotos] = ViewState.state([]);
   const [compressingPhotos, setCompressingPhotos] = ViewState.state(false);
