@@ -12,11 +12,11 @@ for (const file of ['tabs/calendar/care-support', 'tabs/mood/mood-unified', 'tab
 const covers = modules['tabs/memories/album-covers']
 const { normalizeState } = modules['lib/state-normalize']
 
-test('album gallery offers Kimia 16 sets plus her 12 three-part sets, old designs are gone', () => {
-  assert.equal(covers.ALBUM_COVERS.length, 28)
+test('album gallery offers Kimia 15 sets plus her 12 three-part sets, old designs are gone', () => {
+  assert.equal(covers.ALBUM_COVERS.length, 27)
   assert.equal(covers.ALBUM_COVERS.filter(c => c.id.startsWith('set-')).length, 12)
   assert.equal(covers.ALBUM_COVERS.filter(c => c.id.startsWith('scene-')).length, 8)
-  assert.equal(covers.ALBUM_COVERS.filter(c => c.id.startsWith('oval-')).length, 8)
+  assert.equal(covers.ALBUM_COVERS.filter(c => c.id.startsWith('oval-')).length, 7)
   for (const old of ['shiraz-garden', 'journey', 'tea', 'starry-night', 'spring', 'autumn',
     'winter', 'music', 'santur', 'qanun', 'tombak', 'music-trio', 'book-shiraz', 'book-tea'])
     assert.equal(covers.ALBUM_COVERS.some(c => c.id === old), false, old)
@@ -198,4 +198,31 @@ test('three-part sets: cover is the full scene, ending is the oval panel', () =>
   assert.match(screen, /tr\('برگشت به جلد', 'Back to the cover'\)/)
   // one full-width picture, no second layer (128) still holds
   assert.match(compact, /\.album-book\[class\*="cover-"\] \.album2-card\.album-page\.album-book-cover,html body \.app-shell \.memory-library \.album-book\[class\*="cover-"\] \.album2-card\.album-page\.album-book-end\{background-image:none!important/)
+})
+
+test('framed-aurora oval removed from gallery, its albums fall back whole', () => {
+  // Kimiya: «این مدل رو حذف کن» — the oval aurora over the lake
+  assert.equal(covers.ALBUM_COVERS.some(c => c.id === 'oval-aurora'), false)
+  // the full-scene aurora stays
+  assert.equal(covers.ALBUM_COVERS.some(c => c.id === 'scene-aurora'), true)
+  assert.equal(covers.albumCoverOf('oval-aurora'), 'scene-aurora')
+  const state = normalizeState({
+    albums: [{ id: 'a1', title: 'شفق ما', cover: 'oval-aurora', createdAt: '2026-12-01T00:00:00Z' }],
+    memories: [{ id: 'm1', title: 'خاطره', note: '', albumId: 'a1', photos: ['data:image/jpeg;base64,x'], createdAt: '2026-12-03T00:00:00Z' }]
+  })
+  assert.equal(state.albums[0].cover, 'scene-aurora')
+  assert.equal(state.albums[0].title, 'شفق ما')
+  assert.equal(state.memories.length, 1)
+  assert.equal(state.memories[0].albumId, 'a1')
+})
+
+test('oval ending of three-part sets is whole, pill below the picture', () => {
+  const css = read('tabs/memories/album-compact-layout.css')
+  assert.match(css, /1\.1\.0\.131/)
+  // full page width, no side crop, no stretch, oval positioned whole
+  assert.match(css, /\.album-book\[class\*="cover-set-"\] \.album-book-end-art\{background-size:100% auto!important;background-position:center 24%!important;background-color:#FFF6EC!important\}/)
+  // back-to-cover pill below the picture, never on the oval
+  assert.match(css, /\.album-book\[class\*="cover-set-"\] \.album-book-end-copy\{position:static!important/)
+  // cover scene and one-picture rule stay as 128/129 left them
+  assert.match(css, /\.album-book \.album-book-cover-art\[class\*="cover-"\],html body \.app-shell \.memory-library \.album-book \.album-book-end-art\[class\*="cover-"\]\{width:100%!important;height:auto!important;aspect-ratio:4\/5!important/)
 })

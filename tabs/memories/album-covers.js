@@ -4,7 +4,9 @@ Kimia.define("tabs/memories/album-covers", (exports, get, session) => {
 exports.albumCoverOf = exports.DEFAULT_ALBUM_COVER = exports.ALBUM_COVERS = void 0;
 exports.loadAlbumCover = loadAlbumCover;
 exports.loadAlbumCoverFront = loadAlbumCoverFront;
-// Kimiya's album sets: 8 full scenes + 8 oval watercolor frames, plus
+// Kimiya's album sets: 8 full scenes + 7 oval watercolor frames (the
+// framed-aurora oval was removed at her request in 1.1.0.131; an album
+// still on it falls back to the first set via albumCoverOf below), plus
 // her 12 three-part sets (1.1.0.82) whose oval panel, photo frame and
 // full-scene panel are three separate panels of one design. Since
 // 1.1.0.129 the full scene is the cover and the oval panel the ending
@@ -41,10 +43,6 @@ const ALBUM_COVERS = exports.ALBUM_COVERS = [{
   id: 'scene-vase-lantern',
   fa: 'گلدان و فانوس',
   en: 'Vase and lantern'
-}, {
-  id: 'oval-aurora',
-  fa: 'شفق قطبی قاب‌دار',
-  en: 'Framed aurora'
 }, {
   id: 'oval-isfahan-bridge',
   fa: 'پل اصفهان قاب‌دار',

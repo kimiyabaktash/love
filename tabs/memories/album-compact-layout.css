@@ -494,3 +494,15 @@ html body .app-shell .memory-library .album-book .album-book-cover-art[class*="c
    panel and its «برگشت به جلد» pill already reads on the pale part.
    Only the album's own name is written, never «خاطرات ما». */
 html body .app-shell .memory-library .album-book[class*="cover-set-"] .album-book-cover-copy h4{display:inline-block!important;color:#7A1440!important;background:rgba(255,250,246,.88)!important;border:1px solid rgba(233,184,114,.8)!important;border-radius:999px!important;padding:4px 22px!important;text-shadow:none!important;box-shadow:0 6px 16px rgba(90,50,80,.2)!important}
+/* 1.1.0.131 — the oval ending of the three-part sets sits whole
+   (Kimiya: «نصفه افتاده بیضی رو درست کن»). The front panel is a tall
+   720x1829 sheet with the oval in its upper half; the 4/5 cover crop
+   from 128 cut into the oval. Now the panel is shown at the full page
+   width (background-size:100% auto, so nothing is cut from the sides
+   and nothing is stretched) positioned so the whole oval with its
+   margin is inside the 4/5 ending page for all 12 sets (checked by
+   simulating the crop at phone scale for every set). One picture
+   only, cream behind it, no second layer. The back-to-cover pill
+   moves below the picture so it never sits on the oval. */
+html body .app-shell .memory-library .album-book[class*="cover-set-"] .album-book-end-art{background-size:100% auto!important;background-position:center 24%!important;background-color:#FFF6EC!important}
+html body .app-shell .memory-library .album-book[class*="cover-set-"] .album-book-end-copy{position:static!important;inset-inline:auto!important;bottom:auto!important;padding:12px 8px 4px!important;text-align:center!important}
