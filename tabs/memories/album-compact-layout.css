@@ -401,3 +401,8 @@ html body .app-shell .memory-library .album-book-nav{order:6!important}
 html body .app-shell button,html body .app-shell summary,html body .app-shell a{touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important}
 html body .app-shell .memory-library button{transition:none!important;animation:none!important}
 html body .app-shell .memory-library .wall-actions .wall-action:active .wall-icon{transform:scale(.94)}
+
+/* 1.1.0.121 — all album set thumbnails display full and tidy,
+   including the last twelve sets (Kimiya screenshot). */
+html body .app-shell .memory-library .album-cover-choice{background-size:cover!important;background-repeat:no-repeat!important;background-position:center!important}
+html body .app-shell .memory-library .album-cover-picker{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:10px!important}
