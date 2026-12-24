@@ -277,3 +277,11 @@ html body .app-shell .memory-library .album-book.cover-set-tombak-rose .album2-c
 html body .app-shell .memory-library .album-book.cover-set-winter-village .album2-card.album-page{background-image:var(--cover-set-winter-village-back,linear-gradient(160deg,#FFF7FB,#FDF1E7))!important}
 html body .app-shell .memory-library .album-book.cover-set-garden-pond .album2-card.album-page{background-image:var(--cover-set-garden-pond-back,linear-gradient(160deg,#FFF7FB,#FDF1E7))!important}
 html body .app-shell .memory-library .album-book.cover-set-love-letters .album2-card.album-page{background-image:var(--cover-set-love-letters-back,linear-gradient(160deg,#FFF7FB,#FDF1E7))!important}
+
+/* 1.1.0.105 — Kimiya: no album/author tags, edit menu and date in
+   the top corners, tighter frame. */
+html body .app-shell .memory-library .album-book .album2-tags{display:none!important}
+html body .app-shell .memory-library .album-book.layout-open .album2-card.album-page:not(.album-book-cover):not(.album-book-end){padding:18px 16px 14px!important}
+html body .app-shell .memory-library .album-book .album2-copy{position:relative!important;padding:34px 14px 10px!important;margin-top:12px!important}
+html body .app-shell .memory-library .album-book .album2-foot{position:absolute!important;top:8px!important;inset-inline:12px!important;display:flex!important;justify-content:space-between!important;align-items:center!important;margin:0!important}
+html body .app-shell .memory-library .album-book .album2-foot time{font-size:.8rem!important;color:#8A6A7E!important}
