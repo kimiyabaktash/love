@@ -176,24 +176,3 @@ html body .app-shell.home-view .home-mood-card .home-mood-stickers{font-size:84p
    lines inside each heart card; «امروز» no longer wraps alone. */
 html body .app-shell.home-view .home-mood-card .home-mood-meta-line{display:block!important;white-space:nowrap!important}
 
-/* Partner presence card at the top of home (Kimia, model 1):
-   reciprocal, sky-blue for Ramin and pink for Kimia, green dot
-   only while the partner's last stamp is inside the online window. */
-html body .app-shell.home-view .home-presence-card{display:flex!important;align-items:center!important;gap:12px!important;margin:0 0 14px!important;padding:13px 15px!important;border-radius:20px!important;background:linear-gradient(135deg,#FFFFFF,#EFF7FF)!important;border:2px solid #A8D4FF!important;box-shadow:0 8px 22px rgba(70,130,200,.18)!important;box-sizing:border-box!important}
-html body .app-shell.home-view .home-presence-kimia{background:linear-gradient(135deg,#FFFFFF,#FFF0F6)!important;border-color:#FFB3D1!important;box-shadow:0 8px 22px rgba(210,80,150,.18)!important}
-html body .app-shell.home-view .home-presence-avatar{position:relative!important;flex:0 0 auto!important;width:48px!important;height:48px!important;border-radius:50%!important;display:grid!important;place-items:center!important;font-size:20px!important;font-weight:900!important;color:#fff!important;background:linear-gradient(135deg,#7CC4FF,#2E8FE8)!important}
-html body .app-shell.home-view .home-presence-kimia .home-presence-avatar{background:linear-gradient(135deg,#FF9EC4,#E64980)!important}
-html body .app-shell.home-view .home-presence-dot{position:absolute!important;bottom:1px!important;inset-inline-start:1px!important;width:13px!important;height:13px!important;border-radius:50%!important;background:#B7B0B8!important;border:2px solid #fff!important;box-sizing:border-box!important}
-html body .app-shell.home-view .home-presence-card.is-online .home-presence-dot{background:#22C55E!important;box-shadow:0 0 0 3px rgba(34,197,94,.25)!important}
-html body .app-shell.home-view .home-presence-copy{display:flex!important;flex-direction:column!important;gap:2px!important;min-width:0!important}
-html body .app-shell.home-view .home-presence-copy strong{font-size:15.5px!important;font-weight:900!important;color:#173A5E!important;line-height:1.8!important;overflow-wrap:anywhere!important}
-html body .app-shell.home-view .home-presence-kimia .home-presence-copy strong{color:#7A1245!important}
-html body .app-shell.home-view .home-presence-copy small{font-size:12.5px!important;font-weight:700!important;color:#4E6E8E!important;line-height:1.8!important;overflow-wrap:anywhere!important}
-html body .app-shell.home-view .home-presence-kimia .home-presence-copy small{color:#96506F!important}
-html body .app-shell.home-view .home-presence-clocks{opacity:.85!important}
-:root[data-theme="dark"] body .app-shell.home-view .home-presence-card{background:linear-gradient(135deg,#1D3049,#24344D)!important;border-color:#2E8FE8!important}
-:root[data-theme="dark"] body .app-shell.home-view .home-presence-kimia{background:linear-gradient(135deg,#38202C,#452536)!important;border-color:#E64980!important}
-:root[data-theme="dark"] body .app-shell.home-view .home-presence-copy strong{color:#EAF4FF!important}
-:root[data-theme="dark"] body .app-shell.home-view .home-presence-kimia .home-presence-copy strong{color:#FFE4F0!important}
-:root[data-theme="dark"] body .app-shell.home-view .home-presence-copy small{color:#B9D4EE!important}
-:root[data-theme="dark"] body .app-shell.home-view .home-presence-kimia .home-presence-copy small{color:#F3B8D2!important}

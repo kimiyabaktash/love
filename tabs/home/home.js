@@ -16,7 +16,6 @@ const { homeMoodCards } = get("tabs/home/home-mood")
 const { sharedSkySentence } = get("tabs/mood/sky-model")
 const { energyLabelOfLevel } = get("tabs/mood/mood-unified")
 const { relativeActivityTime, toFaDigits } = get("app/helpers")
-const { isOnlinePresence, lastSeenText, presenceClockText } = get("lib/presence")
 const { useModel } = get("tabs/home/model")
 function Screen(props) {
   var _nav$find, _data$memories, _data$memories2;
@@ -46,60 +45,8 @@ function Screen(props) {
   // Lantern just opened on home stays lit here so the recipient actually
   // sees the sticker/sentence/surprise; closing it clears this only.
   const [openedLanternId, setOpenedLanternId] = ViewState.state(null);
-  const [presenceClock, setPresenceClock] = ViewState.state(Date.now());
-  ViewState.watch(() => {
-    const timer = window.setInterval(() => setPresenceClock(Date.now()), 30000);
-    return () => window.clearInterval(timer);
-  }, []);
-  // Model 1 (Kimia): small partner-presence card at the top of home.
-  // Reciprocal — each phone shows the other person. Times are the
-  // real last stamp, shown in Tehran and Regina; nothing is invented
-  // when no presence has been recorded yet.
-  const partnerPresenceCard = (() => {
-    const partner = profile === 'Kimia' ? 'Ramin' : 'Kimia';
-    const partnerName = partner === 'Kimia'
-      ? (globalThis.Couple?.woman ?? tr('زن', 'Woman'))
-      : (globalThis.Couple?.man ?? tr('مرد', 'Man'));
-    const seen = data.presence?.[partner];
-    const onlineNow = isOnlinePresence(seen, presenceClock);
-    const fa = language === 'fa';
-    const clocks = seen
-      ? presenceClockText(seen, fa, 'Asia/Tehran') + tr(' تهران · ', ' Tehran · ') + presenceClockText(seen, fa, 'America/Regina') + tr(' رجاینا', ' Regina')
-      : '';
-    return Dom.element("section", {
-      className: "home-presence-card home-presence-" + partner.toLowerCase() + (onlineNow ? " is-online" : ""),
-      "aria-label": tr('حضور ' + partnerName + ' در اپ', partnerName + '’s presence in the app'),
-      children: [
-        Dom.element("span", {
-          className: "home-presence-avatar",
-          "aria-hidden": "true",
-          children: [partnerName.slice(0, 1), Dom.element("i", { className: "home-presence-dot" })]
-        }),
-        Dom.element("div", {
-          className: "home-presence-copy",
-          children: [
-            Dom.element("strong", {
-              children: onlineNow
-                ? tr(partnerName + ' الان توی اپه', partnerName + ' is in the app now')
-                : seen
-                  ? tr('آخرین حضور ' + partnerName + ': ', partnerName + ' was last here: ') + lastSeenText(seen, presenceClock, fa)
-                  : tr('هنوز حضوری از ' + partnerName + ' ثبت نشده', 'No presence from ' + partnerName + ' recorded yet')
-            }),
-            Dom.element("small", {
-              children: onlineNow
-                ? tr('همین حالا کنارته، حتی از دور 💗', 'Right here with you, even from far away 💗')
-                : seen
-                  ? clocks
-                  : tr('همین که وارد اپ بشه و همگام بشه، اینجا می‌بینیش 🌸', 'As soon as they open the app and it syncs, you will see them here 🌸')
-            }),
-            onlineNow && clocks && Dom.element("small", { className: "home-presence-clocks", children: clocks })
-          ]
-        })
-      ]
-    });
-  })();
   return Dom.element(Dom.group, {
-    children: [partnerPresenceCard, Dom.element("section", {
+    children: [Dom.element("section", {
       className: "welcome-card home-welcome-banner home-hafiz-banner home-fortune-card",
       children: [Dom.element("img", {
         className: "hafez-ornament hafez-ornament-top-start",
