@@ -73,7 +73,7 @@ test('old envelope models are replaced by Kimiya new eight', () => {
   assert.equal(models.includes("get('paper0')"), false)
   const paper3 = read('tabs/letters/paper3.js')
   const ids = [...paper3.matchAll(/id: '(model-\d+)'/g)].map(m => m[1])
-  assert.deepEqual(ids, ['model-40','model-41','model-42','model-43','model-44','model-45','model-46','model-47'])
+  assert.deepEqual(ids, ['model-40','model-41','model-42','model-43','model-44','model-45','model-46','model-47','model-48','model-49','model-50','model-51','model-52','model-53','model-54','model-55','model-56','model-57','model-58','model-59','model-60','model-61','model-62'])
   const letters = read('tabs/letters/letters.js')
   assert.equal(letters.includes("'model-11'"), false)
   assert.match(letters, /future \? 'model-40' : author === 'Kimia' \? 'model-47' : 'model-46'/)
