@@ -20,6 +20,28 @@ const { Pencil, Trash2 } = get("icons")
 // taken back out; guards stop saving more than موجودی or withdrawing
 // more than the piggy holds (per currency).
 const CURRENCIES = ['تومان', 'CAD', 'USD'];
+// 1.1.0.84 — Kimiya's watercolor card art replaces the gradient bank
+// card. It ships as base64 text (binary cannot ride the snapshot
+// publish path) and loads only when «حساب ما» opens, keeping the app
+// light; the gradient stays as fallback until it arrives.
+let bankcardArtLoading = false;
+function loadBankcardArt() {
+  if (bankcardArtLoading) return;
+  bankcardArtLoading = true;
+  (async () => {
+    try {
+      const res = await fetch('./core/public/assets/bankcard-art.webp.b64.txt', { cache: 'force-cache' });
+      if (!res.ok) throw Error('Bank card art unavailable');
+      const bin = atob((await res.text()).trim());
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const url = URL.createObjectURL(new Blob([bytes], { type: 'image/webp' }));
+      document.documentElement.style.setProperty('--bankcard-art', `url(${url})`);
+    } catch {
+      bankcardArtLoading = false;
+    }
+  })();
+}
 const FUND_CATEGORIES = ['language', 'counseling', 'other'];
 // One summary per currency present (mixed currencies never silently mix);
 // an empty fund still reports a zero تومان summary for the card.
@@ -450,6 +472,7 @@ function SharedBudgets({
     month: 'short',
     year: 'numeric'
   }).format(new Date(key + 'T12:00:00'));
+  ViewState.watch(() => { loadBankcardArt(); }, []);
   const [openForm, setOpenForm] = ViewState.state(null);
   const [amount, setAmount] = ViewState.state('');
   const [date, setDate] = ViewState.state(todayKey());
@@ -677,19 +700,12 @@ function SharedBudgets({
       className: "sb-card sb-fund",
       children: [Dom.element("div", {
         className: "sb-bankcard",
-        children: [Dom.element(ConstellationArc, {}), Dom.element("div", {
+        children: [Dom.element("div", {
           className: "sb-bankcard-top",
           children: Dom.element("span", {
             className: "sb-bankcard-title",
             children: [Dom.element(GoldHeartBadge, {}), tr('کارت مشترک ما', 'Our shared card')]
           })
-        }), Dom.element("div", {
-          className: "sb-bankcard-chiprow",
-          children: [Dom.element(GoldChipIcon, {}), Dom.element("span", {
-            className: "sb-bankcard-dots",
-            "aria-hidden": "true",
-            children: "\u2022\u2022\u2022\u2022 \u2022\u2022\u2022\u2022"
-          })]
         }), summaries.map(sm => Dom.element("div", {
           className: "sb-bankcard-balance",
           children: [Dom.element("small", {
