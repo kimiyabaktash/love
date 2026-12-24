@@ -8,7 +8,7 @@ const { formatMoodDate, moodLabelsOf, MOOD_OPTIONS, normalizeMoods } = get("lib/
 const { energyLabelOfLevel, hasUnifiedFields, mergeUnifiedFields, unifiedFieldsFromCareLog, unifiedFieldsFromRecord } = get("tabs/mood/mood-unified")
 const { normalizeMoodOptions, addMoodOption, renameMoodOption, deleteMoodOption, syncOptionSelection, cleanOptionText } = get("tabs/mood/mood-options")
 const { dayBetween, localDateKey, addDateDays, dayNumber } = get("app/helpers")
-const { moodSheetsOf, pickMoodSheet } = get("lib/sticker-sheets")
+const { moodSheetsOf, pickMoodSheet, withBuiltinSheets } = get("lib/sticker-sheets")
 const { summarizeMoodDay, summarizeEntries } = get("tabs/mood/sky-model")
 function useModel(props) {
   var _data$careShare, _periodStats$latest;
@@ -26,8 +26,9 @@ function useModel(props) {
   // 1.1.0.46 mood stickers: each partner's chosen outfit from the
   // shared album; the choice is a shared record so both phones show
   // the same set. No set yet -> views keep the emoji.
-  const sheetOf = owner => pickMoodSheet(data.stickerSheets, data.moodStickerChoices, owner);
-  const ownMoodSheets = moodSheetsOf(data.stickerSheets, profile);
+  const allSheets = withBuiltinSheets(data.stickerSheets);
+  const sheetOf = owner => pickMoodSheet(allSheets, data.moodStickerChoices, owner);
+  const ownMoodSheets = moodSheetsOf(allSheets, profile);
   const chooseMoodSheet = sheetId => {
     const now = new Date().toISOString();
     setData(old => ({
@@ -628,7 +629,7 @@ function useModel(props) {
     language,
     sheetOf,
     ownMoodSheets,
-    stickerSheets: data.stickerSheets || [],
+    stickerSheets: allSheets,
     chooseMoodSheet,
     setSection,
     setLoveTab,

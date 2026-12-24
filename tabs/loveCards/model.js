@@ -14,10 +14,11 @@ Kimia.define("tabs/loveCards/model", (exports, get, session) => {
 // default) and «ساختن هدیه تازه» (create form only); sending a
 // gift returns to the cards subtab so the new card is seen there.
 const { markCardSeen, GIFT_DEFAULTS, giftOptionText, stripGiftIcons } = get("lib/love-cards")
+const { withBuiltinSheets } = get("lib/sticker-sheets")
 
 function useModel(props) {
   const { language, tr, loveTab, setLoveTab, data, setData, profile, setSection, setSyncNotice } = props;
-  const sheets = data.stickerSheets || [];
+  const sheets = withBuiltinSheets(data.stickerSheets);
   const [pickedSheetId, setPickedSheetId] = ViewState.state(null);
   const [pickedCell, setPickedCell] = ViewState.state(null);
   const [stickerCaption, setStickerCaption] = ViewState.state('');
@@ -123,7 +124,7 @@ function useModel(props) {
 
   return {
     language, tr, loveTab, setLoveTab, data, setData, profile, setSection, setSyncNotice,
-    cardSheets, pickedSheet, setPickedSheetId, pickedCell, setPickedCell,
+    sheets, cardSheets, pickedSheet, setPickedSheetId, pickedCell, setPickedCell,
     stickerCaption, setStickerCaption, canSend, sendCard, openCard, deleteCard,
     giftStickerId, setGiftStickerId, giftChoice,
     hiddenSurprise, setHiddenSurprise,

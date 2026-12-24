@@ -22,7 +22,7 @@ const { Trash2, Pencil } = get("icons")
 const { default: OverflowMenu } = get("components/OverflowMenu")
 const { default: StickerSheetCell } = get("components/StickerSheetCell")
 const { default: SheetMetaForm } = get("components/SheetMetaForm")
-const { defaultSheetMeta, sheetsByCreation, groupSheetsByOwner, sheetDisplayName } = get("lib/sticker-sheets")
+const { defaultSheetMeta, sheetsByCreation, groupSheetsByOwner, sheetDisplayName, sheetCells, withBuiltinSheets } = get("lib/sticker-sheets")
 
 // Same compression pattern as memory photos, sized for a 3×6 sheet.
 async function compressSheet(file) {
@@ -52,7 +52,7 @@ async function compressSheet(file) {
 }
 
 function StickerSettings({ data, setData, profile, tr, language }) {
-  const sheets = data.stickerSheets || [];
+  const sheets = withBuiltinSheets(data.stickerSheets);
   const [pending, setPending] = ViewState.state([]);
   const [busy, setBusy] = ViewState.state(false);
   const [notice, setNotice] = ViewState.state('');
@@ -203,10 +203,13 @@ function StickerSettings({ data, setData, profile, tr, language }) {
                   className: "sheet-card-title",
                   children: [
                     Dom.element("strong", { children: sheetDisplayName(sheets, sheet, nameOf(owner), language) }),
-                    Dom.element("small", { children: kindLabel(sheet.kind) + ' · ' + tr('۱۸ استیکر', '18 stickers') })
+                    Dom.element("small", { children: kindLabel(sheet.kind) + ' · ' +
+                      (language === 'fa' ? sheetCells(sheet).toLocaleString('fa-IR') : sheetCells(sheet)) +
+                      tr(' استیکر', ' stickers') + (sheet.builtin ? tr(' · داخل اپ', ' · in the app') : '') })
                   ]
                 }),
-                Dom.element(OverflowMenu, {
+                // Built-in sets ship with the app: no edit/delete here.
+                !sheet.builtin && Dom.element(OverflowMenu, {
                   id: 'sheet-' + sheet.id,
                   label: tr('گزینه‌های ', 'Options for ') + displayName(sheet),
                   wrapClassName: "sheet-card-menu-wrap",

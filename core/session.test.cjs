@@ -45,7 +45,7 @@ test('preview records flow between feature actions and the activity feed', async
   m=open('letters');const cost={title:'هزینه',amount:9,currency:'CAD',sourceType:'shopping',sourceId:'s'}
   m().transferExpense(cost);m().transferExpense(cost);assert.equal(props.data.accountExpenses.length,1)
   props.data={...props.data,stickerSheets:[{id:'sheet1',owner:'Kimia',kind:'romantic',name:'صورتی',image:'data:image/jpeg;base64,aGk=',createdAt:new Date().toISOString()}]}
-  m=open('loveCards');const cards=m();cards.setPickedCell(0);cards.setStickerCaption('سلام');m().sendCard();assert.equal(props.data.stickerSends[0].caption,'سلام');assert.equal(props.data.stickerSends[0].sheetId,'sheet1');assert.equal(props.data.stickerSends[0].lantern,true);assert.equal(props.loveTab,'cards','sending returns to the cards subtab')
+  m=open('loveCards');const cards=m();cards.setPickedSheetId('sheet1');m().setPickedCell(0);cards.setStickerCaption('سلام');m().sendCard();assert.equal(props.data.stickerSends[0].caption,'سلام');assert.equal(props.data.stickerSends[0].sheetId,'sheet1');assert.equal(props.data.stickerSends[0].lantern,true);assert.equal(props.loveTab,'cards','sending returns to the cards subtab')
   m=open('activity');assert(m().allActivities.length>=4)
 })
 

@@ -26,7 +26,7 @@ const { default: OverflowMenu } = get("components/OverflowMenu")
 const { default: SectionArt } = get("components/SectionArt")
 const { default: StickerSheetCell } = get("components/StickerSheetCell")
 const { default: LanternCard } = get("components/LanternCard")
-const { SHEET_CELLS, groupSheetsByOwner, sheetDisplayName } = get("lib/sticker-sheets")
+const { sheetCells, groupSheetsByOwner, sheetDisplayName } = get("lib/sticker-sheets")
 const { sortCards } = get("lib/love-cards")
 const { relativeActivityTime } = get("app/helpers")
 const { useModel } = get("tabs/loveCards/model")
@@ -34,7 +34,7 @@ const { useModel } = get("tabs/loveCards/model")
 function Screen(props) {
   const {
     language, tr, loveTab, setLoveTab, data, setData, profile, setSection, setSyncNotice,
-    cardSheets, pickedSheet, setPickedSheetId, pickedCell, setPickedCell,
+    sheets, cardSheets, pickedSheet, setPickedSheetId, pickedCell, setPickedCell,
     stickerCaption, setStickerCaption, canSend, sendCard, openCard, deleteCard,
     giftStickerId, setGiftStickerId,
     hiddenSurprise, setHiddenSurprise,
@@ -45,7 +45,7 @@ function Screen(props) {
     ? (globalThis.Couple?.woman ?? tr('کیمیا', 'Kimia'))
     : (globalThis.Couple?.man ?? tr('رامین', 'Ramin'));
   const partnerName = nameOf(profile === 'Kimia' ? 'Ramin' : 'Kimia');
-  const sheetOfSend = send => (data.stickerSheets || []).find(sheet => sheet.id === send.sheetId);
+  const sheetOfSend = send => sheets.find(sheet => sheet.id === send.sheetId);
   const cards = sortCards(data.stickerSends);
 
   const giftEditor = Dom.element(Dom.group, {
@@ -199,7 +199,7 @@ function Screen(props) {
                         type: "button", "aria-pressed": pickedSheet && pickedSheet.id === sheet.id,
                         className: "sheet-choice sheet-choice-" + owner.toLowerCase() + (pickedSheet && pickedSheet.id === sheet.id ? " is-active" : ""),
                         onClick: () => { setPickedSheetId(sheet.id); setPickedCell(null); },
-                        children: sheetDisplayName(data.stickerSheets, sheet, nameOf(sheet.owner), language)
+                        children: sheetDisplayName(sheets, sheet, nameOf(sheet.owner), language)
                       }, sheet.id))
                     })
                     : Dom.element("div", {
@@ -217,11 +217,11 @@ function Screen(props) {
               }, owner)),
             pickedSheet && Dom.element("div", {
               className: "sheet-grid love-card-grid",
-              children: Array.from({ length: SHEET_CELLS }, (_, cell) => Dom.element("button", {
+              children: Array.from({ length: sheetCells(pickedSheet) }, (_, cell) => Dom.element("button", {
                 type: "button",
                 className: "sheet-grid-cell" + (pickedCell === cell ? " is-picked" : ""),
                 "aria-pressed": pickedCell === cell,
-                "aria-label": sheetDisplayName(data.stickerSheets, pickedSheet, nameOf(pickedSheet.owner), language) + ' · ' + tr('استیکر ', 'Sticker ') + (cell + 1),
+                "aria-label": sheetDisplayName(sheets, pickedSheet, nameOf(pickedSheet.owner), language) + ' · ' + tr('استیکر ', 'Sticker ') + (cell + 1),
                 onClick: () => setPickedCell(cell),
                 children: Dom.element(StickerSheetCell, { sheet: pickedSheet, cell, className: "is-album" })
               }, cell))

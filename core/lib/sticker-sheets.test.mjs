@@ -149,7 +149,7 @@ test('album, love-card choice and settings render separate owner sections', () =
   const love = read('tabs/loveCards/loveCards.js')
   assert.ok(!love.includes('children: cardSheets.map'), 'no mixed chip list in love-card choice')
   const moodModel = read('tabs/mood/model.js')
-  assert.ok(moodModel.includes('moodSheetsOf(data.stickerSheets, profile)'),
+  assert.ok(moodModel.includes('moodSheetsOf(allSheets, profile)'),
     'feelings station outfit chips stay own sets only')
 })
 
@@ -202,4 +202,61 @@ test('set label is only its number, owner sections collapse, settings categorise
   for (const kept of ['changeLanguage', 'loginGoogle', 'exitDevice',
     'exportData', 'restoreData', 'syncWithDrive', 'setAutoUpload'])
     assert.ok(screen.includes(kept), 'control kept: ' + kept)
+})
+
+// 1.1.0.133 — Kimiya's two Ramin sheets ship inside the app: blue
+// 4×4 romantic for gift cards, red 6×3 feelings in mood order.
+test('built-in Ramin sets merge in, blue gift-card only, red mood', () => {
+  const stored = [sheet('r1', 'Ramin', 'mood', 'کت سبز', '2026-12-22T00:00:00Z')]
+  const all = sheets.withBuiltinSheets(stored)
+  assert.equal(all.length, 3)
+  assert.equal(stored.length, 1, 'stored records untouched')
+  const blue = all.find(s => s.id === 'builtin-ramin-blue')
+  const red = all.find(s => s.id === 'builtin-ramin-red')
+  assert.equal(blue.kind, 'romantic', 'blue set is for gift cards')
+  assert.equal(sheets.sheetCells(blue), 16)
+  assert.equal(red.kind, 'mood')
+  assert.equal(sheets.sheetCells(red), 18)
+  assert.equal(sheets.moodSheetsOf(all, 'Ramin').map(s => s.id).join(','),
+    'r1,builtin-ramin-red', 'blue never enters the feelings station')
+  assert.equal(sheets.sheetDisplayName(all, blue, 'رامین', 'fa'), 'ست ۲')
+  assert.equal(sheets.sheetDisplayName(all, red, 'رامین', 'fa'), 'ست ۳')
+  assert.equal(sheets.withBuiltinSheets(all).length, 3, 'merge is idempotent')
+  assert.equal(sheets.withBuiltinSheets(undefined).length, 2)
+})
+
+test('sheet grids crop by their own cols and rows', () => {
+  const blue = { cols: 4, rows: 4 }
+  assert.deepEqual({ ...sheets.cellPosition(0, blue) },
+    { col: 0, row: 0, backgroundSize: '400% 400%', backgroundPosition: '0% 0%' })
+  assert.equal(sheets.cellPosition(5, blue).backgroundPosition, '33.33333333333333% 33.33333333333333%')
+  assert.equal(sheets.cellPosition(15, blue).backgroundPosition, '100% 100%')
+  assert.equal(sheets.cellPosition(99, blue).backgroundPosition, '100% 100%', 'clamped to last cell')
+  const red = { cols: 6, rows: 3 }
+  assert.equal(sheets.cellPosition(17, red).backgroundSize, '600% 300%')
+  assert.equal(sheets.cellPosition(17, red).backgroundPosition, '100% 100%')
+  assert.equal(sheets.cellPosition(6, red).backgroundPosition, '0% 50%')
+  assert.equal(sheets.sheetCells({}), 18, 'uploaded sets keep the 3×6 grid')
+  const out = normalizeState({ moods: [], stickerSheets: [
+    { ...sheet('g', 'Ramin', 'romantic', 'آبی', '2026-12-24T00:00:00Z'), cols: 4, rows: 4 },
+    { ...sheet('h', 'Ramin', 'mood', 'بد', '2026-12-24T00:00:00Z'), cols: 99, rows: 0 }
+  ] })
+  assert.equal(out.stickerSheets[0].cols, 4)
+  assert.equal(out.stickerSheets[0].rows, 4)
+  assert.equal(out.stickerSheets[1].cols, 3, 'bad grid falls back to 3×6')
+  assert.equal(out.stickerSheets[1].rows, 6)
+})
+
+test('built-in sets reach gift cards, mood, home and settings', () => {
+  for (const file of ['tabs/home/home.js', 'tabs/mood/model.js',
+    'tabs/loveCards/model.js', 'tabs/settings/sticker-settings.js'])
+    assert.ok(read(file).includes('withBuiltinSheets'), file + ' merges built-ins')
+  const love = read('tabs/loveCards/loveCards.js')
+  assert.ok(love.includes('sheetCells(pickedSheet)'), 'gift picker shows 16 blue stickers, not 18')
+  const settings = read('tabs/settings/sticker-settings.js')
+  assert.ok(settings.includes('!sheet.builtin'), 'built-ins have no edit/delete menu')
+  assert.ok(settings.includes('داخل اپ'), 'built-ins are labelled in settings')
+  const cell = read('core/components/StickerSheetCell.js')
+  assert.ok(cell.includes('loadStickerArt'), 'built-in artwork loads on first show')
+  assert.ok(cell.includes('cellPosition(cell, sheet)'), 'cells crop by the sheet grid')
 })

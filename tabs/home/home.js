@@ -6,7 +6,7 @@ const { default: StickerSheetCell } = get("components/StickerSheetCell")
 const { default: LanternCard } = get("components/LanternCard")
 const { unreadIncoming, homeLanternCard, markCardSeen } = get("lib/love-cards")
 const { LANTERN_CLOSED } = get("components/lantern-assets")
-const { pickMoodSheet } = get("lib/sticker-sheets")
+const { pickMoodSheet, withBuiltinSheets } = get("lib/sticker-sheets")
 const { Heart, Images, Check, BookHeart, ChevronLeft, Bell } = get("icons")
 const { default: SectionArt } = get("components/SectionArt")
 const { SkyHomeCard } = get("sky")
@@ -181,7 +181,7 @@ function Screen(props) {
         const labelText = label => language === 'fa' ? label : (MOOD_OPTIONS.find(m => m.label === label) || {}).en || label;
         const heartCard = owner => {
           const card = cards[owner];
-          const moodSheet = pickMoodSheet(data.stickerSheets, data.moodStickerChoices, owner);
+          const moodSheet = pickMoodSheet(withBuiltinSheets(data.stickerSheets), data.moodStickerChoices, owner);
           const latestLabel = card.labels[0];
           const emojis = latestLabel ? (MOOD_OPTIONS.find(m => m.label === latestLabel) || {}).emoji || '' : '';
           const stickerCells = moodSheet && latestLabel ? [MOOD_OPTIONS.findIndex(m => m.label === latestLabel)].filter(i => i >= 0) : [];
@@ -241,7 +241,7 @@ function Screen(props) {
       const unread = unreadIncoming(sends, profile);
       const card = homeLanternCard(sends, profile, openedLanternId);
       const nameOf = owner => owner === 'Kimia' ? (globalThis.Couple?.woman ?? tr('زن', 'Woman')) : (globalThis.Couple?.man ?? tr('مرد', 'Man'));
-      const sheetOf = send => (data.stickerSheets || []).find(sheet => sheet.id === send.sheetId);
+      const sheetOf = send => withBuiltinSheets(data.stickerSheets).find(sheet => sheet.id === send.sheetId);
       const goToGifts = () => {
         setLoveTab('cards');
         if (card) session.setItem('jump', JSON.stringify({ id: 'love-card-item-' + card.id }));

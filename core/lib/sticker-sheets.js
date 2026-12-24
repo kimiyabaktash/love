@@ -5,11 +5,27 @@ Kimia.define("lib/sticker-sheets", (exports, get, session) => {
 // private vault, no pack import per phone). One sheet image (3 columns ×
 // 6 rows = 18 stickers) is stored once in the shared couple state, the
 // same way memory photos are (data URL in the encrypted synced state);
-// every sticker is just a CSS crop of its cell. Pure helpers only.
+// every sticker is just a CSS crop of its cell.
+// 1.1.0.133 — a sheet may carry its own grid (cols × rows): Kimiya's
+// blue Ramin set for gift cards is 4×4 = 16 romantic stickers and her
+// red Ramin set is 6×3 = 18, already in the app's 18-feeling order.
+// Both ship inside the app like her envelope/album artwork (base64
+// text, fetched only when a sticker is actually shown), so they reach
+// both phones with the update and never enter the synced state.
 
 const SHEET_COLS = 3;
 const SHEET_ROWS = 6;
 const SHEET_CELLS = SHEET_COLS * SHEET_ROWS;
+const gridPart = (v, fallback) =>
+  Number.isInteger(v) && v >= 1 && v <= 8 ? v : fallback;
+const sheetGrid = sheet => ({
+  cols: gridPart(sheet && sheet.cols, SHEET_COLS),
+  rows: gridPart(sheet && sheet.rows, SHEET_ROWS)
+});
+const sheetCells = sheet => {
+  const { cols, rows } = sheetGrid(sheet);
+  return cols * rows;
+};
 const isRec = v => !!v && typeof v === 'object' && !Array.isArray(v);
 const text = (v, max) => typeof v === 'string' ? v.slice(0, max) : '';
 const instant = v => {
@@ -31,6 +47,8 @@ const normalizeStickerSheet = (x, i) => {
     kind: x.kind === 'romantic' ? 'romantic' : 'mood',
     name: text(x.name, 60).trim() || 'ست استیکر',
     image,
+    cols: gridPart(x.cols, SHEET_COLS),
+    rows: gridPart(x.rows, SHEET_ROWS),
     createdAt: instant(x.createdAt),
     updatedAt: instant(x.updatedAt) || undefined
   };
@@ -67,13 +85,15 @@ const pickMoodSheet = (sheets, choices, owner) => {
 // Sheet cells are left-to-right, row by row, in exactly the app's
 // 18-feeling order (MOOD_OPTIONS), so feeling i is cell i.
 const cellOfFeeling = index => Number.isInteger(index) && index >= 0 && index < SHEET_CELLS ? index : -1;
-const cellPosition = cell => {
-  const safe = Math.min(SHEET_CELLS - 1, Math.max(0, Math.round(Number(cell) || 0)));
-  const col = safe % SHEET_COLS, row = Math.floor(safe / SHEET_COLS);
+const cellPosition = (cell, sheet) => {
+  const { cols, rows } = sheetGrid(sheet);
+  const safe = Math.min(cols * rows - 1, Math.max(0, Math.round(Number(cell) || 0)));
+  const col = safe % cols, row = Math.floor(safe / cols);
   return {
     col, row,
-    backgroundSize: (SHEET_COLS * 100) + '% ' + (SHEET_ROWS * 100) + '%',
-    backgroundPosition: (col / (SHEET_COLS - 1) * 100) + '% ' + (row / (SHEET_ROWS - 1) * 100) + '%'
+    backgroundSize: (cols * 100) + '% ' + (rows * 100) + '%',
+    backgroundPosition: (cols > 1 ? col / (cols - 1) * 100 : 0) + '% ' +
+      (rows > 1 ? row / (rows - 1) * 100 : 0) + '%'
   };
 };
 
@@ -130,10 +150,56 @@ const defaultSheetMeta = (index, profile, ownerExistingCount = 0) => ({
   name: 'لباس تازه ' + (ownerExistingCount + index + 1).toLocaleString('fa-IR')
 });
 
+// 1.1.0.133 — Kimiya sent two Ramin sheets and asked for them in the
+// app, the blue one for gift cards («ست آبی برای کارت هدیه اضافه
+// بشه»): blue 4×4 romantic, red 6×3 feelings in MOOD_OPTIONS order.
+// They are built in (artwork files, not synced records), merged into
+// every list the views read, and numbered after Ramin's own set.
+// Settings shows them without edit/delete; removing one is a code
+// change, like her envelope and album models.
+const BUILTIN_STICKER_SHEETS = [
+  {
+    id: 'builtin-ramin-blue', owner: 'Ramin', kind: 'romantic',
+    name: 'آبی کارت هدیه', art: 'ramin-blue', cols: 4, rows: 4,
+    builtin: true, createdAt: '2026-12-24T19:05:00.000Z'
+  },
+  {
+    id: 'builtin-ramin-red', owner: 'Ramin', kind: 'mood',
+    name: 'قرمز حس‌ها', art: 'ramin-red', cols: 6, rows: 3,
+    builtin: true, createdAt: '2026-12-24T19:05:01.000Z'
+  }
+];
+const withBuiltinSheets = sheets => {
+  const stored = Array.isArray(sheets) ? sheets : [];
+  const ids = new Set(stored.map(sheet => sheet && sheet.id));
+  return [...stored, ...BUILTIN_STICKER_SHEETS.filter(sheet => !ids.has(sheet.id))];
+};
+// Built-in artwork ships as base64 text like the letter sheets
+// (binary cannot ride the snapshot publish path); fetch it only when
+// a sticker from that set is first shown, decode into its CSS
+// variable, and let every cell of the set light up together.
+const loadingArt = new Set();
+const loadStickerArt = art => {
+  if (!/^[a-z-]+$/.test(art || '') || loadingArt.has(art)) return;
+  if (typeof document === 'undefined' || typeof fetch === 'undefined') return;
+  loadingArt.add(art);
+  fetch('./core/public/assets/sticker-' + art + '.webp.b64.txt', { cache: 'force-cache' })
+    .then(r => r.ok ? r.text() : Promise.reject(new Error(r.status)))
+    .then(text => {
+      const bin = atob(text.trim());
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const url = URL.createObjectURL(new Blob([bytes], { type: 'image/webp' }));
+      document.documentElement.style.setProperty('--sticker-' + art, 'url("' + url + '")');
+    })
+    .catch(() => { loadingArt.delete(art); });
+};
+
 Object.assign(exports, {
   SHEET_COLS, SHEET_ROWS, SHEET_CELLS,
   normalizeStickerSheets, normalizeMoodStickerChoices,
   moodSheetsOf, pickMoodSheet, cellOfFeeling, cellPosition, defaultSheetMeta,
-  sheetsByCreation, ownSheetsInOrder, groupSheetsByOwner, sheetNumber, sheetDisplayName
+  sheetsByCreation, ownSheetsInOrder, groupSheetsByOwner, sheetNumber, sheetDisplayName,
+  sheetGrid, sheetCells, BUILTIN_STICKER_SHEETS, withBuiltinSheets, loadStickerArt
 })
 })
