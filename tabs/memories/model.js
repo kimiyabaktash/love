@@ -312,7 +312,7 @@ function useModel(props) {
   // is the book's set, so picking a model visibly changes cover, frame
   // and ending at once instead of only arming the next new album.
   const albumBookCover = 'cover-' + _albumCovers.albumCoverOf(albumBookAlbum ? albumBookAlbum.cover : newAlbumCover);
-  const albumBookTitle = albumBookAlbum ? albumBookAlbum.title : tr('خاطرات ما', 'Our Memories');
+  const albumBookTitle = albumBookAlbum ? albumBookAlbum.title : '';
   // Light opening (Kimiya: quality photos, but no heavy/slow app): only
   // the chosen set's panels load up front; every gallery front loads
   // when a picker actually opens, and frame/back only for the chosen set.

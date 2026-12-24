@@ -265,7 +265,7 @@ Dom.element("form",{className:"intro-video-form",onSubmit:async e=>{e.preventDef
               onKeyDown: e => {
                 if (e.key === 'Enter') createMemoryAlbum();
               },
-              placeholder: tr('نام آلبوم؛ مثلاً سفرها', 'Album name')
+              placeholder: tr('اسم آلبوم روی جلد؛ مثلاً سفرهای ما', 'Album name on the cover')
             }), Dom.element("div", {
               className: "album-cover-picker",
               role: "radiogroup",
@@ -603,7 +603,7 @@ Dom.element("form",{className:"intro-video-form",onSubmit:async e=>{e.preventDef
           className: 'album-book-cover-art ' + albumBookCover,
           role: "img",
           "aria-label": albumBookTitle
-        }), Dom.element("div", {
+        }), albumBookTitle && Dom.element("div", {
           className: "album-book-cover-copy",
           children: Dom.element("h4", {
             children: albumBookTitle
@@ -731,14 +731,7 @@ Dom.element("form",{className:"intro-video-form",onSubmit:async e=>{e.preventDef
           "aria-hidden": "true"
         }), Dom.element("div", {
           className: "album-book-end-copy",
-          children: [Dom.element(Dom.group, {
-            children: [Dom.element("span", {
-              "aria-hidden": "true",
-              children: "\uD83D\uDC97"
-            }), Dom.element("h4", {
-              children: tr('پایان آلبوم', 'End of album')
-            })]
-          }), Dom.element("button", {
+          children: [Dom.element("button", {
             type: "button",
             onClick: () => {
               setAlbumFlip('prev');
