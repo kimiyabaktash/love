@@ -16,7 +16,7 @@
 }
 
 .app-shell .memory-library {
-  padding-bottom: calc(120px + env(safe-area-inset-bottom));
+  padding-bottom: 20px;
 }
 
 html body .app-shell .memory-library .cover-shiraz-garden {

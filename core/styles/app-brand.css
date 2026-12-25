@@ -367,3 +367,13 @@
     }
   }
 }
+
+/* Narrow phones: the brand name wraps onto two short lines instead of
+   being cut off behind the top buttons. */
+@media (max-width: 430px) {
+  .app-shell .topbar .brand-copy strong {
+    white-space: normal;
+    line-height: 1.25;
+    overflow: visible;
+  }
+}

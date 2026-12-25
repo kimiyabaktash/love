@@ -4641,7 +4641,7 @@ const nav = [{
             children: ["Infinite Love ", Dom.element("span", {
               className: "brand-separator",
               children: "|"
-            }), " \u0639\u0634\u0642 \u0628\u06CC\u200C\u0646\u0647\u0627\u06CC\u062A"]
+            }), " \u0639\u0634\u0642\u00A0\u0628\u06CC\u200C\u0646\u0647\u0627\u06CC\u062A"]
           })]
         })]
       }), Dom.element("div", {

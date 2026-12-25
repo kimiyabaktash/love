@@ -78,7 +78,7 @@
       function load(name, tries) {
         var script = document.createElement('script')
         script.setAttribute('data-retryable', '1')
-        script.src = './core/bundle/' + name + '.js?v=68e89a40b13b' + (tries ? '&retry=' + tries : '')
+        script.src = './core/bundle/' + name + '.js?v=e0fb2b345800' + (tries ? '&retry=' + tries : '')
         script.onload = function () {
           if (--waiting) return
           started = true

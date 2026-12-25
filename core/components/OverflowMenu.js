@@ -26,6 +26,16 @@ function claimMenu(id) {
   openMenuId = id;
   menuListeners.forEach(fn => fn(id));
 }
+// A button hidden behind the home heart / bottom navigation would get a
+// panel squeezed above the heart, far from the button. Scroll it into the
+// free area first (instantly, so the panel is placed from the final spot).
+function revealAboveHeart(button) {
+  const heart = document.querySelector('.nav-heart-toggle');
+  if (!button || !heart) return;
+  const heartTop = heart.getBoundingClientRect().top;
+  const overlap = button.getBoundingClientRect().bottom - (heartTop - 12);
+  if (heartTop > 0 && overlap > 0) window.scrollBy({ top: overlap, behavior: 'instant' });
+}
 function OverflowMenu({
   id,
   label,
@@ -152,6 +162,7 @@ function OverflowMenu({
       close();
       return;
     }
+    revealAboveHeart(buttonRef.current);
     const rect = (_buttonRef$current2 = buttonRef.current) === null || _buttonRef$current2 === void 0 ? void 0 : _buttonRef$current2.getBoundingClientRect();
     if (rect) {
       var _vv$offsetLeft2, _vv$offsetTop2, _vv$width2, _vv$height2;

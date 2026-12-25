@@ -109,7 +109,7 @@
   }
 
   .shared-hub {
-    padding-bottom: calc(132px + env(safe-area-inset-bottom));
+    padding-bottom: 20px;
   }
 
   .shared-hub > .account-back-link {
@@ -166,7 +166,7 @@
 
   @media (max-width: 600px) {
     .shared-hub {
-      padding-bottom: calc(145px + env(safe-area-inset-bottom));
+      padding-bottom: 20px;
     }
     .letter-compose {
       gap: 13px;

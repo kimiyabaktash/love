@@ -1,14 +1,4 @@
 @layer base {
-  .app-shell.home-view :is(.home-mood-card,.home-lantern-card,.home-activity-card,.home-album-preview) {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 340px;
-  }
-
-  .app-shell :is(.activity-group,.album2-month,.memory-album-card) {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 300px;
-  }
-
   .app-shell .home-lantern-card {
     margin: 0 0 14px;
   }

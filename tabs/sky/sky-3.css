@@ -292,7 +292,7 @@
   }
 
   .app-shell .sky-love {
-    padding-bottom: calc(190px + env(safe-area-inset-bottom,0px));
+    padding-bottom: 8px;
   }
 
   .app-shell .sky-tabs {

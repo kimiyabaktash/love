@@ -224,7 +224,7 @@
 }
 
 .app-shell {
-  padding-bottom: calc(134px + env(safe-area-inset-bottom,0px));
+  padding-bottom: calc(96px + env(safe-area-inset-bottom,0px));
 }
 
 .app-shell .bottom-nav.bottom-nav-heartmenu {

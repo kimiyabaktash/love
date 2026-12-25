@@ -85,5 +85,5 @@
 }
 
 .app-shell section.music-library.taste-library {
-  padding-bottom: calc(190px + env(safe-area-inset-bottom,0px));
+  padding-bottom: 20px;
 }

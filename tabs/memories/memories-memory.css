@@ -94,11 +94,11 @@
 }
 
 :root {
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .app-shell section.calendar-card.calendar-palette-events .calendar-mode-switch > button.active {
@@ -126,7 +126,7 @@ html body .app-shell .calendar-palette-events .event-dot {
 }
 
 .memory-library.album2 {
-  padding: 14px 14px 150px;
+  padding: 14px 14px 20px;
   background: linear-gradient(180deg,#fff7f3,#fff 220px);
 }
 
