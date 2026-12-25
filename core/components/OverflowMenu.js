@@ -40,7 +40,10 @@ function revealAboveHeart(button) {
 // transform/filter/contain (e.g. the slightly rotated album chips); then it
 // is relative to that ancestor. Return that ancestor's viewport origin so
 // the panel can be shifted back to the intended viewport position.
+const topLayer = typeof HTMLElement !== 'undefined' && 'popover' in HTMLElement.prototype;
 function fixedOrigin(el) {
+  // In the browser's top layer the panel is always relative to the viewport.
+  if (topLayer) return { x: 0, y: 0 };
   for (let node = el && el.parentElement; node && node !== document.body; node = node.parentElement) {
     const s = getComputedStyle(node);
     if (s.transform !== 'none' || s.filter !== 'none' || s.perspective !== 'none' || /paint|layout|strict|content/.test(s.contain) || /transform|filter/.test(s.willChange)) {
@@ -127,6 +130,10 @@ function OverflowMenu({
   // content height changes (edit/delete -> recurrence scope, etc.).
   ViewState.watch(() => {
     if (!open) return;
+    const shown = panelRef.current;
+    // Top layer: nothing in the page (rotated cards, sticky bars, z-index
+    // stacks) can be painted above the panel.
+    if (topLayer && shown && !shown.matches(':popover-open')) shown.showPopover();
     measureAndPlace();
     const panel = panelRef.current;
     if (!panel || typeof ResizeObserver === 'undefined') return;
@@ -223,6 +230,7 @@ function OverflowMenu({
       ref: panelRef,
       className: 'overflow-menu-panel ' + panelClassName + (pos.up ? ' overflow-menu-up' : ''),
       role: "menu",
+      popover: topLayer ? "manual" : undefined,
       "aria-label": label,
       style: {
         left: pos.left - pos.originX,
