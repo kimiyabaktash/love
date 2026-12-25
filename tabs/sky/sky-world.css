@@ -1,0 +1,265 @@
+@layer base {
+  .time-convert-card {
+    margin-top: 18px;
+    padding: 18px;
+    border-radius: 24px;
+    background: linear-gradient(150deg,#fff1f7,#f3efff 55%,#e8f6ff);
+    border: 1px solid rgba(190,120,180,.25);
+    text-align: center;
+  }
+
+  .time-convert-card h4 {
+    margin: 0 0 14px;
+    font-size: 18px;
+    color: #7c2d5e;
+  }
+
+  .world-clock-face {
+    width: min(260px,72vw);
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+
+  .world-clock-rim {
+    fill: rgba(255,255,255,.88);
+    stroke: rgba(190,120,180,.4);
+    stroke-width: 2;
+  }
+
+  .world-clock-tick {
+    stroke: #c9a3bd;
+    stroke-width: 1.4;
+  }
+
+  .world-clock-tick-major {
+    stroke: #7c2d5e;
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+
+  .world-clock-numeral {
+    font-size: 19px;
+    font-weight: 800;
+    fill: #4a2545;
+  }
+
+  .world-clock-digital {
+    margin: 10px 0 0;
+    font-size: 44px;
+    font-weight: 900;
+    line-height: 1.1;
+    color: #4a2545;
+    unicode-bidi: isolate;
+  }
+
+  .world-clock-date {
+    margin: 4px 0 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: #7a5c72;
+  }
+
+  .world-clock-scrubber {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 18px;
+    direction: ltr;
+  }
+
+  .world-clock-scrubber span {
+    font-weight: 800;
+    color: #7c2d5e;
+    font-size: 14px;
+    min-width: 26px;
+  }
+
+  .world-clock-scrubber input[type=range] {
+    flex: 1;
+    accent-color: #ec4899;
+    height: 32px;
+    cursor: pointer;
+  }
+
+  .world-clock-now-button {
+    margin-top: 6px;
+    border: 0;
+    border-radius: 999px;
+    padding: 9px 22px;
+    font: inherit;
+    font-weight: 800;
+    background: linear-gradient(135deg,#f9a8d4,#7dd3fc);
+    color: #4a2545;
+    cursor: pointer;
+  }
+
+  .world-clock-now-button:disabled {
+    opacity: .55;
+    cursor: default;
+  }
+
+  .world-clock-cities {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .world-clock-city {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 8px;
+    border-radius: 18px;
+    background: rgba(255,255,255,.78);
+  }
+
+  .world-clock-city.is-kimia {
+    box-shadow: inset 0 0 0 2px rgba(244,114,182,.35);
+  }
+
+  .world-clock-city.is-ramin.is-highlighted {
+    background: linear-gradient(150deg,#dbeafe,#bae6fd);
+    box-shadow: inset 0 0 0 2px rgba(56,189,248,.65);
+  }
+
+  .world-clock-city small {
+    font-weight: 800;
+    color: #6d4a63;
+  }
+
+  .world-clock-city strong {
+    font-size: 32px;
+    line-height: 1.15;
+    color: #4a2545;
+    unicode-bidi: isolate;
+  }
+
+  .world-clock-city span {
+    font-size: 13px;
+    color: #7a5c72;
+  }
+
+  .world-clock-city b {
+    font-size: 14px;
+    color: #0369a1;
+  }
+
+  .time-convert-form {
+    margin-top: 14px;
+  }
+
+  .time-convert-form summary {
+    font-weight: 800;
+    color: #7c2d5e;
+    cursor: pointer;
+    padding: 8px;
+  }
+
+  .time-convert-form[open] {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .time-convert-direction {
+    display: flex;
+    gap: 8px;
+    background: rgba(255,255,255,.7);
+    padding: 5px;
+    border-radius: 999px;
+  }
+
+  .time-convert-direction button {
+    border: 0;
+    border-radius: 999px;
+    padding: 9px 18px;
+    font: inherit;
+    font-weight: 800;
+    background: transparent;
+    color: #7a5c72;
+    cursor: pointer;
+  }
+
+  .time-convert-direction button.active {
+    background: linear-gradient(135deg,#f9a8d4,#7dd3fc);
+    color: #4a2545;
+  }
+
+  .time-convert-inputs {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+  }
+
+  .time-convert-inputs label {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-weight: 800;
+    color: #6d4a63;
+    font-size: 14px;
+    flex: 1 1 140px;
+    max-width: 220px;
+  }
+
+  .time-convert-inputs input {
+    font: inherit;
+    padding: 11px 12px;
+    border-radius: 14px;
+    border: 1px solid rgba(190,120,180,.4);
+    background: #fff;
+    color: #4a2545;
+    text-align: center;
+  }
+
+  .time-convert-result {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.9;
+    color: #5b3350;
+    background: rgba(255,255,255,.75);
+    border-radius: 16px;
+    padding: 10px 16px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .time-convert-result b {
+    color: #9d174d;
+  }
+
+  .care-log-link-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+    text-align: center;
+  }
+
+  .care-log-link-card p {
+    margin: 0;
+  }
+
+  @media (max-width: 420px) {
+    .world-clock-cities {
+      grid-template-columns: 1fr;
+    }
+    .world-clock-digital {
+      font-size: 38px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .time-convert-card * {
+    transition: none;
+    animation: none;
+  }
+}

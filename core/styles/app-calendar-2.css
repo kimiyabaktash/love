@@ -1,0 +1,356 @@
+.calendar-card:has(.work-event-form[data-owner="Ramin"]) .dot-work {
+  background: #7895a2;
+}
+
+.cycle-legend .legend-period {
+  background: #d78ca8;
+}
+
+.cycle-legend .legend-pms {
+  background: #a995c2;
+}
+
+.calendar-day.selected strong {
+  text-shadow: 0 1px 1px rgba(30,20,40,.22);
+}
+
+.calendar-day.selected > span:not(.calendar-day-dots) {
+  color: #fff;
+  text-shadow: 0 1px 1px rgba(30,20,40,.22);
+}
+
+.calendar-day.selected .calendar-secondary-date {
+  color: #fff;
+  text-shadow: 0 1px 1px rgba(30,20,40,.22);
+}
+
+.calendar-day.selected .calendar-day-dots i {
+  box-shadow: 0 0 0 1px rgba(255,255,255,.95);
+}
+
+.calendar-card > .calendar-head {
+  background: linear-gradient(135deg,#FBF5F1 0%,#F8F1F7 58%,#F1F6F4 100%);
+  border: 1px solid #EADDE5;
+  border-radius: 18px;
+  padding: 15px;
+}
+
+.calendar-head h3 {
+  color: #514052;
+  font-weight: 800;
+}
+
+.calendar-head p.muted {
+  color: #746477;
+  font-weight: 600;
+}
+
+.calendar-mode-switch button {
+  color: #66556A;
+  background: #fff;
+  border: 1px solid #E6DCE7;
+  font-weight: 750;
+}
+
+.calendar-mode-switch button.active {
+  color: #fff;
+  background: #896B88;
+  border-color: #896B88;
+  box-shadow: 0 3px 9px rgba(137,107,136,.18);
+}
+
+.calendar-mode-switch button[aria-pressed=true] {
+  color: #fff;
+  background: #896B88;
+  border-color: #896B88;
+  box-shadow: 0 3px 9px rgba(137,107,136,.18);
+}
+
+.calendar-tabs-top {
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  align-items: stretch;
+  gap: 7px;
+}
+
+.calendar-tabs-top button {
+  min-width: 0;
+  width: 100%;
+  min-height: 48px;
+  padding: 7px 5px;
+  border: 1px solid #E6DCE7;
+  border-radius: 13px;
+  background: #fff;
+  color: #625365;
+  font-weight: 750;
+  white-space: normal;
+  overflow: visible;
+}
+
+.calendar-tabs-top button span {
+  min-width: 0;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: normal;
+  word-break: normal;
+  text-align: center;
+  line-height: 1.35;
+}
+
+.calendar-tabs-top button svg {
+  color: #806B82;
+}
+
+.calendar-tabs-top button.active {
+  background: linear-gradient(135deg,#8D6D8B,#A17D91);
+  border-color: #8D6D8B;
+  color: #fff;
+  box-shadow: 0 4px 11px rgba(141,109,139,.2);
+}
+
+.calendar-tabs-top button[aria-selected=true] {
+  background: linear-gradient(135deg,#8D6D8B,#A17D91);
+  border-color: #8D6D8B;
+  color: #fff;
+  box-shadow: 0 4px 11px rgba(141,109,139,.2);
+}
+
+.calendar-tabs-top button.active span {
+  color: #fff;
+}
+
+.calendar-tabs-top button.active svg {
+  color: #fff;
+}
+
+.calendar-tabs-top button[aria-selected=true] span {
+  color: #fff;
+}
+
+.calendar-tabs-top button[aria-selected=true] svg {
+  color: #fff;
+}
+
+.calendar-weekdays span {
+  color: #55475A;
+  font-weight: 800;
+}
+
+.calendar-day strong {
+  font-weight: 850;
+}
+
+.calendar-day .calendar-secondary-date {
+  color: #62516A;
+  font-weight: 850;
+  font-size: 10px;
+  text-shadow: none;
+}
+
+.calendar-day.cycle-period-day:not(.selected) strong {
+  color: #985B73;
+}
+
+.calendar-day.cycle-pms-day:not(.selected) strong {
+  color: #765E91;
+}
+
+.calendar-selected-date {
+  background: linear-gradient(135deg,#FCF7F2,#F8F2F7);
+  border: 1px solid #E9DDE4;
+  border-radius: 15px;
+  color: #493B50;
+}
+
+.calendar-selected-date > strong {
+  font-weight: 850;
+  white-space: nowrap;
+  word-break: keep-all;
+}
+
+.calendar-date-references {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 7px;
+  color: #514455;
+}
+
+.calendar-date-references > span {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  color: #514455;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.7;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.calendar-date-references > span b {
+  flex: 0 0 auto;
+  color: #624663;
+  font-size: 11px;
+  font-weight: 850;
+}
+
+.calendar-tab-panel {
+  color: #514653;
+}
+
+.calendar-tab-panel label {
+  color: #655768;
+}
+
+.calendar-tab-panel small {
+  color: #655768;
+}
+
+.calendar-tab-panel p {
+  color: #655768;
+}
+
+.calendar-tab-panel .muted {
+  color: #655768;
+}
+
+.calendar-card .calendar-day.selected {
+  border: 1px solid #B96D35;
+  box-shadow: 0 4px 12px rgba(183,108,52,.25);
+}
+
+.calendar-card:has(.calendar-head-events) .calendar-day.selected {
+  border: 1px solid #B96D35;
+}
+
+.calendar-card:has(.calendar-head-period) .calendar-day.selected {
+  border: 1px solid #B96D35;
+}
+
+.calendar-card:has(.calendar-head-work) .calendar-day.selected {
+  border: 1px solid #B96D35;
+}
+
+.calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-day.selected {
+  background: linear-gradient(145deg,#D9934F 0%,#C77A3D 100%);
+  border: 1px solid #B96D35;
+  box-shadow: 0 4px 12px rgba(183,108,52,.25);
+}
+
+.calendar-card .calendar-day.selected strong {
+  font-weight: 900;
+  text-shadow: 0 1px 2px rgba(91,48,20,.35);
+}
+
+.calendar-card .calendar-day.selected > span:not(.calendar-day-dots) {
+  font-weight: 900;
+  text-shadow: 0 1px 2px rgba(91,48,20,.35);
+}
+
+.calendar-card .calendar-day.selected .calendar-secondary-date {
+  color: #fff;
+  font-weight: 900;
+  text-shadow: 0 1px 2px rgba(91,48,20,.35);
+}
+
+.calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-head-work {
+  background: linear-gradient(135deg,#FBF5F1,#F5F1F6);
+  border-color: #EADDE5;
+}
+
+.calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-head-work h3 {
+  color: #514052;
+}
+
+.calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-head-work p {
+  color: #514052;
+}
+
+.calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-tab-panel {
+  --calendar-accent: #8B718C;
+  --calendar-soft: #F5EFF5;
+  --calendar-ink: #514052;
+}
+
+.calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-tab-panel .primary-button {
+  background: linear-gradient(110deg,#8D718D,#A18499);
+  border-color: #8D718D;
+}
+
+.calendar-card:has(.work-event-form[data-owner="Ramin"]) .work-event-form {
+  border-color: #E8DDE6;
+  background: linear-gradient(135deg,#FCF8F5,#F6F2F7);
+}
+
+.calendar-card:has(.work-event-form[data-owner="Ramin"]) .work-event-icon {
+  background: #EFE5EF;
+  color: #775D79;
+}
+
+.calendar-card:has(.work-event-form[data-owner="Ramin"]) .work-event-item {
+  border-color: #E8DDE6;
+}
+
+@media (max-width: 560px) {
+  .calendar-card > .calendar-head {
+    padding: 12px;
+  }
+  .calendar-tabs-top {
+    gap: 5px;
+    padding: 3px;
+  }
+  .calendar-tabs-top button {
+    min-height: 50px;
+    padding: 6px 3px;
+    font-size: 9px;
+  }
+  .calendar-tabs-top button svg {
+    width: 13px;
+    height: 13px;
+  }
+  .calendar-date-references > span {
+    font-size: 11px;
+    line-height: 1.65;
+  }
+  .calendar-date-references > span b {
+    font-size: 10px;
+  }
+  .calendar-day .calendar-secondary-date {
+    font-size: 9px;
+  }
+}
+
+@media (max-width: 360px) {
+  .calendar-tabs-top {
+    gap: 3px;
+  }
+  .calendar-tabs-top button {
+    font-size: 8px;
+    padding-inline: 2px;
+  }
+}
+
+html :not(.profile-ramin) .calendar-mode-switch button.active {
+  color: #fff;
+}
+
+html :not(.profile-ramin) .calendar-mode-switch button[aria-pressed=true] {
+  color: #fff;
+}
+
+html :not(.profile-ramin) .calendar-tabs-top button.active {
+  color: #fff;
+}
+
+html :not(.profile-ramin) .calendar-tabs-top button[aria-selected=true] {
+  color: #fff;
+}
+
+:not(.profile-ramin) .calendar-tabs-top button.active span {
+  color: #fff;
+}
+
+html :not(.profile-ramin) .calendar-tabs-top button.active svg {
+  color: #fff;
+}

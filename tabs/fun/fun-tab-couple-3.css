@@ -1,0 +1,337 @@
+html.theme-shared .app-shell .couple-fun .quiz-options button:nth-child(4) > span {
+  color: #0369A1;
+}
+
+html .app-shell .couple-fun .quiz-options button.pending {
+  border-style: dashed;
+  border-width: 2px;
+}
+
+html.theme-shared .app-shell .couple-fun .quiz-options button.selected {
+  background: linear-gradient(110deg,#F9A8D4,#FDBA74);
+  color: #2B1230;
+}
+
+html .app-shell .couple-fun .quiz-options button.selected {
+  border: 2px solid #D66AA5;
+}
+
+.app-shell .couple-fun .quiz-options button.selected {
+  box-shadow: 0 0 0 2px rgba(214,106,165,.4),0 8px 18px rgba(220,120,140,.25);
+}
+
+html.theme-shared .app-shell .couple-fun .quiz-save-answer {
+  background: linear-gradient(120deg,#F9A8D4,#FDBA74);
+  color: #2B1230;
+  -webkit-text-fill-color: #2B1230;
+}
+
+html .app-shell .couple-fun .quiz-save-answer {
+  border: 1px solid rgba(210,110,130,.4);
+}
+
+html body .app-shell .couple-fun .quiz-save-answer {
+  opacity: 1;
+}
+
+.app-shell .couple-fun .quiz-answer-status .kimia-status {
+  background: #FCE7F3;
+}
+
+html.theme-shared .app-shell .couple-fun .quiz-answer-status .kimia-status {
+  color: #8F1457;
+}
+
+.app-shell .couple-fun .quiz-answer-status .ramin-status {
+  background: #E0F2FE;
+}
+
+html.theme-shared .app-shell .couple-fun .quiz-answer-status .ramin-status {
+  color: #075985;
+}
+
+html.theme-shared .app-shell .couple-fun .quiz-compare-button {
+  -webkit-text-fill-color: #12312E;
+}
+
+.app-shell .couple-fun .quiz-compare-results {
+  color: #2B1230;
+}
+
+html.theme-shared .app-shell .couple-fun .quiz-compare-results :is(strong,b,small) {
+  color: #2B1230;
+}
+
+.app-shell .couple-fun .quiz-compare-results :is(strong,b,small) {
+  opacity: 1;
+}
+
+html.theme-shared .app-shell .couple-fun .quiz-match-bar i {
+  background: linear-gradient(90deg,#F472B6,#FBBF24 50%,#34D399);
+}
+
+html.theme-shared .app-shell .couple-fun .quiz-side-by-side .kimia-answer {
+  background: #FCE7F3;
+  color: #8F1457;
+}
+
+html.theme-shared .app-shell .couple-fun .quiz-side-by-side .ramin-answer {
+  background: #E0F2FE;
+  color: #075985;
+}
+
+.app-shell .couple-fun .wheel-category-tabs {
+  display: grid;
+  padding: 6px;
+}
+
+html.theme-shared .app-shell .couple-fun .wheel-category-tabs button {
+  -webkit-text-fill-color: #3D2A4A;
+}
+
+html .app-shell .couple-fun .wheel-category-tabs button {
+  opacity: 1;
+}
+
+html.theme-shared .app-shell .couple-fun .wheel-spin-button svg {
+  color: #2B1230;
+}
+
+.app-shell .couple-fun .wheel-spin-button svg {
+  opacity: 1;
+}
+
+html.theme-shared .app-shell .couple-fun .wheel-pointer {
+  color: #D6336C;
+}
+
+.app-shell .couple-fun .wheel-pointer {
+  opacity: 1;
+}
+
+html.theme-shared .app-shell .couple-fun .wheel-result {
+  color: #2B1230;
+}
+
+html.theme-shared .app-shell .couple-fun .wheel-result :is(strong,small,span) {
+  color: #2B1230;
+}
+
+.app-shell .couple-fun .wheel-result :is(strong,small,span) {
+  opacity: 1;
+}
+
+html.theme-shared .app-shell .couple-fun .wheel-result small {
+  color: #5B4B68;
+}
+
+html.theme-shared .app-shell .couple-fun .wheel-item-details summary :is(span,small) {
+  color: #4A2B3F;
+}
+
+.app-shell .couple-fun .wheel-item-details summary :is(span,small) {
+  opacity: 1;
+}
+
+html.theme-shared .app-shell .couple-fun .wheel-item-details summary small {
+  color: #7A5A3A;
+}
+
+.app-shell .couple-fun .wheel-add-row input::placeholder {
+  color: #7A6884;
+  opacity: 1;
+}
+
+html .app-shell .couple-fun .wheel-add-row .soft-button {
+  background: linear-gradient(120deg,#FEF3C7,#FCE7F3);
+}
+
+html.theme-shared .app-shell .couple-fun .wheel-add-row .soft-button {
+  color: #8A3B12;
+}
+
+.app-shell .couple-fun .wheel-add-row .soft-button {
+  border: 1px solid #F5D9A8;
+}
+
+html.theme-shared .app-shell .couple-fun .wheel-items-list > div {
+  background: #FFFFFF;
+  border: 1px solid #F0E2CE;
+  color: #2B1230;
+}
+
+html.theme-shared .app-shell .couple-fun .wheel-items-list > div:nth-child(3n) {
+  background: linear-gradient(110deg,#FFFFFF,#ECFDF5);
+}
+
+html.theme-shared .app-shell .couple-fun .wheel-items-list > div:nth-child(3n+1) {
+  background: linear-gradient(110deg,#FFFFFF,#FCE7F3);
+}
+
+html.theme-shared .app-shell .couple-fun .wheel-items-list span {
+  color: #2B1230;
+}
+
+.app-shell .couple-fun .wheel-items-list span {
+  opacity: 1;
+}
+
+html .app-shell .couple-fun .wheel-items-list button {
+  opacity: 1;
+}
+
+html.theme-shared .app-shell .couple-fun .fun-section-title :is(h4,p) {
+  color: #12312E;
+}
+
+.app-shell .couple-fun .fun-section-title :is(h4,p) {
+  opacity: 1;
+}
+
+html.theme-shared .app-shell .couple-fun .fun-section-title p {
+  color: #33524C;
+}
+
+html.theme-shared .app-shell .couple-fun .fun-section-title svg {
+  color: #0F766E;
+}
+
+.app-shell .couple-fun .fun-section-title svg {
+  opacity: 1;
+}
+
+.app-shell .couple-fun .dispute-form input::placeholder {
+  color: #7A6884;
+  opacity: 1;
+}
+
+.app-shell .couple-fun .dispute-form textarea::placeholder {
+  color: #7A6884;
+  opacity: 1;
+}
+
+.app-shell .couple-fun .dispute-editors :is(span,b) {
+  opacity: 1;
+}
+
+html.theme-shared .app-shell .couple-fun .dispute-editors textarea {
+  background: #FFFFFF;
+  color: #2B1230;
+  border: 1.5px solid rgba(180,150,190,.35);
+}
+
+html.theme-shared .app-shell .couple-fun .dispute-card-head strong {
+  color: #12312E;
+}
+
+.app-shell .couple-fun .dispute-opinions p {
+  opacity: 1;
+}
+
+html .app-shell .couple-fun .dispute-card-actions .soft-button {
+  background: linear-gradient(120deg,#FEF3C7,#E0F2FE);
+}
+
+html.theme-shared .app-shell .couple-fun .dispute-card-actions .soft-button {
+  color: #7A4A08;
+}
+
+.app-shell .couple-fun .dispute-card-actions .soft-button {
+  border: 1px solid #F5D9A8;
+}
+
+html.theme-shared .app-shell .couple-fun .dispute-delete {
+  background: #FFF0F3;
+  color: #B4233F;
+  border: 1px solid #F3C6D8;
+}
+
+html body .app-shell .couple-fun .dispute-delete {
+  opacity: 1;
+}
+
+html.theme-shared .app-shell .couple-fun .dispute-delete svg {
+  color: #B4233F;
+}
+
+.app-shell .couple-fun .dispute-delete svg {
+  opacity: 1;
+}
+
+:root[data-theme="dark"] .app-shell .couple-fun {
+  background: linear-gradient(150deg,#33261F,#3A2438 40%,#1F332C 72%,#22344A);
+}
+
+html[data-theme="dark"] .app-shell .couple-fun {
+  border-color: #51405C;
+  color: #F3EAF5;
+}
+
+:root[data-theme="dark"] .app-shell .couple-fun .fun-main-tabs button {
+  background: #2A2136;
+  color: #EDE3F2;
+}
+
+html[data-theme="dark"] .app-shell .couple-fun .fun-main-tabs button {
+  -webkit-text-fill-color: #EDE3F2;
+  border-color: #51405C;
+}
+
+:root[data-theme="dark"] .app-shell .couple-fun .wheel-category-tabs button {
+  background: #2A2136;
+  color: #EDE3F2;
+}
+
+html[data-theme="dark"] .app-shell .couple-fun .wheel-category-tabs button {
+  -webkit-text-fill-color: #EDE3F2;
+}
+
+:root[data-theme="dark"] .app-shell .couple-fun .wheel-category-tabs button {
+  border-color: #51405C;
+}
+
+html[data-theme="dark"] .app-shell .couple-fun .fun-main-tabs button.active {
+  color: #2B1230;
+}
+
+[data-theme="dark"] .app-shell .couple-fun .fun-main-tabs button.active {
+  -webkit-text-fill-color: #2B1230;
+}
+
+[data-theme="dark"] .app-shell .couple-fun :is(.quiz-independent-question,.quiz-compare-results,.dispute-card,.dispute-form,.wheel-item-details) {
+  background: #2A2136;
+  border-color: #51405C;
+}
+
+:root[data-theme="dark"] .app-shell .couple-fun :is(.quiz-independent-question,.quiz-compare-results,.dispute-card,.dispute-form,.wheel-item-details) {
+  color: #F3EAF5;
+}
+
+:root[data-theme="dark"] .app-shell .couple-fun .quiz-question-title strong {
+  color: #F3EAF5;
+}
+
+:root[data-theme="dark"] .app-shell .couple-fun .quiz-compare-results :is(strong,b,small) {
+  color: #F3EAF5;
+}
+
+:root[data-theme="dark"] .app-shell .couple-fun .dispute-card-head strong {
+  color: #F3EAF5;
+}
+
+:root[data-theme="dark"] .app-shell .couple-fun .quiz-options button {
+  background: #342A44;
+  color: #EDE3F2;
+}
+
+:root[data-theme="dark"] .app-shell .couple-fun .quiz-options button.selected {
+  background: linear-gradient(110deg,#F9A8D4,#FDBA74);
+}
+
+html[data-theme="dark"] .app-shell .couple-fun .quiz-options button.selected {
+  color: #2B1230;
+}
+
+:root[data-theme="dark"] .app-shell .couple-fun .quiz-pack {
+  background: #2A2136;
+}

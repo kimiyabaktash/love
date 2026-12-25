@@ -28,85 +28,31 @@
     </style>
   <style data-css="1" data-tab="dates"></style>
   <style data-css="2"></style>
-  <style data-css="3" data-tab="shared"></style>
-  <style data-css="4"></style>
-  <style data-css="5" data-tab="dates"></style>
-  <style data-css="6"></style>
-  <style data-css="7" data-tab="shared"></style>
-  <style data-css="8"></style>
-  <style data-css="9" data-tab="shared"></style>
-  <style data-css="10" data-tab="dreams"></style>
-  <style data-css="11" data-tab="fun"></style>
-  <style data-css="12" data-tab="music"></style>
-  <style data-css="13"></style>
-  <style data-css="14" data-tab="dates"></style>
+  <style data-css="3" data-tab="dates"></style>
+  <style data-css="4" data-tab="shared"></style>
+  <style data-css="5"></style>
+  <style data-css="6" data-tab="dreams"></style>
+  <style data-css="7" data-tab="fun"></style>
+  <style data-css="8" data-tab="music"></style>
+  <style data-css="9" data-tab="dates"></style>
+  <style data-css="10"></style>
+  <style data-css="11" data-tab="shared"></style>
+  <style data-css="12"></style>
+  <style data-css="13" data-tab="dates"></style>
+  <style data-css="14" data-tab="memories"></style>
   <style data-css="15"></style>
-  <style data-css="16" data-tab="dates"></style>
-  <style data-css="17"></style>
-  <style data-css="18" data-tab="shared"></style>
-  <style data-css="19" data-tab="fun"></style>
-  <style data-css="20" data-tab="shared"></style>
-  <style data-css="21"></style>
-  <style data-css="22" data-tab="dates"></style>
-  <style data-css="23" data-tab="memories"></style>
-  <style data-css="24"></style>
-  <style data-css="25" data-tab="shared"></style>
-  <style data-css="26"></style>
-  <style data-css="27" data-tab="memories"></style>
-  <style data-css="28"></style>
-  <style data-css="29" data-tab="memories"></style>
-  <style data-css="30" data-tab="shared"></style>
-  <style data-css="31"></style>
-  <style data-css="32" data-tab="memories"></style>
-  <style data-css="33" data-tab="dates"></style>
-  <style data-css="34"></style>
-  <style data-css="35" data-tab="dates"></style>
-  <style data-css="36"></style>
-  <style data-css="37" data-tab="dates"></style>
-  <style data-css="38"></style>
-  <style data-css="39" data-tab="dates"></style>
-  <style data-css="40"></style>
-  <style data-css="41" data-tab="dates"></style>
-  <style data-css="42" data-tab="fun"></style>
-  <style data-css="43" data-tab="shared"></style>
-  <style data-css="44"></style>
-  <style data-css="45" data-tab="dates"></style>
-  <style data-css="46" data-tab="shared"></style>
-  <style data-css="47"></style>
-  <style data-css="48" data-tab="shared"></style>
-  <style data-css="49"></style>
-  <style data-css="50" data-tab="shared"></style>
-  <style data-css="51"></style>
-  <style data-css="52" data-tab="memories"></style>
-  <style data-css="53"></style>
-  <style data-css="54" data-tab="dates"></style>
-  <style data-css="55"></style>
-  <style data-css="56" data-tab="dates"></style>
-  <style data-css="57"></style>
-  <style data-css="58" data-tab="music"></style>
-  <style data-css="59"></style>
-  <style data-css="60" data-tab="memories"></style>
-  <style data-css="61"></style>
-  <style data-css="62" data-tab="shared"></style>
-  <style data-css="63"></style>
-  <style data-css="64" data-tab="shared"></style>
-  <style data-css="65"></style>
-  <link rel="stylesheet" data-file-css data-href="./core/styles/scenes-0.css">
-  <link rel="stylesheet" data-file-css data-href="./core/styles/scenes-1.css">
-  <link rel="stylesheet" data-file-css data-href="./core/styles/scenes-2.css">
-  <link rel="stylesheet" data-file-css data-href="./core/styles/scenes-3.css">
-  <link rel="stylesheet" data-file-css data-href="./core/styles/scenes-4.css">
-  <script>
-    // scenes-*.css is ~730KB of base64 header art that artwork.css and
-    // artwork.js override on http(s); parsing it on every entry only slowed
-    // the phone down. It loads solely for file: execution, as a fallback.
-    if (location.protocol === 'file:')
-      for (const link of document.querySelectorAll('link[data-file-css]')) {
-        link.media = 'print'
-        link.onload = () => { link.media = 'all' }
-        link.href = link.dataset.href
-      }
-  </script>
+  <style data-css="16" data-tab="fun"></style>
+  <style data-css="17" data-tab="shared"></style>
+  <style data-css="18"></style>
+  <style data-css="19" data-tab="dates"></style>
+  <style data-css="20"></style>
+  <style data-css="21" data-tab="dates"></style>
+  <style data-css="22"></style>
+  <style data-css="23" data-tab="music"></style>
+  <style data-css="24" data-tab="memories"></style>
+  <style data-css="25"></style>
+  <style data-css="26" data-tab="shared"></style>
+  <style data-css="27"></style>
 
 </head>
 <body>
@@ -132,7 +78,7 @@
       function load(name, tries) {
         var script = document.createElement('script')
         script.setAttribute('data-retryable', '1')
-        script.src = './core/bundle/' + name + '.js?v=9df242bf87b6' + (tries ? '&retry=' + tries : '')
+        script.src = './core/bundle/' + name + '.js?v=68e89a40b13b' + (tries ? '&retry=' + tries : '')
         script.onload = function () {
           if (--waiting) return
           started = true

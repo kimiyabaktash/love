@@ -1,0 +1,312 @@
+@layer base {
+  .app-shell .overflow-menu-panel > button:hover {
+    outline: 2px solid #F472B6;
+    outline-offset: 1px;
+  }
+
+  .app-shell .overflow-menu-panel > button:focus-visible {
+    outline: 2px solid #F472B6;
+    outline-offset: 1px;
+  }
+
+  html .app-shell :is(.gift-chip-menu,.wheel-item-menu,.dispute-menu,.quiz-question-menu,.memory-menu,.shared-item-menu,.letter-menu,.mood-history-menu-wrap,.sb-menu,.tg-menu,.dt-menu) {
+    flex: none;
+    display: inline-flex;
+  }
+
+  html body .app-shell :is(.gift-chip-action,.wheel-item-menu-button,.dispute-menu-button,.quiz-question-menu-button,.memory-menu-button,.shared-item-menu-button,.letter-menu-button,.mood-history-menu-button,.sb-menu-button,.tg-menu-button,.sticker-composer-menu-button) {
+    width: 32px;
+  }
+
+  .app-shell :is(.gift-chip-action,.wheel-item-menu-button,.dispute-menu-button,.quiz-question-menu-button,.memory-menu-button,.shared-item-menu-button,.letter-menu-button,.mood-history-menu-button,.sb-menu-button,.tg-menu-button,.sticker-composer-menu-button) {
+    height: 32px;
+  }
+
+  html body .app-shell :is(.gift-chip-action,.wheel-item-menu-button,.dispute-menu-button,.quiz-question-menu-button,.memory-menu-button,.shared-item-menu-button,.letter-menu-button,.mood-history-menu-button,.sb-menu-button,.tg-menu-button,.sticker-composer-menu-button) {
+    border-radius: 50%;
+    border: 1.5px solid #F3C6D8;
+    background: rgba(255,255,255,.9);
+    color: #BE185D;
+  }
+
+  html .app-shell :is(.gift-chip-action,.wheel-item-menu-button,.dispute-menu-button,.quiz-question-menu-button,.memory-menu-button,.shared-item-menu-button,.letter-menu-button,.mood-history-menu-button,.sb-menu-button,.tg-menu-button,.sticker-composer-menu-button) {
+    display: grid;
+  }
+
+  .app-shell :is(.gift-chip-action,.wheel-item-menu-button,.dispute-menu-button,.quiz-question-menu-button,.memory-menu-button,.shared-item-menu-button,.letter-menu-button,.mood-history-menu-button,.sb-menu-button,.tg-menu-button,.sticker-composer-menu-button) {
+    place-items: center;
+  }
+
+  html .app-shell :is(.gift-chip-action,.wheel-item-menu-button,.dispute-menu-button,.quiz-question-menu-button,.memory-menu-button,.shared-item-menu-button,.letter-menu-button,.mood-history-menu-button,.sb-menu-button,.tg-menu-button,.sticker-composer-menu-button) {
+    cursor: pointer;
+  }
+
+  html body .app-shell :is(.gift-chip-action,.wheel-item-menu-button,.dispute-menu-button,.quiz-question-menu-button,.memory-menu-button,.shared-item-menu-button,.letter-menu-button,.mood-history-menu-button,.sb-menu-button,.tg-menu-button,.sticker-composer-menu-button) {
+    padding: 0;
+  }
+
+  html body .app-shell .sticker-edit-text .sticker-edit-menu-button {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 0;
+  }
+
+  .app-shell .sticker-edit-text .sticker-edit-menu-button {
+    cursor: pointer;
+  }
+
+  html body .app-shell .sticker-edit-text .sticker-edit-menu-button {
+    background: rgba(255,255,255,.88);
+    color: #BE185D;
+    display: grid;
+    place-items: center;
+    padding: 0;
+  }
+
+  html body .app-shell .sticker-composer-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .app-shell .sticker-composer-head {
+    justify-content: flex-end;
+  }
+
+  .sticker-sheet-cell {
+    display: inline-block;
+    flex: none;
+    aspect-ratio: 9/8;
+    background-color: #fff;
+    background-repeat: no-repeat;
+    border-radius: 14px;
+    vertical-align: middle;
+  }
+
+  .sticker-sheet-cell.is-mood-tile {
+    width: min(80px,100%);
+  }
+
+  .sticker-sheet-cell.is-mood-chip {
+    width: 30px;
+    border-radius: 9px;
+  }
+
+  .sticker-sheet-cell.is-mood-ticket {
+    width: 72px;
+  }
+
+  .sticker-sheet-cell.is-mood-home {
+    width: min(124px,100%);
+  }
+
+  .sticker-sheet-cell.is-card {
+    width: min(150px,60vw);
+  }
+
+  .sticker-sheet-cell.is-album {
+    width: 100%;
+  }
+
+  .app-shell .section-art {
+    width: 100%;
+    height: 92px;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid rgba(216,169,78,.45);
+    box-shadow: 0 4px 14px rgba(160,90,40,.10);
+    flex: none;
+  }
+
+  html body .app-shell .section-art svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  html body .app-shell .section-art-album {
+    height: 104px;
+    margin: 14px auto 2px;
+    max-width: 520px;
+  }
+
+  .app-shell .home-page-heading {
+    margin-bottom: 2px;
+  }
+
+  html body .app-shell .section-art-home {
+    height: auto;
+    margin-top: 4px;
+  }
+
+  .app-shell .section-art-home {
+    background: linear-gradient(135deg,#ffe3ee,#e3f0ff);
+  }
+
+  [data-theme="dark"] .app-shell .section-art {
+    filter: brightness(.92) saturate(1.05);
+    border-color: rgba(216,169,78,.55);
+  }
+
+  @media (max-width: 480px) {
+    html body .app-shell .section-art {
+      height: 80px;
+    }
+    .app-shell .section-art {
+      border-radius: 16px;
+    }
+    html body .app-shell .section-art-album {
+      height: 92px;
+    }
+  }
+
+  html body .app-shell .section-art-special {
+    height: 64px;
+  }
+}
+
+.app-shell .overflow-menu-panel {
+  position: fixed;
+  z-index: 400;
+  width: min(230px,calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
+  box-sizing: border-box;
+  padding: 8px;
+  border-radius: 18px;
+  background: #FFFFFF;
+  border: 1.5px solid #F3B8D4;
+  box-shadow: 0 20px 46px rgba(120,40,90,.28);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+}
+
+.app-shell .overflow-menu-panel > button {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 13px;
+  box-sizing: border-box;
+}
+
+html body .app-shell .overflow-menu-panel > button {
+  border: 0;
+}
+
+.app-shell .overflow-menu-panel > button {
+  border-radius: 13px;
+}
+
+html body .app-shell .overflow-menu-panel > button {
+  background: #FFF5FA;
+}
+
+html body .app-shell .overflow-menu-panel > button {
+  color: #6D2447;
+}
+
+.app-shell .overflow-menu-panel > button {
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 850;
+  line-height: 1.7;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.app-shell .overflow-menu-panel .work-menu-scope-title {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 13px;
+  box-sizing: border-box;
+}
+
+html body .app-shell .overflow-menu-panel .work-menu-scope-title {
+  border: 0;
+}
+
+.app-shell .overflow-menu-panel .work-menu-scope-title {
+  border-radius: 13px;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 850;
+  line-height: 1.7;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+html body .app-shell .overflow-menu-panel > button:hover {
+  background: #FFE4F0;
+}
+
+html body .app-shell .overflow-menu-panel > button:focus-visible {
+  background: #FFE4F0;
+}
+
+html body .app-shell .overflow-menu-panel > button.danger {
+  background: #FEF2F2;
+}
+
+html .app-shell .overflow-menu-panel > button.danger {
+  color: #B91C1C;
+}
+
+html body .app-shell .overflow-menu-panel > button.delete-action {
+  background: #FEF2F2;
+}
+
+html .app-shell .overflow-menu-panel > button.delete-action {
+  color: #B91C1C;
+}
+
+html body .app-shell .overflow-menu-panel .work-menu-scope-title {
+  background: transparent;
+}
+
+.app-shell .overflow-menu-panel .work-menu-scope-title {
+  cursor: default;
+  justify-content: center;
+}
+
+html body .app-shell .overflow-menu-panel .work-menu-scope-title {
+  color: #9A3412;
+}
+
+html[data-theme="dark"] .app-shell .overflow-menu-panel {
+  background: #2B1B30;
+  border-color: #6E4460;
+}
+
+html[data-theme="dark"] body .app-shell .overflow-menu-panel > button {
+  background: #3A2438;
+  color: #FFD9EA;
+}
+
+html[data-theme="dark"] body .app-shell .overflow-menu-panel > button.danger {
+  background: #451F2A;
+}
+
+[data-theme="dark"] .app-shell .overflow-menu-panel > button.danger {
+  color: #FDA4AF;
+}
+
+html[data-theme="dark"] .app-shell .overflow-menu-panel > button.delete-action {
+  background: #451F2A;
+  color: #FDA4AF;
+}
+
+.app-shell .work-event-form {
+  scroll-margin-top: 14px;
+  padding-bottom: 26px;
+}

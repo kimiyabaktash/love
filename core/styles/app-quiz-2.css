@@ -1,0 +1,338 @@
+@layer base {
+  html.theme-shared .music-tone-2:not([class*=kimia]):not([class*=kimia] *) {
+    background: linear-gradient(145deg,#faf6fd,#fdf9fe);
+  }
+
+  html.theme-shared .music-tone-3:not([class*=kimia]):not([class*=kimia] *) {
+    background: linear-gradient(145deg,#fbf6fe,#f9f4fd);
+  }
+
+  html.theme-shared .music-track-top > span:not([class*=kimia]):not([class*=kimia] *) {
+    background: #f1eaf8;
+    color: #997bb7;
+  }
+
+  html.theme-shared .music-track-top button:not([class*=kimia]):not([class*=kimia] *) {
+    color: #a990b4;
+  }
+
+  .music-empty:not([class*=kimia]):not([class*=kimia] *) {
+    color: #a38fb8;
+  }
+
+  html .app-shell .music-empty strong:not([class*=kimia]):not([class*=kimia] *) {
+    color: #6f5d7b;
+  }
+
+  html .app-shell .music-empty span:not([class*=kimia]):not([class*=kimia] *) {
+    color: #a49aab;
+  }
+
+  html .app-shell .memory-form h4:not([class*=kimia]):not([class*=kimia] *) {
+    color: #6f5c7b;
+  }
+
+  .app-shell .memory-album-select:not([class*=kimia]):not([class*=kimia] *) {
+    color: #7a6b88;
+  }
+
+  html .app-shell .memory-album-select select:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #e9e1ee;
+  }
+
+  .photo-picker:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px dashed #dac9e5;
+  }
+
+  .app-shell .photo-picker:not([class*=kimia]):not([class*=kimia] *) {
+    color: #957aaf;
+  }
+
+  html .app-shell .photo-picker small:not([class*=kimia]):not([class*=kimia] *) {
+    color: #a295ab;
+  }
+
+  .app-shell .photo-status:not([class*=kimia]):not([class*=kimia] *) {
+    color: #9077a8;
+  }
+
+  .app-shell .photo-error:not([class*=kimia]):not([class*=kimia] *) {
+    color: #9077a8;
+  }
+
+  html .app-shell .pending-photo-grid button:not([class*=kimia]):not([class*=kimia] *) {
+    color: #9967ae;
+    box-shadow: 0 2px 8px #58476333;
+  }
+
+  html.theme-shared .memory-photo-cover:not([class*=kimia]):not([class*=kimia] *) {
+    background: linear-gradient(135deg,#f3ebf9,#f7edfb);
+  }
+
+  html.theme-shared .memory-no-photo:not([class*=kimia]):not([class*=kimia] *) {
+    color: #ab90bd;
+  }
+
+  html.theme-shared .memory-card-copy > small:not([class*=kimia]):not([class*=kimia] *) {
+    color: #a084ac;
+  }
+
+  html.theme-shared .memory-thumbnails button:not([class*=kimia]):not([class*=kimia] *) {
+    background: #f1eaf6;
+  }
+
+  .memory-lightbox:not([class*=kimia]):not([class*=kimia] *) {
+    background: #1c1622f2;
+  }
+
+  html .app-shell .lightbox-caption > span:not([class*=kimia]):not([class*=kimia] *) {
+    color: #d6c0e4;
+  }
+
+  html .app-shell .lightbox-caption time:not([class*=kimia]):not([class*=kimia] *) {
+    color: #d6cbdd;
+  }
+
+  html .app-shell .lightbox-caption p:not([class*=kimia]):not([class*=kimia] *) {
+    color: #ede6f2;
+  }
+
+  .legend-pms:not([class*=kimia]):not([class*=kimia] *) {
+    background: #bea6d5;
+  }
+
+  .calendar-selected-date .calendar-occasions:not([class*=kimia]):not([class*=kimia] *) {
+    border-top: 1px solid #e9e1ee;
+  }
+
+  .memory-album-card:not([class*=kimia]):not([class*=kimia] *)::before {
+    background: #decce5aa;
+  }
+
+  html.theme-shared .memory-photo-cover:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #ebe5ed;
+  }
+
+  html .memory-photo-cover:not([class*=kimia]):not([class*=kimia] *) {
+    box-shadow: 0 2px 7px #41354914;
+  }
+
+  html.theme-shared .memory-photo-cover > button:not([class*=kimia]):not([class*=kimia] *) {
+    background: #f4eef7;
+  }
+
+  html.theme-shared .memory-no-photo:not([class*=kimia]):not([class*=kimia] *) {
+    background: repeating-linear-gradient(135deg,#f4f0f7,#f4f0f7 8px,#faf6fc 8px,#faf6fc 16px);
+  }
+
+  html.theme-shared .memory-card-copy:not([class*=kimia]):not([class*=kimia] *) {
+    background: repeating-linear-gradient(to bottom,#fffdfb 0,#fffdfb 22px,#efebf1 23px,#fffdfb 24px);
+    border-left: 2px solid #e4ceed;
+  }
+
+  .memory-card-copy > small.memory-tag:not([class*=kimia]):not([class*=kimia] *) {
+    background: #f2e8f6;
+  }
+
+  html body .memory-card-copy > small.memory-tag:not([class*=kimia]):not([class*=kimia] *) {
+    color: #8c659d;
+  }
+
+  .memory-album-card:nth-child(even) .memory-card-copy > small.memory-tag:not([class*=kimia]):not([class*=kimia] *) {
+    background: #f1e9f8;
+    color: #876ca2;
+  }
+
+  html.theme-shared .memory-card-copy h4:not([class*=kimia]):not([class*=kimia] *) {
+    color: #594864;
+  }
+
+  html.theme-shared .memory-card-copy p:not([class*=kimia]):not([class*=kimia] *) {
+    color: #776d7e;
+  }
+
+  html.theme-shared .memory-card-copy time:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px dashed #cebbd6;
+    color: #927f9a;
+    background: #fdfafe;
+  }
+
+  html.theme-shared .memory-thumbnails:not([class*=kimia]):not([class*=kimia] *) {
+    background: #322b38;
+  }
+
+  html.theme-shared .memory-thumbnails > span:not([class*=kimia]):not([class*=kimia] *) {
+    color: #faf4fd;
+  }
+
+  html.theme-shared .memory-album-card > .memory-actions .memory-edit:not([class*=kimia]):not([class*=kimia] *) {
+    background: #fdfbfe;
+  }
+
+  html.theme-shared .memory-album-card > .memory-actions .memory-delete:not([class*=kimia]):not([class*=kimia] *) {
+    background: #fdfbfe;
+  }
+
+  html body .memory-form:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #e3dbe9;
+    background: linear-gradient(135deg,#fffdfd,#fbf6fe 55%,#fff5f7);
+  }
+
+  .memory-form:not([class*=kimia]):not([class*=kimia] *) {
+    box-shadow: 0 5px 15px #856e9510;
+  }
+
+  .photo-picker:not([class*=kimia]):not([class*=kimia] *) {
+    background: linear-gradient(120deg,#faf5fd,#fbf6fd);
+    border-color: #cfbcdb;
+  }
+
+  .app-shell .pending-photo-grid > div:not([class*=kimia]):not([class*=kimia] *) {
+    box-shadow: 0 2px 8px #40334925;
+  }
+
+  .couples-quiz:not([class*=kimia]):not([class*=kimia] *) {
+    background: linear-gradient(145deg,#fdfbfe,#fcf8fe 55%,#f9f5fd);
+  }
+
+  .quiz-hero:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #e5daea;
+  }
+
+  .quiz-hero:not([class*=kimia]):not([class*=kimia] *)::before {
+    color: #b79ec7;
+  }
+
+  .quiz-hero:not([class*=kimia]):not([class*=kimia] *)::after {
+    color: #b79ec7;
+  }
+
+  .quiz-hero-icon:not([class*=kimia]):not([class*=kimia] *) {
+    color: #9b7caf;
+    box-shadow: 0 5px 16px #957da520;
+  }
+
+  .quiz-postmark:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px dashed #b99ec5;
+    color: #957ba0;
+  }
+
+  .quiz-pack:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #e9e2ee;
+    color: #6e5b7a;
+  }
+
+  html .quiz-pack:not([class*=kimia]):not([class*=kimia] *) {
+    box-shadow: 0 4px 12px #7b67890a;
+  }
+
+  html .app-shell .quiz-pack > span:not([class*=kimia]):not([class*=kimia] *) {
+    background: #f3ebf7;
+  }
+
+  html .app-shell .quiz-pack small:not([class*=kimia]):not([class*=kimia] *) {
+    color: #9d90a6;
+  }
+
+  .quiz-pack.active:not([class*=kimia]):not([class*=kimia] *) {
+    background: #fcf8fe;
+    box-shadow: 0 0 0 2px #e6daee;
+  }
+
+  .quiz-custom-form:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px dashed #d2c3dc;
+    background: #fdfbfe;
+  }
+
+  html .app-shell .quiz-custom-form label:not([class*=kimia]):not([class*=kimia] *) {
+    color: #7f6e8b;
+  }
+
+  html .app-shell .quiz-custom-form input:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #e6deeb;
+    color: #54465d;
+  }
+
+  html.theme-shared .quiz-play-card:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #e5deea;
+  }
+
+  html .quiz-play-card:not([class*=kimia]):not([class*=kimia] *) {
+    box-shadow: 0 8px 22px #74608210;
+  }
+
+  html.theme-shared .quiz-play-top:not([class*=kimia]):not([class*=kimia] *) {
+    color: #9179a2;
+  }
+
+  html.theme-shared .quiz-play-top small:not([class*=kimia]):not([class*=kimia] *) {
+    color: #a296aa;
+  }
+
+  html.theme-shared .quiz-progress:not([class*=kimia]):not([class*=kimia] *) {
+    background: #f0ebf4;
+  }
+
+  html.theme-shared .quiz-progress i:not([class*=kimia]):not([class*=kimia] *) {
+    background: linear-gradient(90deg,#d2afe1,#ae91ca);
+  }
+
+  html.theme-shared .quiz-turn-label:not([class*=kimia]):not([class*=kimia] *) {
+    background: #f4eff7;
+    color: #9178a1;
+  }
+
+  html.theme-shared .quiz-play-card h4:not([class*=kimia]):not([class*=kimia] *) {
+    color: #5d4c68;
+  }
+
+  html .app-shell .quiz-options button:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #ebe6ee;
+    color: #74697c;
+  }
+
+  .app-shell .quiz-options button > span:not([class*=kimia]):not([class*=kimia] *) {
+    background: #f4eef6;
+  }
+
+  html .app-shell .quiz-options button > span:not([class*=kimia]):not([class*=kimia] *) {
+    color: #957fa4;
+  }
+
+  html .quiz-options button.selected:not([class*=kimia]):not([class*=kimia] *) {
+    border-color: #b9a0ca;
+  }
+
+  .quiz-options button.selected:not([class*=kimia]):not([class*=kimia] *) {
+    background: #fbf6fe;
+  }
+
+  html body .quiz-options button.selected:not([class*=kimia]):not([class*=kimia] *) {
+    color: #6b557a;
+  }
+
+  .quiz-options button.selected:not([class*=kimia]):not([class*=kimia] *) {
+    box-shadow: 0 0 0 2px #ebe2f1;
+  }
+
+  html.theme-shared .quiz-pass-note:not([class*=kimia]):not([class*=kimia] *) {
+    color: #a69cad;
+  }
+
+  html.theme-shared .quiz-results:not([class*=kimia]):not([class*=kimia] *) {
+    color: #967da7;
+  }
+
+  html.theme-shared .quiz-results h4:not([class*=kimia]):not([class*=kimia] *) {
+    color: #6c5978;
+  }
+
+  html.theme-shared .quiz-score-grid > div:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #eae2ef;
+    background: #fcf9fe;
+  }
+
+  html.theme-shared .quiz-score-grid strong:not([class*=kimia]):not([class*=kimia] *) {
+    color: #9174a4;
+  }
+}

@@ -1,0 +1,80 @@
+@layer base {
+  .app-shell .sticker-settings .sheet-group {
+    padding: 8px;
+    gap: 8px;
+  }
+
+  html .app-shell .sheet-group-toggle {
+    font: inherit;
+  }
+
+  .app-shell .sheet-group-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 48px;
+  }
+
+  html .app-shell .sheet-group-toggle {
+    padding: 10px 14px;
+    border: 0;
+    border-radius: 14px;
+    cursor: pointer;
+  }
+
+  .app-shell .sheet-group-toggle {
+    text-align: start;
+  }
+
+  html .app-shell .sheet-group-toggle {
+    font-size: 14px;
+    font-weight: 900;
+    line-height: 1.7;
+    color: #9D174D;
+    background: linear-gradient(120deg,#FFF0F7,#FFE4F1);
+  }
+
+  .app-shell .sheet-group-ramin .sheet-group-toggle {
+    color: #0369A1;
+    background: linear-gradient(120deg,#EFF9FF,#E0F2FE);
+  }
+
+  html .app-shell .sheet-group-chevron {
+    font-size: 16px;
+  }
+
+  .app-shell .sheet-group-chevron {
+    line-height: 1;
+    opacity: .65;
+  }
+
+  .app-shell .sticker-settings .sheet-settings-row {
+    gap: 9px;
+    padding: 7px 10px;
+    border-radius: 14px;
+  }
+
+  .app-shell .sticker-settings .sheet-settings-row .sticker-sheet-cell.is-mood-ticket {
+    width: 48px;
+  }
+
+  .app-shell .sticker-settings .sheet-card-title strong {
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+
+  [data-theme="dark"] .app-shell .sheet-group-toggle {
+    color: #F9A8D4;
+    background: linear-gradient(120deg,#4A1735,#5B1F42);
+  }
+
+  html[data-theme="dark"] body .app-shell .sheet-group-ramin .sheet-group-toggle {
+    color: #7DD3FC;
+  }
+
+  [data-theme="dark"] .app-shell .sheet-group-ramin .sheet-group-toggle {
+    background: linear-gradient(120deg,#123A52,#0C3A54);
+  }
+}

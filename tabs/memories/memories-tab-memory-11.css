@@ -1,0 +1,39 @@
+html .app-shell .memory-library .album-book[class*=cover-set-] .album-book-end-art {
+  background-size: 100% auto;
+  background-position: center 24%;
+  background-color: #FFF6EC;
+}
+
+.app-shell .memory-library .album-book[class*=cover-set-] .album-book-end-copy {
+  position: static;
+  inset-inline: auto;
+  bottom: auto;
+  padding: 12px 8px 4px;
+  text-align: center;
+}
+
+.app-shell .memory-library .album-style-panel {
+  order: 3;
+}
+
+@keyframes albumFlipNext {
+  from {
+    transform: rotateY(-72deg);
+    opacity: .25;
+  }
+  to {
+    transform: rotateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes albumFlipPrev {
+  from {
+    transform: rotateY(72deg);
+    opacity: .25;
+  }
+  to {
+    transform: rotateY(0);
+    opacity: 1;
+  }
+}

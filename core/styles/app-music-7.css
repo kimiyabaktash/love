@@ -1,0 +1,361 @@
+.app-shell section.music-library.taste-library ::after {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.app-shell section.music-library .taste-page-head {
+  width: 100%;
+  max-width: 100%;
+  margin-inline: 0;
+}
+
+.app-shell section.music-library .music-intro {
+  width: 100%;
+  max-width: 100%;
+  margin-inline: 0;
+}
+
+.app-shell section.music-library .music-privacy {
+  width: 100%;
+  max-width: 100%;
+  margin-inline: 0;
+}
+
+.app-shell section.music-library .music-form {
+  width: 100%;
+  max-width: 100%;
+  margin-inline: 0;
+}
+
+.app-shell section.music-library .music-tools {
+  width: 100%;
+  max-width: 100%;
+  margin-inline: 0;
+}
+
+.app-shell section.music-library .music-grid {
+  width: 100%;
+  max-width: 100%;
+  margin-inline: 0;
+}
+
+.app-shell section.music-library .taste-media-panel {
+  width: 100%;
+  max-width: 100%;
+  margin-inline: 0;
+}
+
+.app-shell section.music-library .taste-media-form {
+  width: 100%;
+  max-width: 100%;
+  margin-inline: 0;
+}
+
+.app-shell section.music-library .shared-list {
+  width: 100%;
+  max-width: 100%;
+  margin-inline: 0;
+}
+
+.app-shell section.music-library .media-card {
+  width: 100%;
+  max-width: 100%;
+  margin-inline: 0;
+}
+
+.app-shell section.music-library .music-intro {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.app-shell section.music-library .music-intro .music-icon {
+  flex: 0 0 auto;
+}
+
+.app-shell section.music-library .music-intro > div {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.app-shell section.music-library .music-intro h3 {
+  overflow-wrap: break-word;
+  word-break: keep-all;
+  white-space: normal;
+  text-align: start;
+}
+
+.app-shell section.music-library .music-intro p {
+  overflow-wrap: break-word;
+  word-break: keep-all;
+  white-space: normal;
+  text-align: start;
+}
+
+.app-shell section.music-library .music-privacy {
+  overflow-wrap: break-word;
+  word-break: keep-all;
+  white-space: normal;
+  text-align: start;
+}
+
+.app-shell section.music-library .music-form h4 {
+  overflow-wrap: break-word;
+  word-break: keep-all;
+  white-space: normal;
+  text-align: start;
+}
+
+.app-shell section.music-library .music-link-help {
+  overflow-wrap: break-word;
+  word-break: keep-all;
+  white-space: normal;
+  text-align: start;
+}
+
+.app-shell section.music-library .taste-tabs {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 6px;
+  width: 100%;
+}
+
+.app-shell section.music-library .taste-tabs button {
+  min-width: 0;
+  width: 100%;
+  padding-inline: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.app-shell section.music-library :is(.music-form,.taste-media-form,.music-tools,.media-card) label {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  text-align: start;
+}
+
+.app-shell section.music-library :is(input,textarea,select) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.app-shell section.music-library .music-tools {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 10px;
+}
+
+.app-shell section.music-library .trip-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+}
+
+.app-shell section.music-library .trip-heading > b {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+@media (min-width: 700px) {
+  .app-shell section.music-library .music-tools {
+    grid-template-columns: minmax(0,1fr) minmax(0,210px);
+  }
+}
+
+@media (max-width: 480px) {
+  .app-shell section.music-library.taste-library {
+    padding: 14px 12px;
+  }
+  .app-shell section.music-library .music-form {
+    padding: 13px 12px;
+  }
+  .app-shell section.music-library .taste-media-form {
+    padding: 13px 12px;
+  }
+  .app-shell section.music-library .music-intro .music-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 13px;
+  }
+}
+
+.app-shell section.music-library .music-track {
+  position: relative;
+  overflow: visible;
+}
+
+.app-shell section.music-library .music-card-heading {
+  padding-inline-end: 42px;
+}
+
+.app-shell section.music-library .music-menu-wrap {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 40;
+}
+
+.app-shell section.music-library .music-menu-button {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  border: 1.5px solid #E9C6DA;
+}
+
+html .app-shell section.music-library .music-menu-button {
+  background: linear-gradient(145deg,#FFFFFF,#FFF1F7);
+  color: #A63D72;
+}
+
+.app-shell section.music-library .music-menu-button {
+  cursor: pointer;
+  box-shadow: 0 5px 14px rgba(190,80,140,.16);
+}
+
+.app-shell section.music-library .music-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  z-index: 90;
+  padding: 8px;
+  border-radius: 18px;
+}
+
+html body .app-shell section.music-library .music-menu {
+  background: #FFFFFF;
+}
+
+html .app-shell section.music-library .music-menu {
+  border: 1.5px solid #E9C6DA;
+  box-shadow: 0 18px 42px rgba(120,40,90,.22);
+}
+
+.app-shell section.music-library .music-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.app-shell section.music-library .music-menu button {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 12px;
+}
+
+html body .app-shell section.music-library .music-menu button {
+  background: #FFF5FA;
+}
+
+html .app-shell section.music-library .music-menu button {
+  color: #6D2447;
+}
+
+.app-shell section.music-library .music-menu button {
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  text-align: start;
+}
+
+html .app-shell section.music-library .music-menu button.danger {
+  background: #FEF2F2;
+  color: #B91C1C;
+}
+
+.app-shell section.music-library .music-lyrics-input {
+  min-height: 110px;
+  line-height: 2;
+}
+
+.app-shell section.music-library .music-cancel-edit {
+  min-height: 42px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  margin-top: 8px;
+  border: 1.5px solid #E9C6DA;
+}
+
+html body .app-shell section.music-library .music-cancel-edit {
+  background: #FFFFFF;
+}
+
+html .app-shell section.music-library .music-cancel-edit {
+  color: #A63D72;
+}
+
+.app-shell section.music-library .music-cancel-edit {
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.app-shell section.music-library .music-lyrics-box {
+  margin: 0 0 12px;
+}
+
+.app-shell section.music-library .music-lyrics-toggle {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1.5px solid #E9C6DA;
+}
+
+html body .app-shell section.music-library .music-lyrics-toggle {
+  background: linear-gradient(120deg,#FFF1F7,#F5EFFF);
+}
+
+html .app-shell section.music-library .music-lyrics-toggle {
+  color: #8A2E5F;
+}
+
+.app-shell section.music-library .music-lyrics-toggle {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 850;
+  cursor: pointer;
+  text-align: center;
+}
+
+.app-shell section.music-library .music-lyrics-add {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1.5px solid #E9C6DA;
+}
+
+html body .app-shell section.music-library .music-lyrics-add {
+  background: linear-gradient(120deg,#FFF1F7,#F5EFFF);
+}
+
+html .app-shell section.music-library .music-lyrics-add {
+  color: #8A2E5F;
+}
+
+.app-shell section.music-library .music-lyrics-add {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 850;
+  cursor: pointer;
+  text-align: center;
+  margin-bottom: 12px;
+}

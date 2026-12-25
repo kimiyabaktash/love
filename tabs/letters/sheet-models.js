@@ -1,7 +1,7 @@
-// 1.1.0.87 — Kimiya's eighteen letter sheets replace the old CSS
-// sheet models at her request. Artwork ships as base64 text and is
-// fetched only when the letters tab needs it, then cached.
-Kimia.define("tabs/letters/sheet-models", (exports, get, session) => {
+// The eighteen letter sheets. A sheet's artwork is fetched only when the
+// letters tab needs it.
+Kimia.define("tabs/letters/sheet-models", (exports, get) => {
+const { loadArt } = get("lib/art")
 const SHEET_MODELS = [
   { id: 'art-rose-moon', fa: 'رز و ماه', en: 'Rose and moon' },
   { id: 'art-turquoise-birds', fa: 'فیروزه و پرنده', en: 'Turquoise birds' },
@@ -22,21 +22,8 @@ const SHEET_MODELS = [
   { id: 'art-blue-lilac-bow', fa: 'آبی یاسی و پاپیون', en: 'Blue lilac bow' },
   { id: 'art-magenta-music', fa: 'سرخابی و آهنگ', en: 'Magenta music' }
 ];
-const loaded = {};
 function loadSheetArt(id) {
-  const model = SHEET_MODELS.find(x => x.id === id);
-  if (!model || loaded[id]) return;
-  loaded[id] = true;
-  fetch('core/public/assets/sheet-' + id.slice(4) + '.webp.b64.txt', { cache: 'force-cache' })
-    .then(r => r.ok ? r.text() : Promise.reject(new Error(r.status)))
-    .then(text => {
-      const bin = atob(text.trim());
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      const url = URL.createObjectURL(new Blob([bytes], { type: 'image/webp' }));
-      document.documentElement.style.setProperty('--sheet-' + id, 'url("' + url + '")');
-    })
-    .catch(() => { loaded[id] = false; });
+  if (SHEET_MODELS.some(x => x.id === id)) loadArt('--sheet-' + id, 'sheet-' + id.slice(4));
 }
 function sheetModelOf(id) {
   return SHEET_MODELS.some(x => x.id === id) ? id : SHEET_MODELS[0].id;

@@ -1,0 +1,368 @@
+@layer base {
+  .app-shell .lantern-card {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0 0 12px;
+  }
+
+  html body .app-shell .lantern-card {
+    padding: 0 0 14px;
+  }
+
+  html .app-shell .lantern-card {
+    border-radius: 24px;
+  }
+
+  .app-shell .lantern-card {
+    overflow: hidden;
+    text-align: center;
+  }
+
+  html body .app-shell .lantern-card {
+    font: inherit;
+    color: #4A1030;
+    background: linear-gradient(160deg,#F5F0FF,#FFF1F6);
+    border: 1.5px solid rgba(139,92,246,.35);
+  }
+
+  .app-shell .lantern-card {
+    box-shadow: 0 12px 30px rgba(120,80,190,.16);
+  }
+
+  .app-shell button.lantern-card {
+    cursor: pointer;
+  }
+
+  .app-shell .lantern-card.is-lit {
+    background: linear-gradient(160deg,#FFF6E8,#FFF1F6);
+    border-color: rgba(245,158,11,.45);
+    box-shadow: 0 12px 30px rgba(245,158,11,.18);
+  }
+
+  .app-shell .lantern-card-art {
+    display: block;
+    width: 100%;
+    aspect-ratio: 720/336;
+    object-fit: cover;
+  }
+
+  .app-shell .lantern-card.is-compact .lantern-card-art {
+    aspect-ratio: 720/250;
+  }
+
+  .app-shell .lantern-card-text {
+    padding: 12px 16px 0;
+  }
+
+  html body .app-shell .lantern-card-text strong {
+    display: block;
+    font-size: 16.5px;
+    line-height: 1.8;
+    color: #5B21B6;
+  }
+
+  html body .app-shell .lantern-card.is-lit .lantern-card-text strong {
+    color: #B45309;
+  }
+
+  html body .app-shell .lantern-card-text small {
+    display: block;
+    margin-top: 2px;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.8;
+    color: #7C6A8A;
+  }
+
+  .app-shell .lantern-card-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 10px 16px 0;
+  }
+
+  .app-shell .lantern-card-caption {
+    margin: 4px auto 0;
+    max-width: 94%;
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.9;
+    color: #571233;
+    overflow-wrap: anywhere;
+  }
+
+  html .app-shell .lantern-card-gift {
+    margin: 6px auto 0;
+    max-width: 94%;
+  }
+
+  html body .app-shell .lantern-card-gift {
+    font-size: 14px;
+    line-height: 1.9;
+    color: #92400E;
+    background: rgba(255,251,235,.85);
+    border: 1.5px solid #FDE68A;
+  }
+
+  html .app-shell .lantern-card-gift {
+    border-radius: 16px;
+  }
+
+  html body .app-shell .lantern-card-gift {
+    padding: 8px 14px;
+  }
+
+  [data-theme="dark"] .app-shell .lantern-card {
+    background: linear-gradient(160deg,#2E2450,#3B1D33);
+    border-color: rgba(167,139,250,.45);
+  }
+
+  html[data-theme="dark"] body .app-shell .lantern-card {
+    color: #FCE7F3;
+  }
+
+  [data-theme="dark"] .app-shell .lantern-card.is-lit {
+    background: linear-gradient(160deg,#3A2A1C,#3B1D33);
+    border-color: rgba(251,191,36,.45);
+  }
+
+  html[data-theme="dark"] body .app-shell .lantern-card-text strong {
+    color: #C4B5FD;
+  }
+
+  [data-theme="dark"] .app-shell .lantern-card.is-lit .lantern-card-text strong {
+    color: #FCD34D;
+  }
+
+  html[data-theme="dark"] body .app-shell .lantern-card-text small {
+    color: #D8C7E8;
+  }
+
+  html[data-theme="dark"] body .app-shell .lantern-card-caption {
+    color: #FFF1F7;
+  }
+
+  html[data-theme="dark"] body .app-shell .lantern-card-gift {
+    color: #FDE68A;
+    background: rgba(69,45,10,.55);
+    border-color: rgba(251,191,36,.4);
+  }
+
+  html .app-shell .lantern-card-meta {
+    margin: 10px 16px 0;
+  }
+
+  html body .app-shell .lantern-card-meta {
+    padding-top: 8px;
+    border-top: 1.5px dashed rgba(139,92,246,.3);
+    font-size: 12.5px;
+  }
+
+  .app-shell .lantern-card-meta {
+    font-weight: 800;
+  }
+
+  html body .app-shell .lantern-card-meta {
+    line-height: 1.8;
+    color: #7C6A8A;
+  }
+
+  .app-shell .lantern-card-meta {
+    overflow-wrap: anywhere;
+  }
+
+  .app-shell .lantern-card.is-lit .lantern-card-meta {
+    border-top-color: rgba(245,158,11,.4);
+  }
+
+  html body .app-shell .lantern-card.is-lit .lantern-card-meta {
+    color: #92600A;
+  }
+
+  html[data-theme="dark"] body .app-shell .lantern-card-meta {
+    color: #D8C7E8;
+  }
+
+  .dual-date-field {
+    --dual-accent: #db2777;
+    --dual-accent-2: #fb923c;
+    --dual-strong: #ec4899;
+    --dual-strong-2: #f472b6;
+    --dual-soft: #ffe4f1;
+    --dual-border: #f9a8d4;
+    --dual-ink: #831843;
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  [data-section-theme=period] .dual-date-field {
+    --dual-accent: #db2777;
+    --dual-accent-2: #fb923c;
+    --dual-strong: #ec4899;
+    --dual-strong-2: #f472b6;
+    --dual-soft: #ffe4f1;
+    --dual-border: #f9a8d4;
+    --dual-ink: #831843;
+  }
+
+  .dual-date-period {
+    --dual-accent: #db2777;
+    --dual-accent-2: #fb923c;
+    --dual-strong: #ec4899;
+    --dual-strong-2: #f472b6;
+    --dual-soft: #ffe4f1;
+    --dual-border: #f9a8d4;
+    --dual-ink: #831843;
+  }
+
+  [data-section-theme=work] .dual-date-field {
+    --dual-accent: #ea580c;
+    --dual-accent-2: #f59e0b;
+    --dual-strong: #f97316;
+    --dual-strong-2: #fb923c;
+    --dual-soft: #ffedd5;
+    --dual-border: #fdba74;
+    --dual-ink: #7c2d12;
+  }
+
+  .dual-date-work {
+    --dual-accent: #ea580c;
+    --dual-accent-2: #f59e0b;
+    --dual-strong: #f97316;
+    --dual-strong-2: #fb923c;
+    --dual-soft: #ffedd5;
+    --dual-border: #fdba74;
+    --dual-ink: #7c2d12;
+  }
+
+  .dual-date-orange {
+    --dual-accent: #ea580c;
+    --dual-accent-2: #f59e0b;
+    --dual-strong: #f97316;
+    --dual-strong-2: #fb923c;
+    --dual-soft: #ffedd5;
+    --dual-border: #fdba74;
+    --dual-ink: #7c2d12;
+  }
+
+  [data-section-theme=calendar] .dual-date-field {
+    --dual-accent: #0284c7;
+    --dual-accent-2: #38bdf8;
+    --dual-strong: #0284c7;
+    --dual-strong-2: #38bdf8;
+    --dual-soft: #e0f2fe;
+    --dual-border: #7dd3fc;
+    --dual-ink: #075985;
+  }
+
+  .dual-date-calendar {
+    --dual-accent: #0284c7;
+    --dual-accent-2: #38bdf8;
+    --dual-strong: #0284c7;
+    --dual-strong-2: #38bdf8;
+    --dual-soft: #e0f2fe;
+    --dual-border: #7dd3fc;
+    --dual-ink: #075985;
+  }
+
+  .dual-date-blue {
+    --dual-accent: #0284c7;
+    --dual-accent-2: #38bdf8;
+    --dual-strong: #0284c7;
+    --dual-strong-2: #38bdf8;
+    --dual-soft: #e0f2fe;
+    --dual-border: #7dd3fc;
+    --dual-ink: #075985;
+  }
+
+  [data-section-theme=album] .dual-date-field {
+    --dual-accent: #e11d48;
+    --dual-accent-2: #fb923c;
+    --dual-strong: #f43f5e;
+    --dual-strong-2: #fb7185;
+    --dual-soft: #ffe4e6;
+    --dual-border: #fda4af;
+    --dual-ink: #881337;
+  }
+
+  [data-section-theme=letters] .dual-date-field {
+    --dual-accent: #db2777;
+    --dual-accent-2: #f472b6;
+    --dual-strong: #ec4899;
+    --dual-strong-2: #f472b6;
+    --dual-soft: #fce7f3;
+    --dual-border: #f9a8d4;
+    --dual-ink: #831843;
+  }
+
+  .dual-date-pink {
+    --dual-accent: #db2777;
+    --dual-accent-2: #f472b6;
+    --dual-strong: #ec4899;
+    --dual-strong-2: #f472b6;
+    --dual-soft: #fce7f3;
+    --dual-border: #f9a8d4;
+    --dual-ink: #831843;
+  }
+
+  [data-section-theme=finance] .dual-date-field {
+    --dual-accent: #059669;
+    --dual-accent-2: #2dd4bf;
+    --dual-strong: #047857;
+    --dual-strong-2: #0f766e;
+    --dual-soft: #d1fae5;
+    --dual-border: #6ee7b7;
+    --dual-ink: #065f46;
+  }
+
+  .dual-date-green {
+    --dual-accent: #059669;
+    --dual-accent-2: #2dd4bf;
+    --dual-strong: #047857;
+    --dual-strong-2: #0f766e;
+    --dual-soft: #d1fae5;
+    --dual-border: #6ee7b7;
+    --dual-ink: #065f46;
+  }
+
+  .dual-date-label {
+    color: var(--dual-ink);
+    font-weight: 800;
+    line-height: 1.7;
+  }
+
+  .dual-date-trigger {
+    width: 100%;
+    min-height: 54px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    text-align: start;
+    border: 1.5px solid var(--dual-border);
+    border-radius: 15px;
+    background: linear-gradient(120deg,#fff,var(--dual-soft));
+    color: var(--dual-ink);
+    font: inherit;
+    padding: 8px 11px;
+    cursor: pointer;
+    box-shadow: 0 4px 13px rgba(80,40,80,.07);
+  }
+
+  .dual-date-trigger > svg {
+    flex: 0 0 auto;
+    color: var(--dual-accent);
+  }
+
+  .dual-date-trigger-text {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 1px;
+  }
+}

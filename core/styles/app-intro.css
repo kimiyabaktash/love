@@ -1,0 +1,354 @@
+@layer base {
+  .topbar .profile-indicator .profile-heart {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "Apple Color Emoji","Segoe UI Emoji",sans-serif;
+    font-size: 15px;
+    line-height: 1;
+    vertical-align: -1px;
+  }
+
+  .calendar-card:has(.calendar-head-events) .calendar-tab-panel {
+    --calendar-accent: #7041b5;
+    --calendar-soft: #f0e7ff;
+    --calendar-ink: #4d287f;
+  }
+
+  .calendar-card:has(.calendar-head-period) .calendar-tab-panel {
+    --calendar-accent: #c51f63;
+    --calendar-soft: #fff0f5;
+    --calendar-ink: #92234f;
+  }
+
+  .calendar-card:has(.calendar-head-work) .calendar-tab-panel {
+    --calendar-accent: #df7410;
+    --calendar-soft: #fff0d6;
+    --calendar-ink: #88430b;
+  }
+
+  .intro-video-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: #000;
+    display: grid;
+    place-items: center;
+  }
+
+  .intro-video-player {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #000;
+  }
+
+  .intro-video-loading {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 16px;
+    background: linear-gradient(160deg,#fff0f7,#eef4ff);
+    color: #7f63c4;
+    font-weight: 700;
+  }
+
+  .intro-video-spinner {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 5px solid #f3c6dd;
+    border-top-color: #c2518f;
+    animation: intro-video-spin 1s linear infinite;
+  }
+
+  .intro-video-start {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: fit-content;
+    height: fit-content;
+    border: 0;
+    border-radius: 999px;
+    padding: 16px 34px;
+    background: #ffffffd9;
+    color: #7f63c4;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .intro-video-replay {
+    display: grid;
+    gap: 10px;
+    margin: 12px 0;
+  }
+
+  .intro-video-replay-player {
+    width: 100%;
+    max-height: 70vh;
+    border-radius: 14px;
+    background: #000;
+  }
+
+  .intro-video-album {
+    margin: 14px 0;
+    padding: 14px;
+    border: 1px solid #f0e2ef;
+    border-radius: 16px;
+    background: #fff8fc;
+  }
+
+  .intro-video-album h4 {
+    margin: 0 0 6px;
+  }
+
+  .intro-video-form {
+    display: grid;
+    gap: 10px;
+    margin: 12px 0;
+  }
+
+  .intro-video-form label {
+    display: grid;
+    gap: 5px;
+    font-size: 12px;
+  }
+
+  .intro-video-form select {
+    width: 100%;
+  }
+
+  .intro-video-form input {
+    width: 100%;
+  }
+
+  .intro-video-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 10px 0 2px;
+    padding: 13px 18px;
+    border: 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg,#ff8fbf,#c084fc);
+    color: #fff;
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 6px 16px #e58bbd55;
+  }
+
+  .intro-video-toggle small {
+    font-weight: 700;
+    opacity: .92;
+  }
+
+  .intro-video-toggle.open {
+    border-radius: 22px 22px 8px 8px;
+  }
+
+  .intro-video-album .entry {
+    margin: 8px 0;
+  }
+
+  .intro-video-album .entry > div:first-child {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .mood-history-row.kimia {
+    background: #FFF4F9;
+    border-radius: 11px;
+    border-bottom-color: #F0D3E2;
+  }
+
+  .mood-history-row.ramin {
+    background: #EFF8F5;
+    border-radius: 11px;
+    border-bottom-color: #CFE8DF;
+  }
+
+  html .app-shell .top-actions select:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #eae3ef;
+  }
+
+  .app-shell .welcome-card h1 em:not([class*=kimia]):not([class*=kimia] *) {
+    color: #fbf6fe;
+  }
+
+  html body .content-card:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #efe9f3;
+  }
+
+  html .content-card:not([class*=kimia]):not([class*=kimia] *) {
+    box-shadow: 0 8px 24px #68547c0b;
+  }
+
+  html.theme-shared .mood-choice:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #eee7f2;
+    color: #63586d;
+  }
+
+  html.theme-shared textarea:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #e9e2ee;
+  }
+
+  html.theme-shared input:not([type=checkbox]):not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #e9e2ee;
+  }
+
+  .dream-entry.dream-held:not([class*=kimia]):not([class*=kimia] *) {
+    outline: 1px solid #dbc8e8;
+  }
+
+  html .app-shell .dream-entry input:not([class*=kimia]):not([class*=kimia] *) {
+    accent-color: #b291d2;
+  }
+
+  html .app-shell .dream-entry small:not([class*=kimia]):not([class*=kimia] *) {
+    color: #9879b6;
+  }
+
+  .app-shell .empty-state:not([class*=kimia]):not([class*=kimia] *) {
+    color: #a188ba;
+  }
+
+  html .app-shell .empty-state strong:not([class*=kimia]):not([class*=kimia] *) {
+    color: #5f546a;
+  }
+
+  .app-shell .bottom-nav:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #ede8f1;
+  }
+
+  .bottom-nav:not([class*=kimia]):not([class*=kimia] *) {
+    box-shadow: 0 10px 35px #59456720;
+  }
+
+  .sync-notice:not([class*=kimia]):not([class*=kimia] *) {
+    box-shadow: 0 6px 20px #68547c0b;
+  }
+
+  html body .drive-status-panel:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #e9e2ee;
+    background: #fdfbfe;
+  }
+
+  html.theme-shared .dream-delete:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #eadeef;
+    color: #a775bc;
+  }
+
+  html.theme-shared .dream-delete:active:not([class*=kimia]):not([class*=kimia] *) {
+    background: #f5e8fa;
+  }
+
+  .app-shell .memory-cancel:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #e9e2ee;
+    color: #8e79a2;
+  }
+
+  html.theme-shared .memory-edit:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #e9e2ee;
+    color: #8e79a2;
+  }
+
+  html.theme-shared .memory-delete:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #e9e2ee;
+    border-color: #eadeef;
+    color: #a775bc;
+  }
+
+  html .app-shell .calendar-day span:not([class*=kimia]):not([class*=kimia] *) {
+    color: #9b93a3;
+  }
+
+  html .app-shell .calendar-day i:not([class*=kimia]):not([class*=kimia] *) {
+    background: #caa1dc;
+  }
+
+  html .app-shell .calendar-selected-date > div:not([class*=kimia]):not([class*=kimia] *) {
+    color: #93859c;
+  }
+
+  html .app-shell .calendar-event-form h4:not([class*=kimia]):not([class*=kimia] *) {
+    color: #685774;
+  }
+
+  html .app-shell .calendar-events h4:not([class*=kimia]):not([class*=kimia] *) {
+    color: #685774;
+  }
+
+  html .app-shell .calendar-all-events h4:not([class*=kimia]):not([class*=kimia] *) {
+    color: #685774;
+  }
+
+  .app-shell .calendar-event:not([class*=kimia]):not([class*=kimia] *) {
+    background: #fbf8fd;
+  }
+
+  html .app-shell .calendar-event button:not([class*=kimia]):not([class*=kimia] *) {
+    color: #a775bc;
+  }
+
+  html .app-shell .calendar-all-events > button:not([class*=kimia]):not([class*=kimia] *) {
+    border-bottom: 1px solid #f0ecf3;
+    color: #64576d;
+  }
+
+  .app-shell .calendar-all-events > button span:not([class*=kimia]):not([class*=kimia] *) {
+    color: #9b8da5;
+  }
+
+  .music-privacy:not([class*=kimia]):not([class*=kimia] *) {
+    background: #f7f2fa;
+    color: #9178a9;
+  }
+
+  html body .music-form:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #eee6f3;
+  }
+
+  html .app-shell .music-tools span:not([class*=kimia]):not([class*=kimia] *) {
+    color: #6f5c7b;
+  }
+
+  html .app-shell .music-form label:not([class*=kimia]):not([class*=kimia] *) {
+    color: #7a6b88;
+  }
+
+  html .app-shell .music-tools label:not([class*=kimia]):not([class*=kimia] *) {
+    color: #7a6b88;
+  }
+
+  html .app-shell .music-form input:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #e9e1ee;
+    color: #52465d;
+  }
+
+  html .app-shell .music-form textarea:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #e9e1ee;
+  }
+
+  html .app-shell .music-form select:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #e9e1ee;
+  }
+
+  html .app-shell .music-tools select:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #e9e1ee;
+  }
+
+  .app-shell .music-count:not([class*=kimia]):not([class*=kimia] *) {
+    color: #9c89a9;
+  }
+
+  .app-shell .music-track:not([class*=kimia]):not([class*=kimia] *) {
+    background: linear-gradient(145deg,#fcf9fe,#fcf8fe);
+  }
+}

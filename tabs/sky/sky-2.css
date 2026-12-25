@@ -1,0 +1,349 @@
+@layer base {
+  .app-shell .sky-prayer {
+    margin-top: 12px;
+    background: rgba(255,255,255,.6);
+    border-radius: 18px;
+    padding: 12px;
+  }
+
+  html .app-shell .sky-prayer h4 {
+    margin: 0 0 8px;
+  }
+
+  .app-shell .sky-prayer h4 {
+    text-align: center;
+    font-size: 16px;
+    color: #7c2d12;
+  }
+
+  .app-shell .sky-prayer ul {
+    list-style: none;
+  }
+
+  html .app-shell .sky-prayer ul {
+    margin: 0;
+  }
+
+  .app-shell .sky-prayer ul {
+    padding: 0;
+  }
+
+  html body .app-shell .sky-prayer ul {
+    display: flex;
+  }
+
+  .app-shell .sky-prayer ul {
+    flex-direction: column;
+  }
+
+  html body .app-shell .sky-prayer ul {
+    gap: 5px;
+  }
+
+  html body .app-shell .sky-prayer li {
+    display: flex;
+  }
+
+  .app-shell .sky-prayer li {
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  html .app-shell .sky-prayer li {
+    background: rgba(255,255,255,.65);
+  }
+
+  .app-shell .sky-prayer li {
+    border-radius: 12px;
+    padding: 6px 12px;
+    font-weight: 700;
+    color: #5b2340;
+  }
+
+  .app-shell .sky-prayer li.is-next {
+    background: linear-gradient(120deg,#fde68a,#fbcfe8);
+    border: 1px solid #d8a94e;
+    color: #7c2d12;
+    font-weight: 900;
+  }
+
+  .app-shell .sky-prayer-next {
+    text-align: center;
+    font-weight: 900;
+    color: #9d174d;
+    margin: 10px 0 6px;
+    line-height: 2;
+  }
+
+  .app-shell .sky-method {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #6d4a63;
+  }
+
+  .app-shell .sky-method select {
+    font: inherit;
+    font-size: 12.5px;
+    border-radius: 12px;
+    border: 1px solid rgba(216,169,78,.6);
+    padding: 6px 8px;
+  }
+
+  html .app-shell .sky-method select {
+    max-width: 62%;
+  }
+
+  .app-shell .sky-search {
+    border-radius: 24px;
+    padding: 16px 14px;
+    box-sizing: border-box;
+    box-shadow: 0 10px 26px rgba(90,50,120,.10);
+    border: 1px solid rgba(255,255,255,.8);
+  }
+
+  .app-shell .sky-map-card {
+    border-radius: 24px;
+    padding: 16px 14px;
+    box-sizing: border-box;
+    box-shadow: 0 10px 26px rgba(90,50,120,.10);
+    border: 1px solid rgba(255,255,255,.8);
+  }
+
+  .app-shell .sky-compass-card {
+    border-radius: 24px;
+    padding: 16px 14px;
+    box-sizing: border-box;
+    box-shadow: 0 10px 26px rgba(90,50,120,.10);
+    border: 1px solid rgba(255,255,255,.8);
+  }
+
+  .app-shell .sky-prefs-card {
+    border-radius: 24px;
+    padding: 16px 14px;
+    box-sizing: border-box;
+    box-shadow: 0 10px 26px rgba(90,50,120,.10);
+    border: 1px solid rgba(255,255,255,.8);
+  }
+
+  .app-shell .sky-search {
+    background: linear-gradient(140deg,#fff1f7,#eef6ff);
+  }
+
+  .app-shell .sky-map-card {
+    background: linear-gradient(140deg,#e0f2fe,#fce7f3);
+  }
+
+  .app-shell .sky-compass-card {
+    background: linear-gradient(140deg,#fce7f3,#e0e7ff);
+    text-align: center;
+  }
+
+  .app-shell .sky-prefs-card {
+    background: linear-gradient(140deg,#f3e8ff,#e0f2fe);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  html .app-shell .sky-love h4 {
+    margin: 0 0 10px;
+  }
+
+  .app-shell .sky-love h4 {
+    font-size: 17px;
+    font-weight: 900;
+    color: #831843;
+    text-align: center;
+  }
+
+  .app-shell .sky-search-row {
+    display: flex;
+  }
+
+  html .app-shell .sky-search-row {
+    gap: 6px;
+  }
+
+  .app-shell .sky-search-row {
+    flex-wrap: wrap;
+  }
+
+  html .app-shell .sky-search-row input {
+    flex: 1 1 140px;
+  }
+
+  html body .app-shell .sky-search-row input {
+    font: inherit;
+  }
+
+  html .app-shell .sky-search-row input {
+    border-radius: 14px;
+  }
+
+  html body .app-shell .sky-search-row input {
+    border: 1px solid #f9a8d4;
+    padding: 10px 12px;
+  }
+
+  .app-shell .sky-search-row input {
+    min-width: 0;
+  }
+
+  .app-shell .sky-search-results {
+    display: flex;
+    flex-direction: column;
+  }
+
+  html .app-shell .sky-search-results {
+    gap: 6px;
+  }
+
+  .app-shell .sky-search-results {
+    margin-top: 10px;
+  }
+
+  html body .app-shell .sky-search-results button {
+    font: inherit;
+    font-weight: 800;
+  }
+
+  .app-shell .sky-search-results button {
+    text-align: start;
+  }
+
+  html body .app-shell .sky-search-results button {
+    background: rgba(255,255,255,.8);
+    border: 1px solid #bae6fd;
+    border-radius: 14px;
+    padding: 10px 12px;
+  }
+
+  .app-shell .sky-search-results button {
+    cursor: pointer;
+  }
+
+  html body .app-shell .sky-search-results button {
+    color: #0c4a6e;
+  }
+
+  .app-shell .sky-note {
+    font-size: 12.5px;
+    color: #7a5570;
+    line-height: 2;
+    margin: 8px 0 0;
+  }
+
+  .app-shell .sky-map {
+    position: relative;
+    border-radius: 18px;
+    overflow: hidden;
+  }
+
+  .app-shell .sky-map svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+  }
+
+  html .app-shell .sky-map svg {
+    height: 100%;
+  }
+
+  .app-shell .sky-pin {
+    position: absolute;
+  }
+
+  html .app-shell .sky-pin {
+    font-size: 22px;
+  }
+
+  .app-shell .sky-pin {
+    text-align: center;
+    line-height: 1.2;
+    filter: drop-shadow(0 2px 4px rgba(90,50,120,.35));
+  }
+
+  html .app-shell .sky-pin.is-kimia small {
+    color: #9d174d;
+  }
+
+  html .app-shell .sky-pin.is-ramin small {
+    color: #075985;
+  }
+
+  .app-shell .sky-map-card p {
+    text-align: center;
+  }
+
+  html body .app-shell .sky-map-card p {
+    color: #5b2340;
+  }
+
+  html .app-shell .sky-map-card p {
+    line-height: 2;
+    margin: 10px 0 0;
+  }
+
+  .app-shell .sky-love-line {
+    font-weight: 900;
+  }
+
+  .app-shell .sky-compass {
+    position: relative;
+    width: 190px;
+    margin: 6px auto;
+    border-radius: 50%;
+  }
+
+  html body .app-shell .sky-compass-card p {
+    color: #5b2340;
+  }
+
+  .app-shell .sky-compass-card p {
+    font-weight: 800;
+  }
+
+  html .app-shell .sky-compass-card p {
+    line-height: 2;
+  }
+
+  html body .app-shell .sky-prefs-card label {
+    display: flex;
+  }
+
+  .app-shell .sky-prefs-card label {
+    align-items: center;
+  }
+
+  html body .app-shell .sky-prefs-card label {
+    gap: 8px;
+  }
+
+  .app-shell .sky-prefs-card label {
+    font-weight: 800;
+    color: #5b2340;
+    cursor: pointer;
+  }
+
+  html .app-shell .sky-prefs-card input[type=checkbox] {
+    width: 20px;
+    height: 20px;
+  }
+
+  .app-shell .sky-prefs-card input[type=checkbox] {
+    accent-color: #db2777;
+  }
+
+  .app-shell .sky-home-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 2px 0 12px;
+  }
+}

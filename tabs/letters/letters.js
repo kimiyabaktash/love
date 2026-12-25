@@ -1,8 +1,8 @@
 Kimia.define("tabs/letters/screen", (exports, get, session) => {
 "use strict";
-const { ENVELOPE_EVERYDAY, ENVELOPE_FUTURE, ENVELOPE_KIMIA, ENVELOPE_RAMIN } = get("tabs/letters/envelope-assets")
+const { ENVELOPE_EVERYDAY, ENVELOPE_FUTURE, ENVELOPE_KIMIA, ENVELOPE_RAMIN } = get("tabs/letters/letter-art")
 const { letterMailboxOf, textDirection } = get("tabs/letters/letters-filter")
-const { MAILBOX_KIMIA, MAILBOX_RAMIN, MAILBOX_FUTURE, MAILBOX_LONGING, HAFEZIEH } = get("tabs/letters/mailbox-assets")
+const { MAILBOX_KIMIA, MAILBOX_RAMIN, MAILBOX_FUTURE, MAILBOX_LONGING, HAFEZIEH } = get("tabs/letters/letter-art")
 const { ENVELOPE_MODELS, envelopeModelById } = get("tabs/letters/envelope-models")
 const { SHEET_MODELS, loadSheetArt, loadAllSheetArt, sheetModelOf } = get("tabs/letters/sheet-models")
 const { HAFEZ_FALS } = get("poems")

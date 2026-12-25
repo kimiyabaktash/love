@@ -1,0 +1,350 @@
+.calendar-card:has(.calendar-head-work) {
+  --cal: #df710d;
+  --cal2: #f39424;
+  --cal-soft: #fff1dc;
+  --cal-ink: #87400a;
+}
+
+.calendar-card:has(.calendar-head-events) .calendar-head-events {
+  background: linear-gradient(120deg,var(--cal-soft),#fff);
+  border-color: color-mix(in srgb,var(--cal) 30%,white);
+}
+
+.calendar-card:has(.calendar-head-period) .calendar-head-period {
+  background: linear-gradient(120deg,var(--cal-soft),#fff);
+  border-color: color-mix(in srgb,var(--cal) 30%,white);
+}
+
+.calendar-card:has(.calendar-head-work) .calendar-head-work {
+  background: linear-gradient(120deg,var(--cal-soft),#fff);
+  border-color: color-mix(in srgb,var(--cal) 30%,white);
+}
+
+.calendar-card:has(.calendar-head-events) .calendar-head-events :is(h3,p,.muted) {
+  color: var(--cal-ink);
+}
+
+.calendar-card:has(.calendar-head-period) .calendar-head-period :is(h3,p,.muted) {
+  color: var(--cal-ink);
+}
+
+.calendar-card:has(.calendar-head-work) .calendar-head-work :is(h3,p,.muted) {
+  color: var(--cal-ink);
+}
+
+.calendar-card:has(.calendar-head-events) .calendar-tabs-top {
+  background: var(--cal-soft);
+  border-color: color-mix(in srgb,var(--cal) 30%,white);
+}
+
+.calendar-card:has(.calendar-head-period) .calendar-tabs-top {
+  background: var(--cal-soft);
+  border-color: color-mix(in srgb,var(--cal) 30%,white);
+}
+
+.calendar-card:has(.calendar-head-work) .calendar-tabs-top {
+  background: var(--cal-soft);
+  border-color: color-mix(in srgb,var(--cal) 30%,white);
+}
+
+.calendar-card:has(.calendar-head-events) .calendar-tabs-top button {
+  background: #fff;
+  color: var(--cal-ink);
+  border: 1px solid color-mix(in srgb,var(--cal) 25%,white);
+}
+
+.calendar-card:has(.calendar-head-period) .calendar-tabs-top button {
+  background: #fff;
+  color: var(--cal-ink);
+  border: 1px solid color-mix(in srgb,var(--cal) 25%,white);
+}
+
+.calendar-card:has(.calendar-head-work) .calendar-tabs-top button {
+  background: #fff;
+  color: var(--cal-ink);
+  border: 1px solid color-mix(in srgb,var(--cal) 25%,white);
+}
+
+.calendar-card:has(.calendar-head-events) .calendar-tabs-top button.active {
+  background: linear-gradient(115deg,var(--cal),var(--cal2));
+  border-color: var(--cal);
+  color: #fff;
+  box-shadow: 0 4px 12px color-mix(in srgb,var(--cal) 28%,transparent);
+}
+
+.calendar-card:has(.calendar-head-events) .calendar-tabs-top button[aria-selected=true] {
+  background: linear-gradient(115deg,var(--cal),var(--cal2));
+  border-color: var(--cal);
+  color: #fff;
+  box-shadow: 0 4px 12px color-mix(in srgb,var(--cal) 28%,transparent);
+}
+
+.calendar-card:has(.calendar-head-period) .calendar-tabs-top button.active {
+  background: linear-gradient(115deg,var(--cal),var(--cal2));
+  border-color: var(--cal);
+  color: #fff;
+  box-shadow: 0 4px 12px color-mix(in srgb,var(--cal) 28%,transparent);
+}
+
+.calendar-card:has(.calendar-head-period) .calendar-tabs-top button[aria-selected=true] {
+  background: linear-gradient(115deg,var(--cal),var(--cal2));
+  border-color: var(--cal);
+  color: #fff;
+  box-shadow: 0 4px 12px color-mix(in srgb,var(--cal) 28%,transparent);
+}
+
+.calendar-card:has(.calendar-head-work) .calendar-tabs-top button.active {
+  background: linear-gradient(115deg,var(--cal),var(--cal2));
+  border-color: var(--cal);
+  color: #fff;
+  box-shadow: 0 4px 12px color-mix(in srgb,var(--cal) 28%,transparent);
+}
+
+.calendar-card:has(.calendar-head-work) .calendar-tabs-top button[aria-selected=true] {
+  background: linear-gradient(115deg,var(--cal),var(--cal2));
+  border-color: var(--cal);
+  box-shadow: 0 4px 12px color-mix(in srgb,var(--cal) 28%,transparent);
+}
+
+.calendar-card:has(.calendar-head-events) .calendar-tabs-top button.active * {
+  color: #fff;
+  fill: currentColor;
+  stroke: currentColor;
+}
+
+.calendar-card:has(.calendar-head-period) .calendar-tabs-top button.active * {
+  color: #fff;
+  fill: currentColor;
+  stroke: currentColor;
+}
+
+.calendar-card:has(.calendar-head-work) .calendar-tabs-top button.active * {
+  color: #fff;
+  fill: currentColor;
+  stroke: currentColor;
+}
+
+.calendar-card:has(.calendar-head-events) .calendar-tabs-top button[aria-selected=true] * {
+  color: #fff;
+  fill: currentColor;
+  stroke: currentColor;
+}
+
+.calendar-card:has(.calendar-head-period) .calendar-tabs-top button[aria-selected=true] * {
+  color: #fff;
+  fill: currentColor;
+  stroke: currentColor;
+}
+
+.calendar-card:has(.calendar-head-work) .calendar-tabs-top button[aria-selected=true] {
+  color: #fff;
+  fill: currentColor;
+  stroke: currentColor;
+}
+
+.calendar-card:has(.calendar-head-events) .calendar-mode-switch {
+  background: #fff;
+  border-color: color-mix(in srgb,var(--cal) 25%,white);
+}
+
+.calendar-card:has(.calendar-head-period) .calendar-mode-switch {
+  background: #fff;
+  border-color: color-mix(in srgb,var(--cal) 25%,white);
+}
+
+.calendar-card:has(.calendar-head-work) .calendar-mode-switch {
+  background: #fff;
+  border-color: color-mix(in srgb,var(--cal) 25%,white);
+}
+
+.calendar-card:has(.calendar-head-events) .calendar-mode-switch button {
+  color: var(--cal-ink);
+}
+
+.calendar-card:has(.calendar-head-period) .calendar-mode-switch button {
+  color: var(--cal-ink);
+}
+
+.calendar-card:has(.calendar-head-work) .calendar-mode-switch button {
+  color: var(--cal-ink);
+}
+
+.calendar-card:has(.calendar-head-events) .calendar-mode-switch button.active {
+  background: linear-gradient(115deg,var(--cal),var(--cal2));
+  color: #fff;
+}
+
+.calendar-card:has(.calendar-head-period) .calendar-mode-switch button.active {
+  background: linear-gradient(115deg,var(--cal),var(--cal2));
+  color: #fff;
+}
+
+.calendar-card:has(.calendar-head-work) .calendar-mode-switch button.active {
+  background: linear-gradient(115deg,var(--cal),var(--cal2));
+  color: #fff;
+}
+
+.calendar-card:has(.calendar-head-events) .calendar-mode-switch button.active * {
+  color: #fff;
+}
+
+.calendar-card:has(.calendar-head-period) .calendar-mode-switch button.active * {
+  color: #fff;
+}
+
+.calendar-card:has(.calendar-head-work) .calendar-mode-switch button.active * {
+  color: #fff;
+}
+
+.calendar-card .calendar-weekdays {
+  color: #403447;
+  font-weight: 800;
+}
+
+.calendar-card .calendar-day {
+  background: #fff;
+  color: #30263a;
+  border-color: #e4dbea;
+}
+
+.calendar-card .calendar-day strong {
+  color: #30263a;
+}
+
+.calendar-card .calendar-day .calendar-secondary-date {
+  color: #51455c;
+  opacity: 1;
+}
+
+.calendar-card .calendar-day > span:not(.calendar-day-dots) {
+  color: #51455c;
+  opacity: 1;
+}
+
+.calendar-card .calendar-day small {
+  color: #51455c;
+  opacity: 1;
+}
+
+.calendar-card:has(.calendar-head-events) .calendar-day.selected {
+  background: linear-gradient(145deg,var(--cal),var(--cal2));
+  border-color: var(--cal);
+  color: #fff;
+}
+
+.calendar-card:has(.calendar-head-period) .calendar-day.selected {
+  background: linear-gradient(145deg,var(--cal),var(--cal2));
+  border-color: var(--cal);
+  color: #fff;
+}
+
+.calendar-card:has(.calendar-head-work) .calendar-day.selected {
+  background: linear-gradient(145deg,var(--cal),var(--cal2));
+  border-color: var(--cal);
+  color: #fff;
+}
+
+.calendar-card:has(.calendar-head-events) .calendar-day.selected :is(strong,span,small,i,b) {
+  color: #fff;
+  opacity: 1;
+}
+
+.calendar-card:has(.calendar-head-period) .calendar-day.selected :is(strong,span,small,i,b) {
+  color: #fff;
+  opacity: 1;
+}
+
+.calendar-card:has(.calendar-head-work) .calendar-day.selected :is(strong,span,small,i,b) {
+  color: #fff;
+  opacity: 1;
+}
+
+.calendar-card:has(.calendar-head-events) .calendar-day.selected .calendar-day-dots i {
+  box-shadow: 0 0 0 1px #fff;
+}
+
+.calendar-card:has(.calendar-head-period) .calendar-day.selected .calendar-day-dots i {
+  box-shadow: 0 0 0 1px #fff;
+}
+
+.calendar-card:has(.calendar-head-work) .calendar-day.selected .calendar-day-dots i {
+  box-shadow: 0 0 0 1px #fff;
+}
+
+.calendar-card:has(.calendar-head-events) .dot-event {
+  background: #7138c5;
+}
+
+.calendar-card:has(.calendar-head-events) .calendar-occasions {
+  background: #f0e7ff;
+  border-color: #cbb5ef;
+  color: #4d287f;
+}
+
+.calendar-card:has(.calendar-head-events) .calendar-occasions :is(b,span,small) {
+  color: #4d287f;
+}
+
+.calendar-card:has(.calendar-head-events) .calendar-occasions span {
+  background: #e4d5ff;
+}
+
+.calendar-card:has(.calendar-head-period) .calendar-day:is(.cycle-period,.cycle-period-day,.cycle-forecast,.cycle-forecast-day) {
+  background: #ffebf2;
+  border-color: #e9a4c0;
+}
+
+.calendar-card:has(.calendar-head-period) .calendar-day:is(.cycle-pms,.cycle-pms-day,.cycle-forecast-pms) {
+  background: #fff3f7;
+  border-color: #efbfd1;
+}
+
+.calendar-card:has(.calendar-head-period) .calendar-day:is(.cycle-period,.cycle-period-day,.cycle-pms,.cycle-pms-day,.cycle-forecast,.cycle-forecast-day,.cycle-forecast-pms) :is(strong,span,small) {
+  color: #8f1748;
+}
+
+.calendar-card:has(.calendar-head-period) .calendar-day :is(.period-marker,.pms-marker,.forecast-marker,.forecast-pms-marker,.cycle-day-marker,.pms-day-marker) {
+  color: #c51d60;
+}
+
+.calendar-card:has(.calendar-head-period) :is(.dot-period,.dot-pms,.legend-period,.legend-pms) {
+  background: #c51d60;
+}
+
+.calendar-card:has(.calendar-head-period) .cycle-status-card {
+  background: #ffebf2;
+  border-color: #e9a4c0;
+  color: #8f1748;
+}
+
+.calendar-card:has(.calendar-head-period) .cycle-tracker {
+  background: #ffebf2;
+  border-color: #e9a4c0;
+  color: #8f1748;
+}
+
+.calendar-card:has(.calendar-head-period) .cycle-entry {
+  background: #ffebf2;
+  border-color: #e9a4c0;
+  color: #8f1748;
+}
+
+.calendar-card:has(.calendar-head-period) .cycle-entry-form {
+  background: #ffebf2;
+  border-color: #e9a4c0;
+  color: #8f1748;
+}
+
+.calendar-card:has(.calendar-head-period) :is(.cycle-status-card,.cycle-tracker,.cycle-entry,.cycle-entry-form) :is(h3,h4,strong,p,small,label,span) {
+  color: #8f1748;
+}
+
+.calendar-card:has(.calendar-head-work) .dot-work {
+  background: #df710d;
+  color: #fff;
+}
+
+.calendar-card:has(.calendar-head-work) .work-event-icon {
+  background: #df710d;
+  color: #fff;
+}

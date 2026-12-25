@@ -1,0 +1,359 @@
+@layer base {
+  html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-question {
+    margin: 4px 0 8px;
+  }
+
+  .app-shell section.mood-train .train-question {
+    font-size: 17px;
+  }
+
+  html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-question-sub {
+    margin-top: 18px;
+  }
+
+  .app-shell section.mood-train .train-hint {
+    margin: 0 0 12px;
+    font-size: 13.5px;
+    line-height: 1.9;
+  }
+
+  .app-shell section.mood-train .train-journey-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 4px;
+  }
+
+  .app-shell section.mood-train .train-selected-chips {
+    justify-content: center;
+    margin: 0 0 12px;
+  }
+
+  .app-shell section.mood-train .care-selected-chip {
+    min-height: 44px;
+  }
+
+  .app-shell section.mood-train .train-sticker-grid button {
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    border-radius: 18px;
+  }
+
+  html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-sticker-grid button {
+    font: inherit;
+  }
+
+  .app-shell section.mood-train .train-sticker-grid button {
+    cursor: pointer;
+  }
+
+  .app-shell section.mood-train .train-sticker-grid button small {
+    display: block;
+    width: 100%;
+    text-align: center;
+    line-height: 1.7;
+    overflow-wrap: break-word;
+  }
+
+  .app-shell section.mood-train .train-sticker-grid button.selected {
+    box-shadow: 0 10px 22px var(--chip-glow,rgba(219,39,119,.42));
+  }
+
+  .app-shell section.mood-train .train-sticker-grid .mood-sticker {
+    font-size: 42px;
+    line-height: 1.25;
+  }
+
+  .app-shell section.mood-train .train-sticker-grid .mood-selected-check {
+    font-weight: 900;
+  }
+
+  .app-shell section.mood-train .train-energy-row {
+    display: grid;
+    grid-template-columns: repeat(5,1fr);
+    gap: 8px;
+    max-width: 460px;
+    margin: 0 auto;
+  }
+
+  .app-shell section.mood-train .train-energy-row .mood-energy-step {
+    display: grid;
+    gap: 7px;
+    justify-items: center;
+    align-content: center;
+    min-height: 88px;
+    padding: 10px 2px;
+    border-radius: 18px;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .app-shell section.mood-train .train-energy-row .mood-energy-heart {
+    line-height: 1;
+  }
+
+  .app-shell section.mood-train .train-energy-row .mood-energy-step.filled .mood-energy-heart {
+    text-shadow: 0 0 14px rgba(245,158,11,.6);
+  }
+
+  .app-shell section.mood-train .train-energy-row .mood-energy-step small {
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+
+  .app-shell section.mood-train .train-energy-row .mood-energy-step.selected {
+    box-shadow: 0 0 0 3px rgba(245,158,11,.25),0 10px 22px rgba(217,119,6,.28);
+  }
+
+  .app-shell section.mood-train .train-energy-row .mood-energy-step.selected small {
+    font-weight: 900;
+  }
+
+  .app-shell section.mood-train .train-need-sentence {
+    margin: 2px auto 14px;
+    max-width: 520px;
+    padding: 13px 18px;
+    border-radius: 20px;
+    font-size: 17px;
+    font-weight: 900;
+    line-height: 1.95;
+  }
+
+  .app-shell section.mood-train .train-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    justify-content: center;
+  }
+
+  .app-shell section.mood-train .train-chips .care-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 50px;
+    padding: 10px 18px;
+    border-radius: 99px;
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
+    max-width: 100%;
+  }
+
+  .app-shell section.mood-train .train-chips .care-chip.selected {
+    box-shadow: 0 9px 22px var(--chip-glow,rgba(219,39,119,.42));
+  }
+
+  .app-shell section.mood-train .train-chip-icon {
+    font-size: 17px;
+    line-height: 1;
+  }
+
+  .app-shell section.mood-train .train-chip-check {
+    font-weight: 900;
+  }
+
+  .app-shell section.mood-train .tone-blue {
+    --chip-tint: #E0F2FE;
+    --chip-border: #38BDF8;
+    --chip-ink: #075985;
+    --chip-fill: linear-gradient(120deg,#0369A1,#075985);
+    --chip-glow: rgba(3,105,161,.45);
+  }
+
+  .app-shell section.mood-train .tone-sky {
+    --chip-tint: #E0F7FF;
+    --chip-border: #22B8E6;
+    --chip-ink: #075E7A;
+    --chip-fill: linear-gradient(120deg,#0284C7,#0369A1);
+    --chip-glow: rgba(2,132,199,.45);
+  }
+
+  .app-shell section.mood-train .tone-pink {
+    --chip-tint: #FCE7F3;
+    --chip-border: #F472B6;
+    --chip-ink: #9D174D;
+    --chip-fill: linear-gradient(120deg,#DB2777,#BE185D);
+    --chip-glow: rgba(219,39,119,.45);
+  }
+
+  .app-shell section.mood-train .tone-rose {
+    --chip-tint: #FFE4E6;
+    --chip-border: #FB7185;
+    --chip-ink: #9F1239;
+    --chip-fill: linear-gradient(120deg,#E11D48,#BE123C);
+    --chip-glow: rgba(225,29,72,.45);
+  }
+
+  .app-shell section.mood-train .tone-green {
+    --chip-tint: #DCFCE7;
+    --chip-border: #4ADE80;
+    --chip-ink: #166534;
+    --chip-fill: linear-gradient(120deg,#059669,#047857);
+    --chip-glow: rgba(5,150,105,.45);
+  }
+
+  .app-shell section.mood-train .tone-mint {
+    --chip-tint: #CCFBF1;
+    --chip-border: #2DD4BF;
+    --chip-ink: #115E59;
+    --chip-fill: linear-gradient(120deg,#0D9488,#0F766E);
+    --chip-glow: rgba(13,148,136,.45);
+  }
+
+  .app-shell section.mood-train .tone-gold {
+    --chip-tint: #FFE9D6;
+    --chip-border: #FF8A3D;
+    --chip-ink: #A63D00;
+    --chip-fill: linear-gradient(120deg,#F76707,#E8590C);
+    --chip-glow: rgba(247,103,7,.45);
+  }
+
+  .app-shell section.mood-train .tone-peach {
+    --chip-tint: #FFEDD5;
+    --chip-border: #FB923C;
+    --chip-ink: #9A3412;
+    --chip-fill: linear-gradient(120deg,#EA580C,#C2410C);
+    --chip-glow: rgba(234,88,12,.45);
+  }
+
+  .app-shell section.mood-train .tone-violet {
+    --chip-tint: #EDE9FE;
+    --chip-border: #A78BFA;
+    --chip-ink: #5B21B6;
+    --chip-fill: linear-gradient(120deg,#7C3AED,#6D28D9);
+    --chip-glow: rgba(124,58,237,.45);
+  }
+
+  .app-shell section.mood-train .tone-lilac {
+    --chip-tint: #F3E8FF;
+    --chip-border: #C084FC;
+    --chip-ink: #6B21A8;
+    --chip-fill: linear-gradient(120deg,#9333EA,#7E22CE);
+    --chip-glow: rgba(147,51,234,.45);
+  }
+
+  html .app-shell section.mood-train .train-wish-label {
+    display: block;
+  }
+
+  .app-shell section.mood-train .train-wish-label {
+    max-width: 460px;
+    margin: 14px auto 0;
+  }
+
+  html .app-shell section.mood-train .train-note-label {
+    display: grid;
+    gap: 8px;
+  }
+
+  .app-shell section.mood-train .train-note-label {
+    text-align: start;
+    font-weight: 800;
+    max-width: 520px;
+    margin: 14px auto 0;
+  }
+
+  .app-shell section.mood-train :is(.train-wish-label input,.train-note-label textarea) {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 52px;
+    border-radius: 16px;
+  }
+
+  html:root:root body .app-shell.app-shell section.mood-train.mood-train :is(.train-wish-label input,.train-note-label textarea) {
+    padding: 12px 14px;
+    font: inherit;
+  }
+
+  .app-shell section.mood-train :is(.train-wish-label input,.train-note-label textarea)::placeholder {
+    opacity: 1;
+  }
+
+  .app-shell section.mood-train .train-summary-ticket {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 14px 16px;
+    border-radius: 18px;
+    text-align: start;
+  }
+
+  html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-summary-ticket p {
+    margin: 6px 0;
+  }
+
+  .app-shell section.mood-train .train-summary-ticket p {
+    line-height: 1.95;
+  }
+
+  .app-shell section.mood-train .train-night-card {
+    padding: 18px 14px;
+    border-radius: 24px;
+    text-align: center;
+    box-shadow: 0 16px 36px rgba(50,35,110,.4);
+  }
+
+  html .app-shell section.mood-train .train-night-card h4 {
+    margin: 0 0 10px;
+  }
+
+  .app-shell section.mood-train .train-night-card h4 {
+    font-size: 19px;
+  }
+
+  .app-shell section.mood-train .train-constellation-svg {
+    width: 100%;
+    max-width: 430px;
+    height: auto;
+  }
+
+  .app-shell section.mood-train .train-constellation-line {
+    fill: none;
+    stroke: rgba(255,255,255,.7);
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
+
+  .app-shell section.mood-train .train-constellation-star.is-kimia {
+    fill: #FF8FBE;
+    filter: drop-shadow(0 0 7px rgba(255,143,190,.9));
+  }
+
+  .app-shell section.mood-train .train-constellation-star.is-ramin {
+    fill: #7EC8FF;
+    filter: drop-shadow(0 0 7px rgba(126,200,255,.9));
+  }
+
+  .app-shell section.mood-train .train-constellation-star.is-best {
+    fill: #FFD98A;
+    filter: drop-shadow(0 0 12px rgba(255,217,138,1));
+  }
+
+  .app-shell section.mood-train .train-constellation-star.is-empty {
+    fill: #8B7FC0;
+    opacity: .6;
+  }
+
+  .app-shell section.mood-train .train-constellation-days {
+    display: grid;
+    grid-template-columns: repeat(7,1fr);
+    max-width: 430px;
+    margin: 2px auto 0;
+    font-size: 12px;
+  }
+
+  .app-shell section.mood-train .train-constellation-days .is-best {
+    font-weight: 900;
+  }
+
+  .app-shell section.mood-train .train-best-day {
+    margin: 12px 0 0;
+    font-weight: 900;
+  }
+
+  .app-shell section.mood-train .train-night-empty {
+    margin: 8px 0 0;
+    line-height: 1.95;
+  }
+}

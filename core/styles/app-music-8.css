@@ -1,0 +1,228 @@
+.app-shell section.music-library .music-lyrics-text {
+  margin-top: 8px;
+  padding: 13px 15px;
+  border-radius: 15px;
+  background: linear-gradient(150deg,#FFFBFD,#FFF3F8);
+  border: 1px solid #F3D3E4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 13.5px;
+  line-height: 2.15;
+  color: #5B2A44;
+  text-align: start;
+}
+
+.app-shell section.music-library .music-external-note {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 13px;
+  background: #FFF7ED;
+  border: 1px dashed #FDBA74;
+  font-size: 12px;
+  line-height: 1.9;
+}
+
+html .app-shell section.music-library .music-external-note {
+  color: #9A3412;
+}
+
+.app-shell section.music-library .music-external-note {
+  text-align: center;
+}
+
+.app-shell section.music-library .music-open-site {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: 1.5px solid #E9C6DA;
+  background: #FFFFFF;
+  color: #8A2E5F;
+  font-size: 12.5px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.app-shell section.music-library .music-pause-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 999px;
+}
+
+html body .app-shell section.music-library .music-pause-button {
+  background: linear-gradient(135deg,#14B8A6,#38BDF8 55%,#A78BFA);
+}
+
+html .app-shell section.music-library .music-pause-button {
+  color: #102A33;
+}
+
+.app-shell section.music-library .music-pause-button {
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 850;
+  cursor: pointer;
+}
+
+.app-shell section.music-library .music-player-error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 13px;
+  background: #FEF2F2;
+  border: 1px solid #FECACA;
+}
+
+html .app-shell section.music-library .music-player-error {
+  color: #991B1B;
+}
+
+.app-shell section.music-library .music-player-error {
+  font-size: 12px;
+  line-height: 1.9;
+  text-align: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+}
+
+.app-shell section.music-library .music-player-error button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1.5px solid #FCA5A5;
+}
+
+html body .app-shell section.music-library .music-player-error button {
+  background: #FFFFFF;
+}
+
+html .app-shell section.music-library .music-player-error button {
+  color: #B91C1C;
+}
+
+.app-shell section.music-library .music-player-error button {
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.app-shell section.music-library .music-player-error a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1.5px solid #FCA5A5;
+  background: #FFFFFF;
+}
+
+html .app-shell section.music-library .music-player-error a {
+  color: #B91C1C;
+}
+
+.app-shell section.music-library .music-player-error a {
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.app-shell section.music-library .music-link-kind {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.9;
+}
+
+html .app-shell section.music-library .music-link-kind.ok {
+  color: #047857;
+}
+
+html .app-shell section.music-library .music-link-kind.warn {
+  color: #B45309;
+}
+
+.app-shell section.music-library .music-track:has(.music-menu) {
+  z-index: 60;
+}
+
+.app-shell section.music-library .music-menu {
+  left: 0;
+  right: auto;
+  transform: none;
+  width: min(200px,calc(100vw - 72px));
+  max-width: calc(100vw - 72px);
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.app-shell section.music-library .music-menu button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+}
+
+.app-shell section.music-library .taste-media-card {
+  position: relative;
+}
+
+.app-shell section.music-library .taste-media-card-head {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+}
+
+.app-shell section.music-library .taste-media-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+.app-shell section.music-library .taste-media-menu {
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+}
+
+.app-shell section.music-library .taste-media-form h4 {
+  margin: 0;
+}
+
+.app-shell section.music-library .taste-media-cancel {
+  justify-self: start;
+  margin-top: 0;
+}
+
+.app-shell section.music-library .taste-media-card {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+}
+
+.app-shell section.music-library .cinema-ticket .taste-media-title {
+  font-size: 17px;
+}
+
+.app-shell section.music-library .cinema-ticket .taste-shared-note {
+  background: #fffdf6;
+}

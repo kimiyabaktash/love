@@ -1,0 +1,86 @@
+html:root:root:root body .app-shell.app-shell .couple-fun .dispute-editors .kimia-opinion textarea:focus {
+  border-color: #EC4899;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(236,72,153,.28);
+}
+
+html:root:root:root body .app-shell.app-shell .couple-fun .dispute-editors .ramin-opinion textarea:focus {
+  border-color: #0284C7;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(56,189,248,.32);
+}
+
+html:root:root:root body .app-shell.app-shell .couple-fun .dispute-card {
+  background: rgba(255,255,255,.94);
+  border: 1.5px solid #A7E8C8;
+  color: #3A2430;
+}
+
+html:root:root:root body .app-shell.app-shell .couple-fun .dispute-card.solved {
+  background: linear-gradient(145deg,#ECFDF5,#FCE7F3);
+  border-color: #34D399;
+}
+
+html:root:root:root body .app-shell.app-shell .couple-fun .dispute-card-head select {
+  background: #ECFDF5;
+  border: 1.5px solid #6EE7B7;
+  color: #065F46;
+  -webkit-text-fill-color: #065F46;
+}
+
+html:root:root:root body .app-shell.app-shell .couple-fun :is(label>span) {
+  background: transparent;
+  background-image: none;
+}
+
+:root[data-theme="dark"] body .app-shell.app-shell .couple-fun :is( .quiz-hero,.quiz-custom-form,.quiz-independent-question,.quiz-compare-results, .wheel-item-details,.dispute-form,.dispute-card,.fun-section-title) {
+  background: #2E211C;
+  background-image: none;
+  border-color: #8A5A44;
+  color: #FFF7ED;
+  -webkit-text-fill-color: #FFF7ED;
+}
+
+:root[data-theme="dark"] body .app-shell.app-shell .couple-fun :is( .quiz-pack,.quiz-options button,.wheel-items-list>div,.wheel-legend span) {
+  background: #2E211C;
+  background-image: none;
+  border-color: #8A5A44;
+  color: #FFF7ED;
+  -webkit-text-fill-color: #FFF7ED;
+}
+
+:root[data-theme="dark"] body .app-shell.app-shell .couple-fun :is( .quiz-pack :is(strong,small,span),
+.quiz-question-title strong,
+.wheel-items-list span,
+.dispute-card-head strong,
+.fun-section-title :is(h4,p)) {
+  color: #FFF7ED;
+  -webkit-text-fill-color: #FFF7ED;
+}
+
+[data-theme="dark"] .app-shell .couple-fun :is( .quiz-pack :is(strong,small,span),
+.quiz-question-title strong,
+.wheel-items-list span,
+.dispute-card-head strong,
+.fun-section-title :is(h4,p)) {
+  opacity: 1;
+}
+
+:root[data-theme="dark"] body .app-shell.app-shell .couple-fun .dispute-editors .kimia-opinion {
+  background: linear-gradient(150deg,#3B1226,#5C1D3E);
+  border-color: #EC4899;
+  color: #FCE7F3;
+  -webkit-text-fill-color: #FCE7F3;
+}
+
+:root[data-theme="dark"] body .app-shell.app-shell .couple-fun .dispute-editors .ramin-opinion {
+  background: linear-gradient(150deg,#0B2537,#0C4A6E);
+  border-color: #38BDF8;
+  color: #E0F2FE;
+  -webkit-text-fill-color: #E0F2FE;
+}
+
+:root[data-theme="dark"] body .app-shell.app-shell .couple-fun :is( .dispute-editors .kimia-opinion>span,.dispute-editors .ramin-opinion>span) {
+  background: transparent;
+  background-image: none;
+}

@@ -1,0 +1,352 @@
+@layer base {
+  html body .app-shell .section-art-sky {
+    background-image: var(--hdr-header-sky);
+  }
+
+  .app-shell .sky-love {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-bottom: 120px;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow-x: hidden;
+  }
+
+  .app-shell .sky-head {
+    text-align: center;
+    padding: 2px 10px 0;
+  }
+
+  html .app-shell .sky-head h3 {
+    margin: 0;
+  }
+
+  .app-shell .sky-head h3 {
+    font-size: 24px;
+    font-weight: 900;
+    color: #9d174d;
+  }
+
+  html .app-shell .sky-head p {
+    margin: 4px 0 0;
+  }
+
+  html body .app-shell .sky-head p {
+    color: #6d4a63;
+  }
+
+  html .app-shell .sky-head p {
+    line-height: 2;
+    font-size: 13.5px;
+  }
+
+  .app-shell .sky-cities {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  html .app-shell .sky-cities {
+    gap: 14px;
+  }
+
+  @media (min-width: 640px) {
+    .app-shell .sky-cities {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .app-shell .sky-city {
+    border-radius: 24px;
+    padding: 16px 14px;
+    box-sizing: border-box;
+    min-width: 0;
+    box-shadow: 0 10px 26px rgba(157,23,77,.12);
+    border: 1px solid rgba(255,255,255,.8);
+  }
+
+  .app-shell .sky-city.is-kimia {
+    background: linear-gradient(150deg,#ffe4f1 0%,#ffd6e7 45%,#ffe9d6 100%);
+  }
+
+  .app-shell .sky-city.is-ramin {
+    background: linear-gradient(150deg,#dff3ff 0%,#c7e9ff 45%,#e6e2ff 100%);
+  }
+
+  .app-shell .sky-city.is-night {
+    filter: saturate(.92) brightness(.97);
+  }
+
+  html body .app-shell .sky-city header {
+    display: flex;
+  }
+
+  .app-shell .sky-city header {
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  html body .app-shell .sky-city header {
+    gap: 8px;
+  }
+
+  .app-shell .sky-city header {
+    font-weight: 900;
+    font-size: 17px;
+    color: #5b2340;
+  }
+
+  html .app-shell .sky-city.is-ramin header {
+    color: #0c4a6e;
+  }
+
+  html .app-shell .sky-change-city {
+    border: 1px solid rgba(216,169,78,.65);
+    background: rgba(255,255,255,.75);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    color: #7c4a12;
+    cursor: pointer;
+  }
+
+  .app-shell .sky-weather-now {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  html .app-shell .sky-weather-now {
+    gap: 10px;
+  }
+
+  .app-shell .sky-weather-now {
+    margin-top: 10px;
+    background: rgba(255,255,255,.62);
+    border-radius: 18px;
+    padding: 10px;
+  }
+
+  html .app-shell .sky-weather-icon {
+    font-size: 34px;
+  }
+
+  .app-shell .sky-weather-now b {
+    font-size: 30px;
+    color: #831843;
+  }
+
+  .app-shell .sky-city.is-ramin .sky-weather-now b {
+    color: #0c4a6e;
+  }
+
+  .app-shell .sky-weather-now span {
+    font-weight: 800;
+    color: #5b2340;
+    line-height: 1.8;
+  }
+
+  html body .app-shell .sky-weather-now small {
+    display: block;
+  }
+
+  .app-shell .sky-weather-now small {
+    font-weight: 700;
+  }
+
+  html .app-shell .sky-weather-now small {
+    font-size: 11.5px;
+    color: #8a5f7d;
+  }
+
+  .app-shell .sky-stale {
+    text-align: center;
+    font-size: 12.5px;
+    color: #9a3412;
+    background: rgba(255,247,232,.9);
+    border: 1px solid #f0c48a;
+    border-radius: 14px;
+    padding: 8px 10px;
+    line-height: 1.9;
+  }
+
+  .app-shell .sky-hourly {
+    display: flex;
+  }
+
+  html .app-shell .sky-hourly {
+    gap: 6px;
+    overflow-x: auto;
+  }
+
+  .app-shell .sky-hourly {
+    padding: 10px 2px 2px;
+    scrollbar-width: none;
+  }
+
+  .app-shell .sky-daily {
+    display: flex;
+  }
+
+  html .app-shell .sky-daily {
+    gap: 6px;
+    overflow-x: auto;
+  }
+
+  .app-shell .sky-daily {
+    padding: 10px 2px 2px;
+    scrollbar-width: none;
+  }
+
+  .app-shell .sky-hourly::-webkit-scrollbar {
+    display: none;
+  }
+
+  .app-shell .sky-daily::-webkit-scrollbar {
+    display: none;
+  }
+
+  .app-shell .sky-hourly span {
+    flex: 0 0 auto;
+  }
+
+  html body .app-shell .sky-hourly span {
+    display: flex;
+  }
+
+  .app-shell .sky-hourly span {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  html body .app-shell .sky-hourly span {
+    gap: 1px;
+  }
+
+  html .app-shell .sky-hourly span {
+    background: rgba(255,255,255,.55);
+  }
+
+  .app-shell .sky-hourly span {
+    border-radius: 14px;
+    padding: 6px 9px;
+    min-width: 52px;
+  }
+
+  .app-shell .sky-daily span {
+    flex: 0 0 auto;
+  }
+
+  html body .app-shell .sky-daily span {
+    display: flex;
+  }
+
+  .app-shell .sky-daily span {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  html body .app-shell .sky-daily span {
+    gap: 1px;
+  }
+
+  html .app-shell .sky-daily span {
+    background: rgba(255,255,255,.55);
+  }
+
+  .app-shell .sky-daily span {
+    border-radius: 14px;
+    padding: 6px 9px;
+    min-width: 52px;
+  }
+
+  .app-shell .sky-hourly small {
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  html .app-shell .sky-hourly small {
+    color: #7a5570;
+  }
+
+  .app-shell .sky-daily small {
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  html .app-shell .sky-daily small {
+    color: #7a5570;
+  }
+
+  .app-shell .sky-hourly i {
+    font-style: normal;
+    font-size: 17px;
+  }
+
+  .app-shell .sky-daily i {
+    font-style: normal;
+    font-size: 17px;
+  }
+
+  .app-shell .sky-hourly b {
+    font-size: 12.5px;
+    color: #5b2340;
+  }
+
+  .app-shell .sky-daily b {
+    font-size: 12.5px;
+    color: #5b2340;
+  }
+
+  .app-shell .sky-arc {
+    margin-top: 12px;
+    background: linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.25));
+    border-radius: 18px;
+    padding: 10px 10px 6px;
+    text-align: center;
+  }
+
+  .app-shell .sky-arc svg {
+    width: 100%;
+  }
+
+  html .app-shell .sky-arc svg {
+    max-width: 280px;
+    height: auto;
+  }
+
+  .app-shell .sky-arc-labels {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  html .app-shell .sky-arc-labels {
+    gap: 6px;
+  }
+
+  .app-shell .sky-arc-labels {
+    font-size: 12px;
+    font-weight: 800;
+    color: #6d4a63;
+    flex-wrap: wrap;
+  }
+
+  html .app-shell .sky-arc p {
+    margin: 4px 0 6px;
+    font-size: 13px;
+  }
+
+  .app-shell .sky-arc p {
+    font-weight: 800;
+  }
+
+  html .app-shell .sky-arc p {
+    color: #9d174d;
+  }
+
+  .app-shell .sky-city.is-ramin .sky-arc p {
+    color: #0369a1;
+  }
+}

@@ -1,0 +1,357 @@
+.app-shell :is( button.primary-button,.wheel-spin-button,.fun-main-tabs button, .calendar-tabs-top>button,.sticker-vault-btn,.nav-item ) svg {
+  stroke: currentColor;
+  opacity: 1;
+}
+
+html:root:root body .app-shell.app-shell :is( button.primary-button,.wheel-spin-button,.fun-main-tabs button, .calendar-tabs-top>button,.sticker-vault-btn,.nav-item ) svg {
+  flex: 0 0 auto;
+}
+
+html:root:root body .app-shell.app-shell .couple-fun .wheel-spin-button {
+  background: linear-gradient(115deg,#FBCFE8,#FDE68A 35%,#A7F3D0 65%,#BAE6FD);
+  background-image: linear-gradient(115deg,#FBCFE8,#FDE68A 35%,#A7F3D0 65%,#BAE6FD);
+  color: var(--btn-ink);
+  -webkit-text-fill-color: var(--btn-ink);
+  border: 1px solid #F59E0B;
+}
+
+.app-shell .couple-fun .wheel-spin-button {
+  font-size: 15px;
+}
+
+html:root:root body .app-shell.app-shell .couple-fun .wheel-spin-button {
+  font-weight: 900;
+}
+
+.app-shell .couple-fun .wheel-spin-button {
+  min-height: 52px;
+}
+
+html:root:root body .app-shell.app-shell .couple-fun .wheel-spin-button {
+  box-shadow: 0 10px 24px rgba(245,158,11,.30);
+}
+
+html:root:root body .app-shell.app-shell .couple-fun .wheel-spin-button:disabled {
+  background: linear-gradient(115deg,#FCE7F3,#FEF3C7 50%,#ECFDF5);
+  background-image: linear-gradient(115deg,#FCE7F3,#FEF3C7 50%,#ECFDF5);
+  color: #7C4A12;
+  -webkit-text-fill-color: #7C4A12;
+  box-shadow: none;
+}
+
+html:root:root body .app-shell.app-shell .couple-fun .wheel-category-tabs button.active {
+  background: linear-gradient(115deg,#FDE68A,#FDBA74 55%,#F9A8D4);
+  background-image: linear-gradient(115deg,#FDE68A,#FDBA74 55%,#F9A8D4);
+  color: #431407;
+  -webkit-text-fill-color: #431407;
+  border: 1.5px solid #F59E0B;
+}
+
+.app-shell .couple-fun .wheel-category-tabs button.active {
+  font-weight: 900;
+  opacity: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+html:root:root body .app-shell.app-shell .couple-fun .wheel-category-tabs button.active {
+  box-shadow: 0 6px 16px rgba(245,158,11,.30);
+}
+
+html:root:root body .app-shell.app-shell .couple-fun .fun-main-tabs .quiz-tab.active {
+  background: linear-gradient(115deg,#F9A8D4,#FBCFE8 60%,#DDD6FE);
+  background-image: linear-gradient(115deg,#F9A8D4,#FBCFE8 60%,#DDD6FE);
+  color: var(--btn-ink);
+  -webkit-text-fill-color: var(--btn-ink);
+  border-color: #D66AA5;
+}
+
+html:root:root body .app-shell.app-shell .couple-fun .fun-main-tabs .wheel-tab.active {
+  background: linear-gradient(115deg,#FDE68A,#FDBA74 60%,#F9A8D4);
+  background-image: linear-gradient(115deg,#FDE68A,#FDBA74 60%,#F9A8D4);
+  color: var(--btn-ink);
+  -webkit-text-fill-color: var(--btn-ink);
+  border-color: #E59A4B;
+}
+
+html:root:root body .app-shell.app-shell .couple-fun .fun-main-tabs .dispute-tab.active {
+  background: linear-gradient(115deg,#6EE7B7,#A7F3D0 45%,#7DD3FC);
+  background-image: linear-gradient(115deg,#6EE7B7,#A7F3D0 45%,#7DD3FC);
+  color: #12312E;
+  -webkit-text-fill-color: #12312E;
+  border-color: #3DBE9B;
+}
+
+html:root:root body .app-shell.app-shell .couple-fun .quiz-role-picker button.kimia-active {
+  background: linear-gradient(115deg,#F9A8D4,#FBCFE8);
+  background-image: linear-gradient(115deg,#F9A8D4,#FBCFE8);
+  color: #831843;
+}
+
+html .app-shell .couple-fun .quiz-role-picker button.kimia-active {
+  -webkit-text-fill-color: #831843;
+}
+
+html:root:root body .app-shell.app-shell .couple-fun .quiz-role-picker button.kimia-active {
+  border: 1.5px solid #EC4899;
+}
+
+.app-shell .couple-fun .quiz-role-picker button.kimia-active {
+  font-weight: 900;
+  opacity: 1;
+}
+
+html:root:root body .app-shell.app-shell .couple-fun .quiz-role-picker button.kimia-active {
+  box-shadow: 0 5px 14px rgba(236,72,153,.30);
+}
+
+html:root:root body .app-shell.app-shell .couple-fun .quiz-role-picker button.ramin-active {
+  background: linear-gradient(115deg,#7DD3FC,#BAE6FD);
+  background-image: linear-gradient(115deg,#7DD3FC,#BAE6FD);
+  color: #075985;
+  -webkit-text-fill-color: #075985;
+  border: 1.5px solid #38BDF8;
+}
+
+.app-shell .couple-fun .quiz-role-picker button.ramin-active {
+  font-weight: 900;
+  opacity: 1;
+}
+
+html:root:root body .app-shell.app-shell .couple-fun .quiz-role-picker button.ramin-active {
+  box-shadow: 0 5px 14px rgba(56,189,248,.30);
+}
+
+html:root:root body .app-shell.app-shell .couple-fun :is(.quiz-save-answer,.quiz-compare-button) {
+  background: linear-gradient(115deg,#F9A8D4,#DDD6FE 55%,#BAE6FD);
+  background-image: linear-gradient(115deg,#F9A8D4,#DDD6FE 55%,#BAE6FD);
+  color: var(--btn-ink);
+  -webkit-text-fill-color: var(--btn-ink);
+  border: 1px solid #D8A7C3;
+  font-weight: 900;
+}
+
+html body .app-shell .couple-fun :is(.quiz-save-answer,.quiz-compare-button) {
+  opacity: 1;
+}
+
+html:root:root body .app-shell.app-shell .couple-fun :is(.quiz-save-answer,.quiz-compare-button) {
+  display: inline-flex;
+}
+
+.app-shell .couple-fun :is(.quiz-save-answer,.quiz-compare-button) {
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  text-align: center;
+}
+
+html:root:root body .app-shell.app-shell .couple-fun :is(.quiz-save-answer,.quiz-compare-button) {
+  box-shadow: 0 7px 18px rgba(217,70,160,.22);
+}
+
+html:root:root body .app-shell.app-shell .couple-fun .quiz-save-answer:disabled {
+  background: linear-gradient(115deg,#FCE7F3,#EFF6FF);
+  background-image: linear-gradient(115deg,#FCE7F3,#EFF6FF);
+  color: #7C2D4E;
+  -webkit-text-fill-color: #7C2D4E;
+  box-shadow: none;
+}
+
+.app-shell .couple-fun .quiz-save-answer:disabled {
+  opacity: 1;
+}
+
+html:root:root body .app-shell.app-shell .couple-fun .dispute-form .primary-button {
+  background: linear-gradient(115deg,#A7F3D0,#FDE68A 60%,#FED7AA);
+  background-image: linear-gradient(115deg,#A7F3D0,#FDE68A 60%,#FED7AA);
+  color: #12312E;
+  -webkit-text-fill-color: #12312E;
+  border: 1px solid #34D399;
+  font-weight: 900;
+}
+
+.app-shell .couple-fun .dispute-form .primary-button {
+  opacity: 1;
+}
+
+html:root:root body .app-shell.app-shell .couple-fun .dispute-form .primary-button {
+  box-shadow: 0 8px 20px rgba(52,211,153,.28);
+}
+
+html:root:root body .app-shell.app-shell .couple-fun .dispute-section button:is(.active,[aria-selected="true"],[aria-pressed="true"],.selected) {
+  background: linear-gradient(115deg,#A7F3D0,#FDE68A 60%,#FED7AA);
+  background-image: linear-gradient(115deg,#A7F3D0,#FDE68A 60%,#FED7AA);
+  color: #12312E;
+  -webkit-text-fill-color: #12312E;
+  border: 1px solid #34D399;
+  font-weight: 900;
+}
+
+.app-shell .couple-fun .dispute-section button:is(.active,[aria-selected="true"],[aria-pressed="true"],.selected) {
+  opacity: 1;
+}
+
+html:root:root body .app-shell.app-shell .couple-fun .dispute-section button:is(.active,[aria-selected="true"],[aria-pressed="true"],.selected) {
+  box-shadow: 0 8px 20px rgba(52,211,153,.28);
+}
+
+html:root:root body .app-shell.app-shell .couple-fun .dispute-form .primary-button:disabled {
+  background: linear-gradient(115deg,#ECFDF5,#FFF7ED);
+  background-image: linear-gradient(115deg,#ECFDF5,#FFF7ED);
+  color: #166534;
+  -webkit-text-fill-color: #166534;
+  border-color: #A7F3D0;
+  box-shadow: none;
+}
+
+.app-shell .couple-fun .dispute-form .primary-button:disabled {
+  opacity: 1;
+}
+
+html:root:root body .app-shell.app-shell :is( .sticker-send-gift,
+.sticker-action-send,
+.sticker-vault-btn:not(.soft), .sticker-category-tab.active,.love-subtab.active ) {
+  background: linear-gradient(115deg,#F9A8D4,#FDBA74);
+  background-image: linear-gradient(115deg,#F9A8D4,#FDBA74);
+  color: #831843;
+  -webkit-text-fill-color: #831843;
+  border: 1px solid #F472B6;
+  font-weight: 900;
+  opacity: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  text-align: center;
+  line-height: 1.6;
+  box-shadow: 0 8px 20px rgba(244,114,182,.30);
+}
+
+html:root:root body .app-shell.app-shell :is(.sticker-send-gift,.sticker-action-send) {
+  display: flex;
+  width: 100%;
+}
+
+html:root:root body .app-shell.app-shell :is(.sticker-action-send,.sticker-vault-btn):disabled {
+  background: linear-gradient(115deg,#FCE7F3,#FFF1E6);
+  background-image: linear-gradient(115deg,#FCE7F3,#FFF1E6);
+  color: #7C2D4E;
+  -webkit-text-fill-color: #7C2D4E;
+  border-color: #F3C6D8;
+  box-shadow: none;
+  opacity: 1;
+}
+
+html:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-events :is(.calendar-tabs-top>button.active,.calendar-mode-switch>button.active,.calendar-tab-panel .primary-button) {
+  background: linear-gradient(115deg,#DDD6FE,#FBCFE8);
+  background-image: linear-gradient(115deg,#DDD6FE,#FBCFE8);
+  color: #581C87;
+  -webkit-text-fill-color: #581C87;
+  border: 1px solid #C4B5FD;
+}
+
+html .app-shell section.calendar-card.calendar-palette-events :is(.calendar-tabs-top>button.active,.calendar-mode-switch>button.active,.calendar-tab-panel .primary-button) {
+  font-weight: 900;
+}
+
+html:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-events :is(.calendar-tabs-top>button.active,.calendar-mode-switch>button.active,.calendar-tab-panel .primary-button) {
+  opacity: 1;
+}
+
+html:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-period :is(.calendar-tabs-top>button.active,.calendar-mode-switch>button.active,.calendar-tab-panel .primary-button) {
+  background: linear-gradient(115deg,#FBCFE8,#FDA4AF);
+  background-image: linear-gradient(115deg,#FBCFE8,#FDA4AF);
+  color: #881337;
+  -webkit-text-fill-color: #881337;
+  border: 1px solid #F472B6;
+}
+
+html .app-shell section.calendar-card.calendar-palette-period :is(.calendar-tabs-top>button.active,.calendar-mode-switch>button.active,.calendar-tab-panel .primary-button) {
+  font-weight: 900;
+}
+
+html:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-period :is(.calendar-tabs-top>button.active,.calendar-mode-switch>button.active,.calendar-tab-panel .primary-button) {
+  opacity: 1;
+}
+
+html:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-work :is(.calendar-tabs-top>button.active,.calendar-mode-switch>button.active,.calendar-tab-panel .primary-button) {
+  background: linear-gradient(115deg,#FED7AA,#FDBA74);
+  background-image: linear-gradient(115deg,#FED7AA,#FDBA74);
+  color: #7C2D12;
+  -webkit-text-fill-color: #7C2D12;
+  border: 1px solid #FB923C;
+}
+
+html .app-shell section.calendar-card.calendar-palette-work :is(.calendar-tabs-top>button.active,.calendar-mode-switch>button.active,.calendar-tab-panel .primary-button) {
+  font-weight: 900;
+}
+
+html:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-work :is(.calendar-tabs-top>button.active,.calendar-mode-switch>button.active,.calendar-tab-panel .primary-button) {
+  opacity: 1;
+}
+
+html:root:root body .app-shell.app-shell section.calendar-card .calendar-tab-panel .primary-button:disabled {
+  background: linear-gradient(115deg,#FFF7ED,#FCE7F3);
+  background-image: linear-gradient(115deg,#FFF7ED,#FCE7F3);
+  color: #7C2D4E;
+  -webkit-text-fill-color: #7C2D4E;
+  border-color: #F3C6D8;
+  box-shadow: none;
+}
+
+.app-shell section.calendar-card .calendar-tab-panel .primary-button:disabled {
+  opacity: 1;
+}
+
+html:root:root body .app-shell.app-shell .mood-main-tabs button.mood-tab-kimia.active {
+  background: linear-gradient(115deg,#F9A8D4,#F472B6);
+  background-image: linear-gradient(115deg,#F9A8D4,#F472B6);
+  color: #831843;
+  -webkit-text-fill-color: #831843;
+  border: 1px solid #EC4899;
+}
+
+html:root:root body .app-shell.app-shell .mood-main-tabs button.mood-tab-ramin.active {
+  background: linear-gradient(115deg,#BAE6FD,#7DD3FC 60%,#A7F3D0);
+  background-image: linear-gradient(115deg,#BAE6FD,#7DD3FC 60%,#A7F3D0);
+  color: #075985;
+  -webkit-text-fill-color: #075985;
+  border: 1px solid #38BDF8;
+}
+
+html:root:root body .app-shell.app-shell .mood-main-tabs button.mood-tab-relationship.active {
+  background: linear-gradient(115deg,#FBCFE8,#DDD6FE 55%,#BAE6FD);
+  background-image: linear-gradient(115deg,#FBCFE8,#DDD6FE 55%,#BAE6FD);
+  color: #581C87;
+  -webkit-text-fill-color: #581C87;
+  border: 1px solid #C4B5FD;
+}
+
+html:root:root body .app-shell.app-shell :is( .letters-tabs button.active,.letters-author-tabs button.active, .letter-compose-launch,.envelope-open-hint ) {
+  background: linear-gradient(115deg,#FBCFE8,#DDD6FE 55%,#BAE6FD);
+  background-image: linear-gradient(115deg,#FBCFE8,#DDD6FE 55%,#BAE6FD);
+  color: var(--btn-ink);
+  -webkit-text-fill-color: var(--btn-ink);
+  border: 1px solid #D8A7C3;
+  font-weight: 900;
+  opacity: 1;
+}
+
+html:root:root body .app-shell.app-shell .taste-tabs button.active {
+  background: linear-gradient(115deg,#A7F3D0,#BAE6FD 55%,#FBCFE8);
+  background-image: linear-gradient(115deg,#A7F3D0,#BAE6FD 55%,#FBCFE8);
+  color: #12312E;
+  -webkit-text-fill-color: #12312E;
+  border: 1px solid #6EE7B7;
+}
+
+html body .app-shell .taste-tabs button.active {
+  font-weight: 900;
+}
+
+html .app-shell .taste-tabs button.active {
+  opacity: 1;
+}

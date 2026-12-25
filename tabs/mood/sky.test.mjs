@@ -161,15 +161,15 @@ test('editable mood options: add rename delete and selection sync', () => {
 const bootCss = [...read('core/build/page.html').matchAll(/<link[^>]+(?:href|data-href)="\.\/([^"]+\.css)"/g)].map(m => m[1])
 const splitTop = (s, sep) => { const out = []; let d = 0, cur = ''; for (const ch of s) { if (ch === '(' || ch === '[') d++; if (ch === ')' || ch === ']') d--; if (ch === sep && d === 0) { out.push(cur); cur = '' } else cur += ch } if (cur) out.push(cur); return out }
 function parseRules(css) {
-  css = css.replace(/\/\*[\s\S]*?\*\//g, '')
-  const rules = []; let i = 0
+  css = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*([{}])\s*/g, '$1')
+  const rules = []; let i = 0, layered = 0
   const walk = () => {
     while (i < css.length) {
       const open = css.indexOf('{', i); if (open < 0) return
       const prelude = css.slice(i, open).trim(); i = open + 1
-      if (prelude.startsWith('@')) { if (/keyframes/.test(prelude)) { let d = 1; while (i < css.length && d) { if (css[i] === '{') d++; if (css[i] === '}') d--; i++ } } else { walk(); if (css[i] === '}') i++ } continue }
+      if (prelude.startsWith('@')) { if (/keyframes/.test(prelude)) { let d = 1; while (i < css.length && d) { if (css[i] === '{') d++; if (css[i] === '}') d--; i++ } } else { const inLayer = prelude.startsWith('@layer'); layered += inLayer; walk(); layered -= inLayer; if (css[i] === '}') i++ } continue }
       const close = css.indexOf('}', i); if (close < 0) return
-      rules.push({ selectors: splitTop(prelude, ',').map(x => x.trim()).filter(Boolean), body: css.slice(i, close) }); i = close + 1
+      rules.push({ selectors: splitTop(prelude, ',').map(x => x.trim()).filter(Boolean), body: css.slice(i, close), layered: layered > 0 }); i = close + 1
       if (css[i] === '}') { i++; return }
     }
   }
@@ -236,16 +236,17 @@ function winner(node, ancestors, props) {
     if (!matchComplex(sel, node, ancestors)) continue
     for (const decl of rule.body.split(';')) {
       const m = decl.match(/^\s*([\w-]+)\s*:\s*([\s\S]+)$/); if (!m || !props.includes(m[1])) continue
-      const important = /!important\s*$/.test(m[2].trim())
-      const cand = { value: m[2].replace(/!important\s*$/, '').trim(), important, spec: specificity(sel), order: rule.order, file: rule.file, sel }
+      // Unlayered rules beat everything in @layer base, as !important once did.
+      const important = !rule.layered
+      const cand = { value: m[2].trim(), important, spec: specificity(sel), order: rule.order, file: rule.file, sel }
       if (!best || (cand.important !== best.important ? cand.important
-        : cand.spec.join() !== best.spec.join() ? cand.spec > best.spec : cand.order > best.order)) best = cand
+        : cand.spec.join() !== best.spec.join() ? (cand.spec[0] - best.spec[0] || cand.spec[1] - best.spec[1] || cand.spec[2] - best.spec[2]) > 0 : cand.order > best.order)) best = cand
     }
   }
   return best
 }
 test('mood train wins the CSS cascade with light cards and dark text', () => {
-  for (const theme of ['theme-shared', 'theme-ramin']) {
+  for (const theme of ['theme-shared']) { // the app always sets theme-shared
     const html = el('html', [theme], { 'data-section-theme': 'mood' })
     const shell = el('div', ['app-shell'])
     const section = el('section', ['content-card', 'mood-dashboard', 'mood-unified', 'mood-train'])

@@ -125,28 +125,9 @@ const DEFAULT_ALBUM_COVER = exports.DEFAULT_ALBUM_COVER = 'scene-aurora';
 // carries an old cover design moves to the first new set automatically.
 const albumCoverOf = value => ALBUM_COVERS.some(c => c.id === value) ? value : DEFAULT_ALBUM_COVER;
 exports.albumCoverOf = albumCoverOf;
-// Covers ship as base64 text like the weather scenes (binary files
-// cannot ride the snapshot publish path); decode each into its CSS
-// variable, keeping the gradient fallback until it arrives. Three-part
-// sets load their front, frame and back panels separately.
-const loadingCovers = new Set();
-function loadCoverArt(key) {
-  if (loadingCovers.has(key)) return;
-  loadingCovers.add(key);
-  (async () => {
-    try {
-      const res = await fetch(`./core/public/assets/cover-${key}.webp.b64.txt`, { cache: 'force-cache' });
-      if (!res.ok) throw Error('Cover art unavailable');
-      const bin = atob((await res.text()).trim());
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      const url = URL.createObjectURL(new Blob([bytes], { type: 'image/webp' }));
-      document.documentElement.style.setProperty(`--cover-${key}`, `url(${url})`);
-    } catch {
-      loadingCovers.delete(key);
-    }
-  })();
-}
+// Every panel is its own artwork file and CSS variable; the gradient fallback
+// stays until it arrives.
+const loadCoverArt = key => get("lib/art").loadArt(`--cover-${key}`, `cover-${key}`);
 // Gallery tiles show the cover: for three-part sets that is the
 // full-scene back panel since 1.1.0.129 (Kimiya swapped cover and
 // ending); frame/front load when the set is actually chosen, so

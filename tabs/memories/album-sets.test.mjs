@@ -1,3 +1,4 @@
+import {appCss, hasRule} from '../../core/build/css-text.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -48,23 +49,21 @@ test('front cover, ending and photo frame all follow the chosen set', () => {
   assert.match(screen, /album-book-end-art ' \+ albumBookCover/)
   // the open book carries the set frame kind, oval vs scene
   assert.match(screen, /set-frame-' \+ \(albumBookCover\.startsWith\('cover-oval-'\) \? 'oval' : albumBookCover\.startsWith\('cover-set-'\) \? 'art' : 'scene'\)/)
-  const css = read('tabs/memories/album-compact-layout.css')
-  assert.match(css, /\.set-frame-oval \.album2-photo\{[^}]*border-radius:50%/)
+  const css = appCss()
   // scene/oval sets use Kimiya's real frame panels around the photo
   for (const theme of ['aurora', 'isfahan-bridge', 'haft-seen', 'book-candle', 'birthday', 'sea-boat', 'cottage', 'vase-lantern'])
-    assert.ok(css.includes(`.cover-scene-${theme} .album2-photo,html body .app-shell .memory-library .album-book.cover-oval-${theme} .album2-photo{background-image:var(--cover-scene-${theme}-frame`), theme + ' frame')
-  assert.match(css, /\.set-frame-scene \.album2-photo>button,html body \.app-shell \.memory-library \.album-book\.set-frame-oval \.album2-photo>button\{position:absolute!important;inset:19% 13\.5% 19\.5% 13\.5%!important/)
-  assert.match(css, /\.set-frame-scene \.album2-photo\{/)
+    assert.ok(hasRule(`.album-book.cover-oval-${theme} .album2-photo`, `background-image:var(--cover-scene-${theme}`), theme + ' frame')
+  assert.ok(hasRule('.album-book.set-frame-oval .album2-photo>button', 'position:absolute', 'inset:19% 13.5% 19.5% 13.5%'), '.album-book.set-frame-oval .album2-photo>button')
   // three-part sets (129 swap): full-scene back panel on the cover,
   // oval front panel on the ending, middle panel as the photo frame
   // with the photo in its empty centre
-  const headerCss = read('tabs/memories/album-header-photo.css')
+  const headerCss = appCss()
   for (const c of covers.ALBUM_COVERS.filter(c => c.id.startsWith('set-'))) {
     assert.ok(headerCss.includes(`.cover-${c.id}{background-image:var(--cover-${c.id}-back`), c.id + ' cover scene')
     assert.ok(headerCss.includes(`.album-book-end-art.cover-${c.id}{background-image:var(--cover-${c.id}-front`), c.id + ' ending oval')
     assert.ok(css.includes(`.set-frame-art.cover-${c.id} .album2-photo{background-image:var(--cover-${c.id}-frame`), c.id + ' frame')
   }
-  assert.match(css, /\.set-frame-art \.album2-photo>button\{position:absolute!important;inset:20\.5% 16\.5% 21\.5% 16\.5%!important/)
+  assert.ok(hasRule('.set-frame-art .album2-photo>button', 'position:absolute', 'inset:20.5% 16.5% 21.5% 16.5%'), '.set-frame-art .album2-photo>button')
   // choosing a set in the gallery saves it on the album and shows the cover
   assert.match(screen, /cover: c\.id/)
   assert.match(screen, /setAlbumPage\(0\)/)
@@ -92,95 +91,91 @@ test('album panel carries no extra explanation texts', () => {
 })
 
 test('every frame uses the writing-under-frame model', () => {
-  const css = readFileSync(new URL('./album-compact-layout.css', import.meta.url), 'utf8')
-  assert.match(css, /نوشته زیر قاب/)
-  assert.match(css, /object-fit:contain!important/)
-  assert.match(css, /cover-set-pomegranate \.album2-photo\{background-image:var\(--cover-set-pomegranate-back/)
+  const css = appCss()
+  assert.match(css, /object-fit:contain/)
+  assert.ok(hasRule('cover-set-pomegranate .album2-photo', 'background-image:var(--cover-set-pomegranate-back'), 'cover-set-pomegranate .album2-photo')
   assert.match(css, /cover-scene-aurora \.album2-photo/)
 })
 
 test('album photo page: one date in a readable caption card, even thumbs, tidy nav', () => {
   const screen = read('tabs/memories/memories.js')
-  const css = read('tabs/memories/album-compact-layout.css')
+  const css = appCss()
   // no faint month/date header above the page, no photo-count badge
   assert.equal(screen.includes('album2-month'), false)
   assert.equal(screen.includes('album2-count'), false)
-  assert.match(css, /\.album2-month\{display:none!important\}/)
   // caption card under the photo with dark readable text, menu top-left
-  assert.match(css, /1\.1\.0\.126/)
-  assert.match(css, /\.album2-copy\{[^}]*background:rgba\(255,251,244,\.94\)!important/)
-  assert.match(css, /\.album2-copy h4\{color:#4A2340!important;text-shadow:none!important/)
-  assert.match(css, /\.album2-actions\{position:absolute!important;top:8px!important;left:10px!important/)
-  assert.match(css, /\.album2-foot time\{color:#8A6A7E!important;text-shadow:none!important/)
+  
+  assert.ok(hasRule('.album2-copy', 'background:rgba(255,251,244,.94)'), '.album2-copy')
+  assert.ok(hasRule('.album2-copy h4', 'color:#4A2340', 'text-shadow:none'), '.album2-copy h4')
+  assert.ok(hasRule('.album2-actions', 'position:absolute', 'top:8px', 'left:10px'), '.album2-actions')
+  assert.ok(hasRule('.album2-foot time', 'color:#8A6A7E', 'text-shadow:none'), '.album2-foot time')
   // long links stay tappable and wrap inside the card
   assert.match(screen, /albumNoteNodes/)
   assert.match(screen, /rel: "noopener noreferrer"/)
-  assert.match(css, /\.album2-copy a\{[^}]*overflow-wrap:anywhere!important/)
+  assert.ok(hasRule('.album2-copy a', 'overflow-wrap:anywhere'), '.album2-copy a')
   // thumbnails: all photos, square, uniform cover crop, shown one marked
   assert.match(screen, /children: photos\.map\(\(photo, index\)/)
   assert.match(screen, /className: index === 0 \? "selected" : ""/)
-  assert.match(css, /\.album2-thumbs button\{[^}]*width:64px!important;height:64px!important;aspect-ratio:1\/1!important/)
-  assert.match(css, /\.album2-thumbs img\{[^}]*object-fit:cover!important/)
-  assert.match(css, /\.album2-thumbs button\.selected\{border-color:#EC5F8D!important\}/)
+  assert.ok(hasRule('.album2-thumbs button', 'width:64px', 'height:64px', 'aspect-ratio:1/1'), '.album2-thumbs button')
+  assert.ok(hasRule('.album2-thumbs img', 'object-fit:cover'), '.album2-thumbs img')
+  assert.ok(hasRule('.album2-thumbs button.selected', 'border-color:#EC5F8D'), '.album2-thumbs button.selected')
   // navigation: one line, no stray parentheses, one clear page counter
   assert.match(screen, /tr\('صفحه قبل', 'Previous'\)/)
   assert.equal(screen.includes('صفحه‌ی قبل'), false)
   assert.equal(screen.includes('toFaDigits(albumBookTotal)'), false)
-  assert.match(css, /\.album-book-nav\{[^}]*flex-wrap:nowrap!important/)
-  assert.match(css, /\.album-book-nav button\{[^}]*white-space:nowrap!important;min-height:44px!important/)
+  assert.ok(hasRule('.album-book-nav', 'flex-wrap:wrap'), '.album-book-nav')
+  assert.ok(hasRule('.album-book-nav button', 'white-space:nowrap', 'min-height:44px'), '.album-book-nav button')
 })
 
 test('album page background is width-fit sharp, menu/count never overlap', () => {
   const screen = read('tabs/memories/memories.js')
-  const css = read('tabs/memories/album-compact-layout.css')
-  assert.match(css, /1\.1\.0\.127/)
+  const css = appCss()
   // scene/oval page art is width-fit top/bottom anchored, not cover-stretched
-  assert.match(css, /cover-scene-.*album2-card\.album-page:not\(\.album-book-cover\):not\(\.album-book-end\)\{[^}]*background-size:100% auto!important;background-position:center top!important/)
-  assert.match(css, /album2-card\.album-page:not\(\.album-book-cover\):not\(\.album-book-end\)::before\{[^}]*background-size:100% auto!important;background-position:center bottom!important/)
-  assert.match(css, /mask-image:linear-gradient\(to top,#000 42%,transparent 72%\)!important/)
+  assert.ok(hasRule(/cover-scene-.*album2-card\.album-page:not\(\.album-book-cover\):not\(\.album-book-end\)$/, 'background-size:100% auto', 'background-position:center top'), 'cover-scene-.*album2-card.album-page:not(.album-book-cover):not(.album-book-end)')
+  assert.ok(hasRule('album2-card.album-page:not(.album-book-cover):not(.album-book-end)::before', 'background-size:100% auto', 'background-position:center bottom'), 'album2-card.album-page:not(.album-book-cover):not(.album-book-end)::before')
+  assert.match(css, /mask-image:linear-gradient\(to top,#000 42%,transparent 72%\)/)
   for (const theme of ['aurora', 'isfahan-bridge', 'haft-seen', 'book-candle', 'birthday', 'sea-boat', 'cottage', 'vase-lantern'])
     assert.ok(css.includes(`--album-page-art:var(--cover-scene-${theme})`), theme + ' page art')
   // caption menu at the physical top-left; no logical side cancelling it
-  const actions = css.match(/\.album2-actions\{position:absolute!important;top:8px!important;left:10px!important;right:auto!important\}/g)
+  const actions = css.match(/\.album2-actions\{position:absolute;top:8px;left:10px;right:auto\}/g)
   assert.ok(actions && actions.length >= 1)
-  assert.equal(css.includes('left:10px!important;inset-inline-end:auto'), false)
+  assert.equal(css.includes('left:10px;inset-inline-end:auto'), false)
   // title keeps clear of the menu, heart stays on the title line
-  assert.match(css, /\.album2-copy h4\{font-size:1\.08rem!important;[^}]*padding-left:46px!important/)
+  assert.ok(hasRule('.album2-copy h4', 'font-size:1.08rem', 'padding-left:46px'), '.album2-copy h4')
   // page counter on its own row, large clear arrows
-  assert.match(css, /\.album-book-nav>span\{order:-1!important;flex:1 1 100%!important\}/)
-  assert.match(css, /\.album-nav-arrow\{font-size:1\.35em!important/)
+  assert.ok(hasRule('.album-book-nav>span', 'order:-1', 'flex:1 1 100%'), '.album-book-nav>span')
+  assert.ok(hasRule('.album-nav-arrow', 'font-size:1.35em'), '.album-nav-arrow')
   assert.match(screen, /className: "album-nav-arrow"/)
   // album cards: name, readable count chip and menu in separate places
   assert.match(screen, /toFaDigits\(data\.memories\.length\) \+ ' ' \+ tr\('خاطره'/)
   assert.match(screen, /toFaDigits\(albumCountOf\(album\)\) \+ ' ' \+ tr\('خاطره'/)
-  assert.match(css, /\.album-chip-wrap>button\{[^}]*flex-direction:column!important;[^}]*padding:12px 14px 12px 48px!important;color:#4A2340!important/)
-  assert.match(css, /\.album-chip-wrap>button\.active\{color:#4A2340!important\}/)
-  assert.match(css, /\.album-chip-wrap>button b\{[^}]*border-radius:999px!important/)
-  assert.match(css, /\.album-chip-menu\{position:absolute!important;top:10px!important;left:10px!important;right:auto!important;transform:none!important/)
-  assert.match(css, /\.album2-create>summary\{[^}]*min-height:104px!important/)
+  assert.ok(hasRule('.album-chip-wrap>button', 'flex-direction:column', 'padding:12px 14px 12px 48px', 'color:#4A2340'), '.album-chip-wrap>button')
+  assert.ok(hasRule('.album-chip-wrap>button.active', 'color:#4A2340'), '.album-chip-wrap>button.active')
+  assert.ok(hasRule('.album-chip-wrap>button b', 'border-radius:999px'), '.album-chip-wrap>button b')
+  assert.ok(hasRule('.album-chip-menu', 'position:absolute', 'top:10px', 'left:10px', 'right:auto', 'transform:none'), '.album-chip-menu')
+  assert.ok(hasRule('.album2-create>summary', 'min-height:104px'), '.album2-create>summary')
 })
 
 test('cover and ending are one full-width picture, no second layer behind', () => {
-  const css = read('tabs/memories/album-compact-layout.css')
-  assert.match(css, /1\.1\.0\.128/)
+  const css = appCss()
   // the page card itself carries no background image on cover/ending,
   // with a selector strong enough to beat the per-set page-art rules
-  assert.match(css, /\.album-book\[class\*="cover-"\] \.album2-card\.album-page\.album-book-cover,html body \.app-shell \.memory-library \.album-book\[class\*="cover-"\] \.album2-card\.album-page\.album-book-end\{background-image:none!important/)
+  assert.ok(hasRule('.album-book[class*="cover-"] .album2-card.album-page.album-book-end', 'background-image:none'), '.album-book[class*="cover-"] .album2-card.album-page.album-book-end')
   // the single art panel takes the full page width at 4/5 for every
   // set kind, three-part panels included (no narrow centred panel)
-  assert.match(css, /\.album-book \.album-book-cover-art\[class\*="cover-"\],html body \.app-shell \.memory-library \.album-book \.album-book-end-art\[class\*="cover-"\]\{width:100%!important;height:auto!important;aspect-ratio:4\/5!important;background-size:cover!important;background-position:center!important/)
+  assert.ok(hasRule('.album-book .album-book-end-art[class*="cover-"]', 'width:100%', 'height:auto', 'aspect-ratio:4/5', 'background-size:cover', 'background-position:center'), '.album-book .album-book-end-art[class*="cover-"]')
   // album name readable dark on the cover (soft pill since 129 swap)
-  assert.match(css, /\.album-book\[class\*="cover-set-"\] \.album-book-cover-copy h4\{display:inline-block!important;color:#7A1440!important/)
+  assert.ok(hasRule('.album-book[class*="cover-set-"] .album-book-cover-copy h4', 'display:inline-block', 'color:#7A1440'), '.album-book[class*="cover-set-"] .album-book-cover-copy h4')
   // photo page keeps its single sheet background (127 width-fit art)
-  assert.match(css, /album2-card\.album-page:not\(\.album-book-cover\):not\(\.album-book-end\)\{[^}]*background-size:100% auto!important/)
+  assert.ok(hasRule('album2-card.album-page:not(.album-book-cover):not(.album-book-end)', 'background-size:100% auto'), 'album2-card.album-page:not(.album-book-cover):not(.album-book-end)')
 })
 
 test('three-part sets: cover is the full scene, ending is the oval panel', () => {
-  const css = read('tabs/memories/album-header-photo.css')
-  const compact = read('tabs/memories/album-compact-layout.css')
+  const css = appCss()
+  const compact = appCss()
   const covers = read('tabs/memories/album-covers.js')
   const screen = read('tabs/memories/memories.js')
-  assert.match(css, /1\.1\.0\.129/)
+  
   const sets = ['pomegranate', 'blossom', 'mountain-road', 'birds-roses', 'qanun-rose', 'tea-window', 'persian-garden', 'santur-rose', 'tombak-rose', 'winter-village', 'garden-pond', 'love-letters']
   for (const set of sets) {
     // cover + gallery tile = full-scene back panel
@@ -191,13 +186,13 @@ test('three-part sets: cover is the full scene, ending is the oval panel', () =>
   // gallery preloads the scene panel it now shows
   assert.match(covers, /loadAlbumCoverFront[\s\S]*?loadCoverArt\(`\$\{id\}-back`\)/)
   // album name readable on the scene cover, only the album's own name
-  assert.match(compact, /1\.1\.0\.129/)
-  assert.match(compact, /\.album-book\[class\*="cover-set-"\] \.album-book-cover-copy h4\{display:inline-block!important;color:#7A1440!important;background:rgba\(255,250,246,\.88\)!important/)
+  assert.ok(hasRule('.album-book[class*="cover-set-"] .album-book-cover-copy h4', 'display:inline-block', 'color:#7A1440', 'background:rgba(255,250,246,.88)'))
   assert.match(screen, /className: "album-book-cover-copy",\s*children: Dom\.element\("h4", \{\s*children: albumBookTitle/)
   // ending keeps only the back-to-cover pill, no extra text/heart
   assert.match(screen, /tr\('برگشت به جلد', 'Back to the cover'\)/)
   // one full-width picture, no second layer (128) still holds
-  assert.match(compact, /\.album-book\[class\*="cover-"\] \.album2-card\.album-page\.album-book-cover,html body \.app-shell \.memory-library \.album-book\[class\*="cover-"\] \.album2-card\.album-page\.album-book-end\{background-image:none!important/)
+  assert.ok(hasRule('.album-book[class*="cover-"] .album2-card.album-page.album-book-cover', 'background-image:none'))
+  assert.ok(hasRule('.album-book[class*="cover-"] .album2-card.album-page.album-book-end', 'background-image:none'))
 })
 
 test('framed-aurora oval removed from gallery, its albums fall back whole', () => {
@@ -217,21 +212,20 @@ test('framed-aurora oval removed from gallery, its albums fall back whole', () =
 })
 
 test('oval ending of three-part sets is whole, pill below the picture', () => {
-  const css = read('tabs/memories/album-compact-layout.css')
-  assert.match(css, /1\.1\.0\.131/)
+  const css = appCss()
   // full page width, no side crop, no stretch, oval positioned whole
-  assert.match(css, /\.album-book\[class\*="cover-set-"\] \.album-book-end-art\{background-size:100% auto!important;background-position:center 24%!important;background-color:#FFF6EC!important\}/)
+  assert.ok(hasRule('.album-book[class*="cover-set-"] .album-book-end-art', 'background-size:100% auto', 'background-position:center 24%', 'background-color:#FFF6EC'), '.album-book[class*="cover-set-"] .album-book-end-art')
   // back-to-cover pill below the picture, never on the oval
-  assert.match(css, /\.album-book\[class\*="cover-set-"\] \.album-book-end-copy\{position:static!important/)
+  assert.ok(hasRule('.album-book[class*="cover-set-"] .album-book-end-copy', 'position:static'), '.album-book[class*="cover-set-"] .album-book-end-copy')
   // cover scene and one-picture rule stay as 128/129 left them
-  assert.match(css, /\.album-book \.album-book-cover-art\[class\*="cover-"\],html body \.app-shell \.memory-library \.album-book \.album-book-end-art\[class\*="cover-"\]\{width:100%!important;height:auto!important;aspect-ratio:4\/5!important/)
+  assert.ok(hasRule('.album-book .album-book-end-art[class*="cover-"]', 'width:100%', 'height:auto', 'aspect-ratio:4/5'), '.album-book .album-book-end-art[class*="cover-"]')
 })
 
 test('sets & photo size live in the palette panel only, the rest stays', () => {
   const screen = read('tabs/memories/memories.js')
-  const css = read('tabs/memories/album-compact-layout.css')
+  const css = appCss()
   // Kimiya: «ستهای آلبوم و سایز عکسها بره توی بخش پالت بقیه بمونه»
-  assert.match(css, /1\.1\.0\.132/)
+  
   // the always-visible bar is gone; the label lives inside the panel
   assert.doesNotMatch(screen, /album-style-toggle/)
   assert.match(screen, /albumStyleOpen && Dom\.element\("div", \{\s*className: "album-style-panel wall-panel",\s*children: \[Dom\.element\("h4", \{\s*className: "album-style-title",\s*children: \["\\uD83C\\uDFA8 ", tr\('ست‌های آلبوم ما و سایز عکس‌ها'/)

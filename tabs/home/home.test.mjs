@@ -39,8 +39,8 @@ test('home shows the latest letter envelope and tapping opens it', () => {
   assert.match(card, /unlockAt/)
   // 1.1.0.137 speed: home fetches only the one envelope art file,
   // never the whole letters artwork chunks.
-  assert.doesNotMatch(card, /paper2|paper3/)
-  assert.match(card, /envelope-' \+ modelId \+ '\.webp\.b64\.txt'/)
+  assert.doesNotMatch(card, /tabs\/letters\//)
+  assert.match(card, /assetUrl\('envelope-' \+ modelId\)/)
   const letters = read('tabs/letters/letters.js')
   assert.match(letters, /jump\.openLetter/)
   assert.match(letters, /setOpenLetterId\(jump\.openLetter\)/)

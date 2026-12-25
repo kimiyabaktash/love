@@ -1,0 +1,370 @@
+@layer base {
+  .cycle-tracker :is(.care-accordion,.care-settings,.cycle-history-accordion) {
+    box-sizing: border-box;
+    max-width: 100%;
+    box-shadow: 0 5px 16px rgba(219,39,119,.06);
+  }
+
+  .cycle-tracker :is(.care-accordion,.care-settings,.cycle-history-accordion) > summary {
+    min-height: 46px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    list-style: none;
+    min-width: 0;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+
+  .cycle-tracker :is(.care-accordion,.care-settings,.cycle-history-accordion) > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .cycle-tracker :is(.care-accordion,.care-settings,.cycle-history-accordion) > summary b {
+    flex: 1;
+    min-width: 0;
+    line-height: 1.65;
+    text-align: start;
+  }
+
+  .cycle-tracker :is(.care-accordion-chevron,.care-settings-chevron,.cycle-history-chevron) {
+    flex: 0 0 26px;
+    width: 26px;
+    height: 26px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #ffe4f1;
+    font-size: 17px;
+    line-height: 1;
+    transition: transform .2s;
+  }
+
+  .cycle-tracker [open]:is(.care-accordion,.care-settings,.cycle-history-accordion) > summary :is(.care-accordion-chevron,.care-settings-chevron,.cycle-history-chevron) {
+    transform: rotate(180deg);
+  }
+
+  .cycle-history-count {
+    flex: 0 0 auto;
+    border-radius: 999px;
+    padding: 2px 9px;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .care-selected-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: -2px 0 0;
+  }
+
+  .care-selected-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 30px;
+    border: 1px solid #f9a8d4;
+    border-radius: 999px;
+    background: #fff1f6;
+    color: #9d174d;
+    padding: 3px 9px;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.5;
+    cursor: pointer;
+  }
+
+  .period-entry-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding: 5px;
+    border: 1px solid #fbcfe8;
+    border-radius: 15px;
+    background: rgba(255,255,255,.72);
+    margin: 2px 0 11px;
+  }
+
+  .period-entry-tabs button {
+    min-height: 42px;
+    border: 0;
+    border-radius: 11px;
+    background: transparent;
+    color: #9d4a6d;
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
+    padding: 7px 5px;
+    line-height: 1.55;
+  }
+
+  .period-entry-tabs button.active {
+    background: linear-gradient(135deg,#ec4899,#fb923c);
+    color: #fff;
+    box-shadow: 0 5px 14px rgba(219,39,119,.18);
+  }
+
+  .period-entry-panel {
+    display: grid;
+    gap: 9px;
+  }
+
+  .period-entry-panel > label {
+    display: grid;
+    gap: 5px;
+    color: #7c4a63;
+    font-weight: 700;
+  }
+
+  .period-entry-actions button {
+    min-height: 44px;
+    justify-content: center;
+  }
+
+  .period-entry-save {
+    min-height: 44px;
+    justify-content: center;
+    width: 100%;
+  }
+
+  .period-duration-preview {
+    text-align: center;
+    background: #ffe4f1;
+    border-radius: 12px;
+    padding: 7px 10px;
+  }
+
+  .period-feedback {
+    border-radius: 13px;
+    padding: 9px 11px;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+
+  .period-feedback.success {
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+  }
+
+  .period-feedback.error {
+    background: #fff1f2;
+    border: 1px solid #fecdd3;
+  }
+
+  .period-details-body {
+    display: grid;
+    gap: 11px;
+  }
+
+  .period-selected-status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid #fbcfe8;
+    border-radius: 16px;
+    padding: 10px 12px;
+    background: linear-gradient(120deg,rgba(255,255,255,.86),rgba(255,228,241,.72));
+  }
+
+  .period-selected-status.is-pms {
+    background: linear-gradient(120deg,rgba(255,255,255,.86),rgba(237,233,254,.78));
+    border-color: #ddd6fe;
+  }
+
+  .period-selected-status.is-calm {
+    background: linear-gradient(120deg,rgba(255,255,255,.86),rgba(224,242,254,.62));
+    border-color: #bae6fd;
+  }
+
+  .period-selected-icon {
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #fff;
+    font-size: 19px;
+    box-shadow: 0 4px 12px rgba(219,39,119,.1);
+  }
+
+  .period-selected-status > div {
+    min-width: 0;
+  }
+
+  .period-selected-status small {
+    display: block;
+  }
+
+  .period-selected-status strong {
+    display: block;
+  }
+
+  .period-selected-status small {
+    color: #9d4a6d;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.7;
+  }
+
+  .period-selected-status strong {
+    color: #831843;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  .period-selected-status p {
+    color: #7c4a63;
+    font-size: 12px;
+  }
+
+  .period-phase-map {
+    border: 1.5px solid #f9a8d4;
+    border-radius: 16px;
+    background: linear-gradient(150deg,#fff5f9,#ffe4f0);
+    padding: 12px;
+  }
+
+  .period-phase-bar {
+    position: relative;
+    display: flex;
+    height: 15px;
+    border-radius: 99px;
+    overflow: visible;
+    background: #ffe4f1;
+    box-shadow: inset 0 0 0 1px rgba(190,120,180,.45);
+  }
+
+  .period-phase-segment {
+    display: block;
+    height: 100%;
+    min-width: 0;
+  }
+
+  .period-phase-segment.period {
+    background: linear-gradient(90deg,#f472b6,#ec4899);
+    border-radius: 99px 0 0 99px;
+  }
+
+  .period-phase-segment.calm {
+    background: #ffffff;
+    box-shadow: inset 0 1px 0 rgba(190,120,180,.35),inset 0 -1px 0 rgba(190,120,180,.35);
+  }
+
+  .period-phase-segment.pms {
+    background: linear-gradient(90deg,#c4b5fd,#a78bfa);
+    border-radius: 0 99px 99px 0;
+  }
+
+  .period-phase-marker {
+    position: absolute;
+    top: 50%;
+    width: 22px;
+    height: 22px;
+    transform: translate(-50%,-50%);
+    border-radius: 50%;
+    background: #fff;
+    border: 2px solid #db2777;
+    box-shadow: 0 3px 10px rgba(219,39,119,.28);
+  }
+
+  .period-phase-marker::after {
+    content: '💗';
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    font-style: normal;
+  }
+
+  .period-phase-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px 13px;
+    margin-top: 10px;
+    color: #7c4a63;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.7;
+  }
+
+  .period-phase-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .period-phase-legend i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+    flex: 0 0 auto;
+  }
+
+  .period-phase-legend .legend-period {
+    background: #ec4899;
+  }
+
+  .period-phase-legend .legend-calm {
+    background: #ffffff;
+    border: 1px solid #c9a3bd;
+    box-sizing: border-box;
+  }
+
+  .period-phase-legend .legend-pms {
+    background: #a78bfa;
+  }
+
+  .period-phase-map > small {
+    display: block;
+    margin-top: 6px;
+    color: #9d4a6d;
+    font-size: 11px;
+    line-height: 1.8;
+  }
+
+  .period-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 8px;
+  }
+
+  .period-stats-grid > div {
+    min-width: 0;
+    border: 1px solid #fbcfe8;
+    border-radius: 15px;
+    background: rgba(255,255,255,.78);
+    padding: 9px 10px;
+    text-align: center;
+  }
+
+  .period-stats-grid small {
+    display: block;
+  }
+
+  .period-stats-grid strong {
+    display: block;
+  }
+
+  .period-stats-grid small {
+    color: #9d4a6d;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.7;
+  }
+
+  .period-stats-grid strong {
+    margin-top: 2px;
+    color: #831843;
+    font-size: 13px;
+    line-height: 1.85;
+    overflow-wrap: anywhere;
+  }
+}

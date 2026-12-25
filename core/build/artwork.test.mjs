@@ -1,3 +1,4 @@
+import {appCss} from './css-text.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
@@ -8,17 +9,15 @@ const root = fileURLToPath(new URL('../../', import.meta.url))
 const artwork = join(root,'core/public/assets')
 const cssPath = join(root,'core/styles/artwork.css')
 const css = readFileSync(cssPath,'utf8')
-const names = readdirSync(artwork).filter(n => /^(?:header-|home-love-header|season-|food-love-header|cover-|ending-)[a-z0-9-]*\.webp\.b64\.txt$/.test(n)).map(n=>n.replace('.b64.txt',''))
+const names = readdirSync(artwork).filter(n => /^(?:header-|home-love-header|season-|food-love-header|cover-|ending-)[a-z0-9-]*\.webp$/.test(n))
 const declarations = [...css.matchAll(/(--[\w-]+):url\("([^"]+)"\);/g)]
 const variables = new Map(declarations.map(([,name,path])=>[name,path]))
 
-test('all 107 approved WebP assets are byte-identical to the previous base64 files',()=>{
+test('all 107 header, season and cover images are valid WebP files used by artwork.css',()=>{
   assert.equal(names.length,107)
   assert.equal(declarations.length,names.length)
   for (const name of names) {
     const data = readFileSync(join(artwork,name))
-    const original = Buffer.from(readFileSync(join(artwork,name+'.b64.txt'),'utf8').trim(),'base64')
-    assert.deepEqual(data,original,name)
     assert.equal(data.toString('ascii',0,4),'RIFF',name)
     assert.equal(data.toString('ascii',8,12),'WEBP',name)
     assert.equal(data.readUInt32LE(4)+8,data.length,name)
@@ -28,23 +27,22 @@ test('all 107 approved WebP assets are byte-identical to the previous base64 fil
   }
 })
 
-test('hosting skips the base64 scene defaults; file execution still loads them before artwork',()=>{
-  const html = readFileSync(join(root,'core/build/page.html'),'utf8')
-  assert.ok(html.indexOf('./core/styles/artwork.css')>html.indexOf('./core/styles/scenes-4.css'))
-  assert.ok(html.includes('href="./core/styles/artwork.css"'))
-  // On http(s) artwork.css/artwork.js override the scene variables, so the
-  // ~730KB base64 sheets must not be boot CSS the phone parses every entry.
-  for (let i=0;i<5;i++) assert.ok(html.includes('data-file-css data-href="./core/styles/scenes-'+i+'.css"'))
-  assert.ok(!html.includes('rel="stylesheet" href="./core/styles/scenes-'))
-  assert.ok(html.includes("location.protocol === 'file:'"))
+test('images live in files, never as base64 inside the code',()=>{
+  const walk = dir => readdirSync(join(root,dir),{withFileTypes:true}).flatMap(e=>
+    e.isDirectory() ? (e.name==='build'?[]:walk(dir+'/'+e.name)) : [dir+'/'+e.name])
+  for (const path of [...walk('core'),...walk('tabs')]) {
+    assert.ok(!path.endsWith('.b64.txt'),path)
+    if (!/\.(?:css|js)$/.test(path)) continue
+    assert.doesNotMatch(readFileSync(join(root,path),'utf8'),/data:(?:image|font)\/[a-z0-9+-]+;base64,[A-Za-z0-9+/]{200}/,path)
+  }
+})
+
+test('stylesheets only use artwork variables that exist',()=>{
   for (const [, , path] of declarations) {
     const url = new URL(path,'https://example.invalid/love/core/styles/artwork.css')
     assert.ok(url.pathname.startsWith('/love/core/public/assets/'))
   }
-  for (const path of ['core/styles/section-headers-photo.css','tabs/home/home-header-photo.css','tabs/memories/season-photos.css','tabs/memories/album-header-photo.css','tabs/sky/sky.css','core/styles/headers-compact.css']) {
-    const content = readFileSync(join(root,path),'utf8')
-    for (const [,name] of content.matchAll(/var\((--(?:hdr|cover|ending)-[\w-]+)/g)) assert.ok(variables.has(name),path+': '+name)
-  }
+  for (const [,name] of appCss().matchAll(/var\((--(?:hdr|cover|ending)-[\w-]+)/g)) assert.ok(variables.has(name),name)
 })
 
 test('Netlify build preserves the same WebP files and valid bundled stylesheet URLs',{skip:!existsSync(join(root,'dist-netlify/index.html'))},()=>{

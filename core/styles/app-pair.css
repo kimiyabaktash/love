@@ -1,0 +1,235 @@
+@layer base {
+  .profile-welcome-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(52,39,68,.34);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .profile-welcome-modal {
+    width: min(100%,430px);
+    padding: 30px 24px 26px;
+    border: 1px solid rgba(255,255,255,.78);
+    border-radius: 27px;
+    background: linear-gradient(145deg,rgba(255,255,255,.96),rgba(247,241,255,.94));
+    box-shadow: 0 24px 80px rgba(65,43,91,.2);
+    text-align: center;
+    color: #59496d;
+  }
+
+  .profile-welcome-modal .eyebrow {
+    font-size: 10px;
+    letter-spacing: 1.4px;
+    color: #a08bb9;
+    margin: 0 0 8px;
+  }
+
+  .profile-welcome-modal h2 {
+    font-size: 21px;
+    line-height: 1.7;
+    margin: 0 0 8px;
+    color: #59466f;
+  }
+
+  .profile-welcome-modal > p:not(.eyebrow) {
+    font-size: 13px;
+    line-height: 1.9;
+    color: #8a7d99;
+    margin: 0 auto 22px;
+    max-width: 320px;
+  }
+
+  .profile-choice-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .profile-welcome-modal {
+    max-height: calc(100dvh - 40px);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  .pair-form .pair-woman {
+    --ink: #91365f;
+    --tint: #ffedf5;
+    --edge: #edb1cc;
+  }
+
+  .pair-form .pair-man {
+    --ink: #20568e;
+    --tint: #e9f4ff;
+    --edge: #99c4ef;
+  }
+
+  .pair-form .profile-choice-grid button {
+    background: var(--tint);
+    color: var(--ink);
+    border: 1px solid var(--edge);
+    border-radius: 16px;
+    padding: 12px;
+    font: inherit;
+    font-weight: 700;
+  }
+
+  .pair-form .pair-field {
+    background: var(--tint);
+    color: var(--ink);
+    border: 1px solid var(--edge);
+    border-radius: 16px;
+    padding: 12px;
+    font: inherit;
+    font-weight: 700;
+  }
+
+  .pair-form .profile-choice-grid button[aria-pressed=true] {
+    box-shadow: inset 0 0 0 2px var(--ink);
+  }
+
+  .pair-form .pair-field {
+    display: grid;
+    gap: 6px;
+    text-align: start;
+    margin-block: 12px;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+
+  .pair-form .pair-field input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    background: #fff;
+    color: var(--ink);
+    border: 1px solid var(--edge);
+    padding: 9px;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 16px;
+  }
+
+  .pair-confirm {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    text-align: start;
+    font-size: 14px;
+    line-height: 1.9;
+    margin-block: 16px;
+  }
+
+  .pair-confirm input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+  }
+
+  .profile-indicator {
+    max-width: 42vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .us-gate label {
+    display: grid;
+    gap: 5px;
+    text-align: start;
+    margin: 10px 0;
+    font-size: 14px;
+  }
+
+  .us-gate [hidden] {
+    display: none;
+  }
+
+  .us-gate input {
+    width: 100%;
+    min-width: 0;
+    padding: 9px 12px;
+    box-sizing: border-box;
+    border-radius: 12px;
+    border: 1px solid #cdbddd;
+    font: inherit;
+    font-size: 16px;
+    background: #fff;
+    color: #442c55;
+  }
+
+  .us-gate select {
+    width: 100%;
+    min-width: 0;
+    padding: 9px 12px;
+    box-sizing: border-box;
+    border-radius: 12px;
+    border: 1px solid #cdbddd;
+    font: inherit;
+    font-size: 16px;
+  }
+
+  .us-gate code {
+    display: block;
+    overflow-wrap: anywhere;
+    user-select: all;
+    padding: 10px;
+    background: #efe7f8;
+    color: #39234a;
+    border-radius: 10px;
+    line-height: 1.6;
+  }
+
+  .us-gate p {
+    font-size: 13px;
+    line-height: 1.8;
+  }
+
+  .us-gate small {
+    display: block;
+    margin-top: 10px;
+  }
+
+  .us-gate [role=alert] {
+    color: #943559;
+  }
+}
+
+.fun-hero-compact {
+  padding: 16px 18px;
+  margin-bottom: 14px;
+}
+
+.fun-hero-compact h3 {
+  margin: 2px 0;
+}
+
+.fun-hero-compact p {
+  margin: 2px 0;
+}
+
+.dispute-editors {
+  gap: 12px;
+}
+
+.couples-quiz .quiz-hero {
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+
+.couples-quiz .quiz-hero h3 {
+  margin: 4px 0;
+}
+
+.couples-quiz .quiz-hero .quiz-postmark {
+  margin-top: 5px;
+}
+
+.couples-quiz .quiz-role-picker {
+  margin: 10px 0 14px;
+  padding: 8px 10px;
+}

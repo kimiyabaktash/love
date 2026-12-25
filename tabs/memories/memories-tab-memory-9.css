@@ -1,0 +1,350 @@
+.app-shell .memory-library .album-book-cover-art {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4/5;
+}
+
+html .app-shell .memory-library .album-book-cover-art {
+  background-size: cover;
+  background-position: center;
+}
+
+.app-shell .memory-library .album-book-cover-art {
+  border-radius: 24px;
+}
+
+.app-shell .memory-library .album-book-end-art {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4/5;
+}
+
+html body .app-shell .memory-library .album-book-end-art {
+  background-size: cover;
+  background-position: center;
+}
+
+.app-shell .memory-library .album-book-end-art {
+  border-radius: 24px;
+}
+
+.app-shell .memory-library.album2 .album2-head.album-season-arch {
+  display: block;
+  visibility: visible;
+  opacity: 1;
+  height: auto;
+  text-align: center;
+}
+
+.app-shell .memory-library.album2 .album-arch-copy h3 {
+  display: block;
+  font-weight: 800;
+}
+
+html .app-shell .memory-library.album2 .album-arch-copy h3 {
+  color: #4A2340;
+}
+
+.app-shell .memory-library.album2 {
+  display: flex;
+  flex-direction: column;
+}
+
+.app-shell .memory-library .album2-head {
+  order: 0;
+}
+
+.app-shell .memory-library .album-search {
+  order: 1;
+}
+
+.app-shell .memory-library .intro-video-toggle.wall-action {
+  order: 2;
+}
+
+.app-shell .memory-library .wall-action {
+  width: 76px;
+  height: auto;
+}
+
+html body .app-shell .memory-library .wall-action {
+  background: transparent;
+}
+
+html .app-shell .memory-library .wall-action {
+  border: none;
+}
+
+.app-shell .memory-library .wall-action {
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 0;
+}
+
+html body .app-shell .memory-library .wall-action {
+  color: #4A2340;
+}
+
+.app-shell .memory-library .wall-action {
+  font-weight: 800;
+  font-size: .85rem;
+}
+
+.app-shell .memory-library .wall-action .wall-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+}
+
+.app-shell .memory-library .wall-action > span:first-child {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+}
+
+.app-shell .memory-library .wall-new > span:first-child {
+  color: #fff;
+}
+
+html .app-shell .memory-library .wall-new > span:first-child {
+  background: linear-gradient(145deg,#7CC4E8,#5AA7D6);
+}
+
+.app-shell .memory-library .wall-new > span:first-child {
+  box-shadow: 0 8px 18px rgba(90,167,214,.35);
+}
+
+html .app-shell .memory-library .wall-albums > span:first-child {
+  background: linear-gradient(145deg,#FBD3E3,#F6C9A8);
+}
+
+.app-shell .memory-library .wall-albums > span:first-child {
+  box-shadow: 0 8px 18px rgba(242,139,180,.3);
+}
+
+html .app-shell .memory-library .wall-film .wall-icon {
+  color: #fff;
+}
+
+.app-shell .memory-library .wall-film .wall-icon {
+  background: linear-gradient(145deg,#3B2F6E,#2E8FA8);
+  box-shadow: 0 8px 18px rgba(59,47,110,.35);
+}
+
+.app-shell .memory-library .wall-action small {
+  display: none;
+}
+
+.app-shell .memory-library .wall-action > span:last-child {
+  display: none;
+}
+
+.app-shell .memory-library .album2-seasons {
+  display: flex;
+  gap: 8px;
+}
+
+.app-shell .memory-library .album-header-banner {
+  display: block;
+  height: 150px;
+}
+
+html body .app-shell .memory-library.album2 .album2-head.album-season-arch {
+  background: linear-gradient(160deg,#FDF3E3,#FDF8EC);
+  border: 1px solid #EAD9B8;
+}
+
+.app-shell .memory-library.album2 .album2-head.album-season-arch {
+  margin-bottom: 12px;
+}
+
+.app-shell .memory-library .wall-actions {
+  order: 2;
+  display: flex;
+  justify-content: space-around;
+  padding: 16px 6px 8px;
+}
+
+html .app-shell .memory-library .wall-actions .wall-action {
+  width: 78px;
+  background: transparent;
+  border: none;
+}
+
+.app-shell .memory-library .wall-actions .wall-action {
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 0;
+}
+
+html .app-shell .memory-library .wall-actions .wall-action {
+  color: #4A2340;
+}
+
+.app-shell .memory-library .wall-actions .wall-action {
+  font-weight: 800;
+  font-size: .85rem;
+  cursor: pointer;
+}
+
+.app-shell .memory-library .wall-actions .wall-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+}
+
+html .app-shell .memory-library .wall-actions .wall-new .wall-icon {
+  color: #fff;
+}
+
+.app-shell .memory-library .wall-actions .wall-new .wall-icon {
+  background: linear-gradient(145deg,#7CC4E8,#5AA7D6);
+  box-shadow: 0 8px 18px rgba(90,167,214,.35);
+}
+
+.app-shell .memory-library .wall-actions .wall-albums .wall-icon {
+  background: linear-gradient(145deg,#FBD3E3,#F6C9A8);
+  box-shadow: 0 8px 18px rgba(242,139,180,.3);
+}
+
+html .app-shell .memory-library .wall-actions .wall-film .wall-icon {
+  color: #fff;
+}
+
+.app-shell .memory-library .wall-actions .wall-film .wall-icon {
+  background: linear-gradient(145deg,#3B2F6E,#2E8FA8);
+  box-shadow: 0 8px 18px rgba(59,47,110,.35);
+}
+
+.app-shell .memory-library .wall-actions .wall-cover .wall-icon {
+  background: linear-gradient(145deg,#CDEEDD,#BFE3F2);
+  box-shadow: 0 8px 18px rgba(120,190,160,.3);
+}
+
+.app-shell .memory-library .wall-actions .wall-label {
+  display: block;
+}
+
+.app-shell .memory-library .intro-video-album {
+  order: 3;
+}
+
+.app-shell .memory-library .album2-albums-panel {
+  order: 3;
+}
+
+.app-shell .memory-library .memory-form {
+  order: 3;
+}
+
+.app-shell .memory-library .album-edit-panel {
+  order: 3;
+}
+
+.app-shell .memory-library .album-cover-gallery {
+  order: 3;
+}
+
+.app-shell .memory-library .album2-seasons {
+  order: 4;
+}
+
+.app-shell .memory-library .album2-grid {
+  order: 5;
+}
+
+.app-shell .memory-library .album-book-nav {
+  order: 6;
+}
+
+.app-shell button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app-shell summary {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app-shell a {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app-shell .memory-library button {
+  transition: none;
+  animation: none;
+}
+
+html body .app-shell .memory-library .album-cover-choice {
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+.app-shell .memory-library .album-cover-picker {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 10px;
+}
+
+.app-shell .memory-library .album-book .album2-copy {
+  position: relative;
+  background: rgba(255,251,244,.94);
+  border: 1px solid rgba(243,220,232,.9);
+  border-radius: 18px;
+  box-shadow: 0 8px 20px rgba(90,50,80,.16);
+  margin-top: 12px;
+  text-align: center;
+  color: #4A2340;
+}
+
+html .app-shell .memory-library .album-book .album2-copy h4 {
+  color: #4A2340;
+}
+
+.app-shell .memory-library .album-book .album2-copy h4 {
+  text-shadow: none;
+  padding-inline: 42px;
+}
+
+html .app-shell .memory-library .album-book .album2-copy p {
+  color: #5B3550;
+}
+
+.app-shell .memory-library .album-book .album2-copy p {
+  text-shadow: none;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+html body .app-shell .memory-library .album-book .album2-copy a {
+  color: #8A2D6E;
+}
+
+.app-shell .memory-library .album-book .album2-copy a {
+  text-shadow: none;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+.app-shell .memory-library .album-book .album2-actions {
+  z-index: 2;
+}

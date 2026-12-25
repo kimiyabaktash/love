@@ -1,0 +1,140 @@
+@layer base {
+  .app-shell .memory-library .memory-heart {
+    position: absolute;
+    bottom: 10px;
+    inset-inline-end: 16px;
+    font-size: 24px;
+  }
+
+  .app-shell .memory-form-toggle {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 0;
+    border-radius: 18px;
+    padding: 14px 17px;
+    margin: 6px 0 12px;
+    background: linear-gradient(135deg,#ec4899,#f97316);
+    color: #fff;
+    font: inherit;
+    font-weight: 900;
+    font-size: 16px;
+    cursor: pointer;
+    box-shadow: 0 9px 20px rgba(236,72,153,.25);
+  }
+
+  .app-shell .memory-library .memory-form {
+    margin-bottom: 16px;
+  }
+
+  .app-shell .food-rating {
+    color: #e11d48;
+    font-size: 19px;
+    letter-spacing: 3px;
+  }
+
+  .app-shell .food-rating-input {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin: 10px 0;
+    font-weight: 800;
+    color: #831843;
+  }
+
+  .app-shell .food-rating-input button {
+    border: 0;
+    background: none;
+    font-size: 26px;
+    color: #fda4af;
+    cursor: pointer;
+    padding: 2px;
+  }
+
+  .app-shell .food-rating-input button.on {
+    color: #e11d48;
+  }
+
+  .app-shell .memory-date-select {
+    display: grid;
+    gap: 6px;
+    font-weight: 800;
+    color: #831843;
+    margin: 10px 0;
+  }
+
+  .app-shell .memory-date-select input {
+    padding: 11px;
+    border: 1.5px solid #f3a8c6;
+    border-radius: 14px;
+    font: inherit;
+    background: #fff;
+  }
+
+  .app-shell .memory-library .album2-photo {
+    margin: 12px 12px 0;
+    border-radius: 16px;
+    overflow: visible;
+  }
+
+  html body .app-shell .memory-library .album2-photo img {
+    border-radius: 12px;
+  }
+}
+
+.app-shell .memory-library {
+  background: linear-gradient(165deg,#e9fbf2,#fff7ed 42%,#ffeef6 72%,#eaf6ff);
+  border: 2px solid #f3c6d8;
+  border-radius: 28px;
+  padding: 14px;
+}
+
+.app-shell .memory-library .memory-heart {
+  color: #db2777;
+}
+
+.app-shell .memory-library .memory-form {
+  background: #fffdf5;
+  border: 2px solid #f3d9a4;
+  border-radius: 22px;
+  padding: 16px;
+}
+
+@media (max-width: 420px) {
+  .app-shell .memory-library {
+    padding: 10px;
+  }
+}
+
+.app-shell .memory-library .album2-head {
+  text-align: center;
+  justify-content: center;
+  margin: 2px 0 10px;
+}
+
+.app-shell .memory-library .album2-head h3 {
+  font-size: 1.55rem;
+}
+
+.app-shell .memory-library .album2-seasons {
+  grid-template-columns: repeat(4,1fr);
+  overflow: visible;
+}
+
+.app-shell .memory-library .album2-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+
+html .app-shell .memory-library .album2-card {
+  background: #FFFDF8;
+  border: 1px solid #EBD9BE;
+}
+
+.app-shell .memory-library .album2-card {
+  border-radius: 22px;
+  box-shadow: 0 10px 24px rgba(90,60,20,.10);
+  overflow: hidden;
+}

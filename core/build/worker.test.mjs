@@ -96,7 +96,7 @@ test('artwork files use the stable asset cache across versions', async () => {
   const fetchImpl = async () => { calls++; return new Response('art', {status: 200}) }
   const get = handlers => {
     const req = {method: 'GET', mode: 'cors',
-      url: 'https://example.test/love/core/public/assets/envelope-model-47.webp.b64.txt',
+      url: 'https://example.test/love/core/public/assets/envelope-model-47.webp',
       clone: () => req}
     let result
     handlers.fetch({request: req, respondWith: p => { result = p }})

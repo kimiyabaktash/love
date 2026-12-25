@@ -1,0 +1,348 @@
+@layer base {
+  html .app-shell .sky-home-card {
+    border-radius: 22px;
+    border: 1px solid rgba(216,169,78,.55);
+    background: linear-gradient(125deg,#ffe4f1 0%,#f3e8ff 48%,#d9f1ff 100%);
+  }
+
+  .app-shell .sky-home-card {
+    box-shadow: 0 10px 24px rgba(157,23,77,.14);
+  }
+
+  html .app-shell .sky-home-card {
+    font: inherit;
+  }
+
+  .app-shell .sky-home-card {
+    text-align: center;
+  }
+
+  html .app-shell .sky-home-card {
+    cursor: pointer;
+  }
+
+  .app-shell .sky-home-title {
+    font-weight: 900;
+  }
+
+  html .app-shell .sky-home-title {
+    font-size: 16px;
+  }
+
+  .app-shell .sky-home-title {
+    color: #9d174d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .app-shell .sky-home-title small {
+    font-size: 11px;
+    font-weight: 900;
+  }
+
+  html .app-shell .sky-home-title small {
+    color: #7c4a12;
+    background: rgba(255,247,232,.95);
+  }
+
+  html body .app-shell .sky-home-title small {
+    border: 1px solid #f0c48a;
+  }
+
+  html .app-shell .sky-home-title small {
+    border-radius: 999px;
+    padding: 2px 10px;
+  }
+
+  .app-shell .sky-home-cities {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .app-shell .sky-home-city {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    min-width: 0;
+  }
+
+  .app-shell .sky-home-city.is-kimia {
+    background: linear-gradient(140deg,rgba(252,231,243,.95),rgba(251,207,232,.95));
+    border: 1px solid #f9a8d4;
+  }
+
+  .app-shell .sky-home-city.is-ramin {
+    background: linear-gradient(140deg,rgba(224,242,254,.95),rgba(186,230,253,.95));
+    border: 1px solid #7dd3fc;
+  }
+
+  .app-shell .sky-home-city small {
+    font-weight: 800;
+  }
+
+  html .app-shell .sky-home-city small {
+    color: #7a5570;
+  }
+
+  .app-shell .sky-home-city small {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  html .app-shell .sky-home-city small {
+    max-width: 100%;
+  }
+
+  html .app-shell .sky-home-city.is-ramin small {
+    color: #3d6a8a;
+  }
+
+  .app-shell .sky-home-city b {
+    font-weight: 900;
+    line-height: 1.45;
+    color: #831843;
+    font-variant-numeric: tabular-nums;
+  }
+
+  html .app-shell .sky-home-city.is-ramin b {
+    color: #0c4a6e;
+  }
+
+  html .app-shell .sky-home-next {
+    font-size: 12px;
+  }
+
+  .app-shell .sky-home-next {
+    font-weight: 800;
+    color: #6d4a63;
+    line-height: 1.9;
+  }
+
+  .app-shell .home-bell {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+  }
+
+  html .app-shell .home-bell {
+    border-radius: 50%;
+    border: 1px solid rgba(216,169,78,.65);
+    background: linear-gradient(140deg,#fff7e8,#ffe4f1);
+    color: #b45309;
+    cursor: pointer;
+  }
+
+  .app-shell .home-bell {
+    box-shadow: 0 4px 12px rgba(180,83,9,.16);
+  }
+
+  html .app-shell .home-bell {
+    flex: 0 0 auto;
+  }
+
+  .app-shell .home-bell-badge {
+    position: absolute;
+    top: -4px;
+    inset-inline-end: -4px;
+    min-width: 19px;
+    height: 19px;
+    border-radius: 999px;
+    background: linear-gradient(135deg,#f472b6,#db2777);
+    color: #fff;
+  }
+
+  html .app-shell .home-bell-badge {
+    font-size: 11px;
+  }
+
+  .app-shell .home-bell-badge {
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 5px;
+    border: 2px solid #fff;
+  }
+
+  .app-shell .home-page-heading {
+    align-items: center;
+  }
+
+  html .app-shell .home-page-heading {
+    gap: 8px;
+  }
+
+  :root[data-theme="dark"] body .app-shell .sky-head h3 {
+    color: #f9a8d4;
+  }
+
+  :root[data-theme="dark"] body .app-shell .sky-head p {
+    color: #e9d5e3;
+  }
+
+  [data-theme="dark"] .app-shell .sky-city.is-kimia {
+    background: linear-gradient(150deg,#4a1f33,#5b2740 55%,#4a3226);
+  }
+
+  [data-theme="dark"] .app-shell .sky-city.is-ramin {
+    background: linear-gradient(150deg,#17344a,#1d4258 55%,#2c2a4a);
+  }
+
+  :root[data-theme="dark"] body .app-shell .sky-city header {
+    color: #f6ecf4;
+  }
+
+  :root[data-theme="dark"] body .app-shell .sky-weather-now span {
+    color: #f6ecf4;
+  }
+
+  :root[data-theme="dark"] body .app-shell .sky-prayer li {
+    color: #f6ecf4;
+  }
+
+  :root[data-theme="dark"] body .app-shell .sky-map-card p {
+    color: #f6ecf4;
+  }
+
+  :root[data-theme="dark"] body .app-shell .sky-compass-card p {
+    color: #f6ecf4;
+  }
+
+  :root[data-theme="dark"] body .app-shell .sky-prefs-card label {
+    color: #f6ecf4;
+  }
+
+  [data-theme="dark"] .app-shell [data-theme="dark"] .app-shell .sky-weather-now b {
+    color: #fdf2f8;
+  }
+
+  [data-theme="dark"] .app-shell .sky-city.is-ramin [data-theme="dark"] .app-shell .sky-city.is-ramin .sky-weather-now b {
+    color: #f0f9ff;
+  }
+
+  html[data-theme="dark"] body .app-shell [data-theme="dark"] .app-shell .sky-weather-now small {
+    color: #d8c3d4;
+  }
+
+  html[data-theme="dark"] body .app-shell .sky-note {
+    color: #d8c3d4;
+  }
+
+  html[data-theme="dark"] body .app-shell .sky-search {
+    background: linear-gradient(140deg,#3a2c3e,#2b3d55);
+  }
+
+  [data-theme="dark"] .app-shell .sky-map-card {
+    background: linear-gradient(140deg,#3a2c3e,#2b3d55);
+  }
+
+  [data-theme="dark"] .app-shell .sky-compass-card {
+    background: linear-gradient(140deg,#3a2c3e,#2b3d55);
+  }
+
+  [data-theme="dark"] .app-shell .sky-prefs-card {
+    background: linear-gradient(140deg,#3a2c3e,#2b3d55);
+  }
+
+  :root[data-theme="dark"] body .app-shell .sky-love h4 {
+    color: #f9a8d4;
+  }
+
+  [data-theme="dark"] .app-shell .sky-home-card {
+    background: linear-gradient(125deg,#4a1f33,#3c3358 48%,#17344a);
+  }
+
+  [data-theme="dark"] .app-shell .sky-home-title {
+    color: #f9a8d4;
+  }
+
+  [data-theme="dark"] .app-shell .sky-home-next {
+    color: #e9d5e3;
+  }
+
+  [data-theme="dark"] .app-shell .sky-home-city.is-kimia {
+    background: linear-gradient(140deg,#5b2740,#6d2f4d);
+    border-color: #9d4e73;
+  }
+
+  [data-theme="dark"] .app-shell .sky-home-city.is-ramin {
+    background: linear-gradient(140deg,#1d4258,#24506b);
+    border-color: #3e7ca6;
+  }
+
+  :root[data-theme="dark"] body .app-shell .sky-home-city b {
+    color: #fdf2f8;
+  }
+
+  html[data-theme="dark"] .app-shell .sky-home-city.is-ramin b {
+    color: #f0f9ff;
+  }
+
+  :root[data-theme="dark"] body .app-shell .sky-home-city small {
+    color: #e9d5e3;
+  }
+
+  .app-shell .sky-love {
+    padding-bottom: calc(190px + env(safe-area-inset-bottom,0px));
+  }
+
+  .app-shell .sky-tabs {
+    display: grid;
+    gap: 8px;
+  }
+
+  html .app-shell .sky-tab {
+    font: inherit;
+  }
+
+  html body .app-shell .sky-tab {
+    font-weight: 900;
+  }
+
+  .app-shell .sky-tab {
+    border-radius: 16px;
+  }
+
+  html .app-shell .sky-tab {
+    cursor: pointer;
+    color: #6d4a63;
+    background: rgba(255,255,255,.72);
+    border: 1.5px solid rgba(216,169,78,.45);
+  }
+
+  .app-shell .sky-tab {
+    box-shadow: 0 4px 12px rgba(90,50,120,.07);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .app-shell .sky-tab.is-active {
+    color: #831843;
+    border-color: #d8a94e;
+  }
+
+  html .app-shell .sky-tab.is-active {
+    box-shadow: 0 8px 18px rgba(157,23,77,.16);
+  }
+
+  .app-shell .sky-tab-weather.is-active {
+    background: linear-gradient(130deg,#ffe4f1,#fff0d6);
+  }
+
+  .app-shell .sky-tab-prayer.is-active {
+    background: linear-gradient(130deg,#e6fcf5,#fde68a);
+  }
+
+  .app-shell .sky-tab-map.is-active {
+    background: linear-gradient(130deg,#d9f1ff,#fce7f3);
+  }
+}

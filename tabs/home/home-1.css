@@ -1,0 +1,357 @@
+@layer base {
+  .app-shell.home-view .home-fortune-card.home-hafiz-banner:not([class*=kimia]) {
+    isolation: isolate;
+    text-align: center;
+  }
+
+  .app-shell.home-view .home-fortune-card .hafez-ornament {
+    position: absolute;
+    z-index: 0;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  .app-shell.home-view .home-fortune-card .hafez-ornament-top-start {
+    top: -10px;
+    left: -10px;
+    -webkit-mask-image: linear-gradient(to right,#000 62%,transparent 98%),linear-gradient(to bottom,#000 62%,transparent 98%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to right,#000 62%,transparent 98%),linear-gradient(to bottom,#000 62%,transparent 98%);
+    mask-composite: intersect;
+  }
+
+  .app-shell.home-view .home-fortune-card .hafez-ornament-top-end {
+    top: -10px;
+    right: -10px;
+    -webkit-mask-image: linear-gradient(to left,#000 62%,transparent 98%),linear-gradient(to bottom,#000 62%,transparent 98%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to left,#000 62%,transparent 98%),linear-gradient(to bottom,#000 62%,transparent 98%);
+    mask-composite: intersect;
+  }
+
+  .app-shell.home-view .home-fortune-card .hafez-ornament-bottom-start {
+    bottom: -10px;
+    left: -10px;
+    -webkit-mask-image: linear-gradient(to right,#000 62%,transparent 98%),linear-gradient(to top,#000 62%,transparent 98%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to right,#000 62%,transparent 98%),linear-gradient(to top,#000 62%,transparent 98%);
+    mask-composite: intersect;
+  }
+
+  .app-shell.home-view .home-fortune-card .hafez-ornament-bottom-end {
+    bottom: -10px;
+    right: -10px;
+    -webkit-mask-image: linear-gradient(to left,#000 62%,transparent 98%),linear-gradient(to top,#000 62%,transparent 98%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to left,#000 62%,transparent 98%),linear-gradient(to top,#000 62%,transparent 98%);
+    mask-composite: intersect;
+  }
+
+  .app-shell.home-view .home-fortune-card :is(.home-fortune-topline,.home-fortune-content,.home-fortune-actions) {
+    position: relative;
+    z-index: 1;
+  }
+
+  .app-shell.home-view .home-fortune-card .home-fortune-topline {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .app-shell.home-view .home-fortune-card .home-fortune-heading {
+    overflow-wrap: anywhere;
+  }
+
+  .app-shell.home-view .home-fortune-card .home-fortune-signature {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+  }
+
+  .app-shell.home-view .home-fortune-card .home-fortune-poem {
+    font-size: clamp(19px,5.6vw,27px);
+    font-weight: 800;
+    line-height: 2.1;
+  }
+
+  .app-shell.home-view .home-fortune-card .home-fortune-divider {
+    width: min(220px,60%);
+    height: 2px;
+    border-radius: 2px;
+  }
+
+  .app-shell.home-view .home-fortune-card .home-fortune-reflection-label {
+    letter-spacing: .02em;
+  }
+
+  .app-shell.home-view .home-fortune-card .home-fortune-reflection {
+    font-size: 15.5px;
+    max-width: 46ch;
+    overflow-wrap: anywhere;
+  }
+
+  .app-shell.home-view .home-fortune-card .home-fortune-actions {
+    display: flex;
+    justify-content: center;
+  }
+
+  .app-shell.home-view .home-fortune-card .home-fortune-save {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,.5);
+    font: inherit;
+    cursor: pointer;
+    box-shadow: 0 10px 24px rgba(236,72,153,.32);
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .app-shell.home-view .home-fortune-card .home-fortune-save:active {
+    transform: scale(.98);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .app-shell.home-view .home-fortune-card .home-fortune-save:active {
+      transform: none;
+    }
+  }
+
+  .home-letter-card {
+    margin: 14px 0;
+  }
+
+  .home-letter-envelope {
+    position: relative;
+    width: 100%;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+  }
+
+  .home-letter-art {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4/3;
+    object-fit: cover;
+  }
+
+  .home-letter-card {
+    background: #fff;
+    border: 1px solid #F3DCE8;
+    border-radius: 22px;
+    padding: 16px 16px 14px;
+    box-shadow: 0 10px 24px rgba(190,120,150,.14);
+  }
+
+  .home-letter-envelope {
+    display: grid;
+    gap: 12px;
+    box-shadow: none;
+    overflow: visible;
+    border-radius: 0;
+  }
+
+  .home-letter-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    color: #4A2340;
+    text-align: start;
+  }
+
+  .home-letter-head strong {
+    font-size: 1.25rem;
+  }
+
+  .home-letter-head small {
+    color: #8A6A7E;
+    font-size: .9rem;
+    white-space: nowrap;
+  }
+
+  .home-letter-art {
+    border-radius: 18px;
+    box-shadow: 0 12px 28px rgba(190,60,110,.22);
+  }
+}
+
+.app-shell.home-view .home-fortune-card.home-hafiz-banner:not([class*=kimia]) {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(170deg,#ECFDF5 0%,#FDF2F8 60%,#FFF7ED 100%);
+  border: 2px solid #5EEAD4;
+  box-shadow: 0 18px 42px rgba(45,180,160,.22);
+}
+
+html body .app-shell.home-view .home-fortune-card.home-hafiz-banner:not([class*=kimia]) {
+  color: #3B1230;
+}
+
+.app-shell.home-view .home-fortune-card .home-fortune-watermark {
+  display: none;
+}
+
+html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-heading {
+  color: #9D174D;
+}
+
+html.theme-shared .app-shell.home-view .home-fortune-card .fortune-name-kimia {
+  color: #C2187A;
+}
+
+html.theme-shared .app-shell.home-view .home-fortune-card .fortune-name-ramin {
+  color: #0284C7;
+}
+
+html.theme-shared .app-shell.home-view .home-fortune-card .fortune-name-sep {
+  color: #0F766E;
+}
+
+html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-poem {
+  color: #3B1230;
+}
+
+.app-shell.home-view .home-fortune-card .home-fortune-divider {
+  background: linear-gradient(90deg,transparent,#2DD4BF,#F472B6,#2DD4BF,transparent);
+}
+
+html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-reflection-label {
+  color: #0F766E;
+}
+
+html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-reflection {
+  color: #6B4F3F;
+}
+
+html .app-shell.home-view .home-fortune-card .home-fortune-save {
+  background: linear-gradient(120deg,#C2187A,#E91E8C);
+}
+
+html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-save {
+  color: #FFFFFF;
+  -webkit-text-fill-color: #FFFFFF;
+}
+
+.app-shell.home-view .home-fortune-card .home-fortune-save {
+  opacity: 1;
+}
+
+html.theme-shared .app-shell.home-view .home-fortune-card .home-fortune-save svg {
+  color: #FFFFFF;
+}
+
+.app-shell.home-view .home-fortune-card .home-fortune-save svg {
+  opacity: 1;
+}
+
+@media (max-width: 480px) {
+  .app-shell.home-view .home-fortune-card.home-hafiz-banner:not([class*=kimia]) {
+    padding-top: 42px;
+    padding-inline: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell.home-view .home-fortune-card .home-fortune-save {
+    transition: none;
+  }
+}
+
+.app-shell.home-view .home-mood-card {
+  margin: 14px 0;
+  padding: 14px;
+  border-radius: 24px;
+}
+
+html .app-shell.home-view .home-mood-card {
+  background: linear-gradient(150deg,#FFF0F5,#FFE3EF 45%,#E3F0FF);
+  border: 1.5px solid #F5B8D4;
+}
+
+.app-shell.home-view .home-mood-card {
+  color: #4A2054;
+  box-shadow: 0 14px 32px rgba(190,90,150,.25);
+  box-sizing: border-box;
+}
+
+.app-shell.home-view .home-mood-card .home-mood-banner {
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 8px 22px rgba(160,80,140,.28);
+}
+
+.app-shell.home-view .home-mood-card .home-mood-title {
+  margin: 12px 0 0;
+  font-size: 20px;
+  font-weight: 900;
+  color: #8F1457;
+  text-align: center;
+}
+
+.app-shell.home-view .home-mood-card .home-mood-sentence {
+  margin: 6px 0 0;
+  text-align: center;
+}
+
+html body .app-shell.home-view .home-mood-card .home-mood-sentence {
+  color: #6B3A5E;
+}
+
+.app-shell.home-view .home-mood-card .home-mood-sentence {
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+.app-shell.home-view .home-mood-card .home-mood-hearts {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.app-shell.home-view .home-mood-card .home-mood-heart {
+  flex: 1 1 0;
+  min-width: 0;
+  background: #fff;
+  border-radius: 18px;
+  padding: 12px 10px;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.app-shell.home-view .home-mood-card .home-mood-heart-kimia {
+  border: 2px solid #FFB3D1;
+  background: linear-gradient(165deg,#FFF7FA,#FFE9F2);
+}
+
+.app-shell.home-view .home-mood-card .home-mood-heart-ramin {
+  border: 2px solid #A8D4FF;
+  background: linear-gradient(165deg,#F7FBFF,#E7F2FF);
+}
+
+.app-shell.home-view .home-mood-card .home-mood-heart-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #4A2054;
+  font-size: 16px;
+}
+
+.app-shell.home-view .home-mood-card .home-mood-heart-icon {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.app-shell.home-view .home-mood-card .home-mood-stickers {
+  margin: 8px 0 0;
+}
+
+.app-shell.home-view .home-mood-card .home-mood-feelings {
+  margin: 6px 0 0;
+}

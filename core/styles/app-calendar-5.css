@@ -1,0 +1,341 @@
+.app-shell .calendar-card:has(.work-event-form[data-owner="Ramin"]) .work-event-item:not([class*=kimia]):not([class*=kimia] *) {
+  border-color: #e4dee7;
+}
+
+.app-shell :not(.profile-ramin) .calendar-card > .calendar-head {
+  background: linear-gradient(125deg,#FFF3DF 0%,#faf2fd 54%,#f7f0fd 100%);
+  border-color: #e8dbee;
+}
+
+html :not(.profile-ramin) .calendar-card > .calendar-head {
+  box-shadow: 0 5px 16px rgba(174,142,187,.09);
+}
+
+html .app-shell :not(.profile-ramin) .calendar-mode-switch button.active {
+  background: linear-gradient(135deg,#8f62bb 0%,#a172c0 52%,#a977be 100%);
+}
+
+html.theme-shared:not(.profile-ramin) .calendar-mode-switch button.active {
+  border-color: #9768b6;
+}
+
+html :not(.profile-ramin) .calendar-mode-switch button.active {
+  box-shadow: 0 3px 10px rgba(146,99,177,.25);
+}
+
+html .app-shell :not(.profile-ramin) .calendar-mode-switch button[aria-pressed=true] {
+  background: linear-gradient(135deg,#8f62bb 0%,#a172c0 52%,#a977be 100%);
+}
+
+html.theme-shared:not(.profile-ramin) .calendar-mode-switch button[aria-pressed="true"] {
+  border-color: #9768b6;
+}
+
+html :not(.profile-ramin) .calendar-mode-switch button[aria-pressed=true] {
+  box-shadow: 0 3px 10px rgba(146,99,177,.25);
+}
+
+html.theme-shared:not(.profile-ramin) .calendar-tabs-top button.active {
+  background: linear-gradient(130deg,#8f62bb 0%,#a072bf 55%,#a876bd 100%);
+  border-color: #9768b6;
+  box-shadow: 0 4px 12px rgba(146,99,177,.24);
+}
+
+html.theme-shared:not(.profile-ramin) .calendar-tabs-top button[aria-selected="true"] {
+  background: linear-gradient(130deg,#8f62bb 0%,#a072bf 55%,#a876bd 100%);
+  border-color: #9768b6;
+  box-shadow: 0 4px 12px rgba(146,99,177,.24);
+}
+
+html.theme-shared .calendar-head-events:not([class*=kimia]):not([class*=kimia] *) {
+  background: linear-gradient(118deg,#f2e8fb 0%,#ebddf9 52%,#f5ebfc 100%);
+  border-color: #c2a1e2;
+}
+
+html.theme-shared .calendar-head-events h3:not([class*=kimia]):not([class*=kimia] *) {
+  color: #543077;
+}
+
+html.theme-shared .calendar-head-events p:not([class*=kimia]):not([class*=kimia] *) {
+  color: #6c4a8d;
+}
+
+.calendar-card:has(.calendar-head-events) .calendar-tabs-top:not([class*=kimia]):not([class*=kimia] *) {
+  background: #f4edfc;
+  border-color: #c2a1e2;
+}
+
+html .app-shell .calendar-card:has(.calendar-head-events) .calendar-tabs-top button:not([class*=kimia]):not([class*=kimia] *) {
+  color: #633e87;
+}
+
+html .app-shell .calendar-card:has(.calendar-head-events) .calendar-tabs-top button.active:not([class*=kimia]):not([class*=kimia] *) {
+  background: #7b4bab;
+  box-shadow: 0 4px 13px #7b4bab4a;
+}
+
+.app-shell .calendar-weekdays:not([class*=kimia]):not([class*=kimia] *) {
+  color: #52465d;
+}
+
+html .app-shell .calendar-day:not([class*=kimia]):not([class*=kimia] *) {
+  color: #372d41;
+  border-color: #e7dfec;
+}
+
+html .app-shell .calendar-day strong:not([class*=kimia]):not([class*=kimia] *) {
+  color: #34263d;
+}
+
+html .app-shell .calendar-day small:not([class*=kimia]):not([class*=kimia] *) {
+  color: #4d4255;
+}
+
+.app-shell .calendar-legend:not([class*=kimia]):not([class*=kimia] *) {
+  color: #423749;
+}
+
+.app-shell .calendar-legend span:not([class*=kimia]):not([class*=kimia] *) {
+  color: #423749;
+}
+
+.calendar-card:has(.calendar-head-events) .dot-event:not([class*=kimia]):not([class*=kimia] *) {
+  background: #7b4bab;
+}
+
+.app-shell .calendar-card:has(.calendar-head-events) .calendar-day.selected:not([class*=kimia]):not([class*=kimia] *) {
+  background: #7b4bab;
+  border-color: #653b8f;
+  box-shadow: 0 5px 16px #7b4bab4d;
+}
+
+.app-shell .calendar-card:has(.calendar-head-events) .calendar-selected-date:not([class*=kimia]):not([class*=kimia] *) {
+  background: linear-gradient(115deg,#f6f0fc,#faf6fe);
+}
+
+html .app-shell .calendar-selected-date > strong:not([class*=kimia]):not([class*=kimia] *) {
+  color: #392b42;
+}
+
+.app-shell .calendar-selected-date .calendar-date-references:not([class*=kimia]):not([class*=kimia] *) {
+  color: #423749;
+}
+
+html .app-shell .calendar-selected-date .calendar-date-references span:not([class*=kimia]):not([class*=kimia] *) {
+  color: #423749;
+}
+
+html .app-shell .calendar-selected-date .calendar-date-references b:not([class*=kimia]):not([class*=kimia] *) {
+  color: #423749;
+}
+
+.calendar-card:has(.calendar-head-events) .calendar-occasions:not([class*=kimia]):not([class*=kimia] *) {
+  background: #f8f3fd;
+  border-color: #dbc8ee;
+}
+
+.app-shell .calendar-card:has(.calendar-head-events) .calendar-occasions b:not([class*=kimia]):not([class*=kimia] *) {
+  color: #543077;
+}
+
+.calendar-card:has(.calendar-head-events) .calendar-occasions span:not([class*=kimia]):not([class*=kimia] *) {
+  background: #eee1fa;
+}
+
+html .calendar-card:has(.calendar-head-events) .calendar-occasions span:not([class*=kimia]):not([class*=kimia] *) {
+  color: #543077;
+}
+
+.calendar-card:has(.calendar-head-events) .event-dot:not([class*=kimia]):not([class*=kimia] *) {
+  background: #f2e8fb;
+}
+
+html body .calendar-card:has(.calendar-head-events) .event-dot:not([class*=kimia]):not([class*=kimia] *) {
+  color: #633e87;
+}
+
+html .app-shell .calendar-head-events .calendar-mode-switch button.active:not([class*=kimia]):not([class*=kimia] *) {
+  background: #7b4bab;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    transition: none;
+  }
+  body {
+    transition: none;
+  }
+  html.theme-shared body * {
+    transition: none;
+  }
+}
+
+:root {
+  color: #403957;
+  background: #F8F5FF;
+}
+
+body {
+  color: #403957;
+}
+
+html.theme-shared body {
+  background: radial-gradient(circle at 8% 0%,#FFE7F3 0,transparent 29rem),radial-gradient(circle at 100% 18%,#E8E7FF 0,transparent 28rem),radial-gradient(circle at 75% 100%,#E5F5FF 0,transparent 25rem),#F8F5FF;
+}
+
+.app-shell .brand strong span {
+  color: #8966B5;
+}
+
+html .app-shell .section-heading .eyebrow {
+  color: #8966B5;
+}
+
+html.theme-shared .welcome-card:not(.home-fortune-card) {
+  background: linear-gradient(115deg,#E879B5,#B99AE7 52%,#70BDEB);
+}
+
+html.theme-shared .app-shell :is(.feature-card,.content-card,.calendar-card,.music-form,.memory-form,.drive-status-panel,.oauth-field,.account-manual-form,.account-ledger-summary,.fun-panel,.letter-compose,.letters-panel,.memory-album-card,.music-track,.dream-entry,.entry,.calendar-event,.account-expense-card,.profile-settings-row) {
+  background: #FFF;
+  border-color: #E4DCEF;
+}
+
+html.theme-shared .app-shell :is(.entry,.dream-entry,.calendar-event,.account-expense-card,.music-track,.memory-album-card,.fun-panel,.letter-compose,.letters-panel) {
+  background: #F8F6FC;
+  border-color: #E7DFF1;
+}
+
+html.theme-shared .app-shell :is(input,textarea,select) {
+  color: #403957;
+  background: #FFF;
+  border-color: #DED5E9;
+}
+
+html.theme-shared .app-shell :is(input,textarea,select):focus {
+  border-color: #9876BE;
+  box-shadow: 0 0 0 3px #A985CE22;
+}
+
+html.theme-shared .primary-button {
+  background: linear-gradient(110deg,#D86BAA,#A77FD0 55%,#5DAFDF);
+  color: #FFF;
+}
+
+html .soft-button {
+  background: #F1EAF9;
+}
+
+html.theme-shared .soft-button {
+  color: #7652A7;
+}
+
+.soft-button {
+  border: 1px solid #E0D4EF;
+}
+
+.bottom-nav {
+  background: #FFF;
+  border-color: #E2D8F0;
+}
+
+html .app-shell .top-actions select {
+  background: #FFF;
+  border-color: #E2D8F0;
+}
+
+html.theme-shared :is(.calendar-month-nav,.calendar-selected-date,.calendar-range,.calendar-tab.active,.album-tab.active,.music-tab.active,.memory-tab.active) {
+  background: linear-gradient(110deg,#FCEAF4,#F0E9FC 55%,#E8F5FF);
+  border-color: #D8C8E9;
+  color: #7652A7;
+}
+
+html .app-shell .calendar-day.selected {
+  background: #F0E9FC;
+  border-color: #B99AE7;
+}
+
+html .app-shell .calendar-day.selected strong {
+  color: #7652A7;
+}
+
+html .app-shell .calendar-selected-date > strong {
+  color: #7652A7;
+}
+
+.event-dot {
+  background: #FCEAF4;
+  color: #D93662;
+}
+
+html .home-fortune-card {
+  background: linear-gradient(118deg,#FF91C8,#D5AAF5 52%,#78C7FF);
+}
+
+.home-fortune-card {
+  color: #FFF;
+}
+
+html .app-shell .home-fortune-card :is(h1,h2,h3,h4,p,span,small,strong,div) {
+  color: #FFF;
+}
+
+html .app-shell .dispute-section .kimia-opinion {
+  background: #FCEAF4;
+  border-color: #EFC0D8;
+  color: #963D72;
+}
+
+html.theme-shared .app-shell :is(.quiz-pack.active,.quiz-options button.selected,.album-tab.active,.wheel-category-tabs button.active) {
+  background: #EEE5F7;
+  border-color: #B99AE7;
+  color: #593779;
+}
+
+html.theme-shared .app-shell .letters-panel {
+  background: transparent;
+}
+
+html.theme-shared .app-shell .letter-compose {
+  background: linear-gradient(145deg,#FFFFFF,#F5F1FB 60%,#EFF7FF);
+  border-color: #DCCFEA;
+}
+
+html.theme-shared .app-shell .letter-compose :is(h5,label) {
+  color: #594B70;
+}
+
+html.theme-shared .app-shell .letter-photo-picker {
+  background: #F2F4FC;
+  border-color: #D6CDE9;
+  color: #75618E;
+}
+
+.couple-fun .dispute-tab-panel .dispute-editors .ramin-opinion {
+  background: linear-gradient(145deg,#EAF6FF 0%,#E2F1FF 58%,#E4F7FB 100%);
+  border: 1px solid #A9D4EF;
+  color: #286F9B;
+}
+
+.couple-fun .dispute-tab-panel .dispute-card .ramin-opinion {
+  background: linear-gradient(145deg,#EAF6FF 0%,#E2F1FF 58%,#E4F7FB 100%);
+  border: 1px solid #A9D4EF;
+  color: #286F9B;
+}
+
+html .app-shell .dispute-section .ramin-opinion {
+  background: linear-gradient(145deg,#EAF6FF 0%,#E2F1FF 58%,#E4F7FB 100%);
+  border: 1px solid #A9D4EF;
+  color: #286F9B;
+}
+
+.couple-fun .dispute-tab-panel .dispute-editors .ramin-opinion :is(span,strong,b) {
+  color: #286F9B;
+}
+
+.couple-fun .dispute-tab-panel .dispute-card .ramin-opinion :is(span,strong,b,p) {
+  color: #286F9B;
+}
+
+html .app-shell .dispute-section .ramin-opinion :is(span,strong,b) {
+  color: #286F9B;
+}

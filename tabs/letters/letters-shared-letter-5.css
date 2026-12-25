@@ -1,0 +1,116 @@
+@layer base {
+  .letter-author-pick {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .letter-author-choice {
+    min-height: 40px;
+    padding: 7px 16px;
+    border-radius: 999px;
+    border: 1.5px solid #E7D5E8;
+    background: #FFFDFE;
+    font-weight: 700;
+  }
+
+  .letter-author-choice.letter-author-kimia {
+    color: #B94E87;
+  }
+
+  .letter-author-choice.letter-author-ramin {
+    color: #397FB5;
+  }
+
+  .letter-author-choice.selected {
+    border-color: currentColor;
+    background: #FCE7F3;
+    box-shadow: 0 4px 14px rgba(180,90,140,.16);
+  }
+
+  .letter-author-choice.letter-author-ramin.selected {
+    background: #E0F2FE;
+  }
+}
+
+[data-section-theme=letters]:root {
+  --section-gradient: linear-gradient(120deg,#FBCFE8 0%,#FED7AA 52%,#BAE6FD 100%);
+  --section-soft: #FFF5F8;
+  --section-soft-2: #FFF7ED;
+  --section-border: rgba(244,114,182,.32);
+}
+
+html:root:root:root body .app-shell.app-shell .letter-compose-launch-top {
+  display: flex;
+}
+
+.app-shell .letter-compose-launch-top {
+  align-items: center;
+  justify-content: center;
+}
+
+html:root:root:root body .app-shell.app-shell .letter-compose-launch-top {
+  gap: 8px;
+}
+
+.app-shell .letter-compose-launch-top {
+  width: 100%;
+  min-height: 46px;
+  margin: 0 0 12px;
+  padding: 10px 16px;
+  border-radius: 16px;
+}
+
+html:root:root:root body .app-shell.app-shell .letter-compose-launch-top {
+  background: linear-gradient(120deg,#F9A8D4,#FDBA74);
+  background-image: linear-gradient(120deg,#F9A8D4,#FDBA74);
+  border: 1.5px solid #F472B6;
+  color: #831843;
+  -webkit-text-fill-color: #831843;
+}
+
+.app-shell .letter-compose-launch-top {
+  font-size: 14.5px;
+  font-weight: 900;
+  line-height: 1.6;
+}
+
+html:root:root:root body .app-shell.app-shell .letter-compose-launch-top {
+  box-shadow: 0 8px 20px rgba(244,114,182,.26);
+  opacity: 1;
+}
+
+html:root:root:root body .app-shell.app-shell .letter-compose-launch-top :is(span,svg) {
+  color: #831843;
+  -webkit-text-fill-color: #831843;
+}
+
+.app-shell .letter-compose-launch-top :is(span,svg) {
+  opacity: 1;
+}
+
+html:root:root:root body .app-shell.app-shell .letter-compose-launch-top svg {
+  width: 18px;
+  height: 18px;
+}
+
+.app-shell .letter-compose-launch-top svg {
+  flex: 0 0 auto;
+}
+
+.app-shell .letter-compose-launch-top .compose-launch-heart {
+  font-size: 15px;
+}
+
+html:root:root:root body .app-shell.app-shell .letter-compose-launch-top .compose-launch-heart {
+  line-height: 1;
+}
+
+.app-shell .letters-panel {
+  padding-top: 0;
+}
+
+.app-shell .letter-collection {
+  margin-top: 0;
+}

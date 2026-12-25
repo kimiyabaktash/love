@@ -1,0 +1,366 @@
+@layer base {
+  .calendar-events h4 {
+    margin: 0 0 12px;
+    font-size: 14px;
+    color: #665477;
+  }
+
+  .calendar-all-events h4 {
+    margin: 0 0 12px;
+    font-size: 14px;
+    color: #665477;
+  }
+
+  .calendar-event-form textarea {
+    min-height: 65px;
+  }
+
+  .calendar-event-form .primary-button {
+    margin-top: 4px;
+  }
+
+  .calendar-event {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 12px;
+    margin-top: 8px;
+    border-radius: 13px;
+    background: #fbf8fd;
+  }
+
+  .event-dot {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+  }
+
+  .calendar-event > div {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .calendar-event strong {
+    display: block;
+  }
+
+  .calendar-event small {
+    display: block;
+  }
+
+  .calendar-event strong {
+    font-size: 13px;
+  }
+
+  .calendar-event small {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .calendar-event button {
+    border: 0;
+    background: transparent;
+    color: #c46d8d;
+    padding: 7px;
+  }
+
+  .calendar-events h4 span {
+    display: inline-grid;
+    place-items: center;
+    min-width: 22px;
+    height: 22px;
+    margin-inline-start: 5px;
+    border-radius: 20px;
+    font-size: 10px;
+  }
+
+  .calendar-all-events > button {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    border: 0;
+    border-bottom: 1px solid #f0ebf4;
+    background: transparent;
+    padding: 12px 3px;
+    text-align: start;
+    color: #62556f;
+  }
+
+  .calendar-all-events > button strong {
+    font-size: 12px;
+  }
+
+  .calendar-all-events > button span {
+    font-size: 11px;
+    color: #9a8aa8;
+  }
+
+  @media (max-width: 500px) {
+    .calendar-card {
+      padding: 13px;
+    }
+    .calendar-weekdays {
+      gap: 3px;
+    }
+    .calendar-grid {
+      gap: 3px;
+    }
+    .calendar-blank {
+      min-height: 60px;
+    }
+    .calendar-day span {
+      font-size: 9px;
+    }
+    .calendar-day small {
+      font-size: 8px;
+    }
+    .calendar-selected-date > strong {
+      font-size: 18px;
+    }
+    .calendar-head {
+      align-items: flex-start;
+    }
+  }
+
+  .music-library {
+    overflow: hidden;
+  }
+
+  .music-intro {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .music-intro h3 {
+    margin: 0 0 3px;
+  }
+
+  .music-intro .muted {
+    margin: 0;
+  }
+
+  .music-icon {
+    width: 45px;
+    height: 45px;
+    border-radius: 15px;
+    display: grid;
+    place-items: center;
+  }
+
+  .music-privacy {
+    margin: 18px 0;
+    padding: 11px 13px;
+    border-radius: 12px;
+    font-size: 11px;
+    line-height: 1.8;
+  }
+
+  .music-form {
+    padding: 18px;
+    border: 1px solid #eee5f4;
+    border-radius: 17px;
+  }
+
+  .music-form h4 {
+    display: block;
+    margin: 0 0 12px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .music-tools span {
+    display: block;
+    margin: 0 0 12px;
+    color: #6e587f;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .music-form label {
+    display: grid;
+    gap: 7px;
+    margin: 12px 0;
+    color: #79688b;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .music-tools label {
+    display: grid;
+    gap: 7px;
+    color: #79688b;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .music-form input {
+    width: 100%;
+    border: 1px solid #e9dff0;
+    border-radius: 11px;
+    padding: 11px;
+    background: #fff;
+    color: #51445f;
+    font: inherit;
+    font-size: 12px;
+  }
+
+  .music-form textarea {
+    width: 100%;
+    border: 1px solid #e9dff0;
+    border-radius: 11px;
+    padding: 11px;
+    font: inherit;
+    font-size: 12px;
+  }
+
+  .music-form select {
+    width: 100%;
+    border: 1px solid #e9dff0;
+    border-radius: 11px;
+    padding: 11px;
+    font: inherit;
+    font-size: 12px;
+  }
+
+  .music-tools select {
+    width: 100%;
+    border: 1px solid #e9dff0;
+    border-radius: 11px;
+    padding: 11px;
+    font: inherit;
+    font-size: 12px;
+  }
+
+  .music-form textarea {
+    min-height: 75px;
+  }
+
+  .music-form .primary-button {
+    margin-top: 5px;
+  }
+
+  .music-form select {
+    appearance: auto;
+  }
+
+  .music-tools select {
+    appearance: auto;
+  }
+
+  .music-tools {
+    display: grid;
+    gap: 12px;
+    align-items: end;
+    margin-top: 20px;
+  }
+
+  .music-tools label {
+    margin: 0;
+  }
+
+  .music-tools span {
+    margin-bottom: 0;
+  }
+
+  .music-count {
+    margin: 18px 0 10px;
+    color: #9a85ad;
+    font-size: 11px;
+  }
+
+  .music-grid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+
+  .music-track {
+    min-width: 0;
+  }
+
+  .music-track-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .music-track-top > span {
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: #f0e8fa;
+    color: #9875bd;
+  }
+
+  .music-track-top small {
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+  }
+
+  .music-track-top button {
+    margin-inline-start: auto;
+    border: 0;
+    background: transparent;
+    color: #b88ca8;
+    padding: 6px;
+  }
+
+  .music-track h4 {
+    overflow-wrap: anywhere;
+  }
+
+  .music-artist {
+    margin: 0;
+  }
+
+  .music-memory {
+    overflow-wrap: anywhere;
+  }
+
+  .music-track-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 10px;
+  }
+
+  .music-track-bottom a {
+    text-decoration: none;
+    font-weight: 700;
+  }
+
+  .music-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 9px;
+    padding: 35px 15px;
+    text-align: center;
+    color: #a38abd;
+  }
+
+  .music-empty strong {
+    color: #6d5a7e;
+    font-size: 13px;
+  }
+
+  .music-empty span {
+    color: #a398ad;
+    font-size: 11px;
+  }
+
+  @media (max-width: 560px) {
+    .music-form {
+      padding: 14px;
+    }
+  }
+}

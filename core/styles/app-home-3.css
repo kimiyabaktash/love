@@ -1,0 +1,348 @@
+.app-shell :is(.letters-tabs button.active,.letters-author-tabs button.active,.fun-main-tabs button.active,.taste-tabs button.active,.theme-preset.active) {
+  background: var(--section-gradient);
+  color: var(--section-on-gradient);
+  border-color: transparent;
+  box-shadow: 0 5px 15px color-mix(in srgb,var(--section-accent) 20%,transparent);
+}
+
+.app-shell :is(input:not([type=checkbox]):not([type=color]),textarea,select) {
+  border-color: var(--section-border);
+}
+
+.app-shell :is(input,textarea,select):focus {
+  outline-color: var(--section-accent);
+}
+
+.app-shell :is(.welcome-card:not(.home-fortune-card),.letters-hero,.fun-hero,.quiz-hero,.memory-library-heading,.dreams-redesign,.calendar-head,.letters-reference-heading,.shared-section-hero,.account-hero,.music-hero) {
+  background: var(--section-gradient);
+  color: var(--section-on-gradient);
+  border-color: rgba(255,255,255,.55);
+  box-shadow: 0 12px 30px color-mix(in srgb,var(--section-accent) 18%,transparent);
+}
+
+.app-shell :is(.welcome-card:not(.home-fortune-card),.letters-hero,.fun-hero,.quiz-hero,.memory-library-heading,.dreams-redesign,.calendar-head,.letters-reference-heading,.shared-section-hero,.account-hero,.music-hero) :is(h1,h2,h3,h4,p,span,small,strong,.eyebrow,svg) {
+  color: var(--section-on-gradient);
+}
+
+.app-shell .calendar-day.selected :is(strong,span,small) {
+  color: var(--section-on-gradient);
+}
+
+.app-shell .calendar-tabs-top button.active {
+  background: var(--section-gradient);
+  color: var(--section-on-gradient);
+  border-color: transparent;
+}
+
+.app-shell .calendar-mode-switch button.active {
+  background: var(--section-gradient);
+  color: var(--section-on-gradient);
+  border-color: transparent;
+}
+
+.app-shell :is(.mood-history-row,.mood-saved-feedback) {
+  border-color: var(--section-border);
+}
+
+.app-shell .dispute-opinions .kimia-opinion {
+  background: linear-gradient(145deg,#FFF0F7,#FFE0EF);
+  border-color: #FFB3D4;
+  color: #8F1457;
+}
+
+.app-shell .letter-card.letter-kimia {
+  background: linear-gradient(145deg,#FFF0F7,#FFE0EF);
+  border-color: #FFB3D4;
+  color: #8F1457;
+}
+
+.app-shell .mood-history-row.kimia {
+  background: linear-gradient(145deg,#FFF0F7,#FFE0EF);
+  border-color: #FFB3D4;
+  color: #8F1457;
+}
+
+.app-shell .dispute-opinions .ramin-opinion {
+  background: linear-gradient(145deg,#EFF9FF,#E0F2FE);
+  border-color: #9ADCFB;
+  color: #075985;
+}
+
+.app-shell .letter-card.letter-ramin {
+  background: linear-gradient(145deg,#EFF9FF,#E0F2FE);
+  border-color: #9ADCFB;
+  color: #075985;
+}
+
+.app-shell .mood-history-row.ramin {
+  background: linear-gradient(145deg,#EFF9FF,#E0F2FE);
+  border-color: #9ADCFB;
+  color: #075985;
+}
+
+.app-shell :is(.personal-mood-card.kimia,.home-kimia,.kimia-opinion,.letter-kimia,.mood-history-row.kimia) :is(h1,h2,h3,h4,p,small,strong,b,span) {
+  color: #8F1457;
+}
+
+.app-shell :is(.personal-mood-card.ramin,.home-ramin,.ramin-opinion,.letter-ramin,.mood-history-row.ramin) :is(h1,h2,h3,h4,p,small,strong,b,span) {
+  color: #075985;
+}
+
+.app-shell :is(.kimia-line,.person-dot.kimia) {
+  background: #E91E8C;
+}
+
+.app-shell :is(.ramin-line,.person-dot.ramin) {
+  background: #0284C7;
+}
+
+.app-shell :is(.memory-library,.letters-shared-album,.dreams-list,.account-ledger-summary,.music-library) {
+  background: linear-gradient(145deg,var(--section-soft),#fff 48%,var(--section-soft-2));
+  border-color: var(--section-border);
+}
+
+.app-shell :is(.letters-envelope-experience .love-envelope,.letter-envelope) {
+  border-color: var(--section-border);
+  box-shadow: 0 10px 26px color-mix(in srgb,var(--section-accent) 12%,transparent);
+}
+
+@media (hover: hover) {
+  .app-shell :is(.feature-card,.content-card,.memory-album-card,.primary-button,.soft-button):hover {
+    box-shadow: 0 10px 26px color-mix(in srgb,var(--section-accent) 15%,transparent);
+  }
+}
+
+@media (max-width: 560px) {
+  .app-shell :is(.welcome-card,.letters-hero,.fun-hero,.quiz-hero,.memory-library-heading,.dreams-redesign,.calendar-head,.letters-reference-heading) {
+    border-radius: 19px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell * {
+    transition-duration: .01ms;
+    animation-duration: .01ms;
+  }
+}
+
+:root[data-theme="dark"] .app-shell :is(.feature-card,
+.content-card:not(.mood-train),.letter-card,.memory-album-card,.dream-entry,.entry,.account-expense-card,.calendar-panel,.calendar-card,.theme-settings-panel,.shared-panel,.music-form,.memory-form,.fun-panel,.letters-panel,.dispute-section,.couples-quiz,.wheel-section) {
+  background: #21182B;
+  color: #F3EAF5;
+  border-color: #51405C;
+}
+
+:root[data-theme="dark"] .app-shell :is(h1,h2,h3,h4,h5,h6,strong,b,label,p,small,.muted) {
+  color: #F3EAF5;
+}
+
+.app-shell :is(.time-capsule,.time-capsule-card,.time-capsule-panel,.future-letter-card) {
+  background: linear-gradient(145deg,#F9EDFF,#ECF7FF);
+  border-color: rgba(147,51,234,.25);
+}
+
+.app-shell :is(.dispute-section,.dispute-form,.dispute-card) {
+  border-color: var(--section-border);
+}
+
+html .app-shell .couple-fun .dispute-section {
+  background: linear-gradient(145deg,#F0FCF7,#F0FAFF);
+  border-color: rgba(45,212,191,.3);
+}
+
+.app-shell .couple-fun .couples-quiz .quiz-hero {
+  background: var(--gradient-questions);
+  color: #fff;
+}
+
+.app-shell .calendar-occasions {
+  background: linear-gradient(120deg,#FFF6E6 0%,#FFEDD5 55%,#FFF0F5 100%);
+  border: 1px solid rgba(251,146,60,.45);
+  box-shadow: inset 3px 0 0 #FBBF24,inset -3px 0 0 #EC4899;
+}
+
+.app-shell .calendar-occasions :is(b,span,small) {
+  color: #7C2D12;
+}
+
+.app-shell .calendar-occasions span {
+  background: rgba(255,255,255,.82);
+  border: 1px solid rgba(251,146,60,.35);
+}
+
+.app-shell.home-view :is(.home-activity-card,.home-album-preview,.home-love-sticker-studio) {
+  background: var(--gradient-us-soft);
+  border: 1px solid rgba(139,92,246,.22);
+  box-shadow: 0 10px 28px rgba(139,92,246,.09);
+}
+
+html .app-shell.home-view .bottom-nav {
+  border-color: rgba(139,92,246,.2);
+}
+
+.app-shell.home-view .home-activity-item .home-activity-kind {
+  border-color: rgba(139,92,246,.24);
+}
+
+.app-shell.home-view .home-activity-item:has(.home-activity-copy small:first-letter) {
+  border-color: rgba(139,92,246,.18);
+}
+
+html .app-shell.home-view .home-activity-item {
+  border-color: rgba(139,92,246,.18);
+}
+
+.app-shell.home-view .home-activity-item.author-kimia .home-activity-kind {
+  background: linear-gradient(135deg,#FCE7F3,#FBCFE8);
+  border-color: #F9A8D4;
+  color: #9D174D;
+}
+
+.app-shell.home-view .home-activity-item.author-ramin .home-activity-kind {
+  background: linear-gradient(135deg,#E0F2FE,#BAE6FD);
+  border-color: #7DD3FC;
+  color: #075985;
+}
+
+.app-shell.home-view .home-activity-item.author-kimia .home-activity-copy strong {
+  color: #9D174D;
+}
+
+.app-shell.home-view .home-activity-item.author-ramin .home-activity-copy strong {
+  color: #075985;
+}
+
+html.theme-shared body:has(.app-shell.home-view) {
+  background: radial-gradient(ellipse at 0% 0%,#FFF0F7 0%,transparent 36rem),radial-gradient(ellipse at 100% 12%,#E8F5FF 0%,transparent 34rem),linear-gradient(135deg,#FFFBFE 0%,#F8F5FF 52%,#F3FAFF 100%) fixed;
+  color: #2B1230;
+}
+
+.app-shell.home-view {
+  --bg-app: #FFFBFE;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #FCE7F3;
+  --accent-primary: #8B5CF6;
+  --accent-secondary: #0284C7;
+  --border-soft: rgba(139,92,246,.22);
+}
+
+html.theme-shared .app-shell.home-view {
+  background: radial-gradient(ellipse at 0% 0%,#FFF0F7 0%,transparent 36rem),radial-gradient(ellipse at 100% 12%,#E8F5FF 0%,transparent 34rem),linear-gradient(135deg,#FFFBFE 0%,#F8F5FF 52%,#F3FAFF 100%);
+}
+
+.app-shell.home-view {
+  color: #2B1230;
+}
+
+.app-shell.home-view .home-fortune-card:not([class*=kimia]) {
+  background: linear-gradient(110deg,#EC4899 0%,#8B5CF6 52%,#0284C7 100%);
+  box-shadow: 0 12px 30px rgba(139,92,246,.18),inset 0 1px 0 rgba(255,255,255,.22);
+}
+
+html body .app-shell.home-view .home-activity-item.is-unread {
+  border-inline-start-color: transparent;
+}
+
+html body .app-shell.home-view .home-activity-item.author-kimia {
+  border-inline-start: 3px solid #EC4899;
+}
+
+html body .app-shell.home-view .home-activity-item.author-ramin {
+  border-inline-start: 3px solid #0284C7;
+}
+
+:root[data-section-theme="mood"] body {
+  background: radial-gradient(ellipse at 0% 0%,var(--section-soft),transparent 34rem),radial-gradient(ellipse at 100% 15%,var(--section-soft-2),transparent 32rem),var(--bg-app,#FFFCFE);
+}
+
+:root[data-section-theme="mood"] .app-shell {
+  background: radial-gradient(ellipse at 0% 0%,var(--section-soft),transparent 34rem),radial-gradient(ellipse at 100% 15%,var(--section-soft-2),transparent 32rem),var(--bg-app,#FFFCFE);
+}
+
+.app-shell {
+  color: var(--ink);
+}
+
+html.theme-shared .app-shell :is(h1,h2,h3,h4,h5,h6,strong,b) {
+  color: var(--ink);
+}
+
+html.theme-shared .app-shell :is(p,small,time,label,li,summary,figcaption,.muted,.today,.empty-state,.empty-state span,.entry small,.letter-author-note,.music-artist,.music-memory,.music-count,.cycle-note,.trip-budget,.calendar-weekdays,.calendar-legend,.calendar-date-references,.letter-date-label small,.home-activity-copy small,.memory-card-copy small,.memory-card-copy time,.quiz-pass-note,.wheel-item-details summary small,.account-ledger-footnote,.letter-locked,.postcard-preview,.sync-log-list li.empty,.sync-log-status span,.mood-trend-axis,.mood-trend-legend small,.mood-empty-hint,.mood-trend-empty,.relationship-person-meta,.relationship-trend,.home-poem-meta,.home-personal-note>span,.sticker-send-hint,.brand-persian,.brand-copy>small,.splash-subtitle,.letters-brandline,.letter-envelope-kicker,.memory-library-heading .eyebrow,.letters-heading-row .eyebrow,.letters-album-heading .eyebrow,.letter-collection-heading .eyebrow,.profile-welcome-modal .eyebrow,.cycle-eyebrow,.home-poem-kicker,.home-welcome-kicker,.theme-settings-kicker) {
+  color: var(--ink-muted);
+  opacity: 1;
+}
+
+html.theme-shared .app-shell :is(.eyebrow,.section-heading .eyebrow,.brand strong span,.brand-copy .brand-separator,.drive-status-title,.calendar-month-nav strong,.calendar-selected-date>strong,.big-number,.icon-bubble,.icon-bubble.blue,.icon-bubble.lilac,.music-icon,.text-button,.soft-button,.letter-count,.letter-sheet-stamp) {
+  color: var(--section-accent);
+  opacity: 1;
+}
+
+html.theme-shared .app-shell a {
+  color: #7E22CE;
+}
+
+html.theme-shared .app-shell footer {
+  color: var(--ink-muted);
+}
+
+html.theme-shared .app-shell footer svg {
+  color: #C2187A;
+}
+
+html.theme-shared .app-shell :is(.nav-item:not(.active),
+.letters-tabs button:not(.active),
+.letters-author-tabs button:not(.active),
+.fun-main-tabs button:not(.active),
+.taste-tabs button:not(.active),
+.mood-main-tabs button:not(.active),
+.album-tab,
+.calendar-tabs button:not(.active),
+.theme-preset:not(.active),
+.wheel-category-tabs button:not(.active),
+.quiz-role-picker button,
+.relationship-range button:not(.active),.work-quick-chips button,.account-source-chip,.account-transfer-chip,.music-mood-pill,.postcard-pill,.postcard-chip) {
+  color: var(--ink-2);
+  opacity: 1;
+}
+
+html.theme-shared .app-shell :is(.album-tab span,.quiz-options button>span,.calendar-events h4 span,.work-events-list h4 span,.dream-group h4 span,.cycle-history h4 span,.home-activity-count,.home-dream-count strong,.quiz-score-grid strong,.relationship-heading,.setting-row strong,.theme-preset b,.theme-custom-colors code,.profile-indicator) {
+  color: var(--ink);
+}
+
+html.theme-shared .app-shell :is(.home-dream-count span,.quiz-score-grid span,.quiz-play-top,.quiz-turn-label,.quiz-results,.quiz-empty,.quiz-empty span,.music-empty,.music-empty span,.music-privacy,.player-time,.music-track-top>span,.music-track-bottom time,.home-activity-empty,.memory-no-photo,.photo-picker,.cycle-soft-label,.cycle-status-card span,.cycle-legend,.cycle-privacy-note,.cycle-prediction-note,.calendar-holidays span,.calendar-all-events>button span,.work-event-item .work-event-zone,.letter-author-note,.letters-album-empty,.letter-audio-teaser,.envelope-preview,.letter-sheet-heading,.letter-sheet-signoff,.letter-envelope-footer,.shared-entry.is-done b) {
+  color: var(--ink-muted);
+  opacity: 1;
+}
+
+html.theme-shared .app-shell :is(.home-memory-link,.account-back-link,.music-track-bottom a,.home-personal-toggle,.home-personal-toggle-inline,.quiz-custom-toggle .soft-button,.period-message-box>.soft-button,.theme-mode-toggle,.theme-reset-button,.theme-control-label) {
+  color: var(--ink-2);
+}
+
+html.theme-shared .app-shell :is(.dream-delete,.memory-delete,.memory-cancel,.memory-edit,.calendar-event button,.work-event-item button,.cycle-history-item button,.icon-delete,.dream-delete-icon,.dream-action-menu .delete-action,.dispute-delete,.wheel-items-list button,.pending-photo-grid button,.letter-photo-preview button,.home-activity-actions button,.dream-icon-action,.music-track-top button) {
+  color: var(--ink-danger);
+  opacity: 1;
+}
+
+html.theme-shared .app-shell :is(.error-text,.photo-error,.letter-error,.status-bad,.sync-log-list li.fail b) {
+  color: var(--ink-danger);
+}
+
+html.theme-shared .app-shell :is(.status-good,.sync-pill,.sync-pill.sync-ok,.sync-log-list li.ok b,.partner-checked-today,.dream-achieved) {
+  color: var(--ink-success);
+}
+
+html.theme-shared .app-shell :is(.status-wait,.sync-pill.offline,.sync-pill.sync-offline) {
+  color: var(--ink-warning);
+}
+
+html.theme-shared .app-shell :is(.sync-pill.sync-busy,.sync-pill.sync-pending,.sync-pill.upload-now) {
+  color: #6D28D9;
+}
+
+html.theme-shared .app-shell .sync-notice {
+  color: #7A4A12;
+}
+
+html.theme-shared .app-shell .sync-notice.success {
+  color: var(--ink-success);
+}

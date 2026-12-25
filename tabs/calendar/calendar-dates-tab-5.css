@@ -1,0 +1,33 @@
+html:root .app-shell .calendar-card.calendar-palette-work .work-quick-chips button:focus-visible {
+  background: #0284C7;
+  border-color: #0284C7;
+  color: #FFFFFF;
+}
+
+.app-shell .calendar-card.calendar-palette-work .work-quick-chips button:focus-visible {
+  outline-color: #0284C7;
+}
+
+html:root .app-shell .calendar-card.calendar-palette-work .work-event-form .work-save-button:not(:disabled) {
+  background: linear-gradient(110deg,#EA580C,#F97316);
+  border-color: #C2410C;
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px #EA580C38;
+}
+
+html:root .app-shell .calendar-card.calendar-palette-work .work-event-form button[type="submit"]:not(:disabled) {
+  background: linear-gradient(110deg,#EA580C,#F97316);
+  border-color: #C2410C;
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px #EA580C38;
+}
+
+html:root .app-shell .calendar-card.calendar-palette-work .work-event-form .work-save-button:disabled {
+  background: #FED7AA;
+  border-color: #FDBA74;
+  color: #7C2D12;
+}
+
+.app-shell .calendar-card.calendar-palette-work .work-event-icon {
+  border: 1px solid #9EDAF2;
+}

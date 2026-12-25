@@ -1,21 +1,126 @@
-.profile-settings-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 15px;margin:14px 0 20px;border-radius:16px;background:#faf7fd;border:1px solid #eee6f5}
-.profile-settings-row>div{display:flex;flex-direction:column;gap:4px}.profile-settings-row small{font-size:12px;color:#8c7d9e}
-/* 1.1.0.58 — Settings in clear categories (Kimiya: «بخش تنظیمات رو
-   مرتب و بخش بندی کن قشنگ»). Each category is its own card with a
-   tappable header; long, rarely used ones start closed. */
-.settings-screen{display:grid;gap:12px}
-.settings-screen>h3{margin:0}
-.settings-group{border:1.5px solid #EFE3F5;border-radius:20px;background:rgba(255,255,255,.72);overflow:hidden}
-.settings-group-head{
-  font:inherit;width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;
-  min-height:52px;padding:12px 16px;border:0;cursor:pointer;text-align:start;color:#571233;
-  background:linear-gradient(120deg,#FFF7FB,#F7F0FF)}
-.settings-group-head strong{font-size:15px;font-weight:900;line-height:1.7}
-.settings-group-chevron{font-size:16px;line-height:1;opacity:.65}
-.settings-group-body{display:grid;gap:10px;padding:12px}
-.settings-group-body .profile-settings-row{margin:0}
-.settings-group-body .theme-settings-panel{margin:0}
-.settings-group-body .sticker-settings{margin:0}
-.settings-group-body .backup-tools,.settings-group-body .drive-status-panel{margin:0}
-html[data-theme="dark"] .settings-group{border-color:#443654;background:rgba(255,255,255,.04)}
-html[data-theme="dark"] .settings-group-head{color:#FCE7F3;background:linear-gradient(120deg,#3D1229,#2B1C3E)}
+@layer base {
+  .profile-settings-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 15px;
+    margin: 14px 0 20px;
+    border-radius: 16px;
+    background: #faf7fd;
+    border: 1px solid #eee6f5;
+  }
+
+  .profile-settings-row > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .profile-settings-row small {
+    font-size: 12px;
+    color: #8c7d9e;
+  }
+
+  .settings-screen {
+    display: grid;
+    gap: 12px;
+  }
+
+  .settings-screen > h3 {
+    margin: 0;
+  }
+
+  .settings-group {
+    border: 1.5px solid #EFE3F5;
+    border-radius: 20px;
+    background: rgba(255,255,255,.72);
+    overflow: hidden;
+  }
+
+  .settings-group-head {
+    font: inherit;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 52px;
+    padding: 12px 16px;
+    border: 0;
+    cursor: pointer;
+    text-align: start;
+    color: #571233;
+    background: linear-gradient(120deg,#FFF7FB,#F7F0FF);
+  }
+
+  .settings-group-head strong {
+    font-size: 15px;
+    font-weight: 900;
+    line-height: 1.7;
+  }
+
+  .settings-group-chevron {
+    font-size: 16px;
+    line-height: 1;
+    opacity: .65;
+  }
+
+  .settings-group-body {
+    display: grid;
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .settings-group-body .profile-settings-row {
+    margin: 0;
+  }
+
+  .settings-group-body .theme-settings-panel {
+    margin: 0;
+  }
+
+  .settings-group-body .sticker-settings {
+    margin: 0;
+  }
+
+  .settings-group-body .backup-tools {
+    margin: 0;
+  }
+
+  .settings-group-body .drive-status-panel {
+    margin: 0;
+  }
+
+  [data-theme="dark"] .settings-group {
+    border-color: #443654;
+    background: rgba(255,255,255,.04);
+  }
+
+  html[data-theme="dark"] .settings-group-head {
+    color: #FCE7F3;
+    background: linear-gradient(120deg,#3D1229,#2B1C3E);
+  }
+
+  .language-settings-row select {
+    min-width: 120px;
+    padding: 9px 13px;
+    border: 1px solid #e5d9ef;
+    border-radius: 12px;
+    font: inherit;
+    outline: none;
+  }
+
+  .language-settings-row select:focus {
+    box-shadow: 0 0 0 3px rgba(188,166,216,.16);
+  }
+
+  @media (max-width: 560px) {
+    .language-settings-row {
+      align-items: flex-start;
+    }
+    .language-settings-row select {
+      width: 100%;
+    }
+  }
+}

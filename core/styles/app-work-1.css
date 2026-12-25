@@ -1,0 +1,350 @@
+@layer base {
+  html body .app-shell .work-quick-chips button {
+    border-radius: 999px;
+    font: inherit;
+    font-weight: 700;
+  }
+
+  .app-shell .work-quick-chips button {
+    cursor: pointer;
+  }
+
+  html body .app-shell .work-event-form > label {
+    margin-top: 12px;
+  }
+
+  .app-shell .work-event-form > label {
+    font-weight: 700;
+  }
+
+  .app-shell .work-event-form > label input {
+    min-height: 44px;
+  }
+
+  html body .app-shell .work-event-form > label input {
+    font: inherit;
+  }
+
+  .app-shell .work-save-button {
+    width: 100%;
+    min-height: 48px;
+    margin-top: 12px;
+  }
+
+  html .app-shell .work-save-button {
+    font: inherit;
+    font-weight: 900;
+    font-size: 15.5px;
+    cursor: pointer;
+  }
+
+  .app-shell .work-save-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+  }
+
+  .app-shell .work-events-list {
+    margin-top: 14px;
+  }
+
+  html body .app-shell .work-events-list h4 {
+    display: flex;
+  }
+
+  .app-shell .work-events-list h4 {
+    align-items: center;
+  }
+
+  html body .app-shell .work-events-list h4 {
+    gap: 8px;
+  }
+
+  html .app-shell .work-events-list h4 span {
+    background: #FFE3BC;
+    color: #7A3E0C;
+    border-radius: 999px;
+    padding: 1px 10px;
+  }
+
+  .app-shell .work-events-list h4 span {
+    font-size: 12px;
+  }
+
+  .app-shell .work-events-list .muted {
+    border-radius: 14px;
+    text-align: center;
+  }
+
+  .app-shell .work-event-item {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    margin-top: 8px;
+  }
+
+  html body .app-shell .work-event-item strong {
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  html body .app-shell .work-event-item small {
+    display: block;
+    font-size: 13px;
+  }
+
+  .app-shell .work-event-item small {
+    font-weight: 700;
+    line-height: 1.9;
+  }
+
+  .app-shell .work-zone-label {
+    font-weight: 800;
+    display: block;
+  }
+
+  .app-shell .work-city-presets {
+    flex-wrap: wrap;
+  }
+
+  html body .app-shell .work-city-presets > button {
+    border-radius: 999px;
+    font: inherit;
+    font-weight: 700;
+  }
+
+  .app-shell .work-city-presets > button {
+    cursor: pointer;
+  }
+
+  .app-shell .work-zone-search {
+    position: relative;
+  }
+
+  html body .app-shell .work-zone-search > input {
+    width: 100%;
+  }
+
+  .app-shell .work-zone-search > input {
+    font: inherit;
+    box-sizing: border-box;
+  }
+
+  .app-shell .work-zone-results {
+    position: absolute;
+    z-index: 30;
+    inset-inline: 0;
+    top: calc(100% + 4px);
+    background: #fff;
+    border: 1px solid #EBC08A;
+    border-radius: 12px;
+    box-shadow: 0 12px 28px rgba(122,62,12,.18);
+    overflow: hidden;
+  }
+
+  html body .app-shell .work-zone-results > button {
+    display: flex;
+  }
+
+  .app-shell .work-zone-results > button {
+    justify-content: space-between;
+  }
+
+  html body .app-shell .work-zone-results > button {
+    width: 100%;
+  }
+
+  html body .app-shell .work-zone-results > button {
+    padding: 10px 12px;
+    border: 0;
+    border-bottom: 1px solid #FFF1DC;
+    font: inherit;
+    font-weight: 700;
+  }
+
+  html .app-shell .work-zone-results > button {
+    cursor: pointer;
+  }
+
+  .app-shell .work-zone-results > button {
+    text-align: start;
+  }
+
+  .app-shell .work-city-dropdown {
+    position: relative;
+  }
+
+  .app-shell .work-city-toggle {
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 46px;
+  }
+
+  html .app-shell .work-city-toggle {
+    padding: 9px 14px;
+    border-radius: 14px;
+    font: inherit;
+    font-weight: 800;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .app-shell .work-city-toggle {
+    box-sizing: border-box;
+  }
+
+  html .app-shell .work-city-chevron {
+    font-size: 15px;
+  }
+
+  .app-shell .work-city-chevron {
+    color: #EA580C;
+  }
+
+  .app-shell .work-city-panel {
+    margin-top: 6px;
+    padding: 8px;
+    border-radius: 16px;
+    background: #fff;
+    border: 1px solid #F0C48A;
+    box-shadow: 0 14px 30px rgba(122,62,12,.16);
+  }
+
+  html body .app-shell .work-city-panel .work-city-presets > button {
+    border-radius: 12px;
+  }
+
+  .app-shell .work-city-panel .work-city-presets > button {
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+}
+
+.app-shell {
+  padding-bottom: calc(134px + env(safe-area-inset-bottom,0px));
+}
+
+.app-shell .bottom-nav.bottom-nav-heartmenu {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow: visible;
+  max-height: none;
+  width: min(600px,calc(100% - 12px));
+  bottom: calc(8px + env(safe-area-inset-bottom,0px));
+  padding: 0;
+  border-radius: 0;
+}
+
+html .app-shell .bottom-nav.bottom-nav-heartmenu {
+  background: transparent;
+  border: 0;
+}
+
+.app-shell .bottom-nav.bottom-nav-heartmenu {
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+html.theme-shared .app-shell .nav-tile {
+  color: #33203f;
+}
+
+html.theme-shared .app-shell .nav-tile svg {
+  color: #4b2a5e;
+}
+
+.app-shell .nav-tile svg {
+  opacity: 1;
+}
+
+html.theme-shared .app-shell .nav-tile.active {
+  color: #2b1230;
+}
+
+html.theme-shared .app-shell .nav-tile.active svg {
+  color: #9d174d;
+}
+
+html.theme-shared .app-shell .nav-tile-home {
+  background: linear-gradient(150deg,#f9a8d4,#fbcfe8);
+}
+
+html.theme-shared .app-shell .nav-tile-mood {
+  background: linear-gradient(150deg,#fde68a,#fbcfe8);
+}
+
+html.theme-shared .app-shell .nav-tile-memories {
+  background: linear-gradient(150deg,#fed7aa,#fbcfe8);
+}
+
+html.theme-shared .app-shell .nav-tile-fun {
+  background: linear-gradient(150deg,#fde68a,#a7f3d0);
+}
+
+html.theme-shared .app-shell .nav-tile-dreams {
+  background: linear-gradient(150deg,#ddd6fe,#bae6fd);
+}
+
+html.theme-shared .app-shell .nav-tile-love {
+  background: linear-gradient(150deg,#f9a8d4,#fde68a);
+}
+
+html.theme-shared .app-shell .nav-tile-music {
+  background: linear-gradient(150deg,#99f6e4,#bae6fd);
+}
+
+html.theme-shared .app-shell .nav-tile-dates {
+  background: linear-gradient(150deg,#ddd6fe,#fbcfe8);
+}
+
+html.theme-shared .app-shell .nav-tile-money {
+  background: linear-gradient(150deg,#a7f3d0,#fef08a);
+}
+
+html.theme-shared .app-shell .nav-tile-shared {
+  background: linear-gradient(150deg,#f9a8d4,#bae6fd);
+}
+
+html.theme-shared .app-shell .nav-tile-settings {
+  background: linear-gradient(150deg,#e0e7ff,#fbcfe8);
+}
+
+.app-shell .work-event-form {
+  background: linear-gradient(150deg,#FFF8EC,#FFF1DC);
+  border: 1px solid #F0C48A;
+  border-radius: 18px;
+  box-shadow: 0 6px 18px rgba(217,108,18,.10);
+}
+
+html .app-shell .work-event-form h4 {
+  color: #7A3E0C;
+}
+
+.app-shell .work-event-form h4 {
+  font-size: 16px;
+}
+
+html body .app-shell .work-zone-switch {
+  background: #fff;
+  border: 1px solid #F0C48A;
+}
+
+html body .app-shell .work-zone-switch > button {
+  background: transparent;
+  color: #7A3E0C;
+}
+
+html body .app-shell .work-zone-switch > button.active.kimia {
+  background: linear-gradient(120deg,#FCE7F3,#FBCFE8);
+  border-color: #F9A8D4;
+  color: #9D174D;
+}
+
+html body .app-shell .work-zone-switch > button.active.ramin {
+  background: linear-gradient(120deg,#E0F2FE,#BAE6FD);
+  border-color: #7DD3FC;
+  color: #075985;
+}

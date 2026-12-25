@@ -1,0 +1,354 @@
+@layer base {
+  .app-shell .section-art-photo {
+    background-color: #fff0f6;
+  }
+
+  [data-theme="dark"] html .app-shell .section-art-photo {
+    filter: saturate(.94) brightness(.95);
+  }
+
+  .app-shell .section-art-mood {
+    background-image: var(--hdr-header-mood);
+  }
+
+  .app-shell .section-art-fun {
+    background-image: var(--hdr-header-fun);
+  }
+
+  .app-shell .section-art-dreams {
+    background-image: var(--hdr-header-dreams);
+  }
+
+  .app-shell .section-art-library {
+    background-image: var(--hdr-header-library);
+  }
+
+  .app-shell .section-art-calendar {
+    background-image: var(--hdr-header-calendar);
+  }
+
+  .app-shell .section-art-special {
+    background-image: var(--hdr-header-special);
+  }
+
+  .app-shell .section-art-money {
+    background-image: var(--hdr-header-money);
+  }
+
+  .app-shell .section-art-gifts {
+    background-image: var(--hdr-header-gifts);
+  }
+
+  .app-shell .section-art-letters {
+    background-image: var(--hdr-header-letters);
+  }
+
+  html body .app-shell .section-art-future {
+    background-image: var(--hdr-header-future);
+  }
+
+  html body .app-shell .section-art-know {
+    background-image: var(--hdr-header-know);
+  }
+
+  html body .app-shell .section-art-peace {
+    background-image: var(--hdr-header-peace);
+  }
+
+  html body .app-shell .section-art-trips {
+    background-image: var(--hdr-header-trips);
+  }
+
+  html body .app-shell .section-art-activity {
+    background-image: var(--hdr-header-activity);
+  }
+
+  html body .app-shell .section-art-settings {
+    background-image: var(--hdr-header-settings);
+  }
+
+  html body .app-shell .section-art-shopping {
+    background-image: var(--hdr-header-shopping);
+  }
+
+  .ios-install-guide {
+    margin-top: 18px;
+    padding: 16px 16px calc(14px + env(safe-area-inset-bottom,0px));
+    border-radius: 20px;
+    text-align: center;
+    direction: rtl;
+    background: linear-gradient(135deg,#ffe4f1,#fff5fa 48%,#e3f2ff);
+    border: 1px solid rgba(219,39,119,.22);
+    box-shadow: 0 10px 26px rgba(219,39,119,.12);
+  }
+
+  .ios-install-title {
+    margin: 0;
+    color: #9d174d;
+    font-weight: 900;
+    font-size: 16px;
+    line-height: 1.9;
+  }
+
+  .ios-install-text {
+    margin: 2px 0 8px;
+    color: #5b2a4a;
+    line-height: 2;
+    font-size: 14px;
+  }
+
+  .ios-install-steps {
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+    max-width: 320px;
+    display: grid;
+    gap: 8px;
+    color: #4a2340;
+    font-size: 14px;
+    line-height: 2;
+    text-align: center;
+  }
+
+  .ios-install-steps li {
+    background: rgba(255,255,255,.78);
+    border: 1px solid rgba(56,150,220,.25);
+    border-radius: 14px;
+    padding: 6px 12px;
+  }
+
+  .ios-install-key {
+    font-weight: 800;
+    color: #075985;
+    unicode-bidi: isolate;
+  }
+
+  .ios-install-later {
+    margin-top: 12px;
+    border: 1px solid rgba(219,39,119,.35);
+    cursor: pointer;
+    border-radius: 99px;
+    padding: 8px 26px;
+    font-weight: 800;
+    font-size: 14px;
+    color: #9d174d;
+    background: rgba(255,255,255,.9);
+  }
+
+  .app-shell .cinema-ticket {
+    background: linear-gradient(160deg,#fff8ec,#fdf0f6);
+    border: 1px dashed #d8a24a;
+    border-radius: 16px;
+    padding: 12px;
+    display: grid;
+  }
+
+  html .app-shell .cinema-ticket {
+    gap: 10px;
+  }
+
+  .app-shell .cinema-ticket-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 800;
+  }
+
+  .app-shell .cinema-stamp {
+    background: #c2185b;
+    color: #fff;
+    border-radius: 999px;
+    padding: 3px 12px;
+  }
+
+  html .app-shell .cinema-stamp {
+    font-size: 12px;
+  }
+
+  .app-shell .cinema-stamp {
+    transform: rotate(-5deg);
+  }
+
+  html .app-shell .cinema-stamp-button {
+    background: #ffe3ef;
+    color: #c2185b;
+    border: 1px solid #f0a8c4;
+    border-radius: 999px;
+    padding: 5px 14px;
+    font-weight: 800;
+  }
+
+  .app-shell .cinema-ticket-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 2px dashed #ecd9ae;
+    padding-top: 10px;
+  }
+
+  html body .app-shell .cinema-hearts button {
+    background: none;
+  }
+
+  .app-shell .cinema-hearts button {
+    border: 0;
+    font-size: 22px;
+    padding: 2px;
+  }
+
+  .app-shell .cinema-rewatch {
+    display: flex;
+    gap: 8px;
+  }
+
+  .app-shell .cinema-rewatch button {
+    border-radius: 999px;
+    padding: 5px 16px;
+    border: 1px solid #e5d5f0;
+  }
+
+  html body .app-shell .cinema-rewatch button {
+    background: #fff;
+  }
+
+  .app-shell .cinema-rewatch button.selected.yes {
+    background: #ffe3ef;
+    border-color: #f0a8c4;
+    font-weight: 800;
+  }
+
+  .app-shell .cinema-rewatch button.selected.no {
+    background: #e1f0ff;
+    border-color: #90caf9;
+    font-weight: 800;
+  }
+}
+
+.app-shell .section-art-photo {
+  height: auto;
+}
+
+.app-shell .section-art-special.section-art-photo {
+  height: auto;
+}
+
+html .app-shell .music-library .taste-page-head {
+  background: linear-gradient(118deg,#fff7ec 0%,#ffe9f2 34%,#f1eaff 68%,#e2f2ff 100%);
+  border: 1px solid rgba(214,178,205,.45);
+}
+
+.app-shell .music-library .taste-page-head {
+  box-shadow: 0 10px 26px rgba(176,132,168,.14),inset 0 1px rgba(255,255,255,.85);
+  color: #4a2c44;
+}
+
+html body .app-shell .music-library .taste-page-head :is(h3,p,.muted,span,svg) {
+  color: #4a2c44;
+}
+
+.app-shell .music-library .taste-page-head .music-icon {
+  background: rgba(255,255,255,.72);
+}
+
+html body .app-shell .music-library .taste-page-head .music-icon {
+  color: #b04a7d;
+}
+
+.app-shell .music-library .taste-page-head .music-icon {
+  border: 1px solid rgba(214,178,205,.5);
+}
+
+.app-shell .music-library .taste-page-head .taste-tabs {
+  background: rgba(255,255,255,.55);
+  border: 1px solid rgba(214,178,205,.45);
+  box-shadow: inset 0 1px rgba(255,255,255,.8);
+}
+
+.app-shell .music-library .taste-page-head .taste-tabs button:not(.active) {
+  background: rgba(255,255,255,.78);
+}
+
+html body .app-shell .music-library .taste-page-head .taste-tabs button:not(.active) {
+  color: #5b3a56;
+}
+
+.app-shell .music-library .taste-page-head .taste-tabs button:not(.active) {
+  border: 1px solid rgba(214,178,205,.4);
+  box-shadow: 0 2px 7px rgba(150,105,140,.10);
+}
+
+.app-shell .music-library .taste-page-head .taste-tabs button.active {
+  box-shadow: 0 5px 14px rgba(190,130,175,.28);
+}
+
+[data-theme="dark"] .app-shell .music-library .taste-page-head {
+  background: linear-gradient(118deg,#3a2c3e 0%,#46304a 38%,#3c3358 70%,#2b3d55 100%);
+  border-color: rgba(255,255,255,.16);
+  box-shadow: 0 10px 26px rgba(0,0,0,.28);
+}
+
+:root[data-theme="dark"] body .app-shell .music-library .taste-page-head {
+  color: #f6ecf4;
+}
+
+:root[data-theme="dark"] body .app-shell .music-library .taste-page-head :is(h3,p,.muted,span,svg) {
+  color: #f6ecf4;
+}
+
+[data-theme="dark"] .app-shell .music-library .taste-page-head .music-icon {
+  background: rgba(255,255,255,.14);
+}
+
+:root[data-theme="dark"] body .app-shell .music-library .taste-page-head .music-icon {
+  color: #f3c6dd;
+}
+
+[data-theme="dark"] .app-shell .music-library .taste-page-head .music-icon {
+  border-color: rgba(255,255,255,.2);
+}
+
+[data-theme="dark"] .app-shell .music-library .taste-page-head .taste-tabs {
+  background: rgba(255,255,255,.10);
+  border-color: rgba(255,255,255,.16);
+}
+
+:root[data-theme="dark"] body .app-shell .music-library .taste-page-head .taste-tabs button:not(.active) {
+  background: rgba(255,255,255,.13);
+}
+
+html[data-theme="dark"] .app-shell .music-library .taste-page-head .taste-tabs button:not(.active) {
+  color: #f1e6f2;
+}
+
+:root[data-theme="dark"] body .app-shell .music-library .taste-page-head .taste-tabs button:not(.active) {
+  border-color: rgba(255,255,255,.16);
+}
+
+:root[data-theme="dark"] body .app-shell .music-library .taste-page-head .taste-tabs button.active {
+  background: linear-gradient(112deg,#e79ec2 0%,#bda6e8 55%,#8fc7e8 100%);
+}
+
+html[data-theme="dark"] body .app-shell .music-library .taste-page-head .taste-tabs button.active {
+  color: #341a33;
+  -webkit-text-fill-color: #341a33;
+}
+
+.app-shell section.music-library.taste-library {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-x: clip;
+}
+
+.app-shell section.music-library.taste-library * {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.app-shell section.music-library.taste-library ::before {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}

@@ -1,0 +1,351 @@
+@layer base {
+  .letter-compose {
+    display: grid;
+  }
+
+  .letter-compose input:not([type=file]) {
+    width: 100%;
+    padding: 12px;
+  }
+
+  .letter-compose textarea {
+    width: 100%;
+    padding: 12px;
+  }
+
+  .letter-date-label {
+    display: grid;
+    gap: 6px;
+    font-size: 12px;
+  }
+
+  .letter-photo-picker {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px;
+    border: 1px dashed #d8c3e1;
+    border-radius: 12px;
+    color: #8c6a9e;
+    background: #fbf6ff;
+    font-size: 12px;
+  }
+
+  .letter-photo-picker input {
+    max-width: 190px;
+    font-size: 11px;
+  }
+
+  .letter-photo-preview {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .letter-photo-preview img {
+    width: 76px;
+    height: 76px;
+    object-fit: cover;
+    border-radius: 12px;
+  }
+
+  .letter-photo-preview button {
+    border: 0;
+    background: #fff0f3;
+    color: #b15c7c;
+    border-radius: 9px;
+    padding: 8px;
+  }
+
+  .letter-error {
+    margin: 0;
+    color: #b34d68;
+    font-size: 12px;
+  }
+
+  .letter-author-kimia {
+    color: #b94e87;
+  }
+
+  .letter-author-ramin {
+    color: #397fb5;
+  }
+
+  .letter-collection {
+    margin-top: 22px;
+  }
+
+  .letter-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .letter-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .letter-card-top small {
+    color: #96899b;
+    font-size: 11px;
+  }
+
+  .letter-card-footer small {
+    color: #96899b;
+    font-size: 11px;
+  }
+
+  .letter-author {
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  .letter-card h6 {
+    margin: 10px 0;
+    color: #61486e;
+    font-size: 16px;
+  }
+
+  .letter-body {
+    margin: 0;
+    color: #65566d;
+    line-height: 2.1;
+    font-size: 13px;
+    white-space: pre-wrap;
+  }
+
+  .letter-locked {
+    text-align: center;
+    color: #8a7199;
+  }
+
+  .letter-locked > span {
+    font-size: 24px;
+  }
+
+  .letter-locked p {
+    font-size: 12px;
+    margin: 5px;
+  }
+
+  .letter-locked strong {
+    font-size: 12px;
+    color: #79518e;
+  }
+
+  .letter-photo-open {
+    display: grid;
+    gap: 6px;
+    margin-top: 12px;
+    padding: 7px;
+    border: 0;
+    border-radius: 13px;
+    background: #f6eff8;
+    color: #82618e;
+    text-align: center;
+    font-size: 11px;
+  }
+
+  .letter-photo-open img {
+    width: 100%;
+    max-height: 240px;
+    object-fit: contain;
+    border-radius: 9px;
+  }
+
+  .letter-card-footer {
+    margin-top: 12px;
+    padding-top: 9px;
+    border-top: 1px solid #f0e7f0;
+  }
+
+  .letter-empty {
+    text-align: center;
+    padding: 24px;
+  }
+
+  .letter-viewer {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: #160f20ed;
+  }
+
+  .letter-viewer img {
+    max-width: 100%;
+    max-height: 88vh;
+    object-fit: contain;
+  }
+
+  .letter-viewer button {
+    position: absolute;
+    top: 18px;
+    inset-inline-end: 18px;
+    border: 0;
+    border-radius: 50%;
+    width: 42px;
+    height: 42px;
+    background: #ffffff24;
+    color: white;
+    font-size: 25px;
+  }
+
+  @media (max-width: 600px) {
+    .letter-photo-picker {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+  }
+
+  .taste-page-head {
+    display: grid;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .taste-tabs {
+    grid-template-columns: repeat(4,minmax(0,1fr));
+  }
+
+  .taste-tabs button {
+    min-width: 0;
+    font-size: 12px;
+  }
+
+  .taste-tabs button.active {
+    background: #fff;
+    color: #87529e;
+    box-shadow: 0 3px 11px #62407818;
+  }
+
+  .taste-media-form label {
+    display: grid;
+    gap: 7px;
+    color: #806b8c;
+    font-size: 12px;
+  }
+
+  .taste-media-form textarea {
+    min-height: 76px;
+  }
+
+  .taste-shared-note {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #faf5fc;
+    color: #75647e;
+    font-size: 12px;
+    line-height: 1.9;
+    white-space: pre-wrap;
+  }
+
+  .taste-library .music-form {
+    margin-top: 14px;
+  }
+
+  .taste-library .music-tools {
+    margin-top: 14px;
+  }
+
+  @media (max-width: 480px) {
+    .taste-tabs button {
+      font-size: 11px;
+    }
+  }
+}
+
+.calendar-day {
+  border: 1px solid #e6ddea;
+}
+
+.calendar-day.selected small {
+  color: white;
+}
+
+.wheel-spin-button {
+  background: #8744ad;
+}
+
+html:root:root body .app-shell.app-shell svg.lucide.lucide {
+  fill: none;
+  stroke: currentColor;
+}
+
+.app-shell svg.lucide {
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 1;
+}
+
+html:root:root body .app-shell.app-shell svg.lucide.lucide * {
+  fill: none;
+  stroke: currentColor;
+}
+
+.app-shell svg.lucide * {
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+html:root:root body .app-shell.app-shell svg.lucide.lucide * {
+  opacity: 1;
+}
+
+html:root:root body .app-shell.app-shell .calendar-card.calendar-card .calendar-tabs-top > button:is(.active, [aria-selected="true"]) > svg.lucide.lucide {
+  color: #FFFFFF;
+}
+
+html:root:root body .app-shell.app-shell .calendar-card.calendar-card .calendar-tabs-top > button:not(.active):not([aria-selected="true"]) > svg.lucide.lucide {
+  color: #6B3555;
+}
+
+html:root:root body .app-shell.app-shell .nav-heart-badge svg.lucide-heart.lucide-heart {
+  fill: currentColor;
+}
+
+html:root:root body .app-shell.app-shell .nav-heart-badge svg.lucide-heart.lucide-heart * {
+  fill: currentColor;
+}
+
+html:root:root body .app-shell.app-shell svg.lucide-heart.home-fortune-watermark {
+  fill: currentColor;
+}
+
+html:root:root body .app-shell.app-shell svg.lucide-heart.home-fortune-watermark * {
+  fill: currentColor;
+}
+
+html:root:root body .app-shell.app-shell svg.lucide-heart.music-card-heart {
+  fill: currentColor;
+}
+
+html:root:root body .app-shell.app-shell svg.lucide-heart.music-card-heart * {
+  fill: currentColor;
+}
+
+html:root:root body .app-shell.app-shell footer svg.lucide-heart.lucide-heart {
+  fill: currentColor;
+}
+
+html:root:root body .app-shell.app-shell footer svg.lucide-heart.lucide-heart * {
+  fill: currentColor;
+}
+
+html:root:root body .app-shell.app-shell .music-play-button svg.lucide-play.lucide-play {
+  fill: currentColor;
+}
+
+html:root:root body .app-shell.app-shell .music-play-button svg.lucide-play.lucide-play * {
+  fill: currentColor;
+}

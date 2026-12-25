@@ -1,0 +1,92 @@
+html:root:root:root body .app-shell.app-shell :is( .dispute-editors .kimia-opinion,.dispute-card .kimia-opinion,.review-grid .kimia-review) {
+  background: linear-gradient(150deg,#FFF1F7,#FCE7F3 55%,#FBCFE8);
+  background-image: linear-gradient(150deg,#FFF1F7,#FCE7F3 55%,#FBCFE8);
+  border: 1.5px solid #F472B6;
+  border-radius: 16px;
+  color: #831843;
+  -webkit-text-fill-color: #831843;
+  box-shadow: 0 8px 20px rgba(236,72,153,.14);
+}
+
+html:root:root:root body .app-shell.app-shell :is( .dispute-editors .kimia-opinion>span,.dispute-card .kimia-opinion>b,.review-grid .kimia-review) {
+  color: #BE185D;
+  -webkit-text-fill-color: #BE185D;
+  font-weight: 900;
+}
+
+html:root:root:root body .app-shell.app-shell :is( .dispute-editors .kimia-opinion,.review-grid .kimia-review) :is(textarea,input) {
+  background: #FFFFFF;
+  border: 1.5px solid #F9A8D4;
+  color: #831843;
+  -webkit-text-fill-color: #831843;
+  opacity: 1;
+}
+
+.app-shell :is( .dispute-editors .kimia-opinion,.review-grid .kimia-review) :is(textarea,input)::placeholder {
+  color: #C2668F;
+  opacity: 1;
+}
+
+html:root:root:root body .app-shell.app-shell :is( .dispute-editors .kimia-opinion,.review-grid .kimia-review) :is(textarea,input):focus {
+  border-color: #EC4899;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(236,72,153,.28);
+}
+
+html:root:root:root body .app-shell.app-shell .dispute-card .kimia-opinion {
+  color: #831843;
+  -webkit-text-fill-color: #831843;
+}
+
+html:root:root:root body .app-shell.app-shell :is( .dispute-editors .ramin-opinion,.dispute-card .ramin-opinion,.review-grid .ramin-review) {
+  background: linear-gradient(150deg,#F0F9FF,#E0F2FE 55%,#BAE6FD);
+  background-image: linear-gradient(150deg,#F0F9FF,#E0F2FE 55%,#BAE6FD);
+  border: 1.5px solid #38BDF8;
+  border-radius: 16px;
+  color: #0C4A6E;
+  -webkit-text-fill-color: #0C4A6E;
+  box-shadow: 0 8px 20px rgba(56,189,248,.16);
+}
+
+html:root:root:root body .app-shell.app-shell :is( .dispute-editors .ramin-opinion>span,.dispute-card .ramin-opinion>b,.review-grid .ramin-review) {
+  color: #0369A1;
+  -webkit-text-fill-color: #0369A1;
+  font-weight: 900;
+}
+
+html:root:root:root body .app-shell.app-shell :is( .dispute-editors .ramin-opinion,.review-grid .ramin-review) :is(textarea,input) {
+  background: #FFFFFF;
+  border: 1.5px solid #7DD3FC;
+  color: #0C4A6E;
+  -webkit-text-fill-color: #0C4A6E;
+  opacity: 1;
+}
+
+html:root:root:root body .app-shell.app-shell :is( .dispute-editors .ramin-opinion,.review-grid .ramin-review) :is(textarea,input)::placeholder {
+  color: #5B8DB0;
+}
+
+.app-shell :is( .dispute-editors .ramin-opinion,.review-grid .ramin-review) :is(textarea,input)::placeholder {
+  opacity: 1;
+}
+
+html:root:root:root body .app-shell.app-shell :is( .dispute-editors .ramin-opinion,.review-grid .ramin-review) :is(textarea,input):focus {
+  border-color: #0284C7;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(56,189,248,.32);
+}
+
+html:root:root:root body .app-shell.app-shell .dispute-card .ramin-opinion {
+  color: #0C4A6E;
+  -webkit-text-fill-color: #0C4A6E;
+}
+
+:root[data-theme="dark"] body .app-shell.app-shell :is( .dispute-editors .kimia-opinion>span,.dispute-card .kimia-opinion>b) {
+  color: #F9A8D4;
+  -webkit-text-fill-color: #F9A8D4;
+}
+
+:root[data-theme="dark"] body .app-shell.app-shell :is( .dispute-editors .ramin-opinion>span,.dispute-card .ramin-opinion>b) {
+  color: #7DD3FC;
+  -webkit-text-fill-color: #7DD3FC;
+}

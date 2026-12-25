@@ -1,0 +1,350 @@
+.app-shell .memory-library .album2-albums-panel .album2-shelves {
+  padding-bottom: 4px;
+}
+
+.app-shell .memory-library .album-chip-wrap > button.active {
+  border-color: transparent;
+}
+
+html .app-shell .memory-library .album-book-cover-art {
+  background-color: #FFF6EC;
+}
+
+html body .app-shell .memory-library .album-book-end-art {
+  background-color: #FFF6EC;
+}
+
+html body .app-shell .memory-library .album-cover-choice {
+  background-color: #FFF8EE;
+}
+
+.app-shell .memory-library .album-book .album2-card {
+  padding: 6px;
+}
+
+.app-shell .memory-library .album-book .album2-photo {
+  margin: 0;
+}
+
+.app-shell .memory-library .album-book .album2-photo > button {
+  display: flex;
+  width: 100%;
+  padding: 0;
+}
+
+.app-shell .memory-library .album-book .album2-photo img {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: min(72dvh,680px);
+  aspect-ratio: auto;
+  margin-inline: auto;
+}
+
+.app-shell .memory-library .album-book-cover-art {
+  margin-inline: auto;
+}
+
+html .app-shell .memory-library .album-book-cover-art {
+  background-repeat: no-repeat;
+}
+
+.app-shell .memory-library .album-book-end-art {
+  margin-inline: auto;
+}
+
+html body .app-shell .memory-library .album-book-end-art {
+  background-repeat: no-repeat;
+}
+
+.app-shell .memory-library .album-book-cover-art:is(.cover-book-shiraz,.cover-book-golomorgh,.cover-book-tea,.cover-book-letter,.cover-book-music,.cover-book-journey-moon,.cover-book-yalda,.cover-book-snow-house) {
+  aspect-ratio: 340/474;
+  width: min(100%,calc(min(72dvh,680px)*340/474));
+}
+
+.app-shell .memory-library .album-book-end-art:is(.cover-book-shiraz,.cover-book-golomorgh,.cover-book-tea,.cover-book-letter,.cover-book-music,.cover-book-journey-moon,.cover-book-yalda,.cover-book-snow-house) {
+  aspect-ratio: 340/474;
+  width: min(100%,calc(min(72dvh,680px)*340/474));
+}
+
+.app-shell .memory-library .album-book-cover-art:is(.cover-santur,.cover-qanun,.cover-tombak,.cover-music-trio) {
+  aspect-ratio: 640/317;
+  width: 100%;
+}
+
+.app-shell .memory-library .album-book-end-art:is(.cover-santur,.cover-qanun,.cover-tombak,.cover-music-trio) {
+  aspect-ratio: 640/317;
+  width: 100%;
+}
+
+.app-shell .memory-library .album-book-nav {
+  margin-top: 10px;
+  margin-bottom: 118px;
+}
+
+.app-shell .memory-library .album-unified-list {
+  display: grid;
+  overflow: visible;
+}
+
+.app-shell .memory-library .album-book.layout-open .album2-photo {
+  padding: 8px;
+  background: #fff;
+  border: 1px solid #F0DFC8;
+  border-radius: 12px;
+}
+
+.app-shell .memory-library.photosize-small .album-book .album2-photo img {
+  max-height: min(38dvh,340px);
+  max-width: 72%;
+}
+
+.app-shell .memory-library.photosize-medium .album-book .album2-photo img {
+  max-height: min(56dvh,520px);
+  max-width: 92%;
+}
+
+.app-shell .memory-library.photosize-large .album-book .album2-photo img {
+  max-height: min(74dvh,700px);
+  max-width: 100%;
+}
+
+html .app-shell .memory-library .album-book.set-frame-oval .album2-photo {
+  background: linear-gradient(160deg,#FFF7FB,#FDF1E7);
+}
+
+.app-shell .memory-library .album-book.set-frame-scene .album2-photo {
+  background: #FFFDF6;
+}
+
+.app-shell .memory-library .album-book-cover-art[class*=cover-set-] {
+  aspect-ratio: 360/914;
+  width: min(100%,calc(min(72dvh,680px)*360/914));
+}
+
+.app-shell .memory-library .album-book-end-art[class*=cover-set-] {
+  aspect-ratio: 360/863;
+  width: min(100%,calc(min(72dvh,680px)*360/863));
+}
+
+.app-shell .memory-library .album-book.set-frame-art .album2-photo {
+  position: relative;
+  width: min(100%,330px);
+  margin-inline: auto;
+  aspect-ratio: 360/810;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-position: center;
+  border: none;
+  border-radius: 16px;
+  padding: 0;
+  box-shadow: 0 10px 24px rgba(150,105,50,.18);
+}
+
+.app-shell .memory-library .album-book.set-frame-art .album2-photo > button {
+  position: absolute;
+  inset: 20.5% 16.5% 21.5% 16.5%;
+}
+
+html .app-shell .memory-library .album-book.set-frame-art .album2-photo > button {
+  width: auto;
+}
+
+.app-shell .memory-library .album-book.set-frame-art .album2-photo img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.app-shell .memory-library .album-book.set-frame-art .album2-nophoto {
+  position: absolute;
+  inset: 20.5% 16.5% 21.5% 16.5%;
+  display: grid;
+  place-items: center;
+}
+
+.app-shell .memory-library.photosize-small .album-book.set-frame-art .album2-photo {
+  width: min(72%,250px);
+}
+
+.app-shell .memory-library.photosize-large .album-book.set-frame-art .album2-photo {
+  width: min(100%,380px);
+}
+
+html body .app-shell .memory-library .album-book.set-frame-art.cover-set-pomegranate .album2-photo {
+  background-image: var(--cover-set-pomegranate-frame,linear-gradient(160deg,#FFF7FB,#FDF1E7));
+}
+
+html body .app-shell .memory-library .album-book.set-frame-art.cover-set-blossom .album2-photo {
+  background-image: var(--cover-set-blossom-frame,linear-gradient(160deg,#FFF7FB,#FDF1E7));
+}
+
+html body .app-shell .memory-library .album-book.set-frame-art.cover-set-mountain-road .album2-photo {
+  background-image: var(--cover-set-mountain-road-frame,linear-gradient(160deg,#FFF7FB,#FDF1E7));
+}
+
+html body .app-shell .memory-library .album-book.set-frame-art.cover-set-birds-roses .album2-photo {
+  background-image: var(--cover-set-birds-roses-frame,linear-gradient(160deg,#FFF7FB,#FDF1E7));
+}
+
+html body .app-shell .memory-library .album-book.set-frame-art.cover-set-qanun-rose .album2-photo {
+  background-image: var(--cover-set-qanun-rose-frame,linear-gradient(160deg,#FFF7FB,#FDF1E7));
+}
+
+html body .app-shell .memory-library .album-book.set-frame-art.cover-set-tea-window .album2-photo {
+  background-image: var(--cover-set-tea-window-frame,linear-gradient(160deg,#FFF7FB,#FDF1E7));
+}
+
+html body .app-shell .memory-library .album-book.set-frame-art.cover-set-persian-garden .album2-photo {
+  background-image: var(--cover-set-persian-garden-frame,linear-gradient(160deg,#FFF7FB,#FDF1E7));
+}
+
+html body .app-shell .memory-library .album-book.set-frame-art.cover-set-santur-rose .album2-photo {
+  background-image: var(--cover-set-santur-rose-frame,linear-gradient(160deg,#FFF7FB,#FDF1E7));
+}
+
+html body .app-shell .memory-library .album-book.set-frame-art.cover-set-tombak-rose .album2-photo {
+  background-image: var(--cover-set-tombak-rose-frame,linear-gradient(160deg,#FFF7FB,#FDF1E7));
+}
+
+html body .app-shell .memory-library .album-book.set-frame-art.cover-set-winter-village .album2-photo {
+  background-image: var(--cover-set-winter-village-frame,linear-gradient(160deg,#FFF7FB,#FDF1E7));
+}
+
+html body .app-shell .memory-library .album-book.set-frame-art.cover-set-garden-pond .album2-photo {
+  background-image: var(--cover-set-garden-pond-frame,linear-gradient(160deg,#FFF7FB,#FDF1E7));
+}
+
+html body .app-shell .memory-library .album-book.set-frame-art.cover-set-love-letters .album2-photo {
+  background-image: var(--cover-set-love-letters-frame,linear-gradient(160deg,#FFF7FB,#FDF1E7));
+}
+
+.app-shell .memory-library .album-book.set-frame-scene .album2-photo {
+  position: relative;
+  width: min(100%,330px);
+  margin-inline: auto;
+  aspect-ratio: 360/818;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-position: center;
+  border: none;
+  border-radius: 16px;
+  padding: 0;
+  box-shadow: 0 10px 24px rgba(150,105,50,.18);
+}
+
+.app-shell .memory-library .album-book.set-frame-oval .album2-photo {
+  position: relative;
+  width: min(100%,330px);
+  margin-inline: auto;
+  aspect-ratio: 360/818;
+}
+
+html .app-shell .memory-library .album-book.set-frame-oval .album2-photo {
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-position: center;
+  border: none;
+}
+
+.app-shell .memory-library .album-book.set-frame-oval .album2-photo {
+  border-radius: 16px;
+  padding: 0;
+  box-shadow: 0 10px 24px rgba(150,105,50,.18);
+}
+
+.app-shell .memory-library .album-book.set-frame-scene .album2-photo > button {
+  position: absolute;
+  inset: 19% 13.5% 19.5% 13.5%;
+}
+
+html .app-shell .memory-library .album-book.set-frame-scene .album2-photo > button {
+  width: auto;
+}
+
+.app-shell .memory-library .album-book.set-frame-oval .album2-photo > button {
+  position: absolute;
+  inset: 19% 13.5% 19.5% 13.5%;
+}
+
+html .app-shell .memory-library .album-book.set-frame-oval .album2-photo > button {
+  width: auto;
+}
+
+.app-shell .memory-library .album-book.set-frame-scene .album2-photo img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  aspect-ratio: auto;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.app-shell .memory-library .album-book.set-frame-oval .album2-photo img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  aspect-ratio: auto;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.app-shell .memory-library .album-book.set-frame-scene .album2-nophoto {
+  position: absolute;
+  inset: 19% 13.5% 19.5% 13.5%;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+}
+
+.app-shell .memory-library .album-book.set-frame-oval .album2-nophoto {
+  position: absolute;
+  inset: 19% 13.5% 19.5% 13.5%;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+}
+
+.app-shell .memory-library.photosize-small .album-book.set-frame-scene .album2-photo {
+  width: min(72%,250px);
+}
+
+.app-shell .memory-library.photosize-small .album-book.set-frame-oval .album2-photo {
+  width: min(72%,250px);
+}
+
+.app-shell .memory-library.photosize-large .album-book.set-frame-scene .album2-photo {
+  width: min(100%,380px);
+}
+
+.app-shell .memory-library.photosize-large .album-book.set-frame-oval .album2-photo {
+  width: min(100%,380px);
+}
+
+.app-shell .memory-library .album-book[class*=set-frame-] .album2-photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: auto;
+  margin: 0 auto;
+  border: none;
+  box-sizing: border-box;
+}
+
+.app-shell .memory-library .album-book[class*=set-frame-] .album2-photo > button {
+  position: static;
+  inset: auto;
+}
+
+html .app-shell .memory-library .album-book[class*=set-frame-] .album2-photo > button {
+  width: 100%;
+  display: block;
+}
+
+.app-shell .memory-library .album-book[class*=set-frame-] .album2-photo > button {
+  padding: 0;
+}

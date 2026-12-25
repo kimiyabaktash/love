@@ -1,0 +1,340 @@
+@layer base {
+  .mood-emoji-picker button.selected:not([class*=kimia]):not([class*=kimia] *) {
+    outline: 2px solid #be92d1;
+  }
+
+  .app-shell .mood-note-label:not([class*=kimia]):not([class*=kimia] *) {
+    color: #74697c;
+  }
+
+  html.theme-shared .mood-history h4:not([class*=kimia]):not([class*=kimia] *) {
+    color: #624f6e;
+  }
+
+  html.theme-shared .mood-history-row:not([class*=kimia]):not([class*=kimia] *) {
+    border-bottom: 1px solid #ece8ef;
+  }
+
+  html.theme-shared .mood-history-row small:not([class*=kimia]):not([class*=kimia] *) {
+    color: #8b8492;
+  }
+
+  .quiz-role-picker:not([class*=kimia]):not([class*=kimia] *) {
+    background: #f8f4fa;
+  }
+
+  html .app-shell .quiz-role-picker > span:not([class*=kimia]):not([class*=kimia] *) {
+    color: #74677d;
+  }
+
+  .quiz-independent-question:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #e7dfec;
+  }
+
+  html .app-shell .quiz-question-title small:not([class*=kimia]):not([class*=kimia] *) {
+    color: #9e85ae;
+  }
+
+  html .app-shell .quiz-question-title strong:not([class*=kimia]):not([class*=kimia] *) {
+    color: #54465e;
+  }
+
+  .quiz-independent-question .quiz-options button.pending:not([class*=kimia]):not([class*=kimia] *) {
+    outline: 1px dashed #a88fb9;
+  }
+
+  .quiz-save-answer:not([class*=kimia]):not([class*=kimia] *) {
+    background: #efe6f5;
+    color: #6f4c87;
+  }
+
+  .quiz-compare-button:not([class*=kimia]):not([class*=kimia] *) {
+    background: #855aa2;
+  }
+
+  .quiz-compare-results:not([class*=kimia]):not([class*=kimia] *) {
+    background: linear-gradient(140deg,#faf2fd,#f4edfc);
+    color: #654879;
+  }
+
+  .quiz-match-bar:not([class*=kimia]):not([class*=kimia] *) {
+    background: #e2d8e9;
+  }
+
+  html .app-shell .quiz-match-bar i:not([class*=kimia]):not([class*=kimia] *) {
+    background: linear-gradient(90deg,#c795dd,#a481c7);
+  }
+
+  html .app-shell .quiz-side-by-side strong:not([class*=kimia]):not([class*=kimia] *) {
+    color: #604d6d;
+  }
+
+  html .app-shell .quiz-side-by-side small:not([class*=kimia]):not([class*=kimia] *) {
+    color: #876f98;
+  }
+
+  html.theme-shared .shared-tabs button:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #ede6f1;
+    color: #7a698a;
+  }
+
+  html .shared-tabs button.active:not([class*=kimia]):not([class*=kimia] *) {
+    background: linear-gradient(120deg,#f3eaf7,#f4ecfc);
+    border-color: #d9c9e9;
+  }
+
+  html body .shared-tabs button.active:not([class*=kimia]):not([class*=kimia] *) {
+    color: #826397;
+  }
+
+  .shared-form:not([class*=kimia]):not([class*=kimia] *) {
+    background: #fcfafe;
+    border: 1px solid #efe9f3;
+  }
+
+  html .app-shell .shared-fields select:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #e9e2ee;
+  }
+
+  html .app-shell .shared-filters select:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #e9e2ee;
+  }
+
+  html .app-shell .media-card > select:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #e9e2ee;
+  }
+
+  html .app-shell .shared-form select:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #e9e2ee;
+  }
+
+  .app-shell .shared-entry:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #efe9f3;
+  }
+
+  .app-shell .trip-card:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #efe9f3;
+  }
+
+  .media-card:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #efe9f3;
+  }
+
+  .app-shell .shared-entry label input:not([class*=kimia]):not([class*=kimia] *) {
+    accent-color: #b291d2;
+  }
+
+  html .app-shell .trip-task input:not([class*=kimia]):not([class*=kimia] *) {
+    accent-color: #b291d2;
+  }
+
+  .app-shell .shared-entry.is-done b:not([class*=kimia]):not([class*=kimia] *) {
+    color: #9c95a3;
+  }
+
+  .app-shell .shared-total:not([class*=kimia]):not([class*=kimia] *) {
+    background: #f5f0fa;
+  }
+
+  .app-shell .trip-budget:not([class*=kimia]):not([class*=kimia] *) {
+    color: #9879b6;
+  }
+
+  .backup-tools:not([class*=kimia]):not([class*=kimia] *) {
+    background: #f8f4fb;
+    border: 1px solid #eee7f3;
+  }
+
+  .app-shell .restore-file:not([class*=kimia]):not([class*=kimia] *) {
+    color: #7a698a;
+  }
+
+  .app-shell .letter-compose:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #ebe4f0;
+    background: #fdfbfe;
+  }
+
+  html .app-shell .letter-compose h5:not([class*=kimia]):not([class*=kimia] *) {
+    color: #664f75;
+  }
+
+  html .app-shell .letter-collection h5:not([class*=kimia]):not([class*=kimia] *) {
+    color: #664f75;
+  }
+
+  html body .letter-compose input:not([type=file]):not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #e5e0e9;
+  }
+
+  html .app-shell .letter-compose textarea:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #e5e0e9;
+  }
+
+  .app-shell .letter-date-label:not([class*=kimia]):not([class*=kimia] *) {
+    color: #7e6e89;
+  }
+
+  .letter-photo-picker:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px dashed #d4c6de;
+  }
+
+  .app-shell .letter-photo-picker:not([class*=kimia]):not([class*=kimia] *) {
+    color: #886f99;
+  }
+
+  .letter-photo-picker:not([class*=kimia]):not([class*=kimia] *) {
+    background: #fbf7fe;
+  }
+
+  html .app-shell .letter-photo-preview button:not([class*=kimia]):not([class*=kimia] *) {
+    color: #9464a9;
+  }
+
+  .app-shell .letter-error:not([class*=kimia]):not([class*=kimia] *) {
+    color: #9156aa;
+  }
+
+  html.theme-shared .letter-card:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #e8deec;
+  }
+
+  html .letter-card:not([class*=kimia]):not([class*=kimia] *) {
+    box-shadow: 0 5px 18px #644e7310;
+  }
+
+  html.theme-shared .letter-card-top small:not([class*=kimia]):not([class*=kimia] *) {
+    color: #938b99;
+  }
+
+  html.theme-shared .letter-card-footer small:not([class*=kimia]):not([class*=kimia] *) {
+    color: #938b99;
+  }
+
+  html.theme-shared .letter-card h6:not([class*=kimia]):not([class*=kimia] *) {
+    color: #5e4b6b;
+  }
+
+  html.theme-shared .letter-body:not([class*=kimia]):not([class*=kimia] *) {
+    color: #63586b;
+  }
+
+  html.theme-shared .letter-locked:not([class*=kimia]):not([class*=kimia] *) {
+    background: #f6f1f9;
+    color: #887595;
+  }
+
+  html.theme-shared .letter-locked strong:not([class*=kimia]):not([class*=kimia] *) {
+    color: #755689;
+  }
+
+  html .app-shell .letter-photo-open:not([class*=kimia]):not([class*=kimia] *) {
+    background: #f4f0f7;
+  }
+
+  html.theme-shared .letter-photo-open:not([class*=kimia]):not([class*=kimia] *) {
+    color: #7b658a;
+  }
+
+  html.theme-shared .letter-card-footer:not([class*=kimia]):not([class*=kimia] *) {
+    border-top: 1px solid #ece8ef;
+  }
+
+  html.theme-shared .letter-viewer:not([class*=kimia]):not([class*=kimia] *) {
+    background: #18111eed;
+  }
+
+  .taste-tabs:not([class*=kimia]):not([class*=kimia] *) {
+    background: #f3eef7;
+  }
+
+  html .app-shell .taste-tabs button:not([class*=kimia]):not([class*=kimia] *) {
+    color: #7e6e89;
+  }
+
+  html body .taste-tabs button.active:not([class*=kimia]):not([class*=kimia] *) {
+    color: #7e5997;
+  }
+
+  .taste-tabs button.active:not([class*=kimia]):not([class*=kimia] *) {
+    box-shadow: 0 3px 11px #61457318;
+  }
+
+  html .app-shell .taste-media-form label:not([class*=kimia]):not([class*=kimia] *) {
+    color: #7e6e89;
+  }
+
+  .taste-shared-note:not([class*=kimia]):not([class*=kimia] *) {
+    background: #f9f6fb;
+  }
+
+  .app-shell .taste-shared-note:not([class*=kimia]):not([class*=kimia] *) {
+    color: #73667c;
+  }
+
+  .money-ledger-head:not([class*=kimia]):not([class*=kimia] *) {
+    background: linear-gradient(125deg,#f4edfc,#faf2fd,#eff8ff);
+  }
+
+  .money-ledger-icon:not([class*=kimia]):not([class*=kimia] *) {
+    color: #9169ac;
+  }
+
+  html .app-shell .money-ledger-head p:not([class*=kimia]):not([class*=kimia] *) {
+    color: #8b7b95;
+  }
+
+  html body .account-manual-form:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #ede6f1;
+    background: #fcfafe;
+  }
+
+  html .app-shell .account-manual-form h4:not([class*=kimia]):not([class*=kimia] *) {
+    color: #725982;
+  }
+
+  .account-ledger-summary:not([class*=kimia]):not([class*=kimia] *) {
+    color: #6c567a;
+  }
+
+  html .app-shell .account-ledger-summary span:not([class*=kimia]):not([class*=kimia] *) {
+    background: #f2ebf9;
+    color: #89699f;
+  }
+
+  .app-shell .account-expense-card:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #ece7f0;
+  }
+
+  html .app-shell .account-expense-main > strong:not([class*=kimia]):not([class*=kimia] *) {
+    color: #614e6d;
+  }
+
+  html .app-shell .account-expense-main small:not([class*=kimia]):not([class*=kimia] *) {
+    color: #93889b;
+  }
+
+  html .app-shell .account-expense-main p:not([class*=kimia]):not([class*=kimia] *) {
+    color: #877c8e;
+  }
+
+  html .app-shell .account-expense-card > b:not([class*=kimia]):not([class*=kimia] *) {
+    color: #86619e;
+  }
+
+  .app-shell .account-transfer-chip:not([class*=kimia]):not([class*=kimia] *) {
+    background: #f2ebf9;
+    color: #7d5a95;
+  }
+
+  .app-shell .trip-task-row:not([class*=kimia]):not([class*=kimia] *) {
+    border-bottom: 1px dashed #ede8f0;
+  }
+
+  html.theme-shared .trip-cost-tools input:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #ebe4ef;
+  }
+
+  html .app-shell .trip-cost-tools select:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #ebe4ef;
+  }
+}

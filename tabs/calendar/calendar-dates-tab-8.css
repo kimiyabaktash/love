@@ -1,0 +1,118 @@
+.app-shell .calendar-card.calendar-palette-work .work-event-form :is(h4,label,.work-timezone-note,.work-time-human) {
+  opacity: 1;
+}
+
+html.theme-shared .app-shell .calendar-card.calendar-palette-work .work-event-item :is(strong,small,span) {
+  color: #7A3E0C;
+}
+
+.app-shell .calendar-card.calendar-palette-work .work-event-item :is(strong,small,span) {
+  opacity: 1;
+}
+
+html.theme-shared .app-shell .calendar-card.calendar-palette-work .work-event-form .work-timezone-note {
+  background: linear-gradient(100deg,#FFEED3,#FFF6E6);
+  border-color: #F0C48A;
+}
+
+html.theme-shared .app-shell .calendar-card.calendar-palette-work .work-event-form :is(input,select,textarea) {
+  border-color: #EBC08A;
+}
+
+html.theme-shared .app-shell .calendar-card.calendar-palette-work .work-quick-chips button {
+  background: linear-gradient(135deg,#FFEED3,#FFE3BC);
+  border-color: #E8B877;
+  color: #87400A;
+}
+
+html body .app-shell .calendar-card.calendar-palette-work .work-event-icon {
+  background: linear-gradient(135deg,#FFE7C7,#FFD9A3);
+}
+
+html.theme-shared .app-shell .calendar-card.calendar-palette-work .work-event-icon {
+  color: #9A520D;
+}
+
+.app-shell .calendar-card.calendar-palette-work .work-event-icon {
+  border-color: #EBC08A;
+}
+
+@media (max-width: 560px) {
+  html body .app-shell .calendar-card .calendar-head h3 {
+    font-size: 17px;
+  }
+  html body .app-shell .calendar-card .calendar-mode-switch > button {
+    padding: 4px 10px;
+  }
+}
+
+html[data-theme="dark"] body .app-shell .calendar-card:is(.calendar-palette-events,.calendar-palette-period,.calendar-palette-work) {
+  background: #21182B;
+}
+
+:root[data-theme="dark"] .app-shell .calendar-card > .calendar-head {
+  background: linear-gradient(120deg,color-mix(in srgb,var(--cal-tab-start) 34%,#21182B),#2A1F38);
+}
+
+:root[data-theme="dark"] .app-shell .calendar-card .calendar-head h3 {
+  color: #F6EDFA;
+}
+
+html[data-theme="dark"] body .app-shell .calendar-card .calendar-head h3 {
+  -webkit-text-fill-color: #F6EDFA;
+}
+
+:root[data-theme="dark"] .app-shell .calendar-card .calendar-selected-date > strong {
+  color: #F6EDFA;
+  -webkit-text-fill-color: #F6EDFA;
+}
+
+:root[data-theme="dark"] .app-shell .calendar-card .calendar-day {
+  background: #2A1F38;
+}
+
+:root[data-theme="dark"] .app-shell .calendar-card > .calendar-selected-date {
+  background: linear-gradient(115deg,color-mix(in srgb,var(--cal-tab-start) 26%,#21182B),#2A1F38);
+}
+
+html body .app-shell section.calendar-card.calendar-palette-period > div.calendar-head.calendar-head-period {
+  background: linear-gradient(120deg,#FCE7F3,#FFF0F6 55%,#FDE8EF);
+}
+
+.app-shell section.calendar-card.calendar-palette-period > div.calendar-head.calendar-head-period {
+  border: 1px solid #F3B8CF;
+}
+
+html body .app-shell section.calendar-card.calendar-palette-work > div.calendar-head.calendar-head-work {
+  background: linear-gradient(120deg,#FFEDD5,#FFF7E8 55%,#FFE7C7);
+}
+
+.app-shell section.calendar-card.calendar-palette-work > div.calendar-head.calendar-head-work {
+  border: 1px solid #F0C48A;
+}
+
+.care-summary-card {
+  margin: 12px 0;
+}
+
+.cycle-status-grid-compact {
+  margin: 4px 0 12px;
+}
+
+.care-accordion .cycle-entry {
+  margin-top: 0;
+}
+
+.care-settings {
+  margin: 10px 0;
+}
+
+.cycle-history-accordion {
+  margin-top: 10px;
+}
+
+@media (max-width: 560px) {
+  .cycle-status-grid-compact {
+    grid-template-columns: 1fr;
+  }
+}

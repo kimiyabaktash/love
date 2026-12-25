@@ -1,0 +1,126 @@
+.app-shell .sky-home-card .sky-home-city[class*=sky-art-] > small:last-child {
+  opacity: 1;
+}
+
+html:root:root body .app-shell .sky-home-card .sky-home-city.is-ramin[class*="sky-art-"] > small:last-child {
+  color: var(--sky-ink-ramin);
+  -webkit-text-fill-color: var(--sky-ink-ramin);
+}
+
+html:root:root body .app-shell .sky-city[class*="sky-art-"] :is(header,header span,.sky-sun-title,h4) {
+  color: var(--sky-ink);
+  -webkit-text-fill-color: var(--sky-ink);
+}
+
+.app-shell .sky-city[class*=sky-art-] :is(header,header span,.sky-sun-title,h4) {
+  opacity: 1;
+}
+
+html:root:root body .app-shell .sky-city.is-ramin[class*="sky-art-"] :is(header,header span,.sky-sun-title,h4) {
+  color: var(--sky-ink-ramin);
+  -webkit-text-fill-color: var(--sky-ink-ramin);
+}
+
+html:root:root body .app-shell .sky-city[class*="sky-art-"] .sky-weather-now :is(b,span,small) {
+  color: var(--sky-ink);
+  -webkit-text-fill-color: var(--sky-ink);
+}
+
+.app-shell .sky-city[class*=sky-art-] .sky-weather-now :is(b,span,small) {
+  opacity: 1;
+}
+
+html:root:root body .app-shell .sky-city.is-ramin[class*="sky-art-"] .sky-weather-now :is(b,span,small) {
+  color: var(--sky-ink-ramin);
+  -webkit-text-fill-color: var(--sky-ink-ramin);
+}
+
+.app-shell .sky-city[class*=sky-art-] .sky-weather-icon {
+  opacity: 1;
+}
+
+html:root:root body .app-shell .sky-city[class*="sky-art-"] :is(.sky-hourly,.sky-daily) :is(small,b) {
+  color: var(--sky-ink);
+  -webkit-text-fill-color: var(--sky-ink);
+}
+
+.app-shell .sky-city[class*=sky-art-] :is(.sky-hourly,.sky-daily) :is(small,b) {
+  opacity: 1;
+}
+
+html:root:root body .app-shell .sky-city.is-ramin[class*="sky-art-"] :is(.sky-hourly,.sky-daily) :is(small,b) {
+  color: var(--sky-ink-ramin);
+  -webkit-text-fill-color: var(--sky-ink-ramin);
+}
+
+.app-shell .sky-city[class*=sky-art-] :is(.sky-hourly,.sky-daily) i {
+  opacity: 1;
+}
+
+html:root:root body .app-shell .sky-city[class*="sky-art-"] .sky-arc :is(.sky-arc-labels span,p) {
+  color: var(--sky-ink);
+  -webkit-text-fill-color: var(--sky-ink);
+}
+
+.app-shell .sky-city[class*=sky-art-] .sky-arc :is(.sky-arc-labels span,p) {
+  opacity: 1;
+}
+
+html:root:root body .app-shell .sky-city.is-ramin[class*="sky-art-"] .sky-arc :is(.sky-arc-labels span,p) {
+  color: var(--sky-ink-ramin);
+  -webkit-text-fill-color: var(--sky-ink-ramin);
+}
+
+html:root:root body .app-shell .sky-city[class*="sky-art-"] .sky-stale {
+  color: var(--sky-ink);
+  -webkit-text-fill-color: var(--sky-ink);
+}
+
+.app-shell .sky-city[class*=sky-art-] .sky-stale {
+  opacity: 1;
+}
+
+html:root:root body .app-shell .sky-city.is-ramin[class*="sky-art-"] .sky-stale {
+  color: var(--sky-ink-ramin);
+  -webkit-text-fill-color: var(--sky-ink-ramin);
+}
+
+html:root:root body .app-shell .sky-city[class*="sky-art-"] .sky-change-city {
+  color: var(--sky-ink);
+  -webkit-text-fill-color: var(--sky-ink);
+}
+
+.app-shell .sky-city[class*=sky-art-] .sky-change-city {
+  opacity: 1;
+}
+
+html:root:root body .app-shell .sky-city.is-ramin[class*="sky-art-"] .sky-change-city {
+  color: var(--sky-ink-ramin);
+  -webkit-text-fill-color: var(--sky-ink-ramin);
+}
+
+html:root:root body .app-shell .sky-city[class*="sky-art-"] .sky-arc {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.app-shell .sky-city[class*=sky-art-] .sky-arc {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .sky-starfield i {
+    animation: none;
+  }
+}
+
+@keyframes sky-twinkle {
+  from {
+    opacity: .25;
+  }
+  to {
+    opacity: .95;
+  }
+}

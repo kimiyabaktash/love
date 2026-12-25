@@ -7,7 +7,7 @@ function generate(base,dirs){
   const files=[]
   function add(path){
     if(/(?:\.test\.|^core\/build\/|^sw\.js)/.test(path))return
-    if(/(?:\.(?:css|js|html|png|webp|webmanifest|woff2?|ttf)|weather-[\w-]+\.webp\.b64\.txt)$/.test(path))files.push(path)
+    if(/\.(?:css|js|html|png|webp|webmanifest|woff2?|ttf)$/.test(path))files.push(path)
   }
   for(const dir of dirs){
     for(const f of readdirSync(join(base,dir),{recursive:true}))add(dir?dir+'/'+f:f)

@@ -1,0 +1,363 @@
+@layer base {
+  .cycle-heading p {
+    margin: 4px 0 0;
+    color: #a18da8;
+    font-size: 10px;
+  }
+
+  .cycle-icon {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    background: #f8e8f1;
+    color: #c57eaa;
+  }
+
+  .cycle-soft-label {
+    padding: 6px 10px;
+    border-radius: 20px;
+    background: #f4eefa;
+    color: #9679ad;
+    font-size: 10px;
+  }
+
+  .cycle-status-grid {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 9px;
+    margin: 16px 0;
+  }
+
+  .cycle-status-card {
+    border: 1px solid #f0e4f0;
+  }
+
+  .cycle-status-card span {
+    display: block;
+  }
+
+  .cycle-status-card strong {
+    margin: 7px 0;
+    color: #775c8b;
+    overflow-wrap: anywhere;
+  }
+
+  .cycle-status-card span {
+    font-size: 10px;
+    line-height: 1.65;
+    color: #a08fa4;
+  }
+
+  .cycle-gentle-message {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 13px;
+    border-radius: 14px;
+    background: #fff0f6;
+    color: #966a89;
+  }
+
+  .cycle-gentle-message > span {
+    font-size: 22px;
+  }
+
+  .cycle-gentle-message p {
+    flex: 1;
+    min-width: 160px;
+    margin: 0;
+    font-size: 11px;
+    line-height: 1.8;
+  }
+
+  .cycle-gentle-message button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid #edcddd;
+    border-radius: 20px;
+    padding: 8px 11px;
+    background: #fff;
+    color: #a45f87;
+    font-size: 10px;
+  }
+
+  .period-message-preview button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid #edcddd;
+    border-radius: 20px;
+    padding: 8px 11px;
+    background: #fff;
+    color: #a45f87;
+    font-size: 10px;
+  }
+
+  .period-message-preview {
+    margin-top: 9px;
+    padding: 12px;
+    border: 1px solid #f1dce8;
+    border-radius: 13px;
+    background: #fff;
+  }
+
+  .period-message-preview p {
+    margin: 0 0 9px;
+    color: #80627f;
+    font-size: 12px;
+    line-height: 1.9;
+  }
+
+  .cycle-entry {
+    margin-top: 17px;
+    padding: 15px;
+    border-radius: 15px;
+    background: #ffffffbd;
+    border: 1px solid #efe5f1;
+  }
+
+  .cycle-entry h4 {
+    margin: 0 0 12px;
+    color: #775e88;
+    font-size: 13px;
+  }
+
+  .cycle-date-fields {
+    margin-bottom: 12px;
+  }
+
+  .cycle-entry .primary-button {
+    font-size: 11px;
+  }
+
+  .cycle-note {
+    margin: 10px 0 0;
+    color: #a08fa4;
+    font-size: 10px;
+    line-height: 1.7;
+  }
+
+  .cycle-history article {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    margin-top: 7px;
+    border-radius: 12px;
+    background: #fff;
+    border: 1px solid #f0e6f0;
+  }
+
+  .cycle-history article strong {
+    display: block;
+  }
+
+  .cycle-history article small {
+    display: block;
+  }
+
+  .cycle-history article strong {
+    font-size: 11px;
+    color: #765f83;
+  }
+
+  .cycle-history article small {
+    margin-top: 4px;
+    font-size: 10px;
+    color: #aa91a8;
+  }
+
+  .cycle-history article button {
+    border: 0;
+    background: transparent;
+    color: #c17a9b;
+    padding: 7px;
+  }
+
+  .calendar-day.cycle-forecast-day {
+    opacity: .7;
+  }
+
+  .calendar-day .cycle-day-marker {
+    position: absolute;
+    bottom: 3px;
+    inset-inline-end: 5px;
+    font-size: 9px;
+    font-style: normal;
+    line-height: 1;
+    color: #d77fa4;
+  }
+
+  @media (max-width: 600px) {
+    .cycle-status-grid {
+      grid-template-columns: 1fr;
+    }
+    .cycle-gentle-message {
+      align-items: flex-start;
+    }
+    .cycle-gentle-message button {
+      width: 100%;
+      justify-content: center;
+    }
+    .cycle-heading h3 {
+      font-size: 14px;
+    }
+  }
+
+  .calendar-day {
+    overflow: hidden;
+  }
+
+  .calendar-day .cycle-marker {
+    position: absolute;
+    bottom: 3px;
+    width: auto;
+    height: auto;
+    background: none;
+    font-style: normal;
+    font-size: 9px;
+    line-height: 1;
+  }
+
+  .cycle-legend {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 12px 0 2px;
+    color: #8d8099;
+    font-size: 10px;
+  }
+
+  .cycle-legend span {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .cycle-legend i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .legend-period {
+    background: #e9a1bb;
+  }
+
+  .legend-pms {
+    background: #bda1da;
+  }
+
+  .calendar-selected-date .calendar-occasions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid #eadff0;
+  }
+
+  .cycle-tracker {
+    margin-top: 25px;
+    padding: 18px;
+    border: 1px solid #eee2f3;
+    border-radius: 20px;
+    background: linear-gradient(150deg,#fdf9ff,#fff7fa);
+  }
+
+  .cycle-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .cycle-eyebrow {
+    color: #ba8ab5;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+  }
+
+  .cycle-section-heading h3 {
+    margin: 5px 0;
+    color: #6e547f;
+    font-size: 18px;
+  }
+
+  .cycle-section-heading p {
+    margin: 0;
+    color: #a092aa;
+    font-size: 10px;
+    line-height: 1.7;
+  }
+
+  .cycle-flower {
+    font-size: 34px;
+    color: #d89bbd;
+  }
+
+  .cycle-status-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 17px;
+    padding: 14px;
+    border-radius: 15px;
+    background: linear-gradient(110deg,#f7eaf5,#fff0f4);
+    color: #785a83;
+  }
+
+  .cycle-status-icon {
+    font-size: 25px;
+  }
+
+  .cycle-status-card strong {
+    display: block;
+  }
+
+  .cycle-status-card small {
+    display: block;
+  }
+
+  .cycle-status-card strong {
+    font-size: 12px;
+  }
+
+  .cycle-status-card small {
+    margin-top: 5px;
+    color: #9c829d;
+    font-size: 10px;
+    line-height: 1.7;
+  }
+
+  .cycle-stats {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .cycle-stats > div {
+    padding: 11px 8px;
+    border: 1px solid #f0e5f2;
+    border-radius: 12px;
+    background: #fff;
+    text-align: center;
+  }
+
+  .cycle-stats small {
+    display: block;
+  }
+
+  .cycle-stats strong {
+    display: block;
+  }
+}

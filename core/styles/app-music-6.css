@@ -1,0 +1,359 @@
+:root[data-theme="dark"] .music-library .taste-page-head .taste-tabs button:not(.active) {
+  color: var(--text-primary,#f5effb);
+}
+
+html[data-theme="dark"] .music-library .taste-page-head .taste-tabs button:not(.active) {
+  border-color: var(--border-soft,rgba(255,255,255,.14));
+}
+
+@media (max-width: 360px) {
+  .music-library .taste-page-head .taste-tabs {
+    gap: 4px;
+    padding: 4px;
+  }
+  .music-library .taste-page-head .taste-tabs button {
+    gap: 2px;
+    padding: 6px 1px;
+    font-size: .68rem;
+  }
+}
+
+.music-library {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.music-library .music-form {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.music-library .music-tools {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.music-library .music-grid {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.music-library .music-track {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.music-library .music-grid {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  width: 100%;
+}
+
+.music-library .music-track {
+  display: block;
+  width: 100%;
+  grid-column: 1 / -1;
+}
+
+.music-library .music-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  width: 100%;
+}
+
+.music-library .music-card-title {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: keep-all;
+}
+
+.music-library .music-card-title h4 {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  line-height: 1.8;
+}
+
+.music-library .music-card-title .music-artist {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  line-height: 1.8;
+}
+
+.music-library .music-vinyl {
+  flex: 0 0 auto;
+}
+
+.music-library .music-card-heart {
+  flex: 0 0 auto;
+}
+
+.music-library .music-delete-button {
+  flex: 0 0 auto;
+}
+
+.music-library .music-tools {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  width: 100%;
+  gap: 10px;
+}
+
+.music-library .music-tools label {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.music-library .music-search {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.music-library .music-filter {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.music-library .music-tools input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  text-overflow: ellipsis;
+}
+
+.music-library .music-tools select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  text-overflow: ellipsis;
+}
+
+.music-library .music-memory {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.music-library .music-track-bottom {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 700px) {
+  .music-library .music-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+  .music-library .music-track {
+    grid-column: auto;
+  }
+  .music-library .music-tools {
+    grid-template-columns: minmax(0,1fr) minmax(0,210px);
+  }
+}
+
+@media (max-width: 430px) {
+  .music-library .music-track {
+    padding: 13px;
+  }
+  .music-library .music-card-heading {
+    gap: 7px;
+  }
+  .music-library .music-card-title h4 {
+    font-size: 15px;
+  }
+  .music-library .music-track-bottom {
+    flex-wrap: wrap;
+  }
+}
+
+html[data-theme="dark"] .home-album-preview {
+  background: rgba(38,31,48,.88);
+  border-color: #493b50;
+}
+
+.home-album-preview {
+  margin: 14px 0 12px;
+  padding: 13px 12px 11px;
+  border-radius: 22px;
+  overflow: hidden;
+}
+
+.home-album-preview .letters-polaroid-strip {
+  gap: 10px;
+  padding: 4px 2px 9px;
+  align-items: flex-start;
+}
+
+.home-album-preview .letters-polaroid {
+  flex: 0 0 104px;
+  max-width: 104px;
+  border-radius: 9px;
+  padding: 7px 7px 10px;
+  box-shadow: 0 5px 13px rgba(74,61,98,.12);
+}
+
+.home-album-preview .letters-polaroid:nth-child(4n+1) {
+  transform: rotate(-2.4deg);
+}
+
+.home-album-preview .letters-polaroid:nth-child(4n+2) {
+  transform: rotate(1.8deg);
+}
+
+.home-album-preview .letters-polaroid:nth-child(4n+3) {
+  transform: rotate(-1.2deg);
+}
+
+.home-album-preview .letters-polaroid:nth-child(4n) {
+  transform: rotate(2.2deg);
+}
+
+.home-album-preview .letters-polaroid img {
+  aspect-ratio: 1/1;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.home-album-preview .letters-polaroid > span {
+  display: block;
+  margin-top: 7px;
+  padding: 4px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb,var(--accent-primary) 10%,#fff);
+  color: var(--text-primary);
+  font-size: 10px;
+  line-height: 1.45;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.couple-fun .fun-hero h3 {
+  color: white;
+}
+
+.couple-fun .fun-hero p {
+  color: white;
+}
+
+.couple-fun .fun-hero .eyebrow {
+  color: white;
+}
+
+.quiz-hero h3 {
+  color: #fff;
+}
+
+.quiz-hero p {
+  color: #fff;
+}
+
+.quiz-hero .eyebrow {
+  color: #fff;
+}
+
+.memory-library .memory-library-heading h3 {
+  color: white;
+}
+
+.memory-library .memory-library-heading p {
+  color: white;
+}
+
+.memory-library .memory-library-heading .eyebrow {
+  color: white;
+}
+
+.music-library .taste-page-head h3 {
+  color: white;
+}
+
+.music-library .taste-page-head p {
+  color: white;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .envelope-flap {
+    animation: none;
+    transition: none;
+  }
+  .letter-sheet-wrap {
+    animation: none;
+    transition: none;
+  }
+  .letter-compose-overlay {
+    animation: none;
+    transition: none;
+  }
+  .letter-compose-sheet {
+    animation: none;
+    transition: none;
+  }
+}
+
+.app-shell {
+  background: radial-gradient(ellipse at 0% 0%,color-mix(in srgb,var(--section-soft) 92%,white),transparent 34rem),radial-gradient(ellipse at 100% 15%,color-mix(in srgb,var(--section-soft-2) 90%,white),transparent 32rem),var(--bg-app,#FFFCFE);
+}
+
+.app-shell :is(h1,h2,h3,h4,h5,h6,strong,b,label,.section-heading .eyebrow,.section-heading h2,.card-title,.setting-row strong) {
+  color: var(--text-main);
+}
+
+.app-shell :is(p,small,.muted,.today,.empty-state,.entry small,.letter-author-note) {
+  color: #624B66;
+}
+
+.app-shell :is(.feature-card,
+.content-card:not(.mood-train),.letter-card,.memory-album-card,.dream-entry,.entry,.account-expense-card,.calendar-panel,.calendar-card,.theme-settings-panel,.shared-panel,.music-form,.memory-form,.fun-panel,.letters-panel,.dispute-section,.couples-quiz,.wheel-section) {
+  background: rgba(255,255,255,.94);
+  border: 1px solid var(--section-border);
+  color: var(--text-main);
+  box-shadow: 0 8px 24px color-mix(in srgb,var(--section-accent) 8%,transparent);
+}
+
+.app-shell :is(.section-heading .eyebrow,.brand strong span,.text-button,.big-number,.drive-status-title,.calendar-month-nav strong,.calendar-selected-date>strong) {
+  color: var(--section-accent);
+}
+
+.app-shell :is(.icon-bubble,.icon-bubble.blue,.icon-bubble.lilac,.music-icon) {
+  background: linear-gradient(135deg,var(--section-soft),var(--section-soft-2));
+  color: var(--section-accent);
+  border: 1px solid var(--section-border);
+}
+
+.app-shell :is(.primary-button,.letter-compose>.primary-button,.letter-compose-sheet .primary-button) {
+  background: var(--section-gradient);
+  color: var(--section-on-gradient);
+  border-color: transparent;
+  box-shadow: 0 6px 16px color-mix(in srgb,var(--section-accent) 20%,transparent);
+}

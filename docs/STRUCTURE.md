@@ -16,7 +16,7 @@
 
 - core/workspace.js وضعیت موقت برنامه را مدیریت می‌کند.
 - core/ui و core/components اجزای مشترک رابط و core/styles استایل‌های عمومی را نگه می‌دارند.
-- core/lib ابزارهای مشترک و core/public تصاویر و آیکون‌ها را نگه می‌دارند.
+- core/lib ابزارهای مشترک و core/public تصاویر و آیکون‌ها را نگه می‌دارند. تصویر همیشه فایل واقعی در core/public/assets است و با core/lib/art.js بارگذاری می‌شود؛ متن base64 داخل کد نگذارید.
 - core/build ابزارهای ساخت نسخه آفلاین و Netlify را دارد.
 
 با Node.js 22 یا جدیدتر در ریشه npm test و سپس npm run build را اجرا کنید. نیازی به نصب وابستگی نیست. index.html و پوشه core/bundle از core/build/page.html خودکار ساخته می‌شوند. آن‌ها را مستقیم ویرایش نکنید.

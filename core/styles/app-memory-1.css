@@ -1,0 +1,363 @@
+@layer base {
+  @media (max-width: 650px) {
+    .app-shell {
+      padding: 15px 13px 100px;
+    }
+    .topbar {
+      margin-bottom: 17px;
+    }
+    .brand strong {
+      font-size: 16px;
+    }
+    .sync-pill {
+      font-size: 0;
+      padding: 8px;
+    }
+    .top-actions select {
+      max-width: 90px;
+      font-size: 11px;
+    }
+    .welcome-card {
+      padding: 27px 23px;
+      border-radius: 23px;
+    }
+    .section-heading {
+      align-items: start;
+      gap: 8px;
+      flex-direction: column;
+    }
+    .today {
+      font-size: 10px;
+    }
+    .content-card {
+      padding: 17px;
+    }
+    .mood-grid {
+      grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+    .inline-form {
+      flex-direction: column;
+    }
+    .inline-form .primary-button {
+      width: 100%;
+    }
+  }
+
+  .error-text {
+    color: #b94d65;
+    background: #fff0f3;
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 12px;
+    line-height: 1.8;
+  }
+
+  .primary-button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+  }
+
+  .sync-action {
+    border: 0;
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  .sync-action:disabled {
+    opacity: .65;
+    cursor: wait;
+  }
+
+  .sync-notice {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: -8px 0 16px;
+    padding: 13px 15px;
+    border: 1px solid #f0d6b8;
+    border-radius: 14px;
+    background: #fff8ed;
+    color: #93612e;
+    font-size: 12px;
+    line-height: 1.9;
+    box-shadow: 0 6px 20px #6650800b;
+  }
+
+  .sync-notice.success {
+    border-color: #ccebd8;
+    background: #effaf3;
+    color: #28734a;
+  }
+
+  .sync-notice button {
+    flex: 0 0 auto;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: 21px;
+    line-height: 1;
+  }
+
+  .drive-status-panel {
+    margin: 18px 0;
+    padding: 15px;
+    border: 1px solid #e9e1ef;
+    border-radius: 16px;
+    background: #fcfaff;
+  }
+
+  .dream-entry\n > span {
+    min-width: 0;
+    flex: 1;
+    overflow-wrap: anywhere;
+  }
+
+  .dream-entry .dream-done {
+    text-decoration: line-through;
+    color: var(--muted);
+  }
+
+  .dream-delete {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: 1px solid #f1dce5;
+    border-radius: 10px;
+    background: #fff5f7;
+    color: #c46d8d;
+  }
+
+  .dream-delete:active {
+    background: #fce6ed;
+    transform: scale(.96);
+  }
+
+  \n .memory-form-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .memory-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .memory-form-actions {
+    margin: 8px 0 14px;
+  }
+
+  .memory-cancel {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px solid #e9e1ef;
+    border-radius: 10px;
+    background: #fff;
+    padding: 9px 11px;
+    color: #8975a6;
+    cursor: pointer;
+  }
+
+  .memory-edit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px solid #e9e1ef;
+    border-radius: 10px;
+    background: #fff;
+    color: #8975a6;
+    cursor: pointer;
+  }
+
+  .memory-delete {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px solid #e9e1ef;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  .memory-entry {
+    min-width: 0;
+  }
+
+  .memory-copy {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .memory-actions {
+    flex: 0 0 auto;
+  }
+
+  .memory-edit {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+  }
+
+  .memory-delete {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border-color: #f1dce5;
+    background: #fff5f7;
+    color: #c46d8d;
+  }
+
+  .memory-edit:active {
+    transform: scale(.96);
+  }
+
+  .memory-delete:active {
+    transform: scale(.96);
+  }
+
+  .app-shell[dir=ltr] {
+    text-align: left;
+  }
+
+  .app-shell[dir=ltr] .topbar {
+    direction: ltr;
+  }
+
+  .app-shell[dir=ltr] .section-heading {
+    direction: ltr;
+  }
+
+  .app-shell[dir=ltr] .entry {
+    direction: ltr;
+  }
+
+  .app-shell[dir=ltr] .bottom-nav {
+    direction: ltr;
+  }
+
+  .app-shell[dir=ltr] input {
+    text-align: left;
+  }
+
+  .app-shell[dir=ltr] textarea {
+    text-align: left;
+  }
+
+  .app-shell[dir=ltr] .dream-delete {
+    margin-left: auto;
+    margin-right: 0;
+  }
+
+  .calendar-card {
+    padding: 22px;
+  }
+
+  .calendar-head {
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+
+  .calendar-head .muted {
+    margin: 0;
+  }
+
+  .calendar-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7,minmax(0,1fr));
+    gap: 6px;
+  }
+
+  .calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7,minmax(0,1fr));
+    gap: 6px;
+  }
+
+  .calendar-weekdays {
+    margin-top: 22px;
+    text-align: center;
+    font-size: 11px;
+  }
+
+  .calendar-grid {
+    margin-top: 8px;
+  }
+
+  .calendar-day {
+    position: relative;
+    min-height: 75px;
+    border-radius: 13px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 5px 2px;
+  }
+
+  .calendar-day strong {
+    line-height: 1.25;
+  }
+
+  .calendar-day span {
+    font-size: 10px;
+    color: #9b91a5;
+  }
+
+  .calendar-day small {
+    font-size: 9px;
+  }
+
+  .calendar-day i {
+    bottom: 5px;
+    border-radius: 50%;
+    background: #e39aba;
+  }
+
+  .calendar-blank {
+    min-height: 75px;
+  }
+
+  .calendar-selected-date {
+    padding: 15px;
+  }
+
+  .calendar-selected-date > strong {
+    display: block;
+    font-size: 21px;
+    margin-bottom: 8px;
+  }
+
+  .calendar-selected-date > div {
+    flex-wrap: wrap;
+    color: #91839e;
+    font-size: 11px;
+  }
+
+  .calendar-event-form {
+    margin-top: 22px;
+  }
+
+  .calendar-events {
+    margin-top: 22px;
+  }
+
+  .calendar-all-events {
+    margin-top: 22px;
+  }
+
+  .calendar-event-form h4 {
+    margin: 0 0 12px;
+    font-size: 14px;
+    color: #665477;
+  }
+}

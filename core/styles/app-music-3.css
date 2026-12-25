@@ -1,0 +1,340 @@
+@layer base {
+  html.theme-shared .quiz-score-grid span:not([class*=kimia]):not([class*=kimia] *) {
+    color: #8b7e94;
+  }
+
+  html.theme-shared .quiz-results p:not([class*=kimia]):not([class*=kimia] *) {
+    color: #82718d;
+  }
+
+  .quiz-empty:not([class*=kimia]):not([class*=kimia] *) {
+    color: #9f86af;
+  }
+
+  html .app-shell .quiz-empty strong:not([class*=kimia]):not([class*=kimia] *) {
+    color: #725f7f;
+  }
+
+  html .app-shell .quiz-empty span:not([class*=kimia]):not([class*=kimia] *) {
+    color: #988d9f;
+  }
+
+  .calendar-tabs:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #ece5f0;
+    background: #f9f7fb;
+  }
+
+  html .app-shell .calendar-tabs button:not([class*=kimia]):not([class*=kimia] *) {
+    color: #92849c;
+  }
+
+  .calendar-tabs button.active:not([class*=kimia]):not([class*=kimia] *) {
+    box-shadow: 0 3px 10px #6f587e14;
+  }
+
+  html body .calendar-tabs button.active:not([class*=kimia]):not([class*=kimia] *) {
+    color: #8d6fa1;
+  }
+
+  .dot-event:not([class*=kimia]):not([class*=kimia] *) {
+    background: #cea6df;
+  }
+
+  .dot-work:not([class*=kimia]):not([class*=kimia] *) {
+    background: #ae91ca;
+  }
+
+  .dot-pms:not([class*=kimia]):not([class*=kimia] *) {
+    background: #baa0d3;
+  }
+
+  .calendar-occasions:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #ece6f0;
+    background: #fdfbfe;
+  }
+
+  html .app-shell .calendar-occasions b:not([class*=kimia]):not([class*=kimia] *) {
+    color: #7a628a;
+  }
+
+  html .app-shell .calendar-occasions span:not([class*=kimia]):not([class*=kimia] *) {
+    background: #faf3fd;
+    color: #91729e;
+  }
+
+  html .app-shell .calendar-occasions small:not([class*=kimia]):not([class*=kimia] *) {
+    color: #a097a6;
+  }
+
+  .work-event-form:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #e9e1ee;
+    background: linear-gradient(130deg,#fdfbfe,#faf6fe);
+  }
+
+  html .app-shell .work-event-form h4:not([class*=kimia]):not([class*=kimia] *) {
+    color: #6f5c7b;
+  }
+
+  html .app-shell .work-events-list h4:not([class*=kimia]):not([class*=kimia] *) {
+    color: #6f5c7b;
+  }
+
+  html .app-shell .work-event-form label:not([class*=kimia]):not([class*=kimia] *) {
+    color: #8e8097;
+  }
+
+  html .app-shell .work-event-form select:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #e7e0ec;
+  }
+
+  html .app-shell .work-event-form input:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #e7e0ec;
+    color: #6c5e76;
+  }
+
+  .app-shell .work-events-list h4 span:not([class*=kimia]):not([class*=kimia] *) {
+    background: #f2ebf9;
+    color: #8f77a7;
+  }
+
+  .work-event-item:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #ede8f1;
+  }
+
+  .work-event-icon:not([class*=kimia]):not([class*=kimia] *) {
+    background: #f4eefa;
+    color: #9b7fb7;
+  }
+
+  html .app-shell .work-event-item strong:not([class*=kimia]):not([class*=kimia] *) {
+    color: #6d5d78;
+  }
+
+  html .app-shell .work-event-item small:not([class*=kimia]):not([class*=kimia] *) {
+    color: #a094a8;
+  }
+
+  html .app-shell .work-event-item button:not([class*=kimia]):not([class*=kimia] *) {
+    color: #a980bb;
+  }
+
+  html .app-shell .calendar-tab-panel h4:not([class*=kimia]):not([class*=kimia] *) {
+    color: var(--calendar-ink,#6f5c7b);
+  }
+
+  .calendar-tab-panel input:focus:not([class*=kimia]):not([class*=kimia] *) {
+    outline: 2px solid var(--calendar-soft,#f3eef7);
+  }
+
+  .calendar-tab-panel textarea:focus:not([class*=kimia]):not([class*=kimia] *) {
+    outline: 2px solid var(--calendar-soft,#f3eef7);
+  }
+
+  .calendar-tab-panel select:focus:not([class*=kimia]):not([class*=kimia] *) {
+    outline: 2px solid var(--calendar-soft,#f3eef7);
+  }
+
+  .fun-hero:not([class*=kimia]):not([class*=kimia] *) {
+    background: linear-gradient(120deg,#f3e4fa,#f0e4fb,#fff0d9);
+  }
+
+  .fun-hero-icon:not([class*=kimia]):not([class*=kimia] *) {
+    color: #7f4e9f;
+    box-shadow: 0 5px 16px #6c478422;
+  }
+
+  html .app-shell .fun-hero h3:not([class*=kimia]):not([class*=kimia] *) {
+    color: #624277;
+  }
+
+  html .app-shell .fun-hero p:not([class*=kimia]):not([class*=kimia] *) {
+    color: #7e6d8a;
+  }
+
+  html .app-shell .fun-section-title p:not([class*=kimia]):not([class*=kimia] *) {
+    color: #7e6d8a;
+  }
+
+  .wheel-section:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #e8deef;
+  }
+
+  .dispute-section:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #e8deef;
+  }
+
+  .fun-section-title:not([class*=kimia]):not([class*=kimia] *) {
+    color: #86549b;
+  }
+
+  html .app-shell .fun-section-title h4:not([class*=kimia]):not([class*=kimia] *) {
+    color: #574067;
+  }
+
+  html .app-shell .wheel-category-tabs button:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #e6dbee;
+    background: #f9f6fb;
+    color: #755f84;
+  }
+
+  html .wheel-category-tabs button.active:not([class*=kimia]):not([class*=kimia] *) {
+    background: #8149a6;
+    border-color: #8149a6;
+  }
+
+  .wheel-pointer:not([class*=kimia]):not([class*=kimia] *) {
+    color: #b367d4;
+  }
+
+  .lucky-wheel:not([class*=kimia]):not([class*=kimia] *) {
+    box-shadow: 0 7px 26px #53366635;
+    background: #f2ebf9;
+  }
+
+  .app-shell .wheel-result:not([class*=kimia]):not([class*=kimia] *) {
+    background: linear-gradient(120deg,#faf2fd,#f4edfc);
+    color: #684282;
+  }
+
+  html .app-shell .wheel-result small:not([class*=kimia]):not([class*=kimia] *) {
+    color: #887594;
+  }
+
+  .wheel-item-editor:not([class*=kimia]):not([class*=kimia] *) {
+    border-top: 1px dashed #e3d9e9;
+  }
+
+  html .app-shell .wheel-item-editor h5:not([class*=kimia]):not([class*=kimia] *) {
+    color: #634b74;
+  }
+
+  html .app-shell .wheel-items-list > div:not([class*=kimia]):not([class*=kimia] *) {
+    background: #faf8fc;
+    color: #604d6d;
+  }
+
+  html .app-shell .wheel-items-list button:not([class*=kimia]):not([class*=kimia] *) {
+    color: #8f6fa4;
+  }
+
+  html.theme-shared .dispute-delete:not([class*=kimia]):not([class*=kimia] *) {
+    color: #8f6fa4;
+  }
+
+  html .app-shell .dispute-opinions p:not([class*=kimia]):not([class*=kimia] *) {
+    color: #6c5e75;
+  }
+
+  .dispute-card:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #e9e1ee;
+  }
+
+  .dispute-card-head:not([class*=kimia]):not([class*=kimia] *) {
+    color: #614573;
+  }
+
+  html .app-shell .dispute-card-head select:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #e6dbed;
+  }
+
+  html body .music-library:not([class*=kimia]):not([class*=kimia] *) {
+    background: linear-gradient(155deg,#fffdfb 0%,#fdfafe 48%,#faf6fe 100%);
+  }
+
+  html body .music-form:not([class*=kimia]):not([class*=kimia] *) {
+    background: linear-gradient(145deg,#fffdf9,#fbf6fd);
+    border-color: #e6dee9;
+  }
+
+  html .app-shell .music-form h4:not([class*=kimia]):not([class*=kimia] *) {
+    color: #67566e;
+  }
+
+  .app-shell .music-track:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #e4dde7;
+  }
+
+  .music-track:not([class*=kimia]):not([class*=kimia] *) {
+    box-shadow: 0 8px 18px #52455a12;
+  }
+
+  html.theme-shared .music-tone-1:not([class*=kimia]):not([class*=kimia] *) {
+    background: #fcfafe;
+  }
+
+  html.theme-shared .music-record-art:not([class*=kimia]):not([class*=kimia] *) {
+    background: linear-gradient(135deg,#f1e9f4,#f1eaf7 55%,#e1eef0);
+  }
+
+  html.theme-shared .music-tone-1 .music-record-art:not([class*=kimia]):not([class*=kimia] *) {
+    background: linear-gradient(135deg,#efe8f5,#f4eaf8);
+  }
+
+  html.theme-shared .music-tone-3 .music-record-art:not([class*=kimia]):not([class*=kimia] *) {
+    background: linear-gradient(135deg,#f9e9d9,#ede8f1);
+  }
+
+  .music-vinyl:not([class*=kimia]):not([class*=kimia] *) {
+    background: repeating-radial-gradient(circle at center,#27242a 0 2px,#38343c 3px 4px,#221f25 5px 6px);
+    box-shadow: 0 4px 10px #26212a45,inset 0 0 0 1px #ffffff38;
+  }
+
+  .vinyl-label:not([class*=kimia]):not([class*=kimia] *) {
+    background: linear-gradient(145deg,#d3afe3,#ad8fc1);
+    box-shadow: 0 1px 5px #18131b88;
+  }
+
+  html body .music-player-strip:not([class*=kimia]):not([class*=kimia] *) {
+    box-shadow: 0 3px 9px #50435812;
+  }
+
+  html.theme-shared .music-track-top small:not([class*=kimia]):not([class*=kimia] *) {
+    background: #f0e8f4;
+    color: #845e95;
+    border: 1px solid #e5d9ea;
+  }
+
+  html .app-shell .music-track h4:not([class*=kimia]):not([class*=kimia] *) {
+    color: #413949;
+  }
+
+  .app-shell .music-artist:not([class*=kimia]):not([class*=kimia] *) {
+    color: #82758a;
+  }
+
+  .music-memory-label:not([class*=kimia]):not([class*=kimia] *) {
+    color: #957ba0;
+  }
+
+  .music-memory:not([class*=kimia]):not([class*=kimia] *) {
+    border-inline-start: 3px solid #cab4d3;
+  }
+
+  .app-shell .music-memory:not([class*=kimia]):not([class*=kimia] *) {
+    color: #655b6b;
+  }
+
+  .music-track-bottom:not([class*=kimia]):not([class*=kimia] *) {
+    border-top: 1px dashed #e2dae5;
+  }
+
+  html .app-shell .music-track-bottom time:not([class*=kimia]):not([class*=kimia] *) {
+    color: #8c8492;
+  }
+
+  html.theme-shared .music-track-bottom a:not([class*=kimia]):not([class*=kimia] *) {
+    background: #f0eaf4;
+  }
+
+  html .app-shell .music-track-bottom a:not([class*=kimia]):not([class*=kimia] *) {
+    color: #785f88;
+  }
+
+  html .app-shell .mood-dashboard-heading > span:not([class*=kimia]):not([class*=kimia] *) {
+    color: #b180c6;
+  }
+
+  html.theme-shared .mood-current small:not([class*=kimia]):not([class*=kimia] *) {
+    color: #837b8a;
+  }
+}

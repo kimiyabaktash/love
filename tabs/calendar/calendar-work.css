@@ -1,0 +1,166 @@
+.app-shell .calendar-date-references {
+  display: flex;
+  gap: 2px 16px;
+  margin-top: 2px;
+}
+
+.app-shell .calendar-date-references span {
+  flex-direction: row;
+  gap: 6px;
+  font-size: 11px;
+}
+
+@media (max-width: 560px) {
+  .app-shell .calendar-card {
+    padding: 11px;
+  }
+  .app-shell .calendar-day {
+    min-height: 52px;
+  }
+  .app-shell .calendar-blank {
+    min-height: 52px;
+  }
+  .app-shell .calendar-tabs-top > button {
+    min-height: 44px;
+  }
+}
+
+.app-shell nav.bottom-nav.bottom-nav-heartmenu {
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  flex-direction: column-reverse;
+  align-items: center;
+}
+
+.app-shell .bottom-nav-heartmenu .nav-heart-toggle {
+  margin: 0;
+}
+
+.app-shell .bottom-nav-heartmenu.is-open .nav-heart-toggle {
+  margin-top: -26px;
+}
+
+.app-shell .bottom-nav-heartmenu .nav-heart-panel {
+  padding: 10px 7px 32px;
+  transform-origin: 50% 100%;
+}
+
+.app-shell .brand {
+  flex: 1 1 auto;
+}
+
+.app-shell section.calendar-card .calendar-title-row {
+  justify-content: space-between;
+}
+
+.app-shell section.calendar-card .calendar-head h3 {
+  flex: 1 1 auto;
+}
+
+.app-shell section.calendar-card .calendar-mode-switch {
+  margin-inline-start: auto;
+}
+
+.app-shell .work-event-form {
+  display: grid;
+  gap: 9px;
+  padding: 14px;
+}
+
+.app-shell .work-event-form h4 {
+  margin: 0;
+}
+
+.app-shell .work-zone-label {
+  margin: 0;
+  font-size: 13px;
+}
+
+.app-shell .work-city-presets {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 5px;
+}
+
+.app-shell .work-city-presets > button {
+  min-height: 34px;
+  padding: 4px 2px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  white-space: normal;
+}
+
+.app-shell .work-zone-search {
+  margin: 0;
+}
+
+.app-shell .work-zone-search > input {
+  min-height: 40px;
+  font-size: 13px;
+  text-align: start;
+}
+
+.app-shell .work-zone-search > input::placeholder {
+  text-align: start;
+}
+
+.app-shell .work-zone-hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.app-shell .work-time-fields {
+  margin: 0;
+  gap: 8px;
+}
+
+.app-shell .work-dual-preview {
+  margin: 0;
+  padding: 8px 10px;
+  gap: 6px;
+}
+
+.app-shell .work-dual-preview > span {
+  font-size: 12px;
+}
+
+.app-shell .work-dual-preview b {
+  font-size: 14.5px;
+}
+
+.app-shell .work-quick-chips {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 5px;
+  margin: 0;
+}
+
+.app-shell .work-quick-chips button {
+  min-height: 34px;
+  padding: 4px 2px;
+  font-size: 12px;
+  white-space: normal;
+}
+
+html body .app-shell .time24-select select {
+  border: 0;
+  background: transparent;
+}
+
+.app-shell .time24-select select {
+  font-size: 17px;
+}
+
+html .app-shell .time24-select select {
+  color: #3B2410;
+}
+
+.app-shell .time24-select select {
+  padding: 4px 2px;
+}
+
+:root[data-theme="dark"] body .app-shell .time24-select select {
+  color: #F6EDFA;
+}

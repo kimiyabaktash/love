@@ -1,0 +1,349 @@
+@layer base {
+  .dispute-solved-badge {
+    background: #D1FAE5;
+    color: #065F46;
+    border: 1px solid #6EE7B7;
+    border-radius: 99px;
+    padding: 3px 10px;
+    font-size: .78rem;
+    font-weight: 900;
+    white-space: nowrap;
+  }
+
+  .quiz-question-actions {
+    display: inline-flex;
+    gap: 6px;
+    margin-inline-start: auto;
+  }
+
+  .quiz-question-actions button {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    border: 1.5px solid #F3C6D8;
+    background: #FFF0F7;
+    color: #BE185D;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+
+  .quiz-question-actions button:last-child {
+    border-color: #FECDD3;
+    background: #FFF1F2;
+    color: #E11D48;
+  }
+
+  .app-shell .couple-fun .quiz-question-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .app-shell .couple-fun .quiz-custom-toggle {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .wheel-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+    margin: 10px 0;
+  }
+
+  .wheel-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #fff;
+    border: 1.5px solid #F1E6F5;
+    border-radius: 99px;
+    padding: 4px 10px;
+    font-size: .8rem;
+    font-weight: 750;
+    color: #2B1230;
+  }
+
+  .wheel-legend i {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex: 0 0 auto;
+    border: 1px solid rgba(0,0,0,.08);
+  }
+}
+
+html.theme-shared .app-shell .couple-fun {
+  background: linear-gradient(150deg,#FFF7ED 0%,#FCE7F3 34%,#ECFDF5 66%,#EFF9FF 100%);
+  border: 1px solid #F0D9C8;
+  color: #2B1230;
+}
+
+.app-shell .couple-fun .fun-hero {
+  box-shadow: 0 12px 28px rgba(220,140,90,.18);
+}
+
+html.theme-shared .app-shell .couple-fun .fun-hero :is(h3,p,span,small,strong) {
+  color: #2B1230;
+}
+
+.app-shell .couple-fun .fun-hero :is(h3,p,span,small,strong) {
+  opacity: 1;
+}
+
+html.theme-shared .app-shell .couple-fun .fun-hero .eyebrow {
+  color: #8A3B12;
+}
+
+html .app-shell .couple-fun .fun-hero-icon {
+  background: #FFFFFF;
+}
+
+html.theme-shared .app-shell .couple-fun .fun-hero-icon svg {
+  color: #D6336C;
+}
+
+.app-shell .couple-fun .fun-hero-icon svg {
+  opacity: 1;
+}
+
+.app-shell .couple-fun .fun-main-tabs {
+  display: grid;
+  padding: 6px;
+}
+
+html.theme-shared .app-shell .couple-fun .fun-main-tabs button {
+  color: #3D2A4A;
+  -webkit-text-fill-color: #3D2A4A;
+}
+
+html .app-shell .couple-fun .fun-main-tabs button {
+  opacity: 1;
+}
+
+html.theme-shared .app-shell .couple-fun .fun-main-tabs button {
+  border: 1.5px solid transparent;
+  background: #FFFFFF;
+}
+
+html.theme-shared .app-shell .couple-fun .fun-main-tabs button svg {
+  color: inherit;
+}
+
+.app-shell .couple-fun .fun-main-tabs button svg {
+  opacity: 1;
+}
+
+html.theme-shared .app-shell .couple-fun .fun-main-tabs .wheel-tab {
+  background: linear-gradient(120deg,#FFFBEB,#FEF3C7);
+}
+
+html body .app-shell .couple-fun .fun-main-tabs .wheel-tab {
+  border-color: #F5D9A8;
+}
+
+html.theme-shared .app-shell .couple-fun .fun-main-tabs .dispute-tab {
+  background: linear-gradient(120deg,#ECFDF5,#E0F2FE);
+}
+
+html body .app-shell .couple-fun .fun-main-tabs .dispute-tab {
+  border-color: #BFE8D2;
+}
+
+.app-shell .couple-fun .fun-main-tabs .wheel-tab.active {
+  box-shadow: 0 0 0 2px rgba(229,154,75,.42),0 8px 18px rgba(230,150,70,.30);
+}
+
+.app-shell .couple-fun .fun-main-tabs .dispute-tab.active {
+  box-shadow: 0 0 0 2px rgba(61,190,155,.42),0 8px 18px rgba(60,190,160,.28);
+}
+
+.app-shell .couple-fun .quiz-hero {
+  box-shadow: 0 12px 28px rgba(210,110,170,.18);
+}
+
+html.theme-shared .app-shell .couple-fun .quiz-hero .eyebrow {
+  color: #8F1457;
+}
+
+html .app-shell .couple-fun .quiz-hero-icon {
+  background: #FFFFFF;
+}
+
+html.theme-shared .app-shell .couple-fun .quiz-hero-icon svg {
+  color: #D6336C;
+}
+
+.app-shell .couple-fun .quiz-hero-icon svg {
+  opacity: 1;
+}
+
+html .app-shell .couple-fun .quiz-postmark {
+  background: rgba(255,255,255,.75);
+}
+
+html.theme-shared .app-shell .couple-fun .quiz-postmark {
+  color: #8F1457;
+}
+
+html .app-shell .couple-fun .quiz-postmark {
+  border: 1.5px dashed #D66AA5;
+}
+
+html.theme-shared .app-shell .couple-fun .quiz-pack {
+  background: #FFFFFF;
+}
+
+html .app-shell .couple-fun .quiz-pack {
+  border: 1.5px solid #EFE3F2;
+}
+
+html body .app-shell .couple-fun .quiz-pack {
+  opacity: 1;
+}
+
+html.theme-shared .app-shell .couple-fun .quiz-pack:nth-child(4n+1) {
+  background: linear-gradient(140deg,#FFF0F7,#FCE7F3);
+}
+
+html.theme-shared .app-shell .couple-fun .quiz-pack:nth-child(4n+2) {
+  background: linear-gradient(140deg,#FFFBEB,#FEF3C7);
+}
+
+html.theme-shared .app-shell .couple-fun .quiz-pack:nth-child(4n+3) {
+  background: linear-gradient(140deg,#ECFDF5,#D1FAE5);
+}
+
+html.theme-shared .app-shell .couple-fun .quiz-pack:nth-child(4n) {
+  background: linear-gradient(140deg,#EFF9FF,#E0F2FE);
+}
+
+html.theme-shared .app-shell .couple-fun .quiz-pack :is(strong,small,span) {
+  color: #2B1230;
+}
+
+.app-shell .couple-fun .quiz-pack :is(strong,small,span) {
+  opacity: 1;
+}
+
+html.theme-shared .app-shell .couple-fun .quiz-pack small {
+  color: #5B4B68;
+}
+
+html.theme-shared .app-shell .couple-fun .quiz-custom-form :is(label) {
+  color: #4A2B3F;
+}
+
+html.theme-shared .app-shell .couple-fun .quiz-custom-form input {
+  background: #FFFFFF;
+  color: #2B1230;
+  border: 1.5px solid #E3CFF2;
+}
+
+.app-shell .couple-fun .quiz-custom-form input::placeholder {
+  color: #7A6884;
+  opacity: 1;
+}
+
+.app-shell .couple-fun .quiz-empty {
+  color: #5B4266;
+}
+
+html.theme-shared .app-shell .couple-fun .quiz-empty :is(strong,span,svg) {
+  color: #8F1457;
+}
+
+.app-shell .couple-fun .quiz-empty :is(strong,span,svg) {
+  opacity: 1;
+}
+
+html.theme-shared .app-shell .couple-fun .quiz-role-picker button {
+  background: #FFFFFF;
+  color: #3D2A4A;
+  border: 1.5px solid #EFE3F2;
+}
+
+html .app-shell .couple-fun .quiz-role-picker button {
+  opacity: 1;
+}
+
+html.theme-shared .app-shell .couple-fun .quiz-role-picker button:first-child {
+  background: linear-gradient(120deg,#FFF0F7,#FCE7F3);
+  border-color: #F3C6D8;
+}
+
+html.theme-shared .app-shell .couple-fun .quiz-role-picker button:last-child {
+  background: linear-gradient(120deg,#EFF9FF,#E0F2FE);
+  border-color: #BFE0F2;
+}
+
+html.theme-shared .app-shell .couple-fun .quiz-role-picker .kimia-active {
+  background: linear-gradient(120deg,#F9A8D4,#FBCFE8);
+  color: #5C0E36;
+  border-color: #D66AA5;
+}
+
+.app-shell .couple-fun .quiz-role-picker .kimia-active {
+  box-shadow: 0 0 0 2px rgba(214,106,165,.45);
+}
+
+html.theme-shared .app-shell .couple-fun .quiz-role-picker .ramin-active {
+  background: linear-gradient(120deg,#7DD3FC,#BAE6FD);
+  color: #0B3A5C;
+  border-color: #4AA8DE;
+}
+
+.app-shell .couple-fun .quiz-role-picker .ramin-active {
+  box-shadow: 0 0 0 2px rgba(74,168,222,.45);
+}
+
+html.theme-shared .app-shell .couple-fun .quiz-question-title small {
+  color: #C2255C;
+}
+
+html.theme-shared .app-shell .couple-fun .quiz-question-title strong {
+  color: #2B1230;
+}
+
+html.theme-shared .app-shell .couple-fun .quiz-options button {
+  background: #FFFFFF;
+  color: #2B1230;
+  border: 1.5px solid #EFE3F2;
+}
+
+html .app-shell .couple-fun .quiz-options button {
+  opacity: 1;
+}
+
+html.theme-shared .app-shell .couple-fun .quiz-options button:nth-child(1) {
+  background: linear-gradient(110deg,#FFF0F7,#FCE7F3);
+}
+
+html.theme-shared .app-shell .couple-fun .quiz-options button:nth-child(2) {
+  background: linear-gradient(110deg,#FFF7ED,#FFEDD5);
+}
+
+html.theme-shared .app-shell .couple-fun .quiz-options button:nth-child(3) {
+  background: linear-gradient(110deg,#ECFDF5,#D1FAE5);
+}
+
+html.theme-shared .app-shell .couple-fun .quiz-options button:nth-child(4) {
+  background: linear-gradient(110deg,#EFF9FF,#E0F2FE);
+}
+
+html.theme-shared .app-shell .couple-fun .quiz-options button > span {
+  background: #FFFFFF;
+  color: #8F1457;
+}
+
+html.theme-shared .app-shell .couple-fun .quiz-options button:nth-child(2) > span {
+  color: #B45309;
+}
+
+html.theme-shared .app-shell .couple-fun .quiz-options button:nth-child(3) > span {
+  color: #14714C;
+}

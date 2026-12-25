@@ -1,0 +1,340 @@
+@layer base {
+  [data-section-theme=questions]:root {
+    --section-on-gradient: #2B1230;
+    --section-accent: #C2255C;
+  }
+
+  [data-section-theme=games]:root {
+    --section-on-gradient: #2B1230;
+    --section-accent: #B45309;
+  }
+
+  [data-section-theme=conflict]:root {
+    --section-on-gradient: #12312E;
+    --section-accent: #0F766E;
+  }
+
+  .app-shell .couple-fun {
+    border-radius: 26px;
+  }
+
+  .app-shell .couple-fun .fun-hero {
+    border-radius: 22px;
+  }
+
+  .app-shell .couple-fun .fun-hero .eyebrow {
+    font-weight: 900;
+    letter-spacing: .08em;
+  }
+
+  .app-shell .couple-fun .fun-hero-icon {
+    border: 2px solid rgba(255,255,255,.9);
+    border-radius: 16px;
+    box-shadow: 0 8px 18px rgba(200,110,80,.25);
+  }
+
+  .app-shell .couple-fun .fun-main-tabs {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 7px;
+    border-radius: 19px;
+    margin: 14px 0;
+  }
+
+  html body .app-shell .couple-fun .fun-main-tabs button {
+    display: flex;
+    align-items: center;
+  }
+
+  .app-shell .couple-fun .fun-main-tabs button {
+    justify-content: center;
+    gap: 6px;
+    min-height: 48px;
+    min-width: 0;
+  }
+
+  html.theme-shared .app-shell .couple-fun .fun-main-tabs button {
+    padding: 8px 4px;
+    border-radius: 14px;
+  }
+
+  .app-shell .couple-fun .fun-main-tabs button {
+    font-size: 13px;
+  }
+
+  html.theme-shared .app-shell .couple-fun .fun-main-tabs button {
+    font-weight: 800;
+  }
+
+  .app-shell .couple-fun .fun-main-tabs button {
+    line-height: 1.5;
+  }
+
+  .app-shell .couple-fun .fun-main-tabs button svg {
+    flex: 0 0 auto;
+  }
+
+  .app-shell .couple-fun .fun-main-tabs .quiz-tab.active {
+    font-weight: 900;
+  }
+
+  .app-shell .couple-fun .fun-main-tabs .wheel-tab.active {
+    font-weight: 900;
+  }
+
+  .app-shell .couple-fun .fun-main-tabs .dispute-tab.active {
+    font-weight: 900;
+  }
+
+  .app-shell .couple-fun .quiz-hero {
+    border-radius: 22px;
+  }
+
+  .app-shell .couple-fun .quiz-hero .eyebrow {
+    font-weight: 900;
+    letter-spacing: .08em;
+  }
+
+  .app-shell .couple-fun .quiz-hero-icon {
+    border-radius: 16px;
+    box-shadow: 0 8px 18px rgba(200,90,150,.25);
+  }
+
+  .app-shell .couple-fun .quiz-postmark {
+    border-radius: 99px;
+    font-weight: 900;
+  }
+
+  .app-shell .couple-fun .quiz-pack {
+    border-radius: 17px;
+  }
+
+  .app-shell .couple-fun .quiz-custom-form {
+    border-radius: 18px;
+  }
+
+  html.theme-shared .app-shell .couple-fun .quiz-custom-form :is(label) {
+    font-weight: 800;
+  }
+
+  html.theme-shared .app-shell .couple-fun .quiz-role-picker button {
+    font-weight: 850;
+  }
+
+  html body .app-shell .couple-fun .quiz-role-picker .kimia-active {
+    font-weight: 900;
+  }
+
+  html body .app-shell .couple-fun .quiz-role-picker .ramin-active {
+    font-weight: 900;
+  }
+
+  .app-shell .couple-fun .quiz-independent-question {
+    border-radius: 19px;
+  }
+
+  html.theme-shared .app-shell .couple-fun .quiz-question-title small {
+    font-weight: 900;
+  }
+
+  html body .app-shell .couple-fun .quiz-options button {
+    display: flex;
+    align-items: center;
+  }
+
+  .app-shell .couple-fun .quiz-options button {
+    gap: 9px;
+    text-align: start;
+  }
+
+  html.theme-shared .app-shell .couple-fun .quiz-options button {
+    border-radius: 14px;
+    font-weight: 750;
+  }
+
+  .app-shell .couple-fun .quiz-options button > span {
+    display: grid;
+    place-items: center;
+  }
+
+  html .app-shell .couple-fun .quiz-options button > span {
+    width: 27px;
+    height: 27px;
+  }
+
+  .app-shell .couple-fun .quiz-options button > span {
+    flex: 0 0 auto;
+  }
+
+  html.theme-shared .app-shell .couple-fun .quiz-options button > span {
+    border-radius: 50%;
+    border: 1.5px solid #EFC3DC;
+    font-weight: 900;
+  }
+
+  .app-shell .couple-fun .quiz-options button > span {
+    font-size: 12.5px;
+  }
+
+  html .app-shell .couple-fun .quiz-options button:nth-child(2) > span {
+    border-color: #F5D9A8;
+  }
+
+  html .app-shell .couple-fun .quiz-options button:nth-child(3) > span {
+    border-color: #BFE8D2;
+  }
+
+  html .app-shell .couple-fun .quiz-options button:nth-child(4) > span {
+    border-color: #BFE0F2;
+  }
+
+  html .app-shell .couple-fun .quiz-options button.selected {
+    font-weight: 900;
+  }
+
+  .app-shell .couple-fun .quiz-save-answer {
+    font-weight: 900;
+  }
+
+  html .app-shell .couple-fun .quiz-save-answer {
+    box-shadow: 0 8px 18px rgba(220,130,110,.25);
+  }
+
+  .app-shell .couple-fun .quiz-answer-status .kimia-status {
+    border: 1px solid #F3C6D8;
+    border-radius: 99px;
+    font-weight: 850;
+  }
+
+  .app-shell .couple-fun .quiz-answer-status .ramin-status {
+    border: 1px solid #BFE0F2;
+    border-radius: 99px;
+    font-weight: 850;
+  }
+
+  .app-shell .couple-fun .quiz-compare-results {
+    border-radius: 19px;
+  }
+
+  .app-shell .couple-fun .quiz-match-bar {
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  html body .app-shell .couple-fun .quiz-match-bar i {
+    display: block;
+    height: 100%;
+  }
+
+  .app-shell .couple-fun .quiz-side-by-side .kimia-answer {
+    border: 1px solid #F3C6D8;
+    border-radius: 11px;
+    font-weight: 800;
+  }
+
+  .app-shell .couple-fun .quiz-side-by-side .ramin-answer {
+    border: 1px solid #BFE0F2;
+    border-radius: 11px;
+    font-weight: 800;
+  }
+
+  .app-shell .couple-fun .wheel-category-tabs {
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+    border-radius: 18px;
+  }
+
+  .app-shell .couple-fun .wheel-category-tabs button {
+    min-height: 47px;
+  }
+
+  html.theme-shared .app-shell .couple-fun .wheel-category-tabs button {
+    border-radius: 13px;
+  }
+
+  .app-shell .couple-fun .wheel-result {
+    border-radius: 18px;
+  }
+
+  .app-shell .couple-fun .wheel-item-details {
+    border-radius: 17px;
+  }
+
+  .app-shell .couple-fun .wheel-add-row .soft-button {
+    font-weight: 900;
+  }
+
+  html.theme-shared .app-shell .couple-fun .wheel-items-list > div {
+    border-radius: 13px;
+  }
+
+  .app-shell .couple-fun .fun-section-title {
+    border-radius: 19px;
+  }
+
+  .app-shell .couple-fun .dispute-form {
+    border-radius: 19px;
+  }
+
+  html.theme-shared .app-shell .couple-fun .dispute-form > label {
+    font-weight: 850;
+  }
+
+  .app-shell .couple-fun .dispute-editors .kimia-opinion {
+    border-radius: 16px;
+  }
+
+  .app-shell .couple-fun .dispute-card .kimia-opinion {
+    border-radius: 16px;
+  }
+
+  .app-shell .couple-fun .dispute-editors .ramin-opinion {
+    border-radius: 16px;
+  }
+
+  .app-shell .couple-fun .dispute-card .ramin-opinion {
+    border-radius: 16px;
+  }
+
+  html .app-shell .couple-fun .dispute-editors .kimia-opinion span {
+    font-weight: 900;
+  }
+
+  html .app-shell .couple-fun .dispute-editors .ramin-opinion span {
+    font-weight: 900;
+  }
+
+  .app-shell .couple-fun .dispute-card {
+    border-radius: 19px;
+  }
+
+  html.theme-shared .app-shell .couple-fun .dispute-card-head select {
+    font-weight: 800;
+  }
+
+  .app-shell .couple-fun .dispute-opinions p {
+    line-height: 2;
+  }
+
+  .app-shell .couple-fun .dispute-card-actions .soft-button {
+    font-weight: 900;
+  }
+
+  html.theme-shared .app-shell .couple-fun .dispute-delete {
+    border-radius: 11px;
+    font-weight: 850;
+  }
+
+  @media (max-width: 480px) {
+    .app-shell .couple-fun .fun-main-tabs button {
+      font-size: 12px;
+      min-height: 50px;
+    }
+    html.theme-shared .app-shell .couple-fun .fun-main-tabs button {
+      padding: 7px 2px;
+    }
+  }
+
+  .app-shell .couple-fun .dispute-card.solved {
+    opacity: .92;
+  }
+}

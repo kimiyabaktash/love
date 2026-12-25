@@ -1,0 +1,340 @@
+@layer base {
+  .couple-fun .fun-section-title:not([class*=kimia]):not([class*=kimia] *) {
+    color: #8d65a8;
+  }
+
+  html body .couple-fun .fun-section-title h4:not([class*=kimia]):not([class*=kimia] *) {
+    color: #4a3c54;
+  }
+
+  html .couple-fun .wheel-category-tabs button:not([class*=kimia]):not([class*=kimia] *) {
+    background: #f6f1f9;
+    border-color: #e3d8ee;
+  }
+
+  html body .couple-fun .wheel-category-tabs button:not([class*=kimia]):not([class*=kimia] *) {
+    color: #725982;
+  }
+
+  .couple-fun .wheel-item-details:not([class*=kimia]):not([class*=kimia] *) {
+    background: #fcf9fe;
+    border-color: #e7dfee;
+  }
+
+  .calendar-mode-switch:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #e4dbee;
+    background: #f7f2fa;
+  }
+
+  .app-shell .calendar-selected-date > div span:not([class*=kimia]):not([class*=kimia] *) {
+    color: #7a6e86;
+  }
+
+  .home-activity-card:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #eae2f0;
+    background: linear-gradient(135deg,#fff 0%,#fcf9fe 100%);
+    box-shadow: 0 7px 22px #68547c0a;
+  }
+
+  .home-activity-icon:not([class*=kimia]):not([class*=kimia] *) {
+    background: #f4edfc;
+    color: #9777b6;
+  }
+
+  html .app-shell .home-activity-heading h3:not([class*=kimia]):not([class*=kimia] *) {
+    color: #584565;
+  }
+
+  html .app-shell .home-activity-heading p:not([class*=kimia]):not([class*=kimia] *) {
+    color: #9b8da4;
+  }
+
+  .home-activity-count:not([class*=kimia]):not([class*=kimia] *) {
+    background: #f3eef8;
+    color: #876da0;
+  }
+
+  .home-activity-item:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #f0ebf3;
+  }
+
+  .home-activity-item.is-unread:not([class*=kimia]):not([class*=kimia] *) {
+    background: #fbf8fe;
+    border-color: #e5dbf0;
+  }
+
+  .home-activity-kind:not([class*=kimia]):not([class*=kimia] *) {
+    background: #f6f1fa;
+  }
+
+  html .app-shell .home-activity-copy strong:not([class*=kimia]):not([class*=kimia] *) {
+    color: #52465d;
+  }
+
+  html .app-shell .home-activity-copy small:not([class*=kimia]):not([class*=kimia] *) {
+    color: #9b8fa3;
+  }
+
+  html .app-shell .home-activity-open time:not([class*=kimia]):not([class*=kimia] *) {
+    color: #a294ab;
+  }
+
+  .app-shell .home-activity-empty:not([class*=kimia]):not([class*=kimia] *) {
+    color: #9c8fa4;
+  }
+
+  html .app-shell .home-activity-empty svg:not([class*=kimia]):not([class*=kimia] *) {
+    color: #af93bb;
+  }
+
+  html.theme-shared .mood-history-toolbar > div:first-child small:not([class*=kimia]):not([class*=kimia] *) {
+    color: #887d90;
+  }
+
+  html.theme-shared .mood-history-select:not([class*=kimia]):not([class*=kimia] *) {
+    accent-color: #86549b;
+  }
+
+  html.theme-shared .mood-empty-hint:not([class*=kimia]):not([class*=kimia] *) {
+    color: #89808f;
+  }
+
+  html.theme-shared .mood-trend-legend:not([class*=kimia]):not([class*=kimia] *) {
+    color: #675a70;
+  }
+
+  html.theme-shared .mood-trend-legend small:not([class*=kimia]):not([class*=kimia] *) {
+    color: #8f8496;
+  }
+
+  html.theme-shared .mood-trend-axis:not([class*=kimia]):not([class*=kimia] *) {
+    color: #8f8496;
+  }
+
+  html.theme-shared .mood-trend-empty:not([class*=kimia]):not([class*=kimia] *) {
+    color: #89808f;
+  }
+
+  html.theme-shared .mood-history-compact:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #e7e0ec;
+    background: #fdfbfe;
+  }
+
+  html.theme-shared .mood-history-toggle:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #e7e0ec;
+    color: #755888;
+  }
+
+  html.theme-shared .mood-main-tabs:not([class*=kimia]):not([class*=kimia] *) {
+    background: rgba(134,113,155,.10);
+  }
+
+  html.theme-shared .mood-main-tabs button:not([class*=kimia]):not([class*=kimia] *) {
+    color: #675b72;
+  }
+
+  html.theme-shared .mood-main-tabs button.active:not([class*=kimia]):not([class*=kimia] *) {
+    background: linear-gradient(120deg,#8863ac,#9b58b8);
+  }
+
+  html .mood-main-tabs button.active:not([class*=kimia]):not([class*=kimia] *) {
+    box-shadow: 0 4px 12px rgba(121,81,148,.22);
+  }
+
+  html .mood-emoji-picker button .mood-sticker:not([class*=kimia]):not([class*=kimia] *) {
+    background: linear-gradient(145deg,#f3ebf6,#f3ecf9);
+  }
+
+  .mood-emoji-picker button .mood-sticker:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #e3dbe9;
+  }
+
+  html body .mood-current .mood-sticker:not([class*=kimia]):not([class*=kimia] *) {
+    background: linear-gradient(145deg,#f3ebf6,#f3ecf9);
+  }
+
+  .mood-current .mood-sticker:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #e3dbe9;
+  }
+
+  html body .mood-history-row .mood-sticker:not([class*=kimia]):not([class*=kimia] *) {
+    background: linear-gradient(145deg,#f3ebf6,#f3ecf9);
+  }
+
+  .mood-history-row .mood-sticker:not([class*=kimia]):not([class*=kimia] *) {
+    border: 1px solid #e3dbe9;
+  }
+
+  .mood-emoji-picker button.selected .mood-sticker:not([class*=kimia]):not([class*=kimia] *) {
+    box-shadow: 0 0 0 2px currentColor,0 2px 7px #53435d18;
+  }
+
+  .mood-history-compact .mood-history-actions .mood-delete-selected:not(:disabled):not([class*=kimia]):not([class*=kimia] *) {
+    box-shadow: 0 3px 9px #a378c02b;
+  }
+
+  html.theme-shared .mood-category > h4:not([class*=kimia]):not([class*=kimia] *) {
+    color: var(--ink,#53485d);
+  }
+
+  html .app-shell .mood-category-grid button:not([class*=kimia]):not([class*=kimia] *) {
+    color: var(--ink,#53485d);
+  }
+
+  html.theme-shared .mood-saved-feedback:not([class*=kimia]):not([class*=kimia] *) {
+    color: #675871;
+  }
+
+  .app-shell .calendar-date-references b:not([class*=kimia]):not([class*=kimia] *) {
+    color: #957fa3;
+  }
+
+  .calendar-card:has(.calendar-head-events) .calendar-tab-panel:not([class*=kimia]):not([class*=kimia] *) {
+    --calendar-accent: #7b4bab;
+    --calendar-soft: #f3eafc;
+    --calendar-ink: #543077;
+  }
+
+  .welcome-card {
+    box-shadow: 0 18px 45px #A985CE35;
+  }
+
+  html .app-shell .calendar-day.selected {
+    box-shadow: 0 3px 10px #A985CE22;
+  }
+
+  html .app-shell .calendar-events h4 span {
+    background: #EEE5F7;
+  }
+
+  .app-shell .calendar-events h4 span {
+    color: #9872C5;
+  }
+
+  html .music-icon {
+    background: linear-gradient(135deg,#EEE5F7,#F3EAF9);
+  }
+
+  .app-shell .music-icon {
+    color: #9872C5;
+  }
+
+  html.theme-shared .memory-heart {
+    color: #C93659;
+  }
+
+  html.theme-shared .app-shell :is(p,.muted,small,time,label,.today,.empty-state span,.calendar-weekdays,.calendar-day span,.calendar-day small,.music-count,.music-artist,.music-memory,.music-track-bottom time,.memory-card-copy p,.memory-card-copy time,.letter-date-label small) {
+    color: #746781;
+  }
+
+  html.theme-shared .app-shell :is(.content-card,.feature-card,.music-form,.memory-form,.calendar-card,.drive-status-panel,.oauth-field,.account-manual-form,.account-ledger-summary) {
+    background-color: #FFFFFF;
+    border-color: #E4D9EF;
+  }
+
+  html.theme-shared .app-shell :is(.entry,.dream-entry,.calendar-event,.account-expense-card,.music-track,.memory-album-card,.fun-panel,.letter-compose,.letters-panel,.sync-log-status div) {
+    background-color: #F8F5FC;
+    border-color: #E7DDF0;
+  }
+
+  html.theme-shared .app-shell :is(.soft-button,.text-button,.calendar-month-nav button,.calendar-event button,.calendar-all-events>button) {
+    color: #76539E;
+  }
+
+  html.theme-shared .app-shell :is(.section-heading .eyebrow,.brand strong span,.setting-row strong,.drive-status-title,.calendar-month-nav strong,.calendar-selected-date>strong) {
+    color: #76539E;
+  }
+
+  html.theme-shared .app-shell :is(.bottom-nav,.top-actions select) {
+    background-color: #FFFFFF;
+    border-color: #E4D9EF;
+  }
+
+  .app-shell .fun-hero {
+    background: linear-gradient(120deg,#9270B8,#B99BD7 58%,#D8C8EA);
+  }
+
+  html .app-shell .fun-hero {
+    color: #FFFFFF;
+  }
+
+  html.theme-shared .app-shell .fun-hero :is(h3,p,.eyebrow,.fun-hero-icon) {
+    color: #FFFFFF;
+  }
+
+  html.theme-shared .app-shell :is(.memory-heart,.romantic-accent,.love-accent,.event-dot) {
+    color: #C93659;
+  }
+
+  :root {
+    transition: background-color .24s ease, color .24s ease, border-color .24s ease, box-shadow .24s ease;
+  }
+
+  html.theme-shared body {
+    transition: background-color .24s ease, color .24s ease, border-color .24s ease, box-shadow .24s ease;
+  }
+
+  html.theme-shared body * {
+    transition: background-color .24s ease, color .24s ease, border-color .24s ease, box-shadow .24s ease;
+  }
+
+  :root {
+    --ink: #403957;
+    --muted: #786F8D;
+    --pink: #FF91C8;
+    --purple: #D5AAF5;
+    --blue: #78C7FF;
+    --shared-accent: #9874C9;
+    --shared-accent-strong: #7652A7;
+    --shared-surface: #FFF;
+    --shared-surface-soft: #F4EFFB;
+    --shared-border: #E2D8F0;
+    --shared-romantic: #D93662;
+  }
+
+  html.theme-shared .app-shell :is(p,.muted,small,time,label,.today,.empty-state span,.calendar-weekdays,.calendar-day span,.calendar-day small,.music-count,.music-artist,.music-memory) {
+    color: #786F8D;
+  }
+
+  .letter-envelope {
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 12px 28px #a77bd51a;
+  }
+
+  .letter-envelope::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 8px;
+    background: linear-gradient(90deg,#ffad9c,#d49ad0,#8eb9ed);
+  }
+
+  .letter-envelope-stamp {
+    position: absolute;
+    top: 17px;
+    left: 18px;
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: linear-gradient(135deg,#f7c5d7,#c7b2ee);
+    color: #fff;
+    font-size: 19px;
+    box-shadow: 0 4px 12px #b38bc955;
+  }
+
+  .letter-envelope-kicker {
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: #a17fb7;
+    font-weight: 800;
+  }
+
+  .memory-library-heading .eyebrow {
+    color: #a47ac2;
+    font-size: 9px;
+    letter-spacing: 1.4px;
+  }
+}

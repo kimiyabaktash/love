@@ -1,0 +1,112 @@
+.couple-fun .dispute-tab-panel .dispute-editors .ramin-opinion textarea {
+  background: #FFFFFF;
+  color: #29445F;
+  border-color: #B9DDF2;
+}
+
+.app-shell .dispute-section .ramin-opinion textarea {
+  background: #FFFFFF;
+}
+
+html .app-shell .dispute-section .ramin-opinion textarea {
+  color: #29445F;
+  border-color: #B9DDF2;
+}
+
+.couple-fun .dispute-tab-panel .dispute-editors .ramin-opinion textarea:focus {
+  border-color: #65B7EC;
+  box-shadow: 0 0 0 3px #78C7FF33;
+}
+
+html .app-shell .dispute-section .ramin-opinion textarea:focus {
+  border-color: #65B7EC;
+}
+
+.app-shell .dispute-section .ramin-opinion textarea:focus {
+  box-shadow: 0 0 0 3px #78C7FF33;
+}
+
+.letter-envelope {
+  padding-top: 45px;
+  background: linear-gradient(145deg,#fff8f5,#f9edff 52%,#edf3ff);
+  border: 1px solid #eadcf2;
+}
+
+.memory-album-card {
+  border: 1px solid #eadff0;
+  border-radius: 12px;
+  box-shadow: 0 8px 22px #8e70a51b;
+}
+
+.fun-hero-compact {
+  background: linear-gradient(115deg,#f4d8ec,#e7dafa 55%,#dcecff);
+  color: #654a7d;
+}
+
+.fun-hero-compact :is(h3,p,.eyebrow) {
+  color: #654a7d;
+}
+
+.quiz-hero {
+  background: linear-gradient(125deg,#eec9e3,#d9c9f1 55%,#c9e3f6);
+  color: #58466d;
+}
+
+.quiz-hero :is(h3,p,.eyebrow) {
+  color: #58466d;
+}
+
+html.theme-shared .app-shell :is(p, small, time, label, .muted, .today, .empty-state span, .calendar-weekdays, .calendar-day small, .calendar-legend, .calendar-date-references, .music-artist, .music-memory, .music-count, .cycle-note, .trip-budget, .letter-date-label small) {
+  color: var(--app-text-secondary);
+}
+
+.app-shell .nav-tile-sky {
+  background: linear-gradient(150deg,#7dd3fc,#bae6fd);
+}
+
+html .app-shell .nav-tile.active {
+  box-shadow: 0 0 0 2.5px #9d174d,0 6px 14px rgba(157,23,77,.3);
+}
+
+@keyframes homeFortuneFade {
+  from {
+    transform: translateY(5px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes sync-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes moodPanelIn {
+  from {
+    opacity: .6;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes intro-video-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes brand-appear {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

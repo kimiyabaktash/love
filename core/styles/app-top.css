@@ -1,0 +1,345 @@
+html:root:root:root[data-theme="dark"] body .app-shell.app-shell.app-shell .couple-fun .fun-hero :is(h3,p,span,small) {
+  color: var(--dk-text);
+  -webkit-text-fill-color: var(--dk-text);
+}
+
+[data-theme="dark"] .app-shell .couple-fun .fun-hero :is(h3,p,span,small) {
+  opacity: 1;
+}
+
+html:root:root:root[data-theme="dark"] body .app-shell.app-shell.app-shell :is(.kimia-opinion,.kimia-review) {
+  background: #3A1F33;
+  border-color: #8A4A6B;
+  color: #FFE4F0;
+}
+
+html:root:root:root[data-theme="dark"] body .app-shell.app-shell.app-shell :is(.ramin-opinion,.ramin-review) {
+  background: #1C2C3E;
+  border-color: #3A6A8A;
+  color: #E0F2FE;
+}
+
+html:root:root:root[data-theme="dark"] body .app-shell.app-shell.app-shell :is(.kimia-opinion,.kimia-review) :is(b,span,strong,p,small) {
+  color: #FFE4F0;
+  -webkit-text-fill-color: #FFE4F0;
+  opacity: 1;
+}
+
+html:root:root:root[data-theme="dark"] body .app-shell.app-shell.app-shell :is(.ramin-opinion,.ramin-review) :is(b,span,strong,p,small) {
+  color: #E0F2FE;
+  -webkit-text-fill-color: #E0F2FE;
+  opacity: 1;
+}
+
+html:root:root:root[data-theme="dark"] body .app-shell.app-shell.app-shell .wheel-legend span {
+  background: var(--dk-card-2);
+  color: var(--dk-text);
+  border-color: var(--dk-border);
+}
+
+html:root:root:root[data-theme="dark"] body .app-shell.app-shell.app-shell :is(.theme-preset,.theme-mode-toggle,.theme-reset-button) {
+  background: var(--dk-card-2);
+  color: var(--dk-text);
+  -webkit-text-fill-color: var(--dk-text);
+  border-color: var(--dk-border);
+  opacity: 1;
+}
+
+html:root:root:root[data-theme="dark"] body .app-shell.app-shell.app-shell .theme-preset.active {
+  background: linear-gradient(130deg,#46263F,#24344A);
+  border-color: var(--dk-pink-strong);
+  color: #FFF6F9;
+}
+
+html:root:root:root[data-theme="dark"] body .app-shell.app-shell.app-shell :is(.theme-control-label,.theme-presets-label,.theme-settings-kicker) {
+  color: var(--dk-muted);
+  -webkit-text-fill-color: var(--dk-muted);
+  opacity: 1;
+}
+
+html:root:root:root[data-theme="dark"] body .app-shell.app-shell.app-shell :is(.eyebrow,.brand-persian) {
+  color: var(--dk-pink);
+  -webkit-text-fill-color: var(--dk-pink);
+  opacity: 1;
+}
+
+html:root:root:root[data-theme="dark"] body .app-shell.app-shell.app-shell a {
+  color: var(--dk-pink);
+}
+
+html:root:root:root[data-theme="dark"] body .app-shell.app-shell.app-shell :is(.error-text,.status-bad) {
+  color: #FDA4AF;
+  -webkit-text-fill-color: #FDA4AF;
+}
+
+html:root:root:root[data-theme="dark"] body .app-shell.app-shell.app-shell :is(.profile-welcome-overlay,.modal-overlay) {
+  background: rgba(18,9,20,.74);
+}
+
+html:root:root:root[data-theme="dark"] body .app-shell.app-shell.app-shell :is(.profile-welcome-modal,.sync-log-modal,.modal-card) :is(h2,h3,p,span,small,strong) {
+  color: var(--dk-text);
+  -webkit-text-fill-color: var(--dk-text);
+  opacity: 1;
+}
+
+.app-shell .memory-library .album-season-arch {
+  padding: 10px 12px;
+  border-radius: 24px;
+}
+
+.app-shell .memory-library .album-arch-copy {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 4px;
+}
+
+.app-shell .memory-library .album-arch-copy h3 {
+  font-size: 1.35rem;
+}
+
+html:root:root body .app-shell .memory-library .album-arch-copy h3 {
+  margin: 0;
+}
+
+.app-shell .memory-library .album-arch-copy h3 {
+  line-height: 1.5;
+}
+
+.app-shell .memory-library .album-header-banner {
+  aspect-ratio: 3/1;
+  margin-top: 8px;
+  border-radius: 18px;
+}
+
+html .app-shell .memory-library .album-header-banner {
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.app-shell .section-art {
+  margin: 4px 0 8px;
+}
+
+.app-shell .section-art-special {
+  margin: 6px 0 6px;
+}
+
+.app-shell .fun-hero .eyebrow {
+  display: none;
+}
+
+.app-shell .quiz-hero .eyebrow {
+  display: none;
+}
+
+.app-shell .fun-hero {
+  padding: 12px 14px;
+  gap: 10px;
+}
+
+.app-shell .fun-hero h3 {
+  margin: 0 0 2px;
+}
+
+.app-shell .fun-hero p {
+  margin: 0;
+}
+
+.app-shell .couples-quiz .quiz-hero {
+  padding: 12px 14px;
+  margin-bottom: 10px;
+}
+
+.app-shell .quiz-hero h3 {
+  margin: 0 0 2px;
+}
+
+.app-shell .quiz-hero p {
+  margin: 0;
+}
+
+.app-shell .mood-dashboard-heading {
+  margin: 0 0 8px;
+  padding: 10px 14px;
+}
+
+.app-shell .mood-dashboard-heading h3 {
+  margin: 0 0 2px;
+}
+
+.app-shell .mood-dashboard-heading p {
+  margin: 0;
+}
+
+.app-shell .dreams-redesign > h3 {
+  margin: 2px 0 2px;
+}
+
+.app-shell .dreams-redesign > p.muted {
+  margin: 0 0 10px;
+}
+
+.app-shell .money-ledger-head {
+  padding: 10px 14px;
+  margin-bottom: 10px;
+}
+
+.app-shell .activity-page-head {
+  padding: 10px 14px;
+}
+
+.app-shell .money-ledger-head h3 {
+  margin: 0 0 2px;
+}
+
+.app-shell .money-ledger-head p {
+  margin: 0;
+}
+
+.app-shell .taste-page-head {
+  padding: 12px 14px;
+}
+
+.app-shell .taste-page-head h3 {
+  margin: 0 0 2px;
+}
+
+.app-shell .taste-page-head p {
+  margin: 0;
+}
+
+html:root:root body .app-shell .memory-library .ending-golomorgh {
+  background-image: var(--ending-golomorgh,linear-gradient(150deg,#FFF1F2,#EFF6FF));
+}
+
+html:root:root body .app-shell .memory-library .ending-sunset-tea {
+  background-image: var(--ending-sunset-tea,linear-gradient(150deg,#FFEDD5,#FCE7F3));
+}
+
+.app-shell .memory-library .album-book-end-art.ending-golomorgh {
+  aspect-ratio: 600/780;
+  width: min(100%,calc(min(72dvh,680px)*600/780));
+}
+
+html:root:root body .app-shell .memory-library .album-book-end-art.ending-golomorgh {
+  background-size: 100% 100%;
+}
+
+.app-shell .memory-library .album-book-end-art.ending-sunset-tea {
+  aspect-ratio: 550/790;
+  width: min(100%,calc(min(72dvh,680px)*550/790));
+}
+
+html:root:root body .app-shell .memory-library .album-book-end-art.ending-sunset-tea {
+  background-size: 100% 100%;
+}
+
+.app-shell .top-actions .sync-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 38px;
+  padding: 5px 9px;
+}
+
+html .app-shell .top-actions .sync-action {
+  border: 1px solid rgba(236,72,153,.28);
+}
+
+.app-shell .top-actions .sync-action {
+  border-radius: 999px;
+}
+
+html:root:root body .app-shell .top-actions .sync-action {
+  background: linear-gradient(135deg,#FFF1F7,#EFF8FF);
+  color: #9D2C5F;
+}
+
+html .app-shell .top-actions .sync-action {
+  box-shadow: 0 4px 12px rgba(236,72,153,.13);
+}
+
+.app-shell .top-actions .sync-action {
+  flex: 0 0 auto;
+}
+
+.app-shell .top-actions .sync-action .sync-label {
+  font-size: 11px;
+  font-weight: 900;
+}
+
+html:root:root body .app-shell .top-actions .sync-action .sync-label {
+  line-height: 1;
+}
+
+.app-shell .top-actions .sync-action .sync-label {
+  white-space: nowrap;
+}
+
+.app-shell .love-sync-icon {
+  display: block;
+  flex: 0 0 auto;
+  overflow: visible;
+}
+
+html:root:root body .app-shell .top-actions .sync-action.sync-ok {
+  border-color: rgba(56,189,248,.3);
+  color: #0369A1;
+}
+
+@media (max-width: 650px) {
+  .app-shell .top-actions .sync-action {
+    min-width: 38px;
+    padding: 5px 7px;
+  }
+  html:root:root body .app-shell .top-actions .sync-action .sync-label {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .love-sync-icon.is-syncing .love-sync-orbit {
+    animation: none;
+  }
+}
+
+html:root[data-theme="dark"] body .app-shell .top-actions .sync-action {
+  background: linear-gradient(135deg,rgba(131,24,67,.72),rgba(12,74,110,.72));
+  color: #FFE4F1;
+}
+
+[data-theme="dark"] .app-shell .top-actions .sync-action {
+  border-color: rgba(249,168,212,.42);
+}
+
+html:root:root body .app-shell .top-actions .sync-action.sync-busy {
+  border-color: rgba(14,165,233,.45);
+  color: #0369A1;
+}
+
+html:root:root body .app-shell .top-actions .sync-action.sync-pending {
+  border-color: rgba(245,158,11,.5);
+  color: #92400E;
+  background: linear-gradient(135deg,#FFF7ED,#FFF1F7);
+}
+
+html:root:root body .app-shell .top-actions .sync-action.sync-offline {
+  border-color: rgba(244,63,94,.45);
+  color: #BE123C;
+  background: linear-gradient(135deg,#FFF1F2,#EFF8FF);
+}
+
+.app-shell .top-actions .sync-action.sync-offline {
+  filter: none;
+  opacity: 1;
+}
+
+@keyframes love-sync-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}

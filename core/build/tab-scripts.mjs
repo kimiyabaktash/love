@@ -12,24 +12,19 @@ export const chunks = {
     "tabs/dreams/dreams.js"
   ],
   "letters": [
-    "tabs/letters/envelope-assets.js",
+    "tabs/letters/letter-art.js",
     "tabs/letters/envelope-models.js",
-    "tabs/letters/letter-sheet-ornaments.js",
     "tabs/letters/letters-filter.js",
-    "tabs/letters/mailbox-assets.js",
     "tabs/letters/model.js",
     "tabs/letters/together.js",
     "tabs/letters/letters.js",
-    "tabs/letters/paper3.js",
-    "tabs/letters/sheet-models.js",
-    "tabs/letters/paper2.js"
+    "tabs/letters/sheet-models.js"
   ],
   "fun": [
     "tabs/fun/model.js",
     "tabs/fun/fun.js"
   ],
   "loveCards": [
-    "core/components/lantern-assets.js",
     "core/components/LanternCard.js",
     "tabs/loveCards/model.js",
     "tabs/loveCards/loveCards.js"
@@ -57,7 +52,6 @@ export const chunks = {
     "tabs/settings/settings.js"
   ],
   "home": [
-    "core/components/lantern-assets.js",
     "core/components/LanternCard.js",
     "tabs/home/model.js",
     "tabs/home/home-letter.js",

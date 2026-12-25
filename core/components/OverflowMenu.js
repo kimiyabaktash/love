@@ -70,8 +70,8 @@ function OverflowMenu({
       }
     }
 
-    // scrollHeight is the natural content height even while maxHeight from
-    // a previous placement is constraining the visible box.
+    // scrollHeight is the natural content height; the stylesheet caps the
+    // panel's height, so only the position is set inline.
     const naturalHeight = Math.max(panel.scrollHeight, panel.offsetHeight);
     const next = clampMenuPosition(rect, panel.offsetWidth || 230, naturalHeight, window.innerWidth, window.innerHeight, {
       left: viewLeft,
@@ -195,8 +195,7 @@ function OverflowMenu({
       "aria-label": label,
       style: {
         left: pos.left,
-        top: pos.top,
-        maxHeight: pos.maxHeight
+        top: pos.top
       },
       onClick: event => event.stopPropagation(),
       children: children(close)

@@ -1,0 +1,363 @@
+@layer base {
+  .letters-mailbox-panel .fal-history {
+    margin-top: 15px;
+    text-align: start;
+    background: rgba(255,255,255,.55);
+    border-radius: 18px;
+    padding: 11px 13px;
+  }
+
+  .letters-mailbox-panel .fal-history h5 {
+    margin: 0 0 8px;
+    font-size: 14.5px;
+    color: #92400e;
+  }
+
+  .letters-mailbox-panel .fal-history-item {
+    border-top: 1px dashed rgba(217,164,65,.5);
+    padding: 8px 0;
+  }
+
+  .letters-mailbox-panel .fal-history-item:first-of-type {
+    border-top: 0;
+  }
+
+  .letters-mailbox-panel .fal-history-item summary {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    cursor: pointer;
+    font-weight: 800;
+    color: #713f12;
+  }
+
+  .letters-mailbox-panel .fal-history-item summary small {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: #a16207;
+    font-weight: 600;
+  }
+
+  .letters-mailbox-panel .fal-history-poem {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin: 9px 0 6px;
+    line-height: 1.9;
+    font-weight: 700;
+    color: #713f12;
+    text-align: center;
+  }
+
+  .letters-mailbox-panel .fal-history-reflection {
+    margin: 0 0 6px;
+    line-height: 1.9;
+    font-size: 13.5px;
+    color: #854d0e;
+    text-align: center;
+  }
+
+  .letters-mailbox-panel .fal-history-date {
+    display: block;
+    text-align: center;
+    color: #a16207;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .letters-mailbox-panel .mailbox-card {
+      transition: none;
+    }
+    .letters-mailbox-panel .fal-launch-chevron {
+      transition: none;
+    }
+  }
+}
+
+.letters-mailbox-panel .letter-big-list .letter-row-title {
+  font-family: 'Vazirmatn',Tahoma,sans-serif;
+  letter-spacing: 0;
+}
+
+.letters-mailbox-panel .letter-big-list .letter-row-preview {
+  font-family: 'Vazirmatn',Tahoma,sans-serif;
+  letter-spacing: 0;
+}
+
+.letters-mailbox-panel .letter-big-list .letter-row-meta {
+  font-family: 'Vazirmatn',Tahoma,sans-serif;
+  letter-spacing: 0;
+}
+
+.app-shell .letter-sheet .letter-sheet-heading span {
+  font-family: 'Vazirmatn',Tahoma,sans-serif;
+  letter-spacing: 0;
+}
+
+.app-shell .letter-sheet .letter-sheet-heading time {
+  font-family: 'Vazirmatn',Tahoma,sans-serif;
+  letter-spacing: 0;
+}
+
+.app-shell .letter-sheet .letter-voice-note {
+  font-family: 'Vazirmatn',Tahoma,sans-serif;
+  letter-spacing: 0;
+}
+
+.app-shell .letter-sheet .letter-photo-open span {
+  font-family: 'Vazirmatn',Tahoma,sans-serif;
+  letter-spacing: 0;
+}
+
+.app-shell .letter-sheet .letter-sheet-heading span {
+  font-size: clamp(12.5px,3.6vw,14px);
+  font-weight: 800;
+  line-height: 2;
+  padding-block: 2px;
+  overflow: visible;
+}
+
+.app-shell .letter-sheet .letter-sheet-heading time {
+  font-size: clamp(12.5px,3.6vw,14px);
+  font-weight: 800;
+  line-height: 2;
+  padding-block: 2px;
+  overflow: visible;
+}
+
+html .app-shell .letter-sheet .letter-sheet-body {
+  background-image: none;
+}
+
+html body .app-shell .letter-sheet:not(.sheet-model-night) .letter-sheet-body {
+  color: #3B1230;
+  -webkit-text-fill-color: #3B1230;
+}
+
+.app-shell .letter-sheet:not(.sheet-model-night) .letter-sheet-body {
+  opacity: 1;
+}
+
+html body .app-shell .letter-sheet.sheet-model-night .letter-sheet-body {
+  color: #FFF3F8;
+  -webkit-text-fill-color: #FFF3F8;
+}
+
+.app-shell .letter-sheet.sheet-model-night .letter-sheet-body {
+  opacity: 1;
+}
+
+.app-shell .letter-sheet .letter-voice-note {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 2;
+  overflow: visible;
+}
+
+.app-shell .letter-sheet .letter-photo-open span {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 2;
+  overflow: visible;
+}
+
+.app-shell .letter-sheet .letter-signoff-phrase {
+  font-family: 'IranNastaliq','Noto Nastaliq Urdu',serif;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+
+.app-shell .letter-sheet .letter-signoff-hand {
+  font-family: 'IranNastaliq','Noto Nastaliq Urdu',serif;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+
+.app-shell .letter-sheet .letter-sheet-signoff {
+  overflow: visible;
+  padding-block: 6px;
+}
+
+.app-shell .letter-sheet .letter-signoff-inner {
+  overflow: visible;
+  align-items: center;
+  padding-block: 10px;
+}
+
+.app-shell .letter-sheet .letter-signoff-phrase {
+  font-size: clamp(18px,5vw,21px);
+  line-height: 2.3;
+  padding-block: 4px;
+  overflow: visible;
+  overflow-wrap: anywhere;
+}
+
+.app-shell .letter-sheet .letter-signoff-hand {
+  font-size: clamp(26px,7.2vw,32px);
+  line-height: 2.3;
+  padding-block: 4px;
+  overflow: visible;
+  white-space: nowrap;
+}
+
+@media (max-width: 420px) {
+  .app-shell .letter-sheet .letter-signoff-phrase {
+    font-size: 17px;
+  }
+  .app-shell .letter-sheet .letter-signoff-hand {
+    font-size: 25px;
+  }
+}
+
+.app-shell .letter-sheet .letter-sheet-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  text-align: center;
+  padding-inline: 44px;
+  box-sizing: border-box;
+  min-height: 0;
+}
+
+.app-shell .letter-sheet .letter-sheet-heading span {
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.app-shell .letter-sheet h6.letter-sheet-title {
+  font-family: 'Vazirmatn',Tahoma,sans-serif;
+  font-size: clamp(20px,5.6vw,24px);
+  font-weight: 800;
+  line-height: 1.9;
+  letter-spacing: 0;
+  text-align: center;
+  margin: 8px auto 12px;
+  padding-inline: 44px;
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow: visible;
+  overflow-wrap: anywhere;
+}
+
+html body .app-shell .letter-sheet:not(.sheet-model-night) h6.letter-sheet-title {
+  color: #9D174D;
+  -webkit-text-fill-color: #9D174D;
+}
+
+.app-shell .letter-sheet:not(.sheet-model-night) h6.letter-sheet-title {
+  opacity: 1;
+}
+
+html body .app-shell .letter-sheet.sheet-ramin:not(.sheet-model-night) h6.letter-sheet-title {
+  color: #075985;
+  -webkit-text-fill-color: #075985;
+}
+
+html body .app-shell .letter-sheet.sheet-model-night h6.letter-sheet-title {
+  color: #FFF3F8;
+  -webkit-text-fill-color: #FFF3F8;
+}
+
+.app-shell .letter-sheet.sheet-model-night h6.letter-sheet-title {
+  opacity: 1;
+}
+
+.app-shell .letter-sheet .letter-sheet-date {
+  display: block;
+  text-align: center;
+  font-family: 'Vazirmatn',Tahoma,sans-serif;
+  font-size: clamp(11px,3.2vw,12.5px);
+  font-weight: 600;
+  line-height: 1.9;
+  white-space: nowrap;
+  letter-spacing: 0;
+  margin: 2px auto 0;
+  padding: 0 8px;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+html body .app-shell .letter-sheet .letter-sheet-date {
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+
+.app-shell .letter-sheet .letter-sheet-date {
+  overflow-wrap: anywhere;
+}
+
+html body .app-shell .letter-sheet:not(.sheet-model-night) .letter-sheet-date {
+  color: #8A6B78;
+  -webkit-text-fill-color: #8A6B78;
+}
+
+.app-shell .letter-sheet:not(.sheet-model-night) .letter-sheet-date {
+  opacity: 1;
+}
+
+html body .app-shell .letter-sheet.sheet-model-night .letter-sheet-date {
+  color: #FDE8F3;
+  -webkit-text-fill-color: #FDE8F3;
+}
+
+.app-shell .letter-sheet.sheet-model-night .letter-sheet-date {
+  opacity: 1;
+}
+
+:root[data-theme="dark"] body .app-shell .letter-sheet:not(.sheet-model-night) h6.letter-sheet-title {
+  color: #9D174D;
+  -webkit-text-fill-color: #9D174D;
+}
+
+html[data-theme="dark"] body .app-shell .letter-sheet.sheet-ramin:not(.sheet-model-night) h6.letter-sheet-title {
+  color: #075985;
+  -webkit-text-fill-color: #075985;
+}
+
+:root[data-theme="dark"] body .app-shell .letter-sheet:not(.sheet-model-night) .letter-sheet-date {
+  color: #8A6B78;
+  -webkit-text-fill-color: #8A6B78;
+}
+
+:root[data-theme="dark"] body .app-shell .letter-sheet.sheet-model-night :is(h6.letter-sheet-title,.letter-sheet-date) {
+  color: #FFF3F8;
+  -webkit-text-fill-color: #FFF3F8;
+}
+
+@media (max-width: 420px) {
+  .app-shell .letter-sheet .letter-sheet-heading {
+    padding-inline: 32px;
+  }
+  .app-shell .letter-sheet h6.letter-sheet-title {
+    padding-inline: 32px;
+  }
+}
+
+.app-shell .letter-sheet .letter-sheet-footer {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 14px;
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow: visible;
+}
+
+html body .app-shell .letter-sheet.sheet-model-night .letter-sheet-footer {
+  border-top-color: rgba(253,230,138,.45);
+}
+
+.app-shell .letter-sheet .letter-sheet-footer .letter-sheet-date {
+  order: 1;
+  flex: 0 1 44%;
+  min-width: 0;
+  text-align: right;
+  margin: 0;
+  padding: 0;
+}

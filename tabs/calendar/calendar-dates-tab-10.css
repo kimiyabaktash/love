@@ -1,0 +1,365 @@
+.app-shell section.calendar-card .calendar-today-button {
+  grid-area: today;
+  justify-self: start;
+  width: auto;
+  max-width: max-content;
+  min-height: 32px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 900;
+}
+
+html .app-shell section.calendar-card .calendar-today-button {
+  background: linear-gradient(120deg,#FFF1F2,#FFE4E6);
+}
+
+.app-shell section.calendar-card .calendar-today-button {
+  border: 1.5px solid #F472B6;
+}
+
+html .app-shell section.calendar-card .calendar-today-button {
+  color: #9D174D;
+  -webkit-text-fill-color: #9D174D;
+}
+
+.app-shell section.calendar-card .calendar-today-button {
+  box-shadow: none;
+  white-space: nowrap;
+}
+
+.app-shell section.calendar-card .calendar-tabs-top {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 6px;
+  width: 100%;
+  margin: 10px 0 0;
+  padding: 0;
+  overflow: visible;
+}
+
+.app-shell section.calendar-card .calendar-tabs-top > button {
+  min-width: 0;
+  min-height: 40px;
+  padding: 6px 4px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #EED7E6;
+  color: #5B3550;
+  -webkit-text-fill-color: #5B3550;
+}
+
+.app-shell section.calendar-card .calendar-tabs-top > button svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+}
+
+.app-shell section.calendar-card.calendar-palette-period .calendar-tabs-top > button.active {
+  background: linear-gradient(120deg,#FBCFE8,#FDA4AF);
+  border-color: #F472B6;
+  color: #881337;
+  -webkit-text-fill-color: #881337;
+}
+
+.app-shell section.calendar-card.calendar-palette-work .calendar-tabs-top > button.active {
+  background: linear-gradient(120deg,#FED7AA,#FDBA74);
+  border-color: #FB923C;
+  color: #7C2D12;
+  -webkit-text-fill-color: #7C2D12;
+}
+
+.app-shell section.calendar-card .calendar-day.selected :is(strong,span) {
+  -webkit-text-fill-color: #701A4D;
+}
+
+.app-shell section.calendar-card .calendar-weekday-chip {
+  background: linear-gradient(120deg,#FBCFE8,#FDE68A);
+  color: #7C1D4E;
+  -webkit-text-fill-color: #7C1D4E;
+}
+
+@media (max-width: 380px) {
+  .app-shell section.calendar-card .calendar-title-row > h3 {
+    font-size: 17px;
+  }
+  .app-shell section.calendar-card .calendar-mode-switch > button {
+    min-width: 46px;
+  }
+  .app-shell section.calendar-card .calendar-tabs-top > button {
+    font-size: 10.5px;
+  }
+}
+
+.app-shell section.calendar-card .work-event-item-compact {
+  position: relative;
+  display: block;
+  padding: 10px 12px 10px 54px;
+  margin-top: 8px;
+  min-height: 0;
+  overflow: visible;
+  border-radius: 16px;
+}
+
+.app-shell section.calendar-card .work-event-item-compact .work-event-main {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  width: 100%;
+}
+
+.app-shell section.calendar-card .work-event-title-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.app-shell section.calendar-card .work-event-title-row .work-event-icon {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+}
+
+.app-shell section.calendar-card .work-event-title-row strong {
+  display: block;
+  min-width: 0;
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.7;
+  font-weight: 850;
+  overflow-wrap: anywhere;
+}
+
+.app-shell section.calendar-card .work-event-item-compact .work-recurring-badge {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  margin: 0;
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: #FFEDD5;
+  border: 1px solid #FDBA74;
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.9;
+}
+
+html body .app-shell section.calendar-card .work-event-item-compact .work-recurring-badge {
+  color: #9A3412;
+}
+
+.app-shell section.calendar-card .work-event-times {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  width: 100%;
+}
+
+.app-shell section.calendar-card .work-event-time {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  min-width: 0;
+  padding: 5px 6px;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.app-shell section.calendar-card .work-event-time.dual-kimia {
+  background: linear-gradient(135deg,#FFF1F2,#FFE4E6);
+  border: 1px solid #FBCFE8;
+}
+
+.app-shell section.calendar-card .work-event-time.dual-ramin {
+  background: linear-gradient(135deg,#EFF6FF,#E0F2FE);
+  border: 1px solid #BAE6FD;
+}
+
+.app-shell section.calendar-card .work-event-time > span {
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.7;
+  white-space: nowrap;
+}
+
+.app-shell section.calendar-card .work-event-time > b {
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.app-shell section.calendar-card .work-event-time > small {
+  font-size: 10.5px;
+  font-weight: 750;
+  line-height: 1.6;
+}
+
+.app-shell section.calendar-card .work-event-third-zone {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 750;
+  line-height: 1.8;
+}
+
+html .app-shell section.calendar-card .work-event-third-zone {
+  color: #7C2D12;
+}
+
+.app-shell section.calendar-card .work-event-third-zone {
+  overflow-wrap: anywhere;
+}
+
+.app-shell section.calendar-card .work-event-item-compact .work-event-menu-wrap {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  right: auto;
+  margin: 0;
+  z-index: 40;
+}
+
+.app-shell section.calendar-card .work-event-item-compact .work-event-menu-button {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 999px;
+}
+
+.app-shell section.calendar-card .work-event-item-compact .work-event-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: auto;
+  inset-inline-start: auto;
+  inset-inline-end: auto;
+  width: min(218px,calc(100vw - 64px));
+  z-index: 90;
+}
+
+.app-shell section.calendar-card .work-event-item-compact .work-event-menu.work-event-menu-up {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+
+.app-shell section.calendar-card .work-menu-scope-title {
+  display: block;
+  padding: 4px 10px 2px;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+html body .app-shell section.calendar-card .work-menu-scope-title {
+  color: #9A3412;
+}
+
+html body .app-shell section.calendar-card .work-event-menu .work-menu-back {
+  background: transparent;
+  color: #9A3412;
+}
+
+.app-shell section.calendar-card .work-event-menu .work-menu-back {
+  font-size: 12.5px;
+  min-height: 38px;
+}
+
+@media (max-width: 380px) {
+  .app-shell section.calendar-card .work-event-item-compact {
+    padding: 9px 10px 9px 50px;
+  }
+  .app-shell section.calendar-card .work-event-time > b {
+    font-size: 12px;
+  }
+  .app-shell section.calendar-card .work-event-title-row strong {
+    font-size: 12.5px;
+  }
+}
+
+.app-shell section.calendar-card .work-form-open-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 16px;
+  margin: 0 0 10px;
+  border-radius: 16px;
+  border: 1.5px solid #F97316;
+}
+
+html .app-shell section.calendar-card .work-form-open-button {
+  background: linear-gradient(120deg,#F97316,#FB923C);
+  color: #FFFFFF;
+  -webkit-text-fill-color: #FFFFFF;
+}
+
+.app-shell section.calendar-card .work-form-open-button {
+  font: inherit;
+  font-size: 15px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+html body .app-shell section.calendar-card .work-form-open-button :is(svg,span) {
+  color: #FFFFFF;
+}
+
+.app-shell section.calendar-card .work-form-open-button :is(svg,span) {
+  -webkit-text-fill-color: #FFFFFF;
+  stroke: #FFFFFF;
+  fill: none;
+}
+
+.app-shell section.calendar-card .work-form-open-button:focus-visible {
+  outline: 3px solid rgba(249,115,22,.4);
+  outline-offset: 2px;
+}
+
+.app-shell section.calendar-card .work-exception-strip {
+  display: block;
+  padding: 7px 10px;
+  border-radius: 12px;
+  background: #F0FDFA;
+  border: 1px solid #99F6E4;
+  color: #115E59;
+  font-size: 12px;
+  font-weight: 750;
+  line-height: 1.9;
+}
+
+.app-shell section.calendar-card .work-moved-away-note {
+  display: block;
+  margin: 8px 0 0;
+  padding: 7px 10px;
+  border-radius: 12px;
+}
+
+html .app-shell section.calendar-card .work-moved-away-note {
+  background: #F0FDFA;
+  border: 1px dashed #5EEAD4;
+}
+
+html body .app-shell section.calendar-card .work-moved-away-note {
+  color: #115E59;
+}

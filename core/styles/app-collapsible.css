@@ -1,0 +1,163 @@
+html.theme-shared .app-shell :is(.primary-button,.soft-button,.text-button,.nav-item,.letters-tabs button,.letters-author-tabs button,.fun-main-tabs button,.taste-tabs button,.mood-main-tabs button,.theme-preset,.wheel-category-tabs button,.relationship-range button,.envelope-open-hint,.letter-compose-launch,.postcard-status) :is(span,small,strong,b,svg) {
+  color: inherit;
+}
+
+html .app-shell :is(.primary-button,.soft-button,.text-button,.nav-item,.letters-tabs button,.letters-author-tabs button,.fun-main-tabs button,.taste-tabs button,.mood-main-tabs button,.theme-preset,.wheel-category-tabs button,.relationship-range button,.envelope-open-hint,.letter-compose-launch,.postcard-status) :is(span,small,strong,b,svg) {
+  -webkit-text-fill-color: currentColor;
+}
+
+.app-shell :is(.primary-button,.soft-button,.text-button,.nav-item,.letters-tabs button,.letters-author-tabs button,.fun-main-tabs button,.taste-tabs button,.mood-main-tabs button,.theme-preset,.wheel-category-tabs button,.relationship-range button,.envelope-open-hint,.letter-compose-launch,.postcard-status) :is(span,small,strong,b,svg) {
+  opacity: 1;
+}
+
+.app-shell :is(button,input,textarea,select):disabled {
+  opacity: 1;
+}
+
+html.theme-shared .app-shell :is(button,input,textarea,select):disabled {
+  color: #5F536B;
+  -webkit-text-fill-color: #5F536B;
+  background: #EFE9F1;
+}
+
+:root[data-theme="dark"] .app-shell :is(button,input,textarea,select):disabled {
+  opacity: 1;
+  color: #CBBBD2;
+  -webkit-text-fill-color: #CBBBD2;
+  background: #2A2136;
+}
+
+.app-shell .collapsible-form-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 16px;
+  border-radius: 16px;
+  color: #FFFFFF;
+  -webkit-text-fill-color: #FFFFFF;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+html body .app-shell .collapsible-form-button :is(svg,span) {
+  color: #FFFFFF;
+}
+
+.app-shell .collapsible-form-button :is(svg,span) {
+  -webkit-text-fill-color: #FFFFFF;
+  stroke: #FFFFFF;
+  fill: none;
+}
+
+.app-shell section.calendar-card .event-form-open-button {
+  margin-top: 14px;
+  border: 1.5px solid #7C5CB0;
+}
+
+html .app-shell section.calendar-card .event-form-open-button {
+  background: linear-gradient(120deg,#7C5CB0,#A78BCA);
+}
+
+.app-shell section.calendar-card .event-form-open-button:focus-visible {
+  outline: 3px solid rgba(124,92,176,.4);
+  outline-offset: 2px;
+}
+
+.app-shell .account-form-open-button {
+  border: 1.5px solid #166534;
+  background: linear-gradient(120deg,#166534,#16A34A);
+}
+
+.app-shell .account-form-open-button:focus-visible {
+  outline: 3px solid rgba(22,163,74,.4);
+  outline-offset: 2px;
+}
+
+.app-shell .collapsible-form {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows .38s ease,opacity .3s ease;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.app-shell .collapsible-form.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+}
+
+.app-shell .collapsible-form-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.app-shell .collapsible-form-chevron {
+  display: inline-block;
+  font-size: 14px;
+  line-height: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .collapsible-form {
+    transition: none;
+  }
+}
+
+@keyframes letter-sheet-rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes letter-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes letter-compose-rise {
+  from {
+    opacity: 0;
+    transform: translateY(35px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes letter-paper-from-top {
+  from {
+    opacity: 0;
+    transform: translateY(34px) scale(.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes stationery-letter-rise {
+  from {
+    opacity: 0;
+    transform: translateY(31px) scale(.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

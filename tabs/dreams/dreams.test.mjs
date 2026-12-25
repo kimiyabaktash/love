@@ -1,3 +1,4 @@
+import {appCss} from '../../core/build/css-text.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -14,14 +15,14 @@ test('ticking a dream moves it to lived dreams and edit carries its date', () =>
 })
 
 test('shared bank card uses Kimiya watercolor art', () => {
-  const css = read('tabs/money/shared-budgets.css')
+  const css = appCss()
   assert.match(css, /background:var\(--bankcard-art/)
 })
 
 test('money action icons are Kimiya artwork', () => {
   const js = read('tabs/money/shared-budgets.js')
   for (const kind of ['deposit','withdraw','saving','tithe']) assert.match(js, new RegExp("kind: '" + kind + "'"))
-  const css = read('tabs/money/shared-budgets.css')
+  const css = appCss()
   assert.match(css, /--money-icon-deposit/)
 })
 
@@ -35,7 +36,7 @@ test('account buttons show totals, bank card has no names row', () => {
   assert.equal((js.match(/sb-action-total/g) || []).length, 4)
   // Names row removed from the bank card; title + balance stay.
   assert.equal(js.includes('sb-bankcard-names'), false)
-  assert.equal(read('tabs/money/shared-budgets.css').includes('sb-bankcard-names'), false)
+  assert.equal(appCss().includes('sb-bankcard-names'), false)
   assert.match(js, /کارت مشترک ما/)
   assert.match(js, /sb-bankcard-balance/)
 })
@@ -180,9 +181,9 @@ test('library subtabs render one panel once with full ticket rows', async () => 
 })
 
 test('media card menu sits top-left and add form starts closed', () => {
-  const css = read('core/styles/library-fit.css')
-  assert.match(css, /\.taste-media-card-head\{[^}]*flex-direction:row!important/)
-  assert.match(css, /\.taste-media-menu\{[^}]*margin-inline-start:auto!important/)
+  const css = appCss()
+  assert.match(css, /\.taste-media-card-head\{[^}]*flex-direction:row/)
+  assert.match(css, /\.taste-media-menu\{[^}]*margin-inline-start:auto/)
   const model = read('tabs/music/model.js')
   assert.match(model, /mediaFormOpen, setMediaFormOpen\] = ViewState\.state\(false\)/)
   assert.match(model, /startEditMedia/)
@@ -190,7 +191,7 @@ test('media card menu sits top-left and add form starts closed', () => {
   assert.equal(js.includes('همه وضعیت‌ها'), false)
   assert.equal(js.includes('در حال تجربه'), false)
   assert.equal(js.includes('taste-status-label'), false)
-  assert.match(css, /\.taste-media-card\{[^}]*background:transparent!important/)
+  assert.match(css, /\.taste-media-card\{[^}]*background:transparent/)
   assert.match(js, /taste-media-add-toggle/)
   assert.match(js, /mediaFormOpen && Dom\.element\("div", \{\s*className: "shared-form taste-media-form"/)
 })

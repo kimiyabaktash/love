@@ -1,0 +1,342 @@
+.app-shell .sky-city.sky-phase-night header {
+  color: #f5f0ff;
+}
+
+html .app-shell .sky-home-city.sky-phase-night {
+  background: linear-gradient(160deg,#16294d 0%,#27356b 48%,#43356e 100%);
+}
+
+html .app-shell .sky-city.sky-phase-night {
+  background: linear-gradient(160deg,#16294d 0%,#27356b 48%,#43356e 100%);
+}
+
+html .app-shell .sky-home-city.sky-phase-day {
+  background: linear-gradient(160deg,#7dd3fc 0%,#a5e3fc 48%,#e0f6ff 100%);
+}
+
+html .app-shell .sky-city.sky-phase-day {
+  background: linear-gradient(160deg,#7dd3fc 0%,#a5e3fc 48%,#e0f6ff 100%);
+}
+
+html body .app-shell .sky-home-city.sky-phase-dawn {
+  background: linear-gradient(160deg,#ffd6e7 0%,#ffcfb3 52%,#fff0c2 100%);
+}
+
+html body .app-shell .sky-city.sky-phase-dawn {
+  background: linear-gradient(160deg,#ffd6e7 0%,#ffcfb3 52%,#fff0c2 100%);
+}
+
+html body .app-shell .sky-home-city.sky-phase-dusk {
+  background: linear-gradient(160deg,#ffd9a8 0%,#ffb3c8 52%,#cdbcf5 100%);
+}
+
+html body .app-shell .sky-city.sky-phase-dusk {
+  background: linear-gradient(160deg,#ffd9a8 0%,#ffb3c8 52%,#cdbcf5 100%);
+}
+
+html:root body .app-shell .sky-home-card .sky-home-city.sky-phase-night :is(small,b,span) {
+  color: #fff8ec;
+  -webkit-text-fill-color: #fff8ec;
+}
+
+.app-shell .sky-home-card .sky-home-city.sky-phase-night :is(small,b,span) {
+  opacity: 1;
+}
+
+html:root body .app-shell .sky-city.sky-phase-night :is(header) {
+  color: #fff8ec;
+}
+
+.app-shell .sky-city.sky-phase-night :is(header) {
+  -webkit-text-fill-color: #fff8ec;
+  opacity: 1;
+}
+
+html:root body .app-shell .sky-city.sky-phase-night .sky-weather-now :is(b,span,small) {
+  color: #fff8ec;
+  -webkit-text-fill-color: #fff8ec;
+}
+
+.app-shell .sky-city.sky-phase-night .sky-weather-now :is(b,span,small) {
+  opacity: 1;
+}
+
+html:root body .app-shell .sky-city.sky-phase-night :is(.sky-hourly,.sky-daily) :is(small,b) {
+  color: #fff8ec;
+  -webkit-text-fill-color: #fff8ec;
+}
+
+.app-shell .sky-city.sky-phase-night :is(.sky-hourly,.sky-daily) :is(small,b) {
+  opacity: 1;
+}
+
+html:root body .app-shell .sky-city.sky-phase-night .sky-arc :is(.sky-arc-labels span,p) {
+  color: #fff8ec;
+  -webkit-text-fill-color: #fff8ec;
+}
+
+.app-shell .sky-city.sky-phase-night .sky-arc :is(.sky-arc-labels span,p) {
+  opacity: 1;
+}
+
+html:root body .app-shell .sky-city.sky-phase-night .sky-change-city {
+  color: #fff8ec;
+}
+
+html .app-shell .sky-city.sky-phase-night .sky-change-city {
+  -webkit-text-fill-color: #fff8ec;
+}
+
+html:root body .app-shell .sky-home-card .sky-home-city:is(.sky-phase-day,.sky-phase-dawn,.sky-phase-dusk) small {
+  color: #5b2340;
+}
+
+html .app-shell .sky-home-card .sky-home-city:is(.sky-phase-day,.sky-phase-dawn,.sky-phase-dusk) small {
+  -webkit-text-fill-color: #5b2340;
+}
+
+.app-shell .sky-home-card .sky-home-city:is(.sky-phase-day,.sky-phase-dawn,.sky-phase-dusk) small {
+  opacity: 1;
+}
+
+html:root body .app-shell .sky-home-card .sky-home-city.is-ramin:is(.sky-phase-day,.sky-phase-dawn,.sky-phase-dusk) small {
+  color: #0c4a6e;
+  -webkit-text-fill-color: #0c4a6e;
+}
+
+html:root body .app-shell .sky-city:is(.sky-phase-day,.sky-phase-dawn,.sky-phase-dusk) :is(header) {
+  color: #5b2340;
+}
+
+.app-shell .sky-city:is(.sky-phase-day,.sky-phase-dawn,.sky-phase-dusk) :is(header) {
+  -webkit-text-fill-color: #5b2340;
+  opacity: 1;
+}
+
+html:root body .app-shell .sky-city.is-ramin:is(.sky-phase-day,.sky-phase-dawn,.sky-phase-dusk) :is(header) {
+  color: #0c4a6e;
+  -webkit-text-fill-color: #0c4a6e;
+}
+
+html:root body .app-shell .sky-city:is(.sky-phase-day,.sky-phase-dawn,.sky-phase-dusk) .sky-weather-now :is(b,span,small) {
+  color: #5b2340;
+  -webkit-text-fill-color: #5b2340;
+}
+
+.app-shell .sky-city:is(.sky-phase-day,.sky-phase-dawn,.sky-phase-dusk) .sky-weather-now :is(b,span,small) {
+  opacity: 1;
+}
+
+html:root body .app-shell .sky-city:is(.sky-phase-day,.sky-phase-dawn,.sky-phase-dusk) :is(.sky-hourly,.sky-daily) :is(small,b) {
+  color: #4a2c40;
+  -webkit-text-fill-color: #4a2c40;
+}
+
+.app-shell .sky-city:is(.sky-phase-day,.sky-phase-dawn,.sky-phase-dusk) :is(.sky-hourly,.sky-daily) :is(small,b) {
+  opacity: 1;
+}
+
+html:root body .app-shell .sky-city:is(.sky-phase-day,.sky-phase-dawn,.sky-phase-dusk) .sky-arc :is(.sky-arc-labels span,p) {
+  color: #5b2340;
+  -webkit-text-fill-color: #5b2340;
+}
+
+.app-shell .sky-city:is(.sky-phase-day,.sky-phase-dawn,.sky-phase-dusk) .sky-arc :is(.sky-arc-labels span,p) {
+  opacity: 1;
+}
+
+html:root:root body .app-shell .sky-moon-card :is(h4,p,b,span,small,div) {
+  color: #fff8ec;
+}
+
+.app-shell .sky-moon-card :is(h4,p,b,span,small,div) {
+  -webkit-text-fill-color: #fff8ec;
+  opacity: 1;
+}
+
+html:root:root body .app-shell .sky-moon-card .sky-note {
+  color: #e9e2ff;
+  -webkit-text-fill-color: #e9e2ff;
+}
+
+html:root:root body .app-shell .sky-moon-card .sky-moon-stars {
+  color: #fde68a;
+}
+
+.app-shell .sky-moon-card .sky-moon-stars {
+  -webkit-text-fill-color: #fde68a;
+}
+
+:root[data-theme="dark"] body .app-shell .sky-love :is(.sky-note,.sky-love-line) {
+  color: #f6ecf4;
+  -webkit-text-fill-color: #f6ecf4;
+}
+
+[data-theme="dark"] .app-shell .sky-love :is(.sky-note,.sky-love-line) {
+  opacity: 1;
+}
+
+html:root:root body .app-shell .sky-city.sky-phase-night :is(.sky-sun-title,h4,header,header span) {
+  color: #fff8ec;
+  -webkit-text-fill-color: #fff8ec;
+}
+
+.app-shell .sky-city.sky-phase-night :is(.sky-sun-title,h4,header,header span) {
+  opacity: 1;
+}
+
+html:root:root body .app-shell .sky-city:is(.sky-phase-day,.sky-phase-dawn,.sky-phase-dusk) :is(.sky-sun-title,h4) {
+  color: #5b2340;
+  -webkit-text-fill-color: #5b2340;
+}
+
+.app-shell .sky-city:is(.sky-phase-day,.sky-phase-dawn,.sky-phase-dusk) :is(.sky-sun-title,h4) {
+  opacity: 1;
+}
+
+html:root:root body .app-shell .sky-city.is-ramin:is(.sky-phase-day,.sky-phase-dawn,.sky-phase-dusk) :is(.sky-sun-title,h4) {
+  color: #0c4a6e;
+  -webkit-text-fill-color: #0c4a6e;
+}
+
+.app-shell [class*=sky-phase-]:is(.sky-home-city,.sky-city)::before {
+  content: none;
+  background: none;
+}
+
+.app-shell [class*=sky-phase-]:is(.sky-home-city,.sky-city)::after {
+  content: none;
+  background: none;
+}
+
+html:root:root body .app-shell :is(.sky-home-city,.sky-city)[class*="sky-art-"] {
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+html:root:root body .app-shell .sky-home-card .sky-home-city.sky-art-storm :is(small,b,span) {
+  color: #fff8ec;
+  -webkit-text-fill-color: #fff8ec;
+}
+
+.app-shell .sky-home-card .sky-home-city.sky-art-storm :is(small,b,span) {
+  opacity: 1;
+}
+
+html:root:root body .app-shell .sky-city.sky-art-storm :is(header,.sky-sun-title,h4) {
+  color: #fff8ec;
+  -webkit-text-fill-color: #fff8ec;
+}
+
+.app-shell .sky-city.sky-art-storm :is(header,.sky-sun-title,h4) {
+  opacity: 1;
+}
+
+html:root:root body .app-shell .sky-city.sky-art-storm .sky-weather-now :is(b,span,small) {
+  color: #fff8ec;
+  -webkit-text-fill-color: #fff8ec;
+}
+
+.app-shell .sky-city.sky-art-storm .sky-weather-now :is(b,span,small) {
+  opacity: 1;
+}
+
+html:root:root body .app-shell .sky-city.sky-art-storm :is(.sky-hourly,.sky-daily) :is(small,b) {
+  color: #fff8ec;
+  -webkit-text-fill-color: #fff8ec;
+}
+
+.app-shell .sky-city.sky-art-storm :is(.sky-hourly,.sky-daily) :is(small,b) {
+  opacity: 1;
+}
+
+html:root:root body .app-shell .sky-city.sky-art-storm .sky-arc :is(.sky-arc-labels span,p) {
+  color: #fff8ec;
+  -webkit-text-fill-color: #fff8ec;
+}
+
+.app-shell .sky-city.sky-art-storm .sky-arc :is(.sky-arc-labels span,p) {
+  opacity: 1;
+}
+
+html .app-shell .sky-art-clear-day:is(.sky-home-city,.sky-city) {
+  background-image: linear-gradient(180deg,rgba(255,255,255,.52),rgba(255,255,255,.20) 48%,rgba(255,244,250,.50)),var(--wx-clear-day,none),linear-gradient(160deg,#7dd3fc,#e0f6ff);
+}
+
+html:root:root body .app-shell :is(.sky-home-city,.sky-city).sky-art-cloudy-day {
+  background-image: linear-gradient(180deg,rgba(255,255,255,.54),rgba(255,255,255,.22) 48%,rgba(255,244,250,.52)),var(--wx-cloudy-day,none),linear-gradient(160deg,#9fd3ee,#eaf6ff);
+}
+
+html:root:root body .app-shell :is(.sky-home-city,.sky-city).sky-art-rain-day {
+  background-image: linear-gradient(180deg,rgba(255,255,255,.56),rgba(255,255,255,.24) 48%,rgba(240,249,255,.54)),var(--wx-rain-day,none),linear-gradient(160deg,#a9cfe8,#e6f2fa);
+}
+
+html:root:root body .app-shell :is(.sky-home-city,.sky-city).sky-art-snow-day {
+  background-image: linear-gradient(180deg,rgba(255,255,255,.50),rgba(255,255,255,.18) 48%,rgba(255,255,255,.52)),var(--wx-snow-day,none),linear-gradient(160deg,#a8dcff,#ffffff);
+}
+
+html:root:root body .app-shell :is(.sky-home-city,.sky-city).sky-art-fog {
+  background-image: linear-gradient(180deg,rgba(255,255,255,.58),rgba(255,255,255,.26) 48%,rgba(255,248,250,.56)),var(--wx-fog,none),linear-gradient(160deg,#f0d9e2,#eef4f8);
+}
+
+html:root:root body .app-shell :is(.sky-home-city,.sky-city).sky-art-dawn {
+  background-image: linear-gradient(180deg,rgba(255,250,240,.52),rgba(255,255,255,.18) 48%,rgba(255,240,246,.50)),var(--wx-dawn,none),linear-gradient(160deg,#ffd6e7,#fff0c2);
+}
+
+html:root:root body .app-shell :is(.sky-home-city,.sky-city).sky-art-dusk {
+  background-image: linear-gradient(180deg,rgba(255,248,238,.50),rgba(255,255,255,.16) 48%,rgba(255,238,246,.50)),var(--wx-dusk,none),linear-gradient(160deg,#ffd9a8,#cdbcf5);
+}
+
+html .app-shell .sky-art-clear-night:is(.sky-home-city,.sky-city) {
+  background-image: linear-gradient(180deg,rgba(10,18,42,.58),rgba(10,18,42,.28) 48%,rgba(10,18,42,.56)),var(--wx-clear-night,none),linear-gradient(160deg,#16294d,#43356e);
+}
+
+html:root:root body .app-shell :is(.sky-home-city,.sky-city).sky-art-cloudy-night {
+  background-image: linear-gradient(180deg,rgba(10,18,42,.60),rgba(10,18,42,.30) 48%,rgba(10,18,42,.58)),var(--wx-cloudy-night,none),linear-gradient(160deg,#24365e,#4a4470);
+}
+
+html:root:root body .app-shell :is(.sky-home-city,.sky-city).sky-art-rain-night {
+  background-image: linear-gradient(180deg,rgba(10,18,42,.60),rgba(10,18,42,.30) 48%,rgba(10,18,42,.58)),var(--wx-rain-night,none),linear-gradient(160deg,#1d2f52,#3d3a63);
+}
+
+html .app-shell .sky-art-snow-night:is(.sky-home-city,.sky-city) {
+  background-image: linear-gradient(180deg,rgba(10,18,42,.56),rgba(10,18,42,.26) 48%,rgba(10,18,42,.54)),var(--wx-snow-night,none),linear-gradient(160deg,#1e3460,#5a6390);
+}
+
+html:root:root body .app-shell :is(.sky-home-city,.sky-city).sky-art-storm {
+  background-image: linear-gradient(180deg,rgba(16,24,52,.58),rgba(16,24,52,.28) 48%,rgba(16,24,52,.56)),var(--wx-storm,none),linear-gradient(160deg,#1b2748,#453a63);
+}
+
+html:root:root body .app-shell .sky-home-card .sky-home-city[class*="sky-art-"] > small:first-child {
+  color: var(--sky-ink);
+  -webkit-text-fill-color: var(--sky-ink);
+}
+
+.app-shell .sky-home-card .sky-home-city[class*=sky-art-] > small:first-child {
+  opacity: 1;
+}
+
+html:root:root body .app-shell .sky-home-card .sky-home-city.is-ramin[class*="sky-art-"] > small:first-child {
+  color: var(--sky-ink-ramin);
+  -webkit-text-fill-color: var(--sky-ink-ramin);
+}
+
+html:root:root body .app-shell .sky-home-card .sky-home-city[class*="sky-art-"] > b {
+  color: var(--sky-ink);
+  -webkit-text-fill-color: var(--sky-ink);
+}
+
+.app-shell .sky-home-card .sky-home-city[class*=sky-art-] > b {
+  opacity: 1;
+}
+
+html:root:root body .app-shell .sky-home-card .sky-home-city.is-ramin[class*="sky-art-"] > b {
+  color: var(--sky-ink-ramin);
+  -webkit-text-fill-color: var(--sky-ink-ramin);
+}
+
+html:root:root body .app-shell .sky-home-card .sky-home-city[class*="sky-art-"] > small:last-child {
+  color: var(--sky-ink);
+  -webkit-text-fill-color: var(--sky-ink);
+}

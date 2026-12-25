@@ -1,32 +1,29 @@
+import {appCss, cssRules} from '../../core/build/css-text.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
 // 1.1.0.47 — compact watercolor mailbox buttons + «فال حافظ امروز ما»
-// (Hafezieh strip). Artwork ships as WebP data URIs in a module that
-// loads only with the letters tab chunk.
+// (Hafezieh strip). Artwork is WebP files in core/public/assets/.
 const root = new URL('../../', import.meta.url)
 const read = path => readFileSync(new URL(path, root), 'utf8')
+const webpSize = name => {
+  const bytes = readFileSync(new URL('core/public/assets/' + name + '.webp', root))
+  assert.equal(bytes.subarray(0, 4).toString(), 'RIFF', name + ' is a WebP file')
+  return bytes.length
+}
 
-test('mailbox artwork module exports five small WebP data URIs', () => {
-  const source = read('tabs/letters/mailbox-assets.js')
-  const names = ['MAILBOX_KIMIA', 'MAILBOX_RAMIN', 'MAILBOX_FUTURE', 'MAILBOX_LONGING', 'HAFEZIEH']
-  let total = 0
-  for (const name of names) {
-    const match = source.match(new RegExp(`exports\\.${name} = 'data:image/webp;base64,([A-Za-z0-9+/=]+)'`))
-    assert.ok(match, name + ' is a WebP data URI')
-    const bytes = Buffer.from(match[1], 'base64')
-    assert.equal(bytes.subarray(0, 4).toString(), 'RIFF', name + ' decodes to WebP')
-    total += bytes.length
-  }
-  assert.ok(total < 300_000, 'artwork stays under 300 KB, got ' + total)
+test('every picture named by the letters tab is a small WebP file', () => {
+  const names = [...read('tabs/letters/letter-art.js').matchAll(/assetUrl\('([a-z-]+)'\)/g)].map(m => m[1])
+  assert.equal(names.length, 9)
+  for (const name of names) assert.ok(webpSize(name) < 60_000, name + ' stays small')
 })
 
-test('mailbox artwork loads only with the letters chunk', () => {
+test('letters artwork list loads only with the letters chunk', () => {
   const runtime = read('core/build/tab-scripts.mjs')
   const lettersChunk = runtime.match(/"letters": \[([\s\S]*?)\]/)[1]
-  assert.ok(lettersChunk.includes('"tabs/letters/mailbox-assets.js"'))
-  assert.equal(runtime.split('mailbox-assets.js').length - 1, 1)
+  assert.ok(lettersChunk.includes('"tabs/letters/letter-art.js"'))
+  assert.equal(runtime.split('letter-art.js').length - 1, 1)
 })
 
 test('fal is named «فال حافظ امروز ما» in letters and home, old name gone', () => {
@@ -46,34 +43,15 @@ test('fal is named «فال حافظ امروز ما» in letters and home, old 
   assert.ok(letters.includes('className: "fal-launch-art"'), 'fal button shows the Hafezieh art')
 })
 
-test('envelope picker offers the 24 earlier models plus Kimia 15 new envelopes', () => {
-  const runtime = read('core/build/tab-scripts.mjs')
-  const lettersChunk = runtime.match(/"letters": \[([\s\S]*?)\]/)[1]
-  assert.ok(lettersChunk.includes('"tabs/letters/paper2.js"'))
+test('envelope picker offers 39 designs, newest first, each with its file', () => {
   const models = read('tabs/letters/envelope-models.js')
-  assert.ok(models.includes("get('paper2').items"))
-  const paper2 = read('tabs/letters/paper2.js')
-  const ids = [...paper2.matchAll(/\{ id: '(model-\d+)', fa: '([^']+)', en: '([^']+)', src: 'data:image\/webp;base64,([A-Za-z0-9+/=]+)' \}/g)]
-  assert.equal(ids.length, 15)
-  assert.deepEqual(ids.map(m => m[1]), Array.from({ length: 15 }, (_, i) => 'model-' + (25 + i)))
-  for (const [, id, , , b64] of ids) {
-    const bytes = Buffer.from(b64, 'base64')
-    assert.equal(bytes.subarray(0, 4).toString(), 'RIFF', id + ' decodes to WebP')
-    assert.ok(bytes.length < 60_000, id + ' stays small')
-  }
+  const ids = [...models.matchAll(/id: 'model-(\d+)', fa: '[^']+', en: '[^']+'/g)].map(m => +m[1])
+  const range = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i)
+  assert.deepEqual(ids, [...range(40, 63), ...range(25, 39)])
+  for (const id of ids) assert.ok(webpSize('envelope-model-' + id) < 60_000, id + ' stays small')
 })
 
-test('old envelope models are replaced by Kimiya new eight', () => {
-  const runtime = read('core/build/tab-scripts.mjs')
-  assert.equal(runtime.includes('tabs/letters/paper0.js'), false)
-  assert.equal(runtime.includes('tabs/letters/paper1.js'), false)
-  assert.match(runtime, /"tabs\/letters\/paper3\.js"/)
-  const models = read('tabs/letters/envelope-models.js')
-  assert.match(models, /paper3.*paper2/)
-  assert.equal(models.includes("get('paper0')"), false)
-  const paper3 = read('tabs/letters/paper3.js')
-  const ids = [...paper3.matchAll(/id: '(model-\d+)'/g)].map(m => m[1])
-  assert.deepEqual(ids, ['model-40','model-41','model-42','model-43','model-44','model-45','model-46','model-47','model-48','model-49','model-50','model-51','model-52','model-53','model-54','model-55','model-56','model-57','model-58','model-59','model-60','model-61','model-62','model-63'])
+test('letters saved with a retired envelope fall back to a current one', () => {
   const letters = read('tabs/letters/letters.js')
   assert.equal(letters.includes("'model-11'"), false)
   assert.match(letters, /future \? 'model-40' : author === 'Kimia' \? 'model-47' : 'model-46'/)
@@ -91,18 +69,18 @@ test('old letter sheets are replaced by Kimiya eighteen artwork sheets', () => {
   assert.equal(new Set(ids).size, 18)
   const runtime = read('core/build/tab-scripts.mjs')
   assert.match(runtime, /"tabs\/letters\/sheet-models\.js"/)
-  const css = read('tabs/letters/letter-sheets-art.css')
+  const css = appCss()
   for (const id of ids) assert.match(css, new RegExp('sheet-model-' + id))
   const model = read('tabs/letters/model.js')
   assert.match(model, /state\('art-rose-moon'\)/)
 })
 
 test('artwork sheets keep natural aspect without stretching', () => {
-  const css = read('tabs/letters/letter-sheets-art.css')
+  const css = cssRules(/letter-sheet|sheet-model/)
   assert.match(css, /background-size:100% auto/)
   assert.match(css, /background-position:top center/)
   assert.match(css, /background-position:bottom center/)
-  assert.equal(css.includes('background-size:100% 100%!important'), false)
+  assert.equal(css.includes('background-size:100% 100%'), false)
 })
 
 test('long letters fade sheet art inside the art, text clear of flowers', () => {
@@ -110,12 +88,12 @@ test('long letters fade sheet art inside the art, text clear of flowers', () => 
   // the art on a long letter, leaving a hard seam and text over the
   // flowers. Fades must be cqw (sheet-width) stops that always end
   // inside the 133cqw-tall art, with padding clear of the border.
-  const css = read('tabs/letters/letter-sheets-art.css')
+  const css = appCss()
   assert.match(css, /container-type:inline-size/)
   assert.match(css, /mask-image:linear-gradient\(180deg,#000 0,#000 66cqw,transparent 104cqw\)/)
   assert.match(css, /mask-image:linear-gradient\(180deg,transparent calc\(100% - 104cqw\),#000 calc\(100% - 66cqw\),#000 100%\)/)
-  assert.match(css, /padding:22% 15\.5% 32%!important/)
-  assert.match(css, /letter-sheet-body\{font-size:17\.5px!important;line-height:2\.05!important\}/)
+  assert.match(css, /padding:22% 15\.5% 32%/)
+  assert.match(css, /letter-sheet-body\{font-size:17\.5px;line-height:2\.05\}/)
 })
 
 test('letter three-dot menu edits the letter in the compose form', () => {
@@ -158,9 +136,7 @@ test('english letter text is ltr in a readable script font', () => {
   assert.match(letters, /letter-line.*letter-latin/)
   assert.match(letters, /dir: textDirection\(letterBody\)/)
   assert.match(letters, /dir: textDirection\(letterTitle\)/)
-  const css = read('tabs/letters/letter-latin-font.css')
+  const css = appCss()
   assert.match(css, /@font-face\{font-family:'Dancing Script'/)
-  assert.match(css, /src:url\(data:font\/woff2;base64,[A-Za-z0-9+/=]+\)/)
-  assert.ok(css.length < 70_000, 'embedded font stays small, got ' + css.length)
-  assert.match(read('core/build/page.html'), /letter-latin-font\.css/)
+  assert.match(css, /fonts\/DancingScript\/DancingScript-latin\.woff2/)
 })

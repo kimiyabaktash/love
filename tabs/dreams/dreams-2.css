@@ -1,0 +1,139 @@
+html .app-shell .dreams-redesign .dream-edit-inline button {
+  opacity: 1;
+}
+
+html.theme-shared .app-shell .dreams-redesign .dream-edit-inline button svg {
+  color: #6D348F;
+}
+
+.app-shell .dreams-redesign .dream-edit-inline button svg {
+  opacity: 1;
+}
+
+:root[data-theme="dark"] .app-shell .dreams-redesign {
+  background: linear-gradient(140deg,#2E2440,#3A2438 55%,#22344A);
+}
+
+html[data-theme="dark"] .app-shell .dreams-redesign {
+  color: #F3EAF5;
+  border-color: #51405C;
+}
+
+:root[data-theme="dark"] .app-shell .dreams-redesign :is(h3,h4,p,span,small,strong,b,time,div,em) {
+  color: #F3EAF5;
+}
+
+:root[data-theme="dark"] .app-shell .dreams-redesign > h3 {
+  color: #E9D5FF;
+}
+
+html[data-theme="dark"] body .app-shell .dreams-redesign .dream-group h4 {
+  color: #E9D5FF;
+}
+
+html[data-theme="dark"] .app-shell .dreams-redesign > p.muted {
+  color: #D8C9DE;
+}
+
+:root[data-theme="dark"] .app-shell .dreams-redesign .dream-empty {
+  color: #D8C9DE;
+}
+
+[data-theme="dark"] .app-shell .dreams-redesign .dream-group {
+  background: rgba(0,0,0,.22);
+  border-color: #51405C;
+}
+
+[data-theme="dark"] .app-shell .dreams-redesign .completed-dream-group {
+  background: rgba(0,0,0,.22);
+  border-color: #51405C;
+}
+
+:root[data-theme="dark"] .app-shell .dreams-redesign .dream-entry {
+  background: #2A2136;
+}
+
+html[data-theme="dark"] .app-shell .dreams-redesign .dream-entry {
+  border-color: #51405C;
+  color: #F3EAF5;
+}
+
+html[data-theme="dark"] .app-shell .dreams-redesign .dream-text {
+  color: #F3EAF5;
+}
+
+[data-theme="dark"] .app-shell .dreams-redesign .dream-achieved {
+  background: linear-gradient(120deg,#4A1F38,#4A3A1F);
+  border-color: #8A5A74;
+}
+
+:root[data-theme="dark"] .app-shell .dreams-redesign .dream-achieved {
+  color: #FBCFE8;
+}
+
+html[data-theme="dark"] .app-shell .dreams-redesign .dream-completed time {
+  color: #C9B8D4;
+}
+
+:root[data-theme="dark"] .app-shell .dreams-redesign .inline-form input {
+  background: #21182B;
+  color: #F3EAF5;
+}
+
+html[data-theme="dark"] .app-shell .dreams-redesign .inline-form input {
+  border-color: #51405C;
+}
+
+:root[data-theme="dark"] .app-shell .dreams-redesign .dream-edit-inline input {
+  background: #21182B;
+  color: #F3EAF5;
+}
+
+html[data-theme="dark"] .app-shell .dreams-redesign .dream-edit-inline input {
+  border-color: #51405C;
+}
+
+[data-theme="dark"] .app-shell .dreams-redesign .inline-form input::placeholder {
+  color: #B9A6C6;
+}
+
+html[data-theme="dark"] body .app-shell .dreams-redesign .dream-icon-action {
+  background: #342A44;
+}
+
+[data-theme="dark"] .app-shell .dreams-redesign .dream-icon-action {
+  border-color: #51405C;
+}
+
+html[data-theme="dark"] body .app-shell .dreams-redesign .dream-icon-action {
+  color: #E9D5FF;
+}
+
+html[data-theme="dark"] body .app-shell .dreams-redesign .dream-icon-action svg {
+  color: #E9D5FF;
+}
+
+:root[data-theme="dark"] .app-shell .dreams-redesign .dream-action-menu {
+  background: #2A2136;
+}
+
+html[data-theme="dark"] body .app-shell .dreams-redesign .dream-action-menu {
+  border-color: #51405C;
+}
+
+:root[data-theme="dark"] .app-shell .dreams-redesign .dream-action-menu button {
+  color: #EDE3F2;
+}
+
+:root[data-theme="dark"] .app-shell .dreams-redesign .dream-action-menu button:hover {
+  background: #342A44;
+}
+
+:root[data-theme="dark"] .app-shell .dreams-redesign .dream-action-menu .delete-action {
+  color: #FDA4AF;
+}
+
+:root[data-theme="dark"] .app-shell .dreams-redesign .dream-group h4 span {
+  background: #342A44;
+  color: #E9D5FF;
+}

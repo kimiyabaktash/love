@@ -1,0 +1,209 @@
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-options-editor {
+  background: linear-gradient(160deg,#FFF7FB,#FFF0F7 55%,#EFF9FF);
+  border: 1.5px dashed #F472B6;
+}
+
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-options-editor-head b {
+  color: #8F1457;
+}
+
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-options-close {
+  border: 1.5px solid #F3B8D4;
+  background: #FFFFFF;
+  color: #BE185D;
+}
+
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-options-empty {
+  color: #7A5570;
+}
+
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-options-chip {
+  background: var(--chip-tint,#FFF9FC);
+  border: 2px solid var(--chip-border,#F3B8D4);
+  color: var(--chip-ink,#6B3A5E);
+}
+
+html:root:root body .app-shell.app-shell section.mood-train.mood-train :is(.train-options-row input,.train-options-add input) {
+  background: #FFFFFF;
+  border: 1.5px solid #F3B8D4;
+  color: #4A2054;
+  -webkit-text-fill-color: #4A2054;
+}
+
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-options-add input::placeholder {
+  color: #A86B8C;
+}
+
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-options-save {
+  background: linear-gradient(120deg,#F472B6,#DB2777);
+  color: #FFFFFF;
+}
+
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-options-cancel {
+  background: #FFFFFF;
+  border: 1.5px solid #7DD3FC;
+  color: #0369A1;
+}
+
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-options-notice {
+  color: #BE185D;
+}
+
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-history-day-head {
+  color: #8F1457;
+}
+
+.app-shell section.mood-train .train-history-day-head::after {
+  background: linear-gradient(90deg,#F9A8D4,#7DD3FC);
+}
+
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-history-mini {
+  color: #4A2054;
+}
+
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-history-mini-kimia {
+  background: linear-gradient(165deg,#FFF5F9,#FCE7F3);
+  border: 1.5px solid #F9A8D4;
+}
+
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-history-mini-ramin {
+  background: linear-gradient(165deg,#F2FAFF,#E0F2FE);
+  border: 1.5px solid #7DD3FC;
+}
+
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-history-heart {
+  color: #FFFFFF;
+}
+
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-history-mini-kimia .train-history-heart {
+  background: linear-gradient(140deg,#F472B6,#DB2777);
+}
+
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-history-mini-ramin .train-history-heart {
+  background: linear-gradient(140deg,#38BDF8,#0284C7);
+}
+
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-history-mini-kimia .train-history-mini-head strong {
+  color: #BE185D;
+}
+
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-history-mini-ramin .train-history-mini-head strong {
+  color: #0369A1;
+}
+
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-history-record {
+  background: rgba(255,255,255,.82);
+  border: 1px solid rgba(255,255,255,.9);
+}
+
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-history-select-hint {
+  background: #FFF0F7;
+  border: 1px dashed #F9A8D4;
+  color: #9D174D;
+}
+
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-history-menu-button {
+  background: #FFFFFF;
+  border: 1.5px solid #F3C6D8;
+  color: #BE185D;
+}
+
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-history-feeling-chip {
+  background: rgba(255,255,255,.92);
+  border: 1.5px solid #F9A8D4;
+  color: #4A2054;
+}
+
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-history-mini-ramin .train-history-feeling-chip {
+  border-color: #7DD3FC;
+}
+
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-history-energy {
+  color: #7A4A12;
+}
+
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-history-need {
+  background: #FFF7E0;
+  border: 1px solid #F0D48A;
+  color: #6B4A08;
+}
+
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-history-need b {
+  color: #92600A;
+}
+
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-history-helps {
+  color: #7A5570;
+}
+
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-history-note {
+  color: #6B3A5E;
+}
+
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-history-time {
+  color: #9D7A92;
+}
+
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-history-none {
+  color: #7A5570;
+}
+
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-week-summary-head {
+  color: #DB2777;
+}
+
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-week-summary-head h4 {
+  color: #8F1457;
+}
+
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-week-summary-score {
+  background: linear-gradient(150deg,#FFF7E0,#FFF0F7);
+  border: 1.5px dashed #E8B84B;
+  color: #6B4A08;
+}
+
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-week-summary-score strong {
+  color: #92600A;
+}
+
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-week-summary-score strong small {
+  color: #92600A;
+}
+
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-week-summary-sentence {
+  color: #6B3A5E;
+}
+
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-week-summary-person.is-kimia {
+  background: #FCE7F3;
+  border: 1.5px solid #F9A8D4;
+  color: #9D174D;
+}
+
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-week-summary-person.is-ramin {
+  background: #E0F2FE;
+  border: 1.5px solid #7DD3FC;
+  color: #075985;
+}
+
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-day-summary {
+  background: linear-gradient(140deg,#FFF0F7,#E0F2FE);
+  border: 1.5px solid #F9A8D4;
+  color: #6B3A5E;
+}
+
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-ticket-earlier-head {
+  color: #9D5A7A;
+}
+
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-ticket-entry-time {
+  color: #9D5A7A;
+}
+
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-ticket-entry-feelings {
+  color: #4A2054;
+}
+
+html:root:root body .app-shell.app-shell section.mood-train.mood-train .train-ticket-entry-energy {
+  color: #92600A;
+}

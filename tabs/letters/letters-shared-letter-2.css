@@ -1,0 +1,353 @@
+@layer base {
+  .envelope-model-option b {
+    position: absolute;
+    top: 6px;
+    inset-inline-end: 6px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #C2187A;
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 14px;
+  }
+
+  [data-section-theme=letters]:root {
+    --section-on-gradient: #2B1230;
+    --section-accent: #B4235A;
+  }
+
+  .app-shell .letter-compose-mode {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  html .app-shell .letter-compose-mode {
+    gap: 6px;
+  }
+
+  .app-shell .letter-compose-mode {
+    padding: 4px;
+    border-radius: 16px;
+    background: linear-gradient(110deg,#FFF5F8,#F3F0FF 55%,#EFF9FF);
+    border: 1px solid #EBC9DA;
+  }
+
+  html.theme-shared .app-shell .letter-compose-mode button {
+    min-height: 44px;
+    padding: 8px 6px;
+    border-radius: 12px;
+  }
+
+  .app-shell .letter-compose-mode button {
+    cursor: pointer;
+  }
+
+  html.theme-shared .app-shell .letter-compose-mode button {
+    background: transparent;
+    color: #4A3654;
+    border: 1px solid transparent;
+    font-size: 13px;
+    font-weight: 800;
+    opacity: 1;
+  }
+
+  html .app-shell .letter-compose-mode button.active {
+    background: linear-gradient(120deg,#FBCFE8,#DDD6FE 55%,#BAE6FD);
+  }
+
+  html.theme-shared .app-shell .letter-compose-mode button.active {
+    color: #2B1230;
+  }
+
+  html .app-shell .letter-compose-mode button.active {
+    border: 1.5px solid #C77CA6;
+  }
+
+  .app-shell .letter-compose-mode button.active {
+    box-shadow: 0 0 0 2px rgba(199,124,166,.35),0 6px 16px rgba(180,90,140,.20);
+  }
+
+  html .app-shell .letter-compose-mode button.active {
+    font-weight: 900;
+  }
+
+  [data-theme="dark"] .app-shell .letter-compose-mode {
+    background: #2A2136;
+    border-color: #51415C;
+  }
+
+  :root[data-theme="dark"] .app-shell .letter-compose-mode button {
+    color: #EDE3F2;
+  }
+
+  html[data-theme="dark"] .app-shell .letter-compose-mode button.active {
+    color: #2B1230;
+  }
+
+  html .app-shell .letter-compose-launch-top {
+    cursor: pointer;
+  }
+
+  html.theme-shared .app-shell .letter-envelope-footer {
+    display: flex;
+  }
+
+  html body .app-shell .letter-envelope-footer {
+    align-items: center;
+  }
+
+  .app-shell .letter-envelope-footer {
+    justify-content: flex-end;
+  }
+
+  html.theme-shared .app-shell .letter-envelope-footer {
+    margin-top: 9px;
+  }
+
+  .app-shell .letter-sheet-heading {
+    flex-wrap: wrap;
+  }
+
+  html.theme-shared .app-shell .letter-sheet-heading time {
+    padding: 5px 12px;
+    border-radius: 99px;
+    background: #FFF3E2;
+    border: 1px solid #F0D9C8;
+  }
+
+  .app-shell .letter-sheet-heading time {
+    white-space: normal;
+  }
+
+  html.theme-shared .app-shell .letter-sheet-heading time {
+    line-height: 1.8;
+  }
+
+  .app-shell .letter-sheet-heading time {
+    text-align: center;
+  }
+
+  html body .app-shell .letter-locked-note {
+    overflow-wrap: break-word;
+  }
+
+  html.theme-shared .app-shell .letter-locked-note {
+    line-height: 2;
+  }
+
+  html body .app-shell .letter-signoff-sticker {
+    font-size: 1.25rem;
+    line-height: 1;
+  }
+
+  .app-shell .letter-signoff-sticker {
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,.18));
+  }
+}
+
+.letter-sheet-reveal {
+  max-height: none;
+  overflow: visible;
+}
+
+.letter-sheet-reveal .letter-sheet {
+  max-height: none;
+  overflow: visible;
+  transform: none;
+}
+
+.letter-sheet-reveal .letter-sheet-body {
+  max-height: none;
+  overflow: visible;
+}
+
+html.theme-shared .app-shell .letter-envelope-card {
+  background: linear-gradient(160deg,#fff,var(--section-soft));
+  border: 1px solid var(--section-border);
+}
+
+html.theme-shared .app-shell .envelope-card-title {
+  color: #2B1230;
+}
+
+html.theme-shared .app-shell .letter-locked-note {
+  background: #EEF0FF;
+  color: #4A3654;
+}
+
+html.theme-shared .app-shell .letter-envelope-footer small {
+  color: #5B4B68;
+}
+
+.app-shell .letter-sheet {
+  padding: 26px 22px 20px;
+}
+
+html.theme-shared .app-shell .letter-sheet {
+  background-color: #FFFBF4;
+  background-image: repeating-linear-gradient(to bottom,transparent 0,transparent 33px,rgba(194,24,122,.10) 33px,rgba(194,24,122,.10) 34px);
+  border: 1px solid #F3D9C8;
+}
+
+.app-shell .letter-sheet {
+  color: #2B1230;
+}
+
+html.theme-shared .app-shell .letter-sheet-stamp {
+  background: var(--gradient-letters);
+  color: #fff;
+}
+
+html.theme-shared .app-shell .letter-sheet-heading {
+  color: #5B4B68;
+}
+
+html.theme-shared .app-shell .letter-sheet h6 {
+  color: #2B1230;
+}
+
+html.theme-shared .app-shell .letter-sheet-body {
+  color: #35203A;
+}
+
+.app-shell .letter-sheet-signoff {
+  color: #4A3654;
+}
+
+html.theme-shared .app-shell .letter-kimia .letter-sheet-signoff b {
+  color: #9D174D;
+}
+
+html.theme-shared .app-shell .letter-ramin .letter-sheet-signoff b {
+  color: #075985;
+}
+
+html.theme-shared .app-shell .letter-voice-note {
+  color: #4A3654;
+}
+
+html.theme-shared .app-shell .letter-empty p {
+  color: #5B4B68;
+}
+
+html.theme-shared .app-shell .letter-compose-launch {
+  background: var(--section-gradient);
+  color: var(--section-on-gradient);
+}
+
+:root[data-theme="dark"] .app-shell .letter-envelope-card {
+  background: #21182B;
+}
+
+html[data-theme="dark"] body .app-shell .letter-envelope-card {
+  border-color: #51405C;
+}
+
+:root[data-theme="dark"] .app-shell .envelope-card-title {
+  color: #2B1230;
+}
+
+html[data-theme="dark"] .app-shell .letter-sheet {
+  background-color: #FFFBF4;
+  color: #2B1230;
+}
+
+:root[data-theme="dark"] .app-shell .letter-sheet :is(h6,.letter-sheet-body) {
+  color: #35203A;
+}
+
+:root[data-theme="dark"] .app-shell .letter-sheet :is(.letter-sheet-heading,.letter-sheet-heading time,.letter-sheet-signoff) {
+  color: #5B4B68;
+}
+
+:root[data-theme="dark"] .app-shell .letter-locked-note {
+  background: #2A2136;
+  color: #EDE3F2;
+}
+
+html[data-theme="dark"] body .app-shell .letter-locked-note {
+  border-color: #51405C;
+}
+
+:root[data-theme="dark"] .app-shell .letter-empty p {
+  color: #D8C9DE;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .envelope-photo-wrap {
+    transition: none;
+  }
+  .app-shell .letter-sheet-reveal {
+    animation: none;
+  }
+  .app-shell .letter-empty img {
+    transform: none;
+  }
+}
+
+html body .app-shell .letter-sheet-stamp {
+  display: none;
+}
+
+html.theme-shared .app-shell .letter-sheet-heading time {
+  color: #6B4A2F;
+}
+
+html body .app-shell .letter-sheet[class*=sheet-frame-] {
+  border: 34px solid transparent;
+  border-image-slice: 20%;
+  border-image-repeat: round;
+}
+
+.app-shell .letter-sheet[class*=sheet-frame-] {
+  border-radius: 18px;
+}
+
+html body .app-shell .letter-sheet[class*=sheet-frame-] {
+  background-clip: padding-box;
+}
+
+.app-shell .letter-sheet .letter-sheet-signoff {
+  position: static;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  width: auto;
+  aspect-ratio: auto;
+  margin: 20px 0 2px;
+}
+
+html .app-shell .letter-sheet .letter-sheet-signoff {
+  border: 0;
+  background: none;
+}
+
+.app-shell .letter-sheet .letter-sheet-signoff {
+  box-shadow: none;
+}
+
+.app-shell .letter-signoff-inner {
+  position: static;
+  inset: auto;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: none;
+}
+
+@keyframes letterReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-24px) scale(.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

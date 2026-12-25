@@ -1,0 +1,104 @@
+html.theme-shared .app-shell.home-view :is(.primary-button) {
+  background: linear-gradient(120deg,#ec4899 0%,#f472b6 45%,#fb923c 100%);
+  color: #fff;
+  -webkit-text-fill-color: #fff;
+}
+
+html .app-shell.home-view :is(.primary-button) {
+  border: 0;
+  box-shadow: 0 10px 24px rgba(236,72,153,.28);
+}
+
+html.theme-shared .app-shell.home-view :is(.primary-button) :is(span,small,strong,b,svg) {
+  color: #fff;
+  -webkit-text-fill-color: #fff;
+}
+
+html.theme-shared .app-shell.home-view .home-album-view-all {
+  background: linear-gradient(120deg,#fff1f2,#ffedd5);
+  color: #be185d;
+  -webkit-text-fill-color: #be185d;
+}
+
+html .app-shell.home-view .home-album-view-all {
+  border: 1px solid #f9a8d4;
+}
+
+html.theme-shared .app-shell.home-view .home-album-view-all svg {
+  color: #be185d;
+}
+
+.app-shell .bottom-nav-heartmenu .nav-heart-toggle {
+  width: 76px;
+  max-width: 76px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-inline: auto;
+  padding: 0;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+.app-shell .bottom-nav-heartmenu .nav-heart-badge {
+  width: 62px;
+  height: 62px;
+  flex: none;
+  margin-inline: auto;
+  align-self: center;
+}
+
+.app-shell .bottom-nav-heartmenu .nav-heart-label {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 76px;
+  min-width: 76px;
+  max-width: 76px;
+  box-sizing: border-box;
+  align-self: center;
+  margin: 1px auto 0;
+  padding: 1px 6px;
+  font-size: 11px;
+  line-height: 1.6;
+  font-weight: 900;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.app-shell .bottom-nav-heartmenu .nav-heart-label-text {
+  display: inline-block;
+  text-align: center;
+  line-height: 1.6;
+}
+
+.app-shell .bottom-nav-heartmenu .nav-heart-label-emoji {
+  display: inline-block;
+  flex: none;
+  line-height: 1;
+  font-size: 11px;
+}
+
+.app-shell .bottom-nav-heartmenu .nav-heart-toggle {
+  position: relative;
+}
+
+.app-shell .bottom-nav-heartmenu .nav-heart-tooltip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  top: auto;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity .4s ease;
+  z-index: 5;
+}
+
+.app-shell .bottom-nav-heartmenu .nav-heart-tooltip.is-fading {
+  opacity: 0;
+}

@@ -9,7 +9,7 @@ Kimia.define("components/LanternCard", (exports, get, session) => {
 // prop) in every state; on home it used to sit as a sibling under
 // the card with a negative margin and fell outside the frame
 // between cards (Kimiya's screenshot).
-const { LANTERN_CLOSED, LANTERN_LIT } = get("components/lantern-assets")
+const { assetUrl } = get("lib/art")
 const { default: StickerSheetCell } = get("components/StickerSheetCell")
 const { isCardSealed, isCardSeen, giftOptionText, cleanCardCaption } = get("lib/love-cards")
 
@@ -59,7 +59,7 @@ function LanternCard({ card, sheet, profile, tr, language, nameOf, onOpen, compa
   const body = [
     Dom.element("img", {
       className: "lantern-card-art",
-      src: seen ? LANTERN_LIT : LANTERN_CLOSED,
+      src: assetUrl(seen ? 'lantern-lit' : 'lantern-closed'),
       alt: "",
       "aria-hidden": "true",
       loading: "lazy",

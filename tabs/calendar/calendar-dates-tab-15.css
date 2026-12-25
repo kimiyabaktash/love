@@ -1,0 +1,358 @@
+html:root:root:root body .app-shell.app-shell section.calendar-card .calendar-month-arrow {
+  background: #FFFFFF;
+  border: 1px solid var(--date-border);
+  color: var(--date-ink2);
+  -webkit-text-fill-color: var(--date-ink2);
+  box-shadow: 0 3px 9px rgba(90,50,120,.10);
+}
+
+html:root:root:root body .app-shell.app-shell section.calendar-card .calendar-month-arrow svg {
+  color: var(--date-ink2);
+  stroke: var(--date-ink2);
+}
+
+.app-shell section.calendar-card .calendar-month-arrow svg {
+  fill: none;
+  opacity: 1;
+}
+
+html:root:root:root body .app-shell.app-shell section.calendar-card .calendar-selected-date-top {
+  display: flex;
+}
+
+.app-shell section.calendar-card .calendar-selected-date-top {
+  flex-direction: column;
+  gap: 7px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 18px;
+}
+
+html:root:root:root body .app-shell.app-shell section.calendar-card .calendar-selected-date-top {
+  background: var(--date-bg);
+  background-image: var(--date-bg);
+  border: 1px solid var(--date-border);
+  box-shadow: 0 8px 22px rgba(90,50,120,.08);
+}
+
+html:root:root:root body .app-shell.app-shell section.calendar-card .calendar-selected-date-top .calendar-selected-head {
+  display: flex;
+}
+
+.app-shell section.calendar-card .calendar-selected-date-top .calendar-selected-head {
+  align-items: center;
+}
+
+html:root:root:root body .app-shell.app-shell section.calendar-card .calendar-selected-date-top .calendar-selected-head {
+  gap: 8px;
+}
+
+.app-shell section.calendar-card .calendar-selected-date-top .calendar-selected-head {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.app-shell section.calendar-card .calendar-selected-date-top .calendar-weekday-chip {
+  flex: none;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+html:root:root:root body .app-shell.app-shell section.calendar-card .calendar-selected-date-top .calendar-weekday-chip {
+  line-height: 1.7;
+}
+
+.app-shell section.calendar-card .calendar-selected-date-top .calendar-weekday-chip {
+  padding: 2px 13px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+html:root:root:root body .app-shell.app-shell section.calendar-card .calendar-selected-date-top .calendar-weekday-chip {
+  background: var(--date-chip);
+  background-image: var(--date-chip);
+  border: 1px solid var(--date-accent);
+  color: var(--date-on-chip);
+  -webkit-text-fill-color: var(--date-on-chip);
+}
+
+.app-shell section.calendar-card .calendar-selected-date-top .calendar-selected-head > strong {
+  font-size: clamp(15px,4.6vw,19px);
+  font-weight: 900;
+}
+
+html:root:root:root body .app-shell.app-shell section.calendar-card .calendar-selected-date-top .calendar-selected-head > strong {
+  line-height: 1.55;
+}
+
+.app-shell section.calendar-card .calendar-selected-date-top .calendar-selected-head > strong {
+  margin: 0;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+html:root:root:root body .app-shell.app-shell section.calendar-card .calendar-selected-date-top .calendar-selected-head > strong {
+  color: var(--date-ink);
+  -webkit-text-fill-color: var(--date-ink);
+}
+
+html:root:root:root body .app-shell.app-shell section.calendar-card .calendar-selected-date-top .calendar-date-references {
+  display: grid;
+}
+
+.app-shell section.calendar-card .calendar-selected-date-top .calendar-date-references {
+  grid-template-columns: minmax(0,1fr);
+}
+
+html:root:root:root body .app-shell.app-shell section.calendar-card .calendar-selected-date-top .calendar-date-references {
+  gap: 6px;
+}
+
+.app-shell section.calendar-card .calendar-selected-date-top .calendar-date-references {
+  margin: 0;
+  width: 100%;
+  min-width: 0;
+}
+
+html:root:root:root body .app-shell.app-shell section.calendar-card .calendar-selected-date-top .calendar-date-references > span {
+  display: flex;
+}
+
+.app-shell section.calendar-card .calendar-selected-date-top .calendar-date-references > span {
+  flex-direction: row;
+}
+
+html:root:root:root body .app-shell.app-shell section.calendar-card .calendar-selected-date-top .calendar-date-references > span {
+  align-items: baseline;
+  gap: 8px;
+}
+
+.app-shell section.calendar-card .calendar-selected-date-top .calendar-date-references > span {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+html:root:root:root body .app-shell.app-shell section.calendar-card .calendar-selected-date-top .calendar-date-references > span {
+  background: rgba(255,255,255,.85);
+  border: 1px solid rgba(255,255,255,.95);
+}
+
+.app-shell section.calendar-card .calendar-selected-date-top .calendar-date-references > span {
+  border-radius: 12px;
+  padding: 5px 10px;
+  font-size: 12.5px;
+}
+
+html:root:root:root body .app-shell.app-shell section.calendar-card .calendar-selected-date-top .calendar-date-references > span {
+  font-weight: 700;
+  line-height: 1.8;
+  color: #3F2D46;
+  -webkit-text-fill-color: #3F2D46;
+}
+
+.app-shell section.calendar-card .calendar-selected-date-top .calendar-date-references > span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html:root:root:root body .app-shell.app-shell section.calendar-card .calendar-selected-date-top .calendar-date-references > span {
+  box-shadow: 0 2px 7px rgba(90,50,120,.05);
+}
+
+.app-shell section.calendar-card .calendar-selected-date-top .calendar-date-references > span > b {
+  flex: none;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+html:root:root:root body .app-shell.app-shell section.calendar-card .calendar-selected-date-top .calendar-date-references > span > b {
+  color: var(--date-ink2);
+  -webkit-text-fill-color: var(--date-ink2);
+}
+
+.app-shell section.calendar-card :is(.calendar-weekdays,.calendar-grid) {
+  touch-action: pan-y;
+}
+
+.app-shell section.calendar-card .calendar-grid .calendar-day {
+  touch-action: pan-y;
+}
+
+@media (max-width: 340px) {
+  .app-shell section.calendar-card .calendar-date-top {
+    grid-template-columns: 30px minmax(0,1fr) 30px;
+  }
+  html:root:root:root body .app-shell.app-shell section.calendar-card .calendar-date-top {
+    gap: 4px;
+  }
+  .app-shell section.calendar-card .calendar-month-arrow {
+    width: 30px;
+    height: 30px;
+  }
+  html .app-shell section.calendar-card .calendar-month-arrow {
+    min-width: 30px;
+  }
+  .app-shell section.calendar-card .calendar-month-arrow {
+    min-height: 30px;
+  }
+  .app-shell section.calendar-card .calendar-selected-date-top {
+    padding: 8px 9px;
+  }
+  .app-shell section.calendar-card .calendar-selected-date-top .calendar-date-references > span {
+    font-size: 11.5px;
+    padding: 4px 8px;
+  }
+}
+
+html:root:root:root body .app-shell.app-shell section.calendar-card:is(.calendar-palette-period,.calendar-palette-work) :is( .calendar-tabs-top>button.active, .calendar-mode-switch>button.active, .calendar-today-button) {
+  background: var(--vivid-grad);
+  background-image: var(--vivid-grad);
+  border: 1px solid var(--vivid-deep);
+  color: var(--vivid-on);
+  -webkit-text-fill-color: var(--vivid-on);
+  font-weight: 900;
+  opacity: 1;
+  box-shadow: 0 6px 16px rgba(90,50,120,.22);
+}
+
+html:root:root:root body .app-shell.app-shell section.calendar-card:is(.calendar-palette-period,.calendar-palette-work) :is( .calendar-tabs-top>button.active, .calendar-mode-switch>button.active, .calendar-today-button) :is(span,svg) {
+  color: var(--vivid-on);
+  -webkit-text-fill-color: var(--vivid-on);
+  stroke: var(--vivid-on);
+  fill: none;
+}
+
+.app-shell section.calendar-card:is(.calendar-palette-period,.calendar-palette-work) :is( .calendar-tabs-top>button.active, .calendar-mode-switch>button.active, .calendar-today-button) :is(span,svg) {
+  opacity: 1;
+}
+
+html:root:root:root body .app-shell.app-shell section.calendar-card:is(.calendar-palette-period,.calendar-palette-work) :is( .calendar-tabs-top > button:not(.active),
+.calendar-mode-switch > button:not(.active)) {
+  background: #FFFFFF;
+  color: #334155;
+  -webkit-text-fill-color: #334155;
+  opacity: 1;
+}
+
+html:root:root:root body .app-shell.app-shell section.calendar-card:is(.calendar-palette-period,.calendar-palette-work) .calendar-weekday-chip {
+  background: var(--vivid-grad);
+  background-image: var(--vivid-grad);
+  border: 1px solid var(--vivid-deep);
+  color: var(--vivid-on);
+  -webkit-text-fill-color: var(--vivid-on);
+}
+
+.app-shell section.calendar-card:is(.calendar-palette-period,.calendar-palette-work) .calendar-weekday-chip {
+  font-weight: 900;
+}
+
+html:root:root:root body .app-shell.app-shell section.calendar-card:is(.calendar-palette-period,.calendar-palette-work) .calendar-day.selected {
+  background: var(--vivid-grad);
+  background-image: var(--vivid-grad);
+  border: 1.5px solid var(--vivid-deep);
+  box-shadow: 0 6px 16px rgba(90,50,120,.25);
+  color: var(--vivid-on);
+  -webkit-text-fill-color: var(--vivid-on);
+}
+
+html:root:root:root body .app-shell.app-shell section.calendar-card:is(.calendar-palette-period,.calendar-palette-work) .calendar-day.selected :is(strong,span,small) {
+  color: #FFFFFF;
+  -webkit-text-fill-color: #FFFFFF;
+}
+
+.app-shell section.calendar-card:is(.calendar-palette-period,.calendar-palette-work) .calendar-day.selected :is(strong,span,small) {
+  font-weight: 900;
+  opacity: 1;
+}
+
+html:root:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-period .calendar-day.is-today:not(.selected) {
+  background: linear-gradient(145deg,#FCE7F3,#FBCFE8);
+  background-image: linear-gradient(145deg,#FCE7F3,#FBCFE8);
+  border: 2px solid #E91E63;
+  box-shadow: inset 0 0 0 2px #FFFFFF,0 6px 16px rgba(233,30,99,.35);
+  color: #831843;
+  -webkit-text-fill-color: #831843;
+}
+
+html:root:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-work .calendar-day.is-today:not(.selected) {
+  background: linear-gradient(145deg,#FFEDD5,#FED7AA);
+  background-image: linear-gradient(145deg,#FFEDD5,#FED7AA);
+  border: 2px solid #F97316;
+  box-shadow: inset 0 0 0 2px #FFFFFF,0 6px 16px rgba(249,115,22,.35);
+  color: #7C2D12;
+  -webkit-text-fill-color: #7C2D12;
+}
+
+html:root:root:root body .app-shell.app-shell section.calendar-card:is(.calendar-palette-period,.calendar-palette-work) .calendar-day.is-today:not(.selected) :is(strong,span) {
+  color: inherit;
+  -webkit-text-fill-color: currentColor;
+}
+
+html:root:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-period .calendar-day.is-today.selected {
+  background: linear-gradient(135deg,#EC4899,#F472B6);
+  background-image: linear-gradient(135deg,#EC4899,#F472B6);
+  border: 2px solid #EC4899;
+  color: #FFFFFF;
+  -webkit-text-fill-color: #FFFFFF;
+}
+
+.app-shell section.calendar-card.calendar-palette-period .calendar-day.is-today.selected {
+  font-weight: 900;
+}
+
+html:root:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-work .calendar-day.is-today.selected {
+  background: linear-gradient(135deg,#F97316,#FB923C);
+  background-image: linear-gradient(135deg,#F97316,#FB923C);
+  border: 2px solid #F97316;
+  color: #FFFFFF;
+  -webkit-text-fill-color: #FFFFFF;
+}
+
+.app-shell section.calendar-card.calendar-palette-work .calendar-day.is-today.selected {
+  font-weight: 900;
+}
+
+html:root:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-period .calendar-day.cycle-period-day:not(.selected):not(.is-today) {
+  background: #FCE7F3;
+  border: 1px solid #F9A8D4;
+  color: #831843;
+  -webkit-text-fill-color: #831843;
+}
+
+html:root:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-period .calendar-day.cycle-pms-day:not(.selected):not(.is-today) {
+  background: #EDE9FE;
+  border: 1px solid #C4B5FD;
+  color: #4C1D95;
+  -webkit-text-fill-color: #4C1D95;
+}
+
+html:root:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-period .calendar-day:is(.cycle-period-day,.cycle-pms-day):not(.selected):not(.is-today) :is(strong,span) {
+  color: inherit;
+  -webkit-text-fill-color: currentColor;
+}
+
+html:root:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-period :is(.dot-period,.legend-period) {
+  background: #E91E63;
+}
+
+html:root:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-period :is(.dot-pms,.legend-pms) {
+  background: #8B5CF6;
+}
+
+html:root:root:root body .app-shell.app-shell section.calendar-card.calendar-palette-work :is(.dot-work,.event-dot) {
+  background: #EA580C;
+}
+
+html:root:root:root body .app-shell.app-shell section.calendar-card:is(.calendar-palette-period,.calendar-palette-work) .calendar-tab-panel .primary-button:not(:disabled) {
+  background: var(--vivid-grad);
+  background-image: var(--vivid-grad);
+  border: 1px solid var(--vivid-deep);
+  color: var(--vivid-on);
+  -webkit-text-fill-color: var(--vivid-on);
+}

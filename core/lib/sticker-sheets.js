@@ -9,8 +9,8 @@ Kimia.define("lib/sticker-sheets", (exports, get, session) => {
 // 1.1.0.133 — a sheet may carry its own grid (cols × rows): Kimiya's
 // blue Ramin set for gift cards is 4×4 = 16 romantic stickers and her
 // red Ramin set is 6×3 = 18, already in the app's 18-feeling order.
-// Both ship inside the app like her envelope/album artwork (base64
-// text, fetched only when a sticker is actually shown), so they reach
+// Both ship inside the app like her envelope/album artwork (WebP
+// files, fetched only when a sticker is actually shown), so they reach
 // both phones with the update and never enter the synced state.
 
 const SHEET_COLS = 3;
@@ -199,25 +199,10 @@ const withBuiltinSheets = sheets => {
   const ids = new Set(stored.map(sheet => sheet && sheet.id));
   return [...stored, ...BUILTIN_STICKER_SHEETS.filter(sheet => !ids.has(sheet.id))];
 };
-// Built-in artwork ships as base64 text like the letter sheets
-// (binary cannot ride the snapshot publish path); fetch it only when
-// a sticker from that set is first shown, decode into its CSS
-// variable, and let every cell of the set light up together.
-const loadingArt = new Set();
+// Built-in artwork is fetched only when a sticker from that set is first
+// shown; every cell of the set then lights up together.
 const loadStickerArt = art => {
-  if (!/^[a-z-]+$/.test(art || '') || loadingArt.has(art)) return;
-  if (typeof document === 'undefined' || typeof fetch === 'undefined') return;
-  loadingArt.add(art);
-  fetch('./core/public/assets/sticker-' + art + '.webp.b64.txt', { cache: 'force-cache' })
-    .then(r => r.ok ? r.text() : Promise.reject(new Error(r.status)))
-    .then(text => {
-      const bin = atob(text.trim());
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      const url = URL.createObjectURL(new Blob([bytes], { type: 'image/webp' }));
-      document.documentElement.style.setProperty('--sticker-' + art, 'url("' + url + '")');
-    })
-    .catch(() => { loadingArt.delete(art); });
+  if (/^[a-z-]+$/.test(art || '')) get('lib/art').loadArt('--sticker-' + art, 'sticker-' + art);
 };
 
 Object.assign(exports, {

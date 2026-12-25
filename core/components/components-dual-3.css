@@ -1,0 +1,78 @@
+@layer base {
+  :root[data-theme="dark"] .dual-date-trigger-text :is(strong,small) {
+    color: #fff;
+  }
+
+  [data-theme="dark"] .dual-date-mode-chip {
+    color: #fff;
+  }
+
+  :root[data-theme="dark"] .dual-date-preview :is(strong,span) {
+    color: #fdf2f8;
+  }
+
+  :root[data-theme="dark"] .dual-date-weekdays span {
+    color: #fdf2f8;
+  }
+
+  :root[data-theme="dark"] .dual-date-grid button.selected {
+    background: linear-gradient(135deg,var(--dual-strong),var(--dual-strong-2));
+    color: #fff;
+    border-color: transparent;
+  }
+
+  :root[data-theme="dark"] .dual-date-switch button.active {
+    background: linear-gradient(135deg,var(--dual-strong),var(--dual-strong-2));
+    color: #fff;
+  }
+
+  html[data-theme="dark"] .app-shell .dual-date-confirm {
+    background: linear-gradient(135deg,var(--dual-strong),var(--dual-strong-2));
+  }
+
+  :root[data-theme="dark"] .dual-date-confirm {
+    color: #fff;
+  }
+
+  :root[data-theme="dark"] .dual-date-clear {
+    color: #fda4af;
+  }
+
+  @media (max-width: 430px) {
+    .dual-date-overlay {
+      place-items: end center;
+      padding-inline: 8px;
+    }
+    .dual-date-modal {
+      border-radius: 22px;
+      padding: 14px 12px calc(14px + env(safe-area-inset-bottom));
+    }
+    .dual-date-weekdays {
+      gap: 4px;
+    }
+    .dual-date-grid {
+      gap: 4px;
+    }
+    .dual-date-grid button {
+      border-radius: 11px;
+      font-size: 14px;
+    }
+    .dual-date-actions button {
+      padding-inline: 11px;
+    }
+    .dual-date-confirm {
+      min-width: 92px;
+    }
+  }
+}
+
+@keyframes dual-date-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

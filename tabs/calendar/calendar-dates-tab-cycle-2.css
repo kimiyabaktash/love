@@ -1,0 +1,76 @@
+.cycle-history-rows {
+  padding: 0;
+}
+
+.cycle-history-card {
+  margin: 0;
+  padding: 11px 12px;
+  border: 1px solid #fbcfe8;
+  border-radius: 16px;
+  background: rgba(255,255,255,.84);
+}
+
+.cycle-history-card.is-current {
+  border-color: #f472b6;
+  background: linear-gradient(120deg,#fff,#ffe4f1);
+}
+
+.cycle-history-title strong {
+  color: #831843;
+  font-size: 13px;
+}
+
+html[data-theme="dark"] .cycle-tracker :is(.care-accordion,.care-settings,.cycle-history-accordion) {
+  background: linear-gradient(120deg,rgba(70,32,52,.94),rgba(58,36,48,.94));
+  border-color: #9d4a6d;
+}
+
+:root[data-theme="dark"] .cycle-tracker :is(.care-accordion,.care-settings,.cycle-history-accordion) > summary {
+  color: #fbcfe8;
+}
+
+html[data-theme="dark"] .app-shell .cycle-tracker :is(.care-accordion-chevron,.care-settings-chevron,.cycle-history-chevron) {
+  color: #f9a8d4;
+}
+
+:root[data-theme="dark"] :is(.care-suggestions-panel,.period-entry-tabs,.period-phase-map,.period-stats-grid>div,.cycle-history-summary>span,.cycle-history-card) {
+  background: rgba(255,255,255,.08);
+  border-color: #9d4a6d;
+  color: #fdf2f8;
+}
+
+:root[data-theme="dark"] :is(.care-suggestions-head,.period-selected-status small,.period-selected-status p,.period-phase-legend,.period-phase-map>small,.period-stats-grid small,.period-estimate-note,.cycle-history-summary small,.cycle-history-meta,.cycle-history-edit label) {
+  color: #f5c6da;
+}
+
+:root[data-theme="dark"] :is(.period-selected-status strong,.period-stats-grid strong,.cycle-history-summary strong,.cycle-history-title strong,.cycle-history-meta b) {
+  color: #fdf2f8;
+}
+
+:root[data-theme="dark"] .period-feedback.success {
+  color: #a7f3d0;
+}
+
+:root[data-theme="dark"] .period-feedback.error {
+  color: #fecdd3;
+}
+
+@media (max-width: 560px) {
+  .cycle-tracker :is(.care-accordion,.care-settings,.cycle-history-accordion) {
+    padding: 0 10px;
+  }
+  .cycle-history-card {
+    padding: 10px;
+  }
+}
+
+@keyframes period-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

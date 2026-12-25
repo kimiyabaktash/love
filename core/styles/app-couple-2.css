@@ -1,0 +1,342 @@
+.couple-fun .dispute-form {
+  color: #40334D;
+  border-color: #DCCBEA;
+}
+
+.couple-fun .dispute-card {
+  background-color: #fff;
+  color: #40334D;
+  border-color: #DCCBEA;
+}
+
+.couple-fun .dispute-form {
+  background: linear-gradient(145deg,#F8F3FC,#F1EAF8);
+}
+
+.couple-fun .dispute-section :is(h1,h2,h3,h4,p,strong,label,span,small) {
+  color: #493957;
+}
+
+.couple-fun .dispute-section .kimia-opinion :is(b,span) {
+  background-color: #FCEAF4;
+  color: #963D72;
+}
+
+.couple-fun .dispute-section .ramin-opinion :is(b,span) {
+  background-color: #F0EAF8;
+  color: #674B88;
+}
+
+.couple-fun .dispute-section textarea {
+  background: #fff;
+  color: #40334D;
+  border: 1px solid #CDB9E0;
+}
+
+.couple-fun .dispute-section input {
+  background: #fff;
+  color: #40334D;
+  border: 1px solid #CDB9E0;
+}
+
+.couple-fun .dispute-section select {
+  background: #fff;
+  color: #40334D;
+  border: 1px solid #CDB9E0;
+}
+
+.couple-fun .dispute-section :is(textarea,input,select)::placeholder {
+  color: #8B7B99;
+  opacity: 1;
+}
+
+.couple-fun .dispute-section button {
+  color: #60427F;
+}
+
+.couple-fun .dispute-section button:is(.active,[aria-selected="true"],[aria-pressed="true"],.selected) {
+  background: #704C98;
+  color: #fff;
+  border-color: #704C98;
+}
+
+.mood-history-row.kimia b {
+  color: #A83270;
+}
+
+.mood-history-row.ramin b {
+  color: #286F79;
+}
+
+.couple-fun .dispute-tab-panel .dispute-editors .ramin-opinion > span {
+  color: #245F70;
+}
+
+.couple-fun .dispute-tab-panel .dispute-editors .ramin-opinion strong {
+  color: #245F70;
+}
+
+.couple-fun .dispute-tab-panel .dispute-card .ramin-opinion b {
+  color: #245F70;
+}
+
+.couple-fun .dispute-tab-panel .dispute-card .ramin-opinion :is(span,p,small) {
+  color: #245F70;
+}
+
+html .app-shell .calendar-day:not([class*=kimia]):not([class*=kimia] *) {
+  border: 1px solid #e5dee9;
+}
+
+.app-shell .wheel-spin-button:not([class*=kimia]):not([class*=kimia] *) {
+  background: #814da4;
+}
+
+html .home-welcome-banner:not([class*=kimia]):not([class*=kimia] *) {
+  border: 1px solid #e9e0f2;
+}
+
+html body .home-welcome-banner:not([class*=kimia]):not([class*=kimia] *) {
+  color: #675474;
+  background: radial-gradient(circle at 92% 8%,rgba(255,255,255,.22),transparent 31%), radial-gradient(circle at 5% 100%,rgba(227,199,246,.2),transparent 38%), linear-gradient(118deg,#6b4096 0%,#8e5ab1 48%,#9663ac 100%);
+}
+
+html .home-welcome-banner:not([class*=kimia]):not([class*=kimia] *) {
+  box-shadow: 0 12px 30px rgba(112,66,143,.23),inset 0 1px 0 rgba(255,255,255,.18);
+}
+
+@media (max-width: 560px) {
+  html body .home-welcome-banner:not([class*=kimia]):not([class*=kimia] *) {
+    background: radial-gradient(circle at 92% 8%,rgba(255,255,255,.2),transparent 31%),linear-gradient(118deg,#6b4096 0%,#8e5ab1 48%,#9663ac 100%);
+  }
+}
+
+html body .home-fortune-card:not([class*=kimia]):not([class*=kimia] *) {
+  background: radial-gradient(circle at 92% 7%,rgba(255,255,255,.22),transparent 32%),linear-gradient(118deg,#a17ac7 0%,#b291c8 52%,#d3aee3 100%);
+}
+
+html .home-fortune-card:not([class*=kimia]):not([class*=kimia] *) {
+  box-shadow: 0 12px 30px rgba(112,66,143,.18),inset 0 1px 0 rgba(255,255,255,.2);
+}
+
+html .app-shell .couple-fun:not([class*=kimia]):not([class*=kimia] *) {
+  background: linear-gradient(145deg,#fcf9fe,#f2ebf8);
+}
+
+.couple-fun .fun-hero:not([class*=kimia]):not([class*=kimia] *) {
+  background: linear-gradient(115deg,#9d7cbd 0%,#baa0d3 55%,#d4bde4 100%);
+}
+
+html .couple-fun .dispute-form:not([class*=kimia]):not([class*=kimia] *) {
+  border: 1px solid #ddcee7;
+}
+
+html .app-shell .couple-fun .dispute-form label:not([class*=kimia]):not([class*=kimia] *) {
+  color: #5b4769;
+}
+
+html .app-shell .couple-fun .dispute-opinions label:not([class*=kimia]):not([class*=kimia] *) {
+  color: #5b4769;
+}
+
+.couple-fun .dispute-editors .ramin-opinion:not([class*=kimia]):not([class*=kimia] *) {
+  background: #f1ebf7;
+  border-color: #dac8e6;
+}
+
+.app-shell .couple-fun .dispute-editors .ramin-opinion:not([class*=kimia]):not([class*=kimia] *) {
+  color: #6a5083;
+}
+
+html .app-shell .couple-fun .dispute-editors textarea:not([class*=kimia]):not([class*=kimia] *) {
+  color: #42354b;
+  border: 1px solid #d9c9e4;
+}
+
+.couple-fun .dispute-editors textarea:not([class*=kimia]):not([class*=kimia] *)::placeholder {
+  color: #8c7e96;
+}
+
+html .couple-fun .dispute-card:not([class*=kimia]):not([class*=kimia] *) {
+  border-color: #ddcee7;
+}
+
+html .app-shell .couple-fun .dispute-card:not([class*=kimia]):not([class*=kimia] *) {
+  color: #42354b;
+}
+
+.app-shell .couple-fun .dispute-card-head:not([class*=kimia]):not([class*=kimia] *) {
+  color: #4a3c54;
+}
+
+html .app-shell .couple-fun .dispute-card-head strong:not([class*=kimia]):not([class*=kimia] *) {
+  color: #4a3c54;
+}
+
+html .couple-fun .dispute-card .ramin-opinion:not([class*=kimia]):not([class*=kimia] *) {
+  background: #f1ebf7;
+  border: 1px solid #dac8e6;
+}
+
+html body .couple-fun .dispute-card .ramin-opinion:not([class*=kimia]):not([class*=kimia] *) {
+  color: #6a5083;
+}
+
+html .app-shell .couple-fun .dispute-card select:not([class*=kimia]):not([class*=kimia] *) {
+  background: #f5f0f8;
+  color: #4a3c54;
+  border: 1px solid #d0bddc;
+}
+
+.couple-fun .dispute-card-actions .soft-button:not([class*=kimia]):not([class*=kimia] *) {
+  background: #efe5f5;
+}
+
+html body .couple-fun .dispute-card-actions .soft-button:not([class*=kimia]):not([class*=kimia] *) {
+  color: #61477a;
+}
+
+.couple-fun .dispute-card-actions .soft-button:not([class*=kimia]):not([class*=kimia] *) {
+  border: 1px solid #d7c4e4;
+}
+
+html.theme-shared .couple-fun .dispute-delete:not([class*=kimia]):not([class*=kimia] *) {
+  color: #81469b;
+}
+
+html .app-shell .couple-fun .fun-main-tabs button:not([class*=kimia]):not([class*=kimia] *) {
+  color: #63566c;
+}
+
+.couple-fun .fun-main-tabs button.active:not([class*=kimia]):not([class*=kimia] *) {
+  box-shadow: 0 0 0 2px #aa8cc733,0 4px 12px #49345718;
+}
+
+.app-shell .couple-fun .fun-main-tabs .quiz-tab.active:not([class*=kimia]):not([class*=kimia] *) {
+  background: #efe5f5;
+  color: #5d3d73;
+  border-color: #c3aad4;
+}
+
+.app-shell .couple-fun .fun-main-tabs .wheel-tab.active:not([class*=kimia]):not([class*=kimia] *) {
+  background: #e9dff2;
+  color: #563a71;
+  border-color: #b89fd0;
+}
+
+.app-shell .couple-fun .fun-main-tabs .dispute-tab.active:not([class*=kimia]):not([class*=kimia] *) {
+  background: #f2e7f6;
+  color: #6f3987;
+  border-color: #cdafda;
+}
+
+html .couple-fun .wheel-category-tabs button.active:not([class*=kimia]):not([class*=kimia] *) {
+  background: #725391;
+  border-color: #725391;
+}
+
+html body .couple-fun .quiz-pack.active:not([class*=kimia]):not([class*=kimia] *) {
+  background: #efe7f5;
+}
+
+.couple-fun .quiz-pack.active:not([class*=kimia]):not([class*=kimia] *) {
+  border: 1px solid #aa8cc7;
+}
+
+html body .couple-fun .quiz-pack.active:not([class*=kimia]):not([class*=kimia] *) {
+  color: #4a385b;
+}
+
+.couple-fun .quiz-pack.active:not([class*=kimia]):not([class*=kimia] *) {
+  box-shadow: 0 0 0 2px #aa8cc735;
+}
+
+html .app-shell .couple-fun .quiz-options button.selected:not([class*=kimia]):not([class*=kimia] *) {
+  background: #efe7f5;
+}
+
+.couple-fun .quiz-options button.selected:not([class*=kimia]):not([class*=kimia] *) {
+  border: 1px solid #aa8cc7;
+}
+
+html body .couple-fun .quiz-options button.selected:not([class*=kimia]):not([class*=kimia] *) {
+  color: #4a385b;
+}
+
+.couple-fun .quiz-options button.selected:not([class*=kimia]):not([class*=kimia] *) {
+  box-shadow: 0 0 0 2px #aa8cc735;
+}
+
+.app-shell .couple-fun .quiz-save-answer:not([class*=kimia]):not([class*=kimia] *) {
+  background: #725391;
+}
+
+.app-shell .couple-fun .quiz-compare-button:not([class*=kimia]):not([class*=kimia] *) {
+  background: #725391;
+}
+
+.couple-fun :is(button:not([class*=kimia]):not([class*=kimia] *),
+html.theme-shared input:not([class*=kimia]):not([class*=kimia] *),
+html.theme-shared textarea:not([class*=kimia]):not([class*=kimia] *),html.theme-shared select):focus-visible:not([class*=kimia]):not([class*=kimia] *) {
+  outline: 3px solid #9a7cb8;
+}
+
+.app-shell .couple-fun .dispute-section :is(.dispute-form:not([class*=kimia]):not([class*=kimia] *),html.theme-shared .dispute-card):not([class*=kimia]):not([class*=kimia] *) {
+  color: #42354b;
+  border-color: #ddcee7;
+}
+
+html .couple-fun .dispute-form:not([class*=kimia]):not([class*=kimia] *) {
+  background: linear-gradient(145deg,#f8f4fb,#f2ebf7);
+}
+
+html .app-shell .couple-fun .dispute-section :is(h1:not([class*=kimia]):not([class*=kimia] *),
+html.theme-shared h2:not([class*=kimia]):not([class*=kimia] *),
+html.theme-shared h3:not([class*=kimia]):not([class*=kimia] *),
+html.theme-shared h4:not([class*=kimia]):not([class*=kimia] *),
+html.theme-shared p:not([class*=kimia]):not([class*=kimia] *),
+html.theme-shared strong:not([class*=kimia]):not([class*=kimia] *),
+html.theme-shared label:not([class*=kimia]):not([class*=kimia] *),
+html.theme-shared span:not([class*=kimia]):not([class*=kimia] *),html.theme-shared small):not([class*=kimia]):not([class*=kimia] *) {
+  color: #4a3c54;
+}
+
+html .couple-fun .dispute-section .ramin-opinion:not([class*=kimia]):not([class*=kimia] *) {
+  background: #f1ebf7;
+}
+
+.app-shell .couple-fun .dispute-section .ramin-opinion:not([class*=kimia]):not([class*=kimia] *) {
+  color: #6a5083;
+}
+
+html .couple-fun .dispute-section .ramin-opinion:not([class*=kimia]):not([class*=kimia] *) {
+  border-color: #dac8e6;
+}
+
+html .app-shell .couple-fun .dispute-section :is(textarea:not([class*=kimia]):not([class*=kimia] *),
+html.theme-shared input:not([class*=kimia]):not([class*=kimia] *),html.theme-shared select):not([class*=kimia]):not([class*=kimia] *) {
+  color: #42354b;
+  border: 1px solid #d0bddc;
+}
+
+html .app-shell .couple-fun .dispute-section :is(textarea:not([class*=kimia]):not([class*=kimia] *),
+html.theme-shared input:not([class*=kimia]):not([class*=kimia] *),html.theme-shared select):not([class*=kimia]):not([class*=kimia] *)::placeholder {
+  color: #8c7e96;
+}
+
+html body .couple-fun .dispute-section button:is(.active:not([class*=kimia]):not([class*=kimia] *),
+html.theme-shared [aria-selected="true"]:not([class*=kimia]):not([class*=kimia] *),
+html.theme-shared [aria-pressed="true"]:not([class*=kimia]):not([class*=kimia] *),html.theme-shared .selected):not([class*=kimia]):not([class*=kimia] *) {
+  background: #725391;
+  border-color: #725391;
+}
+
+html .app-shell .couple-fun .dispute-tab-panel:not([class*=kimia]):not([class*=kimia] *) {
+  border: 1px solid #ddcee7;
+  background: linear-gradient(145deg,#fdfbfe 0%,#f6f1fa 100%);
+  color: #42354b;
+}
+
+.couple-fun .dispute-tab-panel .fun-section-title:not([class*=kimia]):not([class*=kimia] *) {
+  border-bottom: 1px solid #e9dfef;
+}

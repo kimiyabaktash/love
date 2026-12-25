@@ -1,0 +1,353 @@
+.mood-choice {
+  border-color: var(--border-soft);
+}
+
+.quiz-pack {
+  border-color: var(--border-soft);
+}
+
+.fun-main-tabs button {
+  border-color: var(--border-soft);
+}
+
+.taste-tabs button {
+  border-color: var(--border-soft);
+}
+
+.mood-choice:active {
+  background: var(--bg-subtle);
+  color: var(--accent-primary);
+}
+
+input:not([type=checkbox]):not([type=color]) {
+  border-color: var(--border-soft);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+textarea {
+  border-color: var(--border-soft);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+select {
+  border-color: var(--border-soft);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+input:focus {
+  border-color: var(--accent-secondary);
+  outline-color: var(--accent-secondary);
+}
+
+textarea:focus {
+  border-color: var(--accent-secondary);
+  outline-color: var(--accent-secondary);
+}
+
+select:focus {
+  border-color: var(--accent-secondary);
+  outline-color: var(--accent-secondary);
+}
+
+.bottom-nav {
+  box-shadow: 0 10px 30px color-mix(in srgb,var(--text-primary) 10%,transparent);
+}
+
+footer svg {
+  color: var(--text-muted);
+}
+
+footer {
+  color: var(--text-muted);
+}
+
+.welcome-card {
+  background: linear-gradient(115deg,var(--accent-primary),var(--accent-secondary));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto;
+    transition-duration: .01ms;
+  }
+}
+
+:root[data-theme="dark"] html {
+  background: var(--bg-app);
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .content-card {
+  background: var(--bg-surface);
+  border-color: var(--border-soft);
+}
+
+[data-theme="dark"] .content-card {
+  color: var(--text-primary);
+}
+
+:root[data-theme="dark"] .letter-card {
+  background: var(--bg-surface);
+  border-color: var(--border-soft);
+  color: var(--text-primary);
+}
+
+:root[data-theme="dark"] .memory-album-card {
+  background: var(--bg-surface);
+  border-color: var(--border-soft);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .account-expense-card {
+  background: var(--bg-surface);
+  border-color: var(--border-soft);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .theme-settings-panel {
+  background: var(--bg-surface);
+  border-color: var(--border-soft);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .profile-welcome-modal {
+  background: var(--bg-surface);
+  border-color: var(--border-soft);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .letter-sheet {
+  background: var(--bg-surface);
+  border-color: var(--border-soft);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .letter-compose-sheet {
+  background: var(--bg-surface);
+  border-color: var(--border-soft);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .dream-entry {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  border-color: var(--border-soft);
+}
+
+html[data-theme="dark"] body .entry {
+  background: var(--bg-subtle);
+}
+
+:root[data-theme="dark"] .entry {
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] body .entry {
+  border-color: var(--border-soft);
+}
+
+:root[data-theme="dark"] .soft-button {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  border-color: var(--border-soft);
+}
+
+:root[data-theme="dark"] .mood-choice {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  border-color: var(--border-soft);
+}
+
+:root[data-theme="dark"] .quiz-pack {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  border-color: var(--border-soft);
+}
+
+:root[data-theme="dark"] .fun-main-tabs button {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  border-color: var(--border-soft);
+}
+
+:root[data-theme="dark"] .taste-tabs button {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  border-color: var(--border-soft);
+}
+
+:root[data-theme="dark"] .theme-preset {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .theme-preset {
+  border-color: var(--border-soft);
+}
+
+:root[data-theme="dark"] .theme-mode-toggle {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .theme-mode-toggle {
+  border-color: var(--border-soft);
+}
+
+:root[data-theme="dark"] input:not([type=checkbox]):not([type=color]) {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  border-color: var(--border-soft);
+}
+
+:root[data-theme="dark"] textarea {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  border-color: var(--border-soft);
+}
+
+:root[data-theme="dark"] select {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  border-color: var(--border-soft);
+}
+
+[data-theme="dark"] .bottom-nav {
+  background: color-mix(in srgb,var(--bg-surface) 96%,transparent);
+  border-color: var(--border-soft);
+}
+
+:root[data-theme="dark"] .primary-button {
+  color: #FFFFFF;
+}
+
+[data-theme="dark"] .welcome-card {
+  color: #FFFFFF;
+}
+
+:root[data-theme="dark"] .letters-album-heading h5 {
+  color: #f1e7ef;
+}
+
+html[data-theme="dark"] .letters-shared-album {
+  background: rgba(38,31,48,.88);
+  border-color: #493b50;
+}
+
+.music-library .music-track {
+  padding: 15px 16px 12px;
+  border: 1px solid color-mix(in srgb,var(--border-soft) 78%,var(--accent-secondary));
+  border-radius: 22px;
+  background: var(--music-card-bg);
+  color: var(--text-primary);
+  box-shadow: 0 10px 25px color-mix(in srgb,var(--text-primary) 7%,transparent),inset 0 1px rgba(255,255,255,.88);
+}
+
+.music-library .music-card-title h4 {
+  color: var(--text-primary);
+}
+
+.music-library .music-card-title .music-artist {
+  color: var(--text-muted);
+}
+
+.music-library .music-memory-label {
+  color: var(--text-muted);
+}
+
+.music-library .music-memory {
+  border: 1px solid color-mix(in srgb,var(--border-soft) 82%,var(--accent-secondary));
+  border-inline-start: 3px solid var(--accent-secondary);
+  border-radius: 13px;
+  background: var(--music-note-bg);
+  color: var(--text-primary);
+}
+
+.music-library .music-track-bottom {
+  border-top: 1px solid color-mix(in srgb,var(--border-soft) 80%,transparent);
+}
+
+.music-library .music-track-bottom time {
+  color: var(--text-muted);
+}
+
+.music-library .music-track-bottom a {
+  background: color-mix(in srgb,var(--accent-secondary) 14%,var(--bg-surface));
+  color: var(--accent-primary);
+}
+
+html[data-theme="dark"] .music-library .music-track {
+  border-color: color-mix(in srgb,var(--border-soft) 82%,var(--accent-secondary));
+  box-shadow: 0 10px 25px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.05);
+}
+
+html[data-theme="dark"] .app-shell .music-library .music-card-title h4 {
+  color: var(--text-primary);
+}
+
+:root[data-theme="dark"] .music-library .music-memory {
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .music-library .music-memory {
+  border-color: var(--border-soft);
+}
+
+@media (max-width: 560px) {
+  .music-library .music-track {
+    padding: 13px 13px 11px;
+    border-radius: 19px;
+  }
+}
+
+.music-library .music-card-heading {
+  flex-flow: row nowrap;
+}
+
+@media (max-width: 420px) {
+  .music-library .music-card-heading .music-vinyl {
+    flex-basis: 52px;
+    width: 52px;
+    height: 52px;
+  }
+  .music-library .music-card-heading .vinyl-label {
+    inset: 17px;
+  }
+}
+
+.music-library .taste-page-head .taste-tabs {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  grid-auto-flow: column;
+  flex-wrap: nowrap;
+  gap: 6px;
+  padding: 5px;
+}
+
+.music-library .taste-page-head .taste-tabs button {
+  display: flex;
+  gap: 3px;
+  min-width: 0;
+  padding: 7px 2px;
+  margin: 0;
+  white-space: nowrap;
+  font-size: clamp(.68rem,3.2vw,.82rem);
+  border-radius: 11px;
+  background: var(--bg-surface,#fff);
+  color: var(--text-primary,#604a78);
+  border: 1px solid var(--border-soft,rgba(140,110,165,.18));
+}
+
+.music-library .taste-page-head .taste-tabs button.active {
+  color: #fff;
+  background: linear-gradient(110deg,var(--accent-primary,#e94f9b),var(--accent-secondary,#8d70d3));
+  border-color: transparent;
+  box-shadow: 0 4px 12px rgba(205,75,157,.22);
+}
+
+html[data-theme="dark"] .music-library .taste-page-head .taste-tabs button:not(.active) {
+  background: var(--bg-subtle,#292333);
+}

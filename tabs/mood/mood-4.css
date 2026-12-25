@@ -1,0 +1,364 @@
+@layer base {
+  .app-shell section.mood-train {
+    border-radius: 26px;
+    padding: 16px 14px 20px;
+  }
+
+  html:root:root body .app-shell.app-shell section.mood-train.mood-train {
+    box-shadow: 0 18px 44px rgba(190,90,150,.28),inset 0 5px 0 rgba(255,158,199,.8);
+  }
+
+  .app-shell section.mood-train .train-hero {
+    position: relative;
+    text-align: center;
+    padding: 4px 6px 12px;
+    overflow: hidden;
+  }
+
+  .app-shell section.mood-train .train-header-art {
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 6px;
+    box-shadow: 0 12px 28px rgba(190,90,150,.28);
+  }
+
+  .app-shell section.mood-train .train-title {
+    margin: 8px 0 4px;
+    font-size: 27px;
+  }
+
+  .app-shell section.mood-train .train-subtitle {
+    margin: 2px 0 0;
+    font-size: 13.5px;
+    line-height: 1.9;
+  }
+
+  .app-shell section.mood-train .train-subtabs {
+    display: flex;
+    gap: 6px;
+    margin: 8px 0 14px;
+    padding: 6px;
+    border-radius: 99px;
+    box-shadow: 0 8px 22px rgba(190,90,150,.18);
+  }
+
+  .app-shell section.mood-train .train-subtab {
+    flex: 1;
+    min-height: 48px;
+    border: 0;
+    border-radius: 99px;
+    font: inherit;
+    font-weight: 900;
+    font-size: 15px;
+    cursor: pointer;
+  }
+
+  .app-shell section.mood-train .train-subtab.is-active {
+    box-shadow: 0 8px 20px rgba(219,39,119,.4);
+  }
+
+  .app-shell section.mood-train .train-panel {
+    display: grid;
+    gap: 14px;
+  }
+
+  .app-shell section.mood-train .train-sentence {
+    margin: 0;
+    text-align: center;
+    font-size: 17px;
+    font-weight: 900;
+    line-height: 1.95;
+  }
+
+  .app-shell section.mood-train .train-tickets {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .app-shell section.mood-train .train-ticket {
+    position: relative;
+    padding: 16px 14px;
+    border-radius: 22px;
+    box-shadow: 0 12px 28px rgba(150,80,140,.18);
+    overflow: hidden;
+  }
+
+  .app-shell section.mood-train .train-ticket::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    top: 0;
+    bottom: 0;
+    width: 7px;
+  }
+
+  .app-shell section.mood-train .train-ticket.is-waiting {
+    opacity: .92;
+  }
+
+  .app-shell section.mood-train .train-ticket-head {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .app-shell section.mood-train .train-avatar {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    flex: none;
+    border-radius: 50%;
+    font-size: 20px;
+  }
+
+  .app-shell section.mood-train .train-ticket-head strong {
+    font-size: 17px;
+  }
+
+  .app-shell section.mood-train .train-ticket-stamp {
+    margin-inline-start: auto;
+    padding: 3px 10px;
+    border-radius: 99px;
+    font-size: 11.5px;
+    font-weight: 900;
+  }
+
+  .app-shell section.mood-train .train-ticket-stickers {
+    margin: 10px 0 0;
+    font-size: 24px;
+  }
+
+  .app-shell section.mood-train .train-ticket-feelings {
+    margin: 8px 0 0;
+    font-weight: 800;
+    line-height: 1.95;
+  }
+
+  .app-shell section.mood-train .train-ticket-energy {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 8px 0 0;
+    font-weight: 800;
+  }
+
+  .app-shell section.mood-train .train-energy-hearts {
+    display: inline-flex;
+    gap: 2px;
+  }
+
+  .app-shell section.mood-train .train-energy-heart {
+    font-size: 17px;
+    line-height: 1;
+  }
+
+  .app-shell section.mood-train .train-energy-heart.is-lit {
+    text-shadow: 0 0 10px rgba(245,158,11,.55);
+  }
+
+  .app-shell section.mood-train .train-ticket-note {
+    margin: 8px 0 0;
+    line-height: 1.95;
+  }
+
+  .app-shell section.mood-train .train-ticket-helps {
+    margin: 8px 0 0;
+    line-height: 1.95;
+    font-size: 13.5px;
+  }
+
+  .app-shell section.mood-train .train-ticket-need {
+    margin: 12px 0 0;
+    padding: 10px 12px;
+    border-radius: 16px;
+    line-height: 1.95;
+  }
+
+  .app-shell section.mood-train .train-need-done {
+    font-weight: 900;
+  }
+
+  .app-shell section.mood-train .train-need-done-button {
+    margin-inline-start: 8px;
+    min-height: 44px;
+    padding: 7px 15px;
+    border-radius: 99px;
+    border: 0;
+    font: inherit;
+    font-weight: 900;
+    cursor: pointer;
+  }
+
+  .app-shell section.mood-train .train-ticket-empty {
+    margin: 12px 0 0;
+    line-height: 1.95;
+  }
+
+  .app-shell section.mood-train .train-care-strip {
+    margin: 0;
+    padding: 13px 16px;
+    border-radius: 18px;
+    line-height: 1.95;
+  }
+
+  .app-shell section.mood-train .train-care-meteor {
+    margin: 0;
+    text-align: center;
+    font-weight: 800;
+    line-height: 1.95;
+  }
+
+  .app-shell section.mood-train .train-meteor-received {
+    margin: 0;
+    padding: 11px 15px;
+    border-radius: 16px;
+    line-height: 1.95;
+    text-align: center;
+    font-weight: 800;
+  }
+
+  .app-shell section.mood-train .train-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+  }
+
+  .app-shell section.mood-train .train-primary-button {
+    min-height: 50px;
+    padding: 12px 26px;
+    border: 0;
+    border-radius: 99px;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 900;
+    font-size: 16px;
+    box-shadow: 0 10px 24px rgba(219,39,119,.42);
+  }
+
+  .app-shell section.mood-train .train-primary-button:disabled {
+    opacity: .45;
+    box-shadow: none;
+  }
+
+  .app-shell section.mood-train .train-ghost-button {
+    min-height: 50px;
+    padding: 12px 22px;
+    border-radius: 99px;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 900;
+    font-size: 15px;
+  }
+
+  .app-shell section.mood-train .train-notice {
+    margin: 0;
+    text-align: center;
+    font-weight: 800;
+    line-height: 1.95;
+  }
+
+  .app-shell section.mood-train :is(.train-primary-button,.train-ghost-button,.train-subtab,.train-station-head,.train-need-done-button):focus-visible {
+    outline: 3px solid #F59E0B;
+    outline-offset: 2px;
+  }
+
+  .app-shell section.mood-train .support-messages-card {
+    margin: 0;
+  }
+
+  .app-shell section.mood-train .support-presets button {
+    min-height: 44px;
+  }
+
+  .app-shell section.mood-train .support-write input {
+    min-height: 48px;
+  }
+
+  .app-shell section.mood-train .support-write input::placeholder {
+    opacity: 1;
+  }
+
+  .app-shell section.mood-train .support-menu-button {
+    width: 44px;
+    height: 44px;
+  }
+
+  .app-shell section.mood-train .train-journey {
+    padding: 0;
+  }
+
+  .app-shell section.mood-train .train-rail {
+    position: relative;
+    display: grid;
+    gap: 12px;
+  }
+
+  .app-shell section.mood-train .train-rail::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 27px;
+    top: 26px;
+    bottom: 26px;
+    width: 5px;
+    border-radius: 99px;
+  }
+
+  .app-shell section.mood-train .train-station {
+    position: relative;
+    padding-inline-start: 66px;
+  }
+
+  .app-shell section.mood-train .train-station-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 56px;
+    padding: 10px 16px;
+    border-radius: 20px;
+    font: inherit;
+    cursor: pointer;
+    text-align: start;
+    box-shadow: 0 8px 20px rgba(150,80,140,.14);
+  }
+
+  .app-shell section.mood-train .train-station-dot {
+    position: absolute;
+    inset-inline-start: 6px;
+    top: 8px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    font-size: 19px;
+    box-shadow: 0 6px 16px rgba(219,39,119,.3);
+    z-index: 1;
+  }
+
+  .app-shell section.mood-train .train-station-title {
+    font-weight: 900;
+    font-size: 16.5px;
+  }
+
+  .app-shell section.mood-train .train-station-summary {
+    font-size: 13px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+  }
+
+  .app-shell section.mood-train .train-station-body {
+    margin-top: 10px;
+    padding: 16px 14px;
+    border-radius: 22px;
+    box-shadow: 0 12px 28px rgba(150,80,140,.16);
+    text-align: center;
+  }
+
+  .app-shell section.mood-train .train-question {
+    display: block;
+  }
+}

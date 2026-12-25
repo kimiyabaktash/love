@@ -1,3 +1,4 @@
+import {appCss, cssRules} from '../../core/build/css-text.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -87,19 +88,15 @@ test('home picks unread incoming and latest outgoing lantern', () => {
   assert.equal(cards.latestIncoming(list, 'Kimia').id, 'in-2')
 })
 
-test('lantern artwork is two small WebP data URIs in home+love chunks', () => {
-  const source = read('core/components/lantern-assets.js')
+test('lantern artwork is two small WebP files; the card loads with home and gifts', () => {
   let total = 0
-  for (const name of ['LANTERN_CLOSED', 'LANTERN_LIT']) {
-    const match = source.match(new RegExp(`exports\\.${name} = 'data:image/webp;base64,([A-Za-z0-9+/=]+)'`))
-    assert.ok(match, name + ' is a WebP data URI')
-    const bytes = Buffer.from(match[1], 'base64')
-    assert.equal(bytes.subarray(0, 4).toString(), 'RIFF', name + ' decodes to WebP')
+  for (const name of ['lantern-closed', 'lantern-lit']) {
+    const bytes = readFileSync(new URL('../../core/public/assets/' + name + '.webp', import.meta.url))
+    assert.equal(bytes.subarray(0, 4).toString(), 'RIFF', name + ' is a WebP file')
     total += bytes.length
   }
   assert.ok(total < 200_000, 'artwork stays under 200 KB, got ' + total)
   const runtime = read('core/build/tab-scripts.mjs')
-  assert.equal(runtime.split('lantern-assets.js').length - 1, 2)
   assert.equal(runtime.split('LanternCard.js').length - 1, 2)
 })
 
@@ -184,7 +181,7 @@ test('sender and date render inside the lantern frame, mood meta wraps tidily', 
   const home = read('tabs/home/home.js')
   assert.ok(home.includes('meta: nameOf(card.author)'), 'home passes sender + time into the card')
   assert.ok(!home.includes('home-lantern-meta'), 'no meta sibling outside the frame')
-  const homeCss = read('tabs/home/home-sticker.css')
+  const homeCss = cssRules(/lantern|home-mood-meta/)
   assert.ok(!homeCss.includes('margin:-'), 'no negative margins pulling text out of the frame')
   assert.ok(home.includes('home-mood-meta-line'), 'latest time and count on tidy lines')
   assert.ok(home.includes("card.count.toLocaleString('fa-IR')"), 'count in Persian digits')

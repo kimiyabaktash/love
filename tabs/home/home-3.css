@@ -1,0 +1,158 @@
+@layer base {
+  .app-shell.home-view :is(.home-mood-card,.home-lantern-card,.home-activity-card,.home-album-preview) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 340px;
+  }
+
+  .app-shell :is(.activity-group,.album2-month,.memory-album-card) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 300px;
+  }
+
+  .app-shell .home-lantern-card {
+    margin: 0 0 14px;
+  }
+
+  html .app-shell .home-lantern-more {
+    margin: 8px 0 2px;
+  }
+
+  .app-shell .home-lantern-more {
+    text-align: center;
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  html body .app-shell .home-lantern-more {
+    color: #7C3AED;
+  }
+
+  html[data-theme="dark"] body .app-shell .home-lantern-more {
+    color: #C4B5FD;
+  }
+
+  .app-shell .home-lantern-close {
+    display: block;
+    margin: 8px auto 2px;
+  }
+
+  html .app-shell .home-lantern-close {
+    padding: 8px 18px;
+    border: 1.5px solid #F3D9E8;
+    border-radius: 999px;
+    background: #FFF9FC;
+    color: #9D2C6B;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .app-shell .home-lantern-close {
+    min-height: 44px;
+  }
+
+  [data-theme="dark"] .app-shell .home-lantern-close {
+    background: #2A2138;
+    border-color: #4A3A5E;
+    color: #F9A8D4;
+  }
+
+  .app-shell .home-lantern-open {
+    display: block;
+    width: 100%;
+  }
+
+  html .app-shell .home-lantern-open {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .app-shell .home-lantern-open {
+    text-align: inherit;
+  }
+
+  .app-shell .home-lantern-open .lantern-card {
+    margin-bottom: 0;
+  }
+
+  html .app-shell .home-lantern-empty-card {
+    cursor: pointer;
+  }
+
+  .app-shell .home-lantern-actions {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  html .app-shell .home-lantern-actions {
+    gap: 8px;
+  }
+
+  .app-shell .home-lantern-actions {
+    justify-content: center;
+    margin: 10px 0 2px;
+  }
+
+  .app-shell .home-lantern-actions .home-lantern-close {
+    margin: 0;
+  }
+
+  .app-shell .section-art-home {
+    background-image: var(--hdr-home-love-header);
+  }
+}
+
+.app-shell.home-view :is(.home-activity-card) {
+  margin-top: 0;
+  margin-bottom: 14px;
+}
+
+.app-shell.home-view .home-album-preview {
+  margin-top: 0;
+  margin-bottom: 14px;
+}
+
+.app-shell.home-view .home-fortune-card {
+  margin-bottom: 0;
+}
+
+.app-shell.home-view .section-heading.home-page-heading {
+  padding: 0;
+}
+
+html:root:root body .app-shell.app-shell.home-view .section-heading.home-page-heading {
+  gap: 0;
+}
+
+.app-shell.home-view .home-page-heading h2 {
+  margin: 0;
+}
+
+html:root:root body .app-shell.app-shell.home-view :is(.home-activity-card,.home-album-preview) {
+  margin-top: 0;
+}
+
+.app-shell.home-view .section-heading.home-page-heading {
+  margin: 17px 2px 10px;
+}
+
+html:root:root body .app-shell.app-shell.home-view .home-page-heading h2 {
+  line-height: 1.5;
+}
+
+.app-shell.home-view .home-page-heading .today {
+  margin-top: 3px;
+}
+
+html:root:root body .app-shell.app-shell.home-view :is(.home-activity-card,.home-album-preview) {
+  margin-bottom: 14px;
+}
+
+html:root:root body .app-shell.app-shell.home-view .home-activity-card {
+  margin-top: 0;
+  margin-bottom: 14px;
+}

@@ -1,0 +1,361 @@
+@layer base {
+  .period-estimate-note {
+    font-size: 11.5px;
+    text-align: center;
+  }
+
+  .cycle-history-body {
+    padding: 2px 0 12px;
+  }
+
+  .cycle-history-summary {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 7px;
+    margin: 2px 0 10px;
+  }
+
+  .cycle-history-summary > span {
+    min-width: 0;
+    border: 1px solid #fbcfe8;
+    border-radius: 14px;
+    background: rgba(255,255,255,.76);
+    padding: 8px 5px;
+    text-align: center;
+  }
+
+  .cycle-history-summary small {
+    display: block;
+  }
+
+  .cycle-history-summary strong {
+    display: block;
+  }
+
+  .cycle-history-summary small {
+    color: #9d4a6d;
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1.65;
+  }
+
+  .cycle-history-summary strong {
+    color: #831843;
+    font-size: 12.5px;
+    line-height: 1.75;
+    overflow-wrap: anywhere;
+  }
+
+  .cycle-history-rows {
+    display: grid;
+    gap: 8px;
+  }
+
+  .cycle-history-card {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    box-shadow: 0 4px 13px rgba(219,39,119,.05);
+  }
+
+  .cycle-history-main {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .cycle-history-title {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .cycle-history-title strong {
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+  }
+
+  .cycle-history-badge {
+    border-radius: 99px;
+    background: #ffedd5;
+    color: #9a3412;
+    padding: 2px 8px;
+    font-size: 10.5px;
+    font-weight: 800;
+    line-height: 1.6;
+    white-space: nowrap;
+  }
+
+  .cycle-history-badge.current {
+    background: #db2777;
+    color: #fff;
+  }
+
+  .cycle-history-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    margin-top: 4px;
+    color: #7c4a63;
+    font-size: 11.5px;
+    line-height: 1.8;
+  }
+
+  .cycle-history-meta b {
+    color: #9d174d;
+  }
+
+  .cycle-history-menu-wrap {
+    position: relative;
+    flex: 0 0 auto;
+  }
+
+  .cycle-history-menu-button {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    border: 1px solid #fbcfe8;
+    border-radius: 50%;
+    background: #fff;
+    color: #be185d;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .cycle-history-menu {
+    position: absolute;
+    inset-inline-end: 0;
+    top: 44px;
+    z-index: 30;
+    width: 178px;
+    display: grid;
+    gap: 3px;
+    border: 1.5px solid #f9a8d4;
+    border-radius: 15px;
+    background: #fff;
+    padding: 6px;
+    box-shadow: 0 14px 34px rgba(131,24,67,.18);
+  }
+
+  .cycle-history-menu button {
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: #831843;
+    font: inherit;
+    font-weight: 700;
+    text-align: start;
+    padding: 7px 9px;
+    cursor: pointer;
+  }
+
+  .cycle-history-menu button:hover {
+    background: #fff1f6;
+  }
+
+  .cycle-history-menu button:focus-visible {
+    background: #fff1f6;
+  }
+
+  .cycle-history-menu button.danger {
+    color: #be123c;
+  }
+
+  .cycle-history-edit {
+    margin-top: 10px;
+    border-top: 1px dashed #f9a8d4;
+    padding-top: 10px;
+  }
+
+  .cycle-history-edit .cycle-date-fields {
+    margin-bottom: 8px;
+  }
+
+  .cycle-history-edit label {
+    display: grid;
+    gap: 5px;
+    color: #7c4a63;
+    font-weight: 700;
+    font-size: 12px;
+  }
+
+  .cycle-history-edit input {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1.5px solid #fbcfe8;
+    border-radius: 12px;
+    padding: 9px 10px;
+    font: inherit;
+    background: #fff;
+    color: #4a1f3d;
+  }
+
+  .cycle-history-more {
+    display: flex;
+    justify-content: center;
+    margin-top: 10px;
+  }
+
+  .cycle-history-more button {
+    min-height: 42px;
+    justify-content: center;
+  }
+
+  html[data-theme="dark"] .app-shell .cycle-tracker :is(.care-accordion-chevron,.care-settings-chevron,.cycle-history-chevron) {
+    background: rgba(255,255,255,.12);
+  }
+
+  :root[data-theme="dark"] :is(.care-suggestions-toggle,.care-suggestions-head button,.cycle-history-menu-button,.care-selected-chip) {
+    background: rgba(255,255,255,.1);
+    color: #fbcfe8;
+    border-color: #9d4a6d;
+  }
+
+  html[data-theme="dark"] .period-selected-status {
+    background: rgba(255,255,255,.08);
+    border-color: #9d4a6d;
+  }
+
+  [data-theme="dark"] .period-selected-icon {
+    background: rgba(255,255,255,.12);
+  }
+
+  :root[data-theme="dark"] .cycle-history-menu {
+    background: #3b2236;
+    border-color: #9d4a6d;
+  }
+
+  :root[data-theme="dark"] .cycle-history-menu button {
+    color: #fdf2f8;
+  }
+
+  :root[data-theme="dark"] .cycle-history-menu button:hover {
+    background: rgba(255,255,255,.1);
+  }
+
+  :root[data-theme="dark"] .cycle-history-menu button:focus-visible {
+    background: rgba(255,255,255,.1);
+  }
+
+  html[data-theme="dark"] body .period-feedback.success {
+    background: rgba(6,78,59,.55);
+    border-color: #047857;
+  }
+
+  html[data-theme="dark"] body .period-feedback.error {
+    background: rgba(136,19,55,.5);
+    border-color: #be123c;
+  }
+
+  @media (max-width: 560px) {
+    .cycle-tracker :is(.care-accordion,.care-settings,.cycle-history-accordion) > summary {
+      min-height: 44px;
+      font-size: 13.5px;
+    }
+    .period-stats-grid {
+      grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+    .cycle-history-summary {
+      grid-template-columns: repeat(3,minmax(0,1fr));
+    }
+  }
+
+  @media (max-width: 380px) {
+    .period-entry-tabs {
+      grid-template-columns: 1fr 1fr;
+    }
+    .cycle-history-summary {
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 5px;
+    }
+    .cycle-history-summary strong {
+      font-size: 11.5px;
+    }
+  }
+}
+
+.cycle-tracker :is(.care-accordion,.care-settings,.cycle-history-accordion) {
+  margin: 8px 0;
+  border: 1.5px solid #f9a8d4;
+  border-radius: 17px;
+  background: linear-gradient(120deg,rgba(255,255,255,.82),rgba(255,241,246,.96));
+  padding: 0 12px;
+}
+
+.cycle-tracker :is(.care-accordion,.care-settings,.cycle-history-accordion) > summary {
+  padding: 7px 1px;
+  color: #9d174d;
+}
+
+.cycle-tracker :is(.care-accordion-chevron,.care-settings-chevron,.cycle-history-chevron) {
+  color: #be185d;
+}
+
+.care-settings-icon {
+  width: 28px;
+  height: 28px;
+}
+
+.care-settings-count {
+  font-size: 11px;
+}
+
+.cycle-history-count {
+  background: #ffe4f1;
+  color: #a4135c;
+}
+
+.period-entry-panel.cycle-entry {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.period-entry-actions {
+  margin-top: 0;
+}
+
+.period-duration-preview {
+  margin: 0;
+  color: #9d174d;
+  line-height: 1.8;
+}
+
+.period-feedback {
+  margin: 10px 0 12px;
+  line-height: 1.85;
+}
+
+.period-feedback.success {
+  color: #047857;
+}
+
+.period-feedback.error {
+  color: #be123c;
+}
+
+.period-details-body {
+  padding-bottom: 13px;
+}
+
+.period-selected-status p {
+  margin: 1px 0 0;
+  line-height: 1.8;
+}
+
+.period-estimate-note {
+  margin: 0;
+  color: #9d4a6d;
+  line-height: 1.85;
+}
+
+.period-gentle-message {
+  margin: 0;
+}

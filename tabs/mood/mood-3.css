@@ -1,0 +1,356 @@
+@layer base {
+  .app-shell section.mood-unified .mood-unified-form {
+    text-align: center;
+  }
+
+  .app-shell section.mood-unified .mood-unified-form > b {
+    display: block;
+  }
+
+  html body .app-shell section.mood-unified .mood-unified-form > b {
+    margin: 16px 0 8px;
+    color: #9D174D;
+  }
+
+  html body .app-shell section.mood-unified .mood-form-ramin > b {
+    color: #0369A1;
+  }
+
+  .app-shell section.mood-unified .mood-sticker-open {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  html .app-shell section.mood-unified .mood-sticker-open {
+    gap: 10px;
+    width: 100%;
+    padding: 13px 16px;
+    border-radius: 18px;
+  }
+
+  html body .app-shell section.mood-unified .mood-sticker-open {
+    border: 2px dashed #F472B6;
+    background: linear-gradient(120deg,#FFF5F8,#EFF6FF);
+    color: #831843;
+  }
+
+  html .app-shell section.mood-unified .mood-sticker-open {
+    font: inherit;
+    font-weight: 900;
+    font-size: 15px;
+  }
+
+  .app-shell section.mood-unified .mood-sticker-open {
+    cursor: pointer;
+  }
+
+  html .app-shell section.mood-unified .mood-form-ramin .mood-sticker-open {
+    border-color: #38BDF8;
+  }
+
+  html body .app-shell section.mood-unified .mood-form-ramin .mood-sticker-open {
+    color: #075985;
+  }
+
+  html .app-shell section.mood-unified .mood-sticker-open-icons {
+    font-size: 19px;
+  }
+
+  .app-shell section.mood-unified .mood-sticker-open-icons {
+    letter-spacing: 2px;
+  }
+
+  .app-shell section.mood-unified .mood-sticker-open small {
+    font-weight: 700;
+  }
+
+  html .app-shell section.mood-unified .mood-sticker-open small {
+    color: #BE185D;
+  }
+
+  .app-shell section.mood-unified .mood-selected-chips {
+    justify-content: center;
+    margin-top: 10px;
+  }
+
+  .app-shell section.mood-unified .mood-sticker-panel {
+    margin-top: 12px;
+  }
+
+  html .app-shell section.mood-unified .mood-sticker-panel {
+    padding: 12px 10px;
+    border-radius: 18px;
+  }
+
+  html body .app-shell section.mood-unified .mood-sticker-panel {
+    background: rgba(255,255,255,.65);
+    border: 1px solid #F3D9E8;
+  }
+
+  .app-shell section.mood-unified .mood-sticker-panel .mood-multi-hint {
+    text-align: center;
+    margin: 0 0 10px;
+  }
+
+  .app-shell section.mood-unified .mood-sticker-done {
+    margin-top: 12px;
+  }
+
+  .app-shell section.mood-unified .mood-energy-row {
+    display: grid;
+    grid-template-columns: repeat(5,1fr);
+    gap: 7px;
+    max-width: 430px;
+    margin: 0 auto;
+  }
+
+  .app-shell section.mood-unified .mood-energy-step {
+    display: grid;
+    gap: 6px;
+    justify-items: center;
+    padding: 9px 2px;
+    border-radius: 14px;
+    border: 1.5px solid #F3D9E8;
+  }
+
+  html body .app-shell section.mood-unified .mood-energy-step {
+    background: #fff;
+  }
+
+  .app-shell section.mood-unified .mood-energy-step {
+    color: #6B5570;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  html .app-shell section.mood-unified .mood-energy-bar {
+    width: 100%;
+  }
+
+  .app-shell section.mood-unified .mood-energy-bar {
+    max-width: 52px;
+  }
+
+  html .app-shell section.mood-unified .mood-energy-bar {
+    height: 9px;
+    border-radius: 99px;
+  }
+
+  html body .app-shell section.mood-unified .mood-energy-bar {
+    background: #F3D7E2;
+  }
+
+  html .app-shell section.mood-unified .mood-energy-step.filled .mood-energy-bar {
+    background: linear-gradient(90deg,#F9A8D4,#EC4899);
+  }
+
+  .app-shell section.mood-unified .mood-form-ramin .mood-energy-step.filled .mood-energy-bar {
+    background: linear-gradient(90deg,#7DD3FC,#0284C7);
+  }
+
+  html .app-shell section.mood-unified .mood-energy-step.selected {
+    border-color: #EC4899;
+    box-shadow: 0 0 0 3px rgba(236,72,153,.18);
+  }
+
+  .app-shell section.mood-unified .mood-energy-step.selected {
+    font-weight: 900;
+  }
+
+  html .app-shell section.mood-unified .mood-energy-step.selected {
+    color: #831843;
+  }
+
+  .app-shell section.mood-unified .mood-form-ramin .mood-energy-step.selected {
+    border-color: #0284C7;
+    box-shadow: 0 0 0 3px rgba(2,132,199,.18);
+    color: #075985;
+  }
+
+  .app-shell section.mood-unified .mood-energy-step small {
+    font-size: 11.5px;
+  }
+
+  .app-shell section.mood-unified :is(.mood-need-chips,.mood-help-chips) {
+    justify-content: center;
+  }
+
+  html .app-shell section.mood-unified .mood-wish-label {
+    display: block;
+  }
+
+  .app-shell section.mood-unified .mood-wish-label {
+    max-width: 430px;
+    margin: 2px auto 0;
+  }
+
+  .app-shell section.mood-unified .mood-unified-actions {
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 16px;
+  }
+
+  .app-shell section.mood-unified .mood-copy-row {
+    justify-content: center;
+    margin-top: 10px;
+  }
+
+  html body .app-shell section.mood-unified .mood-history-details {
+    margin: 12px 0;
+    border: 1px solid #F3D9E8;
+  }
+
+  html .app-shell section.mood-unified .mood-history-details {
+    border-radius: 20px;
+  }
+
+  html body .app-shell section.mood-unified .mood-history-details {
+    background: linear-gradient(150deg,#FFF5F8,#F5F3FF 55%,#EFF6FF);
+  }
+
+  html .app-shell section.mood-unified .mood-history-details {
+    padding: 6px 14px;
+  }
+
+  .app-shell section.mood-unified .mood-history-details > summary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: pointer;
+    padding: 11px 4px;
+    color: #831843;
+    list-style: none;
+  }
+
+  .app-shell section.mood-unified .mood-history-details > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .app-shell section.mood-unified .mood-unified-history {
+    margin-top: 4px;
+  }
+
+  :root[data-theme="dark"] body .app-shell section.mood-unified .mood-history-details {
+    background: linear-gradient(150deg,#3B2136,#2E2745 55%,#1E3448);
+  }
+
+  html[data-theme="dark"] .app-shell section.mood-unified .mood-history-details {
+    border-color: #5B4266;
+  }
+
+  html[data-theme="dark"] .app-shell section.mood-unified .mood-history-details > summary {
+    color: #FCE7F3;
+  }
+
+  .support-messages-card {
+    margin: 12px 0;
+    padding: 14px;
+    border-radius: 20px;
+    border: 1.5px solid #f9a8d4;
+    background: linear-gradient(150deg,#fff5f9,#ffe4f0 60%,#e0f2fe);
+    color: #831843;
+  }
+
+  .support-messages-card h4 {
+    margin: 0 0 10px;
+    font-size: 15.5px;
+    text-align: center;
+  }
+
+  .support-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    justify-content: center;
+  }
+
+  .support-presets button {
+    border: 1.5px solid #f3b8d4;
+    background: rgba(255,255,255,.9);
+    color: #9d174d;
+    border-radius: 999px;
+    padding: 8px 13px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    line-height: 1.7;
+  }
+
+  .support-write {
+    display: flex;
+    gap: 7px;
+    margin-top: 10px;
+    align-items: center;
+  }
+
+  .support-write input {
+    flex: 1;
+    min-width: 0;
+    border: 1.5px solid #fbcfe8;
+    border-radius: 14px;
+    padding: 10px 12px;
+    font: inherit;
+    background: #fff;
+    color: #4a1f3d;
+  }
+
+  .support-notice {
+    text-align: center;
+    color: #be185d;
+    font-weight: 800;
+    margin: 9px 0 0;
+  }
+
+  .support-message-list {
+    list-style: none;
+    margin: 11px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .support-message-list li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 2px;
+    border-top: 1px dashed rgba(219,39,119,.22);
+    line-height: 1.9;
+  }
+
+  .support-message-list li:first-child {
+    border-top: 0;
+  }
+
+  .support-message-text {
+    flex: 1;
+    min-width: 0;
+    font-weight: 700;
+  }
+
+  .support-message-list small {
+    color: #9d5a7a;
+    flex: none;
+  }
+
+  .support-menu {
+    flex: none;
+    display: inline-flex;
+  }
+
+  .support-menu-button {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1.5px solid #F3C6D8;
+    background: rgba(255,255,255,.9);
+    color: #BE185D;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    padding: 0;
+  }
+}

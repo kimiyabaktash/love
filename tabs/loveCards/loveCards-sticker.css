@@ -1,0 +1,349 @@
+@layer base {
+  .app-shell .love-sticker-studio {
+    color: #3B1230;
+  }
+
+  .app-shell .sticker-gift-chooser {
+    flex-wrap: wrap;
+    align-items: center;
+    margin: 14px 0 10px;
+  }
+
+  html.theme-shared .app-shell .sticker-gift-chooser > span {
+    font-size: 13px;
+    font-weight: 800;
+    color: #5B3550;
+  }
+
+  html.theme-shared .app-shell .sticker-gift-option {
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    color: #3B1230;
+    border: 1.5px solid #F3B8D4;
+    border-radius: 999px;
+    padding: 7px 13px;
+  }
+
+  html .app-shell .sticker-gift-option {
+    cursor: pointer;
+  }
+
+  html body .app-shell .sticker-gift-option {
+    min-height: 38px;
+  }
+
+  html.theme-shared .app-shell .sticker-gift-option.active {
+    background: linear-gradient(120deg,#FCE7F3,#E0F2FE);
+  }
+
+  html body .app-shell .sticker-gift-option.active {
+    border-color: #C2187A;
+  }
+
+  html .app-shell .sticker-gift-option.active {
+    box-shadow: 0 4px 14px rgba(194,24,122,.18);
+  }
+
+  html.theme-shared .app-shell .sticker-send-gift {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 800;
+    color: #fff;
+    background: linear-gradient(120deg,#C2187A,#9333EA);
+    border: 0;
+    border-radius: 16px;
+    padding: 13px;
+  }
+
+  html body .app-shell .sticker-send-gift {
+    cursor: pointer;
+  }
+
+  html.theme-shared .app-shell .sticker-send-gift {
+    min-height: 50px;
+    box-shadow: 0 10px 24px rgba(194,24,122,.28);
+  }
+
+  html.theme-shared .app-shell .sticker-empty {
+    color: #5B3550;
+    font-size: 14px;
+    line-height: 2;
+    text-align: center;
+    padding: 18px 10px;
+    background: rgba(255,255,255,.6);
+    border: 1.5px dashed #E9C6DA;
+    border-radius: 18px;
+  }
+
+  .app-shell .sticker-recent {
+    margin-top: 16px;
+  }
+
+  html.theme-shared .app-shell .sticker-recent h5 {
+    margin: 0 0 8px;
+    font-size: 14px;
+    color: #4A1030;
+  }
+
+  html.theme-shared .app-shell .sticker-recent-row {
+    display: flex;
+    gap: 9px;
+  }
+
+  html body .app-shell .sticker-recent-row {
+    align-items: center;
+  }
+
+  html.theme-shared .app-shell .sticker-recent-row {
+    background: rgba(255,255,255,.7);
+    border: 1px solid #F0D3E2;
+    border-radius: 14px;
+    padding: 9px 13px;
+    margin: 0 0 7px;
+    color: #3B1230;
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  html body .app-shell .sticker-recent-row.author-ramin {
+    border-color: #BAE6FD;
+  }
+
+  html.theme-shared .app-shell .sticker-recent-row small {
+    margin-inline-start: auto;
+    color: #5B3550;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  html.theme-shared .app-shell .sticker-recent-img {
+    width: 44px;
+    height: 44px;
+  }
+
+  .app-shell .sticker-recent-img {
+    object-fit: contain;
+  }
+
+  html.theme-shared .app-shell .sticker-recent-img {
+    flex: 0 0 auto;
+  }
+
+  .app-shell .love-cards-studio {
+    border-radius: 26px;
+  }
+
+  .app-shell .sticker-studio-heading {
+    display: flex;
+  }
+
+  html .app-shell .sticker-studio-heading {
+    gap: 10px;
+  }
+
+  .app-shell .sticker-studio-heading {
+    align-items: flex-start;
+  }
+
+  html.theme-shared .app-shell .sticker-studio-heading h4 {
+    margin: 4px 0 6px;
+    font-size: 19px;
+    color: #4A1030;
+  }
+
+  html.theme-shared .app-shell .sticker-studio-heading p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 2;
+    color: #5B3550;
+  }
+
+  html.theme-shared .app-shell .sticker-studio-heading > span {
+    font-size: 34px;
+    line-height: 1;
+  }
+
+  .app-shell .love-subtabs {
+    grid-template-columns: repeat(3,1fr);
+    margin: 16px 0 6px;
+  }
+
+  .app-shell .sticker-gift-chooser {
+    display: grid;
+    grid-template-columns: repeat(2,1fr);
+  }
+
+  html .app-shell .sticker-gift-chooser {
+    gap: 7px;
+  }
+
+  .app-shell .sticker-gift-chooser {
+    margin-top: 14px;
+  }
+
+  html body .app-shell .sticker-gift-option {
+    text-align: center;
+  }
+
+  html.theme-shared .app-shell .sticker-gift-option {
+    line-height: 1.6;
+    background: linear-gradient(140deg,#FFF0F7,#EFF9FF);
+  }
+
+  html[data-theme="dark"] .app-shell .sticker-studio-heading h4 {
+    color: #FCE7F3;
+  }
+
+  html[data-theme="dark"] .app-shell .sticker-studio-heading p {
+    color: #E9C6DA;
+  }
+
+  .app-shell .sticker-gift-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  html .app-shell .sticker-gift-head {
+    gap: 8px;
+  }
+
+  .app-shell .sticker-gift-head {
+    margin-top: 12px;
+  }
+
+  html.theme-shared .app-shell .sticker-gift-head > span {
+    font-size: 13px;
+    font-weight: 800;
+    color: #5B3550;
+  }
+
+  html.theme-shared .app-shell .gift-edit-toggle {
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #9D174D;
+    background: #FDF2F8;
+    border: 1.5px solid #F3B8D4;
+    border-radius: 999px;
+    padding: 6px 12px;
+  }
+
+  html .app-shell .gift-edit-toggle {
+    cursor: pointer;
+  }
+
+  html body .app-shell .gift-edit-toggle {
+    min-height: 36px;
+  }
+
+  html.theme-shared .app-shell .gift-edit-toggle.active {
+    background: linear-gradient(120deg,#FBCFE8,#BAE6FD);
+  }
+
+  html .app-shell .gift-edit-toggle.active {
+    border-color: #EC4899;
+  }
+
+  .app-shell .sticker-gift-chip {
+    display: flex;
+    align-items: stretch;
+    gap: 4px;
+  }
+
+  .app-shell .sticker-gift-chip .sticker-gift-option {
+    flex: 1;
+  }
+
+  html.theme-shared .app-shell .sticker-gift-chip.active .sticker-gift-option {
+    background: linear-gradient(120deg,#FCE7F3,#E0F2FE);
+  }
+
+  html body .app-shell .sticker-gift-chip.active .sticker-gift-option {
+    border-color: #C2187A;
+    box-shadow: 0 4px 14px rgba(194,24,122,.18);
+  }
+
+  html.theme-shared .app-shell .gift-chip-action {
+    font: inherit;
+    font-size: 14px;
+    background: #FFF7FB;
+    border: 1.5px solid #F3B8D4;
+    border-radius: 999px;
+    width: 38px;
+  }
+
+  html .app-shell .gift-chip-action {
+    cursor: pointer;
+  }
+
+  .app-shell .gift-edit-bar {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  html .app-shell .gift-edit-bar {
+    gap: 8px;
+  }
+
+  .app-shell .gift-edit-bar {
+    margin: 10px 0;
+  }
+
+  html.theme-shared .app-shell .gift-add {
+    font: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    border-radius: 999px;
+    padding: 8px 14px;
+  }
+
+  html .app-shell .gift-add {
+    cursor: pointer;
+  }
+
+  html body .app-shell .gift-add {
+    min-height: 40px;
+  }
+
+  html.theme-shared .app-shell .gift-restore {
+    font: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    border-radius: 999px;
+    padding: 8px 14px;
+  }
+
+  html .app-shell .gift-restore {
+    cursor: pointer;
+  }
+
+  html body .app-shell .gift-restore {
+    min-height: 40px;
+  }
+
+  html.theme-shared .app-shell .gift-add {
+    color: #fff;
+    background: linear-gradient(120deg,#EC4899,#F59E0B);
+    border: 0;
+  }
+
+  html.theme-shared .app-shell .gift-restore {
+    color: #9D174D;
+    background: #FFF7FB;
+    border: 1.5px solid #F3B8D4;
+  }
+
+  .app-shell .gift-form {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  html .app-shell .gift-form {
+    gap: 8px;
+  }
+}

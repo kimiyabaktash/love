@@ -1,0 +1,226 @@
+html .app-shell .work-zone-hint {
+  color: #87400A;
+}
+
+.app-shell .work-time-fields label {
+  color: #7A3E0C;
+}
+
+html .app-shell .work-time-fields input {
+  border: 1px solid #EBC08A;
+}
+
+.app-shell .work-time-fields input {
+  border-radius: 12px;
+}
+
+html .app-shell .work-time-fields input {
+  background: #fff;
+  color: #3B2410;
+}
+
+.app-shell .work-time-fields input {
+  font-size: 16px;
+  padding: 6px 10px;
+}
+
+.app-shell .work-dual-preview {
+  background: #fff;
+  border: 1px dashed #E8B877;
+}
+
+html .app-shell .dual-kimia {
+  color: #9D174D;
+}
+
+html .app-shell .dual-ramin {
+  color: #0369A1;
+}
+
+html body .app-shell .work-quick-chips button {
+  background: linear-gradient(135deg,#FFEED3,#FFE3BC);
+}
+
+html .app-shell .work-quick-chips button {
+  border: 1px solid #E8B877;
+}
+
+.app-shell .work-quick-chips button {
+  color: #7A3E0C;
+}
+
+.app-shell .work-event-form > label {
+  color: #7A3E0C;
+}
+
+.app-shell .work-event-form > label input {
+  border: 1px solid #EBC08A;
+  border-radius: 12px;
+  background: #fff;
+  color: #3B2410;
+  padding: 8px 12px;
+}
+
+.app-shell .work-save-button {
+  border: 0;
+  border-radius: 14px;
+}
+
+html .app-shell .work-save-button {
+  background: linear-gradient(120deg,#EA580C,#F59E0B);
+}
+
+html body .app-shell .work-save-button {
+  color: #fff;
+}
+
+.app-shell .work-save-button {
+  -webkit-text-fill-color: #fff;
+  box-shadow: 0 8px 20px rgba(234,88,12,.35);
+}
+
+html body .app-shell .work-save-button svg {
+  color: #fff;
+}
+
+.app-shell .work-save-button svg {
+  stroke: #fff;
+  opacity: 1;
+}
+
+html body .app-shell .work-save-button:disabled {
+  opacity: .55;
+}
+
+.app-shell .work-save-button:disabled {
+  box-shadow: none;
+}
+
+html .app-shell .work-events-list h4 {
+  color: #7A3E0C;
+}
+
+html body .app-shell .work-events-list .muted {
+  background: #FFF8EC;
+  border: 1px dashed #EBC08A;
+}
+
+.app-shell .work-events-list .muted {
+  padding: 16px;
+}
+
+html body .app-shell .work-events-list .muted {
+  color: #87400A;
+}
+
+.app-shell .work-event-item {
+  background: linear-gradient(135deg,#FFF8EC,#FFF1DC);
+  border: 1px solid #F0C48A;
+  border-radius: 16px;
+  padding: 12px;
+}
+
+html .app-shell .work-event-item strong {
+  color: #5C2E06;
+}
+
+.app-shell .calendar-selected-date {
+  background: linear-gradient(115deg,#FFEDD5,#fff 75%);
+}
+
+.app-shell section.calendar-card.calendar-palette-events .calendar-selected-date {
+  background: linear-gradient(115deg,#EDE9FE,#fff 75%);
+}
+
+.app-shell section.calendar-card.calendar-palette-period .calendar-selected-date {
+  background: linear-gradient(115deg,#FCE7F3,#fff 75%);
+}
+
+html .app-shell .work-zone-label {
+  color: #7A3E0C;
+}
+
+html body .app-shell .work-city-presets > button {
+  background: #fff;
+}
+
+html .app-shell .work-city-presets > button {
+  border: 1px solid #EBC08A;
+}
+
+.app-shell .work-city-presets > button {
+  color: #7A3E0C;
+}
+
+html .app-shell .work-city-presets > button.active {
+  background: linear-gradient(120deg,#EA580C,#F59E0B);
+}
+
+.app-shell .work-city-presets > button.active {
+  border-color: #EA580C;
+}
+
+html .app-shell .work-city-presets > button.active {
+  color: #fff;
+}
+
+html .app-shell .work-zone-search > input {
+  border: 1px solid #EBC08A;
+}
+
+.app-shell .work-zone-search > input {
+  border-radius: 12px;
+}
+
+html .app-shell .work-zone-search > input {
+  background: #fff;
+  color: #3B2410;
+}
+
+.app-shell .work-zone-search > input {
+  padding: 8px 12px;
+}
+
+html body .app-shell .work-zone-results > button {
+  background: #fff;
+  color: #5C2E06;
+}
+
+html .app-shell .dual-city {
+  color: #9A520D;
+}
+
+.app-shell .work-city-toggle {
+  display: flex;
+  border: 1px solid #EBC08A;
+  background: linear-gradient(120deg,#FFF7ED,#FFEDD5);
+  color: #7A3E0C;
+}
+
+.app-shell .work-city-panel .work-city-presets {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+html .app-shell .work-city-panel .work-city-presets > button {
+  background: #FFF9F0;
+}
+
+.app-shell .work-city-panel .work-city-presets > button {
+  border: 1px solid #EBC08A;
+}
+
+html .app-shell .work-city-panel .work-city-presets > button {
+  color: #7A3E0C;
+}
+
+.app-shell .work-city-panel .work-city-presets > button.active {
+  background: linear-gradient(120deg,#EA580C,#F59E0B);
+  border-color: #EA580C;
+  color: #fff;
+}
+
+.app-shell .work-city-panel .work-zone-search {
+  margin-top: 8px;
+}

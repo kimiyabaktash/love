@@ -1,0 +1,355 @@
+@layer base {
+  .app-shell .memory-library .album-page {
+    transform-origin: right center;
+    backface-visibility: hidden;
+  }
+
+  .app-shell .memory-library .album-page.flip-next {
+    animation: albumFlipNext .55s ease both;
+  }
+
+  .app-shell .memory-library .album-page.flip-prev {
+    animation: albumFlipPrev .55s ease both;
+    transform-origin: left center;
+  }
+
+  .app-shell .memory-library .album-book-nav {
+    margin: 16px 2px 4px;
+  }
+
+  html body .app-shell .memory-library .album-book-nav button {
+    border: 1px solid #E9B872;
+  }
+
+  .app-shell .memory-library .album-book-nav button {
+    font: inherit;
+    font-weight: 900;
+    cursor: pointer;
+  }
+
+  .app-shell .memory-library .album-book-nav button:disabled {
+    cursor: default;
+  }
+
+  .app-shell .memory-library .album-book-nav span {
+    font-weight: 800;
+    font-size: .9rem;
+    white-space: nowrap;
+  }
+
+  .app-shell section.memory-library.album2 {
+    --season-ink: #5B1F35;
+    --season-accent: #EC6AA5;
+    --season-soft: #FFF0F6;
+    --season-mid: #FFD9E8;
+    --season-deep: #E7548F;
+    --season-page: #FFF9FB;
+    --season-border: #F2A9C6;
+  }
+
+  .app-shell section.memory-library.album2.season-summer {
+    --season-ink: #17452B;
+    --season-accent: #35A86B;
+    --season-soft: #E7F7EA;
+    --season-mid: #BDEBCB;
+    --season-deep: #1E8A4C;
+    --season-page: #F7FFF8;
+    --season-border: #8BD3A7;
+  }
+
+  .app-shell section.memory-library.album2.season-autumn {
+    --season-ink: #5C2E08;
+    --season-accent: #F59E0B;
+    --season-soft: #FFF3D6;
+    --season-mid: #FFD9A0;
+    --season-deep: #EA6A12;
+    --season-page: #FFFBF2;
+    --season-border: #F2B25C;
+  }
+
+  .app-shell section.memory-library.album2.season-winter {
+    --season-ink: #173A5E;
+    --season-accent: #5BA8E6;
+    --season-soft: #EAF4FF;
+    --season-mid: #CFE8FF;
+    --season-deep: #2F7FC4;
+    --season-page: #FFFFFF;
+    --season-border: #A9D2F5;
+  }
+
+  .app-shell section.memory-library.album2.album-food-view {
+    --season-ink: #6B2436;
+    --season-accent: #F08A5D;
+    --season-soft: #FFF1E8;
+    --season-mid: #FFDCC8;
+    --season-deep: #E45D7A;
+    --season-page: #FFFBF7;
+    --season-border: #F3B28F;
+  }
+
+  .app-shell .memory-library .album-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 999px;
+    background: rgba(255,255,255,.92);
+    border: 2px solid var(--season-border);
+    box-shadow: 0 6px 18px rgba(90,50,70,.08);
+  }
+
+  .app-shell .memory-library .album-search input {
+    flex: 1;
+    min-width: 0;
+  }
+
+  html .app-shell .memory-library .album-search input {
+    font: inherit;
+  }
+
+  .app-shell .memory-library .album-search input {
+    outline: none;
+  }
+
+  .app-shell .memory-library .album-search input::placeholder {
+    color: var(--season-ink);
+    opacity: .62;
+  }
+
+  .app-shell .memory-library .album-search b {
+    white-space: nowrap;
+  }
+
+  html body .app-shell .memory-library .album-search b {
+    color: var(--season-deep);
+  }
+
+  .app-shell .memory-library .album-search b {
+    font-size: .82rem;
+  }
+
+  html body .app-shell .memory-library .album-search button {
+    width: 28px;
+    height: 28px;
+    border: 0;
+  }
+
+  .app-shell .memory-library .album-search button {
+    border-radius: 50%;
+  }
+
+  html body .app-shell .memory-library .album-search button {
+    background: var(--season-mid);
+    color: var(--season-ink);
+  }
+
+  .app-shell .memory-library .album-search button {
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  [data-theme="dark"] html .app-shell .memory-library .album-season-arch[class*=season-photo-] {
+    filter: saturate(.92) brightness(.94);
+  }
+
+  html .app-shell .memory-library .album-arch-copy small {
+    display: block;
+  }
+
+  .app-shell .memory-library .album-arch-copy small {
+    font-weight: 900;
+  }
+
+  .app-shell .memory-library .album-arch-copy p {
+    font-weight: 800;
+    opacity: .82;
+  }
+
+  .app-shell .memory-library .album-header-banner {
+    width: 100%;
+    border: 2px solid rgba(255,255,255,.9);
+  }
+
+  [data-theme="dark"] html .app-shell .memory-library .album-header-banner {
+    filter: saturate(.94) brightness(.95);
+    border-color: rgba(255,255,255,.22);
+  }
+
+  .app-shell .memory-library .memory-form-toggle {
+    align-items: center;
+  }
+
+  .app-shell .memory-library .album-cover-picker {
+    margin: 8px 0;
+  }
+
+  .app-shell .memory-library .album-cover-choice {
+    position: relative;
+    border: 2px solid transparent;
+    border-radius: 14px;
+    aspect-ratio: 3/3.4;
+    cursor: pointer;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .app-shell .memory-library .album-cover-choice span {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+  }
+
+  html .app-shell .memory-library .album-cover-choice span {
+    padding: 3px 2px;
+  }
+
+  .app-shell .memory-library .album-cover-choice span {
+    font-size: 10.5px;
+    font-weight: 800;
+  }
+
+  html .app-shell .memory-library .album-cover-choice span {
+    color: #fff;
+  }
+
+  html body .app-shell .memory-library .album-cover-choice span {
+    background: linear-gradient(transparent,rgba(60,20,45,.72));
+  }
+
+  .app-shell .memory-library .album-cover-choice span {
+    text-align: center;
+  }
+
+  .app-shell .memory-library .album-cover-choice.selected {
+    border-color: #EC4899;
+    outline: 2px solid rgba(236,72,153,.45);
+    outline-offset: 1px;
+  }
+
+  html body .app-shell .memory-library .album-cover-choice[class*=cover-book-] {
+    box-shadow: inset 7px 0 10px -4px rgba(90,50,20,.55),inset -2px 0 4px rgba(255,255,255,.5),0 4px 10px rgba(90,50,70,.18);
+  }
+
+  .app-shell .memory-library .album-cover-entry {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 10px;
+    padding: 10px 12px;
+    border: 1.5px solid #F9A8D4;
+    border-radius: 16px;
+    background: linear-gradient(135deg,#FFF0F6,#EFF6FF);
+    color: #831843;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+
+  html .app-shell .memory-library .album-cover-entry small {
+    font-size: 11px;
+  }
+
+  .app-shell .memory-library .album-cover-entry small {
+    font-weight: 700;
+  }
+
+  html .app-shell .memory-library .album-cover-entry small {
+    color: #9D4E73;
+  }
+
+  .app-shell .memory-library .album2-photo {
+    transition: padding .2s ease,background .2s ease;
+  }
+
+  .app-shell .memory-library .album-cover-gallery {
+    margin: 0 0 14px;
+    padding: 14px;
+    border: 1.5px solid #F9A8D4;
+    border-radius: 20px;
+    background: linear-gradient(150deg,#FFF7FB,#EFF6FF);
+    box-shadow: 0 10px 28px rgba(131,24,67,.12);
+    scroll-margin-bottom: 190px;
+  }
+
+  .app-shell .memory-library .album-cover-gallery-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+
+  .app-shell .memory-library .album-cover-gallery-head h4 {
+    margin: 0;
+    font-size: 16px;
+  }
+
+  html .app-shell .memory-library .album-cover-gallery-head h4 {
+    color: #831843;
+  }
+
+  html body .app-shell .memory-library .album-cover-gallery-head button {
+    border: 1px solid #F9A8D4;
+    background: #fff;
+    color: #831843;
+  }
+
+  html .app-shell .memory-library .album-cover-gallery-head button {
+    border-radius: 999px;
+    padding: 6px 12px;
+  }
+
+  .app-shell .memory-library .album-cover-gallery-head button {
+    font: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .app-shell .memory-library .album-cover-gallery p {
+    margin: 0 0 8px;
+    font-size: 12.5px;
+  }
+
+  html body .app-shell .memory-library .album-cover-gallery p {
+    color: #9D4E73;
+  }
+
+  .app-shell .memory-library .album-cover-gallery .album-cover-picker {
+    padding-bottom: 6px;
+  }
+
+  .app-shell .memory-library .album2-albums-panel {
+    margin: 0 0 10px;
+    padding: 10px;
+    border-radius: 16px;
+    background: rgba(255,255,255,.65);
+    border: 1px solid rgba(231,201,169,.8);
+  }
+
+  .app-shell .memory-library .album2-albums-panel .album-cover-entry {
+    width: 100%;
+  }
+
+  .app-shell .memory-library .album2-albums-panel .album-cover-gallery {
+    margin-top: 8px;
+  }
+
+  [data-theme="dark"] .app-shell .memory-library .album2-albums-panel {
+    background: rgba(40,28,48,.72);
+    border-color: rgba(255,182,213,.28);
+  }
+
+  .app-shell .memory-library .album-book-cover {
+    overflow: hidden;
+    text-align: center;
+  }
+
+  .app-shell .memory-library .album-book-end {
+    overflow: hidden;
+    text-align: center;
+  }
+}

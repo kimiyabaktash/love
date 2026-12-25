@@ -1,0 +1,342 @@
+@layer base {
+  html.theme-shared .app-shell svg {
+    opacity: 1;
+  }
+
+  html.theme-shared .app-shell button svg {
+    color: currentColor;
+  }
+
+  .app-shell button svg {
+    stroke: currentColor;
+  }
+
+  html.theme-shared .app-shell button svg {
+    flex-shrink: 0;
+  }
+
+  html.theme-shared .app-shell a svg {
+    color: currentColor;
+  }
+
+  .app-shell a svg {
+    stroke: currentColor;
+  }
+
+  html.theme-shared .app-shell a svg {
+    flex-shrink: 0;
+  }
+
+  .app-shell .calendar-card {
+    border-radius: 24px;
+  }
+
+  .app-shell .calendar-card > .calendar-head {
+    order: 0;
+  }
+
+  html.theme-shared .app-shell .calendar-head h3 {
+    line-height: 1.5;
+  }
+
+  .app-shell .calendar-head .muted {
+    line-height: 1.7;
+  }
+
+  .app-shell .calendar-card > .calendar-weekdays {
+    order: 1;
+  }
+
+  .app-shell .calendar-card > .calendar-grid {
+    order: 2;
+  }
+
+  .app-shell .calendar-card > .calendar-legend {
+    order: 3;
+  }
+
+  .app-shell .calendar-card > .calendar-selected-date {
+    order: 4;
+  }
+
+  .app-shell .calendar-card > .calendar-tab-panel {
+    order: 5;
+  }
+
+  html.theme-shared .app-shell .calendar-selected-date > strong {
+    line-height: 1.7;
+  }
+
+  .app-shell .calendar-date-references {
+    flex-wrap: wrap;
+  }
+
+  html body .app-shell .calendar-date-references span {
+    align-items: baseline;
+  }
+
+  .app-shell .brand-copy > small {
+    overflow-wrap: anywhere;
+  }
+
+  .app-shell .work-city-presets > button {
+    overflow-wrap: break-word;
+  }
+
+  .app-shell .work-zone-search > input::placeholder {
+    opacity: .75;
+  }
+
+  .app-shell .work-dual-preview b {
+    white-space: nowrap;
+  }
+
+  html body .app-shell .work-event-form label {
+    display: grid;
+    gap: 5px;
+  }
+
+  .app-shell .work-event-form label {
+    font-size: 13px;
+  }
+
+  .app-shell .time24-select {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 46px;
+    padding: 4px 8px;
+    border: 1px solid #EBC08A;
+    border-radius: 12px;
+    background: #fff;
+  }
+
+  html body .app-shell .time24-select select {
+    font: inherit;
+    font-weight: 800;
+    text-align: center;
+  }
+
+  .app-shell .time24-select select {
+    appearance: none;
+    -webkit-appearance: none;
+    min-width: 44px;
+    cursor: pointer;
+  }
+
+  html body .app-shell .time24-select b {
+    font-size: 17px;
+    color: #B45309;
+  }
+
+  [data-theme="dark"] .app-shell .time24-select {
+    background: #2A1F38;
+    border-color: #6B4A2A;
+  }
+}
+
+html.theme-shared .app-shell :is(.calendar-month-nav,.calendar-mode-switch) button:not(.active) {
+  color: #3D2A4D;
+  -webkit-text-fill-color: #3D2A4D;
+  opacity: 1;
+}
+
+html.theme-shared .app-shell :is(.calendar-month-nav,.calendar-mode-switch) button:not(.active) svg {
+  color: #3D2A4D;
+  -webkit-text-fill-color: #3D2A4D;
+}
+
+.app-shell :is(.calendar-month-nav,.calendar-mode-switch) button:not(.active) svg {
+  opacity: 1;
+}
+
+html.theme-shared .app-shell :is(.calendar-tabs-top,.letters-tabs,.letters-author-tabs,.fun-main-tabs,.taste-tabs,.mood-main-tabs) button:not(.active) {
+  color: #4A3654;
+  opacity: 1;
+}
+
+html.theme-shared .app-shell :is(.calendar-tabs-top,.letters-tabs,.letters-author-tabs,.fun-main-tabs,.taste-tabs,.mood-main-tabs) button:not(.active) svg {
+  color: #4A3654;
+}
+
+.app-shell :is(.calendar-tabs-top,.letters-tabs,.letters-author-tabs,.fun-main-tabs,.taste-tabs,.mood-main-tabs) button:not(.active) svg {
+  opacity: 1;
+}
+
+html.theme-shared .app-shell .top-actions button {
+  color: #4A3654;
+}
+
+.app-shell .top-actions button {
+  opacity: 1;
+}
+
+html.theme-shared .app-shell .top-actions button svg {
+  color: #4A3654;
+}
+
+.app-shell .top-actions button svg {
+  opacity: 1;
+}
+
+html.theme-shared .app-shell :is(.soft-button,.text-button,.icon-delete,.dream-icon-action,.home-activity-actions button) svg {
+  color: currentColor;
+}
+
+.app-shell :is(.soft-button,.text-button,.icon-delete,.dream-icon-action,.home-activity-actions button) svg {
+  opacity: 1;
+}
+
+html.theme-shared .app-shell :is(.icon-bubble,.music-icon,.cycle-icon) svg {
+  color: var(--section-accent);
+}
+
+.app-shell :is(.icon-bubble,.music-icon,.cycle-icon) svg {
+  opacity: 1;
+}
+
+html.theme-shared .app-shell :is(.empty-state,.home-activity-empty,.music-empty,.letter-empty) svg {
+  color: var(--section-accent);
+}
+
+.app-shell :is(.empty-state,.home-activity-empty,.music-empty,.letter-empty) svg {
+  opacity: 1;
+}
+
+html.theme-shared .app-shell :is(.primary-button,.postcard-status) svg {
+  color: currentColor;
+}
+
+.app-shell :is(.primary-button,.postcard-status) svg {
+  opacity: 1;
+}
+
+html.theme-shared .app-shell .calendar-day.selected svg {
+  color: #fff;
+}
+
+.app-shell .calendar-day.selected svg {
+  opacity: 1;
+}
+
+html.theme-shared .app-shell button:disabled {
+  opacity: .62;
+}
+
+.app-shell button:disabled svg {
+  opacity: 1;
+}
+
+.app-shell .calendar-card {
+  padding: 14px;
+}
+
+html body .app-shell .calendar-card > .calendar-head {
+  padding: 12px 14px;
+}
+
+.app-shell .calendar-card > .calendar-head {
+  gap: 8px;
+  border-radius: 20px;
+}
+
+html.theme-shared .app-shell .calendar-card > .calendar-head {
+  background: linear-gradient(120deg,var(--cal-soft),#fff 58%,#FFF5F8);
+  border: 1px solid color-mix(in srgb,var(--cal) 22%,white);
+}
+
+.app-shell .calendar-title-row {
+  gap: 8px;
+  align-items: center;
+}
+
+.app-shell .calendar-head h3 {
+  font-size: 19px;
+  margin: 0;
+}
+
+.app-shell .calendar-head .muted {
+  font-size: 12px;
+  margin: 1px 0 0;
+}
+
+.app-shell .calendar-mode-switch {
+  margin-top: 6px;
+  padding: 3px;
+}
+
+.app-shell .calendar-mode-switch > button {
+  min-height: 30px;
+  padding: 4px 12px;
+  font-size: 12.5px;
+}
+
+html.theme-shared .app-shell .calendar-mode-switch > button.active {
+  background: linear-gradient(120deg,var(--cal-soft),#fff);
+  color: var(--cal-ink);
+  -webkit-text-fill-color: var(--cal-ink);
+  border: 1px solid color-mix(in srgb,var(--cal) 40%,white);
+}
+
+.app-shell .calendar-tabs-top {
+  margin-top: 8px;
+  gap: 5px;
+  padding: 4px;
+}
+
+.app-shell .calendar-tabs-top > button {
+  min-height: 44px;
+  padding: 6px 4px;
+  font-size: 12.5px;
+  border-radius: 12px;
+}
+
+.app-shell .calendar-tabs-top > button > span {
+  font-size: 12.5px;
+}
+
+html.theme-shared .app-shell .calendar-tabs-top > button:is(.active,[aria-selected="true"]) {
+  background: linear-gradient(120deg,var(--cal-soft),#fff 70%);
+  color: var(--cal-ink);
+  -webkit-text-fill-color: var(--cal-ink);
+  border: 1.5px solid var(--cal);
+  box-shadow: 0 4px 12px color-mix(in srgb,var(--cal) 18%,transparent);
+}
+
+html.theme-shared .app-shell .calendar-tabs-top > button:is(.active,[aria-selected="true"]) :is(span,svg) {
+  color: var(--cal-ink);
+  -webkit-text-fill-color: var(--cal-ink);
+}
+
+.app-shell .calendar-tabs-top > button:is(.active,[aria-selected="true"]) :is(span,svg) {
+  opacity: 1;
+}
+
+.app-shell .calendar-card > .calendar-weekdays {
+  margin-top: 10px;
+}
+
+.app-shell .calendar-card > .calendar-grid {
+  gap: 4px;
+  margin-top: 5px;
+}
+
+.app-shell .calendar-card > .calendar-legend {
+  margin-top: 7px;
+}
+
+.app-shell .calendar-card > .calendar-selected-date {
+  margin-top: 10px;
+  padding: 10px 13px;
+  border-radius: 16px;
+}
+
+html.theme-shared .app-shell .calendar-card > .calendar-selected-date {
+  background: linear-gradient(115deg,var(--cal-soft),#fff 70%);
+}
+
+.app-shell .calendar-selected-date > strong {
+  font-size: 16px;
+  margin-bottom: 3px;
+}

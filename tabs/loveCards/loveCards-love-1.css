@@ -1,0 +1,352 @@
+@layer base {
+  .app-shell .gift-form {
+    background: #FFF7FB;
+    border: 1.5px solid #F3B8D4;
+    border-radius: 18px;
+    padding: 12px;
+    margin: 10px 0;
+  }
+
+  html.theme-shared .app-shell .gift-form label {
+    display: flex;
+  }
+
+  .app-shell .gift-form label {
+    flex-direction: column;
+  }
+
+  html.theme-shared .app-shell .gift-form label {
+    gap: 4px;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #5B3550;
+  }
+
+  html.theme-shared .app-shell .gift-form input {
+    font: inherit;
+    font-size: 14px;
+    color: #3B1230;
+    background: #fff;
+    border: 1.5px solid #F3B8D4;
+    border-radius: 12px;
+    padding: 9px 11px;
+  }
+
+  html.theme-shared .app-shell .gift-form textarea {
+    font: inherit;
+    font-size: 14px;
+    border: 1.5px solid #F3B8D4;
+    border-radius: 12px;
+    padding: 9px 11px;
+  }
+
+  .app-shell .gift-form-caption {
+    grid-column: 1/-1;
+  }
+
+  .app-shell .gift-form-actions {
+    grid-column: 1/-1;
+    display: flex;
+  }
+
+  html .app-shell .gift-form-actions {
+    gap: 8px;
+  }
+
+  html.theme-shared .app-shell .gift-save {
+    font: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    border-radius: 999px;
+    padding: 9px 20px;
+  }
+
+  html body .app-shell .gift-save {
+    cursor: pointer;
+    min-height: 42px;
+  }
+
+  html.theme-shared .app-shell .gift-cancel {
+    font: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    border-radius: 999px;
+    padding: 9px 20px;
+  }
+
+  html body .app-shell .gift-cancel {
+    cursor: pointer;
+    min-height: 42px;
+  }
+
+  html.theme-shared .app-shell .gift-save {
+    color: #fff;
+    background: linear-gradient(120deg,#EC4899,#F472B6);
+    border: 0;
+  }
+
+  html.theme-shared .app-shell .gift-save:disabled {
+    opacity: .45;
+  }
+
+  html body .app-shell .gift-save:disabled {
+    cursor: default;
+  }
+
+  html.theme-shared .app-shell .gift-cancel {
+    color: #9D174D;
+    background: #fff;
+    border: 1.5px solid #F3B8D4;
+  }
+
+  .app-shell .gift-empty {
+    text-align: center;
+    padding: 18px 10px;
+  }
+
+  html body .app-shell .gift-empty {
+    color: #5B3550;
+  }
+
+  .app-shell .gift-empty {
+    font-weight: 700;
+  }
+
+  .app-shell .love-card-set-chips {
+    margin-top: 12px;
+  }
+
+  .app-shell .love-cards-panel .sheet-empty p {
+    margin: 0 0 10px;
+  }
+
+  .app-shell .love-card-hidden-toggle {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 14px 0 4px;
+    padding: 12px 14px;
+    background: #F5F0FF;
+    border: 1.5px solid #DDD6FE;
+    border-radius: 18px;
+    cursor: pointer;
+  }
+
+  .app-shell .love-card-hidden-toggle > span:first-child {
+    flex: 1;
+  }
+
+  html body .app-shell .love-card-hidden-toggle > span:first-child {
+    display: flex;
+  }
+
+  .app-shell .love-card-hidden-toggle > span:first-child {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  html.theme-shared .app-shell .love-card-hidden-toggle b {
+    font-size: 14px;
+    color: #5B21B6;
+  }
+
+  html.theme-shared .app-shell .love-card-hidden-toggle small {
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.8;
+    color: #7C6A8A;
+  }
+
+  html.theme-shared .app-shell .love-card-hidden-toggle input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+
+  .app-shell .love-card-switch {
+    flex: 0 0 auto;
+    width: 52px;
+    height: 30px;
+    border-radius: 999px;
+    background: #DDD6FE;
+    position: relative;
+    transition: background .2s;
+  }
+
+  .app-shell .love-card-switch::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    inset-inline-start: 3px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(91,33,182,.3);
+    transition: transform .2s;
+  }
+
+  html .app-shell .love-card-hidden-toggle input:checked + .love-card-switch {
+    background: #8B5CF6;
+  }
+
+  .app-shell .love-card-hidden-toggle input:checked + .love-card-switch::after {
+    transform: translateX(-22px);
+  }
+
+  [dir=ltr] .app-shell .love-card-hidden-toggle input:checked + .love-card-switch::after {
+    transform: translateX(22px);
+  }
+
+  .app-shell .love-card-hidden-toggle input:focus-visible + .love-card-switch {
+    outline: 2px solid #8B5CF6;
+    outline-offset: 2px;
+  }
+
+  html.theme-shared .app-shell .love-card-send {
+    display: block;
+  }
+
+  .app-shell .love-card-send {
+    width: 100%;
+    margin-top: 14px;
+  }
+
+  html body .app-shell .love-card-send {
+    min-height: 52px;
+  }
+
+  html.theme-shared .app-shell .love-card-send {
+    font-size: 15.5px;
+  }
+
+  .app-shell .love-card-send:disabled {
+    opacity: .45;
+  }
+
+  html .app-shell .love-card-send:disabled {
+    cursor: default;
+  }
+
+  .app-shell .love-card-item {
+    position: relative;
+    margin-bottom: 14px;
+  }
+
+  .app-shell .love-card-item .lantern-card {
+    margin-bottom: 0;
+  }
+
+  .app-shell .love-card-item-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  html .app-shell .love-card-item-meta {
+    gap: 8px;
+  }
+
+  .app-shell .love-card-item-meta {
+    padding: 6px 6px 0;
+  }
+
+  html.theme-shared .app-shell .love-card-item-meta small {
+    color: #5B3550;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  [data-theme="dark"] .app-shell .love-card-hidden-toggle {
+    background: rgba(139,92,246,.16);
+    border-color: rgba(167,139,250,.45);
+  }
+
+  html[data-theme="dark"] .app-shell .love-card-hidden-toggle b {
+    color: #C4B5FD;
+  }
+
+  html[data-theme="dark"] .app-shell .love-card-hidden-toggle small {
+    color: #D8C7E8;
+  }
+
+  .app-shell .love-subtabs {
+    display: flex;
+  }
+
+  html .app-shell .love-subtabs {
+    gap: 5px;
+  }
+
+  .app-shell .love-subtabs {
+    margin-top: 14px;
+    padding: 5px;
+    border-radius: 20px;
+    background: rgba(255,255,255,.72);
+    border: 1.5px solid #F3B8D4;
+  }
+
+  html.theme-shared .app-shell .love-subtabs > button {
+    flex: 1;
+    font: inherit;
+    font-size: 14.5px;
+    font-weight: 900;
+    line-height: 1.7;
+  }
+
+  html .app-shell .love-subtabs > button {
+    min-height: 50px;
+  }
+
+  html.theme-shared .app-shell .love-subtabs > button {
+    padding: 10px 8px;
+    border: 0;
+    border-radius: 16px;
+  }
+
+  .app-shell .love-subtabs > button {
+    cursor: pointer;
+  }
+
+  html.theme-shared .app-shell .love-subtabs > button {
+    color: #9D174D;
+    background: transparent;
+  }
+
+  html.theme-shared .app-shell .love-subtabs > button.active {
+    color: #571233;
+  }
+
+  html .app-shell .love-subtabs > button.active {
+    background: linear-gradient(120deg,#F9A8D4,#FDBA74);
+  }
+
+  .app-shell .love-subtabs > button.active {
+    box-shadow: 0 6px 16px rgba(219,39,119,.2);
+  }
+
+  [data-theme="dark"] .app-shell .love-subtabs {
+    background: rgba(255,255,255,.06);
+    border-color: rgba(249,168,212,.35);
+  }
+
+  html[data-theme="dark"] .app-shell .love-subtabs > button {
+    color: #F9A8D4;
+  }
+
+  html[data-theme="dark"] .app-shell .love-subtabs > button.active {
+    color: #3B1230;
+  }
+
+  .app-shell .love-create-section {
+    margin-top: 14px;
+  }
+
+  .app-shell .love-create-panel {
+    padding: 14px;
+    background: rgba(255,255,255,.65);
+    border: 1.5px solid #F3B8D4;
+    border-radius: 20px;
+  }
+}

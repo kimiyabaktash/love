@@ -1,0 +1,365 @@
+@layer base {
+  .dt-icon-button {
+    flex: 0 0 auto;
+    width: 38px;
+    height: 38px;
+    border: 0;
+    background: transparent;
+    font-size: 15px;
+    cursor: pointer;
+    border-radius: 11px;
+  }
+
+  .dt-edit {
+    flex: 1;
+    display: flex;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .dt-edit input {
+    flex: 1;
+    min-width: 0;
+    min-height: 40px;
+    border: 1px solid rgba(0,0,0,.16);
+    border-radius: 11px;
+    padding: 0 10px;
+    font: inherit;
+  }
+
+  .dt-edit button {
+    border: 0;
+    border-radius: 11px;
+    padding: 0 14px;
+    font: inherit;
+    font-weight: 800;
+    background: #ccfbf1;
+    color: #115e59;
+    cursor: pointer;
+  }
+
+  .dt-empty {
+    margin: 12px 2px 2px;
+    color: #6b7280;
+    font-size: 13px;
+    line-height: 1.9;
+  }
+
+  .dt-calendar {
+    margin: 12px 0 4px;
+  }
+
+  .dt-home-summary {
+    display: block;
+    width: 100%;
+    text-align: start;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    padding: 12px 14px;
+  }
+
+  .dt-home-summary .dt-head strong {
+    font-size: 15px;
+  }
+
+  .dt-summary-line {
+    display: block;
+    margin-top: 7px;
+    font-size: 13px;
+    line-height: 1.9;
+    color: #4b5563;
+  }
+
+  .dt-summary-partner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .dt-summary-open {
+    font-weight: 900;
+    color: #0f766e;
+    white-space: nowrap;
+  }
+
+  .dt-section-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 48px;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+    padding: 2px;
+    text-align: start;
+  }
+
+  .dt-section-toggle strong {
+    flex: 1;
+    font-size: 16px;
+  }
+
+  .dt-section-chevron {
+    font-size: 18px;
+    color: #0f766e;
+    font-weight: 900;
+  }
+
+  .dt-calendar {
+    background: linear-gradient(180deg,#fffdf6,#fffaf2);
+    padding: 12px 14px;
+  }
+
+  .dt-calendar .dt-owners {
+    gap: 6px;
+    margin: 10px 0 8px;
+  }
+
+  .dt-calendar .dt-owner {
+    flex: 0 1 auto;
+    min-height: 36px;
+    padding: 4px 13px;
+    border-radius: 999px;
+    font-size: 13px;
+  }
+
+  .dt-calendar .dt-add input {
+    min-height: 42px;
+    border-radius: 12px;
+  }
+
+  .dt-calendar .dt-star {
+    min-width: 42px;
+    min-height: 42px;
+    border-radius: 12px;
+  }
+
+  .dt-calendar .dt-add-button {
+    min-height: 42px;
+    border-radius: 12px;
+    padding: 0 15px;
+  }
+
+  .dt-calendar .dt-list {
+    gap: 0;
+    margin-top: 6px;
+  }
+
+  .dt-calendar .dt-task {
+    background: transparent;
+    border: 0;
+    border-bottom: 1.5px dashed rgba(20,120,110,.28);
+    border-radius: 0;
+    padding: 8px 2px;
+  }
+
+  .dt-calendar .dt-task.is-done {
+    background: transparent;
+    border-color: rgba(20,120,110,.18);
+  }
+
+  .dt-calendar .dt-task.is-done .dt-task-text {
+    color: #3f5f58;
+  }
+
+  .dt-calendar .dt-check {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 2px solid #14b8a6;
+    background: #fff;
+    font-size: 16px;
+  }
+
+  .dt-calendar .dt-task.is-done .dt-check {
+    background: #14b8a6;
+    border-color: #14b8a6;
+    color: #fff;
+  }
+
+  .dt-calendar .dt-menu {
+    margin-inline-start: auto;
+    flex: 0 0 auto;
+  }
+
+  .dt-calendar .dt-icon-button {
+    width: 34px;
+    height: 34px;
+    color: #0f766e;
+  }
+
+  .dt-calendar .dt-empty {
+    margin: 10px 2px 2px;
+    font-size: 13px;
+  }
+
+  .dt-done-toggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 40px;
+    margin-top: 6px;
+    padding: 4px 2px;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 900;
+    color: #0f766e;
+    cursor: pointer;
+    text-align: start;
+  }
+
+  .dt-calendar .dt-done-list {
+    margin-top: 0;
+  }
+
+  .period-status-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+    margin: 12px 0 9px;
+  }
+
+  .period-status-card {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    border-radius: 18px;
+    padding: 12px;
+    border: 1.5px solid #f9a8d4;
+    background: linear-gradient(140deg,#fff,#ffe4f1);
+    box-shadow: 0 5px 16px rgba(219,39,119,.07);
+  }
+
+  .period-status-card.is-ovulation {
+    border-color: #86efac;
+    background: linear-gradient(140deg,#fff,#dcfce7);
+  }
+
+  .period-status-card > span {
+    font-size: 21px;
+    flex: 0 0 auto;
+  }
+
+  .period-status-card > div {
+    min-width: 0;
+  }
+
+  .period-status-card small {
+    display: block;
+    line-height: 1.75;
+  }
+
+  .period-status-card strong {
+    display: block;
+    line-height: 1.75;
+  }
+
+  .period-status-card small {
+    color: #9d4a6d;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .period-status-card.is-ovulation small {
+    color: #15803d;
+  }
+
+  .period-status-card strong {
+    color: #831843;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+
+  .period-status-card.is-ovulation strong {
+    color: #14532d;
+  }
+
+  .period-quick-start {
+    width: 100%;
+    min-height: 46px;
+    justify-content: center;
+    font-weight: 800;
+  }
+
+  .period-undo-bar {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-wrap: wrap;
+    border: 1.5px dashed #f472b6;
+    border-radius: 15px;
+    background: #fff1f6;
+    color: #9d174d;
+    padding: 9px 12px;
+    margin: 0 0 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.8;
+  }
+
+  .period-undo-bar span {
+    flex: 1;
+    min-width: 150px;
+  }
+
+  .period-undo-bar button {
+    flex: 0 0 auto;
+    border: 0;
+    border-radius: 99px;
+    padding: 8px 15px;
+    background: linear-gradient(135deg,#ec4899,#f472b6);
+    color: #fff;
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .period-phase-under-calendar {
+    margin: 10px 2px 4px;
+  }
+
+  .period-phase-segment.ovulation {
+    background: linear-gradient(90deg,#bbf7d0,#86efac);
+  }
+
+  .period-selected-status.is-ovulation {
+    background: linear-gradient(120deg,rgba(255,255,255,.86),rgba(220,252,231,.8));
+    border-color: #86efac;
+  }
+
+  .period-gentle-message p {
+    flex: 1;
+    min-width: 170px;
+    margin: 0;
+    line-height: 1.9;
+  }
+
+  .cycle-tracker .cycle-date-fields {
+    gap: 10px;
+  }
+
+  .cycle-tracker .dual-date-field {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .cycle-tracker .dual-date-trigger {
+    width: 100%;
+    min-height: 56px;
+    box-sizing: border-box;
+  }
+
+  .cycle-tracker .dual-date-trigger-text strong {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

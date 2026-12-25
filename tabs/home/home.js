@@ -1,11 +1,10 @@
 Kimia.define("tabs/home/screen", (exports, get, session) => {
 "use strict";
 const { HAFEZ_FALS } = get("poems")
-const { HAFEZ_ORNAMENTS } = get("ornaments")
 const { default: StickerSheetCell } = get("components/StickerSheetCell")
 const { default: LanternCard } = get("components/LanternCard")
 const { unreadIncoming, homeLanternCard, markCardSeen } = get("lib/love-cards")
-const { LANTERN_CLOSED } = get("components/lantern-assets")
+const { assetUrl } = get("lib/art")
 const { pickMoodSheet, withBuiltinSheets } = get("lib/sticker-sheets")
 const { Heart, Images, Check, BookHeart, ChevronLeft, Bell } = get("icons")
 const { default: SectionArt } = get("components/SectionArt")
@@ -51,28 +50,28 @@ function Screen(props) {
       className: "welcome-card home-welcome-banner home-hafiz-banner home-fortune-card",
       children: [Dom.element("img", {
         className: "hafez-ornament hafez-ornament-top-start",
-        src: HAFEZ_ORNAMENTS.topStart,
+        src: assetUrl('hafez-ornament-top-start'),
         alt: "",
         "aria-hidden": "true",
         draggable: false,
         decoding: "async"
       }), Dom.element("img", {
         className: "hafez-ornament hafez-ornament-top-end",
-        src: HAFEZ_ORNAMENTS.topEnd,
+        src: assetUrl('hafez-ornament-top-end'),
         alt: "",
         "aria-hidden": "true",
         draggable: false,
         decoding: "async"
       }), Dom.element("img", {
         className: "hafez-ornament hafez-ornament-bottom-start",
-        src: HAFEZ_ORNAMENTS.bottomStart,
+        src: assetUrl('hafez-ornament-bottom-start'),
         alt: "",
         "aria-hidden": "true",
         draggable: false,
         decoding: "async"
       }), Dom.element("img", {
         className: "hafez-ornament hafez-ornament-bottom-end",
-        src: HAFEZ_ORNAMENTS.bottomEnd,
+        src: assetUrl('hafez-ornament-bottom-end'),
         alt: "",
         "aria-hidden": "true",
         draggable: false,
@@ -257,7 +256,7 @@ function Screen(props) {
             onClick: goToGifts,
             children: [
               Dom.element("img", {
-                className: "lantern-card-art", src: LANTERN_CLOSED, alt: "",
+                className: "lantern-card-art", src: assetUrl('lantern-closed'), alt: "",
                 "aria-hidden": "true", loading: "lazy", decoding: "async", draggable: false
               }),
               Dom.element("div", {

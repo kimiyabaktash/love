@@ -1,0 +1,362 @@
+@layer base {
+  .memory-author-tag {
+    display: inline-flex;
+    margin: 5px 0 0;
+    padding: 3px 8px;
+    border-radius: 99px;
+    font-size: 10px;
+    font-weight: 800;
+  }
+
+  @media (max-width: 560px) {
+    .profile-welcome-modal {
+      padding: 25px 18px 20px;
+    }
+    .profile-choice-grid {
+      gap: 9px;
+    }
+    .profile-settings-row {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+    .profile-indicator {
+      padding: 6px 8px;
+      font-size: 11px;
+    }
+  }
+
+  .dream-group h4 {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0 0 11px;
+    font-size: 14px;
+  }
+
+  .dream-group h4 span {
+    display: inline-grid;
+    place-items: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 99px;
+    background: #f0e9f8;
+    color: #9276b1;
+    font-size: 11px;
+  }
+
+  .dream-entry {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    flex-wrap: wrap;
+    margin: 8px 0;
+    min-width: 0;
+  }
+
+  .dream-entry > input[type=checkbox] {
+    accent-color: #9b7bc1;
+    width: 17px;
+    height: 17px;
+    flex: 0 0 auto;
+  }
+
+  .dream-text {
+    flex: 1;
+    min-width: 90px;
+    color: #5e506e;
+    font-size: 14px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+  }
+
+  .dream-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-inline-start: auto;
+  }
+
+  .dream-icon-action {
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    border: 1px solid #eee6f4;
+    border-radius: 10px;
+    background: #faf7fd;
+    color: #9079aa;
+    cursor: pointer;
+  }
+
+  .dream-icon-action:disabled {
+    opacity: .4;
+    cursor: default;
+  }
+
+  .dream-delete-icon {
+    color: #c27b91;
+    background: #fff7fa;
+  }
+
+  .dream-achieved {
+    padding: 4px 9px;
+    border-radius: 99px;
+    background: #f2eafa;
+    color: #8b6aac;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .dream-completed time {
+    color: #9889a7;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .dream-edit-inline {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex: 1;
+    min-width: 180px;
+  }
+
+  .dream-edit-inline input {
+    flex: 1;
+    min-width: 0;
+    border: 1px solid #e7dced;
+    border-radius: 9px;
+    padding: 8px;
+    background: #fff;
+    font: inherit;
+    color: #5e506e;
+  }
+
+  .dream-edit-inline button {
+    width: 31px;
+    height: 31px;
+    border: 0;
+    border-radius: 9px;
+    background: #f1eafa;
+    color: #8b6aac;
+    display: grid;
+    place-items: center;
+  }
+
+  .dream-empty {
+    padding: 15px;
+    border: 1px dashed #e7dced;
+    border-radius: 13px;
+    text-align: center;
+    font-size: 12px;
+  }
+
+  @media (max-width: 560px) {
+    .dream-entry {
+      gap: 8px;
+    }
+    .dream-text {
+      font-size: 13px;
+    }
+    .dream-actions {
+      gap: 3px;
+    }
+    .dream-icon-action {
+      width: 29px;
+      height: 29px;
+    }
+    .dream-completed time {
+      margin-inline-start: 25px;
+    }
+  }
+
+  .dream-menu-wrap {
+    position: relative;
+  }
+
+  .dream-menu-trigger {
+    background: #f4effa;
+    border-color: #e8def1;
+    color: #80639e;
+  }
+
+  .dream-action-menu {
+    position: absolute;
+    z-index: 30;
+    inset-inline-end: 0;
+    top: calc(100% + 6px);
+    min-width: 190px;
+    padding: 6px;
+    background: #fff;
+    border: 1px solid #e9dff0;
+    border-radius: 13px;
+    box-shadow: 0 10px 28px rgba(91,67,117,.14);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .dream-action-menu button {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    padding: 9px 10px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: #655472;
+    text-align: start;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .dream-action-menu button:hover {
+    background: #f7f1fb;
+  }
+
+  .dream-action-menu button:disabled {
+    opacity: .45;
+    cursor: default;
+  }
+
+  .dream-action-menu .delete-action {
+    color: #bd718b;
+  }
+
+  .dream-completed {
+    box-shadow: inset 3px 0 0 #a88ac8;
+  }
+
+  .dream-completed .dream-text {
+    color: #806494;
+    font-weight: 600;
+  }
+
+  .dream-completed .dream-achieved {
+    background: #e7d9f2;
+    color: #76558f;
+  }
+
+  .dream-completed .dream-icon-action {
+    background: #f8f2fc;
+    border-color: #e5d9ef;
+  }
+
+  .wheel-tab-panel .lucky-wheel {
+    width: min(76vw,270px);
+    max-width: 100%;
+    aspect-ratio: 1;
+  }
+
+  .wheel-tab-panel .lucky-wheel svg {
+    overflow: visible;
+  }
+
+  .wheel-tab-panel .wheel-pointer {
+    top: -1px;
+    filter: drop-shadow(0 2px 2px #4a285b30);
+  }
+
+  .wheel-tab-panel .wheel-stage {
+    padding-top: 18px;
+  }
+
+  @media (max-width: 560px) {
+    .wheel-tab-panel .lucky-wheel {
+      width: min(78vw,250px);
+    }
+  }
+
+  .welcome-card {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .home-mood-card > .soft-button {
+    align-self: flex-start;
+  }
+
+  .home-welcome-banner {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .home-welcome-banner > p {
+    margin: 0;
+    padding-top: 10px;
+    border-top: 1px solid rgba(177,151,199,.24);
+    font-size: 12px;
+    line-height: 1.9;
+  }
+
+  .home-mood-card {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .home-mood-card > .soft-button {
+    margin-top: 2px;
+  }
+
+  @media (max-width: 560px) {
+    .home-welcome-banner {
+      gap: 9px;
+    }
+    .home-welcome-banner > p {
+      font-size: 11px;
+    }
+  }
+
+  .home-hafiz-banner > p {
+    font-size: 12px;
+  }
+
+  .home-fortune-card {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    overflow: hidden;
+  }
+
+  .home-fortune-watermark {
+    position: absolute;
+    z-index: -1;
+    top: 8px;
+    right: 18px;
+    color: rgba(255,255,255,.095);
+    pointer-events: none;
+    transform: rotate(12deg);
+  }
+
+  .home-fortune-topline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    direction: rtl;
+    min-height: 28px;
+  }
+
+  .home-fortune-heading {
+    margin: 0;
+    color: #fff;
+    font-size: 19px;
+    font-weight: 850;
+    text-align: start;
+  }
+
+  .home-fortune-content {
+    animation: homeFortuneFade .38s ease both;
+    min-width: 0;
+  }
+}

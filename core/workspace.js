@@ -6,7 +6,6 @@ import { SectionArt } from './ui/section.js'
 
 export function setupFeatures() {
   Kimia.define('sky', out => Object.assign(out, { SkyHomeCard }))
-  Kimia.define('ornaments', out => Object.assign(out, { HAFEZ_ORNAMENTS: window.kimiaOrnaments }))
   Kimia.define('poems', out => Object.assign(out, { HAFEZ_FALS, dailyHafezIndex, tehranDateKey }))
   Kimia.define('components/SectionArt', exports => Object.assign(exports, { default:SectionArt }))
 }

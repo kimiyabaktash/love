@@ -1,0 +1,350 @@
+@layer base {
+  .app-shell .memory-library .album-book-cover-copy small {
+    font-weight: 800;
+    letter-spacing: .02em;
+  }
+
+  .app-shell .memory-library .album-book-cover-copy p {
+    margin: 0;
+    font-weight: 700;
+  }
+
+  .app-shell .memory-library .album-book-end-copy p {
+    font-weight: 700;
+    line-height: 1.9;
+  }
+
+  html body .app-shell .memory-library .album-book-end-copy button {
+    border: 1px solid #E9B872;
+    color: #7A2E4D;
+  }
+
+  .app-shell .memory-library .album-book-end-copy button {
+    font: inherit;
+    font-weight: 900;
+  }
+
+  html .app-shell .memory-library .album-book-end-copy button {
+    border-radius: 999px;
+    padding: 10px 18px;
+  }
+
+  .app-shell .memory-library .album-book-end-copy button {
+    cursor: pointer;
+  }
+
+  .app-shell .memory-library .album-style-panel {
+    padding: 10px;
+    border-radius: 14px;
+    background: rgba(255,255,255,.6);
+    border: 1px solid rgba(231,201,169,.7);
+  }
+
+  [data-theme="dark"] .app-shell .memory-library .album-style-panel {
+    background: rgba(40,28,48,.72);
+    border-color: rgba(255,182,213,.28);
+  }
+
+  .app-shell .memory-library .album-unified-list {
+    flex-wrap: wrap;
+  }
+
+  .app-shell .memory-library .album-chip-wrap {
+    align-items: center;
+    gap: 2px;
+    flex: 0 0 auto;
+  }
+
+  .app-shell .memory-library .album-chip-wrap > button {
+    font: inherit;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+
+  .app-shell .memory-library .album-chip-menu-button {
+    padding: 0;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .app-shell .memory-library .album-edit-panel {
+    margin-top: 10px;
+    padding: 12px;
+    border-radius: 14px;
+    background: rgba(255,255,255,.85);
+    border: 1px solid #E7C9A9;
+  }
+
+  .app-shell .memory-library .album-delete-panel {
+    margin-top: 10px;
+    padding: 12px;
+    border-radius: 14px;
+    border: 1px solid #E7C9A9;
+    border-color: #f2b8c6;
+    background: #fff5f7;
+  }
+
+  .app-shell .memory-library .album-edit-panel h4 {
+    margin: 0 0 8px;
+  }
+
+  html .app-shell .memory-library .album-edit-panel h4 {
+    color: #7A2E4D;
+  }
+
+  .app-shell .memory-library .album-edit-panel h4 {
+    font-size: 15px;
+  }
+
+  .app-shell .memory-library .album-delete-panel h4 {
+    margin: 0 0 8px;
+  }
+
+  html .app-shell .memory-library .album-delete-panel h4 {
+    color: #7A2E4D;
+  }
+
+  .app-shell .memory-library .album-delete-panel h4 {
+    font-size: 15px;
+  }
+
+  .app-shell .memory-library .album-delete-panel p {
+    margin: 0 0 10px;
+  }
+
+  html body .app-shell .memory-library .album-delete-panel p {
+    color: #6b3a50;
+  }
+
+  .app-shell .memory-library .album-delete-panel p {
+    line-height: 1.9;
+    font-size: 13.5px;
+  }
+
+  html .app-shell .memory-library .album-edit-panel > input {
+    width: 100%;
+  }
+
+  .app-shell .memory-library .album-edit-panel > input {
+    box-sizing: border-box;
+  }
+
+  html .app-shell .memory-library .album-edit-panel > input {
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid #E7C9A9;
+    font: inherit;
+  }
+
+  .app-shell .memory-library .album-edit-panel > input {
+    margin-bottom: 8px;
+  }
+
+  html body .app-shell .memory-library .album-edit-panel > input {
+    background: #fff;
+  }
+
+  html .app-shell .memory-library .album-edit-panel > input {
+    color: #4a2b3a;
+  }
+
+  .app-shell .memory-library .album-edit-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+
+  html body .app-shell .memory-library .album-edit-actions button {
+    border: 1px solid #E9B872;
+    background: linear-gradient(120deg,#FFE3EE,#FFE9D6);
+    color: #7A2E4D;
+  }
+
+  .app-shell .memory-library .album-edit-actions button {
+    font: inherit;
+    font-weight: 900;
+  }
+
+  html .app-shell .memory-library .album-edit-actions button {
+    border-radius: 999px;
+    padding: 9px 16px;
+  }
+
+  .app-shell .memory-library .album-edit-actions button {
+    cursor: pointer;
+  }
+
+  html .app-shell .memory-library .album-edit-actions button.danger {
+    background: linear-gradient(120deg,#F48FB1,#E85D8A);
+    color: #fff;
+  }
+
+  .app-shell .memory-library .album-edit-actions button.danger {
+    border-color: transparent;
+  }
+
+  .app-shell .memory-library .album-edit-actions button:disabled {
+    cursor: default;
+  }
+
+  [data-theme="dark"] .app-shell .memory-library .album-edit-panel {
+    background: rgba(40,28,48,.85);
+    border-color: rgba(255,182,213,.3);
+  }
+
+  [data-theme="dark"] .app-shell .memory-library .album-delete-panel {
+    background: rgba(40,28,48,.85);
+    border-color: rgba(255,182,213,.3);
+  }
+
+  html[data-theme="dark"] .app-shell .memory-library .album-edit-panel h4 {
+    color: #ffd9e8;
+  }
+
+  html[data-theme="dark"] .app-shell .memory-library .album-delete-panel h4 {
+    color: #ffd9e8;
+  }
+
+  html[data-theme="dark"] .app-shell .memory-library .album-delete-panel p {
+    color: #f3d3e2;
+  }
+
+  [data-theme="dark"] .app-shell .memory-library .album-edit-panel > input {
+    background: rgba(30,20,40,.9);
+    color: #ffe9f3;
+  }
+
+  html[data-theme="dark"] .app-shell .memory-library .album-edit-panel > input {
+    border-color: rgba(255,182,213,.35);
+  }
+
+  .app-shell .memory-library .album-book-end-art {
+    opacity: 1;
+    filter: none;
+  }
+
+  .app-shell .memory-library .album-book .album2-photo > button {
+    align-items: center;
+    justify-content: center;
+  }
+
+  .app-shell .memory-library .album-unified-list {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 8px;
+  }
+
+  .app-shell .memory-library .album-chip-wrap {
+    position: relative;
+    min-width: 0;
+  }
+
+  .app-shell .memory-library .album-chip-wrap > button {
+    min-width: 0;
+  }
+
+  html .app-shell .memory-library .album-chip-wrap > button {
+    padding-inline-end: 40px;
+  }
+
+  .app-shell .memory-library .album-chip-wrap > button .album-chip-title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .app-shell .memory-library .album-chip-wrap > button b {
+    flex: 0 0 auto;
+    margin-inline-start: auto;
+  }
+
+  .app-shell .memory-library .album-chip-menu {
+    inset-inline-end: 5px;
+    display: inline-flex;
+  }
+
+  .app-shell .memory-library .album-unified-list .album2-create {
+    min-width: 0;
+  }
+
+  .app-shell .memory-library .album-unified-list .album2-create > summary {
+    justify-content: center;
+  }
+
+  .app-shell .memory-library .album-unified-list .album2-create[open] {
+    grid-column: 1/-1;
+  }
+
+  .app-shell .memory-library .album-unified-list .album2-create[open] > div {
+    flex-wrap: wrap;
+  }
+
+  .app-shell .memory-library .album-unified-list .album2-create input {
+    flex: 1 1 160px;
+    width: auto;
+    min-width: 0;
+  }
+
+  @media (max-width: 340px) {
+    .app-shell .memory-library .album-unified-list {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .app-shell .memory-library .album-book.layout-open .album2-card.album-page:not(.album-book-cover):not(.album-book-end) {
+    position: relative;
+  }
+
+  .app-shell .memory-library .album-size-pick {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 0;
+  }
+
+  .app-shell .memory-library .album-size-pick > span {
+    font-weight: 700;
+  }
+
+  html .app-shell .memory-library .album-size-pick > span {
+    width: 100%;
+  }
+
+  .app-shell .memory-library .album-size-choice {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 42px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1.5px solid #E9B872;
+    background: #FFFDF6;
+    color: inherit;
+  }
+
+  html .app-shell .memory-library .album-size-choice i {
+    display: block;
+  }
+
+  html body .app-shell .memory-library .album-size-choice i {
+    background: linear-gradient(145deg,#F9A8D4,#93C5FD);
+  }
+
+  html .app-shell .memory-library .album-size-choice i {
+    border-radius: 3px;
+  }
+
+  .app-shell .memory-library .album-size-choice.size-small i {
+    width: 12px;
+    height: 9px;
+  }
+
+  .app-shell .memory-library .album-size-choice.size-medium i {
+    width: 18px;
+    height: 13px;
+  }
+}

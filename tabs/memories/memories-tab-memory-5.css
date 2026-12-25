@@ -1,0 +1,336 @@
+.app-shell .memory-library .album2-shelves > button {
+  padding: 6px 11px;
+  min-height: 34px;
+  font-size: 12.5px;
+}
+
+.app-shell .memory-library .album2-create > summary {
+  min-height: 34px;
+  font-size: 12.5px;
+}
+
+.app-shell .memory-library .memory-form-toggle {
+  min-height: 42px;
+  font-size: 14px;
+  margin: 2px 0 10px;
+}
+
+.app-shell .memory-library {
+  padding-bottom: calc(120px + env(safe-area-inset-bottom));
+}
+
+html body .app-shell .memory-library .cover-shiraz-garden {
+  background-image: var(--cover-shiraz-garden,linear-gradient(150deg,#FCE7F3,#DBEAFE));
+}
+
+html body .app-shell .memory-library .cover-journey {
+  background-image: var(--cover-journey,linear-gradient(150deg,#DBEAFE,#FEF3C7));
+}
+
+html body .app-shell .memory-library .cover-tea {
+  background-image: var(--cover-tea,linear-gradient(150deg,#FFE4E6,#FFEDD5));
+}
+
+html body .app-shell .memory-library .cover-starry-night {
+  background-image: var(--cover-starry-night,linear-gradient(150deg,#1E3A8A,#581C87));
+}
+
+html body .app-shell .memory-library .cover-spring {
+  background-image: var(--cover-spring,linear-gradient(150deg,#FCE7F3,#DCFCE7));
+}
+
+html body .app-shell .memory-library .cover-autumn {
+  background-image: var(--cover-autumn,linear-gradient(150deg,#FFEDD5,#FCE7F3));
+}
+
+html body .app-shell .memory-library .cover-winter {
+  background-image: var(--cover-winter,linear-gradient(150deg,#E0F2FE,#FCE7F3));
+}
+
+html body .app-shell .memory-library .cover-music {
+  background-image: var(--cover-music,linear-gradient(150deg,#FEF3C7,#FCE7F3));
+}
+
+html body .app-shell .memory-library .cover-book-shiraz {
+  background-image: var(--cover-book-shiraz,linear-gradient(150deg,#FCE7F3,#DBEAFE));
+}
+
+html body .app-shell .memory-library .cover-book-golomorgh {
+  background-image: var(--cover-book-golomorgh,linear-gradient(150deg,#FCE7F3,#FEF3C7));
+}
+
+html body .app-shell .memory-library .cover-book-tea {
+  background-image: var(--cover-book-tea,linear-gradient(150deg,#FFE4E6,#FFEDD5));
+}
+
+html body .app-shell .memory-library .cover-book-letter {
+  background-image: var(--cover-book-letter,linear-gradient(150deg,#FFF1F2,#FCE7F3));
+}
+
+html body .app-shell .memory-library .cover-book-music {
+  background-image: var(--cover-book-music,linear-gradient(150deg,#FEF3C7,#FCE7F3));
+}
+
+html body .app-shell .memory-library .cover-book-journey-moon {
+  background-image: var(--cover-book-journey-moon,linear-gradient(150deg,#DBEAFE,#FCE7F3));
+}
+
+html body .app-shell .memory-library .cover-book-yalda {
+  background-image: var(--cover-book-yalda,linear-gradient(150deg,#FFE4E6,#FFEDD5));
+}
+
+html body .app-shell .memory-library .cover-book-snow-house {
+  background-image: var(--cover-book-snow-house,linear-gradient(150deg,#E0F2FE,#1E3A8A));
+}
+
+html .app-shell .memory-library .album-header-banner {
+  background-color: var(--season-soft,#FFF0F6);
+}
+
+.app-shell .memory-library .album-header-banner {
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.75),0 12px 26px rgba(90,50,70,.18);
+}
+
+html:root:root body .app-shell .memory-library .album2-photo > button {
+  background: linear-gradient(145deg,var(--season-soft,#FFF0F6),#fff);
+  border-radius: 14px;
+}
+
+.app-shell .memory-library .album2-photo > button {
+  overflow: hidden;
+}
+
+.app-shell .memory-library .album2-photo img {
+  object-fit: contain;
+  object-position: center;
+}
+
+html:root:root body .app-shell .memory-library .album2-photo img {
+  background: linear-gradient(145deg,var(--season-soft,#FFF0F6),#fff);
+}
+
+.app-shell .memory-library .album2-thumbs img {
+  object-fit: contain;
+  object-position: center;
+}
+
+html:root:root body .app-shell .memory-library .album2-thumbs img {
+  background: #FFF0F6;
+}
+
+.app-shell .memory-library .memory-photo-cover img {
+  object-fit: contain;
+  object-position: center;
+}
+
+html:root:root body .app-shell .memory-library .memory-photo-cover img {
+  background: linear-gradient(145deg,#FFF0F6,#EFF6FF);
+}
+
+.app-shell .memory-library .album2-photo {
+  position: relative;
+}
+
+html body .app-shell .memory-library .cover-santur {
+  background-image: var(--cover-santur,linear-gradient(150deg,#FEF3C7,#FCE7F3));
+}
+
+html body .app-shell .memory-library .cover-qanun {
+  background-image: var(--cover-qanun,linear-gradient(150deg,#FFEDD5,#FCE7F3));
+}
+
+html body .app-shell .memory-library .cover-tombak {
+  background-image: var(--cover-tombak,linear-gradient(150deg,#FEF3C7,#FFE4E6));
+}
+
+html body .app-shell .memory-library .cover-music-trio {
+  background-image: var(--cover-music-trio,linear-gradient(150deg,#DCFCE7,#FCE7F3));
+}
+
+html body .app-shell .memory-library .album-cover-choice.cover-santur {
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-color: #FFF8EE;
+}
+
+html body .app-shell .memory-library .album-cover-choice.cover-qanun {
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-color: #FFF8EE;
+}
+
+html body .app-shell .memory-library .album-cover-choice.cover-tombak {
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-color: #FFF8EE;
+}
+
+html body .app-shell .memory-library .album-cover-choice.cover-music-trio {
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-color: #FFF8EE;
+}
+
+html body .app-shell .memory-library .cover-scene-aurora {
+  background-image: var(--cover-scene-aurora,linear-gradient(150deg,#FCE7F3,#DBEAFE));
+}
+
+html body .app-shell .memory-library .cover-scene-isfahan-bridge {
+  background-image: var(--cover-scene-isfahan-bridge,linear-gradient(150deg,#FCE7F3,#DBEAFE));
+}
+
+html body .app-shell .memory-library .cover-scene-haft-seen {
+  background-image: var(--cover-scene-haft-seen,linear-gradient(150deg,#FCE7F3,#DBEAFE));
+}
+
+html body .app-shell .memory-library .cover-scene-book-candle {
+  background-image: var(--cover-scene-book-candle,linear-gradient(150deg,#FCE7F3,#DBEAFE));
+}
+
+html body .app-shell .memory-library .cover-scene-birthday {
+  background-image: var(--cover-scene-birthday,linear-gradient(150deg,#FCE7F3,#DBEAFE));
+}
+
+html body .app-shell .memory-library .cover-scene-sea-boat {
+  background-image: var(--cover-scene-sea-boat,linear-gradient(150deg,#FCE7F3,#DBEAFE));
+}
+
+html body .app-shell .memory-library .cover-scene-cottage {
+  background-image: var(--cover-scene-cottage,linear-gradient(150deg,#FCE7F3,#DBEAFE));
+}
+
+html body .app-shell .memory-library .cover-scene-vase-lantern {
+  background-image: var(--cover-scene-vase-lantern,linear-gradient(150deg,#FCE7F3,#DBEAFE));
+}
+
+html body .app-shell .memory-library .cover-oval-aurora {
+  background-image: var(--cover-oval-aurora,linear-gradient(150deg,#FCE7F3,#DBEAFE));
+}
+
+html body .app-shell .memory-library .cover-oval-isfahan-bridge {
+  background-image: var(--cover-oval-isfahan-bridge,linear-gradient(150deg,#FCE7F3,#DBEAFE));
+}
+
+html body .app-shell .memory-library .cover-oval-haft-seen {
+  background-image: var(--cover-oval-haft-seen,linear-gradient(150deg,#FCE7F3,#DBEAFE));
+}
+
+html body .app-shell .memory-library .cover-oval-book-candle {
+  background-image: var(--cover-oval-book-candle,linear-gradient(150deg,#FCE7F3,#DBEAFE));
+}
+
+html body .app-shell .memory-library .cover-oval-birthday {
+  background-image: var(--cover-oval-birthday,linear-gradient(150deg,#FCE7F3,#DBEAFE));
+}
+
+html body .app-shell .memory-library .cover-oval-sea-boat {
+  background-image: var(--cover-oval-sea-boat,linear-gradient(150deg,#FCE7F3,#DBEAFE));
+}
+
+html body .app-shell .memory-library .cover-oval-cottage {
+  background-image: var(--cover-oval-cottage,linear-gradient(150deg,#FCE7F3,#DBEAFE));
+}
+
+html body .app-shell .memory-library .cover-oval-vase-lantern {
+  background-image: var(--cover-oval-vase-lantern,linear-gradient(150deg,#FCE7F3,#DBEAFE));
+}
+
+html body .app-shell .memory-library .cover-set-pomegranate {
+  background-image: var(--cover-set-pomegranate-back,linear-gradient(150deg,#FCE7F3,#DBEAFE));
+}
+
+html body .app-shell .memory-library .album-book-end-art.cover-set-pomegranate {
+  background-image: var(--cover-set-pomegranate-front,linear-gradient(150deg,#FCE7F3,#DBEAFE));
+}
+
+html body .app-shell .memory-library .cover-set-blossom {
+  background-image: var(--cover-set-blossom-back,linear-gradient(150deg,#FCE7F3,#DBEAFE));
+}
+
+html body .app-shell .memory-library .album-book-end-art.cover-set-blossom {
+  background-image: var(--cover-set-blossom-front,linear-gradient(150deg,#FCE7F3,#DBEAFE));
+}
+
+html body .app-shell .memory-library .cover-set-mountain-road {
+  background-image: var(--cover-set-mountain-road-back,linear-gradient(150deg,#FCE7F3,#DBEAFE));
+}
+
+html body .app-shell .memory-library .album-book-end-art.cover-set-mountain-road {
+  background-image: var(--cover-set-mountain-road-front,linear-gradient(150deg,#FCE7F3,#DBEAFE));
+}
+
+html body .app-shell .memory-library .cover-set-birds-roses {
+  background-image: var(--cover-set-birds-roses-back,linear-gradient(150deg,#FCE7F3,#DBEAFE));
+}
+
+html body .app-shell .memory-library .album-book-end-art.cover-set-birds-roses {
+  background-image: var(--cover-set-birds-roses-front,linear-gradient(150deg,#FCE7F3,#DBEAFE));
+}
+
+html body .app-shell .memory-library .cover-set-qanun-rose {
+  background-image: var(--cover-set-qanun-rose-back,linear-gradient(150deg,#FCE7F3,#DBEAFE));
+}
+
+html body .app-shell .memory-library .album-book-end-art.cover-set-qanun-rose {
+  background-image: var(--cover-set-qanun-rose-front,linear-gradient(150deg,#FCE7F3,#DBEAFE));
+}
+
+html body .app-shell .memory-library .cover-set-tea-window {
+  background-image: var(--cover-set-tea-window-back,linear-gradient(150deg,#FCE7F3,#DBEAFE));
+}
+
+html body .app-shell .memory-library .album-book-end-art.cover-set-tea-window {
+  background-image: var(--cover-set-tea-window-front,linear-gradient(150deg,#FCE7F3,#DBEAFE));
+}
+
+html body .app-shell .memory-library .cover-set-persian-garden {
+  background-image: var(--cover-set-persian-garden-back,linear-gradient(150deg,#FCE7F3,#DBEAFE));
+}
+
+html body .app-shell .memory-library .album-book-end-art.cover-set-persian-garden {
+  background-image: var(--cover-set-persian-garden-front,linear-gradient(150deg,#FCE7F3,#DBEAFE));
+}
+
+html body .app-shell .memory-library .cover-set-santur-rose {
+  background-image: var(--cover-set-santur-rose-back,linear-gradient(150deg,#FCE7F3,#DBEAFE));
+}
+
+html body .app-shell .memory-library .album-book-end-art.cover-set-santur-rose {
+  background-image: var(--cover-set-santur-rose-front,linear-gradient(150deg,#FCE7F3,#DBEAFE));
+}
+
+html body .app-shell .memory-library .cover-set-tombak-rose {
+  background-image: var(--cover-set-tombak-rose-back,linear-gradient(150deg,#FCE7F3,#DBEAFE));
+}
+
+html body .app-shell .memory-library .album-book-end-art.cover-set-tombak-rose {
+  background-image: var(--cover-set-tombak-rose-front,linear-gradient(150deg,#FCE7F3,#DBEAFE));
+}
+
+html body .app-shell .memory-library .cover-set-winter-village {
+  background-image: var(--cover-set-winter-village-back,linear-gradient(150deg,#FCE7F3,#DBEAFE));
+}
+
+html body .app-shell .memory-library .album-book-end-art.cover-set-winter-village {
+  background-image: var(--cover-set-winter-village-front,linear-gradient(150deg,#FCE7F3,#DBEAFE));
+}
+
+html body .app-shell .memory-library .cover-set-garden-pond {
+  background-image: var(--cover-set-garden-pond-back,linear-gradient(150deg,#FCE7F3,#DBEAFE));
+}
+
+html body .app-shell .memory-library .album-book-end-art.cover-set-garden-pond {
+  background-image: var(--cover-set-garden-pond-front,linear-gradient(150deg,#FCE7F3,#DBEAFE));
+}
+
+html body .app-shell .memory-library .cover-set-love-letters {
+  background-image: var(--cover-set-love-letters-back,linear-gradient(150deg,#FCE7F3,#DBEAFE));
+}
+
+html body .app-shell .memory-library .album-book-end-art.cover-set-love-letters {
+  background-image: var(--cover-set-love-letters-front,linear-gradient(150deg,#FCE7F3,#DBEAFE));
+}
+
+.app-shell .memory-library .album-search {
+  margin: 8px 0 6px;
+}

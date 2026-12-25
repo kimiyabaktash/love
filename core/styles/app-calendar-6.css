@@ -1,0 +1,342 @@
+html.theme-shared .app-shell .photo-status {
+  color: var(--ink-2);
+}
+
+html.theme-shared .app-shell :is(.memory-heart,.music-card-heart,.quote-card>span,.cycle-flower,.home-activity-empty svg,.profile-welcome-heart,.home-poem-flower,.letter-envelope-stamp) {
+  color: #C2187A;
+}
+
+.app-shell :is(.memory-heart,.music-card-heart,.quote-card>span,.cycle-flower,.home-activity-empty svg,.profile-welcome-heart,.home-poem-flower,.letter-envelope-stamp) {
+  opacity: 1;
+}
+
+html.theme-shared .app-shell :is(.calendar-day .forecast-marker,.calendar-day .forecast-pms-marker,.calendar-day .pms-marker,.calendar-day .pms-day-marker,.event-dot,.wheel-pointer) {
+  color: #7E22CE;
+}
+
+.app-shell :is(.calendar-day .forecast-marker,.calendar-day .forecast-pms-marker,.calendar-day .pms-marker,.calendar-day .pms-day-marker,.event-dot,.wheel-pointer) {
+  opacity: 1;
+}
+
+html.theme-shared .app-shell :is(.calendar-day .cycle-day-marker,.calendar-day .period-marker,.cycle-icon) {
+  color: #C2187A;
+}
+
+.app-shell :is(.calendar-day .cycle-day-marker,.calendar-day .period-marker,.cycle-icon) {
+  opacity: 1;
+}
+
+html.theme-shared .app-shell .calendar-day :is(span,strong,small,.calendar-secondary-date) {
+  color: var(--ink-2);
+}
+
+.app-shell .calendar-day :is(span,strong,small,.calendar-secondary-date) {
+  opacity: 1;
+}
+
+html.theme-shared .app-shell .calendar-day.cycle-period-day strong {
+  color: #9D174D;
+}
+
+html.theme-shared .app-shell .calendar-day.cycle-pms-day strong {
+  color: #6D28D9;
+}
+
+html.theme-shared .app-shell .calendar-day.cycle-forecast-day {
+  opacity: .92;
+}
+
+html.theme-shared .app-shell :is(.calendar-selected-date>div,.calendar-date-references b,.work-time-human,.work-timezone-note) {
+  color: var(--ink-2);
+}
+
+.app-shell .home-activity-item.is-read {
+  opacity: .92;
+}
+
+html.theme-shared .app-shell :is(input:not([type=checkbox]):not([type=color]),textarea,select) {
+  background: #fff;
+  color: var(--ink);
+  -webkit-text-fill-color: var(--ink);
+}
+
+html.theme-shared .app-shell :is(input,textarea,select)::placeholder {
+  color: var(--ink-placeholder);
+}
+
+.app-shell :is(input,textarea,select)::placeholder {
+  opacity: 1;
+  -webkit-text-fill-color: var(--ink-placeholder);
+}
+
+html.theme-shared .app-shell :is(.mood-choice,.quiz-options button,.profile-choice) {
+  color: var(--ink-2);
+}
+
+html.theme-shared .app-shell :is(.dispute-editors .kimia-opinion,.dispute-card .kimia-opinion,.kimia-review,.letter-author-kimia) {
+  color: #8F1457;
+}
+
+html.theme-shared .app-shell :is(.dispute-editors .ramin-opinion,.dispute-card .ramin-opinion,.ramin-review,.letter-author-ramin,.ramin-status) {
+  color: #075985;
+}
+
+.app-shell .profile-welcome-modal {
+  color: var(--ink-2);
+}
+
+html.theme-shared .app-shell .profile-welcome-modal :is(h2,strong) {
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .app-shell :is(h1,h2,h3,h4,h5,h6,strong,b) {
+  color: #F7F0FA;
+}
+
+:root[data-theme="dark"] .app-shell :is(p,small,time,label,li,summary,.muted,.today,.empty-state,.empty-state span,.entry small,.music-artist,.music-count,.cycle-note,.trip-budget,.calendar-weekdays,.calendar-legend,.home-activity-copy small,.memory-card-copy small,.memory-card-copy time,.letter-author-note,.postcard-preview,footer) {
+  color: #D8C9DE;
+  opacity: 1;
+}
+
+:root[data-theme="dark"] .app-shell :is(.feature-card,.content-card,.letter-card,.memory-album-card,.dream-entry,.entry,.account-expense-card,.calendar-panel,.calendar-card,.theme-settings-panel,.shared-panel,.music-form,.memory-form,.fun-panel,.letters-panel,.dispute-section,.couples-quiz,.wheel-section,.profile-welcome-modal,.letter-compose-sheet,.sync-log-modal,.trip-card,.shared-entry) {
+  background: #21182B;
+  color: #F3EAF5;
+  border-color: #51405C;
+}
+
+:root[data-theme="dark"] .app-shell :is(.nav-item:not(.active),
+.letters-tabs button:not(.active),
+.letters-author-tabs button:not(.active),
+.fun-main-tabs button:not(.active),
+.taste-tabs button:not(.active),
+.mood-main-tabs button:not(.active),
+.album-tab,
+.theme-preset:not(.active),
+.wheel-category-tabs button:not(.active),
+.quiz-role-picker button,
+.relationship-range button:not(.active),.work-quick-chips button,.mood-choice,.quiz-options button,.profile-choice) {
+  background: #2A2136;
+  color: #EDE3F2;
+}
+
+[data-theme="dark"] .app-shell :is(.nav-item:not(.active),
+.letters-tabs button:not(.active),
+.letters-author-tabs button:not(.active),
+.fun-main-tabs button:not(.active),
+.taste-tabs button:not(.active),
+.mood-main-tabs button:not(.active),
+.album-tab,
+.theme-preset:not(.active),
+.wheel-category-tabs button:not(.active),
+.quiz-role-picker button,
+.relationship-range button:not(.active),.work-quick-chips button,.mood-choice,.quiz-options button,.profile-choice) {
+  opacity: 1;
+}
+
+html[data-theme="dark"] .app-shell .bottom-nav {
+  background: rgba(30,22,40,.97);
+  border-color: #51405C;
+}
+
+:root[data-theme="dark"] .app-shell :is(.soft-button,.text-button,.eyebrow,.section-heading .eyebrow,.icon-bubble,.music-icon,.big-number,.drive-status-title) {
+  color: #EBCFF2;
+}
+
+:root[data-theme="dark"] .app-shell .soft-button {
+  background: #2E2438;
+  border-color: #51405C;
+}
+
+:root[data-theme="dark"] .app-shell :is(input:not([type=checkbox]):not([type=color]),textarea,select) {
+  background: #2A2136;
+  color: #F7F0FA;
+  -webkit-text-fill-color: #F7F0FA;
+  border-color: #51405C;
+}
+
+:root[data-theme="dark"] .app-shell :is(input,textarea,select)::placeholder {
+  color: #CBBBD2;
+}
+
+[data-theme="dark"] .app-shell :is(input,textarea,select)::placeholder {
+  opacity: 1;
+  -webkit-text-fill-color: #CBBBD2;
+}
+
+:root[data-theme="dark"] .app-shell .calendar-day :is(span,strong,small,.calendar-secondary-date) {
+  color: #EDE3F2;
+}
+
+:root[data-theme="dark"] .app-shell :is(.error-text,.photo-error,.letter-error,.status-bad) {
+  color: #FDA4AF;
+}
+
+:root[data-theme="dark"] .app-shell :is(.status-good,.sync-pill,.partner-checked-today,.dream-achieved) {
+  color: #6EE7B7;
+}
+
+:root[data-theme="dark"] .app-shell :is(.dream-delete,.memory-delete,.icon-delete,.dispute-delete) {
+  color: #FDA4AF;
+}
+
+html.theme-shared .app-shell :is(.primary-button,.letter-compose>.primary-button,.letter-compose-sheet .primary-button,.letters-tabs button.active,.letters-author-tabs button.active,.fun-main-tabs button.active,.taste-tabs button.active,.mood-main-tabs button.active,.theme-preset.active,.wheel-category-tabs button.active,.quiz-role-picker button.kimia-active,.quiz-role-picker button.ramin-active,.relationship-range button.active,.wheel-spin-button,.quiz-save-answer,.quiz-compare-button,.letter-compose-launch,.envelope-open-hint,.postcard-status,.letter-count) {
+  background: var(--section-gradient);
+  color: var(--section-on-gradient);
+  -webkit-text-fill-color: var(--section-on-gradient);
+  opacity: 1;
+}
+
+html.theme-shared .app-shell :is(.welcome-card,.letters-hero,.fun-hero,.quiz-hero,.memory-library-heading,.dreams-redesign,.calendar-head,.letters-reference-heading,.shared-section-hero,.account-hero,.music-hero,.home-fortune-card) {
+  background: var(--section-gradient);
+  color: var(--section-on-gradient);
+}
+
+html.theme-shared .app-shell :is(.welcome-card,.letters-hero,.fun-hero,.quiz-hero,.memory-library-heading,.dreams-redesign,.calendar-head,.letters-reference-heading,.shared-section-hero,.account-hero,.music-hero,.home-fortune-card) :is(h1,h2,h3,h4,p,span,small,strong,b,div,.eyebrow,svg,em) {
+  color: var(--section-on-gradient);
+  opacity: 1;
+}
+
+html body .app-shell.home-view .home-fortune-card {
+  background: var(--gradient-us);
+  color: #fff;
+}
+
+html.theme-shared .app-shell.home-view .home-fortune-card :is(h1,h2,h3,h4,p,span,small,strong,div) {
+  color: #fff;
+}
+
+.app-shell.home-view .home-fortune-card :is(h1,h2,h3,h4,p,span,small,strong,div) {
+  opacity: 1;
+}
+
+html.theme-shared .app-shell :is(.home-fortune-save,.home-poem-save,.home-poem-refresh) {
+  background: rgba(43,18,48,.30);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,.55);
+}
+
+.app-shell :is(.home-fortune-save,.home-poem-save,.home-poem-refresh) {
+  opacity: 1;
+}
+
+html.theme-shared .app-shell :is(.envelope-wax-seal,.postcard-seal) {
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(43,18,48,.55);
+}
+
+html .app-shell .dispute-section .dispute-form {
+  background: var(--gradient-conflict);
+}
+
+.app-shell .dispute-section .dispute-form {
+  color: #134E4A;
+}
+
+html.theme-shared .app-shell .dispute-section .dispute-form :is(h1,h2,h3,h4,p,label,small,strong) {
+  color: #134E4A;
+}
+
+.app-shell .dispute-section .dispute-form :is(h1,h2,h3,h4,p,label,small,strong) {
+  opacity: 1;
+}
+
+html body .app-shell .calendar-card[class*=calendar-palette-] .calendar-day.selected {
+  background: var(--section-gradient);
+}
+
+html.theme-shared .app-shell .calendar-card[class*="calendar-palette-"] .calendar-day.selected {
+  color: var(--section-on-gradient);
+}
+
+html.theme-shared .app-shell .calendar-card[class*="calendar-palette-"] .calendar-day.selected :is(strong,span,small,i,em,b,svg) {
+  color: var(--section-on-gradient);
+  -webkit-text-fill-color: var(--section-on-gradient);
+}
+
+.app-shell .calendar-card[class*=calendar-palette-] .calendar-day.selected :is(strong,span,small,i,em,b,svg) {
+  opacity: 1;
+}
+
+html.theme-shared .app-shell .calendar-card .calendar-tabs-top > button:is(.active,[aria-selected="true"]) {
+  background: var(--section-gradient);
+  color: var(--section-on-gradient);
+}
+
+html body .app-shell .calendar-card .calendar-tabs-top > button:is(.active,[aria-selected="true"]) {
+  -webkit-text-fill-color: var(--section-on-gradient);
+}
+
+.app-shell .calendar-card .calendar-tabs-top > button:is(.active,[aria-selected="true"]) {
+  opacity: 1;
+}
+
+html.theme-shared .app-shell .calendar-card .calendar-mode-switch > button:is(.active,[aria-pressed="true"]) {
+  background: var(--section-gradient);
+  color: var(--section-on-gradient);
+}
+
+html body .app-shell .calendar-card .calendar-mode-switch > button:is(.active,[aria-pressed="true"]) {
+  -webkit-text-fill-color: var(--section-on-gradient);
+}
+
+.app-shell .calendar-card .calendar-mode-switch > button:is(.active,[aria-pressed="true"]) {
+  opacity: 1;
+}
+
+html.theme-shared .app-shell .calendar-card .calendar-tabs-top > button:is(.active,[aria-selected="true"]) > span {
+  color: var(--section-on-gradient);
+}
+
+html body .app-shell .calendar-card .calendar-tabs-top > button:is(.active,[aria-selected="true"]) > span {
+  -webkit-text-fill-color: var(--section-on-gradient);
+}
+
+.app-shell .calendar-card .calendar-tabs-top > button:is(.active,[aria-selected="true"]) > span {
+  opacity: 1;
+}
+
+html.theme-shared .app-shell .calendar-card .calendar-tabs-top > button:is(.active,[aria-selected="true"]) > svg {
+  color: var(--section-on-gradient);
+}
+
+html body .app-shell .calendar-card .calendar-tabs-top > button:is(.active,[aria-selected="true"]) > svg {
+  -webkit-text-fill-color: var(--section-on-gradient);
+}
+
+.app-shell .calendar-card .calendar-tabs-top > button:is(.active,[aria-selected="true"]) > svg {
+  opacity: 1;
+}
+
+html.theme-shared .app-shell .calendar-card .calendar-tab-panel .primary-button {
+  background: var(--section-gradient);
+  color: var(--section-on-gradient);
+  -webkit-text-fill-color: var(--section-on-gradient);
+}
+
+html.theme-shared .app-shell .calendar-card :is(.dot-event,.event-dot,.dot-work,.work-event-icon) {
+  color: #fff;
+}
+
+html body .app-shell .calendar-card.calendar-palette-work :is(.dot-work,.work-event-icon) {
+  background: #C2410C;
+}
+
+html.theme-shared .app-shell .calendar-card.calendar-palette-work :is(.dot-work,.work-event-icon) {
+  color: #fff;
+}
+
+html.theme-shared .app-shell .memory-lightbox :is(h3,p,span,time,button) {
+  color: #fff;
+}
+
+.app-shell .memory-lightbox :is(h3,p,span,time,button) {
+  opacity: 1;
+}
+
+html.theme-shared .app-shell .memory-lightbox .lightbox-caption :is(span,time) {
+  color: #EDE6F2;
+}
+
+html.theme-shared .app-shell .letter-viewer button {
+  color: #fff;
+}

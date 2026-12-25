@@ -1,0 +1,364 @@
+@layer base {
+  .app-shell .work-event-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    inset-inline-end: 0;
+    z-index: 80;
+  }
+
+  html body .app-shell .work-event-menu {
+    width: min(270px,calc(100vw - 48px));
+    padding: 8px;
+    border-radius: 18px;
+    background: #FFFFFF;
+    border: 1.5px solid #FDBA74;
+  }
+
+  .app-shell .work-event-menu {
+    box-shadow: 0 18px 42px rgba(124,45,18,.22);
+  }
+
+  html body .app-shell .work-event-menu {
+    display: flex;
+  }
+
+  .app-shell .work-event-menu {
+    flex-direction: column;
+  }
+
+  html body .app-shell .work-event-menu {
+    gap: 4px;
+  }
+
+  html body .app-shell .work-event-menu button {
+    width: 100%;
+  }
+
+  .app-shell .work-event-menu button {
+    min-height: 44px;
+  }
+
+  html body .app-shell .work-event-menu button {
+    padding: 9px 12px;
+    border: 0;
+    border-radius: 12px;
+    background: #FFF7ED;
+    color: #7C2D12;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 800;
+    display: flex;
+  }
+
+  .app-shell .work-event-menu button {
+    align-items: center;
+  }
+
+  html body .app-shell .work-event-menu button {
+    gap: 9px;
+  }
+
+  html .app-shell .work-event-menu button {
+    cursor: pointer;
+  }
+
+  .app-shell .work-event-menu button {
+    text-align: start;
+  }
+
+  html body .app-shell .work-event-menu button:hover {
+    background: #FFEDD5;
+  }
+
+  .app-shell .work-event-menu button:hover {
+    outline: 2px solid rgba(249,115,22,.35);
+    outline-offset: 1px;
+  }
+
+  html body .app-shell .work-event-menu button:focus-visible {
+    background: #FFEDD5;
+  }
+
+  .app-shell .work-event-menu button:focus-visible {
+    outline: 2px solid rgba(249,115,22,.35);
+    outline-offset: 1px;
+  }
+
+  html body .app-shell .work-event-menu button.danger {
+    background: #FEF2F2;
+  }
+
+  html .app-shell .work-event-menu button.danger {
+    color: #B91C1C;
+  }
+
+  html .app-shell .work-event-menu button.danger:hover {
+    background: #FEE2E2;
+  }
+
+  html .app-shell .work-event-menu button.danger:focus-visible {
+    background: #FEE2E2;
+  }
+
+  @media (max-width: 420px) {
+    .app-shell .work-end-mode {
+      grid-template-columns: 1fr;
+    }
+    html body .app-shell .work-event-menu {
+      width: min(250px,calc(100vw - 40px));
+    }
+  }
+
+  .app-shell section.calendar-card.calendar-palette-events {
+    --today-grad: linear-gradient(145deg,#BAE6FD,#7DD3FC);
+    --today-sel-grad: linear-gradient(135deg,#7DD3FC,#38BDF8);
+    --today-ring: #0284C7;
+    --today-ring-strong: #0369A1;
+    --today-ink: #082F49;
+    --today-shadow: rgba(2,132,199,.35);
+  }
+
+  .app-shell section.calendar-card.calendar-palette-period {
+    --cal-bg: linear-gradient(160deg,#FFF1F2,#FCE7F3 55%,#FFFFFF);
+    --cal-head: linear-gradient(135deg,#FCE7F3,#FBCFE8 60%,#FFF1F2);
+    --cal-border: #F9A8D4;
+    --cal-accent: #EC4899;
+    --cal-accent-soft: #FBCFE8;
+    --cal-soft-grad: linear-gradient(120deg,#FBCFE8,#FDA4AF);
+    --cal-sel-grad: linear-gradient(145deg,#FBCFE8,#F9A8D4);
+    --cal-on-soft: #881337;
+    --cal-ink2: #9D174D;
+    --cal-day-border: #FCE7F3;
+    --today-grad: linear-gradient(145deg,#F9A8D4,#FDA4AF);
+    --today-sel-grad: linear-gradient(135deg,#F472B6,#FB7185);
+    --today-ring: #DB2777;
+    --today-ring-strong: #BE185D;
+    --today-ink: #831843;
+    --today-shadow: rgba(219,39,119,.35);
+  }
+
+  .app-shell section.calendar-card.calendar-palette-work {
+    --cal-bg: linear-gradient(160deg,#FFF7ED,#FFEDD5 55%,#FFFFFF);
+    --cal-head: linear-gradient(135deg,#FFEDD5,#FED7AA 60%,#FFF7ED);
+    --cal-border: #FDBA74;
+    --cal-accent: #F97316;
+    --cal-accent-soft: #FED7AA;
+    --cal-soft-grad: linear-gradient(120deg,#FED7AA,#FDBA74);
+    --cal-sel-grad: linear-gradient(145deg,#FED7AA,#FDBA74);
+    --cal-on-soft: #7C2D12;
+    --cal-ink2: #9A3412;
+    --cal-day-border: #FFEDD5;
+    --today-grad: linear-gradient(145deg,#FDBA74,#FB923C);
+    --today-sel-grad: linear-gradient(135deg,#FB923C,#F97316);
+    --today-ring: #EA580C;
+    --today-ring-strong: #C2410C;
+    --today-ink: #7C2D12;
+    --today-shadow: rgba(234,88,12,.35);
+  }
+
+  .app-shell section.calendar-card.calendar-palette-events {
+    --date-bg: linear-gradient(120deg,#E0F2FE,#EFF6FF 70%,#FFFFFF);
+    --date-border: #BAE6FD;
+    --date-accent: #0284C7;
+    --date-ink: #0C4A6E;
+    --date-ink2: #0369A1;
+    --date-chip: linear-gradient(120deg,#BAE6FD,#7DD3FC);
+    --date-on-chip: #082F49;
+  }
+
+  .app-shell section.calendar-card.calendar-palette-period {
+    --date-bg: linear-gradient(125deg,#FCE7F3,#FFF0F6 55%,#FFFFFF);
+    --date-border: #F9A8D4;
+    --date-accent: #EC4899;
+    --date-ink: #881337;
+    --date-ink2: #9D174D;
+  }
+
+  .app-shell section.calendar-card.calendar-palette-work {
+    --date-bg: linear-gradient(125deg,#FFEDD5,#FFF7E8 55%,#FFFFFF);
+    --date-border: #FDBA74;
+    --date-accent: #F97316;
+    --date-ink: #7C2D12;
+    --date-ink2: #9A3412;
+  }
+
+  .app-shell section.calendar-card .calendar-month-arrow {
+    cursor: pointer;
+  }
+
+  .app-shell section.calendar-card .calendar-month-arrow:active {
+    transform: scale(.93);
+  }
+
+  .app-shell section.calendar-card.calendar-palette-period {
+    --vivid-grad: linear-gradient(120deg,#EC4899,#F472B6);
+    --vivid-solid: #EC4899;
+    --vivid-deep: #EC4899;
+    --vivid-on: #FFFFFF;
+    --date-chip: linear-gradient(120deg,#EC4899,#F472B6);
+    --date-on-chip: #FFFFFF;
+  }
+
+  .app-shell section.calendar-card.calendar-palette-work {
+    --vivid-grad: linear-gradient(120deg,#F97316,#FB923C);
+    --vivid-solid: #F97316;
+    --vivid-deep: #F97316;
+    --vivid-on: #FFFFFF;
+    --date-chip: linear-gradient(120deg,#F97316,#FB923C);
+    --date-on-chip: #FFFFFF;
+  }
+}
+
+:root {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+.app-shell {
+  width: 100%;
+  max-width: min(1050px,100%);
+  box-sizing: border-box;
+}
+
+.app-shell section.calendar-card {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-x: clip;
+}
+
+.app-shell section.calendar-card * {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+.app-shell section.calendar-card :is(.calendar-head,.calendar-title-row,.calendar-month-nav,.calendar-tabs-top,.calendar-weekdays,.calendar-grid,.calendar-selected-date,.work-event-form,.work-events-list,.work-dual-preview,.work-time-fields,.work-quick-chips) {
+  width: 100%;
+  min-width: 0;
+}
+
+.app-shell section.calendar-card :is(.calendar-weekdays,.calendar-grid) {
+  display: grid;
+  grid-template-columns: repeat(7,minmax(0,1fr));
+}
+
+.app-shell section.calendar-card .calendar-day {
+  min-width: 0;
+  width: auto;
+}
+
+.app-shell section.calendar-card :is(button,input,select,textarea) {
+  min-width: 0;
+}
+
+.app-shell section.calendar-card .work-time-fields {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 10px;
+}
+
+.app-shell section.calendar-card .work-dual-preview {
+  flex-wrap: wrap;
+}
+
+.app-shell section.calendar-card .work-dual-preview > * {
+  flex: 1 1 120px;
+  min-width: 0;
+}
+
+.app-shell section.calendar-card .work-event-item {
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.app-shell section.calendar-card .work-event-item > div {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+@media (max-width: 420px) {
+  .app-shell {
+    padding-inline: 10px;
+  }
+  .app-shell section.calendar-card .calendar-head {
+    padding: 10px;
+  }
+}
+
+.app-shell section.calendar-card .calendar-tabs-top > button > svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 1;
+}
+
+.app-shell section.calendar-card .calendar-tabs-top > button > svg * {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 1;
+}
+
+.app-shell section.calendar-card .calendar-tabs-top > button:not(.active) > svg {
+  color: #6B3555;
+}
+
+.app-shell section.calendar-card .calendar-weekdays > span {
+  display: block;
+  min-width: 0;
+  text-align: center;
+  white-space: nowrap;
+  overflow: visible;
+  font-size: clamp(9px,2.7vw,11.5px);
+  font-weight: 800;
+  line-height: 1.6;
+  letter-spacing: -.02em;
+}
+
+.app-shell section.calendar-card .calendar-day.has-work {
+  box-shadow: inset 0 0 0 2px rgba(249,115,22,.55);
+}
+
+.app-shell section.calendar-card .calendar-day.has-work .dot-work {
+  width: 8px;
+  height: 8px;
+  background: #EA580C;
+  box-shadow: 0 0 0 2px #FFFFFF,0 2px 6px rgba(234,88,12,.45);
+}
+
+.app-shell .work-event-item {
+  overflow: visible;
+}
+
+.app-shell section.calendar-card[class*=calendar-palette-] {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-x: clip;
+}
+
+.app-shell section.calendar-card[class*=calendar-palette-] * {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+html .app-shell section.calendar-card[class*=calendar-palette-] * {
+  min-width: 0;
+}
+
+.app-shell section.calendar-card[class*=calendar-palette-] :is( .calendar-head,.calendar-title-row,.calendar-month-nav,.calendar-tabs-top, .calendar-weekdays,.calendar-grid,.calendar-legend,.calendar-selected-date) {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}

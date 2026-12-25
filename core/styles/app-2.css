@@ -1,0 +1,363 @@
+@layer base {
+  .letter-style-choices select {
+    min-width: 0;
+    width: 100%;
+    padding: 10px 8px;
+    border: 1px solid rgba(180,139,209,.35);
+    border-radius: 13px;
+    font-size: .78rem;
+  }
+
+  .letter-compose-sheet .letter-compose > .primary-button {
+    margin-top: 3px;
+  }
+
+  @media (min-width: 620px) {
+    .letter-envelope-grid {
+      grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+    .letter-sheet-wrap {
+      grid-column: 1/-1;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .letter-style-choices {
+      grid-template-columns: 1fr;
+    }
+    .letter-compose-sheet {
+      padding: 17px 13px;
+    }
+    .letter-sheet {
+      padding: 28px 16px 20px;
+    }
+  }
+
+  :root {
+    --kimia: #E91E8C;
+    --kimia-light: #FF4FA3;
+    --kimia-soft: #FFE0EF;
+    --ramin: #0284C7;
+    --ramin-light: #38BDF8;
+    --ramin-soft: #E0F2FE;
+    --gradient-work: linear-gradient(120deg,#FB923C 0%,#F59E0B 100%);
+    --gradient-album: linear-gradient(120deg,#FF7A59 0%,#EC4899 58%,#FBBF24 100%);
+    --gradient-finance: linear-gradient(120deg,#34D399 0%,#14B8A6 60%,#06B6D4 100%);
+    --gradient-games: linear-gradient(120deg,#FDE047 0%,#FB923C 55%,#EC4899 100%);
+    --gradient-occasions: linear-gradient(120deg,#FBBF24 0%,#FB923C 55%,#EC4899 100%);
+    --gradient-conflict: linear-gradient(120deg,#4ADE80 0%,#2DD4BF 55%,#7DD3FC 100%);
+    --section-gradient: var(--gradient-us);
+    --section-accent: #A855F7;
+    --section-soft: #FFF0F8;
+    --section-soft-2: #F4EEFF;
+    --section-border: rgba(168,85,247,.22);
+    --section-on-gradient: #FFFFFF;
+  }
+
+  [data-section-theme=calendar]:root {
+    --section-gradient: var(--gradient-calendar);
+    --section-accent: #7C3AED;
+    --section-soft: #F4EEFF;
+    --section-soft-2: #FFF0F8;
+    --section-border: rgba(124,58,237,.22);
+  }
+
+  [data-section-theme=period]:root {
+    --section-gradient: var(--gradient-period);
+    --section-soft: #FFF0F4;
+    --section-soft-2: #FFE7EE;
+    --section-border: rgba(233,30,140,.22);
+  }
+
+  [data-section-theme=work]:root {
+    --section-gradient: var(--gradient-work);
+    --section-accent: #C2410C;
+    --section-soft: #FFF4E5;
+    --section-soft-2: #FFEDD5;
+    --section-border: rgba(234,88,12,.28);
+    --section-on-gradient: #2B1230;
+  }
+
+  [data-section-theme=album]:root {
+    --section-gradient: var(--gradient-album);
+    --section-soft: #FFF0EC;
+    --section-soft-2: #FFF1F7;
+    --section-border: rgba(236,72,153,.22);
+  }
+
+  [data-section-theme=letters]:root {
+    --section-gradient: var(--gradient-letters);
+    --section-soft: #FFF0F5;
+    --section-soft-2: #F6ECFF;
+    --section-border: rgba(233,30,140,.22);
+  }
+
+  [data-section-theme=dreams]:root {
+    --section-gradient: var(--gradient-dreams);
+    --section-accent: #6D45C7;
+    --section-soft: #F0EFFF;
+    --section-soft-2: #F8ECFF;
+    --section-border: rgba(109,69,199,.22);
+  }
+
+  [data-section-theme=finance]:root {
+    --section-gradient: var(--gradient-finance);
+    --section-soft: #E9FBF5;
+    --section-soft-2: #E9FAFC;
+    --section-border: rgba(20,184,166,.24);
+  }
+
+  [data-section-theme=music]:root {
+    --section-gradient: var(--gradient-music);
+    --section-soft: #E9FAF8;
+    --section-soft-2: #ECF7FF;
+    --section-border: rgba(20,184,166,.23);
+  }
+
+  [data-section-theme=games]:root {
+    --section-gradient: var(--gradient-games);
+    --section-accent: #C2410C;
+    --section-soft: #FFF7D6;
+    --section-soft-2: #FFF0E8;
+    --section-border: rgba(249,115,22,.30);
+    --section-on-gradient: #2B1230;
+  }
+
+  [data-section-theme=travel]:root {
+    --section-gradient: var(--gradient-travel);
+    --section-soft: #EAF8FF;
+    --section-soft-2: #E9FBF4;
+    --section-border: rgba(2,132,199,.23);
+  }
+
+  [data-section-theme=occasions]:root {
+    --section-gradient: var(--gradient-occasions);
+    --section-accent: #B45309;
+    --section-soft: #FFF6E6;
+    --section-soft-2: #FFF0F5;
+    --section-border: rgba(251,146,60,.32);
+    --section-on-gradient: #2B1230;
+  }
+
+  [data-section-theme=time-capsule]:root {
+    --section-gradient: var(--gradient-time-capsule);
+    --section-accent: #9333EA;
+    --section-soft: #F9EDFF;
+    --section-soft-2: #ECF7FF;
+    --section-border: rgba(147,51,234,.23);
+  }
+
+  [data-section-theme=conflict]:root {
+    --section-gradient: var(--gradient-conflict);
+    --section-accent: #0F766E;
+    --section-soft: #ECFBF6;
+    --section-soft-2: #EAF8FF;
+    --section-border: rgba(45,212,191,.30);
+    --section-on-gradient: #134E4A;
+  }
+
+  [data-section-theme=questions]:root {
+    --section-gradient: var(--gradient-questions);
+    --section-accent: #9333EA;
+    --section-soft: #F5EEFF;
+    --section-soft-2: #FFF0F8;
+    --section-border: rgba(147,51,234,.23);
+  }
+
+  .app-shell :is(.soft-button,.text-button) {
+    transition: background-color .18s ease,transform .18s ease,box-shadow .18s ease;
+  }
+
+  .app-shell :is(.primary-button,.soft-button,.nav-item,.letters-tabs button,.letters-author-tabs button,.fun-main-tabs button,.taste-tabs button,.theme-preset) {
+    transition: transform .18s ease,box-shadow .18s ease,background .18s ease;
+  }
+
+  .app-shell :is(.primary-button,.soft-button):active {
+    transform: translateY(1px);
+  }
+
+  .app-shell :is(.primary-button,.soft-button):focus-visible {
+    outline: 3px solid color-mix(in srgb,var(--section-accent) 35%,transparent);
+    outline-offset: 2px;
+  }
+
+  @media (hover: hover) {
+    .app-shell :is(.primary-button,.soft-button):hover {
+      transform: translateY(-1px);
+    }
+  }
+
+  @media (max-width: 560px) {
+    .app-shell :is(.feature-card,.content-card,.calendar-card,.music-form,.memory-form) {
+      min-width: 0;
+    }
+  }
+
+  html [data-theme="dark"] {
+    --text-main: #F3EAF5;
+  }
+
+  .app-shell .couple-fun .wheel-section {
+    --section-accent: #C2410C;
+    --section-soft: #FFF7D6;
+    --section-soft-2: #FFF0E8;
+  }
+
+  .app-shell .couple-fun .dispute-section {
+    --section-accent: #0F9F88;
+    --section-soft: #ECFBF6;
+    --section-soft-2: #EAF8FF;
+  }
+
+  .app-shell .couple-fun .couples-quiz {
+    --section-accent: #9333EA;
+    --section-soft: #F5EEFF;
+    --section-soft-2: #FFF0F8;
+  }
+
+  :root {
+    --gradient-us-soft: linear-gradient(125deg,#FCE7F3 0%,#F1E8FF 52%,#E0F2FE 100%);
+  }
+
+  [data-section-theme=us]:root {
+    --section-gradient: var(--gradient-us);
+    --section-soft: #FCE7F3;
+    --section-soft-2: #E0F2FE;
+    --section-border: rgba(139,92,246,.24);
+  }
+
+  [data-section-theme=mood]:root {
+    --section-gradient: var(--gradient-us);
+    --section-accent: #8B5CF6;
+    --section-soft: #FBD3E8;
+    --section-soft-2: #CFE9FD;
+    --section-border: rgba(139,92,246,.45);
+  }
+
+  :root {
+    --ink-2: #4A3654;
+    --ink-muted: #5B4B68;
+    --ink-placeholder: #66536E;
+    --ink-danger: #B4233A;
+    --ink-success: #1F6B45;
+    --ink-warning: #8A5A00;
+    --text-main: #2B1230;
+    --gradient-us: linear-gradient(110deg,#DB2777 0%,#7C3AED 52%,#0369A1 100%);
+    --gradient-calendar: linear-gradient(120deg,#7C3AED 0%,#DB2777 55%,#0369A1 100%);
+    --gradient-period: linear-gradient(120deg,#E11D48 0%,#D81B60 55%,#C2187A 100%);
+    --gradient-letters: linear-gradient(120deg,#DC2626 0%,#C2187A 58%,#9333EA 100%);
+    --gradient-dreams: linear-gradient(120deg,#3730A3 0%,#7C3AED 55%,#DB2777 100%);
+    --gradient-questions: linear-gradient(120deg,#9333EA 0%,#7E22CE 55%,#DB2777 100%);
+    --gradient-time-capsule: linear-gradient(120deg,#C026D3 0%,#9333EA 55%,#0369A1 100%);
+    --gradient-music: linear-gradient(120deg,#14B8A6 0%,#38BDF8 55%,#A78BFA 100%);
+    --gradient-travel: linear-gradient(120deg,#38BDF8 0%,#06B6D4 55%,#34D399 100%);
+  }
+
+  [data-section-theme=us]:root {
+    --section-accent: #7E22CE;
+  }
+
+  [data-section-theme=period]:root {
+    --section-accent: #C2187A;
+  }
+
+  [data-section-theme=album]:root {
+    --section-accent: #BE3455;
+    --section-on-gradient: #2B1230;
+  }
+
+  [data-section-theme=letters]:root {
+    --section-accent: #C2187A;
+  }
+
+  [data-section-theme=finance]:root {
+    --section-accent: #0B7A67;
+    --section-on-gradient: #052E2B;
+  }
+
+  [data-section-theme=music]:root {
+    --section-accent: #0F766E;
+    --section-on-gradient: #082F3A;
+  }
+
+  [data-section-theme=travel]:root {
+    --section-accent: #0369A1;
+    --section-on-gradient: #082F49;
+  }
+}
+
+.content-card {
+  background: var(--bg-surface);
+  border-color: var(--border-soft);
+}
+
+.letter-card {
+  background: var(--bg-surface);
+  border-color: var(--border-soft);
+}
+
+.memory-album-card {
+  background: var(--bg-surface);
+  border-color: var(--border-soft);
+}
+
+.dream-entry {
+  border-color: var(--border-soft);
+}
+
+.entry {
+  border-color: var(--border-soft);
+}
+
+.account-expense-card {
+  background: var(--bg-surface);
+  border-color: var(--border-soft);
+}
+
+.theme-settings-panel {
+  background: var(--bg-surface);
+  border-color: var(--border-soft);
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.today {
+  color: var(--text-muted);
+}
+
+.brand small {
+  color: var(--text-muted);
+}
+
+.entry small {
+  color: var(--text-muted);
+}
+
+.letter-author-note {
+  color: var(--text-muted);
+}
+
+.primary-button {
+  border-color: transparent;
+  box-shadow: 0 5px 14px color-mix(in srgb,var(--accent-primary) 19%,transparent);
+}
+
+.letter-compose > .primary-button {
+  border-color: transparent;
+  box-shadow: 0 5px 14px color-mix(in srgb,var(--accent-primary) 19%,transparent);
+}
+
+.letter-compose-sheet .primary-button {
+  border-color: transparent;
+  box-shadow: 0 5px 14px color-mix(in srgb,var(--accent-primary) 19%,transparent);
+}
+
+.dream-entry {
+  background: var(--bg-subtle);
+}
+
+.entry {
+  background: var(--bg-subtle);
+}

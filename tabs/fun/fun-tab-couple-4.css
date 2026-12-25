@@ -1,0 +1,176 @@
+:root[data-theme="dark"] .app-shell .couple-fun .quiz-pack :is(strong,small,span) {
+  color: #F3EAF5;
+}
+
+:root[data-theme="dark"] .app-shell .couple-fun :is(.wheel-add-row input,.dispute-form input,.dispute-editors textarea,.quiz-custom-form input) {
+  background: #21182B;
+  color: #F3EAF5;
+  border-color: #51405C;
+}
+
+:root[data-theme="dark"] .app-shell .couple-fun .wheel-items-list > div {
+  background: #2A2136;
+  color: #F3EAF5;
+}
+
+:root[data-theme="dark"] .app-shell .couple-fun .wheel-items-list span {
+  color: #F3EAF5;
+}
+
+[data-theme="dark"] .app-shell .couple-fun .dispute-card .kimia-opinion {
+  background: linear-gradient(145deg,#40243A,#4A2440);
+  border-color: #7A4468;
+}
+
+[data-theme="dark"] .app-shell .couple-fun .dispute-card .ramin-opinion {
+  background: linear-gradient(145deg,#1E3448,#24405C);
+  border-color: #3E6A94;
+}
+
+:root[data-theme="dark"] .app-shell .couple-fun .dispute-editors .kimia-opinion span {
+  color: #F9A8D4;
+}
+
+:root[data-theme="dark"] .app-shell .couple-fun .dispute-card .kimia-opinion b {
+  color: #F9A8D4;
+}
+
+:root[data-theme="dark"] .app-shell .couple-fun .dispute-editors .ramin-opinion span {
+  color: #7DD3FC;
+}
+
+:root[data-theme="dark"] .app-shell .couple-fun .dispute-card .ramin-opinion b {
+  color: #7DD3FC;
+}
+
+html.theme-shared body .app-shell .couple-fun .fun-hero :is(h3,p,span,small) {
+  color: #2B1230;
+}
+
+html.theme-shared body .app-shell .couple-fun .fun-hero p {
+  color: #5B4B68;
+}
+
+.app-shell .couple-fun .quiz-hero {
+  padding: 16px;
+}
+
+.app-shell .couple-fun .quiz-hero h3 {
+  font-size: 1.35rem;
+  line-height: 1.5;
+}
+
+html.theme-shared body .app-shell .couple-fun .primary-button {
+  background: linear-gradient(110deg,#F472B6,#FB923C);
+  color: #fff;
+  border: none;
+  font-weight: 900;
+}
+
+html body .app-shell .couple-fun .primary-button {
+  opacity: 1;
+}
+
+html.theme-shared body .app-shell .couple-fun .primary-button {
+  box-shadow: 0 8px 20px rgba(244,114,182,.35);
+}
+
+html body .app-shell .couple-fun .wheel-spin-button {
+  opacity: 1;
+}
+
+html.theme-shared body .app-shell .couple-fun .quiz-compare-button {
+  background: linear-gradient(110deg,#F472B6,#FB923C);
+  color: #fff;
+}
+
+html .app-shell .couple-fun .quiz-compare-button {
+  border: none;
+}
+
+.app-shell .couple-fun .quiz-compare-button {
+  font-weight: 900;
+}
+
+html body .app-shell .couple-fun .quiz-compare-button {
+  opacity: 1;
+}
+
+html.theme-shared body .app-shell .couple-fun .quiz-compare-button {
+  box-shadow: 0 8px 20px rgba(244,114,182,.35);
+}
+
+html.theme-shared body .app-shell .couple-fun .primary-button :is(svg,span) {
+  color: #fff;
+}
+
+.app-shell .couple-fun .primary-button :is(svg,span) {
+  opacity: 1;
+}
+
+html.theme-shared body .app-shell .couple-fun .primary-button:disabled {
+  background: linear-gradient(110deg,#FBCFE8,#FED7AA);
+  color: #7C2D4E;
+}
+
+html body .app-shell .couple-fun .primary-button:disabled {
+  box-shadow: none;
+}
+
+html.theme-shared body .app-shell .couple-fun .primary-button:disabled :is(svg,span) {
+  color: #7C2D4E;
+}
+
+html.theme-shared body .app-shell .couple-fun .wheel-category-tabs button {
+  background: #FFFDF5;
+  color: #4A2B3F;
+  border: 1.5px solid #F5D9A8;
+}
+
+.app-shell .couple-fun .wheel-category-tabs button {
+  font-weight: 850;
+}
+
+.app-shell .couple-fun .dispute-editors .kimia-opinion {
+  background: linear-gradient(145deg,#FFF0F7,#FCE7F3);
+  border: 1.5px solid #F3C6D8;
+}
+
+html.theme-shared body .app-shell .couple-fun .dispute-editors .kimia-opinion {
+  color: #2B1230;
+}
+
+.app-shell .couple-fun .dispute-card .kimia-opinion {
+  background: linear-gradient(145deg,#FFF0F7,#FCE7F3);
+  border: 1.5px solid #F3C6D8;
+}
+
+.app-shell .couple-fun .dispute-editors .ramin-opinion {
+  background: linear-gradient(145deg,#EFF9FF,#BAE6FD);
+  border: 1.5px solid #7DD3FC;
+}
+
+html.theme-shared body .app-shell .couple-fun .dispute-editors .ramin-opinion {
+  color: #0C2D48;
+}
+
+.app-shell .couple-fun .dispute-card .ramin-opinion {
+  background: linear-gradient(145deg,#EFF9FF,#BAE6FD);
+  border: 1.5px solid #7DD3FC;
+}
+
+html.theme-shared body .app-shell .couple-fun .dispute-editors .ramin-opinion span {
+  color: #0369A1;
+}
+
+html.theme-shared body .app-shell .couple-fun .dispute-card .ramin-opinion b {
+  color: #0369A1;
+}
+
+html.theme-shared body .app-shell .couple-fun .dispute-editors .kimia-opinion span {
+  color: #BE185D;
+}
+
+html.theme-shared body .app-shell .couple-fun .dispute-card .kimia-opinion b {
+  color: #BE185D;
+}

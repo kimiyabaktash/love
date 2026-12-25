@@ -1,0 +1,351 @@
+@layer base {
+  .app-shell .work-repeat-box {
+    display: flex;
+    flex-direction: column;
+  }
+
+  html .app-shell .work-repeat-box {
+    gap: 10px;
+  }
+
+  .app-shell .work-repeat-box {
+    padding: 12px;
+    border-radius: 16px;
+    background: linear-gradient(135deg,#FFF7ED,#FFEDD5);
+    border: 1px solid #FDBA74;
+  }
+
+  .app-shell .work-repeat-toggle {
+    align-self: flex-start;
+    min-height: 40px;
+  }
+
+  html .app-shell .work-repeat-toggle {
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1.5px solid #FB923C;
+  }
+
+  html body .app-shell .work-repeat-toggle {
+    background: #FFFFFF;
+  }
+
+  html .app-shell .work-repeat-toggle {
+    color: #9A3412;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .app-shell .work-repeat-toggle.active {
+    background: linear-gradient(120deg,#F97316,#FB923C);
+  }
+
+  html body .app-shell .work-repeat-toggle.active {
+    color: #FFFFFF;
+  }
+
+  .app-shell .work-repeat-toggle.active {
+    border-color: #EA580C;
+  }
+
+  html .app-shell .work-repeat-toggle.active {
+    box-shadow: 0 6px 16px rgba(249,115,22,.28);
+  }
+
+  .app-shell .work-repeat-toggle:disabled {
+    opacity: 1;
+    cursor: default;
+  }
+
+  .app-shell .work-weekday-chips {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  html .app-shell .work-weekday-chips {
+    gap: 6px;
+  }
+
+  .app-shell .work-weekday-chips button {
+    flex: 1 1 auto;
+    min-height: 38px;
+  }
+
+  html body .app-shell .work-weekday-chips button {
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1.5px solid #FDBA74;
+    background: #FFFFFF;
+  }
+
+  .app-shell .work-weekday-chips button {
+    color: #7C2D12;
+  }
+
+  html body .app-shell .work-weekday-chips button {
+    font: inherit;
+    font-size: 13px;
+    font-weight: 750;
+  }
+
+  .app-shell .work-weekday-chips button {
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .app-shell .work-weekday-chips button.active {
+    background: linear-gradient(120deg,#F97316,#FBBF24);
+  }
+
+  html .app-shell .work-weekday-chips button.active {
+    color: #FFFFFF;
+  }
+
+  .app-shell .work-weekday-chips button.active {
+    border-color: #EA580C;
+  }
+
+  .app-shell .work-until-label {
+    display: flex;
+    flex-direction: column;
+  }
+
+  html .app-shell .work-until-label {
+    gap: 6px;
+  }
+
+  .app-shell .work-until-label {
+    font-size: 13px;
+    font-weight: 750;
+    color: #7C2D12;
+  }
+
+  .app-shell .work-until-label input {
+    min-height: 42px;
+  }
+
+  html body .app-shell .work-until-label input {
+    padding: 8px 12px;
+    border-radius: 12px;
+    border: 1.5px solid #FDBA74;
+    background: #FFFFFF;
+    color: #431407;
+  }
+
+  .app-shell .work-until-label input {
+    font: inherit;
+  }
+
+  .app-shell .work-repeat-hint {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.9;
+    color: #9A3412;
+  }
+
+  html .app-shell .work-editing-note {
+    margin: 0;
+  }
+
+  .app-shell .work-editing-note {
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #FFF7ED;
+    border: 1px dashed #FB923C;
+    font-size: 13px;
+    line-height: 1.9;
+  }
+
+  html body .app-shell .work-editing-note {
+    color: #7C2D12;
+  }
+
+  .app-shell .work-editing-note {
+    font-weight: 700;
+  }
+
+  .app-shell .work-cancel-edit {
+    min-height: 42px;
+  }
+
+  html .app-shell .work-cancel-edit {
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1.5px solid #FDBA74;
+  }
+
+  html body .app-shell .work-cancel-edit {
+    background: #FFFFFF;
+  }
+
+  html .app-shell .work-cancel-edit {
+    color: #9A3412;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .app-shell .work-recurring-badge {
+    display: block;
+    margin-top: 2px;
+  }
+
+  html body .app-shell .work-recurring-badge {
+    font-size: 12.5px;
+  }
+
+  .app-shell .work-recurring-badge {
+    font-weight: 800;
+  }
+
+  html body .app-shell .work-recurring-badge {
+    color: #C2410C;
+  }
+
+  html body .app-shell .work-event-actions {
+    display: flex;
+  }
+
+  .app-shell .work-event-actions {
+    flex-wrap: wrap;
+  }
+
+  html body .app-shell .work-event-actions {
+    gap: 6px;
+  }
+
+  .app-shell .work-event-actions {
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  .app-shell .work-event-actions button {
+    min-height: 34px;
+  }
+
+  html body .app-shell .work-event-actions button {
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1.5px solid #FDBA74;
+    background: #FFF7ED;
+    color: #9A3412;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 800;
+  }
+
+  html .app-shell .work-event-actions button {
+    cursor: pointer;
+  }
+
+  .app-shell .work-event-actions button {
+    white-space: nowrap;
+  }
+
+  html body .app-shell .work-event-actions .work-delete-button {
+    border-color: #FCA5A5;
+    background: #FEF2F2;
+    color: #B91C1C;
+    padding: 5px 9px;
+  }
+
+  .app-shell .work-end-mode {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  html .app-shell .work-end-mode {
+    gap: 8px;
+  }
+
+  .app-shell .work-end-mode button {
+    min-height: 42px;
+  }
+
+  html body .app-shell .work-end-mode button {
+    padding: 8px 10px;
+    border-radius: 999px;
+    border: 1.5px solid #FDBA74;
+    background: #FFFFFF;
+  }
+
+  .app-shell .work-end-mode button {
+    color: #9A3412;
+  }
+
+  html body .app-shell .work-end-mode button {
+    font: inherit;
+    font-size: 13px;
+    font-weight: 850;
+  }
+
+  .app-shell .work-end-mode button {
+    cursor: pointer;
+    text-align: center;
+  }
+
+  .app-shell .work-end-mode button.active {
+    background: linear-gradient(120deg,#F97316,#FB923C);
+  }
+
+  html .app-shell .work-end-mode button.active {
+    color: #FFFFFF;
+  }
+
+  .app-shell .work-end-mode button.active {
+    border-color: #EA580C;
+  }
+
+  .app-shell .work-event-item {
+    position: relative;
+    align-items: flex-start;
+  }
+
+  .app-shell .work-event-menu-wrap {
+    position: relative;
+    flex: 0 0 auto;
+    margin-inline-start: auto;
+    z-index: 30;
+  }
+
+  .app-shell .work-event-menu-button {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+  }
+
+  html .app-shell .work-event-menu-button {
+    padding: 0;
+    border-radius: 999px;
+  }
+
+  .app-shell .work-event-menu-button {
+    display: grid;
+    place-items: center;
+  }
+
+  html .app-shell .work-event-menu-button {
+    border: 1.5px solid #FDBA74;
+  }
+
+  html body .app-shell .work-event-menu-button {
+    background: linear-gradient(145deg,#FFFFFF,#FFF7ED);
+  }
+
+  html .app-shell .work-event-menu-button {
+    color: #C2410C;
+    cursor: pointer;
+  }
+
+  .app-shell .work-event-menu-button {
+    box-shadow: 0 5px 14px rgba(249,115,22,.16);
+  }
+
+  .app-shell .work-event-menu-button:focus-visible {
+    outline: 3px solid rgba(249,115,22,.35);
+    outline-offset: 2px;
+  }
+}

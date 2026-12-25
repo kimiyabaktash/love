@@ -1,0 +1,357 @@
+@layer base {
+  .app-shell .presence-card {
+    display: flex;
+    flex-direction: column;
+  }
+
+  html .app-shell .presence-card {
+    gap: 9px;
+  }
+
+  .app-shell .presence-card {
+    margin: 14px 0;
+    padding: 14px;
+    border-radius: 20px;
+    background: linear-gradient(135deg,rgba(249,168,212,.16),rgba(125,211,252,.16));
+    border: 1px solid rgba(255,255,255,.7);
+  }
+
+  .app-shell .presence-row {
+    display: flex;
+    align-items: center;
+  }
+
+  html .app-shell .presence-row {
+    gap: 9px;
+  }
+
+  .app-shell .presence-row {
+    flex-wrap: wrap;
+  }
+
+  .app-shell .presence-name {
+    font-weight: 900;
+  }
+
+  .app-shell .presence-online {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 900;
+    color: #15803d;
+  }
+
+  .app-shell .presence-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 0 3px rgba(34,197,94,.22);
+  }
+
+  .app-shell .presence-last {
+    font-weight: 700;
+  }
+
+  .app-shell .presence-abs {
+    opacity: .72;
+  }
+
+  .app-shell .presence-note {
+    opacity: .72;
+  }
+}
+
+html:root:root:root body .app-shell.app-shell .nav-tile-activity {
+  background: linear-gradient(135deg,#FFF7ED,#FCE7F3);
+  border-color: #F5C6A8;
+  color: #831843;
+  -webkit-text-fill-color: #831843;
+  position: relative;
+}
+
+html:root:root:root body .app-shell.app-shell .nav-tile-activity.active {
+  background: linear-gradient(135deg,#F9A8D4,#FDBA74);
+  border-color: #EC4899;
+  box-shadow: 0 0 0 2px rgba(236,72,153,.35),0 8px 18px rgba(244,114,182,.30);
+}
+
+html:root:root:root body .app-shell.app-shell :is(.nav-tile-badge,.nav-unread-badge) {
+  position: absolute;
+  top: -6px;
+  inset-inline-end: -6px;
+}
+
+.app-shell :is(.nav-tile-badge,.nav-unread-badge) {
+  z-index: 3;
+}
+
+html:root:root:root body .app-shell.app-shell :is(.nav-tile-badge,.nav-unread-badge) {
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-style: normal;
+  background: linear-gradient(135deg,#EC4899,#F97316);
+  color: #FFFFFF;
+  -webkit-text-fill-color: #FFFFFF;
+  border: 2px solid #FFFFFF;
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 1;
+  box-shadow: 0 4px 10px rgba(219,39,119,.35);
+}
+
+.app-shell .nav-heart-badge {
+  position: relative;
+}
+
+html:root:root:root body .app-shell.app-shell .nav-unread-badge {
+  top: -2px;
+  inset-inline-end: -8px;
+}
+
+html:root:root:root body .app-shell.app-shell .home-activity-card {
+  background: linear-gradient(145deg,#FFFBEB,#FFF1F7 55%,#EFF9FF);
+  background-image: linear-gradient(145deg,#FFFBEB,#FFF1F7 55%,#EFF9FF);
+  border: 1.5px solid #F3C6D8;
+}
+
+.app-shell .home-activity-card {
+  border-radius: 22px;
+  padding: 14px;
+}
+
+html:root:root:root body .app-shell.app-shell .home-activity-card {
+  margin: 0 0 14px;
+  box-shadow: 0 8px 22px rgba(219,39,119,.08);
+}
+
+html:root:root:root body .app-shell.app-shell .home-activity-heading {
+  display: flex;
+}
+
+.app-shell .home-activity-heading {
+  align-items: center;
+}
+
+html:root:root:root body .app-shell.app-shell .home-activity-heading {
+  justify-content: space-between;
+  gap: 10px;
+}
+
+html:root:root:root body .app-shell.app-shell .home-activity-heading > div {
+  display: flex;
+}
+
+.app-shell .home-activity-heading > div {
+  align-items: center;
+}
+
+html:root:root:root body .app-shell.app-shell .home-activity-heading > div {
+  gap: 9px;
+}
+
+.app-shell .home-activity-heading > div {
+  min-width: 0;
+}
+
+html:root:root:root body .app-shell.app-shell .home-activity-icon {
+  display: grid;
+  place-items: center;
+}
+
+.app-shell .home-activity-icon {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  border-radius: 13px;
+}
+
+html:root:root:root body .app-shell.app-shell .home-activity-icon {
+  background: linear-gradient(135deg,#F9A8D4,#FDBA74);
+  color: #831843;
+}
+
+.app-shell .home-activity-heading h3 {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 900;
+}
+
+html:root:root:root body .app-shell.app-shell .home-activity-heading h3 {
+  color: #831843;
+  -webkit-text-fill-color: #831843;
+  line-height: 1.5;
+}
+
+.app-shell .home-activity-heading p {
+  margin: 0;
+  font-size: 11.5px;
+}
+
+html:root:root:root body .app-shell.app-shell .home-activity-heading p {
+  color: #9D3B63;
+  -webkit-text-fill-color: #9D3B63;
+  line-height: 1.7;
+}
+
+.app-shell .home-activity-count {
+  flex: 0 0 auto;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+html:root:root:root body .app-shell.app-shell .home-activity-count {
+  background: linear-gradient(135deg,#EC4899,#F97316);
+  color: #FFFFFF;
+  -webkit-text-fill-color: #FFFFFF;
+}
+
+.app-shell .home-activity-count {
+  font-size: 11.5px;
+  font-weight: 900;
+}
+
+html:root:root:root body .app-shell.app-shell .home-activity-list {
+  display: grid;
+}
+
+.app-shell .home-activity-list {
+  gap: 7px;
+  margin-top: 11px;
+}
+
+html:root:root:root body .app-shell.app-shell :is(.home-activity-item,.activity-item) {
+  border-radius: 15px;
+  border: 1.5px solid #F3C6D8;
+  background: rgba(255,255,255,.88);
+  overflow: hidden;
+}
+
+html:root:root:root body .app-shell.app-shell :is(.home-activity-item,.activity-item).author-kimia {
+  border-color: #F9A8D4;
+}
+
+html:root:root:root body .app-shell.app-shell :is(.home-activity-item,.activity-item).author-ramin {
+  border-color: #7DD3FC;
+}
+
+html:root:root:root body .app-shell.app-shell :is(.home-activity-item,.activity-item).author-shared {
+  border-color: #F5D9A8;
+}
+
+html:root:root:root body .app-shell.app-shell :is(.home-activity-item,.activity-item).is-unread {
+  box-shadow: 0 0 0 1.5px rgba(236,72,153,.30),0 6px 16px rgba(219,39,119,.12);
+}
+
+html:root:root:root body .app-shell.app-shell :is(.home-activity-open,.activity-open) {
+  display: flex;
+}
+
+.app-shell :is(.home-activity-open,.activity-open) {
+  align-items: center;
+}
+
+html:root:root:root body .app-shell.app-shell :is(.home-activity-open,.activity-open) {
+  gap: 9px;
+  width: 100%;
+  padding: 9px 11px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-align: start;
+  font: inherit;
+}
+
+.app-shell :is(.home-activity-open,.activity-open) {
+  min-width: 0;
+}
+
+html:root:root:root body .app-shell.app-shell :is(.home-activity-kind,.activity-kind-icon) {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  border-radius: 12px;
+  background: linear-gradient(135deg,#FFF1F7,#FFF7ED);
+  font-size: 16px;
+}
+
+.app-shell :is(.home-activity-copy,.activity-copy) {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+html:root:root:root body .app-shell.app-shell :is(.home-activity-copy,.activity-copy) {
+  display: grid;
+  gap: 1px;
+}
+
+html:root:root:root body .app-shell.app-shell :is(.home-activity-copy,.activity-copy) strong {
+  font-size: 13.5px;
+  font-weight: 850;
+  color: #4A2438;
+  -webkit-text-fill-color: #4A2438;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.app-shell :is(.home-activity-copy,.activity-copy) strong {
+  text-overflow: ellipsis;
+}
+
+html:root:root:root body .app-shell.app-shell :is(.home-activity-copy,.activity-copy) strong {
+  line-height: 1.7;
+}
+
+html:root:root:root body .app-shell.app-shell :is(.home-activity-copy,.activity-copy) small {
+  font-size: 11.5px;
+  color: #8A5A74;
+  -webkit-text-fill-color: #8A5A74;
+  line-height: 1.7;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.app-shell :is(.home-activity-copy,.activity-copy) small {
+  text-overflow: ellipsis;
+}
+
+html:root:root:root body .app-shell.app-shell .who-kimia {
+  color: #BE185D;
+  -webkit-text-fill-color: #BE185D;
+}
+
+html:root:root:root body .app-shell.app-shell .who-ramin {
+  color: #0369A1;
+  -webkit-text-fill-color: #0369A1;
+}
+
+html:root:root:root body .app-shell.app-shell .who-shared {
+  color: #B45309;
+  -webkit-text-fill-color: #B45309;
+}
+
+html:root:root:root body .app-shell.app-shell :is(.home-activity-open,.activity-open) time {
+  flex: 0 0 auto;
+  font-size: 11px;
+  color: #A87A90;
+  -webkit-text-fill-color: #A87A90;
+  white-space: nowrap;
+}
+
+.app-shell .activity-unread-dot {
+  flex: 0 0 auto;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+html:root:root:root body .app-shell.app-shell .activity-unread-dot {
+  background: linear-gradient(135deg,#EC4899,#F97316);
+  box-shadow: 0 0 0 3px rgba(236,72,153,.18);
+}

@@ -1,0 +1,50 @@
+.letters-mailbox-panel .letter-row {
+  background: #fff;
+}
+
+.letters-mailbox-panel .letter-row-button {
+  background: transparent;
+  color: #4a2545;
+}
+
+.letters-mailbox-panel .tg-envelopes-compact {
+  background: transparent;
+}
+
+.letters-mailbox-panel .tg-envelope-line-button {
+  background: transparent;
+  color: #4a2545;
+}
+
+.letters-mailbox-panel .fal-launch {
+  background: linear-gradient(120deg,#fff7e8,#fdeeda);
+  color: #713f12;
+  -webkit-text-fill-color: #713f12;
+}
+
+.letters-mailbox-panel .fal-launch :is(span,svg) {
+  color: #713f12;
+  -webkit-text-fill-color: #713f12;
+}
+
+.letters-mailbox-panel .fal-today-card {
+  background: linear-gradient(165deg,#fffbeb,#fef3c7 55%,#fde68a);
+  color: #713f12;
+}
+
+.letters-mailbox-panel .fal-record-button {
+  background: linear-gradient(135deg,#f59e0b,#d97706);
+  color: #fff;
+}
+
+.letters-mailbox-panel .fal-record-button:disabled {
+  background: linear-gradient(135deg,#a3a380,#65a30d);
+}
+
+@font-face {
+  font-family: 'Dancing Script';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(../../core/public/fonts/DancingScript/DancingScript-latin.woff2) format('woff2');
+}

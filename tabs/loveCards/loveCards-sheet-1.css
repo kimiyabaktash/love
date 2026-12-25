@@ -1,0 +1,352 @@
+@layer base {
+  html body .app-shell .sticker-album {
+    display: grid;
+    gap: 12px;
+  }
+
+  .app-shell .sticker-album-head {
+    display: grid;
+  }
+
+  html .app-shell .sticker-album-head {
+    gap: 2px;
+  }
+
+  .app-shell .sticker-album-head {
+    color: #571233;
+  }
+
+  html body .app-shell .sticker-album-head strong {
+    font-size: 15px;
+    line-height: 1.8;
+  }
+
+  html body .app-shell .sticker-album-head span {
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.9;
+    color: #8A4A6B;
+  }
+
+  .app-shell .sheet-add-button {
+    display: grid;
+    place-items: center;
+    min-height: 52px;
+    padding: 10px 16px;
+    border-radius: 18px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 900;
+    line-height: 1.7;
+    color: #fff;
+    text-align: center;
+    background: linear-gradient(120deg,#F472B6,#DB2777);
+    box-shadow: 0 8px 18px rgba(219,39,119,.24);
+  }
+
+  html body .app-shell .sheet-add-button input {
+    display: none;
+  }
+
+  .app-shell .sheet-add-button.is-busy {
+    opacity: .6;
+    pointer-events: none;
+  }
+
+  .app-shell .sheet-pending {
+    display: grid;
+  }
+
+  html .app-shell .sheet-pending {
+    gap: 10px;
+  }
+
+  .app-shell .sheet-pending {
+    padding: 12px;
+    border-radius: 18px;
+    background: linear-gradient(140deg,#FFF7FB,#F5F0FF 55%,#EFF9FF);
+    border: 1.5px solid rgba(219,39,119,.3);
+  }
+
+  html .app-shell .sheet-pending-hint {
+    margin: 0;
+    font-size: 12.5px;
+  }
+
+  .app-shell .sheet-pending-hint {
+    font-weight: 800;
+    line-height: 1.9;
+  }
+
+  html body .app-shell .sheet-pending-hint {
+    color: #7F1D4D;
+  }
+
+  .app-shell .sheet-pending-row {
+    display: flex;
+  }
+
+  html .app-shell .sheet-pending-row {
+    gap: 10px;
+  }
+
+  .app-shell .sheet-pending-row {
+    align-items: flex-start;
+  }
+
+  .app-shell .sheet-meta-form {
+    display: grid;
+  }
+
+  html .app-shell .sheet-meta-form {
+    gap: 7px;
+    flex: 1;
+  }
+
+  .app-shell .sheet-meta-form {
+    min-width: 0;
+  }
+
+  .app-shell .sheet-choice-row {
+    display: flex;
+  }
+
+  html .app-shell .sheet-choice-row {
+    gap: 7px;
+  }
+
+  .app-shell .sheet-choice-row {
+    flex-wrap: wrap;
+  }
+
+  html .app-shell .sheet-choice {
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 900;
+    line-height: 1.6;
+  }
+
+  .app-shell .sheet-choice {
+    min-height: 40px;
+  }
+
+  html .app-shell .sheet-choice {
+    padding: 7px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    color: #7F1D4D;
+  }
+
+  html body .app-shell .sheet-choice {
+    background: rgba(255,255,255,.92);
+  }
+
+  html .app-shell .sheet-choice {
+    border: 1.5px solid #F3B8D4;
+  }
+
+  html body .app-shell .sheet-choice.is-active {
+    color: #fff;
+  }
+
+  .app-shell .sheet-choice.is-active {
+    border-color: transparent;
+    background: linear-gradient(120deg,#F472B6,#DB2777);
+  }
+
+  html body .app-shell .sheet-meta-form input {
+    font: inherit;
+    font-size: 14px;
+    line-height: 1.8;
+    color: #3B1230;
+    width: 100%;
+  }
+
+  .app-shell .sheet-meta-form input {
+    box-sizing: border-box;
+  }
+
+  html body .app-shell .sheet-meta-form input {
+    padding: 9px 12px;
+    border-radius: 14px;
+    background: rgba(255,255,255,.94);
+    border: 1.5px solid #F3B8D4;
+  }
+
+  .app-shell .sheet-form-actions {
+    display: flex;
+  }
+
+  html .app-shell .sheet-form-actions {
+    gap: 8px;
+  }
+
+  .app-shell .sheet-form-actions {
+    flex-wrap: wrap;
+  }
+
+  html .app-shell .sheet-save {
+    font: inherit;
+    font-size: 13px;
+    font-weight: 900;
+    line-height: 1.6;
+  }
+
+  .app-shell .sheet-save {
+    min-height: 44px;
+  }
+
+  html .app-shell .sheet-save {
+    padding: 9px 18px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .sheet-cancel {
+    font: inherit;
+    font-size: 13px;
+    font-weight: 900;
+    line-height: 1.6;
+    min-height: 44px;
+    padding: 9px 18px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  html .app-shell .sheet-save {
+    color: #fff;
+    border: 0;
+    background: linear-gradient(120deg,#F472B6,#DB2777);
+  }
+
+  .app-shell .sheet-save:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+  }
+
+  html body .app-shell .sheet-cancel {
+    color: #7F1D4D;
+  }
+
+  html .app-shell .sheet-cancel {
+    background: rgba(255,255,255,.9);
+  }
+
+  html body .app-shell .sheet-cancel {
+    border: 1.5px solid #F3B8D4;
+  }
+
+  .app-shell .sheet-save-all {
+    flex: 1;
+  }
+
+  html .app-shell .sheet-notice {
+    margin: 0;
+    font-size: 12.5px;
+  }
+
+  .app-shell .sheet-notice {
+    font-weight: 800;
+    line-height: 1.9;
+  }
+
+  html body .app-shell .sheet-notice {
+    color: #9D174D;
+  }
+
+  .app-shell .sheet-empty {
+    margin: 0;
+    padding: 14px;
+    border-radius: 18px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 2;
+    color: #8A4A6B;
+    background: linear-gradient(140deg,#FFF7FB,#EFF9FF);
+    border: 1.5px dashed rgba(219,39,119,.35);
+  }
+
+  .app-shell .sheet-group {
+    display: grid;
+    gap: 9px;
+    padding: 12px;
+    border-radius: 20px;
+    background: linear-gradient(140deg,#FFF7FB,#FFF0F7);
+    border: 1.5px solid #F3B8D4;
+  }
+
+  .app-shell .sheet-group-ramin {
+    background: linear-gradient(140deg,#F7FCFF,#EFF9FF);
+    border-color: #7DD3FC;
+  }
+
+  html body .app-shell .sheet-group h5 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 900;
+    line-height: 1.8;
+    color: #9D174D;
+  }
+
+  html body .app-shell .sheet-group-ramin h5 {
+    color: #0369A1;
+  }
+
+  .app-shell .sheet-group-empty {
+    display: grid;
+  }
+
+  html .app-shell .sheet-group-empty {
+    gap: 8px;
+  }
+
+  .app-shell .sheet-group-empty {
+    justify-items: center;
+  }
+
+  html body .app-shell .sheet-group-empty p {
+    margin: 0;
+  }
+
+  html body .app-shell .sheet-group-ramin .sheet-empty {
+    border-color: rgba(2,132,199,.35);
+    color: #075985;
+  }
+
+  html .app-shell .sheet-choice-ramin {
+    color: #075985;
+    border-color: #7DD3FC;
+  }
+
+  .app-shell .sheet-choice-ramin.is-active {
+    color: #fff;
+    background: linear-gradient(120deg,#38BDF8,#0284C7);
+  }
+
+  html .app-shell .sheet-card {
+    border-radius: 18px;
+    padding: 10px;
+    background: linear-gradient(140deg,#FFF7FB,#FFF0F7);
+  }
+
+  html body .app-shell .sheet-card {
+    border: 1.5px solid #F3B8D4;
+  }
+
+  html .app-shell .sheet-card-ramin {
+    background: linear-gradient(140deg,#F7FCFF,#EFF9FF);
+  }
+
+  html body .app-shell .sheet-card-ramin {
+    border-color: #7DD3FC;
+  }
+
+  html body .app-shell .sheet-card-head {
+    display: flex;
+  }
+
+  .app-shell .sheet-card-head {
+    align-items: center;
+  }
+}

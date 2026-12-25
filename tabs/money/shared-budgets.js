@@ -3,6 +3,7 @@ Kimia.define("tabs/money/shared-budgets", (exports, get, session) => {
 const { default: OverflowMenu } = get("components/OverflowMenu")
 const { default: DualDatePicker } = get("components/DualDatePicker")
 const { Pencil, Trash2 } = get("icons")
+const { loadArt } = get("lib/art")
 
 // 1.0.346.0 — held proposals 17 + 18 inside «حساب مشترک ما» (two separate
 // language/counseling budget cards + «خانه‌ی آینده‌ی ما» FHSA progress).
@@ -20,31 +21,12 @@ const { Pencil, Trash2 } = get("icons")
 // taken back out; guards stop saving more than موجودی or withdrawing
 // more than the piggy holds (per currency).
 const CURRENCIES = ['تومان', 'CAD', 'USD'];
-// 1.1.0.84 — Kimiya's watercolor card art replaces the gradient bank
-// card. It ships as base64 text (binary cannot ride the snapshot
-// publish path) and loads only when «حساب ما» opens, keeping the app
-// light; the gradient stays as fallback until it arrives.
-let bankcardArtLoading = false;
-async function loadArtVar(name, file) {
-  const res = await fetch('./core/public/assets/' + file, { cache: 'force-cache' });
-  if (!res.ok) throw Error('Art unavailable: ' + file);
-  const bin = atob((await res.text()).trim());
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  const url = URL.createObjectURL(new Blob([bytes], { type: 'image/webp' }));
-  document.documentElement.style.setProperty(name, `url(${url})`);
-}
+// The watercolor card art and the four money icons load only when «حساب ما»
+// opens; the gradient stays as fallback until they arrive.
 function loadBankcardArt() {
-  if (bankcardArtLoading) return;
-  bankcardArtLoading = true;
-  // 1.1.0.95 — Kimiya's four money icons join the card art.
-  Promise.all([
-    loadArtVar('--bankcard-art', 'bankcard-art.webp.b64.txt'),
-    loadArtVar('--money-icon-deposit', 'money-icon-deposit.webp.b64.txt'),
-    loadArtVar('--money-icon-withdraw', 'money-icon-withdraw.webp.b64.txt'),
-    loadArtVar('--money-icon-saving', 'money-icon-saving.webp.b64.txt'),
-    loadArtVar('--money-icon-tithe', 'money-icon-tithe.webp.b64.txt')
-  ]).catch(() => { bankcardArtLoading = false; });
+  loadArt('--bankcard-art', 'bankcard-art');
+  for (const kind of ['deposit', 'withdraw', 'saving', 'tithe'])
+    loadArt('--money-icon-' + kind, 'money-icon-' + kind);
 }
 function MoneyIcon({ kind, small }) {
   return Dom.element("span", {

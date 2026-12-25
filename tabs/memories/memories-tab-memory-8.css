@@ -1,0 +1,339 @@
+html body .app-shell .memory-library .album-book.cover-oval-book-candle .album2-card.album-page {
+  background-image: var(--cover-scene-book-candle,linear-gradient(160deg,#FFF7FB,#FDF1E7));
+}
+
+html body .app-shell .memory-library .album-book.cover-scene-birthday .album2-card.album-page {
+  background-image: var(--cover-scene-birthday,linear-gradient(160deg,#FFF7FB,#FDF1E7));
+}
+
+html body .app-shell .memory-library .album-book.cover-oval-birthday .album2-card.album-page {
+  background-image: var(--cover-scene-birthday,linear-gradient(160deg,#FFF7FB,#FDF1E7));
+}
+
+html body .app-shell .memory-library .album-book.cover-scene-sea-boat .album2-card.album-page {
+  background-image: var(--cover-scene-sea-boat,linear-gradient(160deg,#FFF7FB,#FDF1E7));
+}
+
+html body .app-shell .memory-library .album-book.cover-oval-sea-boat .album2-card.album-page {
+  background-image: var(--cover-scene-sea-boat,linear-gradient(160deg,#FFF7FB,#FDF1E7));
+}
+
+html body .app-shell .memory-library .album-book.cover-scene-cottage .album2-card.album-page {
+  background-image: var(--cover-scene-cottage,linear-gradient(160deg,#FFF7FB,#FDF1E7));
+}
+
+html body .app-shell .memory-library .album-book.cover-oval-cottage .album2-card.album-page {
+  background-image: var(--cover-scene-cottage,linear-gradient(160deg,#FFF7FB,#FDF1E7));
+}
+
+html body .app-shell .memory-library .album-book.cover-scene-vase-lantern .album2-card.album-page {
+  background-image: var(--cover-scene-vase-lantern,linear-gradient(160deg,#FFF7FB,#FDF1E7));
+}
+
+html body .app-shell .memory-library .album-book.cover-oval-vase-lantern .album2-card.album-page {
+  background-image: var(--cover-scene-vase-lantern,linear-gradient(160deg,#FFF7FB,#FDF1E7));
+}
+
+html body .app-shell .memory-library .album-book.cover-set-pomegranate .album2-card.album-page {
+  background-image: var(--cover-set-pomegranate-back,linear-gradient(160deg,#FFF7FB,#FDF1E7));
+}
+
+html body .app-shell .memory-library .album-book.cover-set-blossom .album2-card.album-page {
+  background-image: var(--cover-set-blossom-back,linear-gradient(160deg,#FFF7FB,#FDF1E7));
+}
+
+html body .app-shell .memory-library .album-book.cover-set-mountain-road .album2-card.album-page {
+  background-image: var(--cover-set-mountain-road-back,linear-gradient(160deg,#FFF7FB,#FDF1E7));
+}
+
+html body .app-shell .memory-library .album-book.cover-set-birds-roses .album2-card.album-page {
+  background-image: var(--cover-set-birds-roses-back,linear-gradient(160deg,#FFF7FB,#FDF1E7));
+}
+
+html body .app-shell .memory-library .album-book.cover-set-qanun-rose .album2-card.album-page {
+  background-image: var(--cover-set-qanun-rose-back,linear-gradient(160deg,#FFF7FB,#FDF1E7));
+}
+
+html body .app-shell .memory-library .album-book.cover-set-tea-window .album2-card.album-page {
+  background-image: var(--cover-set-tea-window-back,linear-gradient(160deg,#FFF7FB,#FDF1E7));
+}
+
+html body .app-shell .memory-library .album-book.cover-set-persian-garden .album2-card.album-page {
+  background-image: var(--cover-set-persian-garden-back,linear-gradient(160deg,#FFF7FB,#FDF1E7));
+}
+
+html body .app-shell .memory-library .album-book.cover-set-santur-rose .album2-card.album-page {
+  background-image: var(--cover-set-santur-rose-back,linear-gradient(160deg,#FFF7FB,#FDF1E7));
+}
+
+html body .app-shell .memory-library .album-book.cover-set-tombak-rose .album2-card.album-page {
+  background-image: var(--cover-set-tombak-rose-back,linear-gradient(160deg,#FFF7FB,#FDF1E7));
+}
+
+html body .app-shell .memory-library .album-book.cover-set-winter-village .album2-card.album-page {
+  background-image: var(--cover-set-winter-village-back,linear-gradient(160deg,#FFF7FB,#FDF1E7));
+}
+
+html body .app-shell .memory-library .album-book.cover-set-garden-pond .album2-card.album-page {
+  background-image: var(--cover-set-garden-pond-back,linear-gradient(160deg,#FFF7FB,#FDF1E7));
+}
+
+html body .app-shell .memory-library .album-book.cover-set-love-letters .album2-card.album-page {
+  background-image: var(--cover-set-love-letters-back,linear-gradient(160deg,#FFF7FB,#FDF1E7));
+}
+
+.app-shell .memory-library .album-book .album2-tags {
+  display: none;
+}
+
+.app-shell .memory-library .album-book .album2-foot {
+  top: 8px;
+  inset-inline: 12px;
+  align-items: center;
+  margin: 0;
+}
+
+html .app-shell .memory-library .album-book[class*=set-frame-] .album2-photo {
+  background-image: none;
+  background-color: transparent;
+}
+
+.app-shell .memory-library .album-book[class*=set-frame-] .album2-photo {
+  padding: 0;
+}
+
+.app-shell .memory-library .album-book.layout-open .album2-card.album-page:not(.album-book-cover):not(.album-book-end) {
+  padding: 14px 14px 12px;
+}
+
+.app-shell .memory-library .album-book[class*=set-frame-] .album2-photo img {
+  image-rendering: auto;
+}
+
+.app-shell .memory-library .album-book .album2-actions {
+  inset-inline-end: 10px;
+}
+
+.app-shell .memory-library .album-book[class*=set-frame-] .album2-photo {
+  box-shadow: none;
+}
+
+html body .app-shell .memory-library .album-book-cover-copy h4 {
+  color: #FFF9F2;
+}
+
+.app-shell .memory-library .album-book-cover-copy h4 {
+  text-shadow: 0 1px 6px rgba(30,16,60,.85),0 0 18px rgba(30,16,60,.55);
+}
+
+html body .app-shell .memory-library .album-book-end-copy h4 {
+  color: #FFF9F2;
+}
+
+.app-shell .memory-library .album-book-end-copy h4 {
+  text-shadow: 0 1px 6px rgba(30,16,60,.85),0 0 18px rgba(30,16,60,.55);
+}
+
+html body .app-shell .memory-library .album-book-cover-copy small {
+  color: #FFF9F2;
+}
+
+.app-shell .memory-library .album-book-cover-copy small {
+  text-shadow: 0 1px 6px rgba(30,16,60,.85),0 0 18px rgba(30,16,60,.55);
+}
+
+html body .app-shell .memory-library .album-book-cover-copy p {
+  color: #FFF9F2;
+}
+
+.app-shell .memory-library .album-book-cover-copy p {
+  text-shadow: 0 1px 6px rgba(30,16,60,.85),0 0 18px rgba(30,16,60,.55);
+}
+
+html body .app-shell .memory-library .album-book-end-copy p {
+  color: #FFF9F2;
+}
+
+.app-shell .memory-library .album-book-end-copy p {
+  text-shadow: 0 1px 6px rgba(30,16,60,.85),0 0 18px rgba(30,16,60,.55);
+}
+
+.app-shell .memory-library .album-season-arch {
+  display: block;
+  text-align: center;
+}
+
+html .app-shell .memory-library .album-season-arch {
+  background: transparent;
+}
+
+html body .app-shell .memory-library .album-arch-copy h3 {
+  color: #4A2340;
+}
+
+.app-shell .memory-library .intro-video-toggle {
+  width: 100%;
+}
+
+html body .app-shell .memory-library .intro-video-toggle {
+  border: none;
+}
+
+.app-shell .memory-library .intro-video-toggle {
+  border-radius: 18px;
+  padding: 15px 18px;
+}
+
+html body .app-shell .memory-library .intro-video-toggle {
+  color: #fff;
+}
+
+.app-shell .memory-library .intro-video-toggle {
+  font-weight: 800;
+}
+
+html body .app-shell .memory-library .intro-video-toggle {
+  background: linear-gradient(135deg,#3B2F6E,#7A4A9E 55%,#2E8FA8);
+  box-shadow: 0 10px 22px rgba(80,60,140,.28);
+}
+
+html body .app-shell .memory-library .memory-form-toggle {
+  border: none;
+}
+
+.app-shell .memory-library .memory-form-toggle {
+  border-radius: 18px;
+  padding: 15px 12px;
+}
+
+html body .app-shell .memory-library .memory-form-toggle {
+  color: #fff;
+}
+
+.app-shell .memory-library .memory-form-toggle {
+  font-weight: 800;
+}
+
+html body .app-shell .memory-library .memory-form-toggle {
+  background: linear-gradient(135deg,#7CC4E8,#5AA7D6);
+  box-shadow: 0 10px 22px rgba(90,167,214,.3);
+}
+
+html body .app-shell .memory-library.season-spring .memory-form-toggle {
+  background: linear-gradient(135deg,#F9A8D4,#A7D8B8);
+}
+
+html body .app-shell .memory-library.season-summer .memory-form-toggle {
+  background: linear-gradient(135deg,#7CC4E8,#7ED6C4);
+}
+
+html body .app-shell .memory-library.season-autumn .memory-form-toggle {
+  background: linear-gradient(135deg,#F6C9A8,#E8956D);
+}
+
+html body .app-shell .memory-library.season-winter .memory-form-toggle {
+  background: linear-gradient(135deg,#5B4A9E,#2E8FA8);
+}
+
+.app-shell .memory-library .album2-shelves {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+html .app-shell .memory-library .album-chip-wrap {
+  background: #fff;
+}
+
+.app-shell .memory-library .album-chip-wrap {
+  border-radius: 10px;
+  padding: 8px 8px 18px;
+  box-shadow: 0 8px 18px rgba(120,80,100,.16);
+}
+
+.app-shell .memory-library .album-chip-wrap > button {
+  width: 100%;
+  border: none;
+}
+
+html body .app-shell .memory-library .album-chip-wrap > button {
+  background: linear-gradient(160deg,#FDF3F7,#EEF6FB);
+}
+
+.app-shell .memory-library .album-chip-wrap > button {
+  border-radius: 8px;
+  font-weight: 700;
+}
+
+.app-shell .memory-library .album-chip-wrap > button.active {
+  background: linear-gradient(160deg,#FBD3E3,#BFE3F2);
+}
+
+.app-shell .memory-library .album2-create summary {
+  border-radius: 18px;
+  padding: 14px;
+  text-align: center;
+  font-weight: 800;
+}
+
+html .app-shell .memory-library .album2-create summary {
+  color: #5B4A1F;
+  background: linear-gradient(135deg,#FDE9C8,#FBD3E3);
+  border: 1px dashed #E3B8CC;
+}
+
+.app-shell .memory-library .album2-create summary {
+  list-style: none;
+}
+
+html .app-shell .memory-library .album2-season {
+  border: none;
+}
+
+.app-shell .memory-library .album2-season {
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+html .app-shell .memory-library .album2-season.s-spring {
+  background: #FDEEF4;
+}
+
+html .app-shell .memory-library .album2-season.s-summer {
+  background: #E8F6FB;
+}
+
+html .app-shell .memory-library .album2-season.s-autumn {
+  background: #FDF0E2;
+}
+
+html .app-shell .memory-library .album2-season.s-winter {
+  background: #ECE9FB;
+}
+
+html .app-shell .memory-library .album2-season.active {
+  background: linear-gradient(135deg,#5B4A9E,#2E8FA8);
+  color: #fff;
+}
+
+.app-shell .memory-library .album-book .album-book-cover {
+  background-image: none;
+  background-color: transparent;
+  padding: 0;
+  box-shadow: none;
+  border: none;
+}
+
+html body .app-shell .memory-library .album-book .album-book-end {
+  background-image: none;
+  background-color: transparent;
+}
+
+.app-shell .memory-library .album-book .album-book-end {
+  padding: 0;
+  box-shadow: none;
+}
+
+html body .app-shell .memory-library .album-book .album-book-end {
+  border: none;
+}

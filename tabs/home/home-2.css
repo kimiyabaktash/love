@@ -1,0 +1,134 @@
+html body .app-shell.home-view .home-mood-card .home-mood-feelings {
+  color: #4A2054;
+}
+
+.app-shell.home-view .home-mood-card .home-mood-feelings {
+  font-weight: 700;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+
+.app-shell.home-view .home-mood-card .home-mood-energy {
+  margin: 6px 0 0;
+  font-size: 19px;
+  line-height: 1.3;
+  letter-spacing: 2px;
+}
+
+.app-shell.home-view .home-mood-card .home-mood-energy-heart {
+  color: #E3D5DE;
+}
+
+html body .app-shell.home-view .home-mood-card .home-mood-energy-heart.is-lit {
+  color: #D97706;
+}
+
+.app-shell.home-view .home-mood-card .home-mood-energy-heart.is-lit {
+  text-shadow: 0 0 8px rgba(245,158,11,.55);
+}
+
+.app-shell.home-view .home-mood-card .home-mood-need {
+  margin: 8px 0 0;
+}
+
+html body .app-shell.home-view .home-mood-card .home-mood-need {
+  color: #6B3A5E;
+}
+
+.app-shell.home-view .home-mood-card .home-mood-need {
+  font-size: 13.5px;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+
+html body .app-shell.home-view .home-mood-card .home-mood-need b {
+  color: #8F1457;
+}
+
+html .app-shell.home-view .home-mood-card .home-mood-heart-ramin .home-mood-need b {
+  color: #14508F;
+}
+
+.app-shell.home-view .home-mood-card .home-mood-empty {
+  margin: 10px 0 2px;
+}
+
+html body .app-shell.home-view .home-mood-card .home-mood-empty {
+  color: #7A5570;
+}
+
+.app-shell.home-view .home-mood-card .home-mood-empty {
+  line-height: 1.9;
+}
+
+.app-shell.home-view .home-mood-card .home-mood-open {
+  margin-top: 13px;
+  width: 100%;
+  min-height: 52px;
+  border: 0;
+  border-radius: 99px;
+}
+
+html .app-shell.home-view .home-mood-card .home-mood-open {
+  background: linear-gradient(120deg,#F472B6,#DB2777 55%,#3B82F6);
+  color: #fff;
+}
+
+.app-shell.home-view .home-mood-card .home-mood-open {
+  font: inherit;
+  font-weight: 900;
+  font-size: 16px;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(190,60,140,.42);
+}
+
+.app-shell.home-view .home-mood-card .home-mood-open:focus-visible {
+  outline: 3px solid #F59E0B;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell.home-view .home-mood-card .home-mood-open {
+    transition: none;
+  }
+}
+
+.app-shell.home-view .home-mood-card .home-mood-summary {
+  margin: 6px 0 0;
+  text-align: center;
+}
+
+html body .app-shell.home-view .home-mood-card .home-mood-summary {
+  color: #7A5570;
+}
+
+.app-shell.home-view .home-mood-card .home-mood-summary {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+
+.app-shell.home-view .home-mood-card .home-mood-meta {
+  margin: 4px 0 0;
+}
+
+html body .app-shell.home-view .home-mood-card .home-mood-meta {
+  color: #9D5A7A;
+}
+
+.app-shell.home-view .home-mood-card .home-mood-meta {
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.8;
+}
+
+.app-shell.home-view .home-mood-card .home-mood-stickers {
+  font-size: 84px;
+  line-height: 1.15;
+}
+
+.app-shell.home-view .home-mood-card .home-mood-meta-line {
+  display: block;
+  white-space: nowrap;
+}

@@ -1,0 +1,362 @@
+@layer base {
+  .mood-history-row .mood-sticker {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: linear-gradient(145deg,#F7EAF3,#EDEBFA);
+    border: 1px solid #E9D9EB;
+    box-shadow: inset 0 1px 0 #ffffffb8;
+    font-family: system-ui,sans-serif;
+    font-size: 21px;
+    line-height: 1;
+  }
+
+  .mood-emoji-picker button .mood-sticker {
+    width: 40px;
+    height: 40px;
+    border-radius: 13px;
+    font-size: 22px;
+  }
+
+  .mood-current .mood-sticker-current {
+    width: 48px;
+    height: 48px;
+    border-radius: 15px;
+    font-size: 26px;
+  }
+
+  .mood-history-row .mood-sticker-history {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    font-size: 19px;
+  }
+
+  .mood-emoji-picker button.selected .mood-sticker {
+    box-shadow: 0 0 0 2px currentColor,0 2px 7px #60406018;
+  }
+
+  .mood-history-row.kimia .mood-sticker-history {
+    background: linear-gradient(145deg,#FCE7F3,#F2E9FF);
+    border-color: #F3C9DF;
+  }
+
+  .mood-history-row.ramin .mood-sticker-history {
+    background: linear-gradient(145deg,#E4F4F7,#E5EDFF);
+    border-color: #C8E3EA;
+  }
+
+  @media (max-width: 380px) {
+    .mood-emoji-picker button .mood-sticker {
+      width: 36px;
+      height: 36px;
+      font-size: 20px;
+    }
+    .mood-current .mood-sticker-current {
+      width: 44px;
+      height: 44px;
+    }
+  }
+
+  .mood-history-compact .mood-history-actions .mood-delete-selected:not(:disabled) {
+    font-weight: 750;
+    box-shadow: 0 3px 9px #9D70C82b;
+  }
+
+  .mood-history-compact .mood-history-actions .mood-clear-all:not(:disabled) {
+    padding-inline: 11px;
+  }
+
+  .mood-partner-history .mood-owner-tag {
+    display: inline-flex;
+    width: max-content;
+    max-width: 100%;
+    align-items: center;
+    padding: 3px 7px;
+    border-radius: 8px;
+    font-size: 9px;
+    font-weight: 750;
+    line-height: 1.5;
+    white-space: normal;
+  }
+
+  .mood-partner-history .mood-owner-tag.kimia {
+    background: #FCEAF4;
+    color: #A83270;
+  }
+
+  .mood-partner-history .mood-owner-tag.ramin {
+    background: #E7F3F8;
+    color: #286F86;
+  }
+
+  .mood-partner-history .mood-history-row > div {
+    gap: 4px;
+  }
+
+  .work-event-form .work-time-human {
+    display: block;
+    margin-top: -2px;
+    color: #805b27;
+    font-size: 10px;
+    font-weight: 750;
+    text-align: center;
+  }
+
+  .work-event-form .work-timezone-note {
+    display: block;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: #fff4dc;
+    color: #805018;
+    font-size: 10px;
+    line-height: 1.7;
+  }
+
+  .work-event-form .work-timezone-note b {
+    color: #633b08;
+  }
+
+  .work-quick-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin: 0 0 -2px;
+  }
+
+  .work-quick-chips button {
+    border: 1px solid #d9b16f;
+    border-radius: 999px;
+    padding: 7px 11px;
+    background: #fffaf0;
+    color: #75440d;
+    font: inherit;
+    font-size: 10px;
+    font-weight: 750;
+  }
+
+  .work-quick-chips button:focus-visible {
+    outline: 2px solid #9b5b0c;
+    outline-offset: 2px;
+  }
+
+  .work-event-form .work-save-button:not(:disabled) {
+    box-shadow: 0 3px 10px #98500a38;
+  }
+
+  .work-event-form .work-save-button:disabled {
+    opacity: 1;
+  }
+
+  .work-event-item .work-counterpart-time {
+    color: #87612c;
+    font-weight: 700;
+  }
+
+  .work-event-item .work-event-zone {
+    color: #95816a;
+    font-size: 9px;
+  }
+
+  .work-event-item > div {
+    display: grid;
+    gap: 3px;
+  }
+
+  @media (max-width: 420px) {
+    .work-quick-chips {
+      gap: 5px;
+    }
+    .work-quick-chips button {
+      padding: 6px 9px;
+      font-size: 9px;
+    }
+  }
+
+  .mood-categories {
+    display: grid;
+    gap: 15px;
+    margin: 15px 0 18px;
+  }
+
+  .mood-category {
+    min-width: 0;
+  }
+
+  .mood-category > h4 {
+    padding: 0 2px;
+    color: var(--ink,#51465f);
+    font-weight: 750;
+    line-height: 1.7;
+  }
+
+  .mood-category-grid button small {
+    word-break: normal;
+  }
+
+  .mood-category-grid {
+    align-items: stretch;
+  }
+
+  .mood-category-grid button {
+    color: var(--ink,#51465f);
+    transition: background .18s ease,box-shadow .18s ease,transform .18s ease;
+  }
+
+  .mood-category-grid {
+    width: 100%;
+    min-width: 0;
+    margin: 14px 0 16px;
+  }
+
+  .mood-category-grid button {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mood-category-grid button.selected {
+    transform: translateY(-1px);
+  }
+
+  .mood-category-grid button .mood-sticker {
+    place-items: center;
+    font-family: system-ui,sans-serif;
+  }
+
+  .mood-category-grid button small {
+    max-width: 100%;
+    font-weight: 600;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .mood-saved-feedback {
+    margin: 0;
+    padding: 8px 10px;
+    border-radius: 11px;
+    background: rgba(255,255,255,.58);
+    color: #6d5574;
+    font-size: 11px;
+    text-align: center;
+  }
+
+  .calendar-card {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .calendar-card > .calendar-head {
+    order: 0;
+  }
+
+  .calendar-card > .calendar-selected-date {
+    order: 1;
+    margin-top: 12px;
+  }
+
+  .calendar-card > .calendar-weekdays {
+    order: 2;
+    margin-top: 16px;
+  }
+
+  .calendar-card > .calendar-grid {
+    order: 3;
+  }
+
+  .calendar-card > .calendar-legend {
+    order: 4;
+  }
+
+  .calendar-card > .calendar-tab-panel {
+    order: 5;
+    padding-top: 8px;
+  }
+
+  .calendar-date-references {
+    margin-top: 10px;
+  }
+
+  .calendar-date-references span {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+    line-height: 1.6;
+  }
+
+  .calendar-date-references b {
+    font-size: 9px;
+    color: #927ba7;
+  }
+
+  .calendar-tabs-top {
+    width: 100%;
+    scrollbar-width: none;
+  }
+
+  .calendar-tabs-top button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  .calendar-tabs-top button svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  @media (max-width: 560px) {
+    .calendar-date-references b {
+      font-size: 8px;
+    }
+  }
+
+  .calendar-card:has(.work-event-form[data-owner="Ramin"]) .calendar-card {
+    --calendar-accent: #6f8f9d;
+  }
+
+  @media (max-width: 560px) {
+    .work-owner-label {
+      margin-bottom: 10px;
+    }
+  }
+
+  .calendar-selected-date > strong {
+    direction: ltr;
+    unicode-bidi: plaintext;
+    font-size: clamp(13px,3.5vw,20px);
+    line-height: 1.5;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  .calendar-day .calendar-secondary-date {
+    letter-spacing: .1px;
+  }
+
+  @media (max-width: 560px) {
+    .calendar-selected-date {
+      padding: 12px;
+    }
+    .calendar-selected-date > strong {
+      font-size: clamp(12px,3.4vw,16px);
+      letter-spacing: -.2px;
+    }
+    .calendar-day .calendar-secondary-date {
+      left: 4px;
+      bottom: 5px;
+    }
+  }
+
+  .calendar-tabs-top button svg {
+    flex: 0 0 auto;
+  }
+}

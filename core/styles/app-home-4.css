@@ -1,0 +1,359 @@
+@layer base {
+  .app-shell .letter-sheet .letter-sheet-body {
+    text-justify: inter-word;
+  }
+
+  .app-shell {
+    --btn-ink: #3B1230;
+    --btn-ink-soft: #5B2144;
+  }
+}
+
+:root[data-theme="dark"] body .app-shell :is(.content-card,.feature-card,.theme-settings-panel,.sync-modal,.modal-card,.settings-card) {
+  background: #1D182B;
+  color: #F5EFF7;
+  border-color: #443654;
+}
+
+:root[data-theme="dark"] body .app-shell :is(.content-card,.feature-card,.theme-settings-panel,.sync-modal,.modal-card,.settings-card) :is(h2,h3,h4,h5,strong,b,label) {
+  color: #F7F0FA;
+}
+
+:root[data-theme="dark"] body .app-shell :is(.content-card,.feature-card,.theme-settings-panel,.sync-modal,.modal-card,.settings-card) :is(p,small,.muted) {
+  color: #D9CCDF;
+}
+
+:root[data-theme="dark"] body .app-shell :is([role="tab"],.tab-button,.section-tab,.calendar-mode-tabs button,.letters-tabs-3 button,.letters-author-tabs-3 button,.fun-main-tabs button,.mood-main-tabs button):not(.active) {
+  color: #EDE3F2;
+  -webkit-text-fill-color: #EDE3F2;
+}
+
+:root[data-theme="dark"] body .app-shell :is(.letter-sheet.sheet-model-rose,.letter-sheet.sheet-model-golomorgh,.letter-sheet.sheet-model-pastel) {
+  color: #35203A;
+}
+
+:root[data-theme="dark"] body .app-shell .letter-sheet.sheet-model-night :is(.letter-sheet-heading span,.letter-sheet-body,.letter-signoff-phrase) {
+  color: #FFF3F8;
+  -webkit-text-fill-color: #FFF3F8;
+}
+
+.app-shell.home-view .home-fortune-card.home-hafiz-banner .home-fortune-poem {
+  max-width: 100%;
+  margin: 14px auto 2px;
+}
+
+.app-shell.home-view .home-fortune-card.home-hafiz-banner .home-fortune-poem .hafez-hemistich {
+  display: block;
+  white-space: nowrap;
+  text-align: center;
+  font-family: 'Noto Nastaliq Urdu','Scheherazade New',serif;
+  font-size: clamp(12.5px,4.05vw,22px);
+  font-weight: 700;
+  line-height: 2.55;
+  letter-spacing: 0;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.app-shell.home-view .home-fortune-card .home-fortune-heading {
+  font-family: 'Amiri','Scheherazade New',serif;
+}
+
+.app-shell.home-view .home-fortune-card .home-fortune-reflection {
+  font-family: 'Scheherazade New','Amiri',serif;
+}
+
+html body .app-shell.home-view .home-fortune-card .home-fortune-reflection {
+  -webkit-text-fill-color: #5C4033;
+}
+
+.app-shell.home-view .home-fortune-card .home-fortune-reflection-label {
+  font-family: 'Vazirmatn',Tahoma,sans-serif;
+  font-size: 13.5px;
+}
+
+.app-shell .letter-sheet .letter-sheet-body {
+  font-family: 'Scheherazade New','Amiri',serif;
+  letter-spacing: -.01em;
+}
+
+.app-shell .letter-sheet h6 {
+  font-family: 'Amiri','Scheherazade New',serif;
+}
+
+.app-shell .letter-sheet .letter-sheet-heading span {
+  font-family: 'Scheherazade New','Amiri',serif;
+  font-size: 16px;
+}
+
+html body .app-shell .letter-sheet.sheet-model-night .letter-sheet-body {
+  color: #FFF3F8;
+  -webkit-text-fill-color: #FFF3F8;
+}
+
+.app-shell.home-view .home-fortune-card.home-hafiz-banner {
+  font-family: 'IranNastaliq','Noto Nastaliq Urdu','Scheherazade New',serif;
+  letter-spacing: 0;
+}
+
+.app-shell.home-view .home-fortune-card.home-hafiz-banner * {
+  font-family: 'IranNastaliq','Noto Nastaliq Urdu','Scheherazade New',serif;
+  letter-spacing: 0;
+}
+
+.app-shell .letter-sheet {
+  font-family: 'Noto Nastaliq Urdu','Scheherazade New',serif;
+  letter-spacing: 0;
+}
+
+.app-shell .letter-sheet * {
+  font-family: 'Noto Nastaliq Urdu','Scheherazade New',serif;
+  letter-spacing: 0;
+}
+
+.app-shell.home-view .home-fortune-card.home-hafiz-banner:not([class*=kimia]) {
+  padding: 20px clamp(26px,8vw,40px) 24px;
+  border-radius: 84px 84px 22px 22px;
+}
+
+.app-shell.home-view .home-fortune-card .hafez-ornament-top-start {
+  width: min(36%,150px);
+}
+
+.app-shell.home-view .home-fortune-card .hafez-ornament-top-end {
+  width: min(36%,150px);
+}
+
+.app-shell.home-view .home-fortune-card .hafez-ornament-bottom-start {
+  width: min(36%,150px);
+}
+
+.app-shell.home-view .home-fortune-card .hafez-ornament-bottom-end {
+  width: min(36%,150px);
+}
+
+.app-shell.home-view .home-fortune-card .home-fortune-topline {
+  gap: 0;
+  padding-bottom: 0;
+}
+
+.app-shell.home-view .home-fortune-card .home-fortune-heading {
+  font-size: clamp(22px,6vw,26px);
+  font-weight: 400;
+  line-height: 1.9;
+  padding-block: 2px;
+  overflow: visible;
+}
+
+.app-shell.home-view .home-fortune-card .home-fortune-signature {
+  font-size: clamp(15px,4.2vw,17px);
+  font-weight: 400;
+  line-height: 1.9;
+  padding-block: 0;
+  overflow: visible;
+}
+
+.app-shell.home-view .home-fortune-card .home-fortune-poem {
+  max-width: 100%;
+  margin: 2px auto 0;
+  padding-block: 2px;
+  overflow: visible;
+}
+
+.app-shell.home-view .home-fortune-card .home-fortune-poem .hafez-hemistich {
+  display: block;
+  white-space: nowrap;
+  text-align: center;
+  font-size: clamp(16px,4.8vw,21px);
+  font-weight: 400;
+  line-height: 2.2;
+  padding-block: 2px;
+}
+
+html .app-shell.home-view .home-fortune-card .home-fortune-poem .hafez-hemistich {
+  color: #3B1230;
+}
+
+.app-shell.home-view .home-fortune-card .home-fortune-poem .hafez-hemistich {
+  -webkit-text-fill-color: #3B1230;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.app-shell.home-view .home-fortune-card .home-fortune-divider {
+  margin: 8px auto 4px;
+}
+
+.app-shell.home-view .home-fortune-card .home-fortune-reflection-label {
+  font-size: clamp(17px,4.8vw,19px);
+  font-weight: 400;
+  line-height: 1.9;
+  padding-block: 0;
+  overflow: visible;
+}
+
+.app-shell.home-view .home-fortune-card .home-fortune-reflection {
+  font-size: clamp(15.5px,4.3vw,17.5px);
+  font-weight: 400;
+  line-height: 2.25;
+  text-align: center;
+  margin: 0 auto;
+  padding-block: 0;
+  overflow: visible;
+}
+
+.app-shell.home-view .home-fortune-card .home-fortune-actions {
+  margin-top: 12px;
+}
+
+.app-shell.home-view .home-fortune-card .home-fortune-save {
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.9;
+  min-height: 50px;
+  padding: 5px 26px;
+  overflow: visible;
+}
+
+.app-shell .letter-sheet .letter-sheet-heading span {
+  font-size: clamp(13px,3.7vw,15px);
+  font-weight: 700;
+  line-height: 2.7;
+  padding-block: 2px;
+  overflow: visible;
+}
+
+.app-shell .letter-sheet .letter-sheet-heading time {
+  font-size: clamp(13px,3.7vw,15px);
+  font-weight: 700;
+  line-height: 2.7;
+  padding-block: 2px;
+  overflow: visible;
+}
+
+.app-shell .letter-sheet h6 {
+  font-size: clamp(19px,5.4vw,24px);
+  font-weight: 700;
+  line-height: 2.7;
+  padding-block: 6px;
+  margin-block: 6px;
+  overflow: visible;
+}
+
+.app-shell .letter-sheet .letter-sheet-body {
+  font-size: clamp(15px,4.2vw,17px);
+  font-weight: 500;
+  line-height: 3;
+  text-align: justify;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: visible;
+}
+
+html .app-shell .letter-sheet .letter-sheet-body {
+  background-image: none;
+}
+
+.app-shell .letter-sheet .letter-sheet-body {
+  padding-block: 6px;
+}
+
+.app-shell .letter-sheet .letter-voice-note {
+  font-size: 14px;
+  line-height: 2.7;
+  overflow: visible;
+}
+
+.app-shell .letter-sheet .letter-photo-open span {
+  font-size: 14px;
+  line-height: 2.7;
+  overflow: visible;
+}
+
+.app-shell .letter-sheet .letter-sheet-signoff {
+  overflow: visible;
+  padding-block: 8px;
+  margin-top: 14px;
+}
+
+.app-shell .letter-sheet .letter-signoff-inner {
+  overflow: visible;
+  align-items: center;
+}
+
+.app-shell .letter-sheet .letter-signoff-phrase {
+  font-size: clamp(15.5px,4.4vw,17.5px);
+  font-weight: 700;
+  line-height: 2.8;
+  padding-block: 4px;
+  overflow: visible;
+}
+
+.app-shell .letter-sheet .letter-signoff-hand {
+  font-size: clamp(23px,6.4vw,28px);
+  font-weight: 700;
+  line-height: 2.5;
+  padding-block: 4px;
+  overflow: visible;
+  white-space: nowrap;
+}
+
+@media (max-width: 420px) {
+  .app-shell.home-view .home-fortune-card .home-fortune-poem .hafez-hemistich {
+    font-size: clamp(15px,4.6vw,19px);
+  }
+  .app-shell .letter-sheet .letter-signoff-phrase {
+    font-size: 15px;
+  }
+  .app-shell .letter-sheet .letter-signoff-hand {
+    font-size: 23px;
+  }
+}
+
+html:root:root body .app-shell.app-shell button.primary-button {
+  background: linear-gradient(115deg,#F9A8D4,#FBCFE8 45%,#FED7AA);
+  background-image: linear-gradient(115deg,#F9A8D4,#FBCFE8 45%,#FED7AA);
+  color: var(--btn-ink);
+  -webkit-text-fill-color: var(--btn-ink);
+  border: 1px solid #F472B6;
+  font-weight: 850;
+  opacity: 1;
+  display: inline-flex;
+}
+
+.app-shell button.primary-button {
+  align-items: center;
+  justify-content: center;
+}
+
+html:root:root body .app-shell.app-shell button.primary-button {
+  gap: 7px;
+  text-align: center;
+  line-height: 1.6;
+  box-shadow: 0 8px 20px rgba(244,114,182,.28);
+}
+
+html:root:root body .app-shell.app-shell button.primary-button:disabled {
+  background: linear-gradient(115deg,#FCE7F3,#FFF1E6);
+  background-image: linear-gradient(115deg,#FCE7F3,#FFF1E6);
+  color: #7C2D4E;
+  -webkit-text-fill-color: #7C2D4E;
+  border-color: #F3C6D8;
+  box-shadow: none;
+  opacity: 1;
+}
+
+html body .app-shell button.primary-button:disabled {
+  cursor: not-allowed;
+}
+
+html:root:root body .app-shell.app-shell :is( button.primary-button,.wheel-spin-button,.wheel-category-tabs button, .quiz-role-picker button,.quiz-save-answer,.quiz-compare-button, .fun-main-tabs button,.dispute-section button,.sticker-send-gift, .sticker-category-tab,.sticker-action-send,.sticker-vault-btn,.love-subtab, .calendar-tabs-top>button,.calendar-mode-switch>button, .relationship-range button,.taste-tabs button,.letters-tabs button, .letters-author-tabs button,.mood-main-tabs button,.theme-preset, .letter-compose-launch,.envelope-open-hint,.nav-item ) :is(span,small,strong,b) {
+  color: inherit;
+  -webkit-text-fill-color: currentColor;
+  opacity: 1;
+}
+
+html:root:root body .app-shell.app-shell :is( button.primary-button,.wheel-spin-button,.fun-main-tabs button, .calendar-tabs-top>button,.sticker-vault-btn,.nav-item ) svg {
+  color: inherit;
+  fill: none;
+}
