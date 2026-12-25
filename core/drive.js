@@ -65,12 +65,17 @@ window.KimiaDrive = (() => {
       return result
     }finally{clearTimeout(timer)}
   }
-  function canonical(value){
-    if(Array.isArray(value))return value.map(canonical)
-    if(record(value))return Object.fromEntries(Object.keys(value).sort().filter(k=>value[k]!==undefined).map(k=>[k,canonical(value[k])]))
-    return value
+  // Same result as comparing canonical JSON, without serializing every photo.
+  function equal(a,b){
+    if(a===b)return true
+    if(Array.isArray(a)&&Array.isArray(b))return a.length===b.length&&a.every((item,i)=>equal(item??null,b[i]??null))
+    if(record(a)&&record(b)){
+      const keys=Object.keys(a).filter(key=>a[key]!==undefined)
+      return keys.length===Object.keys(b).filter(key=>b[key]!==undefined).length&&
+        keys.every(key=>b[key]!==undefined&&Object.hasOwn(b,key)&&equal(a[key],b[key]))
+    }
+    return JSON.stringify(a)===JSON.stringify(b)
   }
-  const equal=(a,b)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b))
   const keyed=v=>Array.isArray(v)&&v.every(x=>record(x)&&typeof x.id==='string')
   // A concurrent edit/delete is not silently resolved by the old last-writer-wins
   // merge. Both copies are saved before this check and the sync is stopped.

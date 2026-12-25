@@ -158,7 +158,7 @@ test('editable mood options: add rename delete and selection sync', () => {
 // Parse every boot stylesheet in index.html order and compute winning
 // background/color for train elements under both legacy themes: light
 // cards + dark plum text must win. ---
-const bootCss = [...read('index.html').matchAll(/<link[^>]+(?:href|data-href)="\.\/([^"]+\.css)"/g)].map(m => m[1])
+const bootCss = [...read('core/build/page.html').matchAll(/<link[^>]+(?:href|data-href)="\.\/([^"]+\.css)"/g)].map(m => m[1])
 const splitTop = (s, sep) => { const out = []; let d = 0, cur = ''; for (const ch of s) { if (ch === '(' || ch === '[') d++; if (ch === ')' || ch === ']') d--; if (ch === sep && d === 0) { out.push(cur); cur = '' } else cur += ch } if (cur) out.push(cur); return out }
 function parseRules(css) {
   css = css.replace(/\/\*[\s\S]*?\*\//g, '')

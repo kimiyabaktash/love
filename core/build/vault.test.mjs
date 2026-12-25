@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs'
 import {createContext,runInContext} from 'node:vm'
 const ctx=createContext({crypto,Blob,File,TextEncoder,TextDecoder,Uint8Array,DataView,structuredClone,URL,URLSearchParams,atob,btoa,confirm:()=>true})
 ctx.window=ctx
-for(const name of ['vault','backup','drive','cloud','intro-video','onboarding','google','access']){
+for(const name of ['media','vault','backup','drive','cloud','intro-video','onboarding','google','access']){
   runInContext(readFileSync(new URL('../'+name+'.js',import.meta.url),'utf8'),ctx)
 }
 const {UsVault:v,UsCloud:cloud,UsIntroVideo:intro,KimiaBackup:backup,KimiaDrive:d}=ctx

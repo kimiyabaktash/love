@@ -43,6 +43,9 @@ async function navigate() {
   const token = ++navigation
   const id = location.hash.slice(1)
   const next = routes.has(id) ? id : 'home'
+  // A waiting release is applied while moving to a tab not opened yet, so its
+  // files always match the running app and no half-written form is lost.
+  if (refresh && !screens.has(next) && await window.UsUpdate?.apply()) return
   const artwork = window.KimiaArtwork.prepare(next)
   // Only the first screen waits for its header artwork (behind the splash).
   // Later tab switches render at once and the header photo fades in when
@@ -64,7 +67,6 @@ async function navigate() {
 let refresh
 async function start(){
   try{
-    await window.KimiaBoot.stylesReady()
     await window.UsAccess.enter()
     const pair=await window.KimiaLocal.read('locked-pair')
     if(pair)window.Couple=window.validatePair(pair)

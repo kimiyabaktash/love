@@ -6,13 +6,13 @@ const root=fileURLToPath(new URL('../../',import.meta.url))
 function generate(base,dirs){
   const files=[]
   function add(path){
-    if(/(?:\.test\.|^core\/build\/|^core\/offline\.js|^sw\.js)/.test(path))return
+    if(/(?:\.test\.|^core\/build\/|^sw\.js)/.test(path))return
     if(/(?:\.(?:css|js|html|png|webp|webmanifest|woff2?|ttf)|weather-[\w-]+\.webp\.b64\.txt)$/.test(path))files.push(path)
   }
   for(const dir of dirs){
     for(const f of readdirSync(join(base,dir),{recursive:true}))add(dir?dir+'/'+f:f)
   }
-  if(base===root)files.push('app.js','index.html','privacy.html')
+  if(base===root)files.push('index.html','privacy.html')
   files.sort()
   const hash=createHash('sha256')
   for(const path of files)hash.update(path).update(readFileSync(join(base,path)))

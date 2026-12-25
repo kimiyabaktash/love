@@ -5,12 +5,13 @@ import {runInNewContext} from 'node:vm'
 
 const source = readFileSync(new URL('./worker.txt', import.meta.url), 'utf8')
 
+let skips = 0
 function loadWorker(fetchImpl, stores = new Map()) {
   const handlers = {}
   const self = {
     registration: {scope: 'https://example.test/love/'},
     addEventListener: (name, fn) => { handlers[name] = fn },
-    skipWaiting() {}, clients: {claim() {}},
+    skipWaiting() { skips++ }, clients: {claim() {}},
   }
   const caches = {
     keys: async () => [...stores.keys()],
@@ -24,7 +25,7 @@ function loadWorker(fetchImpl, stores = new Map()) {
       }
     },
   }
-  runInNewContext(source, {self, fetch: fetchImpl, Response, URL, caches, version: 'testhash',
+  runInNewContext(source, {self, fetch: fetchImpl, Response, Request, URL, caches, version: 'testhash',
     setTimeout: fn => setTimeout(fn, 0)})
   return handlers
 }
@@ -59,7 +60,7 @@ test('when the page still cannot load, the fallback page retries by itself', asy
 
 test('versioned cache serves repeat opens without network and drops old caches', async () => {
   let calls = 0
-  const stores = new Map([['us-oldhash', new Map()], ['other', new Map()], ['us-assets', new Map()]])
+  const stores = new Map([['us-oldhash', new Map()], ['other', new Map()], ['us-assets', new Map()], ['kimia-static-artwork-v1', new Map()]])
   const handlers = loadWorker(async () => { calls++; return new Response('asset', {status: 200}) }, stores)
   const get = async () => {
     let result
@@ -72,7 +73,7 @@ test('versioned cache serves repeat opens without network and drops old caches',
   let activated
   handlers.activate({waitUntil: p => { activated = p }})
   await activated
-  assert.deepEqual([...stores.keys()].sort(), ['us-assets', 'us-testhash']) // old version caches gone, artwork cache kept
+  assert.deepEqual([...stores.keys()].sort(), ['kimia-static-artwork-v1', 'us-assets', 'us-testhash']) // old version caches gone, artwork cache kept
 })
 
 test('cached page opens offline instead of the retry page', async () => {
@@ -105,4 +106,27 @@ test('artwork files use the stable asset cache across versions', async () => {
   assert.equal(await (await get(loadWorker(fetchImpl, stores))).text(), 'art')
   assert.equal(calls, 1) // second version still served from us-assets
   assert.ok(stores.has('us-assets'))
+})
+
+test('a release stores its start-up files, then waits instead of interrupting the open app', async () => {
+  const stores = new Map(), urls = []
+  skips = 0
+  const handlers = loadWorker(async req => { urls.push(req.url); return new Response('new') }, stores)
+  let installed
+  handlers.install({waitUntil: p => { installed = p }})
+  await installed
+  assert.equal(skips, 0)
+  assert.ok(urls.every(url => url.endsWith('?v=us-testhash')))
+  const base = 'https://example.test/love/'
+  assert.deepEqual([...stores.get('us-testhash').keys()].sort(),
+    [base, base + 'core/bundle/app.js', base + 'core/bundle/base.js', base + 'core/bundle/styles.js'])
+  handlers.message({data: 'us-skip-waiting'})
+  assert.equal(skips, 1)
+})
+
+test('a failed release download leaves the running version in place', async () => {
+  const handlers = loadWorker(async () => new Response('missing', {status: 404}))
+  let installed
+  handlers.install({waitUntil: p => { installed = p }})
+  await assert.rejects(installed)
 })

@@ -30,14 +30,5 @@ window.KimiaBoot=(()=>{
     if(event.target?.tagName==='SCRIPT'||event.target?.tagName==='LINK'||event.error)fail()
   },true)
   window.addEventListener('unhandledrejection',()=>{if(!shown)fail()})
-  async function stylesReady(){
-    await Promise.all([...document.querySelectorAll('link[data-boot-css]')].map(link=>new Promise((resolve,reject)=>{
-      if(link.dataset.failed)return reject(Error('Stylesheet failed'))
-      if(link.sheet){link.media='all';return resolve()}
-      const timer=setTimeout(()=>reject(Error('Stylesheet timed out')),90000)
-      link.addEventListener('load',()=>{clearTimeout(timer);link.media='all';resolve()},{once:true})
-      link.addEventListener('error',()=>{clearTimeout(timer);reject(Error('Stylesheet failed'))},{once:true})
-    })))
-  }
-  return {ready,fail,stylesReady}
+  return {ready,fail}
 })()

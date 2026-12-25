@@ -161,7 +161,7 @@ window.UsGoogle=(()=>{
     }finally{clearTimeout(timer)}
   }
   async function list(kind){
-    if(!['pair','seat','snapshot','folder','video'].includes(kind))throw Error('Invalid kind')
+    if(!['pair','seat','snapshot','folder','video','media'].includes(kind))throw Error('Invalid kind')
     const params=new URLSearchParams({spaces:['pair','seat'].includes(kind)?'appDataFolder':'drive',
       q:"trashed=false and appProperties has { key='usV2' and value='"+kind+"' }",
       pageSize:'1000',fields:'nextPageToken,incompleteSearch,files(id,appProperties,shared,createdTime)'})

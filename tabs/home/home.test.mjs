@@ -44,6 +44,6 @@ test('home shows the latest letter envelope and tapping opens it', () => {
   const letters = read('tabs/letters/letters.js')
   assert.match(letters, /jump\.openLetter/)
   assert.match(letters, /setOpenLetterId\(jump\.openLetter\)/)
-  const runtime = read('core/runtime.js')
+  const runtime = read('core/build/tab-scripts.mjs')
   assert.match(runtime, /"tabs\/home\/home-letter\.js"/)
 })

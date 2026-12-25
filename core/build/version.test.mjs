@@ -15,9 +15,9 @@ test('runtime version is generated from the single authoritative package version
   assert.ok(read('docs/VERSIONING.md').startsWith('## '+appVersion+'\n'))
 })
 test('header has no app version and settings display the shared runtime value',()=>{
-  const html=read('index.html')
+  const html=read('core/build/page.html')
   assert.ok(html.includes('<script defer src="./core/version.js"></script>'))
-  for(const path of ['core/ui/shell.js','core/offline.js']) {
+  for(const path of ['core/ui/shell.js','core/bundle/app.js']) {
     assert.doesNotMatch(read(path),/const APP_VERSION =|Our Infinite Love World/)
   }
   const settings=read('tabs/settings/settings.js')
@@ -26,6 +26,6 @@ test('header has no app version and settings display the shared runtime value',(
   assert.doesNotMatch(settings,/'\d+\.\d+\.\d+\.\d+'/)
 })
 test('hosted build includes the same runtime version',{skip:!existsSync(new URL('dist-netlify/index.html',root))},()=>{
-  assert.ok(read('dist-netlify/index.html').includes('src="./core/version.js"'))
-  assert.equal(read('dist-netlify/core/version.js'),read('core/version.js'))
+  assert.ok(read('core/bundle/base.js').includes(read('core/version.js')))
+  assert.equal(read('dist-netlify/core/bundle/base.js'),read('core/bundle/base.js'))
 })

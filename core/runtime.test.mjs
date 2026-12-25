@@ -14,23 +14,27 @@ function loadRuntime(failuresBeforeSuccess) {
       const name = el.src.split('?')[0]
       const count = (attempts.get(name) || 0) + 1
       attempts.set(name, count)
-      queueMicrotask(() => count <= failuresBeforeSuccess ? el.onerror() : el.onload())
+      queueMicrotask(() => {
+        if (count <= failuresBeforeSuccess) return el.onerror()
+        window.Kimia.define('tabs/mood/screen', out => { out.default = () => null })
+        el.onload()
+      })
     }},
   }
   runInNewContext(source, {window, document, setTimeout: fn => setTimeout(fn, 0)})
-  window.Kimia.define('tabs/home/screen', out => { out.default = () => null })
+  
   return {Kimia: window.Kimia, attempts}
 }
 
 test('a tab chunk that fails on a flaky connection is retried until it loads', async () => {
   const {Kimia, attempts} = loadRuntime(2)
-  const screen = await Kimia.screen('home')
+  const screen = await Kimia.screen('mood')
   assert.equal(typeof screen.default, 'function')
-  assert.equal(attempts.get('./tabs/home/model.js'), 3)
+  assert.equal(attempts.get('./core/bundle/tab-mood.js'), 3)
 })
 
 test('a tab chunk that keeps failing eventually rejects with its name', async () => {
   const {Kimia, attempts} = loadRuntime(Infinity)
-  await assert.rejects(Kimia.screen('home'), /(tabs\/home\/(model|home)|core\/components\/(lantern-assets|LanternCard))\.js/)
-  assert.ok(attempts.get('./tabs/home/model.js') >= 5)
+  await assert.rejects(Kimia.screen('mood'), /core\/bundle\/tab-mood\.js/)
+  assert.ok(attempts.get('./core/bundle/tab-mood.js') >= 5)
 })

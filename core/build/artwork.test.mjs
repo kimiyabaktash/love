@@ -29,7 +29,7 @@ test('all 107 approved WebP assets are byte-identical to the previous base64 fil
 })
 
 test('hosting skips the base64 scene defaults; file execution still loads them before artwork',()=>{
-  const html = readFileSync(join(root,'index.html'),'utf8')
+  const html = readFileSync(join(root,'core/build/page.html'),'utf8')
   assert.ok(html.indexOf('./core/styles/artwork.css')>html.indexOf('./core/styles/scenes-4.css'))
   assert.ok(html.includes('href="./core/styles/artwork.css"'))
   // On http(s) artwork.css/artwork.js override the scene variables, so the
@@ -49,14 +49,10 @@ test('hosting skips the base64 scene defaults; file execution still loads them b
 
 test('Netlify build preserves the same WebP files and valid bundled stylesheet URLs',{skip:!existsSync(join(root,'dist-netlify/index.html'))},()=>{
   const out=join(root,'dist-netlify')
-  const sheets=readdirSync(join(out,'assets')).filter(n=>n.endsWith('.css'))
-  const bundled=sheets.map(n=>[n,readFileSync(join(out,'assets',n),'utf8')]).filter(([,s])=>s.includes('Shared artwork URLs'))
-  assert.equal(bundled.length,1)
-  const [sheet,content]=bundled[0]
+  const styles=readFileSync(join(out,'core/bundle/styles.js'),'utf8')
   for (const name of names) {
     assert.deepEqual(readFileSync(join(out,'core/public/assets',name)),readFileSync(join(artwork,name)))
-    const path='../core/public/assets/'+name
-    assert.ok(content.includes('url("'+path+'")'),name)
-    assert.equal(resolve(out,'assets',dirname(sheet),path),join(out,'core/public/assets',name))
+    // <style> URLs resolve against the page, which sits at the root.
+    assert.ok(styles.includes('url(\\"./core/public/assets/'+name+'\\")'),name)
   }
 })

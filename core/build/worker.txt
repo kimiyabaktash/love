@@ -1,24 +1,37 @@
 const base=self.registration.scope
 // Versioned runtime cache: `version` is a content hash of every app file,
 // generated into sw.js at build time. Any file change means a new service
-// worker and a new cache name, and activation deletes the old cache, so the
-// app opens instantly from cache yet can never stay stuck on an old version:
-// install.js checks for a new worker on every open/return/online and reloads
-// once when it takes over. Files are cached as they are first fetched (no
-// bulk precache download), and only same-origin GETs are cached; Google and
-// Drive traffic never passes through here.
+// worker and a new cache name, and activation deletes the old cache.
+// Installing first stores the page and its start-up bundles, so a release that is
+// waiting opens at once even offline; a failed download leaves the running
+// version alone and is retried at the next check. install.js decides when the
+// waiting worker takes over. Tab bundles are cached as they are first opened.
+// Only same-origin GETs are cached; Google and Drive never pass through here.
 const cacheName='us-'+(typeof version!=='undefined'?version:'dev')
 // 1.1.0.137 — artwork files under core/public/assets/ (sticker sheets,
 // envelopes, weather) never change in place, so they live in a stable
 // cache that survives version updates instead of re-downloading after
 // every release.
 const assetCache='us-assets'
-self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()))
+// core/artwork.js owns this one; its images do not change with a release.
+const artworkCache='kimia-static-artwork-v1'
+const shell=['./','./core/bundle/styles.js','./core/bundle/base.js','./core/bundle/app.js']
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+  const cache=await caches.open(cacheName)
+  await Promise.all(shell.map(async path=>{
+    const url=new URL(path,base)
+    // The query skips the host's ten-minute edge cache, so the page and its
+    // bundles always come from the same release.
+    const response=await fetchWithRetry(new Request(url.href+'?v='+cacheName))
+    if(response.status!==200)throw Error('Shell download failed')
+    await cache.put(url.href,response)
+  }))
+})()))
 self.addEventListener('message',event=>{
   if(event.data==='us-skip-waiting')self.skipWaiting()
 })
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
-  for(const name of await caches.keys())if(name!==cacheName&&name!==assetCache)await caches.delete(name)
+  for(const name of await caches.keys())if(![cacheName,assetCache,artworkCache].includes(name))await caches.delete(name)
   await self.clients.claim()
 })()))
 // A single dropped request on a flaky connection must not block the app:

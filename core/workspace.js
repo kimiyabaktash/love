@@ -329,7 +329,7 @@ export function useWorkspace(section, setSection) {
       }
       if(!drive.equal(identity,pair))throw Error('نقش دستگاه تأیید نشد.')
       const known=await local.read('cloud-head')
-      const remote=await UsCloud.read(UsGoogle,local.keys,pair,known)
+      const remote=await UsCloud.read(UsGoogle,local.keys,pair,known,local)
       const baseline=await local.read('drive-baseline')
       const editingRaw=latest.current
       const editing=document.hidden?editingRaw:stampPresence(editingRaw,profile,new Date().toISOString())
@@ -474,7 +474,7 @@ export function useWorkspace(section, setSection) {
   async function restoreData(file){
     if(lock.current||!file)return false
     const parsed=file.name.endsWith('.usbackup')?await UsAccess.readBackup(file,local.keys):
-      file.name.endsWith('.us')?await UsCloud.unpack(local.keys,pair,file):await window.KimiaBackup.read(file)
+      file.name.endsWith('.us')?await UsCloud.unpack(local.keys,pair,file,UsGoogle.active()?UsGoogle:null,local):await window.KimiaBackup.read(file)
     if(parsed.pair&&!drive.equal(pair,parsed.pair))throw Error('پشتیبان خصوصی متعلق به این نقش نیست.')
     if(lock.current)return false
     if(!parsed||typeof parsed!=='object')throw Error('فایل پشتیبان نامعتبر است.')

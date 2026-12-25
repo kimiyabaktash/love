@@ -143,6 +143,7 @@ window.UsAccess=(()=>{
               rows.push(['locked-pair',pair],['cloud-linked',true])
               if(packet.data){
                 rows.push(['workspace',packet.data],['drive-baseline',packet.data],['cloud-head',packet.head])
+                if(packet.media)rows.push(['cloud-media',packet.media])
                 for(const item of packet.images)rows.push(['sticker:hash:'+item.hash,item])
               }
             }

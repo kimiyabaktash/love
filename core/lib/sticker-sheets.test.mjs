@@ -172,7 +172,7 @@ test('sets live only in settings behind one closed-by-default add button', () =>
   assert.ok(!love.includes('love-create-toggle'),
     'no create-gift toggle button; creation is its own subtab (1.1.0.59)')
   assert.ok(love.includes('love-subtabs'), 'two subtabs at the top of Love Gifts')
-  const runtime = read('core/runtime.js')
+  const runtime = read('core/build/tab-scripts.mjs')
   assert.ok(!runtime.includes('sticker-album.js'), 'album module no longer loaded')
 })
 

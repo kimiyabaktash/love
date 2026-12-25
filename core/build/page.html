@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="fa" dir="rtl" class="theme-shared" data-section-theme="us">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+  <meta name="theme-color" content="#FFF4FA">
+  <link rel="manifest" href="./core/public/manifest.webmanifest">
+  <link rel="stylesheet" href="./core/styles/local-fonts.css">
+  <title>عشق بی‌نهایت</title>
+  <link rel="icon" href="./core/public/icon-192.png">
+<style>
+      /* Critical first-paint: the app stays hidden behind the splash until
+         the styles and the native view are ready, so a first visit can never
+         show the unstyled app or a blank pink page. The splash itself uses
+         only inline styles and an inline SVG heart — no image request — so
+         it renders completely even on a very slow connection. */
+      html{background:#fff4fa}
+      #root{visibility:hidden}
+      html.love-ready #root{visibility:visible}
+      #love-boot-splash{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:calc(24px + env(safe-area-inset-top,0px)) 24px calc(24px + env(safe-area-inset-bottom,0px));box-sizing:border-box;background:linear-gradient(160deg,#fff4fa,#ffeef6 45%,#eef8ff);font-family:system-ui,Tahoma,sans-serif;text-align:center}
+      #love-boot-splash .heart{width:112px;height:112px;margin:0 auto;display:grid;place-items:center;border-radius:28px;background:linear-gradient(145deg,#fff,#ffe4f1);box-shadow:0 14px 38px rgba(219,39,119,.22)}
+      #love-boot-splash .t{color:#9d174d;font-weight:800;font-size:19px;line-height:2;margin:14px 0 0}
+      #love-boot-splash .s{color:#6d4a63;line-height:2;margin:0;max-width:340px}
+      #love-boot-splash .retry{display:none;margin:18px auto 0;border:0;border-radius:99px;padding:12px 26px;background:linear-gradient(135deg,#f472b6,#db2777);color:#fff;font-weight:900;font-family:inherit;cursor:pointer}
+      #love-boot-splash .retry.show{display:block}
+      html.love-ready #love-boot-splash{display:none}
+    </style>
+  <link rel="stylesheet" href="./core/styles/base.css">
+  <link rel="stylesheet" href="./tabs/money/money.css">
+  <link rel="stylesheet" href="./core/styles/profile.css">
+  <link rel="stylesheet" href="./tabs/settings/settings.css">
+  <link rel="stylesheet" href="./core/styles/profile-mobile.css">
+  <link rel="stylesheet" href="./tabs/settings/language.css">
+  <link rel="stylesheet" href="./core/styles/shared.css">
+  <link rel="stylesheet" href="./core/styles/theme-ramin.css">
+  <link rel="stylesheet" href="./core/styles/theme-shared.css">
+  <link rel="stylesheet" data-tab="dates" data-href="./tabs/calendar/calendar.css">
+  <link rel="stylesheet" href="./core/styles/brand-overrides.css">
+  <link rel="stylesheet" href="./core/styles/theme-system.css">
+  <link rel="stylesheet" href="./core/styles/infinite-love-sections.css">
+  <link rel="stylesheet" href="./core/styles/section-themes.css">
+  <link rel="stylesheet" data-tab="shared" data-href="./tabs/letters/letters.css">
+  <link rel="stylesheet" href="./core/styles/accessibility-overrides.css">
+  <link rel="stylesheet" data-tab="dates" data-href="./tabs/calendar/calendar-navigation-layout.css">
+  <link rel="stylesheet" href="./core/styles/text-contrast.css">
+  <link rel="stylesheet" data-tab="shared" data-href="./tabs/letters/letters-treasure.css">
+  <link rel="stylesheet" href="./tabs/home/home.css">
+  <link rel="stylesheet" href="./tabs/loveCards/loveCards.css">
+  <link rel="stylesheet" href="./core/components/lantern-card.css">
+  <link rel="stylesheet" href="./tabs/calendar/icon-calendar.css">
+  <link rel="stylesheet" data-tab="shared" data-href="./tabs/letters/letters-nav.css">
+  <link rel="stylesheet" data-tab="dreams" data-href="./tabs/dreams/dreams.css">
+  <link rel="stylesheet" data-tab="fun" data-href="./tabs/fun/fun.css">
+  <link rel="stylesheet" data-tab="music" data-href="./tabs/music/music.css">
+  <link rel="stylesheet" href="./core/styles/bottom-nav.css">
+  <link rel="stylesheet" data-tab="dates" data-href="./tabs/calendar/calendar-header.css">
+  <link rel="stylesheet" href="./core/styles/dual-time.css">
+  <link rel="stylesheet" data-tab="dates" data-href="./tabs/calendar/calendar-date-boxes.css">
+  <link rel="stylesheet" href="./tabs/calendar/calendar-cleanup.css">
+  <link rel="stylesheet" href="./tabs/mood/mood.css">
+  <link rel="stylesheet" data-tab="shared" data-href="./tabs/letters/letter-sheet-rose.css">
+  <link rel="stylesheet" data-tab="fun" data-href="./tabs/fun/fun-soft.css">
+  <link rel="stylesheet" data-tab="shared" data-href="./tabs/letters/letter-sheets.css">
+  <link rel="stylesheet" href="./tabs/calendar/calendar-today.css">
+  <link rel="stylesheet" href="./tabs/mood/relationship-mood.css">
+  <link rel="stylesheet" href="./tabs/calendar/care-support.css">
+  <link rel="stylesheet" href="./tabs/home/home-buttons.css">
+  <link rel="stylesheet" href="./tabs/home/heart-label.css">
+  <link rel="stylesheet" href="./core/styles/city-dropdown.css">
+  <link rel="stylesheet" data-tab="dates" data-href="./tabs/calendar/calendar-header-fix.css">
+  <link rel="stylesheet" data-tab="dates" data-href="./tabs/calendar/calendar-header-repair.css">
+  <link rel="stylesheet" data-tab="memories" data-href="./tabs/memories/memories.css">
+  <link rel="stylesheet" data-tab="memories" data-href="./tabs/memories/album-seasons.css">
+  <link rel="stylesheet" href="./tabs/memories/album-preview-fix.css">
+  <link rel="stylesheet" href="./tabs/memories/album-v2.css">
+  <link rel="stylesheet" data-tab="shared" data-href="./tabs/letters/letter-signatures.css">
+  <link rel="stylesheet" href="./core/styles/dark-mode-contrast.css">
+  <link rel="stylesheet" data-tab="memories" data-href="./tabs/memories/album-hafez-frame.css">
+  <link rel="stylesheet" href="./tabs/calendar/care-button-fix.css">
+  <link rel="stylesheet" data-tab="memories" data-href="./tabs/memories/album-book.css">
+  <link rel="stylesheet" data-tab="shared" data-href="./tabs/letters/letter-frame.css">
+  <link rel="stylesheet" data-tab="shared" data-href="./tabs/letters/letters-filter-chips.css">
+  <link rel="stylesheet" href="./core/styles/typography-polish.css">
+  <link rel="stylesheet" data-tab="memories" data-href="./tabs/memories/album-season-themes.css">
+  <link rel="stylesheet" data-tab="dates" data-href="./tabs/calendar/calendar-top-box.css">
+  <link rel="stylesheet" href="./core/styles/nastaliq-full.css">
+  <link rel="stylesheet" data-tab="dates" data-href="./tabs/calendar/work-recurrence.css">
+  <link rel="stylesheet" href="./core/styles/icons-outline-fix.css">
+  <link rel="stylesheet" data-tab="dates" data-href="./tabs/calendar/calendar-mobile-fit.css">
+  <link rel="stylesheet" href="./core/styles/buttons-soft.css">
+  <link rel="stylesheet" data-tab="dates" data-href="./tabs/calendar/calendar-blue.css">
+  <link rel="stylesheet" href="./tabs/fun/opinion-themes.css">
+  <link rel="stylesheet" data-tab="dates" data-href="./tabs/calendar/calendar-palette-scope.css">
+  <link rel="stylesheet" data-tab="dates" data-href="./tabs/calendar/calendar-date-top.css">
+  <link rel="stylesheet" data-tab="dates" data-href="./tabs/calendar/calendar-vivid.css">
+  <link rel="stylesheet" data-tab="fun" data-href="./tabs/fun/fun-no-lilac.css">
+  <link rel="stylesheet" data-tab="shared" data-href="./tabs/letters/letters-compact.css">
+  <link rel="stylesheet" href="./tabs/activity/activity.css">
+  <link rel="stylesheet" data-tab="dates" data-href="./tabs/calendar/calendar-no-color-shadow.css">
+  <link rel="stylesheet" data-tab="shared" data-href="./tabs/letters/letter-fonts.css">
+  <link rel="stylesheet" href="./tabs/calendar/care-settings.css">
+  <link rel="stylesheet" href="./core/styles/dark-final.css">
+  <link rel="stylesheet" data-tab="shared" data-href="./tabs/letters/letter-title-date.css">
+  <link rel="stylesheet" href="./tabs/home/home-dual-clock.css">
+  <link rel="stylesheet" href="./tabs/home/home-spacing.css">
+  <link rel="stylesheet" href="./tabs/home/home-letter.css">
+  <link rel="stylesheet" data-tab="shared" data-href="./tabs/letters/letter-sheet-bigger.css">
+  <link rel="stylesheet" data-tab="shared" data-href="./tabs/letters/letter-date-time-chips.css">
+  <link rel="stylesheet" data-tab="shared" data-href="./tabs/letters/letter-body-nastaliq.css">
+  <link rel="stylesheet" data-tab="shared" data-href="./tabs/letters/letter-heading-nastaliq.css">
+  <link rel="stylesheet" data-tab="shared" data-href="./tabs/letters/letter-gold-dividers.css">
+  <link rel="stylesheet" data-tab="shared" data-href="./tabs/letters/letter-sheets-v2.css">
+  <link rel="stylesheet" data-tab="shared" data-href="./tabs/letters/letter-sheets-art.css">
+  <link rel="stylesheet" data-tab="shared" data-href="./tabs/letters/letter-latin-font.css">
+  <link rel="stylesheet" href="./core/styles/dark-contrast-v2.css">
+  <link rel="stylesheet" href="./tabs/home/home-sticker.css">
+  <link rel="stylesheet" href="./core/components/overflow-menu.css">
+  <link rel="stylesheet" href="./core/components/sticker-sheet.css">
+  <link rel="stylesheet" href="./tabs/loveCards/sticker-album.css">
+  <link rel="stylesheet" href="./core/components/section-art.css">
+  <link rel="stylesheet" href="./tabs/home/home-header-photo.css">
+  <link rel="stylesheet" data-tab="memories" data-href="./tabs/memories/season-photos.css">
+  <link rel="stylesheet" data-tab="memories" data-href="./tabs/memories/album-header-photo.css">
+  <link rel="stylesheet" href="./core/styles/section-headers-photo.css">
+  <link rel="stylesheet" href="./core/styles/ios-install.css">
+  <link rel="stylesheet" data-tab="dates" data-href="./tabs/calendar/period-compact.css">
+  <link rel="stylesheet" data-tab="dates" data-href="./tabs/calendar/period-care-v2.css">
+  <link rel="stylesheet" href="./core/components/dual-date-picker.css">
+  <link rel="stylesheet" data-tab="dates" data-href="./tabs/calendar/work-event-compact.css">
+  <link rel="stylesheet" href="./tabs/calendar/calendar-event-form.css">
+  <link rel="stylesheet" href="./core/styles/library-fit.css">
+  <link rel="stylesheet" href="./tabs/sky/sky.css">
+  <link rel="stylesheet" data-tab="music" data-href="./tabs/music/music-compact.css">
+  <link rel="stylesheet" href="./core/styles/header-photo-tall.css">
+  <link rel="stylesheet" data-tab="memories" data-href="./tabs/memories/album-compact-layout.css">
+  <link rel="stylesheet" href="./core/styles/headers-compact.css">
+  <link rel="stylesheet" href="./tabs/calendar/daily-tasks.css">
+  <link rel="stylesheet" href="./tabs/calendar/period-model2.css">
+  <link rel="stylesheet" href="./tabs/sky/time-convert.css">
+  <link rel="stylesheet" href="./tabs/money/shared-budgets.css">
+  <link rel="stylesheet" data-tab="shared" data-href="./tabs/letters/together.css">
+  <link rel="stylesheet" href="./core/styles/nav-tile-colors.css">
+  <link rel="stylesheet" data-tab="shared" data-href="./tabs/letters/letters-mailbox.css">
+  <link rel="stylesheet" href="./tabs/mood/mood-unified.css">
+  <link rel="stylesheet" href="./tabs/mood/mood-train.css">
+  <link rel="stylesheet" href="./core/styles/collapsible-forms.css">
+  <link rel="stylesheet" data-file-css data-href="./core/styles/scenes-0.css">
+  <link rel="stylesheet" data-file-css data-href="./core/styles/scenes-1.css">
+  <link rel="stylesheet" data-file-css data-href="./core/styles/scenes-2.css">
+  <link rel="stylesheet" data-file-css data-href="./core/styles/scenes-3.css">
+  <link rel="stylesheet" data-file-css data-href="./core/styles/scenes-4.css">
+  <link rel="stylesheet" href="./core/styles/artwork.css">
+  <script>
+    // scenes-*.css is ~730KB of base64 header art that artwork.css and
+    // artwork.js override on http(s); parsing it on every entry only slowed
+    // the phone down. It loads solely for file: execution, as a fallback.
+    if (location.protocol === 'file:')
+      for (const link of document.querySelectorAll('link[data-file-css]')) {
+        link.media = 'print'
+        link.onload = () => { link.media = 'all' }
+        link.href = link.dataset.href
+      }
+  </script>
+  <script defer src="./core/polyfills.js"></script>
+  <script defer src="./core/boot.js"></script>
+  <script defer src="./core/media.js"></script>
+  <script defer src="./core/local-store.js"></script>
+  <script defer src="./core/drive.js"></script>
+  <script defer src="./core/vault.js"></script>
+  <script defer src="./core/secure-store.js"></script>
+  <script defer src="./core/google-config.js"></script>
+  <script defer src="./core/google.js"></script>
+  <script defer src="./core/cloud.js"></script>
+  <script defer src="./core/intro-video.js"></script>
+  <script defer src="./core/access.js"></script>
+  <script defer src="./core/install.js"></script>
+  <script defer src="./core/onboarding.js"></script>
+  <script defer src="./core/version.js"></script>
+  <script defer src="./core/artwork.js"></script>
+  <script defer src="./core/state.js"></script>
+  <script defer src="./core/dom.js"></script>
+  <script defer src="./core/ui/ornaments.js"></script>
+  <script defer src="./core/runtime.js"></script>
+  <script defer src="./core/components/icons.js"></script>
+  <script defer src="./core/helpers.js"></script>
+  <script defer src="./core/components/DualDatePicker.js"></script>
+  <script defer src="./core/components/MusicPlayer.js"></script>
+  <script defer src="./core/components/OverflowMenu.js"></script>
+  <script defer src="./core/components/ThemeSettings.js"></script>
+  <script defer src="./core/lib/date-calendar.js"></script>
+  <script defer src="./core/lib/overflow-menu-position.js"></script>
+  <script defer src="./core/lib/sticker-sheets.js"></script>
+  <script defer src="./core/lib/love-cards.js"></script>
+  <script defer src="./core/components/StickerSheetCell.js"></script>
+  <script defer src="./core/components/SheetMetaForm.js"></script>
+  <script defer src="./core/lib/state-normalize.js"></script>
+  <script defer src="./core/lib/sync-merge.js"></script>
+  <script defer src="./tabs/calendar/care-support.js"></script>
+  <script defer src="./tabs/calendar/period-care.js"></script>
+  <script defer src="./tabs/memories/album-covers.js"></script>
+  <script defer src="./tabs/music/music-link.js"></script>
+  <script defer src="./tabs/activity/model.js"></script>
+  <script defer src="./tabs/activity/activity.js"></script>
+  <script defer src="./core/lib/presence.js"></script>
+  <script defer src="./tabs/home/fal-records.js"></script>
+  <script defer src="./tabs/mood/mood-unified.js"></script>
+  <script defer src="./tabs/mood/mood-options.js"></script>
+  <script defer src="./tabs/mood/sky-model.js"></script>
+  <script defer src="./tabs/home/home-mood.js"></script>
+  <script defer src="./tabs/calendar/daily-tasks.js"></script>
+  <script defer src="./core/backup.js"></script>
+  <script defer src="./tabs/money/shared-budgets.js"></script>
+
+</head>
+<body>
+  <div id="root"></div>
+    <main id="love-boot-splash" dir="rtl" data-love-boot="1"><section><div class="heart" aria-hidden="true"><svg width="64" height="64" viewBox="0 0 24 24" fill="#db2777"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.3 5c3.4 0 5.3 3.6 3.7 6.7C19.5 16.1 12 21 12 21z" transform="scale(.92) translate(1,0)"/></svg></div><p class="t">در حال باز شدن عشق بی‌نهایت…</p><p class="s" id="love-boot-status">اطلاعاتتان پاک نمی‌شود؛ فقط چند لحظه صبر کنید.</p><button type="button" class="retry" id="love-boot-retry" onclick="window.__loveRecover&&window.__loveRecover()">گرفتن نسخه‌ی تازه و باز کردن اپ</button></section></main>
+  <script>
+    // Everything below stays ES5: it must run, and explain itself, even in a
+    // browser too old for the bundle or on a connection that keeps dropping.
+    (function () {
+      var parts = ['styles', 'base', 'app'], waiting = parts.length, started = false
+      function say(text, retry) {
+        if (started) return
+        var status = document.getElementById('love-boot-status')
+        if (status) status.textContent = text
+        var button = document.getElementById('love-boot-retry')
+        if (retry && button) button.className = 'retry show'
+      }
+      window.__loveRecover = function () { location.reload() }
+      window.addEventListener('error', function (event) {
+        if (!started && event.error) say('این مرورگر قدیمی است؛ آیفون یا مرورگر را به‌روز کن. اطلاعاتت پاک نمی‌شود.', true)
+      })
+      setTimeout(function () { if (waiting) say('اتصال کند است؛ اپ هنوز در حال باز شدن است.') }, 12000)
+      function load(name, tries) {
+        var script = document.createElement('script')
+        script.setAttribute('data-retryable', '1')
+        script.src = './core/bundle/' + name + '.js?v=%BUILD%' + (tries ? '&retry=' + tries : '')
+        script.onload = function () {
+          if (--waiting) return
+          started = true
+          window.KimiaStart()
+        }
+        script.onerror = function () {
+          script.parentNode.removeChild(script)
+          if (tries < 5) setTimeout(function () { load(name, tries + 1) }, 1000 * Math.pow(2, tries))
+          else say('اینترنت قطع یا ضعیف است. دوباره تلاش کن؛ اطلاعاتت پاک نمی‌شود.', true)
+        }
+        document.head.appendChild(script)
+      }
+      for (var i = 0; i < parts.length; i++) load(parts[i], 0)
+    })()
+  </script>
+</body>
+</html>

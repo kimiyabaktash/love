@@ -23,7 +23,7 @@ test('mailbox artwork module exports five small WebP data URIs', () => {
 })
 
 test('mailbox artwork loads only with the letters chunk', () => {
-  const runtime = read('core/runtime.js')
+  const runtime = read('core/build/tab-scripts.mjs')
   const lettersChunk = runtime.match(/"letters": \[([\s\S]*?)\]/)[1]
   assert.ok(lettersChunk.includes('"tabs/letters/mailbox-assets.js"'))
   assert.equal(runtime.split('mailbox-assets.js').length - 1, 1)
@@ -47,7 +47,7 @@ test('fal is named «فال حافظ امروز ما» in letters and home, old 
 })
 
 test('envelope picker offers the 24 earlier models plus Kimia 15 new envelopes', () => {
-  const runtime = read('core/runtime.js')
+  const runtime = read('core/build/tab-scripts.mjs')
   const lettersChunk = runtime.match(/"letters": \[([\s\S]*?)\]/)[1]
   assert.ok(lettersChunk.includes('"tabs/letters/paper2.js"'))
   const models = read('tabs/letters/envelope-models.js')
@@ -64,7 +64,7 @@ test('envelope picker offers the 24 earlier models plus Kimia 15 new envelopes',
 })
 
 test('old envelope models are replaced by Kimiya new eight', () => {
-  const runtime = read('core/runtime.js')
+  const runtime = read('core/build/tab-scripts.mjs')
   assert.equal(runtime.includes('tabs/letters/paper0.js'), false)
   assert.equal(runtime.includes('tabs/letters/paper1.js'), false)
   assert.match(runtime, /"tabs\/letters\/paper3\.js"/)
@@ -89,7 +89,7 @@ test('old letter sheets are replaced by Kimiya eighteen artwork sheets', () => {
   const ids = [...sheets.matchAll(/id: '(art-[a-z-]+)'/g)].map(m => m[1])
   assert.equal(ids.length, 18)
   assert.equal(new Set(ids).size, 18)
-  const runtime = read('core/runtime.js')
+  const runtime = read('core/build/tab-scripts.mjs')
   assert.match(runtime, /"tabs\/letters\/sheet-models\.js"/)
   const css = read('tabs/letters/letter-sheets-art.css')
   for (const id of ids) assert.match(css, new RegExp('sheet-model-' + id))
@@ -138,7 +138,7 @@ test('longing mailbox tap opens the longing envelopes panel', () => {
   assert.match(letters, /setLongingOpen\(next\)/)
   const model = read('tabs/letters/model.js')
   assert.match(model, /const \[longingOpen, setLongingOpen\] = ViewState\.state\(false\)/)
-  const runtime = read('core/runtime.js')
+  const runtime = read('core/build/tab-scripts.mjs')
   const lettersChunk = runtime.match(/"letters": \[([\s\S]*?)\]/)[1]
   assert.ok(lettersChunk.includes('"tabs/letters/together.js"'))
 })
@@ -162,5 +162,5 @@ test('english letter text is ltr in a readable script font', () => {
   assert.match(css, /@font-face\{font-family:'Dancing Script'/)
   assert.match(css, /src:url\(data:font\/woff2;base64,[A-Za-z0-9+/=]+\)/)
   assert.ok(css.length < 70_000, 'embedded font stays small, got ' + css.length)
-  assert.match(read('index.html'), /letter-latin-font\.css/)
+  assert.match(read('core/build/page.html'), /letter-latin-font\.css/)
 })

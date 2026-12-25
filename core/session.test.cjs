@@ -11,7 +11,7 @@ test('preview records flow between feature actions and the activity feed', async
   const run = file => vm.runInContext(readFileSync(join(__dirname,file),'utf8'),context,{filename:file})
   const owner = {values:[],refresh() {},effects:[]}
   const root = join(__dirname,'..')
-  const page = readFileSync(join(root,'index.html'),'utf8')
+  const page = readFileSync(join(root,'core/build/page.html'),'utf8')
   for (const [,file] of page.matchAll(/<script defer src="[.][/]([^"]+)"/g)) {
     run('../'+file)
   }

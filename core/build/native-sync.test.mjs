@@ -54,7 +54,7 @@ test('ZIP backup round trip restores original media bytes and rejects corruption
  await assert.rejects(z.read(new Blob([bytes])))
 })
 test('startup and storage are isolated from original application',()=>{
- const html=read('index.html'),app=read('app.js'),store=read('core/local-store.js')
+ const html=read('core/build/page.html'),app=read('app.js'),store=read('core/local-store.js')
  assert.match(html,/love-boot-splash/);assert.match(html,/core\/boot\.js/);assert.match(app,/KimiaLocal/)
  assert.match(store,/kimia-native-v1/)
 })

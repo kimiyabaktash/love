@@ -1,11 +1,15 @@
 // A different database per hosted project. The v1 data remains read-only.
 window.SecureStore=(()=>{
   if(typeof document==='undefined')return {}
-  const vault=window.UsVault
+  const vault=window.UsVault,media=window.UsMedia
   const encoder=new TextEncoder(),decoder=new TextDecoder('utf-8',{fatal:true})
   const name='us-encrypted-v2:'+new URL('.',document.baseURI).pathname
   let db,keys,revision=0,tail=Promise.resolve(),pending=0,failure
   const prefs=new Map()
+  // Photo text <-> hash, shared with the live state so comparisons stay cheap;
+  // savedMedia lists the photo records this database already holds.
+  const mediaIds=new Map(),mediaTexts=new Map()
+  let savedMedia=new Set(),openedSplit=false
   async function init(){
     db=await new Promise((resolve,reject)=>{
       const req=indexedDB.open(name,1)
@@ -23,27 +27,57 @@ window.SecureStore=(()=>{
       req.onerror=()=>reject(req.error)
     })
   }
-  async function pack(key,value){
+  async function mediaHash(text){
+    if(!mediaIds.has(text)){
+      const id=await vault.digest(new Blob([text]))
+      mediaIds.set(text,id);mediaTexts.set(id,text)
+    }
+    return mediaIds.get(text)
+  }
+  async function pack(key,value,label=key){
     let blob=value?.blob
     const header=encoder.encode(JSON.stringify(blob?{...value,blob:undefined}:value))
     const length=new DataView(new ArrayBuffer(4));length.setUint32(0,header.length)
-    return vault.seal(keys.local,key,await new Blob([length,header,...(blob?[blob]:[])]).arrayBuffer())
+    return vault.seal(keys.local,label,await new Blob([length,header,...(blob?[blob]:[])]).arrayBuffer())
   }
-  async function unpack(key,value){
+  // A record whose photos live in media: rows is stored as {v:3,body} under
+  // its own seal label. An older cached app cannot open it and stops, instead
+  // of reading the references as missing photos and dropping them.
+  async function readSlim(key){
+    const value=await raw(key)
+    return value?.v===3?unpack('v3:'+key,value.body):unpack(key,value)
+  }
+  async function loadMedia(ids){
+    await media.pool([...ids].filter(id=>!mediaTexts.has(id)),6,async id=>{
+      const value=await raw('media:'+id)
+      if(!value)return
+      const text=decoder.decode(await vault.open(keys.local,'media:'+id,value))
+      mediaIds.set(text,id);mediaTexts.set(id,text)
+    })
+  }
+  async function unpack(label,value){
     if(value===undefined)return
-    const data=await vault.open(keys.local,key,value)
+    const data=await vault.open(keys.local,label,value)
     const end=4+new DataView(data).getUint32(0)
     const record=JSON.parse(decoder.decode(data.slice(4,end)))
     if(end<data.byteLength)record.blob=new Blob([data.slice(end)],{type:record.mime})
     return record
   }
-  async function read(key){return unpack(key,await raw(key))}
-  async function entries(prefix){
-    const list=await new Promise((resolve,reject)=>{
+  async function read(key){
+    const slim=await readSlim(key),ids=media.hashes(slim)
+    if(!ids.size)return slim
+    await loadMedia(ids)
+    return media.join(slim,mediaTexts)
+  }
+  function keysOf(prefix){
+    return new Promise((resolve,reject)=>{
       const req=db.transaction('records').objectStore('records').getAllKeys(IDBKeyRange.bound(prefix,prefix+'\uffff'))
       req.onsuccess=()=>resolve(req.result)
       req.onerror=()=>reject(req.error)
     })
+  }
+  async function entries(prefix){
+    const list=await keysOf(prefix)
     return Promise.all(list.map(async key=>[key,await read(key)]))
   }
   function enqueue(run){
@@ -57,8 +91,19 @@ window.SecureStore=(()=>{
     await flush()
     if((await raw('revision')||0)!==revision)throw Error('داده‌ها در پنجره دیگری تغییر کرده‌اند. دوباره باز کن.')
   }
+  class Snapshot{constructor(value){this.parts=media.split(value)}}
   async function persist(rows,header,first=false){
-    const packed=await Promise.all(rows.map(async([k,v])=>[k,v===undefined?undefined:await pack(k,v)]))
+    const packed=[],added=new Map()
+    for(const [k,v] of rows){
+      if(v===undefined){packed.push([k,undefined]);continue}
+      const parts=await media.resolve(v instanceof Snapshot?v.parts:media.split(v),mediaHash)
+      for(const [text,{usMedia:id}] of parts.refs){
+        if(!savedMedia.has(id)&&!added.has(id))added.set(id,await vault.seal(keys.local,'media:'+id,encoder.encode(text)))
+      }
+      packed.push([k,parts.refs.size||parts.kept.size?{v:3,body:await pack(k,parts.slim,'v3:'+k)}:await pack(k,parts.slim)])
+    }
+    // Photos commit in the same transaction as the records naming them.
+    for(const [id,sealed] of added)packed.push(['media:'+id,sealed])
     await new Promise((resolve,reject)=>{
       const tx=db.transaction('records','readwrite'),store=tx.objectStore('records')
       const get=store.get('revision')
@@ -76,13 +121,20 @@ window.SecureStore=(()=>{
         }
         store.put(revision+1,'revision')
       }
-      tx.oncomplete=()=>{revision++;resolve()}
+      tx.oncomplete=()=>{
+        revision++
+        for(const id of added.keys())savedMedia.add(id)
+        for(const [k,v] of packed)if(v===undefined&&k.startsWith('media:'))savedMedia.delete(k.slice(6))
+        resolve()
+      }
       tx.onabort=()=>reject(tx.error||Error('داده‌های پنجره دیگر حفظ شد. صفحه را دوباره باز کن.'))
     })
   }
   async function activate(bundle,header,rows=[]){
     keys=bundle
     revision=await raw('revision')||0
+    savedMedia=new Set((await keysOf('media:')).map(key=>key.slice(6)))
+    openedSplit=(await raw('workspace'))?.v===3
     if(header)await persist(rows,header,true)
     for(const [key,val] of await entries('pref:'))prefs.set(key.slice(5),val)
   }
@@ -93,14 +145,17 @@ window.SecureStore=(()=>{
     return !failure
   }
   function save(state,extra={}){
-    const snapshot=structuredClone(state)
+    const snapshot=new Snapshot(state)
     return enqueue(async()=>{
       const rows=[['workspace',snapshot]]
       const hour=Math.floor(Date.now()/3600000)
-      if(await read('backup-hour')!==hour){
-        const previous=await read('workspace')
+      const hourly=await read('backup-hour')!==hour
+      if(hourly){
+        const previous=await readSlim('workspace')
         if(previous)rows.push(['hourly:'+hour%3,{data:previous,at:Date.now()}],['backup-hour',hour])
       }
+      const stored=await raw('workspace')
+      if(stored&&stored.v!==3&&snapshot.parts.refs.size)await keepOriginal(stored)
       if(extra.recovery)rows.push(['before-restore',extra.recovery])
       if(extra.identity)rows.push(['locked-pair',extra.identity])
       if(extra.head)rows.push(['cloud-head',extra.head])
@@ -112,11 +167,37 @@ window.SecureStore=(()=>{
         else if(old.hash!==item.hash)throw Error('تعارض تصویر استیکر')
       }
       await persist(rows)
+      // Housekeeping only: a failure here must never block saving.
+      if(hourly)await sweep().catch(()=>{})
     })
+  }
+  // The untouched pre-split record stays until a later session has opened the
+  // split one successfully (see sweep).
+  function keepOriginal(value){
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction('records','readwrite')
+      tx.objectStore('records').put(value,'original-workspace')
+      tx.oncomplete=resolve
+      tx.onabort=()=>reject(tx.error||Error('نسخه پشتیبان پیش از انتقال عکس‌ها ذخیره نشد.'))
+    })
+  }
+  // Drop photos no remaining record names. Any unreadable record aborts it.
+  async function sweep(){
+    const used=new Set()
+    for(const key of await keysOf('')){
+      if(/^(?:media:|sticker:|pref:|header$|revision$|remembered-keys$|original-workspace$|private:)/.test(key))continue
+      media.hashes(await readSlim(key),used)
+    }
+    const unused=[...savedMedia].filter(id=>!used.has(id))
+    const rows=unused.map(id=>['media:'+id,undefined])
+    if(openedSplit&&await raw('original-workspace'))rows.push(['original-workspace',undefined])
+    if(!rows.length)return
+    await persist(rows)
+    for(const id of unused){mediaIds.delete(mediaTexts.get(id));mediaTexts.delete(id)}
   }
   async function backup(state,remote){
     await assertCurrent()
-    const previous=await read('before-sync')
+    const previous=await readSlim('before-sync')
     if(previous)await write('before-sync-previous',previous)
     await write('before-sync',{state,remote,savedAt:new Date().toISOString()})
   }
@@ -150,7 +231,7 @@ window.SecureStore=(()=>{
     })
     try{for(const key of Object.keys(localStorage))if(key.startsWith('us-'))localStorage.removeItem(key)}catch{}
   }
-  return {driveSession,resume,init,activate,wipe,read,write,entries,remove:key=>write(key,undefined),save,flush,assertCurrent,backup,
+  return {mediaHash,mediaText:async id=>{await loadMedia([id]);return mediaTexts.get(id)},driveSession,resume,init,activate,wipe,read,write,entries,remove:key=>write(key,undefined),save,flush,assertCurrent,backup,
     load:()=>read('workspace'),pref:key=>prefs.get(key)??null,setPref,delPref:key=>setPref(key,undefined),
     saveKeys:header=>persist([],header),deviceId:()=>keys.device,get keys(){return keys}}
 })()

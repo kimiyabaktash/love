@@ -56,35 +56,73 @@ window.UsCloud=(()=>{
     }
     throw Error('ظرفیت دو دستگاه پر است. برای جایگزینی دستگاه، هنگام ورود گزینه جایگزینی دستگاه قبلی را انتخاب کن.')
   }
-  async function pack(local,pair,data,parent){
+  const mediaHash=text=>UsVault.digest(new Blob([text]))
+  // Each photo is one encrypted Drive file, uploaded once. The snapshot names
+  // it by hash, so a small edit no longer re-uploads every photo.
+  async function uploadMedia(api,local,refs){
+    const known={...await local.read('cloud-media')}
+    const present=new Set((await api.list('media')).map(file=>file.id))
+    const used={}
+    for(const [text,{usMedia:hash}] of refs){
+      if(!present.has(known[hash])){
+        known[hash]=await api.create('media',await UsVault.seal(local.keys.shared,'media/'+hash,enc.encode(text)))
+        // Remember each finished upload so an interrupted sync resumes here.
+        await local.write('cloud-media',known)
+      }
+      used[hash]=known[hash]
+    }
+    return used
+  }
+  async function downloadMedia(api,keys,data,files,local){
+    const hashes=UsMedia.hashes(data),texts=new Map()
+    await UsMedia.pool(hashes,4,async hash=>{
+      const saved=await local?.mediaText?.(hash)
+      if(saved!==undefined){texts.set(hash,saved);return}
+      if(typeof files?.[hash]!=='string')throw Error('فهرست عکس‌های نسخه ناقص است.')
+      if(!api)throw Error('عکس‌های این فایل در Drive است؛ اول با گوگل وارد شو.')
+      const text=dec.decode(await UsVault.open(keys.shared,'media/'+hash,await api.download(files[hash])))
+      if(await mediaHash(text)!==hash)throw Error('یک عکس ناقص دریافت شد. دوباره تلاش کن.')
+      texts.set(hash,text)
+    })
+    return UsMedia.join(data,texts)
+  }
+  async function pack(local,pair,data,parent,media){
     KimiaDrive.validate(data)
     const attachments=await KimiaBackup.collectImages({entries:async()=>[],read:local.read},data,UsVault.digest)
-    const plain=KimiaBackup.create({format:'us-shared-v2',id:pair.id,parent,data,attachments})
+    const plain=KimiaBackup.create({format:media?'us-shared-v3':'us-shared-v2',id:pair.id,parent,data,attachments,...(media?{media}:{})})
     const result=await KimiaBackup.read(plain)
     if(!KimiaDrive.equal(result.data,data))throw Error('آزمون بازیابی فایل ناموفق بود.')
     return UsVault.seal(local.keys.shared,'snapshot',await plain.arrayBuffer())
   }
-  async function unpack(keys,pair,blob){
+  // v3 = photos in separate files. An app that only knows v2 refuses it.
+  async function unpack(keys,pair,blob,api,local){
     if(blob.size>105000000)throw Error('حجم فایل نامعتبر است.')
     const plain=new Blob([await UsVault.open(keys.shared,'snapshot',blob)])
     const value=await KimiaBackup.read(plain)
-    if(value.format!=='us-shared-v2'||value.id!==pair.id||value.attachments?.library?.length!==0)throw Error('فایل مربوط به این زوج نیست.')
-    const data=KimiaDrive.validate(value.data)
+    if(!['us-shared-v2','us-shared-v3'].includes(value.format)||value.id!==pair.id||value.attachments?.library?.length!==0)throw Error('فایل مربوط به این زوج نیست.')
+    const slim=KimiaDrive.validate(value.data)
+    const data=value.format==='us-shared-v3'?await downloadMedia(api,keys,slim,value.media,local):slim
     const images=await KimiaBackup.unpackImages(value.attachments,data,UsVault.digest)
-    return {data,images,parent:value.parent}
+    return {data,images,parent:value.parent,media:value.media}
   }
-  async function read(api,keys,pair,known){
+  async function read(api,keys,pair,known,local){
     const files=await api.list('snapshot')
     const tip=heads(files)
     if(known&&!files.some(x=>x.id===known))throw Error('نسخه قبلی در Drive پیدا نشد. عملیات متوقف شد.')
     if(!tip)return {head:null,data:null,images:[]}
-    const packet=await unpack(keys,pair,await api.download(tip.id))
+    // Nothing new on Drive: the verified copy of this revision is already here.
+    const same=known===tip.id&&await local?.read('drive-baseline')
+    if(same)return {head:tip.id,data:KimiaDrive.validate(same),images:[]}
+    const packet=await unpack(keys,pair,await api.download(tip.id),api,local)
     if(packet.parent!==tip.appProperties.parent)throw Error('ترتیب نسخه‌ها معتبر نیست.')
+    if(local&&packet.media)await local.write('cloud-media',{...await local.read('cloud-media'),...packet.media})
     return {...packet,head:tip.id}
   }
   async function publish(api,local,pair,data,expected){
     const parent=expected||'root'
-    const blob=await pack(local,pair,data,parent)
+    const parts=await UsMedia.resolve(UsMedia.split(data),local.mediaHash||mediaHash)
+    const media=parts.refs.size?await uploadMedia(api,local,parts.refs):undefined
+    const blob=await pack(local,pair,parts.slim,parent,media)
     await local.assertCurrent()
     if((heads(await api.list('snapshot'))?.id||null)!==expected)throw Error('نسخه تغییر کرد. دوباره دریافت کن.')
     const id=await api.create('snapshot',blob,{parent})

@@ -98,7 +98,7 @@ test('lantern artwork is two small WebP data URIs in home+love chunks', () => {
     total += bytes.length
   }
   assert.ok(total < 200_000, 'artwork stays under 200 KB, got ' + total)
-  const runtime = read('core/runtime.js')
+  const runtime = read('core/build/tab-scripts.mjs')
   assert.equal(runtime.split('lantern-assets.js').length - 1, 2)
   assert.equal(runtime.split('LanternCard.js').length - 1, 2)
 })
