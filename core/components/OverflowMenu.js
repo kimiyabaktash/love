@@ -36,6 +36,20 @@ function revealAboveHeart(button) {
   const overlap = button.getBoundingClientRect().bottom - (heartTop - 12);
   if (heartTop > 0 && overlap > 0) window.scrollBy({ top: overlap, behavior: 'instant' });
 }
+// position:fixed is relative to the viewport unless an ancestor has a
+// transform/filter/contain (e.g. the slightly rotated album chips); then it
+// is relative to that ancestor. Return that ancestor's viewport origin so
+// the panel can be shifted back to the intended viewport position.
+function fixedOrigin(el) {
+  for (let node = el && el.parentElement; node && node !== document.body; node = node.parentElement) {
+    const s = getComputedStyle(node);
+    if (s.transform !== 'none' || s.filter !== 'none' || s.perspective !== 'none' || /paint|layout|strict|content/.test(s.contain) || /transform|filter/.test(s.willChange)) {
+      const r = node.getBoundingClientRect();
+      return { x: r.left + node.clientLeft, y: r.top + node.clientTop };
+    }
+  }
+  return { x: 0, y: 0 };
+}
 function OverflowMenu({
   id,
   label,
@@ -90,8 +104,11 @@ function OverflowMenu({
       height: viewHeight,
       bottomInset
     });
+    const origin = fixedOrigin(panel);
+    next.originX = origin.x;
+    next.originY = origin.y;
     const prev = posRef.current;
-    if (!prev || prev.left !== next.left || prev.top !== next.top || prev.up !== next.up || prev.maxHeight !== next.maxHeight) {
+    if (!prev || prev.left !== next.left || prev.top !== next.top || prev.up !== next.up || prev.originX !== next.originX || prev.originY !== next.originY) {
       posRef.current = next;
       setPos(next);
     }
@@ -175,6 +192,9 @@ function OverflowMenu({
         width: (_vv$width2 = vv === null || vv === void 0 ? void 0 : vv.width) !== null && _vv$width2 !== void 0 ? _vv$width2 : window.innerWidth,
         height: (_vv$height2 = vv === null || vv === void 0 ? void 0 : vv.height) !== null && _vv$height2 !== void 0 ? _vv$height2 : window.innerHeight
       });
+      const origin = fixedOrigin(buttonRef.current);
+      initial.originX = origin.x;
+      initial.originY = origin.y;
       posRef.current = initial;
       setPos(initial);
     }
@@ -205,8 +225,8 @@ function OverflowMenu({
       role: "menu",
       "aria-label": label,
       style: {
-        left: pos.left,
-        top: pos.top
+        left: pos.left - pos.originX,
+        top: pos.top - pos.originY
       },
       onClick: event => event.stopPropagation(),
       children: children(close)
