@@ -139,7 +139,7 @@ window.UsAccess=(()=>{
             if(mode==='join'||mode==='replace'){
               const pair=await UsCloud.identity(UsGoogle,result.bundle,null,false,mode)
               if(!pair)throw Error('دستگاه اول باید ابتدا اطلاعات را به Drive بفرستد.')
-              const packet=await UsCloud.read(UsGoogle,result.bundle,pair)
+              const packet=await UsCloud.read(UsGoogle,result.bundle,pair,null,null,async branches=>branches.reduce((merged,branch)=>KimiaDrive.combine(merged,branch,null,Kimia.get('lib/sync-merge').mergeStates)))
               rows.push(['locked-pair',pair],['cloud-linked',true])
               if(packet.data){
                 rows.push(['workspace',packet.data],['drive-baseline',packet.data],['cloud-head',packet.head])

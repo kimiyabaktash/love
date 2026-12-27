@@ -175,3 +175,47 @@ test('two devices race to register, second gets opposite role and cannot replace
  assert.equal(call('two','push',{pairId:pair.id,profile:'Kimia',baseRev:'0',data:state()}).error,'pair_required')
  assert.deepEqual(call('one','pull').identity,pair)
 })
+
+test('Drive fork merges both tips, keeps letter and presence, then publishes single-tip',async()=>{
+ const window={}
+ const UsVault={seal:async(key,purpose,bytes)=>new Blob([bytes]),open:async(key,purpose,blob)=>blob.arrayBuffer(),digest:async()=>'hash'}
+ const KimiaBackup={collectImages:async()=>({images:[],library:[]}),create:value=>new Blob([JSON.stringify(value)]),read:async blob=>JSON.parse(await blob.text()),unpackImages:async()=>[]}
+ const UsMedia={split:data=>({slim:data,refs:new Map()}),resolve:async parts=>parts,hashes:()=>[],join:data=>data,pool:async()=>{}}
+ runInNewContext(read('core/cloud.js'),{window,UsVault,KimiaBackup,KimiaDrive:d,UsMedia,TextEncoder,TextDecoder,Blob})
+ const cloud=window.UsCloud,pair={id:'pair1'}
+ const local={keys:{shared:'k'},read:async()=>undefined,write:async()=>{},assertCurrent:async()=>{}}
+ const files=new Map();let seq=0
+ const api={
+  list:async kind=>kind==='snapshot'?[...files.values()].map(({id,appProperties})=>({id,appProperties})):[],
+  download:async id=>files.get(id).blob,
+  create:async(kind,blob,appProperties)=>{const id='snap'+(++seq);files.set(id,{id,appProperties,blob});return id}
+ }
+ const seed=async(data,parent)=>{const id='snap'+(++seq);files.set(id,{id,appProperties:{parent},blob:await cloud.pack(local,pair,data,parent)});return id}
+ const base={moods:[],letters:[],memories:[],presence:{Kimia:'2026-12-27T07:00:00.000Z'}}
+ const root=await seed(base,'root')
+ const branchA=await seed({...base,letters:[{id:'letter-ramin',author:'Ramin',title:'نامه'}],presence:{...base.presence,Ramin:'2026-12-27T08:00:00.000Z'}},root)
+ const branchB=await seed({...base,memories:[{id:'memory-kimia',title:'خاطره'}],presence:{Kimia:'2026-12-27T08:30:00.000Z'}},root)
+ assert.equal(cloud.tips(await api.list('snapshot')).length,2)
+ let backedUp=null
+ const remote=await cloud.read(api,local.keys,pair,root,local,async branches=>{
+  backedUp=branches
+  return branches.reduce((merged,branch)=>d.combine(merged,branch,base,mergeStates))
+ })
+ assert.equal(remote.fork,true);assert.equal(backedUp.length,2)
+ assert.equal(remote.data.letters.map(x=>x.id).join(','),'letter-ramin')
+ assert.equal(remote.data.memories.map(x=>x.id).join(','),'memory-kimia')
+ assert.equal(remote.data.presence.Ramin,'2026-12-27T08:00:00.000Z')
+ assert.equal(remote.data.presence.Kimia,'2026-12-27T08:30:00.000Z')
+ const head=await cloud.publish(api,local,pair,remote.data,remote.head)
+ assert.equal(cloud.tips(await api.list('snapshot')).length,1)
+ assert.equal(files.get(head).appProperties.parent,[branchA,branchB].sort().join(','))
+ const again=await cloud.read(api,local.keys,pair,head,local)
+ assert.equal(again.fork,undefined);assert.equal(again.data.letters.map(x=>x.id).join(','),'letter-ramin')
+ // Same record edited on both branches still stops; both branches stay in Drive.
+ const clashA=await seed({...base,letters:[{id:'same',title:'الف'}]},head)
+ await seed({...base,letters:[{id:'same',title:'ب'}]},head)
+ await assert.rejects(cloud.read(api,local.keys,pair,head,local,async branches=>
+  branches.reduce((merged,branch)=>d.combine(merged,branch,base,mergeStates))),/تعارض/)
+ assert.equal(cloud.tips(await api.list('snapshot')).length,2)
+ assert.ok(files.has(clashA))
+})

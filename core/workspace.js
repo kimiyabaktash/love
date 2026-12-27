@@ -328,13 +328,22 @@ export function useWorkspace(section, setSection) {
       }
       if(!drive.equal(identity,pair))throw Error('نقش دستگاه تأیید نشد.')
       const known=await local.read('cloud-head')
-      const remote=await UsCloud.read(UsGoogle,local.keys,pair,known,local)
       const baseline=await local.read('drive-baseline')
       const editingRaw=latest.current
       const editing=document.hidden?editingRaw:stampPresence(editingRaw,profile,new Date().toISOString())
       const snapshot=drive.validate(editing)
-      await local.backup(snapshot,remote.data)
       const clean=value=>drive.preserveRecords(value,drive.validate(normalizeState(value)))
+      // Fork in Drive (both phones uploaded from one parent): back up the
+      // local copy and every branch first, then merge branches against the
+      // last synced baseline. A record edited on both sides stops here with
+      // everything preserved; the merged result is published on upload as
+      // one revision naming every fork tip as parent.
+      const resolveFork=async branches=>{
+        await local.backup(snapshot,branches)
+        return branches.map(clean).reduce((merged,branch)=>clean(drive.combine(merged,branch,baseline&&clean(baseline),mergeStates)))
+      }
+      const remote=await UsCloud.read(UsGoogle,local.keys,pair,known,local,resolveFork)
+      if(!remote.fork)await local.backup(snapshot,remote.data)
       const incoming=remote.data?clean(remote.data):null
       const next=incoming?clean(drive.combine(clean(snapshot),incoming,baseline&&clean(baseline),mergeStates)):clean(snapshot)
       if(!incoming&&!known&&upload&&!window.confirm('اولین نسخه رمزگذاری‌شده در این حساب ذخیره شود؟'))throw Error('ارسال لغو شد.')
@@ -347,7 +356,7 @@ export function useWorkspace(section, setSection) {
       // it must ride uploads, but never flag the app as unsaved.
       const stripPresence=value=>value?{...value,presence:undefined}:value
       const dirtyContent=!drive.equal(stripPresence(next),stripPresence(incoming))
-      if(upload&&dirty)head=await UsCloud.publish(UsGoogle,local,pair,next,remote.head)
+      if(upload&&(dirty||remote.fork))head=await UsCloud.publish(UsGoogle,local,pair,next,remote.head)
       const checkEdits=()=>{
         if(latest.current!==editingRaw&&!drive.equal(stripPresence(latest.current),stripPresence(editing)))throw Error('هنگام همگام‌سازی تغییر جدیدی ثبت شد. تغییرات محلی حفظ شدند.')
       }
@@ -355,7 +364,7 @@ export function useWorkspace(section, setSection) {
       await local.save(next,{baseline:upload?next:incoming,head})
       if(!linked)await local.write('cloud-linked',true)
       checkEdits()
-      latest.current=next;update(next);setNeedsSync(!upload&&dirtyContent)
+      latest.current=next;update(next);setNeedsSync(!upload&&(dirtyContent||remote.fork))
       setDriveSession(true);setLastSynced(new Date().toISOString())
       const msg=upload?'همگام‌سازی و بررسی نسخه انجام شد.':dirtyContent?'دریافت انجام شد. برای ارسال تغییرات آپلود را بزن.':'داده‌ها به‌روز هستند.'
       setDriveStatus(msg);setSyncLogs(old=>[{ok:true,kind,at:new Date().toISOString(),message:msg},...old].slice(0,30))

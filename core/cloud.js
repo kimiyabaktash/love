@@ -1,13 +1,19 @@
-// Each revision is immutable. Concurrent siblings are detected, never overwritten.
+// Each revision is immutable. Concurrent siblings (a fork) are merged into
+// a new revision whose parent lists every fork tip, never overwritten.
 window.UsCloud=(()=>{
   const enc=new TextEncoder(),dec=new TextDecoder('utf-8',{fatal:true})
   const role=self=>self==='woman'?'man':'woman'
-  function heads(files){
-    const parents=new Set(files.map(x=>x.appProperties.parent))
-    const tips=files.filter(x=>!parents.has(x.id))
-    if(files.length&&tips.length!==1)throw Error('نسخه‌های هم‌زمان در Drive وجود دارند. هر دو نسخه حفظ شد. قبل از ادامه پشتیبان بگیر.')
-    return tips[0]
+  const parentIds=file=>String(file.appProperties?.parent||'').split(',').filter(Boolean)
+  function tips(files){
+    const parents=new Set(files.flatMap(parentIds))
+    return files.filter(x=>!parents.has(x.id))
   }
+  function heads(files){
+    const found=tips(files)
+    if(found.length>1)throw Error('نسخه‌های هم‌زمان در Drive وجود دارند. هر دو نسخه حفظ شد. قبل از ادامه پشتیبان بگیر.')
+    return found[0]
+  }
+  const headKey=files=>tips(files).map(x=>x.id).sort().join(',')||null
   async function seatHolders(api,keys,registered,source){
     const holders={[registered.self]:source.first}
     const seats=(await api.list('seat')).slice().sort((a,b)=>String(a.createdTime||'').localeCompare(String(b.createdTime||'')))
@@ -105,18 +111,36 @@ window.UsCloud=(()=>{
     const images=await KimiaBackup.unpackImages(value.attachments,data,UsVault.digest)
     return {data,images,parent:value.parent,media:value.media}
   }
-  async function read(api,keys,pair,known,local){
+  async function read(api,keys,pair,known,local,resolveFork){
     const files=await api.list('snapshot')
-    const tip=heads(files)
-    if(known&&!files.some(x=>x.id===known))throw Error('نسخه قبلی در Drive پیدا نشد. عملیات متوقف شد.')
-    if(!tip)return {head:null,data:null,images:[]}
-    // Nothing new on Drive: the verified copy of this revision is already here.
-    const same=known===tip.id&&await local?.read('drive-baseline')
-    if(same)return {head:tip.id,data:KimiaDrive.validate(same),images:[]}
-    const packet=await unpack(keys,pair,await api.download(tip.id),api,local)
-    if(packet.parent!==tip.appProperties.parent)throw Error('ترتیب نسخه‌ها معتبر نیست.')
-    if(local&&packet.media)await local.write('cloud-media',{...await local.read('cloud-media'),...packet.media})
-    return {...packet,head:tip.id}
+    const found=tips(files)
+    const knownIds=known?String(known).split(',').filter(Boolean):[]
+    if(knownIds.length&&!knownIds.every(id=>files.some(x=>x.id===id)))throw Error('نسخه قبلی در Drive پیدا نشد. عملیات متوقف شد.')
+    if(!found.length)return {head:null,data:null,images:[]}
+    if(found.length===1){
+      const tip=found[0]
+      // Nothing new on Drive: the verified copy of this revision is already here.
+      const same=known===tip.id&&await local?.read('drive-baseline')
+      if(same)return {head:tip.id,data:KimiaDrive.validate(same),images:[]}
+      const packet=await unpack(keys,pair,await api.download(tip.id),api,local)
+      if(packet.parent!==tip.appProperties.parent)throw Error('ترتیب نسخه‌ها معتبر نیست.')
+      if(local&&packet.media)await local.write('cloud-media',{...await local.read('cloud-media'),...packet.media})
+      return {...packet,head:tip.id}
+    }
+    // Fork: several concurrent tips (both phones uploaded from one parent).
+    // Read every branch and let the caller merge them with its baseline and
+    // local backup; a real record conflict there stops the sync with both
+    // branches still preserved in Drive. Nothing is picked silently here.
+    if(!resolveFork)throw Error('نسخه‌های هم‌زمان در Drive وجود دارند. هر دو نسخه حفظ شد. قبل از ادامه پشتیبان بگیر.')
+    const branches=[],images=[],media={}
+    for(const tip of found){
+      const packet=await unpack(keys,pair,await api.download(tip.id),api,local)
+      if(packet.parent!==tip.appProperties.parent)throw Error('ترتیب نسخه‌ها معتبر نیست.')
+      branches.push(packet.data);images.push(...packet.images);Object.assign(media,packet.media||{})
+    }
+    const data=await resolveFork(branches)
+    if(local&&Object.keys(media).length)await local.write('cloud-media',{...await local.read('cloud-media'),...media})
+    return {head:found.map(x=>x.id).sort().join(','),fork:true,branches,data,images,media:Object.keys(media).length?media:undefined}
   }
   async function publish(api,local,pair,data,expected){
     const parent=expected||'root'
@@ -124,7 +148,10 @@ window.UsCloud=(()=>{
     const media=parts.refs.size?await uploadMedia(api,local,parts.refs):undefined
     const blob=await pack(local,pair,parts.slim,parent,media)
     await local.assertCurrent()
-    if((heads(await api.list('snapshot'))?.id||null)!==expected)throw Error('نسخه تغییر کرد. دوباره دریافت کن.')
+    // expected is one tip id, or every fork tip id joined with commas; the
+    // merge revision names them all as parents so the graph is single-tip.
+    const expectedKey=expected?String(expected).split(',').filter(Boolean).sort().join(','):null
+    if(headKey(await api.list('snapshot'))!==expectedKey)throw Error('نسخه تغییر کرد. دوباره دریافت کن.')
     const id=await api.create('snapshot',blob,{parent})
     if(heads(await api.list('snapshot'))?.id!==id)throw Error('ثبت نسخه تأیید نشد. دوباره دریافت کن.')
     return id
@@ -140,5 +167,5 @@ window.UsCloud=(()=>{
     if(holders[pair.self]!==keys.device)return
     await api.create('seat',await UsVault.seal(keys.identity,'seat',enc.encode('')),{role:pair.self})
   }
-  return {identity,read,publish,pack,unpack,heads,releaseSeat}
+  return {identity,read,publish,pack,unpack,heads,tips,releaseSeat}
 })()
