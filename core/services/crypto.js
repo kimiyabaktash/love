@@ -33,11 +33,13 @@ export async function open(key, box) {
   return JSON.parse(dec.decode(plain))
 }
 
+export const COUPLE_FOLDER = 'Us - ma do nafar'
+
 // Couple key: the same AES key on both devices, derived once from the recovery key and then kept non-extractable.
 export const coupleKeyFrom = recoveryHex => keyFromRecovery(recoveryHex, enc.encode('us-couple-key-v1'))
 export async function coupleIdentity(recoveryHex) {
   const k = recoveryHex.trim().toLowerCase()
-  return { coupleId: 'couple_' + (await sha256Hex('id:' + k)).slice(0, 20), folder: 'us-' + (await sha256Hex('folder:' + k)).slice(0, 16) }
+  return { coupleId: 'couple_' + (await sha256Hex('id:' + k)).slice(0, 20), folder: COUPLE_FOLDER }
 }
 
 export async function sealBytes(key, bytes) {

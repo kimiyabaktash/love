@@ -1,5 +1,5 @@
 // Offline cache: app shell and static assets, cache-first with network refresh.
-const CACHE = 'us-rebuild-v2.2.1.0'
+const CACHE = 'us-rebuild-v2.3.0.0'
 const SHELL = ['./', './index.html', './app.js', './tabs/tabs.css', './core/styles/base.css']
 
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())))

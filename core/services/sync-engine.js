@@ -3,6 +3,8 @@
 import { syncRound } from './sync-protocol.js'
 import { AuthError } from './drive.js'
 import { getMedia, putMedia } from './media.js'
+import { obtainCoupleKey } from './couple-key.js'
+import { coupleKeyFrom, coupleIdentity, sha256Hex } from './crypto.js'
 
 const IDLE = 60000, MAX_BACKOFF = 5 * 60000
 
@@ -64,6 +66,23 @@ export function createSyncEngine({ data, store, auth, drive }) {
       data.setPref('syncFolder', identity.folder)
       data.seed()
       run()
+    },
+    // Google sign-in is the only step a person takes: it fetches (or creates) the couple key from Drive.
+    async signIn() {
+      const token = await auth.connect()
+      if (!token) return false
+      try {
+        const recovery = await obtainCoupleKey(drive, abort.signal)
+        data.setPref('recoveryKey', recovery)
+        data.setPref('recoveryHash', await sha256Hex(recovery))
+        const identity = await coupleIdentity(recovery)
+        if (!key || data.state.coupleId !== identity.coupleId) await this.adoptKey(await coupleKeyFrom(recovery), identity)
+        else run()
+        return true
+      } catch (error) {
+        set({ state: error instanceof AuthError ? 'renewing' : 'error' })
+        return false
+      }
     },
     onToken: () => run(),
     syncNow: run,

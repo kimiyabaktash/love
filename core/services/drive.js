@@ -37,7 +37,7 @@ export function createDrive(getToken, fetcher = fetch) {
       const res = await call(API + '?fields=id', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, mimeType: FOLDER }) }, signal)
       return [(await res.json()).id]
     },
-    list: (folderId, signal) => listAll(`'${folderId}' in parents and trashed=false`, 'id,name', signal),
+    list: (folderId, signal) => listAll(`'${folderId}' in parents and trashed=false`, 'id,name,createdTime', signal),
     async put(folderId, name, bytes, signal) {
       const boundary = 'us' + crypto.randomUUID()
       const meta = JSON.stringify({ name, parents: [folderId] })
@@ -55,7 +55,7 @@ export function createFakeDrive(shared = { files: [], folders: {} }) {
   return {
     shared,
     async folders(name) { return [(shared.folders[name] ??= 'fold' + (++n))] },
-    async list(folderId) { return shared.files.filter(f => f.parent === folderId).map(({ id, name }) => ({ id, name })) },
+    async list(folderId) { return shared.files.filter(f => f.parent === folderId).map(({ id, name }, i) => ({ id, name, createdTime: String(i).padStart(6, '0') })) },
     async put(folderId, name, bytes) { const id = 'f' + shared.files.length; shared.files.push({ id, name, parent: folderId, bytes: new Uint8Array(bytes) }); return id },
     async get(fileId) { return shared.files.find(f => f.id === fileId).bytes }
   }

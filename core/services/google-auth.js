@@ -61,6 +61,8 @@ export function createGoogleAuth({ linked, onLinkedChange, onToken }) {
       return null
     },
     connect: () => request(linked() ? '' : 'consent'),
+    // Load Google's script early so the sign-in popup opens inside the tap that asked for it.
+    prepare() { if (configured()) ensureClient().catch(() => {}) },
     tryQuietStart() { if (linked() && configured()) { request(''); armSilentRenewal() } },
     disconnect() {
       if (token && window.google?.accounts?.oauth2) google.accounts.oauth2.revoke(token.value, () => {})

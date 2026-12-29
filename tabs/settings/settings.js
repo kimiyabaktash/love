@@ -6,7 +6,7 @@ import { KIND_LABELS } from '../../core/activity-feed.js'
 import { APP_VERSION } from '../../core/version.js'
 import { exportBackup, readBackup, applyBackup } from '../../core/services/backup.js'
 import { enableNotifications } from '../../core/services/reminders.js'
-import { sha256Hex, isRecoveryKey, coupleKeyFrom, coupleIdentity } from '../../core/services/crypto.js'
+import { sha256Hex, isRecoveryKey } from '../../core/services/crypto.js'
 import { conflictList } from '../../core/components/conflicts.js'
 
 export function render({ data, sync, route }) {
@@ -38,28 +38,14 @@ function syncCard(data, sync) {
   const body = [el('p', { role: 'status' }, SYNC_STATE[st.state] || ''),
     st.at && el('p', { class: 'muted' }, 'آخرین همگام‌سازی: ', new Date(st.at).toLocaleString('fa-IR')),
     pending > 0 && el('p', { class: 'muted' }, `${pending.toLocaleString('fa-IR')} تغییر در صف ارسال`)]
-  if (!sync.hasKey) body.push(linkKeyForm(data, sync))
-  else if (sync.auth.configured()) body.push(el('div', { class: 'choice-row' },
-    data.state.prefs.driveLinked
+  if (sync.auth.configured()) body.push(el('div', { class: 'choice-row' },
+    sync.hasKey && data.state.prefs.driveLinked
       ? [el('button', { type: 'button', class: 'primary-button', onclick: () => sync.auth.token() ? sync.syncNow() : sync.auth.connect() }, 'همگام‌سازی الان'),
-         el('button', { type: 'button', class: 'soft-button', onclick: () => sync.auth.disconnect() }, 'قطع اتصال Drive')]
-      : el('button', { type: 'button', class: 'primary-button', onclick: () => sync.auth.connect() }, 'اتصال یک‌باره به Google Drive')))
+         el('button', { type: 'button', class: 'soft-button', onclick: () => sync.auth.disconnect() }, 'خروج از گوگل')]
+      : el('button', { type: 'button', class: 'primary-button google-button', onclick: () => sync.signIn() }, 'ورود با گوگل')))
   return card({}, el('h2', {}, 'همگام‌سازی با Google Drive'),
     el('p', { class: 'muted' }, 'هر دو گوشی با همان جیمیل مشترک زوج وصل می‌شوند. همه‌چیز پیش از آپلود با کلید زوج رمز می‌شود؛ گوگل فقط فایل رمزشده می‌بیند. توکن فقط در حافظه می‌ماند و رمزی ذخیره نمی‌شود.'),
     body)
-}
-
-// For devices set up before sync existed: the recovery key is asked once and never again.
-function linkKeyForm(data, sync) {
-  const input = el('input', { dir: 'ltr', autocomplete: 'off', spellcheck: false, 'aria-label': 'کلید بازیابی' })
-  const status = el('p', { role: 'status', class: 'muted' })
-  return el('div', { class: 'field' }, el('label', {}, 'برای روشن کردن همگام‌سازی، کلید بازیابی زوج را یک بار وارد کن'), input,
-    el('button', { type: 'button', class: 'primary-button', onclick: async () => {
-      const key = input.value.trim().toLowerCase()
-      if (!isRecoveryKey(key)) { status.textContent = 'کلید ۶۴ رقمی درست نیست.'; return }
-      if (!data.state.prefs.recoveryHash) data.setPref('recoveryHash', await sha256Hex(key))
-      await sync.adoptKey(await coupleKeyFrom(key), await coupleIdentity(key))
-    } }, 'روشن کردن'), status)
 }
 
 function notifyCard(data) {
@@ -84,7 +70,7 @@ async function checkKey(data, input, status) {
 
 function backupCard(data) {
   const status = el('div', { role: 'status', class: 'backup-status' })
-  const keyInput = el('input', { dir: 'ltr', autocomplete: 'off', spellcheck: false, 'aria-label': 'کلید بازیابی' })
+  const keyInput = el('input', { dir: 'ltr', autocomplete: 'off', spellcheck: false, 'aria-label': 'کلید بازیابی', value: data.state.prefs.recoveryKey || '' })
   const file = el('input', { type: 'file', accept: 'application/json,.json', 'aria-label': 'انتخاب فایل پشتیبان' })
   const doExport = async () => {
     const key = await checkKey(data, keyInput, status)
@@ -112,7 +98,8 @@ function backupCard(data) {
   })
   return card({}, el('h2', {}, 'پشتیبان رمزگذاری‌شده'),
     el('p', { class: 'muted' }, 'خروجی شامل همه‌ی رکوردها، عکس‌ها، فیلم‌ها و استیکرهاست و با کلید بازیابی رمز می‌شود. پیش از بازیابی، سلامت فایل‌ها بررسی می‌شود.'),
-    el('div', { class: 'field' }, el('label', {}, 'کلید بازیابی'), keyInput),
+    el('div', { class: 'field', hidden: !!data.state.prefs.recoveryKey }, el('label', {}, 'کلید بازیابی'), keyInput),
+    data.state.prefs.recoveryKey && el('p', { class: 'muted' }, 'کلید زوج خودکار از Drive خوانده شده و برای این پشتیبان استفاده می‌شود.'),
     el('button', { type: 'button', class: 'primary-button', onclick: doExport }, 'دانلود پشتیبان'),
     el('div', { class: 'field' }, el('label', {}, 'بازیابی از فایل'), file), status)
 }

@@ -180,3 +180,19 @@ test('nothing readable is uploaded', async () => {
   await a.sync()
   for (const f of shared.files) assert.ok(!Buffer.from(f.bytes).toString('utf8').includes('secret-words'))
 })
+
+test('google sign-in alone gives both devices the same couple key', async () => {
+  const { obtainCoupleKey } = await import('../core/services/couple-key.js')
+  const shared = { files: [], folders: {} }
+  const k1 = await obtainCoupleKey(createFakeDrive(shared))
+  const k2 = await obtainCoupleKey(createFakeDrive(shared))
+  assert.equal(k1, k2)
+  assert.equal(shared.files.filter(f => f.name === 'couple-key.json').length, 1)
+})
+
+test('two devices creating the key at once settle on the oldest', async () => {
+  const { obtainCoupleKey } = await import('../core/services/couple-key.js')
+  const shared = { files: [], folders: {} }
+  const [k1, k2] = await Promise.all([obtainCoupleKey(createFakeDrive(shared)), obtainCoupleKey(createFakeDrive(shared))])
+  assert.equal(k1, k2)
+})
