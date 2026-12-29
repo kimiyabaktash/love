@@ -1,0 +1,38 @@
+:root {
+  --font-body: 'Vazirmatn', system-ui, sans-serif;
+  --font-poem: 'IranNastaliq', 'Amiri', serif;
+  --ink: #3b2a4a;
+  --ink-soft: #6c5a7a;
+  --pink: #e0569b;
+  --pink-soft: #fde4f0;
+  --magenta: #b8327a;
+  --blue: #4f9fdf;
+  --blue-soft: #e1f0fd;
+  --lavender: #eee6fb;
+  --white: #ffffff;
+  --page-bg: linear-gradient(160deg, #fff1f8 0%, #f6f0ff 50%, #eef7ff 100%);
+  --accent: var(--pink);
+  --accent-2: var(--blue);
+  --accent-soft: var(--lavender);
+  --radius: 22px;
+  --radius-sm: 14px;
+  --shadow: 0 10px 28px rgba(122, 76, 150, .14);
+  --gap: 16px;
+  --touch: 44px;
+  --page-width: 1030px;
+}
+
+/* Each section has its own two-color soft gradient. */
+[data-section='home'] { --accent: #e0569b; --accent-2: #8f7bea; --accent-soft: #fdebf5; }
+[data-section='sky'] { --accent: #5b7fd8; --accent-2: #e58fbf; --accent-soft: #e9efff; }
+[data-section='mood'] { --accent: #e0569b; --accent-2: #f0a65a; --accent-soft: #fff0f4; }
+[data-section='memories'] { --accent: #4f9fdf; --accent-2: #e9a96b; --accent-soft: #eef6ff; }
+[data-section='fun'] { --accent: #13a59a; --accent-2: #f29a4a; --accent-soft: #e6faf6; }
+[data-section='dreams'] { --accent: #8a63d2; --accent-2: #e46fae; --accent-soft: #f3ecff; }
+[data-section='love'] { --accent: #d94e87; --accent-2: #f1b04c; --accent-soft: #fff0f6; }
+[data-section='music'] { --accent: #7a5bd6; --accent-2: #4fb4e0; --accent-soft: #f1edff; }
+[data-section='dates'] { --accent: #4f9fdf; --accent-2: #8a63d2; --accent-soft: #e7f3ff; }
+[data-section='money'] { --accent: #1a8f4d; --accent-2: #66c08a; --accent-soft: #eafaf0; }
+[data-section='shared'] { --accent: #c8497f; --accent-2: #e9a0c0; --accent-soft: #fff0f5; }
+[data-section='activity'] { --accent: #e86a8e; --accent-2: #f5b25c; --accent-soft: #fff3ec; }
+[data-section='settings'] { --accent: #7b6fd6; --accent-2: #5fb0e4; --accent-soft: #f0efff; }

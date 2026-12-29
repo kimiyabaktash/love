@@ -1,0 +1,16 @@
+.page-money .bank-card { padding: 0; overflow: hidden; display: grid; }
+.page-money .bank-card > * { grid-area: 1 / 1; }
+.page-money .bank-card img { inline-size: 100%; aspect-ratio: 1.6; object-fit: cover; }
+.page-money .bank-text { display: grid; align-content: center; justify-items: center; gap: 4px; text-align: center; background: rgba(255, 255, 255, .25); }
+.page-money .bank-text strong { font-size: clamp(1.6rem, 7vw, 2.6rem); color: #3b1f4a; }
+.page-money .money-tiles { display: grid; gap: 8px; grid-template-columns: repeat(4, 1fr); }
+.page-money .money-tile { display: grid; justify-items: center; gap: 2px; padding: 8px 4px; border-radius: var(--radius-sm); background: #fff; border: 1px solid #d7efe0; text-align: center; font-size: .82rem; }
+.page-money .money-tile img { inline-size: 56px; block-size: 56px; object-fit: contain; }
+.page-money .money-tile b { color: #0f7a5a; font-size: 1rem; }
+.page-money .list-title { font-size: 1.1rem; }
+.page-money .progress { block-size: 12px; border-radius: 999px; background: #e3f4ea; overflow: hidden; }
+.page-money .progress span { display: block; block-size: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+.page-money .goal-entry { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px; }
+.page-money .goal-entry input { flex: 1 1 120px; min-block-size: var(--touch); padding-inline: 12px; border-radius: var(--radius-sm); border: 1px solid #cde8d8; }
+.page-money .is-bought { text-decoration: line-through; }
+.page-money .packing { margin: 0; padding-inline-start: 20px; }

@@ -1,0 +1,11 @@
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-block-size: 100dvh; font-family: var(--font-body); color: var(--ink); background: var(--page-bg) fixed; line-height: 1.7; }
+img { max-inline-size: 100%; display: block; }
+button, input, select, textarea { font: inherit; color: inherit; }
+h1, h2, h3, p { margin-block: 0; }
+:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 2px; }
+.skip-link { position: absolute; inset-inline-start: 8px; inset-block-start: -60px; background: var(--white); padding: 8px 14px; border-radius: 10px; z-index: 100; }
+.skip-link:focus { inset-block-start: 8px; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }

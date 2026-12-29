@@ -1,0 +1,10 @@
+.page-love .lantern-card { display: grid; justify-items: center; gap: 10px; }
+.page-love .lantern-card img { max-block-size: 220px; }
+.page-love .love-card { display: grid; justify-items: center; gap: 6px; text-align: center; }
+.page-love .love-sticker { inline-size: 130px; block-size: 130px; object-fit: contain; }
+.page-love .love-text { font-size: 1.1rem; }
+.page-love .list-title { font-size: 1.15rem; }
+.page-love .sticker-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.page-love .sticker-item { position: relative; }
+.page-love .sticker-item .love-sticker { inline-size: 72px; block-size: 72px; object-fit: contain; }
+.page-love .sticker-item .icon-button { position: absolute; inset-block-start: -6px; inset-inline-end: -6px; min-inline-size: 28px; min-block-size: 28px; }

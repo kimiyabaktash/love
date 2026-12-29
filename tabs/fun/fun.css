@@ -1,0 +1,4 @@
+.page-fun .preset-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.page-fun .wheel-card { display: grid; justify-items: center; gap: 10px; text-align: center; }
+.page-fun .wheel { font-size: 4rem; }
+.page-fun .wheel-result { font-size: 1.15rem; font-weight: 600; }

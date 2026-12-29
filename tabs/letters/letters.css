@@ -1,0 +1,4 @@
+.page-shared .letter { display: grid; gap: 6px; }
+.page-shared .envelope { inline-size: 100%; max-block-size: 260px; object-fit: cover; border-radius: var(--radius-sm); }
+.page-shared .letter-text { white-space: pre-wrap; font-family: var(--font-poem); font-size: 1.3rem; line-height: 2; padding: 12px; border-radius: var(--radius-sm); background: #fff8fb; }
+.page-shared .locked { color: var(--magenta); }

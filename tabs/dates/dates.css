@@ -1,0 +1,17 @@
+.page-dates .day-card { display: grid; gap: 6px; background: linear-gradient(135deg, #dcefff, #f4f0ff); }
+.page-dates .cal-switch { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.page-dates .cal-switch button { min-block-size: var(--touch); padding-inline: 14px; border-radius: 999px; border: 1px solid #bcdaf5; background: #fff; cursor: pointer; }
+.page-dates .cal-switch [aria-pressed='true'] { background: #9fd0f6; }
+.page-dates .month-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.page-dates .weekday { text-align: center; font-size: .72rem; color: var(--ink-soft); }
+.page-dates .cell { position: relative; min-block-size: 52px; border-radius: 10px; border: 1px solid #e2eefa; background: #fff; cursor: pointer; display: grid; place-items: center; }
+.page-dates .cell small { position: absolute; inset-block-end: 2px; inset-inline-end: 4px; font-size: .62rem; color: #3a6f9e; }
+.page-dates .cell.blank { border: 0; background: transparent; }
+.page-dates .cell.is-selected { background: linear-gradient(135deg, #7cc4f8, #4f9fdf); color: #fff; border: 3px solid #1d5f93; }
+.page-dates .cell.has-event::after { content: '♥'; position: absolute; inset-block-start: 2px; inset-inline-start: 4px; font-size: .6rem; color: var(--pink); }
+.page-dates .care-note { padding: 10px; border-radius: var(--radius-sm); background: #fde4ef; color: #7d1f4b; }
+@media (min-width: 768px) { .page-dates .cell { min-block-size: 70px; } }
+.page-dates .occurrence { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.page-dates .phase-pms, .page-dates .phase-period { background: linear-gradient(160deg, #fff, #ffe9f2); }
+.page-dates .task { display: flex; align-items: center; gap: 8px; min-block-size: var(--touch); cursor: pointer; }
+.page-dates .task.is-done { text-decoration: line-through; color: var(--ink-soft); }

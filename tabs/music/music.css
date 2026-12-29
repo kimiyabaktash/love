@@ -1,0 +1,2 @@
+.page-music .player { inline-size: 100%; border: 0; border-radius: var(--radius-sm); min-block-size: 80px; }
+.page-music .lyrics { white-space: pre-wrap; }

@@ -1,0 +1,22 @@
+.page-memories .album-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(46%, 150px), 1fr)); }
+.page-memories .album-tile { position: relative; }
+.page-memories .album-pick { inline-size: 100%; display: grid; gap: 4px; padding: 6px; border-radius: var(--radius-sm); border: 2px solid transparent; background: #fff; cursor: pointer; box-shadow: 0 4px 12px rgba(79, 159, 223, .12); }
+.page-memories .album-tile.is-on .album-pick { border-color: var(--accent); }
+.page-memories .album-pick img { aspect-ratio: 3 / 4; inline-size: 100%; object-fit: cover; border-radius: 10px; }
+.page-memories .album-remove { position: absolute; inset-block-start: 10px; inset-inline-end: 10px; inline-size: var(--touch); block-size: var(--touch); border-radius: 50%; border: 0; background: rgba(255, 255, 255, .9); cursor: pointer; }
+.page-memories .memory-media { display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+.page-memories .memory-media img, .page-memories .memory-media video { inline-size: 100%; border-radius: 12px; object-fit: contain; background: #f4f0fa; max-block-size: 360px; }
+.page-memories .photo-size { max-inline-size: 260px; }
+.page-memories .memory-media.size-small img { max-block-size: 140px; }
+.page-memories .memory-media.size-medium img { max-block-size: 260px; }
+.page-memories .memory-media.size-large img { max-block-size: 480px; }
+.page-memories .frame-polaroid img { padding: 8px 8px 28px; background: #fff; box-shadow: 0 4px 14px rgb(0 0 0 / .14); }
+.page-memories .frame-cinematic img { border-block: 12px solid #1b1b24; border-radius: 0; }
+.page-memories .frame-golomorgh img { border: 6px double #b57a4a; }
+.page-memories .frame-minimal img { border-radius: var(--radius-sm); }
+.page-memories .season-spring img { border: 4px solid #f6c3d6; }
+.page-memories .season-summer img { border: 4px solid #ffd98a; }
+.page-memories .season-autumn img { border: 4px solid #e29a62; }
+.page-memories .season-winter img { border: 4px solid #bcd6f2; }
+.page-memories .album-ending { margin: 16px 0 0; text-align: center; }
+.page-memories .album-ending img { inline-size: 100%; max-inline-size: 520px; border-radius: var(--radius); }

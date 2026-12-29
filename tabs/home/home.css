@@ -1,0 +1,24 @@
+.home { display: grid; gap: var(--gap); }
+.hafez-card { position: relative; padding: 34px 22px 26px; text-align: center; border-radius: 34px; border: 3px solid #9ee0d0;
+  background: url('../../public/assets/hafez-ornament-top-start.webp') top right / 90px no-repeat, url('../../public/assets/hafez-ornament-top-end.webp') top left / 90px no-repeat,
+    url('../../public/assets/hafez-ornament-bottom-start.webp') bottom right / 90px no-repeat, url('../../public/assets/hafez-ornament-bottom-end.webp') bottom left / 90px no-repeat,
+    linear-gradient(180deg, #fff9f3, #fff2f8); box-shadow: var(--shadow); }
+.hafez-card h2 { font-family: var(--font-poem); font-size: 2rem; color: var(--magenta); font-weight: 400; }
+.hafez-names { font-family: var(--font-poem); font-size: 1.3rem; color: var(--magenta); }
+.couplet { font-family: var(--font-poem); font-size: clamp(1.4rem, 6vw, 2rem); line-height: 2; }
+.meaning { margin-block-start: 8px; padding-inline: 56px; font-size: .95rem; }
+.home-title { text-align: center; }
+.home-title h1 { font-size: 1.5rem; }
+.home .card { text-align: center; display: grid; gap: 10px; }
+.mini-clocks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mini-clock { display: grid; position: relative; border-radius: var(--radius-sm); overflow: hidden; color: var(--ink); text-decoration: none; }
+.mini-clock > * { grid-area: 1 / 1; }
+.mini-clock img { aspect-ratio: 4 / 3; inline-size: 100%; object-fit: cover; }
+.mini-clock span { align-self: start; justify-self: start; margin: 6px; padding: 0 8px; border-radius: 999px; background: rgba(255, 255, 255, .85); font-size: .8rem; }
+.mini-clock strong { align-self: center; font-size: 1.8rem; text-shadow: 0 1px 6px #fff; }
+.home-card-art { inline-size: 100%; border-radius: var(--radius-sm); aspect-ratio: 16 / 9; object-fit: cover; }
+.mood-box { padding: 12px; border-radius: var(--radius-sm); border: 1.5px solid #f6c9dd; background: #fff6fa; }
+.mood-box.tone-blue { border-color: #c4ddf5; background: #f2f8ff; }
+.home .wide { inline-size: 100%; }
+.link-button { display: inline-grid; place-items: center; text-decoration: none; justify-self: center; }
+.home .home-task { display: flex; align-items: center; gap: 8px; min-block-size: var(--touch); }

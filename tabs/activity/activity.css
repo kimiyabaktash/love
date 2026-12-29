@@ -1,0 +1,4 @@
+.page-activity .news-group { display: grid; gap: 8px; }
+.page-activity .news-group h2 { font-size: 1rem; color: var(--ink-soft); }
+.page-activity .news-item { display: grid; gap: 2px; text-decoration: none; color: var(--ink); }
+.page-activity .news-item.is-unread { border-inline-start: 5px solid var(--accent); }

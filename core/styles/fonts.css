@@ -1,0 +1,5 @@
+@font-face { font-family: 'Vazirmatn'; src: url('../../public/fonts/Vazirmatn/Vazirmatn[wght].ttf') format('truetype'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'IranNastaliq'; src: url('../../public/fonts/IranNastaliq/IranNastaliq-Web.woff2') format('woff2'), url('../../public/fonts/IranNastaliq/IranNastaliq-Web.woff') format('woff'); font-display: swap; }
+@font-face { font-family: 'Amiri'; src: url('../../public/fonts/Amiri/Amiri-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Amiri'; src: url('../../public/fonts/Amiri/Amiri-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'DancingScript'; src: url('../../public/fonts/DancingScript/DancingScript-latin.woff2') format('woff2'); font-display: swap; }
